@@ -35,6 +35,7 @@ function closed(application: Decided): StoredApplication {
     ...application,
     kind: 'Private limited company',
     startedAt: application.decidedAt,
+    savedAt: application.decidedAt,
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],
@@ -52,6 +53,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     kind: 'Fintech (PSP)',
     status: 'More information needed',
     startedAt: '2026-10-20T10:00:00Z',
+    savedAt: '2026-12-12T11:42:00Z',
     sectionsFinishedAt: '2026-11-02T16:00:00Z',
     submittedAt: '2026-12-01T09:00:00Z',
     reviewStartedAt: '2026-12-03T10:00:00Z',
@@ -73,6 +75,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     kind: 'Private limited company',
     status: 'Draft',
     startedAt: '2026-11-21T14:00:00Z',
+    savedAt: '2026-12-11T15:02:00Z',
     sections: sectionsWith(['Complete', 'Complete', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
     requests: [],
     people: [
@@ -91,6 +94,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     kind: 'Private limited company',
     status: 'In review',
     startedAt: '2026-11-03T10:00:00Z',
+    savedAt: '2026-12-08T09:00:00Z',
     sectionsFinishedAt: '2026-11-18T15:00:00Z',
     submittedAt: '2026-12-08T09:00:00Z',
     reviewStartedAt: '2026-12-10T09:15:00Z',
@@ -125,6 +129,7 @@ type NewApplication = { id: string; reference: string; entityName: string; userI
 export function newApplication(fields: NewApplication): StoredApplication {
   return {
     ...fields,
+    savedAt: fields.startedAt,
     status: 'Draft',
     sections: allSections('Not started'),
     requests: [],

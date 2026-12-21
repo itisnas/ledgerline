@@ -17,6 +17,9 @@ import {
 } from 'lucide-react'
 import type { ShellEntity } from '@/lib/static-shell'
 
+/** A section of the app that pages belong under, e.g. an application's overview is under Applications. */
+export type Trail = 'applications'
+
 export type NavItem = {
   label: string
   icon: LucideIcon
@@ -25,12 +28,14 @@ export type NavItem = {
   count?: number
   /** Active only on this exact route, not its children (the dashboards). */
   exact?: boolean
+  /** Also active on pages in this trail. */
+  trail?: Trail
 }
 
 /** Sidebar items at the global level: all the user's entities. */
 export const GLOBAL_ITEMS: NavItem[] = [
   { label: 'Dashboard', icon: LayoutDashboard, link: linkOptions({ to: '/' }), exact: true },
-  { label: 'Applications', icon: ClipboardList, link: linkOptions({ to: '/applications' }) },
+  { label: 'Applications', icon: ClipboardList, link: linkOptions({ to: '/applications' }), trail: 'applications' },
 ]
 
 /** Sidebar items at the entity level: one entity's banking screens, in the spec's order. */

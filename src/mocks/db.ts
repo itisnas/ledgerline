@@ -4,7 +4,7 @@ import { ANDREW_ID, SAM_ID } from './user-ids'
 
 export const DB_KEY = 'ledgerline-db-v1'
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 3
+const DB_VERSION = 4
 
 type StoredResponse = { status: number; body: unknown }
 
@@ -57,7 +57,6 @@ const SEED_ENTITIES: StoredEntity[] = [
   {
     id: 'northlight',
     name: 'Northlight Studio',
-    type: 'Company',
     status: 'Draft',
     role: 'Administrator',
     updatedAt: '2026-12-14T10:30:00Z',
@@ -78,8 +77,9 @@ const SEED_ACTIVITY: StoredActivity[] = [
   { id: 'ev-9', entityId: 'delta', message: 'Delta Solutions was closed', at: '2026-10-30T12:00:00Z', tone: 'neutral' },
 ]
 
+/** A fresh database. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
 function seed(): Db {
-  return {
+  return structuredClone({
     version: DB_VERSION,
     seededAt: new Date().toISOString(),
     sessionUserId: null,
@@ -103,7 +103,7 @@ function seed(): Db {
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
     demo: { roles: {}, timeSpeed: 'normal' },
     idempotency: {},
-  }
+  } satisfies Db)
 }
 
 function save(db: Db) {
@@ -114,7 +114,7 @@ function save(db: Db) {
 function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

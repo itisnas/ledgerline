@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { API_PREFIX, endpoints, Problem, type Endpoint } from './contract'
+import { API_PREFIX, endpoints, PATH_PARAM, Problem, type Endpoint } from './contract'
 
 const PROBLEM_REF = { $ref: '#/components/schemas/Problem' }
 
@@ -9,10 +9,19 @@ function requestBodyOf(body: z.ZodType) {
   return { required: true, content: { 'application/json': json(body, 'input') } }
 }
 
+/** "/applications/:id" in OpenAPI's form: "/applications/{id}". */
+export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
+
+function parametersOf(path: string) {
+  return [...path.matchAll(PATH_PARAM)].map(([, name]) => ({ name, in: 'path', required: true, schema: { type: 'string' } }))
+}
+
 function operation(name: string, endpoint: Endpoint<unknown, unknown>) {
+  const parameters = parametersOf(endpoint.path)
   return {
     operationId: name,
     summary: endpoint.summary,
+    ...(parameters.length > 0 && { parameters }),
     ...(endpoint.body && { requestBody: requestBodyOf(endpoint.body) }),
     responses: {
       '200': { description: 'Success.', content: { 'application/json': json(endpoint.response, 'output') } },
@@ -25,7 +34,8 @@ function operation(name: string, endpoint: Endpoint<unknown, unknown>) {
 export function openApiDocument() {
   const paths: Record<string, Record<string, object>> = {}
   for (const [name, endpoint] of Object.entries(endpoints)) {
-    paths[endpoint.path] = { ...paths[endpoint.path], [endpoint.method.toLowerCase()]: operation(name, endpoint) }
+    const path = openApiPath(endpoint.path)
+    paths[path] = { ...paths[path], [endpoint.method.toLowerCase()]: operation(name, endpoint) }
   }
   return {
     openapi: '3.1.0',

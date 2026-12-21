@@ -1,4 +1,4 @@
-import { API_PREFIX, Problem, type Endpoint, type Method } from './contract'
+import { API_PREFIX, PATH_PARAM, Problem, type Endpoint, type Method } from './contract'
 
 /** A 401: nobody is signed in, or the step this answers (a sign-in, a sign-up) has gone. */
 export function isUnauthorized(error: unknown) {
@@ -19,14 +19,27 @@ export class ApiError extends Error {
   }
 }
 
+/** Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id". */
+export type PathParams = Record<string, string>
+
 type RequestOptions = {
+  params?: PathParams
   body?: unknown
   signal?: AbortSignal
   idempotencyKey?: string
 }
 
-function urlFor(path: string) {
-  return new URL(`${import.meta.env.BASE_URL}${API_PREFIX}${path}`, location.origin).href
+/** "/applications/:id" with { id: 'mu' } is "/applications/mu". A missing value is a bug, so it throws. */
+function fillPath(path: string, params: PathParams = {}) {
+  return path.replace(PATH_PARAM, (_, name: string) => {
+    const value = params[name]
+    if (value === undefined) throw new Error(`${path} needs a value for :${name}`)
+    return encodeURIComponent(value)
+  })
+}
+
+function urlFor(path: string, params?: PathParams) {
+  return new URL(`${import.meta.env.BASE_URL}${API_PREFIX}${fillPath(path, params)}`, location.origin).href
 }
 
 function headersFor(method: Method, options: RequestOptions) {
@@ -53,7 +66,7 @@ function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unk
 }
 
 async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: RequestOptions = {}) {
-  const res = await fetch(urlFor(endpoint.path), {
+  const res = await fetch(urlFor(endpoint.path, options.params), {
     method: endpoint.method,
     headers: headersFor(endpoint.method, options),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -65,8 +78,8 @@ async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: 
 
 /** The app's only way to talk to the backend: every call names an endpoint from the contract. */
 export const apiClient = {
-  get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal) {
-    return request(endpoint, { signal })
+  get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal, params?: PathParams) {
+    return request(endpoint, { signal, params })
   },
   /** For POST and PUT. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
   send<Result, Body>(endpoint: Endpoint<Result, Body>, body: Body, idempotencyKey?: string) {

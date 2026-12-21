@@ -67,3 +67,65 @@ describe('GET /applications', () => {
     expect(applications[0].sections.every((s) => s.status === 'Not started')).toBe(true)
   })
 })
+
+const getApplication = (id: string) => apiClient.get(endpoints.application, undefined, { id })
+
+describe('GET /applications/:id', () => {
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await getApplication('mu').then(() => undefined, (e: ApiError) => e)
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('answers with one of the user’s applications, and when it was last saved', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const mu = await getApplication('mu')
+
+    // Assert
+    expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual(['Mu Trading', 'APP-2026-0457', 'Draft', '2026-12-11T15:02:00Z'])
+  })
+
+  it('treats someone else’s application as not found', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await getApplication('northlight').then(() => undefined, (e: ApiError) => e)
+
+    // Assert
+    expect(error?.status).toBe(404)
+  })
+})
+
+describe('POST /applications', () => {
+  it('starts a Draft called “New entity”, with every section still to do', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const started = await apiClient.send(endpoints.startApplication, undefined)
+
+    // Assert
+    expect([started.entityName, started.status, started.kind]).toEqual(['New entity', 'Draft', undefined])
+    expect(started.sections.every((s) => s.status === 'Not started')).toBe(true)
+    expect(started.savedAt).toBe(started.startedAt)
+  })
+
+  it('lists the new application and its entity alongside the others', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const started = await apiClient.send(endpoints.startApplication, undefined)
+
+    // Assert
+    expect((await getApplications()).map((a) => a.id)).toContain(started.id)
+    const entity = (await apiClient.get(endpoints.entities)).find((e) => e.id === started.id)
+    expect([entity?.name, entity?.status, entity?.sectionsComplete, entity?.type]).toEqual(['New entity', 'Draft', 0, undefined])
+  })
+})

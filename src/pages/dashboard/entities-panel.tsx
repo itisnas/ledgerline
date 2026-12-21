@@ -1,10 +1,13 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Building2, ChevronDown, ClipboardList, CornerDownRight } from 'lucide-react'
+import { Building2, ChevronDown, ClipboardList, CornerDownRight, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { entitiesQuery, entityLink, isApplication, onboardingPercent } from '@/api/entities'
 import type { Entity } from '@/api/contract'
 import { RoleBadge, StatusBadge } from '@/components/badges'
+import { Button } from '@/components/button'
+import { IconTip } from '@/components/icon-tip'
+import { NewEntityButton } from '@/components/new-entity-button'
 import { Panel, PanelEmpty, Skeleton } from '@/components/panel'
 import { formatDate, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -33,10 +36,19 @@ export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null 
 
 function EntitiesHeader() {
   return (
-    <div className="flex min-h-[52px] shrink-0 items-center border-b border-line px-4">
+    <div className="flex min-h-[52px] shrink-0 items-center justify-between gap-3 border-b border-line px-4">
       <h2 id={HEADING_ID} className="text-section font-semibold">
         Your entities
       </h2>
+      <div className="flex items-center gap-2">
+        <NewEntityButton variant="secondary" />
+        <IconTip label="New sub-accounts arrive in slice 4.9.">
+          <Button disabled focusableWhenDisabled>
+            <Plus aria-hidden="true" className="size-4" />
+            New sub-account
+          </Button>
+        </IconTip>
+      </div>
     </div>
   )
 }
@@ -125,7 +137,7 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
       <th scope="row" className={cn('entities-name', entity.status === 'Inactive' && 'text-ink-muted')}>
         {name}
       </th>
-      <td className="text-ink-muted">{entity.type}</td>
+      <td className="text-ink-muted">{entity.type ?? '—'}</td>
       <td>
         <StatusBadge status={entity.status} />
       </td>

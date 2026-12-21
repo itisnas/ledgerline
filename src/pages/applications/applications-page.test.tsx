@@ -147,19 +147,24 @@ describe('Applications', () => {
     expect(await screen.findByText('Page at /e/theta')).toBeDefined()
   })
 
-  it('“New entity” and “Resend” wait for their slices, and say so', async () => {
-    // Arrange
-    await openAsAndrew()
-    const newEntity = screen.getByRole('button', { name: 'New entity' })
-
+  it('“Resend” waits for its slice', async () => {
     // Act
-    await userEvent.hover(newEntity)
+    await openAsAndrew()
 
     // Assert
-    expect(newEntity.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('Starting a new entity arrives in slice 2.1.')
     const resend = within(card('Mu Trading')).getByRole('button', { name: 'Resend ID check link to Amara Kowalski' })
     expect(resend.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('“New entity” starts a draft and opens its overview', async () => {
+    // Arrange
+    await openAsAndrew()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+
+    // Assert
+    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
   })
 
   it('with nothing open, it says so and offers a new entity', async () => {

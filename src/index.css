@@ -362,10 +362,10 @@
   }
 
   /* Expanded sidebar: the active item is an index tab in the page colour, running into the page like a ledger divider. */
-  .nav-item-tab[data-status='active'] {
+  .nav-item-tab:is([data-status='active'], [aria-current='page']) {
     @apply z-[1] -me-[13px] rounded-none rounded-s-lg border border-e-0 border-line bg-paper ps-[9px] pe-[23px] text-ink;
   }
-  .nav-item-tab[data-status='active'] svg {
+  .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
     @apply text-primary-text;
   }
 
@@ -373,10 +373,10 @@
   .nav-item-rail {
     @apply justify-center;
   }
-  .nav-item-rail[data-status='active'] {
+  .nav-item-rail:is([data-status='active'], [aria-current='page']) {
     @apply bg-primary-tint text-primary-text;
   }
-  .nav-item-rail[data-status='active']::before {
+  .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
     content: '';
     @apply absolute inset-y-[7px] -start-3 w-[3px] rounded-[3px] bg-primary-text;
   }
@@ -436,6 +436,25 @@
   /* An inline text link in the primary text colour, underlined on hover. */
   .link {
     @apply font-medium text-primary-text hover:underline;
+  }
+
+  /* The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end column's cards side by side. */
+  .overview-grid {
+    @apply grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1359px]:grid-cols-[minmax(0,1fr)_280px] max-[1100px]:grid-cols-[minmax(0,1fr)];
+  }
+  .overview-aside {
+    @apply flex flex-col gap-4 max-[1100px]:grid max-[1100px]:grid-cols-2;
+  }
+
+  /* A stage in the overview's tracker: a numbered 28px dot, ringed while current. */
+  .stage-dot {
+    @apply grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold;
+  }
+  .stage-dot-current {
+    @apply border-2 border-primary-text bg-primary-tint text-primary-text shadow-[0_0_0_4px_var(--color-primary-tint)];
+  }
+  .stage-dot-later {
+    @apply border-[1.5px] border-line bg-surface text-ink-muted;
   }
 
   /* A row in the entity switcher: the board's menu item, paper on hover and for the current entity. */

@@ -110,7 +110,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 3, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 4, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 
@@ -121,6 +121,22 @@ describe('mock database', () => {
     expect(read().seededAt).toBe(seededAt)
     expect(JSON.parse(localStorage.getItem(DB_KEY)!).users).toHaveLength(4)
     expect(read().sessionUserId).toBe('u-andrew')
+  })
+
+  it('a reset forgets what was added since, so the seed itself never changes', () => {
+    // Arrange: an entity and an activity event added after seeding.
+    reset()
+    write((db) => {
+      db.entities.push({ ...db.entities[0], id: 'added' })
+      db.activity.push({ ...db.activity[0], id: 'added' })
+    })
+
+    // Act
+    reset()
+
+    // Assert
+    expect(read().entities.map((entity) => entity.id)).not.toContain('added')
+    expect(read().activity.map((event) => event.id)).not.toContain('added')
   })
 
   it('reseeds when storage is corrupt', () => {

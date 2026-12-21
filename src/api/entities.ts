@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
-import { APPLICATION_SECTIONS, endpoints, type Entity } from './contract'
+import { sectionsPercent } from './applications'
+import { endpoints, type Entity } from './contract'
 
 /** Not yet banking with us: Draft, In review, More information needed or Rejected. Inactive entities still have their history. */
 export const isApplication = (entity: Entity) => entity.status !== 'Active' && entity.status !== 'Inactive'
@@ -15,7 +16,7 @@ export function entityLink(entity: Entity) {
 /** How far through onboarding an application is, as a whole percentage of its sections. */
 export function onboardingPercent(entity: Entity) {
   if (entity.sectionsComplete === undefined) throw new Error(`${entity.name} is in onboarding but has no section count`)
-  return Math.round((entity.sectionsComplete / APPLICATION_SECTIONS) * 100)
+  return sectionsPercent(entity.sectionsComplete)
 }
 
 export function entitiesQuery() {

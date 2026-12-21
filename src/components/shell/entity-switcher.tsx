@@ -5,11 +5,11 @@ import { useId, useState, type ReactNode } from 'react'
 import type { Entity, EntityStatus } from '@/api/contract'
 import { entitiesQuery, entityLink, onboardingPercent } from '@/api/entities'
 import { CountBadge, RoleBadge, StatusBadge } from '@/components/badges'
-import { IconTip } from '@/components/icon-tip'
 import { Input } from '@/components/input'
 import { Popover, PopoverContent } from '@/components/popover'
 import { plural } from '@/lib/format'
 import { APPROVALS } from '@/lib/static-shell'
+import { useStartApplication } from '@/lib/use-start-application'
 import { cn } from '@/lib/utils'
 
 type Group = 'Live' | 'In onboarding' | 'Inactive'
@@ -63,7 +63,7 @@ export function EntitySwitcher({ children, side }: SwitcherProps) {
           <LayoutGrid aria-hidden="true" className="size-4 text-ink-muted" strokeWidth={1.75} />
           All entities
         </Link>
-        <NewEntity />
+        <NewEntity onStarted={close} />
       </PopoverContent>
     </Popover>
   )
@@ -226,14 +226,18 @@ function Approvals({ count }: { count: number }) {
   )
 }
 
-/** Focusable while disabled, so keyboard users reach the tooltip that says when it arrives. */
-function NewEntity() {
+function NewEntity({ onStarted }: { onStarted: () => void }) {
+  const start = useStartApplication(onStarted)
   return (
-    <IconTip label="Starting a new entity arrives in slice 2.1.">
-      <button type="button" aria-disabled="true" className="switcher-item w-full text-primary-text">
-        <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        New entity
-      </button>
-    </IconTip>
+    <button
+      type="button"
+      onClick={() => start.mutate()}
+      disabled={start.isPending}
+      aria-busy={start.isPending || undefined}
+      className="switcher-item w-full text-primary-text disabled:cursor-progress"
+    >
+      <Plus aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      {start.isPending ? 'Starting…' : 'New entity'}
+    </button>
   )
 }

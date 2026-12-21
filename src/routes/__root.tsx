@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { meQuery } from '@/api/session'
 import { AppShell } from '@/components/shell/app-shell'
+import type { Trail } from '@/components/shell/nav-items'
 import { redirectOn401 } from '@/lib/redirect-on-401'
 import { NotFoundPage } from '@/pages/placeholders'
 import { UnavailablePage } from '@/pages/unavailable'
@@ -12,6 +13,8 @@ declare module '@tanstack/react-router' {
     title?: string
     /** The delivery-plan slice that replaces this placeholder. */
     slice?: string
+    /** Pages that belong under Applications: their breadcrumb starts there, and the sidebar marks it. */
+    trail?: Trail
   }
 }
 

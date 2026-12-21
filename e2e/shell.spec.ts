@@ -4,9 +4,9 @@ import { colourAt, layoutShift, PAPER, trackLayoutShift } from './support.ts'
 const SHELL_ROUTES: [string, string][] = [
   ['/', 'Hello, Andrew.'],
   ['/applications', 'Applications'],
-  ['/onboarding/app-mu', 'Application'],
-  ['/onboarding/app-mu/business', 'Application section'],
-  ['/onboarding/app-mu/live', 'You’re live'],
+  ['/onboarding/mu', 'Mu Trading'],
+  ['/onboarding/mu/business', 'Application section'],
+  ['/onboarding/mu/live', 'You’re live'],
   ['/settings', 'Settings'],
   ['/legal', 'Legal'],
   ['/help', 'Help & Support'],

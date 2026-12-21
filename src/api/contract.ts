@@ -116,7 +116,7 @@ export const Entity = z
   .object({
     id: z.string(),
     name: z.string(),
-    type: z.enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP']),
+    type: z.enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP']).optional().describe('Absent until the application’s Entity type section is done.'),
     status: EntityStatus,
     role: Role.describe('The signed-in user’s role in it.'),
     updatedAt: IsoDateTime,
@@ -166,6 +166,7 @@ export const EntityKind = z
 export type EntityKind = z.infer<typeof EntityKind>
 
 const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
+export type ApplicationSection = z.infer<typeof ApplicationSection>
 
 const InfoRequest = z
   .object({ section: SectionName, message: z.string().describe('In the compliance team’s words, shown to the client.') })
@@ -181,6 +182,7 @@ const ApplicationPerson = z.object({
 export type ApplicationPerson = z.infer<typeof ApplicationPerson>
 
 const Contact = z.object({ name: z.string(), email: z.email(), phone: z.string() })
+export type Contact = z.infer<typeof Contact>
 
 export const Application = z
   .object({
@@ -190,6 +192,7 @@ export const Application = z
     kind: EntityKind.optional().describe('Absent until the Entity type section is done.'),
     status: ApplicationStatus,
     startedAt: IsoDateTime,
+    savedAt: IsoDateTime.describe('When the client last saved any section; when it was started, until then.'),
     sectionsFinishedAt: IsoDateTime.optional(),
     submittedAt: IsoDateTime.optional(),
     reviewStartedAt: IsoDateTime.optional(),
@@ -250,6 +253,9 @@ export type Method = 'GET' | 'POST' | 'PUT'
 export const API_PREFIX = 'api/v1'
 
 /** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */
+/** A path's `:name` parts, e.g. `:id` in "/applications/:id". The client, the mock and the OpenAPI document all read paths with it. */
+export const PATH_PARAM = /:(\w+)/g
+
 export type Endpoint<Result, Body = undefined> = {
   method: Method
   path: string
@@ -332,6 +338,18 @@ export const endpoints = {
     path: '/applications',
     summary: 'Every application the signed-in user has started.',
     response: z.array(Application),
+  } satisfies AnyEndpoint,
+  application: {
+    method: 'GET',
+    path: '/applications/:id',
+    summary: 'One of the signed-in user’s applications. 404 if it isn’t theirs.',
+    response: Application,
+  } satisfies AnyEndpoint,
+  startApplication: {
+    method: 'POST',
+    path: '/applications',
+    summary: 'Start a Draft application for a new entity, called “New entity” until its details are filled in.',
+    response: Application,
   } satisfies AnyEndpoint,
   activity: {
     method: 'GET',

@@ -1,5 +1,6 @@
 import { delay, http, type HttpResponseResolver } from 'msw'
 import type { z } from 'zod'
+import type { PathParams } from '@/api/client'
 import { API_PREFIX, type Endpoint, type EndpointWithBody } from '@/api/contract'
 import { read, write } from './db'
 import { currentHealth } from './health'
@@ -22,9 +23,19 @@ function reply<Result>(result: Result | Response) {
   return result instanceof Response ? result : Response.json(result)
 }
 
-/** A mock route for a contract endpoint that takes no request body. */
-export function route<Result>(endpoint: Endpoint<Result>, resolve: () => Answer<Result>) {
-  return HANDLER_FOR[endpoint.method](api(endpoint.path), async () => reply(await resolve()))
+/** A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values. */
+export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ params }) => reply(await resolve(asStrings(params))))
+}
+
+/** MSW types a value as possibly an array or missing; the contract's paths give exactly one string each. */
+function asStrings(params: Record<string, string | readonly string[] | undefined>): PathParams {
+  return Object.fromEntries(Object.entries(params).map(([name, value]) => [name, oneString(name, value)]))
+}
+
+function oneString(name: string, value: string | readonly string[] | undefined) {
+  if (typeof value !== 'string') throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
+  return value
 }
 
 /** Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong. */

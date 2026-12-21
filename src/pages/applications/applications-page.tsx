@@ -1,15 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
 import { applicationsQuery, isOpen } from '@/api/applications'
 import type { OpenApplication, OpenStatus } from '@/api/applications'
-import { Button } from '@/components/button'
 import { CountBadge } from '@/components/badges'
+import { NewEntityButton } from '@/components/new-entity-button'
 import { PageHeader } from '@/components/page-header'
 import { PanelEmpty } from '@/components/panel'
 import { cn } from '@/lib/utils'
 import { ApplicationCard } from './application-card'
 import { ClosedApplications } from './closed-applications'
-import { IconTip } from '@/components/icon-tip'
 
 /** Whose move it is, for the summary under the title. */
 type Waiting = 'you' | 'drafting' | 'compliance'
@@ -38,7 +36,7 @@ export function ApplicationsPage() {
 
   return (
     <>
-      <PageHeader title="Applications" subtitle={<Summary open={open} closedCount={closed.length} />} actions={<NewEntity />} />
+      <PageHeader title="Applications" subtitle={<Summary open={open} closedCount={closed.length} />} actions={<NewEntityButton variant="primary" />} />
       <section aria-labelledby="in-progress" className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-section font-semibold">
           <span id="in-progress">In progress</span>
@@ -49,7 +47,7 @@ export function ApplicationsPage() {
         ))}
         {open.length === 0 && (
           <div className="card flex">
-            <PanelEmpty title="No applications in progress" action={<NewEntity />}>
+            <PanelEmpty title="No applications in progress" action={<NewEntityButton variant="primary" />}>
               Start one to open accounts for another business.
             </PanelEmpty>
           </div>
@@ -72,16 +70,5 @@ function Summary({ open, closedCount }: { open: OpenApplication[]; closedCount: 
       ))}
       <li className="text-ink-muted">· {closedCount} closed</li>
     </ul>
-  )
-}
-
-function NewEntity() {
-  return (
-    <IconTip label="Starting a new entity arrives in slice 2.1.">
-      <Button disabled focusableWhenDisabled>
-        <Plus aria-hidden="true" className="size-4" />
-        New entity
-      </Button>
-    </IconTip>
   )
 }

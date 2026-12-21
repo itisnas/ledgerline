@@ -160,4 +160,43 @@ describe('Your entities', () => {
     // Assert
     expect(await screen.findByText('No entities yet')).toBeDefined()
   })
+
+  it('“New entity” starts a draft and opens its overview', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+
+    // Assert
+    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+  })
+
+  it('a new draft shows no type until its Entity type section is done', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+
+    // Assert
+    await screen.findByText(/^Page at \/onboarding\//)
+    expect((await screen.findAllByRole('row', { name: /^New entity/ })).map((newRow) => within(newRow).getAllByRole('cell')[0].textContent)).toEqual(['—'])
+  })
+
+  it('“New sub-account” names the slice that turns it on', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+    const newSubAccount = screen.getByRole('button', { name: 'New sub-account' })
+
+    // Act
+    await userEvent.hover(newSubAccount)
+
+    // Assert
+    expect(newSubAccount.getAttribute('aria-disabled')).toBe('true')
+    expect((await screen.findByRole('tooltip')).textContent).toBe('New sub-accounts arrive in slice 4.9.')
+  })
 })

@@ -143,17 +143,16 @@ describe('Entity switcher', () => {
     expect(await screen.findByText('Global dashboard')).toBeDefined()
   })
 
-  it('names the slice that turns on New entity', async () => {
+  it('“New entity” starts a draft, opens its overview and closes', async () => {
     // Arrange
     await openSwitcher()
-    const newEntity = screen.getByRole('button', { name: 'New entity' })
 
     // Act
-    await userEvent.hover(newEntity)
+    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
-    expect(newEntity.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('Starting a new entity arrives in slice 2.1.')
+    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+    expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
   })
 
   it('puts focus in the search box, ready to type', async () => {

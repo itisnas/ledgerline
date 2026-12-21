@@ -95,3 +95,16 @@ Decided 21/12/26:
 - **Role pills keep their icon**, as in the dashboard's entities table, although the board's popover draws text only: one role badge everywhere.
 - **No layout-shift test for opening it:** the popover is an overlay in a portal, and the metric ignores shifts within 500ms of a click, so the test could never fail.
 - **shadcn Popover added** with the CLI; `src/components/popover.tsx` gives it the board's look.
+
+## Slice 2.1: Application overview, Draft
+
+- **Paths can take parameters.** `GET /applications/:id` is the first endpoint with one: the client fills `:id` from `apiClient.get(endpoint, signal, { id })` and throws if a value is missing, mock routes receive the values, and the OpenAPI document writes `/applications/{id}` with a required string parameter.
+- **"+ New entity" calls `POST /applications`**, which starts a Draft called "New entity" and its entity, then opens the overview. It works from the switcher, the Applications page and the global dashboard, whose "Your entities" header now has it beside "+ New sub-account" (disabled until slice 4.9), as on the canvas.
+- **An entity has no type until its Entity type section is done**, so a new draft shows "—" in the dashboard's Type column and no type on its overview, rather than a placeholder that reads as fact.
+- **An application records when it was last saved** (`savedAt`), and the mock database moved to version 4. The header shows it as a date and time ("Last saved 11/12/26 at 15:02"), as the board's More information variant does, rather than "2 min ago": slice 1.6 chose plain dates for the same kind of line on the Applications cards, and one style across both pages reads better than relative times next to fixed ones.
+- **Only the Draft overview is built.** Every other status shows its name and a panel naming the slice that builds its view (Submitted 2.8; In review, More information needed and Rejected 2.9; Approved 3.8).
+- **Disabled until their slices:** "Explore what you’ll get" (the banking preview, 4.6) with a tooltip, and "Submit application" with its reason beside it ("Complete all sections to submit", or "Submitting arrives in slice 2.8." once every section is done).
+- **The overview sits under Applications**, as on the board: its breadcrumb reads "Applications / Mu Trading" and the sidebar marks Applications. A route says so with `staticData.trail`, and a loader that returns `{ title }` names its own page.
+- **Mu Trading keeps two sections in progress** (People and Verify your identity), as the Applications board needs for Andrew's own ID check, where the overview board draws only People in progress. The overview's legend reads "3 complete · 2 in progress · 2 not started".
+- **The contact's role and hours are fixed copy**, as the demo has one onboarding team.
+- **Fixed: a reset kept entities and activity added since.** The seed handed out its own arrays, so writes changed the seed; it is now a deep copy.

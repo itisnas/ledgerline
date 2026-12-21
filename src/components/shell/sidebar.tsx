@@ -13,7 +13,7 @@ import { plural } from '@/lib/format'
 import type { ShellEntity } from '@/lib/static-shell'
 import { cn } from '@/lib/utils'
 import { EntitySwitcher } from './entity-switcher'
-import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem } from './nav-items'
+import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem, type Trail } from './nav-items'
 
 const HEALTH_LINE: Record<ConnectionStatus, { label: string; dot: string }> = {
   unknown: { label: 'All systems normal', dot: 'bg-success' },
@@ -33,7 +33,7 @@ function RailTip({ rail, label, children }: { rail: boolean; label: string; chil
   )
 }
 
-function NavLink({ item, rail }: { item: NavItem; rail: boolean }) {
+function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: Trail }) {
   const Icon = item.icon
   const countClass = rail ? 'absolute end-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
   return (
@@ -41,6 +41,7 @@ function NavLink({ item, rail }: { item: NavItem; rail: boolean }) {
       <Link
         {...item.link}
         activeOptions={{ exact: item.exact }}
+        aria-current={item.trail && item.trail === trail ? 'page' : undefined}
         aria-label={rail ? item.label : undefined}
         className={cn('nav-item', rail ? 'nav-item-rail' : 'nav-item-tab')}
       >
@@ -151,6 +152,8 @@ type SidebarProps = {
   rail: boolean
   /** Absent when the window is too narrow for the full sidebar. */
   onToggleRail?: () => void
+  /** The page's trail, which marks its nav item active. */
+  trail?: Trail
 }
 
 /** "14 entities", or "1 application" while none is live yet (first-time board). */
@@ -160,7 +163,7 @@ function entitiesCaption(entities: Entity[]) {
   return `${count} ${count === 1 ? 'entity' : 'entities'}`
 }
 
-export function Sidebar({ entity, rail, onToggleRail }: SidebarProps) {
+export function Sidebar({ entity, rail, onToggleRail, trail }: SidebarProps) {
   const name = entity?.name ?? 'All entities'
   const { data: entities } = useQuery(entitiesQuery())
   // Blank until the list loads; the caption line keeps its height either way.
@@ -174,7 +177,7 @@ export function Sidebar({ entity, rail, onToggleRail }: SidebarProps) {
 
       <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
         {items.map((item) => (
-          <NavLink key={item.label} item={item} rail={rail} />
+          <NavLink key={item.label} item={item} rail={rail} trail={trail} />
         ))}
       </div>
 

@@ -9,7 +9,7 @@ import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from './client'
 import { DEMO_EMAIL, DEMO_PASSWORD, endpoints, type Endpoint } from './contract'
-import { openApiDocument } from './openapi'
+import { openApiDocument, openApiPath } from './openapi'
 
 const server = setupServer(...handlers)
 
@@ -73,7 +73,41 @@ describe('the API contract', () => {
     expect(validation.errors).toBeUndefined()
     expect(document.openapi).toBe('3.1.0')
     for (const endpoint of Object.values(endpoints)) {
-      expect(document.paths[endpoint.path], endpoint.path).toHaveProperty(endpoint.method.toLowerCase())
+      const path = openApiPath(endpoint.path)
+      expect(document.paths[path], path).toHaveProperty(endpoint.method.toLowerCase())
     }
+  })
+
+  it('a path parameter appears in OpenAPI’s braces, as a required string', () => {
+    // Act
+    const read = openApiDocument().paths['/applications/{id}']
+
+    // Assert
+    expect(read.get).toHaveProperty('parameters', [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }])
+  })
+
+  it('the client puts path parameters into the URL, encoded', async () => {
+    // Arrange: capture the path the request reaches.
+    let reached = ''
+    server.use(
+      http.get(api('/applications/:id'), ({ request }) => {
+        reached = new URL(request.url).pathname
+        return HttpResponse.json({ message: 'stop here' }, { status: 404 })
+      }),
+    )
+
+    // Act
+    await apiClient.get(endpoints.application, undefined, { id: 'a b/c' }).catch(() => undefined)
+
+    // Assert
+    expect(reached.endsWith('/applications/a%20b%2Fc')).toBe(true)
+  })
+
+  it('the client refuses a path with a parameter left out, rather than call the wrong URL', async () => {
+    // Act
+    const result = apiClient.get(endpoints.application)
+
+    // Assert
+    await expect(result).rejects.toThrow('/applications/:id needs a value for :id')
   })
 })

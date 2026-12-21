@@ -1,10 +1,10 @@
 import { endpoints, type EmailChallenge, type Me } from '@/api/contract'
-import { read, write, type PendingSignUp, type StoredEntity } from '../db'
+import { read, write, type PendingSignUp } from '../db'
 import { SAM_ID } from '../user-ids'
 import { latency, route, routeWithBody } from '../http'
 import { firstName } from '@/lib/format'
 import { problem } from '../responses'
-import { newApplication, newReference } from '../seed-applications'
+import { startDraft } from './applications'
 import { codeProblem, userWithEmail } from './auth'
 
 const noPendingSignUp = () => problem(401, 'Sign up again', { detail: 'Fill in the sign-up form first.' })
@@ -25,22 +25,10 @@ function isTaken(email: string) {
 /** A new client and their first Draft application, named after them since the form asks no business name. */
 function createAccount(pending: PendingSignUp): Me {
   const user: Me = { id: `u-${crypto.randomUUID()}`, ...pending, kind: 'client' }
-  const now = new Date().toISOString()
-  const entity: StoredEntity = {
-    id: crypto.randomUUID(),
-    name: `${firstName(pending.name)}’s business`,
-    type: 'Company',
-    status: 'Draft',
-    role: 'Administrator',
-    updatedAt: now,
-    userId: user.id,
-  }
-  const application = newApplication({ id: entity.id, reference: newReference(now), entityName: entity.name, userId: user.id, startedAt: now })
   write((db) => {
     db.users.push(user)
-    db.entities.push(entity)
-    db.applications.push(application)
   })
+  startDraft(user.id, `${firstName(pending.name)}’s business`)
   return user
 }
 
