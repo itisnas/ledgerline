@@ -8,9 +8,11 @@ import { entitiesQuery, isApplication } from '@/api/entities'
 import { CountBadge } from '@/components/badges'
 import { Logo, LogoMark } from '@/components/logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
+import { PopoverTrigger } from '@/components/popover'
 import { plural } from '@/lib/format'
 import type { ShellEntity } from '@/lib/static-shell'
 import { cn } from '@/lib/utils'
+import { EntitySwitcher } from './entity-switcher'
 import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem } from './nav-items'
 
 const HEALTH_LINE: Record<ConnectionStatus, { label: string; dot: string }> = {
@@ -58,12 +60,10 @@ function EntityTile({ name }: { name: string }) {
   )
 }
 
-// ponytail: the switcher popover arrives in slice 1.7.
 function SwitcherCard({ name, caption }: { name: string; caption: string }) {
-  return (
+  const card = (
     <button
       type="button"
-      aria-haspopup="menu"
       aria-label={`Switch entity, current: ${name}, ${caption}`}
       className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-[7px] text-start hover:bg-paper"
     >
@@ -74,6 +74,11 @@ function SwitcherCard({ name, caption }: { name: string; caption: string }) {
       </span>
       <ChevronsUpDown aria-hidden="true" className="size-4 text-ink-muted" />
     </button>
+  )
+  return (
+    <EntitySwitcher side="bottom">
+      <PopoverTrigger render={card} />
+    </EntitySwitcher>
   )
 }
 
@@ -94,11 +99,17 @@ function RailHeader({ name }: { name: string }) {
       <Link to="/" aria-label="Ledgerline home" className="grid h-8 place-items-center rounded-md">
         <LogoMark />
       </Link>
-      <RailTip rail label={name}>
-        <button type="button" aria-haspopup="menu" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
-          <EntityTile name={name} />
-        </button>
-      </RailTip>
+      <EntitySwitcher side="inline-end">
+        <RailTip rail label={name}>
+          <PopoverTrigger
+            render={
+              <button type="button" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
+                <EntityTile name={name} />
+              </button>
+            }
+          />
+        </RailTip>
+      </EntitySwitcher>
     </>
   )
 }

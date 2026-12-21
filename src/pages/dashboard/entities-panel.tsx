@@ -1,9 +1,9 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, linkOptions, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { entitiesQuery, isApplication } from '@/api/entities'
-import { APPLICATION_SECTIONS, type Entity } from '@/api/contract'
+import { entitiesQuery, entityLink, isApplication, onboardingPercent } from '@/api/entities'
+import type { Entity } from '@/api/contract'
 import { RoleBadge, StatusBadge } from '@/components/badges'
 import { Panel, PanelEmpty, Skeleton } from '@/components/panel'
 import { formatDate, plural } from '@/lib/format'
@@ -14,12 +14,6 @@ const HEADING_ID = 'your-entities'
 const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
 const SKELETON_ROWS = 13
-
-/** An application opens its overview; any other entity opens its dashboard. */
-function linkTo(entity: Entity) {
-  if (isApplication(entity)) return linkOptions({ to: '/onboarding/$appId', params: { appId: entity.id } })
-  return linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } })
-}
 
 /** The table, narrowed to the pressed stat card's entities when `filter` is set. */
 export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
@@ -123,7 +117,7 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
   const navigate = useNavigate()
   return (
     <tr
-      onClick={() => void navigate(linkTo(entity))}
+      onClick={() => void navigate(entityLink(entity))}
       // Collapsed rows leave the accessibility tree in browsers; aria-hidden says so everywhere.
       aria-hidden={!shown || undefined}
       className={cn('entities-row', entity.parentId && 'bg-subrow', !shown && 'collapse')}
@@ -149,7 +143,7 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
 function NameLink({ entity }: { entity: Entity }) {
   // The whole row is clickable; the link is how a keyboard opens it.
   return (
-    <Link {...linkTo(entity)} onClick={(event) => event.stopPropagation()} className="truncate hover:underline">
+    <Link {...entityLink(entity)} onClick={(event) => event.stopPropagation()} className="truncate hover:underline">
       {entity.name}
     </Link>
   )
@@ -205,7 +199,7 @@ function ChildName({ entity }: { entity: Entity }) {
 
 function Progress({ entity }: { entity: Entity }) {
   if (entity.sectionsComplete === undefined) return <span className="text-ink-muted">—</span>
-  const percent = Math.round((entity.sectionsComplete / APPLICATION_SECTIONS) * 100)
+  const percent = onboardingPercent(entity)
   return (
     <span className="flex items-center gap-2">
       <span aria-hidden="true" className="h-1 w-12 overflow-hidden rounded-full bg-neutral-bg">

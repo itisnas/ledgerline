@@ -438,6 +438,11 @@
     @apply font-medium text-primary-text hover:underline;
   }
 
+  /* A row in the entity switcher: the board's menu item, paper on hover and for the current entity. */
+  .switcher-item {
+    @apply flex min-h-8 items-center gap-2.5 rounded-[7px] px-2.5 text-table text-ink outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-paper;
+  }
+
 }
 
 /* shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay untouched. */

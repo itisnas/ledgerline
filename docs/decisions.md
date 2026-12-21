@@ -86,3 +86,12 @@ Decided 21/12/26:
 - **Where the board's wording is one-off, the cards use a rule:** every all-verified ID check list says "Everyone named in the application has been verified", a section in progress links "Continue" and one not started "Start", and the closed table shows the full entity type ("Private limited company"). Mu Trading is a private limited company, as on the canvas, not a sole trader as in the spec's seed table.
 - **"New entity" and ID-check "Resend" are disabled until their slices** (2.1 and 2.5), each with a tooltip naming the slice (user decision). Links to the overview and sections go to their placeholder pages.
 - **shadcn's Avatar and Table** were added with the CLI and are styled by our wrappers `src/components/avatar.tsx` and `table.tsx`.
+
+## Slice 1.7: Entity switcher popover
+
+- **Onboarding rows show their status, not a Preview badge** (canvas wins): the board's "In onboarding" rows read "In review", "Action required" and "Draft · 43%", and the board adds an "Inactive" group (closed entities, then rejected applications) that the spec doesn't list.
+- **Onboarding rows open the application's overview** for now: the banking preview they lead to in the spec arrives in slice 4.6, and `/e/$entityId` turns applications away until then. The dashboard's table uses the same link (`entityLink`).
+- **Live rows show the role, not a status badge** (canvas wins over the spec's "each with status badge and the user’s role"): every live entity is Active, so the badge would say nothing.
+- **Role pills keep their icon**, as in the dashboard's entities table, although the board's popover draws text only: one role badge everywhere.
+- **No layout-shift test for opening it:** the popover is an overlay in a portal, and the metric ignores shifts within 500ms of a click, so the test could never fail.
+- **shadcn Popover added** with the CLI; `src/components/popover.tsx` gives it the board's look.

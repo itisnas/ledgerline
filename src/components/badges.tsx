@@ -11,7 +11,8 @@ const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-neutral-bg text-neutral',
 }
 
-export function StatusBadge({ status, className }: { status: Status; className?: string }) {
+/** The status in its tone. `label` replaces the text, e.g. "Draft · 43%". */
+export function StatusBadge({ status, label, className }: { status: Status; label?: string; className?: string }) {
   return (
     <span
       className={cn(
@@ -21,7 +22,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
         className,
       )}
     >
-      {status}
+      {label ?? status}
     </span>
   )
 }
