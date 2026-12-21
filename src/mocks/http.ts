@@ -20,12 +20,24 @@ export function setLatency(on: boolean) {
   latencyOn = on
 }
 
+/** Every random choice in the mock goes through here, so tests can pin it. */
+export let random = Math.random
+export function setRandom(fn: () => number) {
+  random = fn
+}
+
+let slowdown = () => 1
+/** Degraded mode triples latency; set from health.ts to avoid an import cycle. */
+export function setSlowdown(fn: () => number) {
+  slowdown = fn
+}
+
 /** Wait like a real backend: a range per endpoint, plus an occasional 2–3s tail on non-critical calls. */
 export async function latency(kind: LatencyKind = 'default') {
   if (!latencyOn) return
   const [min, max] = LATENCY[kind]
-  const tail = kind !== 'critical' && Math.random() < 0.03
-  await delay(tail ? 2000 + Math.random() * 1000 : min + Math.random() * (max - min))
+  const tail = kind !== 'critical' && random() < 0.03
+  await delay((tail ? 2000 + random() * 1000 : min + random() * (max - min)) * slowdown())
 }
 
 export function problem(status: number, title: string, extra: Omit<Problem, 'status' | 'title'> = {}, headers?: HeadersInit) {

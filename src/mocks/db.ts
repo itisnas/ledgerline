@@ -1,4 +1,4 @@
-import type { Me } from '@/api/types'
+import type { DemoHealth, Me } from '@/api/types'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
@@ -9,6 +9,7 @@ export type Db = {
   seededAt: string
   sessionUserId: string | null
   users: Me[]
+  health: DemoHealth
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
   idempotency: Record<string, StoredResponse>
 }
@@ -25,6 +26,7 @@ export function seed(): Db {
       { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
       { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
     ],
+    health: { mode: 'healthy', partialService: 'fx', schedule: null },
     idempotency: {},
   }
 }
@@ -34,7 +36,7 @@ function load(): Db {
     const raw = localStorage.getItem(DB_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Db
-      if (parsed.version === 1) return parsed
+      if (parsed.version === 1) return { ...seed(), ...parsed, health: parsed.health ?? seed().health }
     }
   } catch {
     // Corrupt or unavailable storage: start from the seed.

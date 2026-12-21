@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useConnection } from '@/api/connection'
 import { CountBadge } from '@/components/badges'
 import { Logo, LogoMark } from '@/components/logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -125,7 +126,9 @@ function BottomLinks({ rail }: { rail: boolean }) {
     { link: linkOptions({ to: '/legal' }), label: 'Legal', icon: Scale },
     { link: linkOptions({ to: '/help' }), label: 'Help & Support', icon: CircleHelp },
   ]
-  const health = 'All systems normal'
+  const { status } = useConnection()
+  const health = status === 'down' ? 'Outage' : status === 'degraded' ? 'Degraded' : 'All systems normal'
+  const dot = status === 'down' ? 'bg-danger' : status === 'degraded' ? 'bg-warning' : 'bg-success'
   return (
     <div className="flex flex-col gap-0.5">
       <RailTip rail={rail} label={health}>
@@ -134,7 +137,7 @@ function BottomLinks({ rail }: { rail: boolean }) {
           aria-label={rail ? health : undefined}
           className={cn('flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted', rail && 'justify-center px-0')}
         >
-          <span className="size-2 shrink-0 rounded-full bg-success" />
+          <span className={cn('size-2 shrink-0 rounded-full', dot)} />
           {!rail && <span>{health}</span>}
         </div>
       </RailTip>

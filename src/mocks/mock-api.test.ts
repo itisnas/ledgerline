@@ -1,12 +1,13 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
 import { retryDelay, shouldRetry } from '@/api/query-client'
 import type { Me } from '@/api/types'
 import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
 import { handlers } from './handlers'
-import { api, idempotent } from './http'
+import { serviceOf } from './health'
+import { api, idempotent, setRandom } from './http'
 
 let writes = 0
 const server = setupServer(
@@ -33,6 +34,7 @@ beforeEach(() => {
   localStorage.clear()
   reset()
   writes = 0
+  setRandom(Math.random)
 })
 afterEach(() => server.resetHandlers())
 
@@ -106,5 +108,68 @@ describe('query defaults', () => {
 
   it('backs off 1s, 2s, 4s, capped at 10s', () => {
     expect([0, 1, 2, 3, 4].map(retryDelay)).toEqual([1000, 2000, 4000, 8000, 10_000])
+  })
+})
+
+describe('health modes', () => {
+  const setHealth = (body: object) => apiClient.put('/__demo/health', body)
+  const status = (path: string) => apiClient.get(path).then(() => 200, (e: ApiError) => e.status)
+
+  it('Down: every /api request is 503 with Retry-After 30; /health and /__demo still answer', async () => {
+    await setHealth({ mode: 'down' })
+    const err = (await apiClient.get('/me').catch((e: unknown) => e)) as ApiError
+    expect(err.status).toBe(503)
+    expect(err.retryAfter).toBe(30)
+    expect(await apiClient.get('/health')).toMatchObject({ status: 'down' })
+    expect(await apiClient.get('/__demo/health')).toMatchObject({ mode: 'down' })
+  })
+
+  it('Partial outage fails only the chosen service', async () => {
+    await setHealth({ mode: 'partial', partialService: 'payments' })
+    expect(await status('/entities/acme/payments')).toBe(503)
+    expect(await status('/me')).toBe(200)
+    expect(await apiClient.get('/health')).toMatchObject({ status: 'degraded', services: { payments: 'down', fx: 'ok' } })
+  })
+
+  it('Degraded injects 500/502 for 10% of requests; Flaky 503 for 30%', async () => {
+    await setHealth({ mode: 'degraded' })
+    setRandom(() => 0.02)
+    expect(await status('/me')).toBe(500)
+    setRandom(() => 0.07)
+    expect(await status('/me')).toBe(502)
+    setRandom(() => 0.5)
+    expect(await status('/me')).toBe(200)
+    await setHealth({ mode: 'flaky' })
+    setRandom(() => 0.2)
+    expect(await status('/me')).toBe(503)
+    expect(await apiClient.get('/health')).toMatchObject({ status: 'degraded' })
+  })
+
+  it('a scheduled outage goes down after 60s and comes back after 2 more minutes', async () => {
+    const t0 = Date.now()
+    await setHealth({ scheduleOutage: true })
+    expect(await status('/me')).toBe(200)
+    const spy = vi.spyOn(Date, 'now')
+    spy.mockReturnValue(t0 + 61_000)
+    expect(await status('/me')).toBe(503)
+    spy.mockReturnValue(t0 + 181_000)
+    expect(await status('/me')).toBe(200)
+    expect(read().health.schedule).toBeNull()
+    spy.mockRestore()
+  })
+
+  it('maps paths to services', () => {
+    expect(serviceOf('/fx/quotes')).toBe('fx')
+    expect(serviceOf('/payments/PAY-1/approve')).toBe('payments')
+    expect(serviceOf('/entities/acme/approvals')).toBe('payments')
+    expect(serviceOf('/applications/app-1/submit')).toBe('onboarding')
+    expect(serviceOf('/entities')).toBe('onboarding')
+    expect(serviceOf('/entities/acme/accounts')).toBeNull()
+  })
+
+  it('persists the mode', async () => {
+    await setHealth({ mode: 'down' })
+    reloadFromStorage()
+    expect(read().health.mode).toBe('down')
   })
 })

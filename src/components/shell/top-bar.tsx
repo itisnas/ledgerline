@@ -3,6 +3,7 @@ import { Link, type LinkOptions } from '@tanstack/react-router'
 import { Bell, ChevronRight, Moon, Settings, Shield, Sun } from 'lucide-react'
 import { Fragment } from 'react'
 import { CountBadge } from '@/components/badges'
+import { DemoControls } from '@/components/demo-controls'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { setThemePreference, useResolvedTheme } from '@/lib/preferences'
 import { meQuery } from '@/api/session'
 import { BELL_COUNT, type ShellEntity } from '@/lib/static-shell'
+import { StatusBanner } from './status-banner'
 
 export type Crumb = { label: string; link?: LinkOptions }
 
@@ -113,7 +115,7 @@ export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEnti
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
       <Breadcrumb crumbs={crumbs} />
       <div className="flex items-center gap-2">
-        {/* ponytail: the bell popover arrives in slice 6.4, Demo controls in 0.6. */}
+        {/* ponytail: the bell popover arrives in slice 6.4. */}
         <IconTip label="Notifications">
           <Button variant="ghost" size="icon" aria-label={`Notifications, ${BELL_COUNT} new`} className="relative">
             <Bell className="size-[18px]" />
@@ -124,14 +126,10 @@ export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEnti
           </Button>
         </IconTip>
         <ThemeToggle />
-        <button
-          type="button"
-          className="inline-flex h-8 items-center rounded-full border border-dashed border-control px-3 text-[12.5px] font-medium text-ink-muted hover:text-ink"
-        >
-          Demo
-        </button>
+        <DemoControls />
         <AvatarMenu entity={entity} />
       </div>
+      <StatusBanner />
     </header>
   )
 }

@@ -13,10 +13,21 @@ export type Me = {
 }
 
 export type ServiceStatus = 'ok' | 'degraded' | 'down'
+export type Service = 'payments' | 'fx' | 'onboarding'
 export type Health = {
   status: ServiceStatus
-  services: { payments: ServiceStatus; fx: ServiceStatus; onboarding: ServiceStatus }
+  services: Record<Service, ServiceStatus>
   checkedAt: string
+}
+
+export type HealthMode = 'healthy' | 'degraded' | 'flaky' | 'partial' | 'down'
+/** Demo controls: how the mock backend misbehaves. */
+export type DemoHealth = {
+  mode: HealthMode
+  /** The one service that fails in a partial outage. */
+  partialService: Service
+  /** A scheduled outage, as epoch ms. */
+  schedule: { downAt: number; upAt: number } | null
 }
 
 /** RFC 9457 problem details; `errors` maps field paths to messages for forms. */
