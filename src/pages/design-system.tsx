@@ -10,12 +10,8 @@ import { Button } from '@/components/ui/button'
 import { CURRENCIES, type Currency } from '@/lib/money'
 import { STATUS_TONES, type Status, type Tone } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import {
-  getThemePreference,
-  setThemePreference,
-  useResolvedTheme,
-  type ThemePreference,
-} from '@/lib/preferences'
+import { ThemeSwitch } from '@/components/theme-switch'
+import { useResolvedTheme } from '@/lib/preferences'
 
 // Matches canvas board 0 ("Design system").
 
@@ -313,28 +309,6 @@ function PanelSection() {
         </div>
       </div>
     </Section>
-  )
-}
-
-function ThemeSwitch() {
-  const [pref, setPref] = useState<ThemePreference>(getThemePreference)
-  return (
-    <div role="radiogroup" aria-label="Theme" className="inline-flex gap-0.5 rounded-[9px] bg-neutral-bg p-0.5">
-      {(['light', 'dark', 'system'] as const).map((t) => (
-        <button
-          key={t}
-          role="radio"
-          aria-checked={pref === t}
-          onClick={() => {
-            setThemePreference(t)
-            setPref(t)
-          }}
-          className="h-[26px] rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted capitalize aria-checked:bg-surface aria-checked:text-ink aria-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)]"
-        >
-          {t}
-        </button>
-      ))}
-    </div>
   )
 }
 

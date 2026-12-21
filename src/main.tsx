@@ -1,21 +1,31 @@
+import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DirectionProvider } from '@/components/ui/direction'
 import { Toaster } from '@/components/ui/sonner'
 import { getDirection, watchSystemTheme } from '@/lib/preferences'
-import { DesignSystemPage } from '@/pages/design-system'
-import { App } from './App.tsx'
+import { routeTree } from './routeTree.gen'
 import './index.css'
 
 watchSystemTheme()
 
-// ponytail: two pages, a pathname check. TanStack Router replaces this in slice 0.4.
-const path = '/' + location.pathname.slice(import.meta.env.BASE_URL.length)
+const router = createRouter({
+  routeTree,
+  basepath: import.meta.env.BASE_URL,
+  defaultPreload: 'intent',
+  scrollRestoration: true,
+})
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DirectionProvider direction={getDirection()}>
-      {path.startsWith('/design-system') ? <DesignSystemPage /> : <App />}
+      <RouterProvider router={router} />
       <Toaster />
     </DirectionProvider>
   </StrictMode>,
