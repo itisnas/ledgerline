@@ -1,9 +1,7 @@
-import { HttpResponse, http } from 'msw'
-import { ROLES, TIME_SPEEDS, type DemoHealthUpdate, type DemoSettingsUpdate } from '@/api/types'
+import { endpoints, type DemoHealthUpdate, type DemoSettingsUpdate } from '@/api/contract'
 import { read, reset, write, type Db } from '../db'
 import { currentHealth } from '../health'
-import { api } from '../http'
-import { problem } from '../responses'
+import { route, routeWithBody } from '../http'
 
 const OUTAGE_STARTS_IN_MS = 60_000
 const OUTAGE_LASTS_MS = 120_000
@@ -29,13 +27,6 @@ function applyHealthUpdate(db: Db, update: DemoHealthUpdate) {
   }
 }
 
-/** The request body comes from outside, so anything it names must be a role or speed we know. */
-function isValidSettingsUpdate(update: DemoSettingsUpdate) {
-  if (update.role && !ROLES.includes(update.role.role)) return false
-  if (update.timeSpeed && !TIME_SPEEDS.includes(update.timeSpeed)) return false
-  return true
-}
-
 function applySettingsUpdate(db: Db, update: DemoSettingsUpdate) {
   if (update.role) db.demo.roles[update.role.entityId] = update.role.role
   if (update.timeSpeed) db.demo.timeSpeed = update.timeSpeed
@@ -43,31 +34,28 @@ function applySettingsUpdate(db: Db, update: DemoSettingsUpdate) {
 
 // Demo controls. Never delayed and never affected by outages.
 export const demoHandlers = [
-  http.get(api('/__demo/health'), () => HttpResponse.json(currentHealth())),
+  route(endpoints.demoHealth, () => currentHealth()),
 
-  http.put(api('/__demo/health'), async ({ request }) => {
-    const update = (await request.json()) as DemoHealthUpdate
+  routeWithBody(endpoints.updateDemoHealth, (update) => {
     write((db) => applyHealthUpdate(db, update))
-    return HttpResponse.json(currentHealth())
+    return currentHealth()
   }),
 
-  http.get(api('/__demo/settings'), () => HttpResponse.json(read().demo)),
+  route(endpoints.demoSettings, () => read().demo),
 
-  http.put(api('/__demo/settings'), async ({ request }) => {
-    const update = (await request.json()) as DemoSettingsUpdate
-    if (!isValidSettingsUpdate(update)) return problem(400, 'Unknown role or time speed')
+  routeWithBody(endpoints.updateDemoSettings, (update) => {
     write((db) => applySettingsUpdate(db, update))
-    return HttpResponse.json(read().demo)
+    return read().demo
   }),
 
   // Back to the seed: every change gone, health Healthy, settings back to normal.
-  http.post(api('/__demo/reset'), () => {
+  route(endpoints.resetDemo, () => {
     // Resets the demo data, not the presenter: whoever is signed in stays signed in.
     const signedIn = read().sessionUserId
     reset()
     write((db) => {
       db.sessionUserId = signedIn
     })
-    return HttpResponse.json(read().demo)
+    return read().demo
   }),
 ]

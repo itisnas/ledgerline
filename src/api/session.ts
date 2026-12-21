@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient } from './client'
-import type { DemoHealth, DemoSettings, Health, Me } from './types'
+import { endpoints } from './contract'
 
 export const sessionKeys = {
   me: ['me'],
@@ -12,28 +12,28 @@ export const sessionKeys = {
 export function meQuery() {
   return queryOptions({
     queryKey: sessionKeys.me,
-    queryFn: ({ signal }) => apiClient.get<Me>('/me', signal),
+    queryFn: ({ signal }) => apiClient.get(endpoints.me, signal),
   })
 }
 
 export function healthQuery() {
   return queryOptions({
     queryKey: sessionKeys.health,
-    queryFn: ({ signal }) => apiClient.get<Health>('/health', signal),
+    queryFn: ({ signal }) => apiClient.get(endpoints.health, signal),
   })
 }
 
 export function demoHealthQuery() {
   return queryOptions({
     queryKey: sessionKeys.demoHealth,
-    queryFn: () => apiClient.get<DemoHealth>('/__demo/health'),
+    queryFn: () => apiClient.get(endpoints.demoHealth),
   })
 }
 
 export function demoSettingsQuery() {
   return queryOptions({
     queryKey: sessionKeys.demoSettings,
-    queryFn: () => apiClient.get<DemoSettings>('/__demo/settings'),
+    queryFn: () => apiClient.get(endpoints.demoSettings),
   })
 }
 

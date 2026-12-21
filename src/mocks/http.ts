@@ -1,19 +1,53 @@
-import { delay, type HttpResponseResolver } from 'msw'
+import { delay, http, type HttpResponseResolver } from 'msw'
+import type { z } from 'zod'
+import { API_PREFIX, type Endpoint, type EndpointWithBody } from '@/api/contract'
 import { read, write } from './db'
 import { currentHealth } from './health'
 import { random } from './random'
 import { problem } from './responses'
 
-const API_PREFIX = `${import.meta.env.BASE_URL}api/v1`
+const BASE = `${import.meta.env.BASE_URL}${API_PREFIX}`
 
 /** A mock route under the app's base path, as a same-origin API would be. */
 export function api(path: string) {
-  return API_PREFIX + path
+  return BASE + path
 }
 
-/** The path after /api/v1, e.g. "/me". */
+const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put }
+
+/** A mock handler's answer: the body its contract promises, or an error response. */
+type Answer<Result> = Result | Response | Promise<Result | Response>
+
+function reply<Result>(result: Result | Response) {
+  return result instanceof Response ? result : Response.json(result)
+}
+
+/** A mock route for a contract endpoint that takes no request body. */
+export function route<Result>(endpoint: Endpoint<Result>, resolve: () => Answer<Result>) {
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), async () => reply(await resolve()))
+}
+
+/** Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong. */
+function fieldErrors(error: z.ZodError) {
+  return Object.fromEntries(error.issues.map((issue) => [issue.path.join('.') || 'body', issue.message]))
+}
+
+/**
+ * A mock route for a contract endpoint that takes a request body. The body is checked against the
+ * contract first: one that isn't JSON, or breaks the contract, gets a 400 naming each bad field.
+ */
+export function routeWithBody<Result, Body>(endpoint: EndpointWithBody<Result, Body>, resolve: (body: Body) => Answer<Result>) {
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request }) => {
+    const json: unknown = await request.json().catch(() => undefined)
+    const body = endpoint.body.safeParse(json)
+    if (!body.success) return problem(400, 'The request doesn’t match the API', { errors: fieldErrors(body.error) })
+    return reply(await resolve(body.data))
+  })
+}
+
+/** The path after the API prefix, e.g. "/me". */
 export function apiPath(request: Request) {
-  return new URL(request.url).pathname.slice(API_PREFIX.length)
+  return new URL(request.url).pathname.slice(BASE.length)
 }
 
 /** Latency in ms. Critical data (session, summaries) is fast; the rest varies. */

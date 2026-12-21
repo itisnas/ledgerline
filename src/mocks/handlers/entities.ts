@@ -1,12 +1,12 @@
-import { HttpResponse, http } from 'msw'
+import { endpoints } from '@/api/contract'
 import { read } from '../db'
-import { api, latency } from '../http'
+import { latency, route } from '../http'
 import { currentUser, signedOut } from './session'
 
 export const entityHandlers = [
-  http.get(api('/entities'), async () => {
+  route(endpoints.entities, async () => {
     await latency()
     if (!currentUser()) return signedOut()
-    return HttpResponse.json(read().entities)
+    return read().entities
   }),
 ]

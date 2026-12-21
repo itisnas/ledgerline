@@ -1,4 +1,4 @@
-import type { Role } from '@/api/types'
+import type { Role } from '@/api/contract'
 
 export type ShellEntity = { id: string; name: string; role: Role; approvals: number }
 

@@ -39,3 +39,19 @@ Decided 21/12/26:
 - **Tests act only as a user would.** They find things by role, name and visible text, and check what a user perceives, including ARIA states such as `aria-busy`. Nothing reads markup, test-only attributes or storage. So skeleton parity is checked on what is drawn, not on boxes in the markup. The e2e suite screenshots each panel in its skeleton (`?state=loading`) and with its content, leaves out what both draw identically, and requires one line of content for each placeholder bar, their middles within 1px. A bar and a line of text never have quite the same height, so edges can't match to 0px. Only the vertical is compared: a bar's width is a placeholder length, not the text's. On a screen, the skeleton and the content come from two loads of the page (`?state=loading`, then without it); the design-system gallery shows each pair side by side. It also checks that every frame keeps its size and that nothing shifts (CLS 0).
 - **Recent activity shows when each event happened as a date and time** ("14/12/26 at 09:41"), as the canvas does, not the spec's "2h ago".
 - **One exception to tests acting as a user:** `src/mocks/mock-api.test.ts` reads and writes `localStorage` directly, because storage is the thing it tests: that the mock database survives a reload, fills in missing fields and reseeds when corrupt.
+
+## API contract (slice 1.3a)
+
+Decided 21/12/26:
+
+- **Slice 1.3a is not in the delivery plan.** It was added on GitHub (#81), before slice 1.4, so every later endpoint starts in the contract.
+- **The contract is zod, not a hand-written OpenAPI file.** `src/api/contract.ts` declares every endpoint (method, path, summary, request and response schemas) and the types are inferred from it. The spec already requires zod, so each shape is written once. `openapi.json` (OpenAPI 3.1) is generated from the contract at build time and published with the site.
+- **No generated client SDK.** `apiClient` takes an endpoint from the contract and returns its response type; TanStack Query does the rest.
+- **Both sides check the contract at runtime.** The mock answers a request body that breaks it with a 400 naming each bad field. The app refuses a response that breaks it, so a backend that drifts fails loudly instead of rendering wrong data.
+- **Tests that send bad requests send them raw** (`src/test/raw-request.ts`), since the typed client can't send a body the contract forbids. So do the failure-mode tests, which only read a status, from any path, including ones with no endpoint yet.
+- **A wrongly typed body is a 400, not a 422.** Before, a non-string MFA code got the form's 422, and sign-in's 400 had its own title. Now the contract answers every malformed body the same way. The UI always sends strings, so no screen changes; the 422 for a string that isn't six digits stays.
+- **Path params wait for slice 1.4.** `Endpoint` has none because no endpoint needs one yet. `/entities/:id/...` will add them.
+- **The failure modes' service table stays as path patterns** (`src/mocks/health.ts`): it routes whole families of paths, most with no endpoint yet, rather than declaring endpoints.
+- **Generic types, kept on purpose.** `Endpoint<Result, Body>` and the client's and mock's generic parameters are what let a call site get its types from the contract with nothing written by hand. They stay one level deep, and no other code needs to write them.
+- **`tsconfig.node.json` uses bundler resolution**, like the app, so `vite.config.ts` can import the contract to build `openapi.json`. Vite bundles the config, so that is how it really resolves.
+- **New dev dependency `@seriousme/openapi-schema-validator`**, for the test that the document is valid OpenAPI 3.1. `pnpm audit` found no vulnerabilities.

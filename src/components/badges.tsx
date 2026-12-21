@@ -1,6 +1,6 @@
 import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { Role } from '@/api/types'
+import type { Role } from '@/api/contract'
 import { STATUS_TONE, type Status, type Tone } from '@/lib/status'
 
 const TONE_CLASS: Record<Tone, string> = {

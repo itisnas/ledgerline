@@ -2,6 +2,7 @@ import { MutationObserver, type QueryClient } from '@tanstack/react-query'
 import { createCollection, localOnlyCollectionOptions, useLiveQuery } from '@tanstack/react-db'
 import { queryCollectionOptions } from '@tanstack/query-db-collection'
 import { ApiError, apiClient } from './client'
+import type { Endpoint } from './contract'
 
 /**
  * The optimistic-write pattern every screen that creates things uses (spec: “Writes never fail silently”).
@@ -21,8 +22,10 @@ type Row = { id: string }
 type Options<T extends Row> = {
   /** Also the query key, so it must be unique. */
   name: string
-  /** The API path that lists the rows (GET) and creates one (POST). */
-  path: string
+  /** Lists the rows. */
+  list: Endpoint<T[]>
+  /** Creates one row, sent as the body, and answers with the server's copy. */
+  create: Endpoint<T, T>
   queryClient: QueryClient
   /** The screen's sort. A failed row is sorted with the rest, so it stays where it was. */
   order: (a: T, b: T) => number
@@ -43,9 +46,9 @@ function isWriteError(error: unknown) {
 }
 
 /** Sends one new row. As a TanStack Query mutation it waits while offline and resumes when back online. */
-function sendRow<T extends Row>(queryClient: QueryClient, path: string, row: T) {
+function sendRow<T extends Row>(queryClient: QueryClient, create: Endpoint<T, T>, row: T) {
   const observer = new MutationObserver(queryClient, {
-    mutationFn: (newRow: T) => apiClient.post<T>(path, newRow, newRow.id),
+    mutationFn: (newRow: T) => apiClient.send(create, newRow, newRow.id),
   })
   return observer.mutate(row)
 }
@@ -60,19 +63,19 @@ function createFailedWrites<T extends Row>(name: string) {
 type FailedWrites<T extends Row> = ReturnType<typeof createFailedWrites<T>>
 
 /** The rows the server has, plus the ones still being sent. */
-function createServerRows<T extends Row>({ name, path, queryClient }: Options<T>, failed: FailedWrites<T>) {
+function createServerRows<T extends Row>({ name, list, create, queryClient }: Options<T>, failed: FailedWrites<T>) {
   return createCollection(
     queryCollectionOptions({
       id: name,
       queryKey: [name],
-      queryFn: () => apiClient.get<T[]>(path),
+      queryFn: () => apiClient.get(list),
       queryClient,
       getKey: (row: T) => row.id,
       onInsert: async ({ transaction, collection }) => {
         for (const { modified } of transaction.mutations) {
           try {
             // The server's copy replaces the optimistic row. No refetch, so a failing GET can't lose a saved row.
-            await collection.utils.writeInsert(await sendRow(queryClient, path, modified))
+            await collection.utils.writeInsert(await sendRow(queryClient, create, modified))
           } catch (error) {
             // Recorded before TanStack DB rolls the optimistic row back, so the row is never missing.
             if (isWriteError(error)) failed.insert({ id: modified.id, row: modified })

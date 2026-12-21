@@ -1,4 +1,4 @@
-import type { Service } from '@/api/types'
+import type { Service } from '@/api/contract'
 import { formatTime } from '@/lib/format'
 
 const UNAVAILABLE: Record<Service, string> = {

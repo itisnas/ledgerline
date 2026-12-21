@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import { demoHealthQuery, sessionKeys } from '@/api/session'
-import { SERVICE_LABEL, SERVICES, type DemoHealth, type DemoHealthUpdate, type Service } from '@/api/types'
+import { endpoints, SERVICE_LABEL, SERVICES, type DemoHealthUpdate, type Service } from '@/api/contract'
 import { Segmented } from '@/components/segmented'
 import { Button } from '@/components/ui/button'
 import { ControlCard } from './control-card'
@@ -16,7 +16,7 @@ function useDemoHealth() {
     refetchInterval: (q) => (q.state.data?.schedule ? 5_000 : false),
   })
   const mutation = useMutation({
-    mutationFn: (update: DemoHealthUpdate) => apiClient.put<DemoHealth>('/__demo/health', update),
+    mutationFn: (update: DemoHealthUpdate) => apiClient.send(endpoints.updateDemoHealth, update),
     onSuccess: (next) => {
       queryClient.setQueryData(sessionKeys.demoHealth, next)
       void queryClient.refetchQueries({ queryKey: sessionKeys.health })

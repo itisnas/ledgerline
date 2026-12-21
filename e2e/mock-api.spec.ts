@@ -12,3 +12,14 @@ test('the production build runs on the mock API in the browser', async ({ page }
   await expect(page.getByRole('menu')).toContainText('Andrew Mensah')
   await expect(page.getByRole('menu')).toContainText('andrew@acmecorp.co.uk')
 })
+
+test('the site publishes its API as an OpenAPI document', async ({ page }) => {
+  // Act
+  const response = await page.goto('/openapi.json')
+
+  // Assert
+  expect(response?.status()).toBe(200)
+  const document = await response?.json()
+  expect(document.openapi).toBe('3.1.0')
+  expect(Object.keys(document.paths)).toContain('/entities')
+})

@@ -1,22 +1,31 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { z } from 'zod'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
 import { retryDelay, shouldRetry } from '@/api/query-client'
-import { DEMO_EMAIL, type DemoSettings, type DemoSettingsUpdate, type Me } from '@/api/types'
+import { DEMO_EMAIL, endpoints, type DemoHealthUpdate, type DemoSettingsUpdate, type Endpoint } from '@/api/contract'
 import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
 import { api, idempotent } from './http'
 import { setRandom } from './random'
+import { sendRaw, statusOf } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 
-const status = (path: string) => apiClient.get(path).then(() => 200, (e: ApiError) => e.status)
+// Test-only endpoints to exercise the shared plumbing.
+const echo: Endpoint<{ n: number; key: string | null }, object> = {
+  method: 'POST',
+  path: '/__test/echo',
+  summary: 'Counts writes and echoes the Idempotency-Key.',
+  body: z.object({}),
+  response: z.object({ n: z.number(), key: z.string().nullable() }),
+}
+const failsWithProblem: Endpoint<unknown> = { method: 'GET', path: '/__test/problem', summary: 'Always a 422.', response: z.unknown() }
 
 let writes = 0
 const server = setupServer(
   ...handlers,
-  // Test-only endpoints to exercise the shared plumbing.
   http.post(
     api('/__test/echo'),
     idempotent(async ({ request }) => {
@@ -49,7 +58,7 @@ afterEach(() => {
 
 describe('mock API', () => {
   it('GET /me returns the signed-in user', async () => {
-    const me = await apiClient.get<Me>('/me')
+    const me = await apiClient.get(endpoints.me)
     expect(me).toMatchObject({ name: 'Andrew Mensah', email: 'andrew@acmecorp.co.uk', kind: 'client' })
   })
 
@@ -57,20 +66,20 @@ describe('mock API', () => {
     write((db) => {
       db.sessionUserId = null
     })
-    await expect(apiClient.get('/me')).rejects.toMatchObject({ status: 401 })
+    await expect(apiClient.get(endpoints.me)).rejects.toMatchObject({ status: 401 })
   })
 
   it('GET /health reports every service', async () => {
-    expect(await apiClient.get('/health')).toMatchObject({ status: 'ok', services: { payments: 'ok', fx: 'ok', onboarding: 'ok' } })
+    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'ok', services: { payments: 'ok', fx: 'ok', onboarding: 'ok' } })
   })
 
   it('every POST carries an Idempotency-Key, and a repeated key replays without writing twice', async () => {
-    const a = await apiClient.post<{ n: number; key: string }>('/__test/echo', {})
+    const a = await apiClient.send(echo, {})
     expect(a.key).toMatch(/^[0-9a-f-]{36}$/)
-    const b = await apiClient.post<{ n: number }>('/__test/echo', {}, a.key)
+    const b = await apiClient.send(echo, {}, a.key ?? undefined)
     expect(b).toEqual(a)
     expect(writes).toBe(1)
-    const c = await apiClient.post<{ n: number }>('/__test/echo', {})
+    const c = await apiClient.send(echo, {})
     expect(c.n).toBe(2)
   })
 
@@ -81,7 +90,7 @@ describe('mock API', () => {
   })
 
   it('turns problem+json into an ApiError with field errors', async () => {
-    const err = await apiClient.get('/__test/problem').catch((e: unknown) => e)
+    const err = await apiClient.get(failsWithProblem).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect((err as ApiError).problem?.errors).toEqual({ amount: 'Enter an amount' })
   })
@@ -136,47 +145,47 @@ describe('query defaults', () => {
 })
 
 describe('health modes', () => {
-  const setHealth = (body: object) => apiClient.put('/__demo/health', body)
+  const setHealth = (update: DemoHealthUpdate) => apiClient.send(endpoints.updateDemoHealth, update)
 
   it('Down: every /api request is 503 with Retry-After 30; /health and /__demo still answer', async () => {
     await setHealth({ mode: 'down' })
-    const err = (await apiClient.get('/me').catch((e: unknown) => e)) as ApiError
+    const err = (await apiClient.get(endpoints.me).catch((e: unknown) => e)) as ApiError
     expect(err.status).toBe(503)
     expect(err.retryAfter).toBe(30)
-    expect(await apiClient.get('/health')).toMatchObject({ status: 'down' })
-    expect(await apiClient.get('/__demo/health')).toMatchObject({ mode: 'down' })
+    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'down' })
+    expect(await apiClient.get(endpoints.demoHealth)).toMatchObject({ mode: 'down' })
   })
 
   it('Partial outage fails only the chosen service', async () => {
     await setHealth({ mode: 'partial', partialService: 'payments' })
-    expect(await status('/entities/acme/payments')).toBe(503)
-    expect(await status('/me')).toBe(200)
-    expect(await apiClient.get('/health')).toMatchObject({ status: 'degraded', services: { payments: 'down', fx: 'ok' } })
+    expect(await statusOf('/entities/acme/payments')).toBe(503)
+    expect(await statusOf('/me')).toBe(200)
+    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'degraded', services: { payments: 'down', fx: 'ok' } })
   })
 
   it('Degraded injects 500/502 for 10% of requests; Flaky 503 for 30%', async () => {
     await setHealth({ mode: 'degraded' })
     setRandom(() => 0.02)
-    expect(await status('/me')).toBe(500)
+    expect(await statusOf('/me')).toBe(500)
     setRandom(() => 0.07)
-    expect(await status('/me')).toBe(502)
+    expect(await statusOf('/me')).toBe(502)
     setRandom(() => 0.5)
-    expect(await status('/me')).toBe(200)
+    expect(await statusOf('/me')).toBe(200)
     await setHealth({ mode: 'flaky' })
     setRandom(() => 0.2)
-    expect(await status('/me')).toBe(503)
-    expect(await apiClient.get('/health')).toMatchObject({ status: 'degraded' })
+    expect(await statusOf('/me')).toBe(503)
+    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'degraded' })
   })
 
   it('a scheduled outage goes down after 60s and comes back after 2 more minutes', async () => {
     const t0 = Date.now()
     await setHealth({ scheduleOutage: true })
-    expect(await status('/me')).toBe(200)
+    expect(await statusOf('/me')).toBe(200)
     const spy = vi.spyOn(Date, 'now')
     spy.mockReturnValue(t0 + 61_000)
-    expect(await status('/me')).toBe(503)
+    expect(await statusOf('/me')).toBe(503)
     spy.mockReturnValue(t0 + 181_000)
-    expect(await status('/me')).toBe(200)
+    expect(await statusOf('/me')).toBe(200)
     expect(read().health.schedule).toBeNull()
     spy.mockRestore()
   })
@@ -203,7 +212,7 @@ describe('demo settings', () => {
     const update: DemoSettingsUpdate = { role: { entityId: 'acme', role: 'Viewer' } }
 
     // Act
-    const settings = await apiClient.put<DemoSettings>('/__demo/settings', update)
+    const settings = await apiClient.send(endpoints.updateDemoSettings, update)
     reloadFromStorage()
 
     // Assert
@@ -215,14 +224,14 @@ describe('demo settings', () => {
     // Arrange
     const t0 = Date.now()
     const clock = vi.spyOn(Date, 'now').mockReturnValue(t0)
-    await apiClient.put('/__demo/settings', { timeSpeed: 'fast' })
-    await apiClient.put('/__demo/health', { scheduleOutage: true })
+    await apiClient.send(endpoints.updateDemoSettings, { timeSpeed: 'fast' })
+    await apiClient.send(endpoints.updateDemoHealth, { scheduleOutage: true })
 
     // Act
     clock.mockReturnValue(t0 + 13_000)
-    const during = await status('/me')
+    const during = await statusOf('/me')
     clock.mockReturnValue(t0 + 37_000)
-    const after = await status('/me')
+    const after = await statusOf('/me')
 
     // Assert
     expect(during).toBe(503)
@@ -231,22 +240,22 @@ describe('demo settings', () => {
 
   it('rejects a role or time speed it doesn’t know', async () => {
     // Act
-    const badRole = apiClient.put('/__demo/settings', { role: { entityId: 'acme', role: 'Owner' } })
-    const badSpeed = apiClient.put('/__demo/settings', { timeSpeed: 'warp' })
+    const badRole = await sendRaw('PUT', '/__demo/settings', { role: { entityId: 'acme', role: 'Owner' } })
+    const badSpeed = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp' })
 
     // Assert
-    await expect(badRole).rejects.toMatchObject({ status: 400 })
-    await expect(badSpeed).rejects.toMatchObject({ status: 400 })
+    expect(badRole.status).toBe(400)
+    expect(badSpeed.status).toBe(400)
     expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
   })
 
   it('Reset demo data reseeds the database and sets health to Healthy', async () => {
     // Arrange
-    await apiClient.put('/__demo/settings', { role: { entityId: 'acme', role: 'Viewer' }, timeSpeed: 'fast' })
-    await apiClient.put('/__demo/health', { mode: 'down' })
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: 'acme', role: 'Viewer' }, timeSpeed: 'fast' })
+    await apiClient.send(endpoints.updateDemoHealth, { mode: 'down' })
 
     // Act
-    await apiClient.post('/__demo/reset')
+    await apiClient.send(endpoints.resetDemo, undefined)
 
     // Assert
     expect(read().health.mode).toBe('healthy')
@@ -255,9 +264,9 @@ describe('demo settings', () => {
 
   it('Reset demo data keeps the presenter signed in', async () => {
     // Act
-    await apiClient.post('/__demo/reset')
+    await apiClient.send(endpoints.resetDemo, undefined)
 
     // Assert
-    expect((await apiClient.get<Me>('/me')).id).toBe('u-andrew')
+    expect((await apiClient.get(endpoints.me)).id).toBe('u-andrew')
   })
 })

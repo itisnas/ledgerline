@@ -1,4 +1,4 @@
-import type { DemoHealth, HealthMode } from '@/api/types'
+import type { DemoHealth, HealthMode } from '@/api/contract'
 import { formatTime } from '@/lib/format'
 
 export const MODES: { value: HealthMode; label: string; effect: string }[] = [

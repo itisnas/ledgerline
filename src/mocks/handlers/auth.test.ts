@@ -2,10 +2,11 @@ import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { signIn as signInRequest, verifyCode as verify } from '@/api/auth'
 import { ApiError, apiClient } from '@/api/client'
-import type { Me, MfaChallenge } from '@/api/types'
+import { endpoints } from '@/api/contract'
 import { reloadFromStorage, reset } from '../db'
 import { api } from '../http'
 import { handlers } from './index'
+import { sendRaw } from '@/test/raw-request'
 
 const server = setupServer(...handlers)
 
@@ -19,7 +20,7 @@ const signIn = (email: string, password: string) => signInRequest({ email, passw
 describe('sign in', () => {
   it('a new visitor is signed out', async () => {
     // Act
-    const error = await failure(apiClient.get('/me'))
+    const error = await failure(apiClient.get(endpoints.me))
 
     // Assert
     expect(error?.status).toBe(401)
@@ -31,7 +32,7 @@ describe('sign in', () => {
 
     // Assert
     expect(challenge.codeSentTo).toBe('•••• ••• 4821')
-    expect(await apiClient.get<MfaChallenge>('/auth/mfa')).toEqual(challenge)
+    expect(await apiClient.get(endpoints.mfaChallenge)).toEqual(challenge)
   })
 
   it('the email is not case sensitive', async () => {
@@ -69,10 +70,10 @@ describe('sign in', () => {
 
   it('a body without an email and password is a bad request', async () => {
     // Act
-    const error = await failure(apiClient.post('/auth/sign-in', { email: 42 }))
+    const response = await sendRaw('POST', '/auth/sign-in', { email: 42 })
 
     // Assert
-    expect(error?.status).toBe(400)
+    expect(response.status).toBe(400)
   })
 })
 
@@ -97,7 +98,7 @@ describe('two-step verification', () => {
     reloadFromStorage()
 
     // Assert
-    expect((await apiClient.get<Me>('/me')).id).toBe('u-andrew')
+    expect((await apiClient.get(endpoints.me)).id).toBe('u-andrew')
   })
 
   it('the code can only be used once', async () => {
@@ -126,7 +127,7 @@ describe('two-step verification', () => {
 
   it('without a sign-in first, there is no code to check', async () => {
     // Act
-    const challenge = await failure(apiClient.get('/auth/mfa'))
+    const challenge = await failure(apiClient.get(endpoints.mfaChallenge))
     const verified = await failure(verify('123456'))
 
     // Assert

@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
-import { DEMO_EMAIL, type ActivityEvent } from '@/api/types'
+import { DEMO_EMAIL, endpoints } from '@/api/contract'
 import { reset } from '../db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
@@ -12,7 +12,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const getActivity = () => apiClient.get<ActivityEvent[]>('/activity')
+const getActivity = () => apiClient.get(endpoints.activity)
 
 describe('GET /activity', () => {
   it('needs a signed-in user', async () => {

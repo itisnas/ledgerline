@@ -1,0 +1,79 @@
+import { Validator } from '@seriousme/openapi-schema-validator'
+import { HttpResponse, http } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { handlers } from '@/mocks/handlers'
+import { reset } from '@/mocks/db'
+import { api } from '@/mocks/http'
+import { sendRaw } from '@/test/raw-request'
+import { signInAs } from '@/test/session'
+import { apiClient } from './client'
+import { DEMO_EMAIL, DEMO_PASSWORD, endpoints, type Endpoint } from './contract'
+import { openApiDocument } from './openapi'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
+beforeEach(async () => {
+  reset()
+  await signInAs(DEMO_EMAIL.andrew)
+})
+
+describe('the API contract', () => {
+  it('the app refuses a response its contract doesn’t allow, so a backend that drifts fails loudly', async () => {
+    // Arrange: an entity without its name, status or role.
+    server.use(http.get(api('/entities'), () => HttpResponse.json([{ id: 'acme' }])))
+
+    // Act
+    const result = apiClient.get(endpoints.entities)
+
+    // Assert
+    await expect(result).rejects.toThrow('GET /entities answered with a body its contract doesn’t allow')
+  })
+
+  it('a request body its contract doesn’t allow gets a 400 that names each bad field', async () => {
+    // Act: an unknown speed, and a role change that names no role.
+    const response = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp', role: { entityId: 'acme' } })
+
+    // Assert
+    expect(response.status).toBe(400)
+    expect(Object.keys((await response.json()).errors).sort()).toEqual(['role.role', 'timeSpeed'])
+  })
+
+  it('every mock read endpoint answers with a body its contract allows', async () => {
+    // Arrange
+    const { mfaChallenge, me, health, entities, activity, demoHealth, demoSettings } = endpoints
+    const reads: Endpoint<unknown>[] = [mfaChallenge, me, health, entities, activity, demoHealth, demoSettings]
+    await sendRaw('POST', '/auth/sign-in', { email: DEMO_EMAIL.andrew, password: DEMO_PASSWORD })
+
+    // Act
+    const results = await Promise.allSettled(reads.map((endpoint) => apiClient.get(endpoint)))
+
+    // Assert
+    expect(results.filter((result) => result.status === 'rejected')).toEqual([])
+  })
+
+  it('a body that isn’t JSON gets a 400 that blames the body', async () => {
+    // Act
+    const response = await fetch(new URL(api('/auth/sign-in'), location.origin), { method: 'POST', body: 'nope' })
+
+    // Assert
+    expect(response.status).toBe(400)
+    expect(Object.keys((await response.json()).errors)).toEqual(['body'])
+  })
+
+  it('the OpenAPI document is valid OpenAPI 3.1 and lists every endpoint', async () => {
+    // Act
+    const document = openApiDocument()
+    const validation = await new Validator().validate(document)
+
+    // Assert
+    expect(validation.errors).toBeUndefined()
+    expect(document.openapi).toBe('3.1.0')
+    for (const endpoint of Object.values(endpoints)) {
+      expect(document.paths[endpoint.path], endpoint.path).toHaveProperty(endpoint.method.toLowerCase())
+    }
+  })
+})

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, Shield } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import { demoSettingsQuery, sessionKeys } from '@/api/session'
-import { ROLES, type DemoSettings, type DemoSettingsUpdate, type TimeSpeed } from '@/api/types'
+import { endpoints, ROLES, type DemoSettingsUpdate, type TimeSpeed } from '@/api/contract'
 import { Segmented } from '@/components/segmented'
 import type { ShellEntity } from '@/lib/static-shell'
 import { ControlCard } from './control-card'
@@ -16,7 +16,7 @@ function useDemoSettings() {
   const queryClient = useQueryClient()
   const query = useQuery(demoSettingsQuery())
   const mutation = useMutation({
-    mutationFn: (update: DemoSettingsUpdate) => apiClient.put<DemoSettings>('/__demo/settings', update),
+    mutationFn: (update: DemoSettingsUpdate) => apiClient.send(endpoints.updateDemoSettings, update),
     onSuccess: (next) => queryClient.setQueryData(sessionKeys.demoSettings, next),
   })
   return { settings: query.data, update: mutation.mutate }

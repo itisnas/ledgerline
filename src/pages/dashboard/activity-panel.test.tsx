@@ -8,7 +8,7 @@ import { handlers } from '@/mocks/handlers'
 import { api } from '@/mocks/http'
 import { unavailable } from '@/mocks/responses'
 import { renderApp } from '@/test/render-app'
-import { DEMO_EMAIL } from '@/api/types'
+import { DEMO_EMAIL } from '@/api/contract'
 import { signInAs } from '@/test/session'
 import { ActivityPanel } from './activity-panel'
 

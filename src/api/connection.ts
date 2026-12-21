@@ -1,7 +1,7 @@
 import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { healthQuery, isDataQuery } from './session'
-import { SERVICES, type Health, type Service } from './types'
+import { SERVICES, type Health, type Service } from './contract'
 
 export type ConnectionStatus = 'unknown' | 'ok' | 'degraded' | 'down'
 export const HEALTH_POLL_MS = 15_000

@@ -1,12 +1,25 @@
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { openApiDocument } from './src/api/openapi'
+
+/** Publishes the API contract with the site, as openapi.json. */
+function openApi(): Plugin {
+  return {
+    name: 'openapi',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'openapi.json', source: JSON.stringify(openApiDocument(), null, 2) })
+    },
+  }
+}
 
 export default defineConfig({
   // GitHub Pages serves project sites under /<repo>/; CI sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), openApi()],
   resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
   test: {
     environment: 'jsdom',

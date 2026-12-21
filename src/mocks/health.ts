@@ -1,5 +1,5 @@
 import { delay } from 'msw'
-import { SERVICE_LABEL, type DemoHealth, type Health, type HealthMode, type Service, type ServiceStatus } from '@/api/types'
+import { endpoints, SERVICE_LABEL, type DemoHealth, type Health, type HealthMode, type Service, type ServiceStatus } from '@/api/contract'
 import { read, write } from './db'
 import { random } from './random'
 import { problem, unavailable } from './responses'
@@ -67,7 +67,7 @@ async function flakyFailure() {
  */
 export async function chaos(path: string): Promise<Response | undefined> {
   // The health check and Demo controls must keep working whatever the mode.
-  if (path === '/health' || path.startsWith('/__demo')) return undefined
+  if (path === endpoints.health.path || path.startsWith('/__demo')) return undefined
   const { mode, partialService } = currentHealth()
   if (mode === 'down') return downFailure()
   if (mode === 'partial') return partialFailure(path, partialService)

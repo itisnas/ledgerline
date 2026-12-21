@@ -1,4 +1,4 @@
-import type { Entity, EntityStatus } from '@/api/types'
+import type { Entity, EntityStatus } from '@/api/contract'
 
 export type EntityFilter = 'live' | 'in-progress' | 'in-review' | 'action-required'
 

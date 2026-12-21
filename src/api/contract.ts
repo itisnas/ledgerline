@@ -1,0 +1,236 @@
+// The API contract: every request and response the app and the mock backend exchange, as zod
+// schemas, and every endpoint that carries them. Types are inferred from the schemas, so this is
+// the one place a shape is written. The OpenAPI document is built from it too (./openapi.ts).
+import { z } from 'zod'
+
+// ── Shared values ──────────────────────────────────────────────────────────────────────────────
+
+export const Role = z.enum(['Administrator', 'Approver', 'Reviewer', 'Viewer'])
+export type Role = z.infer<typeof Role>
+export const ROLES = Role.options
+
+export const TimeSpeed = z.enum(['normal', 'fast']).describe('Normal, or Fast: every backend timer runs 5× faster.')
+export type TimeSpeed = z.infer<typeof TimeSpeed>
+
+export const Service = z.enum(['fx', 'payments', 'onboarding'])
+export type Service = z.infer<typeof Service>
+export const SERVICES = Service.options
+export const SERVICE_LABEL: Record<Service, string> = { fx: 'FX', payments: 'Payments', onboarding: 'Onboarding' }
+
+export const ServiceStatus = z.enum(['ok', 'degraded', 'down'])
+export type ServiceStatus = z.infer<typeof ServiceStatus>
+
+/** Every demo user shares this password (spec: seed data). */
+export const DEMO_PASSWORD = 'demo1234'
+export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io' }
+
+/** Every onboarding application has this many sections (spec: onboarding). */
+export const APPLICATION_SECTIONS = 7
+
+/** Recent activity shows this many of the newest events. */
+export const RECENT_ACTIVITY = 8
+
+const IsoDateTime = z.iso.datetime()
+
+// ── Errors ─────────────────────────────────────────────────────────────────────────────────────
+
+export const Problem = z
+  .object({
+    type: z.string().optional(),
+    title: z.string(),
+    status: z.number().int(),
+    detail: z.string().optional(),
+    errors: z.record(z.string(), z.string()).optional().describe('Field paths to messages, for forms.'),
+  })
+  .describe('RFC 9457 problem details. Every error response uses this shape.')
+export type Problem = z.infer<typeof Problem>
+
+// ── Session ────────────────────────────────────────────────────────────────────────────────────
+
+export const Me = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  phone: z.string().optional(),
+  kind: z.enum(['client', 'compliance']),
+  title: z.string().optional().describe('Shown under the name in the compliance console, e.g. "Compliance lead".'),
+})
+export type Me = z.infer<typeof Me>
+
+export const SignInRequest = z.object({ email: z.string(), password: z.string() })
+export type SignInRequest = z.infer<typeof SignInRequest>
+
+const MfaRequest = z.object({ code: z.string() })
+
+export const MfaChallenge = z.object({
+  codeSentTo: z.string().describe('Where the sign-in code was sent, masked, e.g. "•••• ••• 4821".'),
+})
+export type MfaChallenge = z.infer<typeof MfaChallenge>
+
+export const Health = z.object({
+  status: ServiceStatus,
+  services: z.record(Service, ServiceStatus),
+  checkedAt: IsoDateTime,
+})
+export type Health = z.infer<typeof Health>
+
+// ── Entities and activity ──────────────────────────────────────────────────────────────────────
+
+export const EntityStatus = z.enum(['Active', 'Inactive', 'Draft', 'In review', 'More information needed', 'Rejected'])
+export type EntityStatus = z.infer<typeof EntityStatus>
+
+export const Entity = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    type: z.enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP']),
+    status: EntityStatus,
+    role: Role.describe('The signed-in user’s role in it.'),
+    updatedAt: IsoDateTime,
+    parentId: z.string().optional().describe('Sub-accounts only: the parent entity’s id.'),
+    sectionsComplete: z
+      .number()
+      .int()
+      .optional()
+      .describe(`Applications in progress only: how many of the ${APPLICATION_SECTIONS} sections are done.`),
+    openRequests: z.number().int().optional().describe('More information needed only: how many of compliance’s requests are still open.'),
+  })
+  .describe('A business the user banks with, live or still an application.')
+export type Entity = z.infer<typeof Entity>
+
+export const ActivityTone = z.enum(['danger', 'warning', 'info', 'done', 'neutral']).describe('What kind of news it is.')
+export type ActivityTone = z.infer<typeof ActivityTone>
+
+export const ActivityEvent = z
+  .object({ id: z.string(), entityName: z.string(), message: z.string(), at: IsoDateTime, tone: ActivityTone })
+  .describe('One line of the global dashboard’s Recent activity.')
+export type ActivityEvent = z.infer<typeof ActivityEvent>
+
+// ── Demo controls ──────────────────────────────────────────────────────────────────────────────
+
+export const HealthMode = z.enum(['healthy', 'degraded', 'flaky', 'partial', 'down'])
+export type HealthMode = z.infer<typeof HealthMode>
+
+export const DemoHealth = z
+  .object({
+    mode: HealthMode,
+    partialService: Service.describe('The one service that fails in a partial outage.'),
+    schedule: z
+      .object({ downAt: z.number(), upAt: z.number() })
+      .nullable()
+      .describe('A scheduled outage, as epoch milliseconds.'),
+  })
+  .describe('Demo controls: how the mock backend misbehaves.')
+export type DemoHealth = z.infer<typeof DemoHealth>
+
+export const DemoHealthUpdate = z.object({
+  mode: HealthMode.optional(),
+  partialService: Service.optional(),
+  scheduleOutage: z.boolean().optional().describe('true: go down in 60s for 2 minutes. false: cancel a scheduled outage.'),
+})
+export type DemoHealthUpdate = z.infer<typeof DemoHealthUpdate>
+
+export const DemoSettings = z
+  .object({
+    roles: z.record(z.string(), Role).describe('The signed-in user’s role in each entity, by entity id. Unset means the entity’s own role.'),
+    timeSpeed: TimeSpeed,
+  })
+  .describe('Presenter settings from Demo controls, kept in the mock database.')
+export type DemoSettings = z.infer<typeof DemoSettings>
+
+export const DemoSettingsUpdate = z
+  .object({ role: z.object({ entityId: z.string(), role: Role }).optional(), timeSpeed: TimeSpeed.optional() })
+  .describe('Only the fields given change.')
+export type DemoSettingsUpdate = z.infer<typeof DemoSettingsUpdate>
+
+// ── Endpoints ──────────────────────────────────────────────────────────────────────────────────
+
+export type Method = 'GET' | 'POST' | 'PUT'
+
+/** Every endpoint path is under this, relative to the site's base URL. */
+export const API_PREFIX = 'api/v1'
+
+/** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */
+export type Endpoint<Result, Body = undefined> = {
+  method: Method
+  path: string
+  summary: string
+  /** What the request body must be. Absent when it takes none. */
+  body?: z.ZodType<Body>
+  response: z.ZodType<Result>
+}
+
+/** An endpoint that takes a request body. */
+export type EndpointWithBody<Result, Body> = Endpoint<Result, Body> & { body: z.ZodType<Body> }
+
+/** Any endpoint. Each one below is checked against this, and keeps its own types from its schemas. */
+type AnyEndpoint = Endpoint<unknown, unknown>
+
+export const endpoints = {
+  signIn: {
+    method: 'POST',
+    path: '/auth/sign-in',
+    summary: 'Check an email and password, then send a two-step verification code.',
+    body: SignInRequest,
+    response: MfaChallenge,
+  } satisfies AnyEndpoint,
+  mfaChallenge: {
+    method: 'GET',
+    path: '/auth/mfa',
+    summary: 'The code waiting to be entered after a password sign-in. 401 if there is none.',
+    response: MfaChallenge,
+  } satisfies AnyEndpoint,
+  verifyCode: {
+    method: 'POST',
+    path: '/auth/mfa',
+    summary: 'Check the two-step verification code and start the session.',
+    body: MfaRequest,
+    response: Me,
+  } satisfies AnyEndpoint,
+  me: { method: 'GET', path: '/me', summary: 'The signed-in user.', response: Me } satisfies AnyEndpoint,
+  health: { method: 'GET', path: '/health', summary: 'Backend health, per service.', response: Health } satisfies AnyEndpoint,
+  entities: {
+    method: 'GET',
+    path: '/entities',
+    summary: 'Every entity the signed-in user can see, in the dashboard’s order.',
+    response: z.array(Entity),
+  } satisfies AnyEndpoint,
+  activity: {
+    method: 'GET',
+    path: '/activity',
+    summary: `The ${RECENT_ACTIVITY} newest events across the user’s entities.`,
+    response: z.array(ActivityEvent),
+  } satisfies AnyEndpoint,
+  demoHealth: {
+    method: 'GET',
+    path: '/__demo/health',
+    summary: 'Demo controls: how the mock backend is misbehaving.',
+    response: DemoHealth,
+  } satisfies AnyEndpoint,
+  updateDemoHealth: {
+    method: 'PUT',
+    path: '/__demo/health',
+    summary: 'Demo controls: change how the mock backend misbehaves.',
+    body: DemoHealthUpdate,
+    response: DemoHealth,
+  } satisfies AnyEndpoint,
+  demoSettings: {
+    method: 'GET',
+    path: '/__demo/settings',
+    summary: 'Demo controls: presenter settings.',
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+  updateDemoSettings: {
+    method: 'PUT',
+    path: '/__demo/settings',
+    summary: 'Demo controls: change presenter settings.',
+    body: DemoSettingsUpdate,
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+  resetDemo: {
+    method: 'POST',
+    path: '/__demo/reset',
+    summary: 'Demo controls: back to the seed data. Whoever is signed in stays signed in.',
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+}

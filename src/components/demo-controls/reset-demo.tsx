@@ -3,13 +3,14 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { apiClient } from '@/api/client'
 import { Button } from '@/components/ui/button'
+import { endpoints } from '@/api/contract'
 
 /** Reseed the mock database, then refetch everything and go to the global dashboard. */
 function useResetDemo(onDone: () => void) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: () => apiClient.post('/__demo/reset'),
+    mutationFn: () => apiClient.send(endpoints.resetDemo, undefined),
     onSuccess: async () => {
       // Drop every cached answer first, so the dashboard never shows data from before the reset.
       await queryClient.resetQueries()

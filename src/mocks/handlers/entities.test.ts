@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
-import { DEMO_EMAIL, type Entity } from '@/api/types'
+import { DEMO_EMAIL, endpoints } from '@/api/contract'
 import { reset } from '../db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
@@ -12,7 +12,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const getEntities = () => apiClient.get<Entity[]>('/entities')
+const getEntities = () => apiClient.get(endpoints.entities)
 
 describe('GET /entities', () => {
   it('needs a signed-in user', async () => {

@@ -10,7 +10,7 @@ import { unavailable } from '@/mocks/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { EntitiesPanel } from './entities-panel'
-import { DEMO_EMAIL } from '@/api/types'
+import { DEMO_EMAIL } from '@/api/contract'
 import { signInAs } from '@/test/session'
 
 const server = setupServer(...handlers)

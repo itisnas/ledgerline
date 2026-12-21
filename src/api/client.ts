@@ -1,4 +1,4 @@
-import type { Problem } from './types'
+import { API_PREFIX, Problem, type Endpoint, type Method } from './contract'
 
 export class ApiError extends Error {
   readonly status: number
@@ -14,8 +14,6 @@ export class ApiError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PUT'
-
 type RequestOptions = {
   body?: unknown
   signal?: AbortSignal
@@ -23,7 +21,7 @@ type RequestOptions = {
 }
 
 function urlFor(path: string) {
-  return new URL(`${import.meta.env.BASE_URL}api/v1${path}`, location.origin).href
+  return new URL(`${import.meta.env.BASE_URL}${API_PREFIX}${path}`, location.origin).href
 }
 
 function headersFor(method: Method, options: RequestOptions) {
@@ -36,32 +34,37 @@ function headersFor(method: Method, options: RequestOptions) {
 
 async function toApiError(res: Response) {
   const isJson = (res.headers.get('Content-Type') ?? '').includes('json')
-  const problem = isJson ? ((await res.json()) as Problem) : undefined
+  // Error bodies are part of the contract too: a malformed one is a backend bug.
+  const problem = isJson ? Problem.parse(await res.json()) : undefined
   const retryAfter = Number(res.headers.get('Retry-After')) || undefined
   return new ApiError(res.status, problem, retryAfter)
 }
 
-async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
-  const res = await fetch(urlFor(path), {
-    method,
-    headers: headersFor(method, options),
+/** A successful response must match the contract; anything else is a backend bug, so it fails loudly. */
+function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unknown) {
+  const result = endpoint.response.safeParse(json)
+  if (result.success) return result.data
+  throw new Error(`${endpoint.method} ${endpoint.path} answered with a body its contract doesn’t allow: ${result.error.message}`)
+}
+
+async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: RequestOptions = {}) {
+  const res = await fetch(urlFor(endpoint.path), {
+    method: endpoint.method,
+    headers: headersFor(endpoint.method, options),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
   })
   if (!res.ok) throw await toApiError(res)
-  return (await res.json()) as T
+  return checkResponse(endpoint, await res.json())
 }
 
-/** The app's only way to talk to the backend. */
+/** The app's only way to talk to the backend: every call names an endpoint from the contract. */
 export const apiClient = {
-  get<T>(path: string, signal?: AbortSignal) {
-    return request<T>('GET', path, { signal })
+  get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal) {
+    return request(endpoint, { signal })
   },
-  /** Pass the same `idempotencyKey` when retrying, so the write happens once. */
-  post<T>(path: string, body?: unknown, idempotencyKey?: string) {
-    return request<T>('POST', path, { body, idempotencyKey })
-  },
-  put<T>(path: string, body: unknown) {
-    return request<T>('PUT', path, { body })
+  /** For POST and PUT. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
+  send<Result, Body>(endpoint: Endpoint<Result, Body>, body: Body, idempotencyKey?: string) {
+    return request(endpoint, { body, idempotencyKey })
   },
 }

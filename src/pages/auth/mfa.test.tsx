@@ -4,7 +4,7 @@ import { delay, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/api/client'
-import type { Me } from '@/api/types'
+import { DEMO_PASSWORD, endpoints } from '@/api/contract'
 import { reset } from '@/mocks/db'
 import { handlers } from '@/mocks/handlers'
 import { api } from '@/mocks/http'
@@ -23,7 +23,7 @@ beforeEach(async () => {
 })
 afterEach(() => server.resetHandlers())
 
-const signIn = (email: string) => apiClient.post('/auth/sign-in', { email, password: 'demo1234' })
+const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })
 const digit = (n: number) => screen.getByLabelText(`Digit ${n} of 6`)
 
 describe('Two-step verification', () => {
@@ -46,7 +46,7 @@ describe('Two-step verification', () => {
 
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
-    expect((await apiClient.get<Me>('/me')).name).toBe('Andrew Mensah')
+    expect((await apiClient.get(endpoints.me)).name).toBe('Andrew Mensah')
   })
 
   it('each digit moves focus to the next box', async () => {

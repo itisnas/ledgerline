@@ -1,8 +1,7 @@
-import { HttpResponse, http } from 'msw'
-import type { Me } from '@/api/types'
+import { endpoints, type Me } from '@/api/contract'
 import { read } from '../db'
 import { healthReport } from '../health'
-import { api, latency } from '../http'
+import { latency, route } from '../http'
 import { problem } from '../responses'
 
 export function currentUser(): Me | undefined {
@@ -13,15 +12,13 @@ export function currentUser(): Me | undefined {
 export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
 
 export const sessionHandlers = [
-  http.get(api('/me'), async () => {
+  route(endpoints.me, async () => {
     await latency('critical')
-    const me = currentUser()
-    if (!me) return signedOut()
-    return HttpResponse.json(me)
+    return currentUser() ?? signedOut()
   }),
 
-  http.get(api('/health'), async () => {
+  route(endpoints.health, async () => {
     await latency('critical')
-    return HttpResponse.json(healthReport())
+    return healthReport()
   }),
 ]

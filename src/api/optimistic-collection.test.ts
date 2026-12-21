@@ -3,13 +3,18 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import type { Endpoint } from '@/api/contract'
 import { reset } from '@/mocks/db'
 import { api, idempotent } from '@/mocks/http'
 import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
 import { createQueryClient } from './query-client'
 
 // A throwaway, test-only resource: notes on a server that remembers what it was sent.
-type Note = { id: string; text: string }
+const Note = z.object({ id: z.string(), text: z.string() })
+type Note = z.infer<typeof Note>
+const listNotes: Endpoint<Note[]> = { method: 'GET', path: '/__test/notes', summary: 'Test notes.', response: z.array(Note) }
+const createNote: Endpoint<Note, Note> = { method: 'POST', path: '/__test/notes', summary: 'Add a test note.', body: Note, response: Note }
 
 let stored: Note[] = []
 let keysSeen: string[] = []
@@ -55,7 +60,8 @@ beforeEach(async () => {
   queryClient.mount()
   notes = createOptimisticCollection<Note>({
     name: 'test-notes',
-    path: '/__test/notes',
+    list: listNotes,
+    create: createNote,
     queryClient,
     order: (a, b) => a.text.localeCompare(b.text),
   })

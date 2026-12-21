@@ -1,4 +1,4 @@
-import { DEMO_EMAIL, type ActivityTone, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/types'
+import { DEMO_EMAIL, type ActivityTone, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/contract'
 
 export const DB_KEY = 'ledgerline-db-v1'
 

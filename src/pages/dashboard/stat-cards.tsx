@@ -1,6 +1,6 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { entitiesQuery } from '@/api/entities'
-import type { Entity } from '@/api/types'
+import type { Entity } from '@/api/contract'
 import { StatusBadge } from '@/components/badges'
 import { Panel, Skeleton } from '@/components/panel'
 import type { Status } from '@/lib/status'

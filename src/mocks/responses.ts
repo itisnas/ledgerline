@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import type { Problem } from '@/api/types'
+import type { Problem } from '@/api/contract'
 
 type ProblemDetails = { detail?: string; errors?: Record<string, string> }
 
