@@ -62,7 +62,7 @@ export function SignInPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Link to="/forgot-password" className="link self-start text-table">
+        <Link to="/forgot-password" search={email ? { email } : {}} className="link self-start text-table">
           Forgot password?
         </Link>
         <p role="alert" className="form-error">

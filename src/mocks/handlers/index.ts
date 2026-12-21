@@ -5,6 +5,7 @@ import { activityHandlers } from './activity'
 import { authHandlers } from './auth'
 import { demoHandlers } from './demo'
 import { entityHandlers } from './entities'
+import { forgotPasswordHandlers } from './forgot-password'
 import { sessionHandlers } from './session'
 import { signUpHandlers } from './sign-up'
 
@@ -13,6 +14,7 @@ export const handlers = [
   http.all(api('/*'), ({ request }) => chaos(apiPath(request))),
   ...authHandlers,
   ...signUpHandlers,
+  ...forgotPasswordHandlers,
   ...demoHandlers,
   ...sessionHandlers,
   ...entityHandlers,

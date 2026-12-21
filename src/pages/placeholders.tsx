@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { Logo } from '@/components/logo'
 import { Panel, PanelEmpty } from '@/components/panel'
 import { buttonVariants } from '@/components/button-variants'
 import { PageHeader } from '@/components/page-header'
@@ -17,23 +16,6 @@ export function ComingSoon() {
         </PanelEmpty>
       </Panel>
     </>
-  )
-}
-
-/** Sign-in and the other access pages have no shell. */
-export function AuthComingSoon() {
-  const { title = '', slice } = useRouteMeta()
-  return (
-    <main className="grid min-h-screen place-items-center p-6">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <Logo />
-        <h1 className="font-serif text-page font-semibold">{title}</h1>
-        <p className="text-ink-muted">{slice ? `Arrives in slice ${slice}.` : 'Coming soon.'}</p>
-        <Link to="/" className={buttonVariants({ variant: 'secondary' })}>
-          Go to dashboard
-        </Link>
-      </div>
-    </main>
   )
 }
 

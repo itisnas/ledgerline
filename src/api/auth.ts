@@ -40,3 +40,7 @@ export function verifyEmail(code: string) {
 export function resendEmailCode() {
   return apiClient.send(endpoints.resendEmailCode, undefined)
 }
+
+export function sendResetLink(email: string) {
+  return apiClient.send(endpoints.sendResetLink, { email })
+}

@@ -1,7 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AuthComingSoon } from '@/pages/placeholders'
+import { ForgotPasswordPage } from '@/pages/auth/forgot-password'
+
+type ForgotPasswordSearch = { email?: string }
 
 export const Route = createFileRoute('/forgot-password')({
-  staticData: { title: 'Reset your password', slice: '1.5' },
-  component: AuthComingSoon,
+  staticData: { title: 'Reset your password' },
+  validateSearch: (search): ForgotPasswordSearch => (typeof search.email === 'string' ? { email: search.email } : {}),
+  component: ForgotPassword,
 })
+
+function ForgotPassword() {
+  return <ForgotPasswordPage email={Route.useSearch().email ?? ''} />
+}

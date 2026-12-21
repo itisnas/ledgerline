@@ -75,6 +75,11 @@ export const SignUpRequest = z.object({
 })
 export type SignUpRequest = z.infer<typeof SignUpRequest>
 
+export const ResetLinkRequest = z.object({ email: z.email('Enter an email address') })
+
+/** Says nothing about whether the email has an account, so the page can't reveal who does. */
+export const ResetLinkSent = z.object({})
+
 export const EmailChallenge = z.object({ codeSentTo: z.email().describe('The email address the sign-up code was sent to.') })
 export type EmailChallenge = z.infer<typeof EmailChallenge>
 
@@ -228,6 +233,13 @@ export const endpoints = {
     path: '/auth/verify-email/resend',
     summary: 'Email a new sign-up code. The old one stops working.',
     response: EmailChallenge,
+  } satisfies AnyEndpoint,
+  sendResetLink: {
+    method: 'POST',
+    path: '/auth/forgot-password',
+    summary: 'Email a password reset link, if the address has an account. Answers the same either way.',
+    body: ResetLinkRequest,
+    response: ResetLinkSent,
   } satisfies AnyEndpoint,
   me: { method: 'GET', path: '/me', summary: 'The signed-in user.', response: Me } satisfies AnyEndpoint,
   health: { method: 'GET', path: '/health', summary: 'Backend health, per service.', response: Health } satisfies AnyEndpoint,
