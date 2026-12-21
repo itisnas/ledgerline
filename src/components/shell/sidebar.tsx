@@ -1,11 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronsUpDown } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useConnection, type ConnectionStatus } from '@/api/connection'
+import { entitiesQuery } from '@/api/entities'
 import { CountBadge } from '@/components/badges'
 import { Logo, LogoMark } from '@/components/logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { ENTITY_COUNT, type ShellEntity } from '@/lib/static-shell'
+import type { ShellEntity } from '@/lib/static-shell'
 import { cn } from '@/lib/utils'
 import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem } from './nav-items'
 
@@ -66,7 +68,7 @@ function SwitcherCard({ name, caption }: { name: string; caption: string }) {
       <EntityTile name={name} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="truncate text-table font-semibold">{name}</span>
-        <span className="text-caption text-ink-muted">{caption}</span>
+        <span className="min-h-4 text-caption text-ink-muted">{caption}</span>
       </span>
       <ChevronsUpDown aria-hidden="true" className="size-4 text-ink-muted" />
     </button>
@@ -140,7 +142,9 @@ type SidebarProps = {
 
 export function Sidebar({ entity, rail, onToggleRail }: SidebarProps) {
   const name = entity?.name ?? 'All entities'
-  const caption = entity?.role ?? `${ENTITY_COUNT} entities`
+  const { data: entities } = useQuery(entitiesQuery())
+  // Blank until the list loads; the caption line keeps its height either way.
+  const caption = entity?.role ?? (entities ? `${entities.length} entities` : '')
   const items = entity ? entityItems(entity) : GLOBAL_ITEMS
 
   return (

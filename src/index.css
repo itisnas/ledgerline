@@ -383,6 +383,20 @@
     @apply border-primary-text bg-primary-tint text-primary-text;
   }
 
+  /* The global dashboard's entities table (canvas "Global / Dashboard"): 36px head, 44px rows. */
+  .entities-table {
+    @apply w-full table-fixed border-separate border-spacing-0 text-table;
+  }
+  .entities-head {
+    @apply h-9 border-b border-line px-3 text-start text-caption font-medium whitespace-nowrap text-ink-muted first:ps-4;
+  }
+  .entities-row {
+    @apply cursor-pointer hover:bg-paper [&>td]:h-11 [&>td]:border-b [&>td]:border-line [&>td]:px-3 last:[&>*]:border-b-0;
+  }
+  .entities-name {
+    @apply h-11 border-b border-line ps-4 pe-3 text-start font-medium;
+  }
+
   /* An inline text link in the primary text colour, underlined on hover. */
   .link {
     @apply font-medium text-primary-text hover:underline;

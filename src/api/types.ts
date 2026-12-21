@@ -22,6 +22,28 @@ export type MfaChallenge = { codeSentTo: string }
 export const DEMO_PASSWORD = 'demo1234'
 export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io' }
 
+type EntityType = 'Company' | 'Sub-account' | 'Fintech' | 'Fund' | 'LLP'
+type EntityStatus = 'Active' | 'Inactive' | 'Draft' | 'In review' | 'More information needed' | 'Rejected'
+
+/** Every onboarding application has this many sections (spec: onboarding). */
+export const APPLICATION_SECTIONS = 7
+
+/** A business the user banks with, live or still an application. */
+export type Entity = {
+  id: string
+  name: string
+  type: EntityType
+  status: EntityStatus
+  /** The signed-in user's role in it. */
+  role: Role
+  /** ISO date-time. */
+  updatedAt: string
+  /** Sub-accounts only: the parent entity's id. */
+  parentId?: string
+  /** Applications in progress only: how many of the APPLICATION_SECTIONS are done. */
+  sectionsComplete?: number
+}
+
 export type Role = 'Administrator' | 'Approver' | 'Reviewer' | 'Viewer'
 export const ROLES: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
 export const TIME_SPEEDS: TimeSpeed[] = ['normal', 'fast']

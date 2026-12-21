@@ -9,10 +9,12 @@ import {
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { PageAt } from './page-at'
 
 /**
  * Renders `ui` the way the app does: with TanStack Query and a router, starting on `/e/acme`.
- * `/`, `/sign-in`, `/mfa` and `/compliance` show a line of text, so tests can see navigation happen.
+ * `/`, `/sign-in`, `/mfa` and `/compliance` show a line of text, so tests can see navigation happen;
+ * any other path shows "Page at <path>".
  */
 export function renderApp(ui: ReactNode) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -31,6 +33,7 @@ export function renderApp(ui: ReactNode) {
     createRoute({ getParentRoute: () => root, path: '/compliance', component: () => <p>Compliance console</p> }),
     createRoute({ getParentRoute: () => root, path: '/e/acme', component: () => null }),
     createRoute({ getParentRoute: () => root, path: '/design-system', component: () => null }),
+    createRoute({ getParentRoute: () => root, path: '$', component: PageAt }),
   ]
   const router = createRouter({
     routeTree: root.addChildren(routes),

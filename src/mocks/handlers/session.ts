@@ -5,16 +5,18 @@ import { healthReport } from '../health'
 import { api, latency } from '../http'
 import { problem } from '../responses'
 
-function currentUser(): Me | undefined {
+export function currentUser(): Me | undefined {
   const db = read()
   return db.users.find((u) => u.id === db.sessionUserId)
 }
+
+export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
 
 export const sessionHandlers = [
   http.get(api('/me'), async () => {
     await latency('critical')
     const me = currentUser()
-    if (!me) return problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
+    if (!me) return signedOut()
     return HttpResponse.json(me)
   }),
 

@@ -1,0 +1,162 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { delay, http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { reset } from '@/mocks/db'
+import { handlers } from '@/mocks/handlers'
+import { api } from '@/mocks/http'
+import { unavailable } from '@/mocks/responses'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { renderApp } from '@/test/render-app'
+import { EntitiesPanel } from './entities-panel'
+import { signInAs } from '@/test/session'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
+beforeEach(() => {
+  reset()
+  signInAs('u-andrew')
+})
+
+const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
+/** The row's cells after the name: type, status, onboarding, role, updated. */
+const cells = (name: string) => within(row(name)).getAllByRole('cell').map((cell) => cell.textContent)
+const table = () => screen.findByRole('table', { name: 'Your entities' })
+
+describe('Your entities', () => {
+  it('has no accessibility violations', async () => {
+    // Act
+    const { container } = renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('shows each entity’s type, status, role and last update', async () => {
+    // Act
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    expect(screen.getAllByRole('row')).toHaveLength(14) // a header row and 13 entities
+    expect(cells('Acme Corp')).toEqual(['Company', 'Active', '—', 'Administrator', '14/12/26'])
+    expect(cells('Delta Solutions')).toEqual(['Company', 'Inactive', '—', 'Approver', '30/10/26'])
+  })
+
+  it('applications in progress show how far onboarding has got', async () => {
+    // Act
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    expect(cells('Mu Trading')[2]).toBe('43%')
+    expect(cells('Lambda Pay')[2]).toBe('71%')
+    expect(cells('Kappa Logistics')[2]).toBe('100%')
+    expect(cells('Nu Ventures')[2]).toBe('—')
+  })
+
+  it('a parent shows its child accounts under it', async () => {
+    // Act
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    const rows = screen.getAllByRole('row').map((r) => r.textContent ?? '')
+    expect(rows.findIndex((r) => r.includes('Gamma Services'))).toBe(rows.findIndex((r) => r.includes('Beta Industries')) + 1)
+  })
+
+  it('a parent can hide its child accounts', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Child accounts of Beta Industries' }))
+
+    // Assert
+    expect(within(row('Beta Industries')).getByText('(1 child account)')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Child accounts of Beta Industries' }).getAttribute('aria-expanded')).toBe(
+      'false',
+    )
+    expect(screen.queryByRole('row', { name: /^Gamma Services/ })).toBeNull()
+  })
+
+  it('clicking a live entity’s row opens its dashboard', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    await userEvent.click(within(row('Beta Industries')).getByText('Active'))
+
+    // Assert
+    expect(await screen.findByText('Page at /e/beta')).toBeDefined()
+  })
+
+  it('clicking an application’s row opens its overview', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    await userEvent.click(within(row('Mu Trading')).getByText('Draft'))
+
+    // Assert
+    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
+  })
+
+  it('each name is a link, so a keyboard can open it too', async () => {
+    // Arrange
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Act
+    screen.getByRole('link', { name: 'Kappa Logistics' }).focus()
+    await userEvent.keyboard('{Enter}')
+
+    // Assert
+    expect(await screen.findByText('Page at /onboarding/kappa')).toBeDefined()
+  })
+
+  it('while loading, the panel is marked busy', async () => {
+    // Arrange: the list never arrives.
+    server.use(http.get(api('/entities'), () => delay('infinite')))
+
+    // Act
+    renderApp(<EntitiesPanel />)
+
+    // Assert
+    const panel = await screen.findByRole('region', { name: 'Your entities' })
+    expect(panel.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('if the list fails to load, Retry tries again', async () => {
+    // Arrange
+    server.use(http.get(api('/entities'), () => unavailable('Service unavailable'), { once: true }))
+    renderApp(<EntitiesPanel />)
+    expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load your entities.')
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+    // Assert
+    expect(await table()).toBeDefined()
+  })
+
+  it('with no entities, it says so', async () => {
+    // Arrange
+    server.use(http.get(api('/entities'), () => HttpResponse.json([])))
+
+    // Act
+    renderApp(<EntitiesPanel />)
+
+    // Assert
+    expect(await screen.findByText('No entities yet')).toBeDefined()
+  })
+})

@@ -9,6 +9,7 @@ import { handlers } from './handlers'
 import { serviceOf } from './health'
 import { api, idempotent } from './http'
 import { setRandom } from './random'
+import { signInAs } from '@/test/session'
 
 const status = (path: string) => apiClient.get(path).then(() => 200, (e: ApiError) => e.status)
 
@@ -37,9 +38,7 @@ beforeEach(() => {
   localStorage.clear()
   reset()
   // These tests use /me as an ordinary endpoint, so Andrew is signed in.
-  write((db) => {
-    db.sessionUserId = 'u-andrew'
-  })
+  signInAs('u-andrew')
   writes = 0
   setRandom(Math.random)
 })

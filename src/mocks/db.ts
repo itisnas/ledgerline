@@ -1,4 +1,4 @@
-import { DEMO_EMAIL, type DemoHealth, type DemoSettings, type Me } from '@/api/types'
+import { DEMO_EMAIL, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/types'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
@@ -11,11 +11,30 @@ export type Db = {
   /** Signed in with a password, waiting for the code. */
   pendingSignInUserId: string | null
   users: Me[]
+  // ponytail: every client sees these, Andrew's entities; per-user membership arrives with sign-up (slice 1.4).
+  entities: Entity[]
   health: DemoHealth
   demo: DemoSettings
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
   idempotency: Record<string, StoredResponse>
 }
+
+/** The spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
+const SEED_ENTITIES: Entity[] = [
+  { id: 'acme', name: 'Acme Corp', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
+  { id: 'beta', name: 'Beta Industries', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
+  { id: 'gamma', name: 'Gamma Services', type: 'Sub-account', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: 'beta' },
+  { id: 'epsilon', name: 'Epsilon Systems', type: 'Fintech', status: 'Active', role: 'Viewer', updatedAt: '2026-12-12T10:05:00Z' },
+  { id: 'zeta', name: 'Zeta Holdings', type: 'Fund', status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
+  { id: 'theta', name: 'Theta Group', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },
+  { id: 'kappa', name: 'Kappa Logistics', type: 'Company', status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z', sectionsComplete: 7 },
+  { id: 'lambda', name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z', sectionsComplete: 5 },
+  { id: 'mu', name: 'Mu Trading', type: 'Company', status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z', sectionsComplete: 3 },
+  { id: 'nu', name: 'Nu Ventures', type: 'Company', status: 'Rejected', role: 'Administrator', updatedAt: '2026-11-28T12:00:00Z' },
+  { id: 'delta', name: 'Delta Solutions', type: 'Company', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
+  { id: 'eta', name: 'Eta Enterprises', type: 'LLP', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
+  { id: 'iota', name: 'Iota Investments', type: 'Fund', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-12T12:00:00Z' },
+]
 
 function seed(): Db {
   return {
@@ -29,6 +48,7 @@ function seed(): Db {
       { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
       { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
     ],
+    entities: SEED_ENTITIES,
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
     demo: { roles: {}, timeSpeed: 'normal' },
     idempotency: {},

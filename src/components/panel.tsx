@@ -36,6 +36,8 @@ type PanelProps = {
   /** What the error says could not load, e.g. "recent payments". */
   what?: string
   onRetry?: () => void
+  /** Id of the panel's heading, which names it as a region. */
+  labelledBy?: string
 }
 
 /** Marks the enclosing frame's data-state. Returns a ref for the state's root element. */
@@ -49,13 +51,23 @@ function useFrameState(state: 'loading' | 'ready' | 'error') {
   return rootRef
 }
 
-export function Panel({ className, header, skeleton, children, loading = false, what = 'this', onRetry }: PanelProps) {
+export function Panel({
+  className,
+  header,
+  skeleton,
+  children,
+  loading = false,
+  what = 'this',
+  onRetry,
+  labelledBy,
+}: PanelProps) {
   const skeletonShownAt = useRef<number | null>(null)
 
   return (
     <section
       data-panel=""
       data-state="loading"
+      aria-labelledby={labelledBy}
       className={cn('flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface shadow-card', className)}
     >
       {header}
