@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/sheet'
 import type { ShellEntity } from '@/lib/static-shell'
 import { BackendHealth } from './backend-health'
 import { RoleControl, TimeSpeedControl } from './demo-settings'
@@ -32,7 +32,7 @@ export function DemoControls({ entity }: { entity?: ShellEntity }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="demo-pill h-8 px-3 text-[12.5px]">Demo</SheetTrigger>
-      <SheetContent className="w-[480px] gap-0">
+      <SheetContent className="gap-0 data-[side=right]:w-[480px]">
         <div className="flex items-center gap-2.5 border-b border-line py-4 ps-5 pe-14">
           <span className="demo-pill h-6 px-2 text-caption">Demo</span>
           <SheetTitle>Demo controls</SheetTitle>

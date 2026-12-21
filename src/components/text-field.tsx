@@ -1,15 +1,15 @@
 import { useId, type ComponentProps } from 'react'
+import { Field, FieldLabel } from '@/components/field'
+import { Input } from '@/components/input'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string }
+type TextFieldProps = ComponentProps<typeof Input> & { label: string }
 
 export function TextField({ label, ...input }: TextFieldProps) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-table font-medium">
-        {label}
-      </label>
-      <input id={id} className="input" {...input} />
-    </div>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} {...input} />
+    </Field>
   )
 }

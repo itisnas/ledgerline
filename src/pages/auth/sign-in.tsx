@@ -2,15 +2,15 @@ import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { signIn } from '@/api/auth'
-import { ApiError } from '@/api/client'
+import { isUnauthorized } from '@/api/client'
 import { DEMO_EMAIL, DEMO_PASSWORD, type SignInRequest } from '@/api/contract'
 import { TextField } from '@/components/text-field'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { AuthLayout } from './auth-layout'
 
 /** Wrong credentials say so; anything else (an outage) asks to try again. */
 function errorMessage(error: Error) {
-  return error instanceof ApiError && error.status === 401 ? error.message : 'We couldn’t sign you in. Try again.'
+  return isUnauthorized(error) ? error.message : 'We couldn’t sign you in. Try again.'
 }
 
 function useSignIn() {
@@ -65,8 +65,7 @@ export function SignInPage() {
         <Link to="/forgot-password" className="link self-start text-table">
           Forgot password?
         </Link>
-        {/* Space kept for the error, so it never pushes the button down. */}
-        <p role="alert" className="min-h-[18px] text-caption text-danger">
+        <p role="alert" className="form-error">
           {error && errorMessage(error)}
         </p>
         <Button type="submit" size="lg" loading={isPending}>

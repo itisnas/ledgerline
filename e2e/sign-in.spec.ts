@@ -5,7 +5,7 @@ import { layoutShift, trackLayoutShift } from './support.ts'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 async function enterCode(page: Page) {
-  await page.getByLabel('Digit 1 of 6').click()
+  await page.getByRole('textbox', { name: 'Verification code' }).click()
   await page.keyboard.type('123456')
 }
 

@@ -6,7 +6,7 @@ import { problem } from '../responses'
 /** The spec's demo phone ending, shown for every user: no real code is sent. */
 const CHALLENGE: MfaChallenge = { codeSentTo: '•••• ••• 4821' }
 
-function userWithEmail(email: string) {
+export function userWithEmail(email: string) {
   return read().users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase())
 }
 
@@ -14,6 +14,11 @@ function signedInUser(userId: string) {
   const user = read().users.find((u) => u.id === userId)
   if (!user) throw new Error(`The pending sign-in names an unknown user, ${userId}`)
   return user
+}
+
+/** Any six digits are accepted (spec: mocked authentication); anything else is a 422. */
+export function codeProblem(code: string) {
+  return /^\d{6}$/.test(code) ? undefined : problem(422, 'Enter the 6-digit code.')
 }
 
 const noPendingSignIn = () => problem(401, 'Sign in again', { detail: 'Enter your email and password first.' })
@@ -41,8 +46,8 @@ export const authHandlers = [
     await latency('critical')
     const userId = read().pendingSignInUserId
     if (!userId) return noPendingSignIn()
-    // Any six digits are accepted (spec: mocked authentication).
-    if (!/^\d{6}$/.test(code)) return problem(422, 'Enter the 6-digit code.')
+    const wrongCode = codeProblem(code)
+    if (wrongCode) return wrongCode
 
     write((db) => {
       db.sessionUserId = userId

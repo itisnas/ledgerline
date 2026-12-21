@@ -55,3 +55,27 @@ Decided 21/12/26:
 - **Generic types, kept on purpose.** `Endpoint<Result, Body>` and the client's and mock's generic parameters are what let a call site get its types from the contract with nothing written by hand. They stay one level deep, and no other code needs to write them.
 - **`tsconfig.node.json` uses bundler resolution**, like the app, so `vite.config.ts` can import the contract to build `openapi.json`. Vite bundles the config, so that is how it really resolves.
 - **New dev dependency `@seriousme/openapi-schema-validator`**, for the test that the document is valid OpenAPI 3.1. `pnpm audit` found no vulnerabilities.
+
+## Sign-up and the first-time dashboard (slice 1.4)
+
+Decided 21/12/26:
+
+- **Boards came first.** The plan required the first-time dashboard to be designed before this slice. The canvas now has Sign up and Verify email (page 2 Access) and the first-time dashboard (page 3 Global), each in light and dark, signed off before building.
+- **Sign-up is Sam's scripted path.** The form has no business name, yet the spec ends sign-up on "a new Draft application, Northlight Studio", and its seed lists Sam with that application. So the seed keeps Sam and Northlight Studio (0 of 7), and signing up with Sam's email always lands on his first-time dashboard, so the presenter can repeat it with no reset. An email that already has an account (Andrew's, Nadia's, Owen's) gets 409 "An account with this email already exists." Any other new email creates a client account and a Draft application named "<First name>'s business".
+- **Nothing is created until the email code is entered.** Sign-up only remembers the form; verifying creates the account and signs it in. A sign-up never finished leaves no account behind.
+- **Each user sees only their own entities.** Entities are stored with the one user who sees them, and Recent activity only covers those. The mock database moved to version 2 for this: a version 1 database is reseeded, which signs out anyone signed in before the deploy.
+- **Terms are not pre-ticked**, though the board draws them ticked: consent is the user's to give. The Terms and Privacy names are plain text until Legal (slice 8.6) has pages a signed-out visitor can open.
+- **The application card says "Last updated", not the board's "Started".** An entity has no creation date, and at 0 of 7 the two are the same day.
+- **"Explore a preview of banking" is disabled, focusable, with "Coming soon" beside it**, until preview mode (slice 4.6).
+- **The third step reads "for your business"**, not the board's "for Northlight Studio", so it needs no data and draws at once.
+- **`?view=new-user` is the only way to the first-time dashboard**, as the spec routes it. Sam opening `/` sees the standard dashboard with his one application.
+- **No ruled lines on the brand half.** Decided by the user: the sign-in, code, sign-up and verify-email pages' primary half is a plain fill, overriding the spec's "faint ruled-line texture". The Sign up and Verify email boards were changed to match.
+- **Sign-up opens filled in as Sam**, password included, as sign-in opens filled in as Andrew, so the presenter only ticks the terms.
+- **The password chosen at sign-up is checked, not kept.** Authentication is mocked: every account signs in with the demo password, Sam's included.
+- **Starting a session clears what the browser cached**, after the email code and after the sign-in code, so a new user never sees the last user's entities while theirs load.
+- **A code that isn't six digits can't be sent from the page** (the boxes take digits only and Verify waits for six), so the page has no message of its own for the API's 422.
+- **shadcn components stay as the CLI writes them.** Decided by the user: nothing in `src/components/ui/` is edited by hand, and the five edited in earlier slices (button, dropdown menu, sheet, tooltip, toaster) were reset. Ledgerline's look sits in our own components that wrap them in `src/components/` (button, select, checkbox, progress, sheet, tooltip, dropdown menu). A build alias points the stock files' `cn` import at `src/lib/utils.ts`, so they merge our theme's class names correctly; that replaces the old lint rule against importing `cn`. The sheet's backdrop gets the board's scrim from one unlayered CSS rule, as the stock sheet draws it itself.
+- **No `next-themes`.** shadcn's sonner file needs it only to read the theme, and we have our own, so the toaster uses `sonner` directly and the stock file is left out.
+- **The country code is shadcn's Select with the board's flags** (drawn in CSS, like the currency flags): the closed box shows flag and code, the list adds the country.
+- **Text fields and the code boxes are shadcn's Input, Field and InputOTP** (user decision: shadcn first, for every control), styled by our wrappers `src/components/input.tsx`, `field.tsx` and `code-input.tsx`. The six code boxes are now one labelled field ("Verification code", "Email code") that takes digits only; a pasted "654 321" still works. Focus moving box to box is the library's job, so those tests went. The board's focus ring is shared as `FOCUS_RING`, as shadcn turns outlines off. Tests stub jsdom's missing `elementFromPoint`, which input-otp calls.
+- **A wrapper's classes stay in the wrapper, not in a named `@layer components` class.** The rule about naming long class lists can't apply here: a named class sits in a lower layer than the shadcn file's own utilities, so it would lose to them. The wrapper's constant (`BOX`, `BASE`, `FOCUS_RING`) is the name.

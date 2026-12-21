@@ -7,14 +7,14 @@ import { DemoControls } from '@/components/demo-controls'
 import { IconTip } from '@/components/icon-tip'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@/components/dropdown-menu'
 import { meQuery } from '@/api/session'
 import { BELL_COUNT, type ShellEntity } from '@/lib/static-shell'
 import type { Crumb } from './breadcrumb'

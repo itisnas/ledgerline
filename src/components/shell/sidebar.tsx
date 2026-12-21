@@ -3,10 +3,12 @@ import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronsUpDown } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useConnection, type ConnectionStatus } from '@/api/connection'
-import { entitiesQuery } from '@/api/entities'
+import type { Entity } from '@/api/contract'
+import { entitiesQuery, isApplication } from '@/api/entities'
 import { CountBadge } from '@/components/badges'
 import { Logo, LogoMark } from '@/components/logo'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
+import { plural } from '@/lib/format'
 import type { ShellEntity } from '@/lib/static-shell'
 import { cn } from '@/lib/utils'
 import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem } from './nav-items'
@@ -140,11 +142,18 @@ type SidebarProps = {
   onToggleRail?: () => void
 }
 
+/** "14 entities", or "1 application" while none is live yet (first-time board). */
+function entitiesCaption(entities: Entity[]) {
+  const count = entities.length
+  if (entities.every(isApplication)) return plural(count, 'application')
+  return `${count} ${count === 1 ? 'entity' : 'entities'}`
+}
+
 export function Sidebar({ entity, rail, onToggleRail }: SidebarProps) {
   const name = entity?.name ?? 'All entities'
   const { data: entities } = useQuery(entitiesQuery())
   // Blank until the list loads; the caption line keeps its height either way.
-  const caption = entity?.role ?? (entities ? `${entities.length} entities` : '')
+  const caption = entity?.role ?? (entities ? entitiesCaption(entities) : '')
   const items = entity ? entityItems(entity) : GLOBAL_ITEMS
 
   return (

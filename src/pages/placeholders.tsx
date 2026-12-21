@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Logo } from '@/components/logo'
 import { Panel, PanelEmpty } from '@/components/panel'
-import { buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/button-variants'
 import { PageHeader } from '@/components/page-header'
 import { useRouteMeta } from '@/lib/route-meta'
 

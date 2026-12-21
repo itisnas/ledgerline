@@ -20,7 +20,13 @@ export default defineConfig({
   // GitHub Pages serves project sites under /<repo>/; CI sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
   plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), openApi()],
-  resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
+  resolve: {
+    alias: [
+      { find: '@', replacement: new URL('./src', import.meta.url).pathname },
+      // shadcn components import `cn` from the package; ours knows the theme's names (text-table, shadow-card).
+      { find: /^cn$/, replacement: new URL('./src/lib/utils.ts', import.meta.url).pathname },
+    ],
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { apiClient } from '@/api/client'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { endpoints } from '@/api/contract'
 
 /** Reseed the mock database, then refetch everything and go to the global dashboard. */

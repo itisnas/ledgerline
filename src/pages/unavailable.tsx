@@ -3,7 +3,7 @@ import { CircleX } from 'lucide-react'
 import { useEffect } from 'react'
 import { DemoControls } from '@/components/demo-controls'
 import { Logo } from '@/components/logo'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 
 /**
  * Critical data (the session) failed, so there is no shell to show. Keeps retrying on its own,

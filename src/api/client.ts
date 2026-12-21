@@ -1,5 +1,10 @@
 import { API_PREFIX, Problem, type Endpoint, type Method } from './contract'
 
+/** A 401: nobody is signed in, or the step this answers (a sign-in, a sign-up) has gone. */
+export function isUnauthorized(error: unknown) {
+  return error instanceof ApiError && error.status === 401
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly problem?: Problem

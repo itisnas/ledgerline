@@ -24,7 +24,8 @@ beforeEach(async () => {
 afterEach(() => server.resetHandlers())
 
 const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })
-const digit = (n: number) => screen.getByLabelText(`Digit ${n} of 6`)
+const codeField = () => screen.getByRole('textbox', { name: 'Verification code' })
+const findCodeField = () => screen.findByRole('textbox', { name: 'Verification code' })
 
 describe('Two-step verification', () => {
   it('has no accessibility violations', async () => {
@@ -36,10 +37,10 @@ describe('Two-step verification', () => {
     await expectNoAxeViolations(container)
   })
 
-  it('typing six digits moves along the boxes and signs Andrew in to the global dashboard', async () => {
+  it('typing six digits signs Andrew in to the global dashboard', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.keyboard('123456')
@@ -49,51 +50,47 @@ describe('Two-step verification', () => {
     expect((await apiClient.get(endpoints.me)).name).toBe('Andrew Mensah')
   })
 
-  it('each digit moves focus to the next box', async () => {
+  it('each digit typed shows in the code', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.keyboard('12')
 
     // Assert
-    expect(digit(1)).toHaveProperty('value', '1')
-    expect(digit(2)).toHaveProperty('value', '2')
-    expect(document.activeElement).toBe(digit(3))
+    expect(codeField()).toHaveProperty('value', '12')
   })
 
   it('letters are ignored', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.keyboard('a')
 
     // Assert
-    expect(digit(1)).toHaveProperty('value', '')
-    expect(document.activeElement).toBe(digit(1))
+    expect(codeField()).toHaveProperty('value', '')
   })
 
-  it('Backspace in an empty box clears the one before and moves back to it', async () => {
+  it('Backspace removes the last digit', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
     await userEvent.keyboard('12')
 
     // Act
     await userEvent.keyboard('{Backspace}')
 
     // Assert
-    expect(digit(2)).toHaveProperty('value', '')
-    expect(document.activeElement).toBe(digit(2))
+    expect(codeField()).toHaveProperty('value', '1')
   })
 
-  it('pasting the whole code fills every box and signs in', async () => {
+  it('pasting the whole code signs in', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.paste('654 321')
@@ -106,7 +103,7 @@ describe('Two-step verification', () => {
     // Arrange
     await signIn('nadia@ledgerline.io')
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.paste('123456')
@@ -115,41 +112,25 @@ describe('Two-step verification', () => {
     expect(await screen.findByText('Compliance console')).toBeDefined()
   })
 
-  it('Backspace in a filled box clears that digit and stays there', async () => {
-    // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
-    await userEvent.keyboard('12')
-    await userEvent.click(digit(2))
-
-    // Act
-    await userEvent.keyboard('{Backspace}')
-
-    // Assert
-    expect(digit(1)).toHaveProperty('value', '1')
-    expect(digit(2)).toHaveProperty('value', '')
-    expect(document.activeElement).toBe(digit(2))
-  })
-
-  it('while the code is checked, the boxes and Verify are disabled', async () => {
+  it('while the code is checked, the code field and Verify are disabled', async () => {
     // Arrange: the check never answers.
     server.use(http.post(api('/auth/mfa'), () => delay('infinite')))
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
 
     // Act
     await userEvent.keyboard('123456')
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Verifying…' })).toHaveProperty('disabled', true)
-    expect(digit(6)).toHaveProperty('disabled', true)
+    expect(codeField()).toHaveProperty('disabled', true)
   })
 
   it('if the check fails, the code stays and Verify tries it again', async () => {
     // Arrange
     server.use(http.post(api('/auth/mfa'), () => unavailable('Service unavailable'), { once: true }))
     renderApp(<MfaPage />)
-    await userEvent.click(await screen.findByLabelText('Digit 1 of 6'))
+    await userEvent.click(await findCodeField())
     await userEvent.keyboard('123456')
     expect((await screen.findByRole('alert')).textContent).toBe('We couldn’t check the code. Try again.')
 
@@ -163,9 +144,9 @@ describe('Two-step verification', () => {
   it('if the sign-in has gone (Reset demo data), it goes back to sign in', async () => {
     // Arrange
     renderApp(<MfaPage />)
-    await screen.findByLabelText('Digit 1 of 6')
+    await findCodeField()
     reset()
-    await userEvent.click(digit(1))
+    await userEvent.click(codeField())
 
     // Act
     await userEvent.paste('123456')

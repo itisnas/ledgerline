@@ -4,7 +4,7 @@ import { apiClient } from '@/api/client'
 import { demoHealthQuery, sessionKeys } from '@/api/session'
 import { endpoints, SERVICE_LABEL, SERVICES, type DemoHealthUpdate, type Service } from '@/api/contract'
 import { Segmented } from '@/components/segmented'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { ControlCard } from './control-card'
 import { healthNote, MODES } from './health-note'
 

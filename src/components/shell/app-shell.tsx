@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { TooltipProvider } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/tooltip'
 import { useRouteMeta } from '@/lib/route-meta'
 import type { ShellEntity } from '@/lib/static-shell'
 import { Sidebar } from './sidebar'

@@ -22,7 +22,7 @@ export type ServiceStatus = z.infer<typeof ServiceStatus>
 
 /** Every demo user shares this password (spec: seed data). */
 export const DEMO_PASSWORD = 'demo1234'
-export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io' }
+export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io', sam: 'sam@northlightstudio.co.uk' }
 
 /** Every onboarding application has this many sections (spec: onboarding). */
 export const APPLICATION_SECTIONS = 7
@@ -60,7 +60,23 @@ export type Me = z.infer<typeof Me>
 export const SignInRequest = z.object({ email: z.string(), password: z.string() })
 export type SignInRequest = z.infer<typeof SignInRequest>
 
-const MfaRequest = z.object({ code: z.string() })
+/** A six-digit code from a text or an email. */
+const CodeRequest = z.object({ code: z.string() })
+
+/** The shortest password sign-up accepts: the form and the API share it, so they never disagree. */
+export const PASSWORD_MIN_LENGTH = 8
+
+export const SignUpRequest = z.object({
+  name: z.string().trim().min(1, 'Enter your full name'),
+  email: z.email('Enter an email address'),
+  phone: z.string().trim().min(1, 'Enter your mobile number').describe('With its country code, e.g. "+44 7700 900318".'),
+  password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`),
+  acceptedTerms: z.literal(true, 'Accept the terms to continue'),
+})
+export type SignUpRequest = z.infer<typeof SignUpRequest>
+
+export const EmailChallenge = z.object({ codeSentTo: z.email().describe('The email address the sign-up code was sent to.') })
+export type EmailChallenge = z.infer<typeof EmailChallenge>
 
 export const MfaChallenge = z.object({
   codeSentTo: z.string().describe('Where the sign-in code was sent, masked, e.g. "•••• ••• 4821".'),
@@ -184,8 +200,34 @@ export const endpoints = {
     method: 'POST',
     path: '/auth/mfa',
     summary: 'Check the two-step verification code and start the session.',
-    body: MfaRequest,
+    body: CodeRequest,
     response: Me,
+  } satisfies AnyEndpoint,
+  signUp: {
+    method: 'POST',
+    path: '/auth/sign-up',
+    summary: 'Start an account, then email a code to confirm the address. 409 if the email already has one.',
+    body: SignUpRequest,
+    response: EmailChallenge,
+  } satisfies AnyEndpoint,
+  emailChallenge: {
+    method: 'GET',
+    path: '/auth/verify-email',
+    summary: 'The email code waiting to be entered after sign-up. 401 if there is none.',
+    response: EmailChallenge,
+  } satisfies AnyEndpoint,
+  verifyEmail: {
+    method: 'POST',
+    path: '/auth/verify-email',
+    summary: 'Check the email code, create the account and start the session.',
+    body: CodeRequest,
+    response: Me,
+  } satisfies AnyEndpoint,
+  resendEmailCode: {
+    method: 'POST',
+    path: '/auth/verify-email/resend',
+    summary: 'Email a new sign-up code. The old one stops working.',
+    response: EmailChallenge,
   } satisfies AnyEndpoint,
   me: { method: 'GET', path: '/me', summary: 'The signed-in user.', response: Me } satisfies AnyEndpoint,
   health: { method: 'GET', path: '/health', summary: 'Backend health, per service.', response: Health } satisfies AnyEndpoint,

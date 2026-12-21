@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { HEALTH_POLL_MS, useConnection, useNewestDataAt, type ConnectionStatus } from '@/api/connection'
 import { isDataQuery } from '@/api/session'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { countdownText, dangerMessage, warningMessage } from './status-messages'
 
 /** A toast when the backend recovers, then fresh data for everything on screen. */

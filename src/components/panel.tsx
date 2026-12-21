@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { cn } from '@/lib/utils'
 
 /*
@@ -75,7 +75,7 @@ export function Panel({
       aria-busy="true"
       aria-labelledby={labelledBy}
       aria-label={label}
-      className={cn('flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface shadow-card', className)}
+      className={cn('card flex flex-col overflow-hidden', className)}
     >
       {header}
       <div className="relative flex min-h-0 flex-1 flex-col">

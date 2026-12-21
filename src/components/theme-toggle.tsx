@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { IconTip } from '@/components/icon-tip'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/button'
 import { setThemePreference, useResolvedTheme } from '@/lib/preferences'
 
 /** The sun/moon button: flips between light and dark. */

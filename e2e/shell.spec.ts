@@ -29,7 +29,6 @@ const SHELL_ROUTES: [string, string][] = [
 const AUTH_ROUTES: [string, string][] = [
   ['/sign-in', 'Sign in'],
   ['/sign-up', 'Create your account'],
-  ['/verify-email', 'Verify your email'],
   ['/forgot-password', 'Reset your password'],
 ]
 

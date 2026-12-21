@@ -1,6 +1,7 @@
 import { endpoints, RECENT_ACTIVITY, type ActivityEvent } from '@/api/contract'
 import { read, type StoredActivity } from '../db'
 import { latency, route } from '../http'
+import { entitiesOf } from './entities'
 import { currentUser, signedOut } from './session'
 
 function withEntityName(event: StoredActivity): ActivityEvent {
@@ -13,8 +14,12 @@ function withEntityName(event: StoredActivity): ActivityEvent {
 export const activityHandlers = [
   route(endpoints.activity, async () => {
     await latency()
-    if (!currentUser()) return signedOut()
-    const newestFirst = read().activity.toSorted((a, b) => b.at.localeCompare(a.at))
+    const user = currentUser()
+    if (!user) return signedOut()
+    const theirs = new Set(entitiesOf(user).map((entity) => entity.id))
+    const newestFirst = read()
+      .activity.filter((event) => theirs.has(event.entityId))
+      .toSorted((a, b) => b.at.localeCompare(a.at))
     return newestFirst.slice(0, RECENT_ACTIVITY).map(withEntityName)
   }),
 ]

@@ -16,7 +16,7 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./src/*"], "cn": ["./src/lib/utils.ts"] },
 
     /* Linting */
     "noUnusedLocals": true,

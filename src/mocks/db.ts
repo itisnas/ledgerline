@@ -1,21 +1,29 @@
 import { DEMO_EMAIL, type ActivityTone, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/contract'
 
 export const DB_KEY = 'ledgerline-db-v1'
+/** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
+const DB_VERSION = 2
 
 type StoredResponse = { status: number; body: unknown }
 
 /** An activity event as stored: by entity id, so a renamed entity shows its new name. */
 export type StoredActivity = { id: string; entityId: string; message: string; at: string; tone: ActivityTone }
 
+/** An entity as stored: with the one user who sees it. */
+export type StoredEntity = Entity & { userId: string }
+
+/** Signed up, waiting for the email code. Nothing is created until the code is entered. */
+export type PendingSignUp = { name: string; email: string; phone: string }
+
 export type Db = {
-  version: 1
+  version: typeof DB_VERSION
   seededAt: string
   sessionUserId: string | null
   /** Signed in with a password, waiting for the code. */
   pendingSignInUserId: string | null
+  pendingSignUp: PendingSignUp | null
   users: Me[]
-  // ponytail: every client sees these, Andrew's entities; per-user membership arrives with sign-up (slice 1.4).
-  entities: Entity[]
+  entities: StoredEntity[]
   activity: StoredActivity[]
   health: DemoHealth
   demo: DemoSettings
@@ -23,8 +31,11 @@ export type Db = {
   idempotency: Record<string, StoredResponse>
 }
 
-/** The spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
-const SEED_ENTITIES: Entity[] = [
+/** The first-time user from the sign-up flow (spec: seed data). */
+export const SAM_ID = 'u-sam'
+
+/** Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
+const ANDREW_ENTITIES: Entity[] = [
   { id: 'acme', name: 'Acme Corp', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
   { id: 'beta', name: 'Beta Industries', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
   { id: 'gamma', name: 'Gamma Services', type: 'Sub-account', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: 'beta' },
@@ -38,6 +49,20 @@ const SEED_ENTITIES: Entity[] = [
   { id: 'delta', name: 'Delta Solutions', type: 'Company', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
   { id: 'eta', name: 'Eta Enterprises', type: 'LLP', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
   { id: 'iota', name: 'Iota Investments', type: 'Fund', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-12T12:00:00Z' },
+]
+
+const SEED_ENTITIES: StoredEntity[] = [
+  ...ANDREW_ENTITIES.map((entity) => ({ ...entity, userId: 'u-andrew' })),
+  {
+    id: 'northlight',
+    name: 'Northlight Studio',
+    type: 'Company',
+    status: 'Draft',
+    role: 'Administrator',
+    updatedAt: '2026-12-14T10:30:00Z',
+    sectionsComplete: 0,
+    userId: SAM_ID,
+  },
 ]
 
 /** The canvas's Recent activity, plus one older event that the newest 8 leave out. */
@@ -55,15 +80,16 @@ const SEED_ACTIVITY: StoredActivity[] = [
 
 function seed(): Db {
   return {
-    version: 1,
+    version: DB_VERSION,
     seededAt: new Date().toISOString(),
     sessionUserId: null,
     pendingSignInUserId: null,
+    pendingSignUp: null,
     users: [
       { id: 'u-andrew', name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
       { id: 'u-nadia', name: 'Nadia Karim', email: DEMO_EMAIL.nadia, kind: 'compliance', title: 'Compliance lead' },
       { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
-      { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
+      { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },
     ],
     entities: SEED_ENTITIES,
     activity: SEED_ACTIVITY,
@@ -81,7 +107,8 @@ function save(db: Db) {
 function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
-    return parsed?.version === 1 ? parsed : null
+    // Version 1 had no per-user entities, so it is reseeded rather than patched.
+    return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null
   }

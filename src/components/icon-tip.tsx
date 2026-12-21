@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 
 /** The tooltip under an icon-only button. Needs a TooltipProvider above it. */
 export function IconTip({ label, children }: { label: string; children: ReactElement }) {

@@ -6,11 +6,13 @@ import { authHandlers } from './auth'
 import { demoHandlers } from './demo'
 import { entityHandlers } from './entities'
 import { sessionHandlers } from './session'
+import { signUpHandlers } from './sign-up'
 
 export const handlers = [
   // First: inject the current health mode's failure, or fall through to the real handler.
   http.all(api('/*'), ({ request }) => chaos(apiPath(request))),
   ...authHandlers,
+  ...signUpHandlers,
   ...demoHandlers,
   ...sessionHandlers,
   ...entityHandlers,

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { entitiesQuery } from '@/api/entities'
 import { meQuery } from '@/api/session'
 import { PageHeader } from '@/components/page-header'
-import { formatDateTime } from '@/lib/format'
+import { firstName, formatDateTime } from '@/lib/format'
 import { ActivityPanel } from './activity-panel'
 import { EntitiesPanel } from './entities-panel'
 import type { EntityFilter } from './filters'
@@ -26,9 +26,8 @@ export function GlobalDashboard() {
 function Greeting() {
   const { data: me } = useSuspenseQuery(meQuery())
   const { data: entities, dataUpdatedAt } = useQuery(entitiesQuery())
-  const firstName = me.name.split(' ')[0]
   // The subtitle is one line that never wraps, so "Last updated" arriving later shifts nothing.
   const lastUpdated = entities ? ` Last updated ${formatDateTime(dataUpdatedAt)}.` : ''
   const subtitle = `Here’s where things stand across your entities.${lastUpdated}`
-  return <PageHeader title={`Hello, ${firstName}.`} subtitle={subtitle} />
+  return <PageHeader title={`Hello, ${firstName(me.name)}.`} subtitle={subtitle} />
 }

@@ -3,11 +3,10 @@ import { Toaster as Sonner } from 'sonner'
 import { useResolvedTheme } from '@/lib/preferences'
 
 // Toasts are overlays: they never move the page. Canvas board 0, section 10.
-const Toaster = () => {
-  const theme = useResolvedTheme()
+export function Toaster() {
   return (
     <Sonner
-      theme={theme}
+      theme={useResolvedTheme()}
       icons={{
         success: <CircleCheck className="size-[18px] text-success" />,
         info: <Info className="size-[18px] text-info" />,
@@ -18,8 +17,7 @@ const Toaster = () => {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast:
-            'flex w-[356px] items-start gap-2.5 rounded-[12px] border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
+          toast: 'flex w-[356px] items-start gap-2.5 rounded-[12px] border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
           icon: 'mt-px shrink-0',
           content: 'flex flex-1 flex-col',
           title: 'text-table font-medium',
@@ -32,5 +30,3 @@ const Toaster = () => {
     />
   )
 }
-
-export { Toaster }

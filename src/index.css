@@ -313,6 +313,10 @@
   .flag-hkd { background: radial-gradient(circle, #fff 22%, #de2910 23%); }
   .flag-aed { background: linear-gradient(90deg, #ef3340 28%, transparent 28%), linear-gradient(#00732f 33.3%, #fff 33.3% 66.6%, #000 66.6%); }
   .flag-cny { background: radial-gradient(circle at 30% 32%, #ffde00 14%, transparent 15%), #de2910; }
+  /* Country flags for dialling codes, where no currency flag fits (euro countries). */
+  .flag-ie { background: linear-gradient(90deg, #169b62 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%); }
+  .flag-fr { background: linear-gradient(90deg, #002395 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
+  .flag-de { background: linear-gradient(#000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
 }
 
 /* ---------- Skeleton shimmer: slow, low contrast, still under reduced motion ---------- */
@@ -336,6 +340,16 @@
 
 /* Design rules with a name, so components read as what they are. */
 @layer components {
+  /* A card: the frame of every panel (canvas `.card`). */
+  .card {
+    @apply rounded-[12px] border border-line bg-surface shadow-card;
+  }
+
+  /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
+  .form-error {
+    @apply min-h-[18px] text-caption text-danger;
+  }
+
   .sidebar {
     @apply sticky top-0 z-10 flex h-screen shrink-0 flex-col gap-4 border-e border-line bg-surface px-3 pt-4 pb-3;
   }
@@ -424,22 +438,10 @@
     @apply font-medium text-primary-text hover:underline;
   }
 
-  /* Text inputs, canvas board 0 "forms": 32px, control border, primary ring on focus, danger when invalid. */
-  .input {
-    @apply h-8 w-full rounded-lg border border-control bg-surface px-2.5 text-table text-ink placeholder:text-ink-muted focus-visible:border-primary-text aria-invalid:border-danger;
-  }
+}
 
-  /* One box of a 6-digit code, used with .input: square, with a large centred digit. */
-  .code-box {
-    @apply size-11 px-0 text-center text-section font-semibold tabular-nums;
-  }
-
-  /* The sign-in brand half: faint ruled lines, like a ledger page, in its text colour so dark mode shows them too. */
-  .ruled {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0 31px,
-      color-mix(in srgb, currentColor 7%, transparent) 31px 32px
-    );
-  }
+/* shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay untouched. */
+[data-slot='sheet-overlay'] {
+  background-color: var(--color-scrim);
+  backdrop-filter: none;
 }
