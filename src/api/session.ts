@@ -1,11 +1,12 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient } from './client'
-import type { DemoHealth, Health, Me } from './types'
+import type { DemoHealth, DemoSettings, Health, Me } from './types'
 
 export const sessionKeys = {
   me: ['me'],
   health: ['health'],
   demoHealth: ['__demo', 'health'],
+  demoSettings: ['__demo', 'settings'],
 }
 
 export function meQuery() {
@@ -26,6 +27,13 @@ export function demoHealthQuery() {
   return queryOptions({
     queryKey: sessionKeys.demoHealth,
     queryFn: () => apiClient.get<DemoHealth>('/__demo/health'),
+  })
+}
+
+export function demoSettingsQuery() {
+  return queryOptions({
+    queryKey: sessionKeys.demoSettings,
+    queryFn: () => apiClient.get<DemoSettings>('/__demo/settings'),
   })
 }
 

@@ -3,12 +3,14 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
 import { retryDelay, shouldRetry } from '@/api/query-client'
-import type { Me } from '@/api/types'
+import type { DemoSettings, DemoSettingsUpdate, Me } from '@/api/types'
 import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
 import { api, idempotent } from './http'
 import { setRandom } from './random'
+
+const status = (path: string) => apiClient.get(path).then(() => 200, (e: ApiError) => e.status)
 
 let writes = 0
 const server = setupServer(
@@ -37,7 +39,10 @@ beforeEach(() => {
   writes = 0
   setRandom(Math.random)
 })
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  vi.restoreAllMocks()
+})
 
 describe('mock API', () => {
   it('GET /me returns the signed-in user', async () => {
@@ -114,7 +119,6 @@ describe('query defaults', () => {
 
 describe('health modes', () => {
   const setHealth = (body: object) => apiClient.put('/__demo/health', body)
-  const status = (path: string) => apiClient.get(path).then(() => 200, (e: ApiError) => e.status)
 
   it('Down: every /api request is 503 with Retry-After 30; /health and /__demo still answer', async () => {
     await setHealth({ mode: 'down' })
@@ -172,5 +176,62 @@ describe('health modes', () => {
     await setHealth({ mode: 'down' })
     reloadFromStorage()
     expect(read().health.mode).toBe('down')
+  })
+})
+
+describe('demo settings', () => {
+  it('stores the role in each entity, and it survives a refresh', async () => {
+    // Arrange
+    const update: DemoSettingsUpdate = { role: { entityId: 'acme', role: 'Viewer' } }
+
+    // Act
+    const settings = await apiClient.put<DemoSettings>('/__demo/settings', update)
+    reloadFromStorage()
+
+    // Assert
+    expect(settings.roles.acme).toBe('Viewer')
+    expect(read().demo.roles.acme).toBe('Viewer')
+  })
+
+  it('Fast time speed runs backend timers 5× faster: a scheduled outage starts after 12s and lasts 24s', async () => {
+    // Arrange
+    const t0 = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(t0)
+    await apiClient.put('/__demo/settings', { timeSpeed: 'fast' })
+    await apiClient.put('/__demo/health', { scheduleOutage: true })
+
+    // Act
+    clock.mockReturnValue(t0 + 13_000)
+    const during = await status('/me')
+    clock.mockReturnValue(t0 + 37_000)
+    const after = await status('/me')
+
+    // Assert
+    expect(during).toBe(503)
+    expect(after).toBe(200)
+  })
+
+  it('rejects a role or time speed it doesn’t know', async () => {
+    // Act
+    const badRole = apiClient.put('/__demo/settings', { role: { entityId: 'acme', role: 'Owner' } })
+    const badSpeed = apiClient.put('/__demo/settings', { timeSpeed: 'warp' })
+
+    // Assert
+    await expect(badRole).rejects.toMatchObject({ status: 400 })
+    await expect(badSpeed).rejects.toMatchObject({ status: 400 })
+    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
+  })
+
+  it('Reset demo data reseeds the database and sets health to Healthy', async () => {
+    // Arrange
+    await apiClient.put('/__demo/settings', { role: { entityId: 'acme', role: 'Viewer' }, timeSpeed: 'fast' })
+    await apiClient.put('/__demo/health', { mode: 'down' })
+
+    // Act
+    await apiClient.post('/__demo/reset')
+
+    // Assert
+    expect(read().health.mode).toBe('healthy')
+    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
   })
 })

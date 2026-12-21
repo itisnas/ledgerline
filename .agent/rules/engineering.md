@@ -56,10 +56,11 @@ The review covers, and you also check:
 
 ## Branching & delivery
 This repo follows the delivery plan's model instead of the template's: each slice is one commit
-on `main`, deployed by CI to GitHub Pages. The user approves each finished slice in advance.
+on `main`, deployed by CI to GitHub Pages. Never commit or push until the user says so for that
+change.
 - Delivery loop per slice: red → green → refactor → checks → **simplicity review
   (`/ponytail:ponytail-review`, required)** → fix → **`/code-review`, required** → fix →
-  re-run checks → commit → push → watch CI and the deploy.
+  re-run checks → report and wait → (on the user's go-ahead) commit → push → watch CI and the deploy.
 - A slice is done when every "Done when" in the delivery plan passes, plus CLS 0 and skeleton
   parity on the routes and panels it touches, checked against its canvas board in light and dark.
 

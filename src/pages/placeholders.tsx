@@ -2,15 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { Logo } from '@/components/logo'
 import { Panel, PanelEmpty } from '@/components/panel'
 import { buttonVariants } from '@/components/ui/button'
+import { PageHeader } from '@/components/page-header'
 import { useRouteMeta } from '@/lib/route-meta'
-
-function PageHeader({ title }: { title: string }) {
-  return (
-    <div className="flex min-h-9 items-center justify-between gap-4">
-      <h1 className="font-serif text-page font-semibold tracking-[-0.01em]">{title}</h1>
-    </div>
-  )
-}
 
 /** Every route that hasn't shipped yet: the real shell, the page title, and a note of the slice that builds it. */
 export function ComingSoon() {

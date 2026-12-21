@@ -125,7 +125,7 @@ export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEnti
           </Button>
         </IconTip>
         <ThemeToggle />
-        <DemoControls />
+        <DemoControls entity={entity} />
         <AvatarMenu entity={entity} />
       </div>
       <StatusBanner />

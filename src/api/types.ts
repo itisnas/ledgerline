@@ -13,6 +13,8 @@ export type Me = {
 }
 
 export type Role = 'Administrator' | 'Approver' | 'Reviewer' | 'Viewer'
+export const ROLES: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
+export const TIME_SPEEDS: TimeSpeed[] = ['normal', 'fast']
 
 export type ServiceStatus = 'ok' | 'degraded' | 'down'
 export type Service = 'payments' | 'fx' | 'onboarding'
@@ -53,4 +55,20 @@ export type Problem = {
   status: number
   detail?: string
   errors?: Record<string, string>
+}
+
+/** Normal, or Fast: every backend timer runs 5× faster. */
+export type TimeSpeed = 'normal' | 'fast'
+
+/** Presenter settings from Demo controls, kept in the mock database. */
+export type DemoSettings = {
+  /** The signed-in user's role in each entity, by entity id. Unset means the entity's own role. */
+  roles: Record<string, Role>
+  timeSpeed: TimeSpeed
+}
+
+/** A change from Demo controls. Only the fields given change. */
+export type DemoSettingsUpdate = {
+  role?: { entityId: string; role: Role }
+  timeSpeed?: TimeSpeed
 }

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ComingSoon } from '@/pages/placeholders'
+import { SettingsPage } from '@/pages/settings'
 
 export const Route = createFileRoute('/_app/settings')({
   staticData: { title: 'Settings', slice: '0.7' },
-  component: ComingSoon,
+  component: SettingsPage,
 })

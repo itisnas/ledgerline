@@ -1,4 +1,4 @@
-import type { DemoHealth, Me } from '@/api/types'
+import type { DemoHealth, DemoSettings, Me } from '@/api/types'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
@@ -10,6 +10,7 @@ export type Db = {
   sessionUserId: string | null
   users: Me[]
   health: DemoHealth
+  demo: DemoSettings
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
   idempotency: Record<string, StoredResponse>
 }
@@ -27,6 +28,7 @@ function seed(): Db {
       { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
     ],
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
+    demo: { roles: {}, timeSpeed: 'normal' },
     idempotency: {},
   }
 }
