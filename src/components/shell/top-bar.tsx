@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, type LinkOptions } from '@tanstack/react-router'
 import { Bell, ChevronRight, Moon, Settings, Shield, Sun } from 'lucide-react'
 import { Fragment } from 'react'
@@ -13,7 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { setThemePreference, useResolvedTheme } from '@/lib/preferences'
-import { BELL_COUNT, ME, type ShellEntity } from '@/lib/static-shell'
+import { meQuery } from '@/api/session'
+import { BELL_COUNT, type ShellEntity } from '@/lib/static-shell'
 
 export type Crumb = { label: string; link?: LinkOptions }
 
@@ -64,22 +66,24 @@ function ThemeToggle() {
 }
 
 function AvatarMenu({ entity }: { entity?: ShellEntity }) {
+  // In cache from the root loader, so this never suspends.
+  const { data: me } = useSuspenseQuery(meQuery())
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
         className="grid size-8 place-items-center rounded-full bg-primary-fill text-table font-semibold text-on-primary ring-1 ring-line"
       >
-        {ME.name.charAt(0)}
+        {me.name.charAt(0)}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-70 p-1.5">
         <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-2.5">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-fill text-table font-semibold text-on-primary ring-1 ring-line">
-            {ME.name.charAt(0)}
+            {me.name.charAt(0)}
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="text-table font-semibold">{ME.name}</span>
-            <span className="truncate text-caption text-ink-muted">{ME.email}</span>
+            <span className="text-table font-semibold">{me.name}</span>
+            <span className="truncate text-caption text-ink-muted">{me.email}</span>
           </span>
         </div>
         {entity && (

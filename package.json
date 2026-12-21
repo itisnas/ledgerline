@@ -19,10 +19,12 @@
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.94.0",
+    "msw": "^3.0.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shadcn": "^4.24.1",
@@ -44,5 +46,10 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.16.1",
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
 }
