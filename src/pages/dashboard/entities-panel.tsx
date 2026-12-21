@@ -83,14 +83,16 @@ function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
       <p role="status" className="sr-only">
         {filter && `Showing ${shownCount} of ${entities.length} entities`}
       </p>
-      <table aria-labelledby={HEADING_ID} className="entities-table">
-        <TableHead />
-        <tbody>
-          {topLevel.map((entity) => (
-            <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
-          ))}
-        </tbody>
-      </table>
+      <div role="region" aria-label="Your entities table" tabIndex={0} className="entities-scroll">
+        <table aria-labelledby={HEADING_ID} className="entities-table">
+          <TableHead />
+          <tbody>
+            {topLevel.map((entity) => (
+              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
@@ -224,35 +226,37 @@ function Progress({ entity }: { entity: Entity }) {
 
 function EntitiesSkeleton() {
   return (
-    <table aria-hidden="true" className="entities-table">
-      <TableHead />
-      <tbody>
-        {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-          <tr key={i} className="entities-row">
-            <th className="entities-name">
-              <span className="flex items-center gap-2.5 ps-6">
-                <Skeleton className="size-4" />
-                <Skeleton className="h-3.5 w-28" />
-              </span>
-            </th>
-            <td>
-              <Skeleton className="h-3.5 w-16" />
-            </td>
-            <td>
-              <Skeleton className="h-[22px] w-16 rounded-full" />
-            </td>
-            <td>
-              <Skeleton className="h-3.5 w-6" />
-            </td>
-            <td>
-              <Skeleton className="h-[22px] w-24 rounded-full" />
-            </td>
-            <td>
-              <Skeleton className="h-3.5 w-14" />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div aria-hidden="true" className="entities-scroll">
+      <table className="entities-table">
+        <TableHead />
+        <tbody>
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <tr key={i} className="entities-row">
+              <th className="entities-name">
+                <span className="flex items-center gap-2.5 ps-6">
+                  <Skeleton className="size-4" />
+                  <Skeleton className="h-3.5 w-28" />
+                </span>
+              </th>
+              <td>
+                <Skeleton className="h-3.5 w-16" />
+              </td>
+              <td>
+                <Skeleton className="h-[22px] w-16 rounded-full" />
+              </td>
+              <td>
+                <Skeleton className="h-3.5 w-6" />
+              </td>
+              <td>
+                <Skeleton className="h-[22px] w-24 rounded-full" />
+              </td>
+              <td>
+                <Skeleton className="h-3.5 w-14" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

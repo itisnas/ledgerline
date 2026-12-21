@@ -24,6 +24,22 @@ test('clicking a live entity opens its dashboard', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' })).toContainText('Beta Industries')
 })
 
+for (const width of [1280, 1024]) {
+  test(`every entity's name shows in the table at ${width}px`, async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 800 })
+
+    // Act
+    await page.goto('/')
+
+    // Assert
+    const table = page.getByRole('table', { name: 'Your entities' })
+    for (const name of ['Acme Corp', 'Epsilon Systems', 'Mu Trading', 'Iota Investments']) {
+      await expect(table.getByRole('link', { name })).toBeVisible()
+    }
+  })
+}
+
 test('an application has no banking pages yet: /e/mu is not found', async ({ page }) => {
   // Act
   await page.goto('/e/mu')

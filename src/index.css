@@ -399,9 +399,14 @@
 
   /*
     The global dashboard's entities table (canvas "Global / Dashboard"): 36px head, 44px rows.
-    In two thirds of the page the canvas's fixed column widths overflow, so every column but Name
-    fits its content on one line, and Name takes the rest, truncating if it must.
+    Every column but Name fits its content on one line. Name has the canvas's 29%, truncating
+    within it (max-w-0 lets it truncate), and never less than 160px (min-w-40 wins over max-w-0),
+    so wider fonts or narrow windows can't squeeze it to nothing. When the columns still don't
+    fit, the table scrolls sideways in its card, focusable so the keyboard can scroll it too.
   */
+  .entities-scroll {
+    @apply overflow-x-auto rounded-b-[inherit] outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
+  }
   .entities-table {
     @apply w-full border-separate border-spacing-0 text-table;
   }
@@ -412,7 +417,7 @@
     @apply cursor-pointer hover:bg-paper [&>td]:h-11 [&>td]:border-b [&>td]:border-line [&>td]:px-2 [&>td]:whitespace-nowrap last:[&>*]:border-b-0;
   }
   .entities-name {
-    @apply h-11 w-full max-w-0 border-b border-line ps-4 pe-2 text-start font-medium;
+    @apply h-11 w-[29%] min-w-40 max-w-0 border-b border-line ps-4 pe-2 text-start font-medium;
   }
 
   /* A global dashboard stat card: the whole card is the filter button; pressed gets the primary tint. */
