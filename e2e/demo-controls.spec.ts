@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 const WIDTH = 1440
 
+/** The page's visible width. Linux Chromium draws a 15px scrollbar when a page scrolls; macOS overlays it. */
+const contentWidth = (page: Page) => page.evaluate(() => document.documentElement.clientWidth)
+
 async function openDemoControls(page: Page) {
   await page.getByRole('button', { name: 'Demo', exact: true }).click()
   return page.getByRole('dialog', { name: 'Demo controls' })
@@ -27,7 +30,7 @@ test('RTL from Demo controls mirrors the shell, and survives a refresh', async (
   await expect(html).toHaveAttribute('lang', 'ar')
   // The sidebar sits on the right, with the content to its left.
   const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!
-  expect(nav.x + nav.width).toBe(WIDTH)
+  expect(nav.x + nav.width).toBe(await contentWidth(page))
   const main = (await page.getByRole('main').boundingBox())!
   expect(main.x + main.width).toBeLessThanOrEqual(nav.x)
   // Sheets open from the left edge, once they have slid in.
@@ -80,5 +83,5 @@ test('Settings › Preferences: Right to left moves the sidebar to the right', a
   // Assert
   await expect(page.getByRole('button', { name: 'Right to left' })).toHaveAttribute('aria-pressed', 'true')
   const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!
-  expect(nav.x + nav.width).toBe(WIDTH)
+  expect(nav.x + nav.width).toBe(await contentWidth(page))
 })
