@@ -1,0 +1,299 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Fonts: self-hosted, Latin files preloaded in index.html ---------- */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* Metric-matched fallbacks: no reflow when the real fonts arrive.
+   Values from each woff2's own metrics against the system font (capsize). */
+@font-face {
+  font-family: "Geist fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Fraunces fallback";
+  src: local("Georgia");
+  size-adjust: 115.75%;
+  ascent-override: 84.49%;
+  descent-override: 22.03%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Mono fallback";
+  src: local("Courier New"), local("CourierNewPSMT");
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+/* ---------- Colour tokens (canvas, see docs/decisions.md) ---------- */
+:root {
+  --paper: #faf9f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --line: #e8e5de;
+  --control: #c9c4b9;
+  --ink: #15171c;
+  --ink-muted: #6b6a65;
+  --primary-fill: #2e2733;
+  --primary-hover: #1f1a23;
+  --on-primary: #ffffff;
+  --primary-text: #3f3448;
+  --primary-tint: #f1eff2;
+  --brass: #e3a535;
+  --on-brass: #15171c;
+  --brass-tint: #fcf3e1;
+  --success: #1a7346;
+  --success-bg: #e6f4ec;
+  --info: #2f5bd3;
+  --info-bg: #eaf0fd;
+  --warning: #a15c07;
+  --warning-bg: #fdf1dc;
+  --danger: #c0362c;
+  --danger-bg: #fceae8;
+  --danger-fill: #c0362c;
+  --neutral: #5c5a55;
+  --neutral-bg: #efede8;
+  --band-1: #2e2733;
+  --band-2: #e3a535;
+  --band-3: #8c8494;
+  --band-4: #c9c4b9;
+  --compliance-sidebar: #15171c;
+  --subrow: #f6f5f4;
+  --scrim: rgb(21 23 28 / 0.32);
+  --skeleton: rgb(232 229 222 / 0.6);
+  --elev-card: 0 1px 2px rgb(21 23 28 / 0.04);
+  --elev-sheet: 0 16px 40px rgb(21 23 28 / 0.12);
+
+  /* shadcn theme, mapped onto the tokens above */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--primary-fill);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--neutral-bg);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--paper);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger-fill);
+  --border: var(--line);
+  --input: var(--control);
+  --ring: var(--primary-text);
+  --radius: 0.625rem;
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink-muted);
+  --sidebar-primary: var(--primary-fill);
+  --sidebar-primary-foreground: var(--on-primary);
+  --sidebar-accent: var(--paper);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--primary-text);
+}
+
+.dark {
+  --paper: #0f1113;
+  --surface: #171a1d;
+  --surface-raised: #1e2226;
+  --line: #2a2f34;
+  --control: #454c53;
+  --ink: #eceae5;
+  --ink-muted: #9a9891;
+  --primary-fill: #ede8f0;
+  --primary-hover: #f8f6fa;
+  --on-primary: #15171c;
+  --primary-text: #d6cce0;
+  --primary-tint: rgb(214 204 224 / 0.1);
+  --brass: #f0b955;
+  --brass-tint: #33260f;
+  --success: #4cc38a;
+  --success-bg: #12291e;
+  --info: #7a9bff;
+  --info-bg: #172038;
+  --warning: #f0b955;
+  --warning-bg: #33260f;
+  --danger: #f2776b;
+  --danger-bg: #3a1a17;
+  --danger-fill: #d9443a;
+  --neutral: #b3b0a8;
+  --neutral-bg: #24272b;
+  --band-1: #d6cce0;
+  --band-2: #f0b955;
+  --band-3: #8c8494;
+  --band-4: #5a5560;
+  --compliance-sidebar: #08090a;
+  --subrow: #1a191b;
+  --scrim: rgb(0 0 0 / 0.55);
+  --skeleton: rgb(42 47 52 / 0.6);
+  --elev-card: none;
+  --elev-sheet: none;
+}
+
+@theme inline {
+  --font-sans: "Geist", "Geist fallback", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-heading: var(--font-serif);
+  --font-serif: "Fraunces", "Fraunces fallback", Georgia, serif;
+  --font-mono: "Geist Mono", "Geist Mono fallback", ui-monospace, monospace;
+
+  /* Type scale: name / size / line height */
+  --text-display: 40px;
+  --text-display--line-height: 48px;
+  --text-page: 28px;
+  --text-page--line-height: 36px;
+  --text-section: 17px;
+  --text-section--line-height: 24px;
+  --text-card-title: 14px;
+  --text-card-title--line-height: 20px;
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-table: 13px;
+  --text-table--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-over: 11px;
+  --text-over--line-height: 16px;
+
+  --shadow-card: var(--elev-card);
+  --shadow-sheet: var(--elev-sheet);
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-text: var(--primary-text);
+  --color-primary-tint: var(--primary-tint);
+  --color-brass: var(--brass);
+  --color-on-brass: var(--on-brass);
+  --color-brass-tint: var(--brass-tint);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-neutral: var(--neutral);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-band-1: var(--band-1);
+  --color-band-2: var(--band-2);
+  --color-band-3: var(--band-3);
+  --color-band-4: var(--band-4);
+  --color-compliance-sidebar: var(--compliance-sidebar);
+  --color-subrow: var(--subrow);
+  --color-scrim: var(--scrim);
+  --color-skeleton: var(--skeleton);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply bg-background font-sans text-foreground;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable;
+    color-scheme: light;
+  }
+  /* 14px body on the body, not html, so rem (and Tailwind's 4px spacing scale) stays 16px-based. */
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* Tailwind's reset gives buttons the default cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+  }
+}
