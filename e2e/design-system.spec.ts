@@ -41,7 +41,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Design system' })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    await page.waitForTimeout(300)
+    // Every streaming panel has arrived; only the two forced-loading gallery panels stay loading.
+    await expect(page.locator('[data-panel][data-state="loading"]')).toHaveCount(2, { timeout: 5000 })
+    await page.waitForTimeout(200) // past the 120ms fade
     expect(await page.evaluate(() => window.__cls)).toBe(0)
   })
 }

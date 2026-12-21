@@ -3,6 +3,11 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* hover also matches [data-demo-hover], so /design-system can show hover states side by side. */
+@custom-variant hover {
+  @media (hover: hover) { &:hover { @slot; } }
+  &[data-demo-hover] { @slot; }
+}
 
 /* ---------- Fonts: self-hosted, Latin files preloaded in index.html ---------- */
 @font-face {
@@ -292,8 +297,47 @@
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
-  :focus-visible {
+  :focus-visible,
+  [data-demo-focus] {
     outline: 2px solid var(--primary-text);
     outline-offset: 2px;
   }
 }
+
+/* ---------- Currency flags: drawn in CSS (canvas), so nothing loads late ---------- */
+@layer components {
+  .flag-gbp { background: linear-gradient(#c8102e, #c8102e) center/100% 16% no-repeat, linear-gradient(#c8102e, #c8102e) center/16% 100% no-repeat, linear-gradient(#fff, #fff) center/100% 34% no-repeat, linear-gradient(#fff, #fff) center/34% 100% no-repeat, #012169; }
+  .flag-eur { background: radial-gradient(circle, transparent 34%, #fc0 35% 43%, transparent 44%), #039; }
+  .flag-usd { background: linear-gradient(#3c3b6e, #3c3b6e) 0 0/50% 54% no-repeat, repeating-linear-gradient(#b22234 0 14.3%, #fff 14.3% 28.6%); }
+  .flag-chf { background: linear-gradient(#fff, #fff) center/58% 18% no-repeat, linear-gradient(#fff, #fff) center/18% 58% no-repeat, #da291c; }
+  .flag-sek { background: linear-gradient(90deg, transparent 30%, #fecc02 30% 46%, transparent 46%), linear-gradient(transparent 42%, #fecc02 42% 58%, transparent 58%), #006aa7; }
+  .flag-nok { background: linear-gradient(90deg, transparent 30%, #00205b 30% 42%, transparent 42%), linear-gradient(transparent 44%, #00205b 44% 56%, transparent 56%), linear-gradient(90deg, transparent 24%, #fff 24% 48%, transparent 48%), linear-gradient(transparent 38%, #fff 38% 62%, transparent 62%), #ba0c2f; }
+  .flag-dkk { background: linear-gradient(90deg, transparent 30%, #fff 30% 44%, transparent 44%), linear-gradient(transparent 43%, #fff 43% 57%, transparent 57%), #c8102e; }
+  .flag-aud { background: radial-gradient(circle at 70% 66%, #fff 9%, transparent 10%), radial-gradient(circle at 30% 74%, #fff 11%, transparent 12%), linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat, linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat, #012169; }
+  .flag-nzd { background: radial-gradient(circle at 70% 40%, #c8102e 8%, transparent 9%), radial-gradient(circle at 76% 70%, #c8102e 8%, transparent 9%), linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat, linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat, #012169; }
+  .flag-cad { background: radial-gradient(circle, #d52b1e 20%, transparent 21%), linear-gradient(90deg, #d52b1e 27%, #fff 27% 73%, #d52b1e 73%); }
+  .flag-jpy { background: radial-gradient(circle, #bc002d 30%, #fff 31%); }
+  .flag-sgd { background: radial-gradient(circle at 32% 26%, #fff 12%, transparent 13%), linear-gradient(#ef3340 50%, #fff 50%); }
+  .flag-hkd { background: radial-gradient(circle, #fff 22%, #de2910 23%); }
+  .flag-aed { background: linear-gradient(90deg, #ef3340 28%, transparent 28%), linear-gradient(#00732f 33.3%, #fff 33.3% 66.6%, #000 66.6%); }
+  .flag-cny { background: radial-gradient(circle at 30% 32%, #ffde00 14%, transparent 15%), #de2910; }
+}
+
+/* ---------- Skeleton shimmer: slow, low contrast, still under reduced motion ---------- */
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@layer components {
+  .skeleton-shimmer {
+    background-image: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer { animation: none; background-image: none; }
+  }
+}
+:root { --shimmer: rgb(255 255 255 / 0.45); }
+.dark { --shimmer: rgb(255 255 255 / 0.04); }
