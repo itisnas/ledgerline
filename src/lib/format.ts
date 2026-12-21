@@ -35,3 +35,13 @@ export function plural(count: number, word: string) {
 export function firstName(name: string) {
   return name.trim().split(/\s+/)[0]
 }
+
+/** Up to two initials: "AM" from "Andrew Mensah". */
+export function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .map((word) => word.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}

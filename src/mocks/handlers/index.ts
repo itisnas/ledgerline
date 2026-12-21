@@ -2,6 +2,7 @@ import { http } from 'msw'
 import { chaos } from '../health'
 import { api, apiPath } from '../http'
 import { activityHandlers } from './activity'
+import { applicationHandlers } from './applications'
 import { authHandlers } from './auth'
 import { demoHandlers } from './demo'
 import { entityHandlers } from './entities'
@@ -18,5 +19,6 @@ export const handlers = [
   ...demoHandlers,
   ...sessionHandlers,
   ...entityHandlers,
+  ...applicationHandlers,
   ...activityHandlers,
 ]

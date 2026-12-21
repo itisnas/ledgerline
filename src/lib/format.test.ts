@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate } from './format'
+import { formatDate, initialsOf } from './format'
 
 describe('formatDate', () => {
   it('shows the UK date, wherever the viewer is', () => {
@@ -8,5 +8,15 @@ describe('formatDate', () => {
 
     // Assert
     expect(shown).toBe('13/12/26')
+  })
+})
+
+describe('initialsOf', () => {
+  it('takes the first letter of the first two names', () => {
+    // Act
+    const initials = initialsOf('Mary Ann Evans')
+
+    // Assert
+    expect(initials).toBe('MA')
   })
 })

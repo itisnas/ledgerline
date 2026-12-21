@@ -24,8 +24,20 @@ export type ServiceStatus = z.infer<typeof ServiceStatus>
 export const DEMO_PASSWORD = 'demo1234'
 export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io', sam: 'sam@northlightstudio.co.uk' }
 
+/** The seven onboarding sections, in the overview's order (spec: onboarding). */
+export const SectionName = z.enum([
+  'Entity type',
+  'Company details',
+  'Business profile',
+  'People',
+  'Verify your identity',
+  'Documents',
+  'Declarations and review',
+])
+export type SectionName = z.infer<typeof SectionName>
+
 /** Every onboarding application has this many sections (spec: onboarding). */
-export const APPLICATION_SECTIONS = 7
+export const APPLICATION_SECTIONS = SectionName.options.length
 
 /** Recent activity shows this many of the newest events. */
 export const RECENT_ACTIVITY = 8
@@ -126,6 +138,72 @@ export const ActivityEvent = z
   .object({ id: z.string(), entityName: z.string(), message: z.string(), at: IsoDateTime, tone: ActivityTone })
   .describe('One line of the global dashboard’s Recent activity.')
 export type ActivityEvent = z.infer<typeof ActivityEvent>
+
+// ── Applications ───────────────────────────────────────────────────────────────────────────────
+
+
+export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
+export type SectionStatus = z.infer<typeof SectionStatus>
+
+export const IdCheckStatus = z.enum(['Not sent', 'Link sent', 'In progress', 'Verified', 'Failed'])
+export type IdCheckStatus = z.infer<typeof IdCheckStatus>
+
+export const ApplicationStatus = z.enum(['Draft', 'Submitted', 'In review', 'More information needed', 'Approved', 'Rejected'])
+export type ApplicationStatus = z.infer<typeof ApplicationStatus>
+
+export const EntityKind = z
+  .enum([
+    'Private limited company',
+    'Public limited company',
+    'LLP or partnership',
+    'Sole trader',
+    'Fintech (PSP)',
+    'Fintech (EMI)',
+    'Fintech (MSB)',
+    'Fund or holding company',
+  ])
+  .describe('The entity type chosen in the application’s first section.')
+export type EntityKind = z.infer<typeof EntityKind>
+
+const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
+
+const InfoRequest = z
+  .object({ section: SectionName, message: z.string().describe('In the compliance team’s words, shown to the client.') })
+  .describe('Something compliance sent back. Open until the client resubmits.')
+
+const ApplicationPerson = z.object({
+  name: z.string(),
+  isYou: z.boolean().describe('The signed-in user.'),
+  roles: z.string().describe('E.g. "Director · 25% owner".'),
+  idCheck: IdCheckStatus,
+  idCheckChangedAt: IsoDateTime.optional().describe('When the ID check last moved: the link sent, or the check started.'),
+})
+export type ApplicationPerson = z.infer<typeof ApplicationPerson>
+
+const Contact = z.object({ name: z.string(), email: z.email(), phone: z.string() })
+
+export const Application = z
+  .object({
+    id: z.string().describe('The entity’s id: an application and its entity share one.'),
+    reference: z.string().describe('E.g. "APP-2026-0422".'),
+    entityName: z.string(),
+    kind: EntityKind.optional().describe('Absent until the Entity type section is done.'),
+    status: ApplicationStatus,
+    startedAt: IsoDateTime,
+    sectionsFinishedAt: IsoDateTime.optional(),
+    submittedAt: IsoDateTime.optional(),
+    reviewStartedAt: IsoDateTime.optional(),
+    infoRequestedAt: IsoDateTime.optional(),
+    decidedAt: IsoDateTime.optional(),
+    reviewer: z.string().optional().describe('The compliance reviewer, once one has claimed it.'),
+    rejectionReason: z.string().optional(),
+    sections: z.array(ApplicationSection).length(APPLICATION_SECTIONS),
+    requests: z.array(InfoRequest),
+    people: z.array(ApplicationPerson),
+    contact: Contact.describe('The client’s onboarding contact at Ledgerline.'),
+  })
+  .describe('An onboarding application: what the client has filled in, and where compliance is with it.')
+export type Application = z.infer<typeof Application>
 
 // ── Demo controls ──────────────────────────────────────────────────────────────────────────────
 
@@ -248,6 +326,12 @@ export const endpoints = {
     path: '/entities',
     summary: 'Every entity the signed-in user can see, in the dashboard’s order.',
     response: z.array(Entity),
+  } satisfies AnyEndpoint,
+  applications: {
+    method: 'GET',
+    path: '/applications',
+    summary: 'Every application the signed-in user has started.',
+    response: z.array(Application),
   } satisfies AnyEndpoint,
   activity: {
     method: 'GET',

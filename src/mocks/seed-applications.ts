@@ -1,0 +1,134 @@
+import { SectionName, type Application, type ApplicationStatus, type SectionStatus } from '@/api/contract'
+import { ANDREW_ID } from './user-ids'
+
+/** An application as stored: with the one user who sees it. */
+export type StoredApplication = Application & { userId: string }
+
+/** Every client's onboarding contact (spec: onboarding overview). */
+export const ONBOARDING_CONTACT = { name: 'Elena Varga', email: 'onboarding@ledgerline.io', phone: '+44 20 7946 0321' }
+
+/** The seven sections, in order, with these statuses. */
+function sectionsWith(statuses: SectionStatus[]): Application['sections'] {
+  return SectionName.options.map((name, i) => ({ name, status: statuses[i] }))
+}
+
+/** Every section with the same status. */
+function allSections(status: SectionStatus): Application['sections'] {
+  return SectionName.options.map((name) => ({ name, status }))
+}
+
+const ALL_COMPLETE = allSections('Complete')
+const ANDREW_DIRECTOR = { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'Verified' } as const
+
+/** A decided application: everything filled in and checked. */
+type Decided = {
+  id: string
+  reference: string
+  entityName: string
+  status: ApplicationStatus
+  decidedAt: string
+  rejectionReason?: string
+}
+
+function closed(application: Decided): StoredApplication {
+  return {
+    ...application,
+    kind: 'Private limited company',
+    startedAt: application.decidedAt,
+    sections: ALL_COMPLETE,
+    requests: [],
+    people: [ANDREW_DIRECTOR],
+    contact: ONBOARDING_CONTACT,
+    userId: ANDREW_ID,
+  }
+}
+
+/** The canvas's Applications page: open ones by who they wait on, then closed ones. */
+export const SEED_APPLICATIONS: StoredApplication[] = [
+  {
+    id: 'lambda',
+    reference: 'APP-2026-0422',
+    entityName: 'Lambda Pay',
+    kind: 'Fintech (PSP)',
+    status: 'More information needed',
+    startedAt: '2026-10-20T10:00:00Z',
+    sectionsFinishedAt: '2026-11-02T16:00:00Z',
+    submittedAt: '2026-12-01T09:00:00Z',
+    reviewStartedAt: '2026-12-03T10:00:00Z',
+    infoRequestedAt: '2026-12-12T11:30:00Z',
+    reviewer: 'Owen Price',
+    sections: sectionsWith(['Complete', 'Complete', 'Complete', 'Action required', 'Complete', 'Action required', 'Complete']),
+    requests: [
+      { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },
+      { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
+    ],
+    people: [ANDREW_DIRECTOR, { name: 'Daniel Osei', isYou: false, roles: 'Director · 25% owner', idCheck: 'Verified' }],
+    contact: ONBOARDING_CONTACT,
+    userId: ANDREW_ID,
+  },
+  {
+    id: 'mu',
+    reference: 'APP-2026-0457',
+    entityName: 'Mu Trading',
+    kind: 'Private limited company',
+    status: 'Draft',
+    startedAt: '2026-11-21T14:00:00Z',
+    sections: sectionsWith(['Complete', 'Complete', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
+    requests: [],
+    people: [
+      { name: 'Kenji Mori', isYou: false, roles: '60% owner', idCheck: 'Verified' },
+      { name: 'Amara Kowalski', isYou: false, roles: 'Director', idCheck: 'Link sent', idCheckChangedAt: '2026-12-12T09:00:00Z' },
+      { name: 'Ben Adeyemi', isYou: false, roles: 'Director', idCheck: 'Not sent' },
+      { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
+    ],
+    contact: ONBOARDING_CONTACT,
+    userId: ANDREW_ID,
+  },
+  {
+    id: 'kappa',
+    reference: 'APP-2026-0431',
+    entityName: 'Kappa Logistics',
+    kind: 'Private limited company',
+    status: 'In review',
+    startedAt: '2026-11-03T10:00:00Z',
+    sectionsFinishedAt: '2026-11-18T15:00:00Z',
+    submittedAt: '2026-12-08T09:00:00Z',
+    reviewStartedAt: '2026-12-10T09:15:00Z',
+    reviewer: 'Nadia Karim',
+    sections: ALL_COMPLETE,
+    requests: [],
+    people: [ANDREW_DIRECTOR],
+    contact: ONBOARDING_CONTACT,
+    userId: ANDREW_ID,
+  },
+  closed({ id: 'theta', reference: 'APP-2026-0388', entityName: 'Theta Group', status: 'Approved', decidedAt: '2026-11-02T11:00:00Z' }),
+  closed({
+    id: 'nu',
+    reference: 'APP-2026-0409',
+    entityName: 'Nu Ventures',
+    status: 'Rejected',
+    decidedAt: '2026-11-28T12:00:00Z',
+    rejectionReason: 'We couldn’t verify the source of funds. This decision is final.',
+  }),
+  closed({ id: 'beta', reference: 'APP-2025-0214', entityName: 'Beta Industries', status: 'Approved', decidedAt: '2025-06-18T10:00:00Z' }),
+  closed({ id: 'acme', reference: 'APP-2024-0087', entityName: 'Acme Corp', status: 'Approved', decidedAt: '2024-04-03T10:00:00Z' }),
+]
+
+/** A reference for a new application, e.g. "APP-2026-0466". */
+export function newReference(now: string) {
+  return `APP-${now.slice(0, 4)}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`
+}
+
+type NewApplication = { id: string; reference: string; entityName: string; userId: string; startedAt: string }
+
+/** A new Draft: nothing filled in yet, not even the entity type. */
+export function newApplication(fields: NewApplication): StoredApplication {
+  return {
+    ...fields,
+    status: 'Draft',
+    sections: allSections('Not started'),
+    requests: [],
+    people: [],
+    contact: ONBOARDING_CONTACT,
+  }
+}

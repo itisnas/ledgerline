@@ -1,8 +1,10 @@
 import { DEMO_EMAIL, type ActivityTone, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/contract'
+import { newApplication, SEED_APPLICATIONS, type StoredApplication } from './seed-applications'
+import { ANDREW_ID, SAM_ID } from './user-ids'
 
 export const DB_KEY = 'ledgerline-db-v1'
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 type StoredResponse = { status: number; body: unknown }
 
@@ -24,6 +26,7 @@ export type Db = {
   pendingSignUp: PendingSignUp | null
   users: Me[]
   entities: StoredEntity[]
+  applications: StoredApplication[]
   activity: StoredActivity[]
   health: DemoHealth
   demo: DemoSettings
@@ -31,8 +34,6 @@ export type Db = {
   idempotency: Record<string, StoredResponse>
 }
 
-/** The first-time user from the sign-up flow (spec: seed data). */
-export const SAM_ID = 'u-sam'
 
 /** Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
 const ANDREW_ENTITIES: Entity[] = [
@@ -42,9 +43,9 @@ const ANDREW_ENTITIES: Entity[] = [
   { id: 'epsilon', name: 'Epsilon Systems', type: 'Fintech', status: 'Active', role: 'Viewer', updatedAt: '2026-12-12T10:05:00Z' },
   { id: 'zeta', name: 'Zeta Holdings', type: 'Fund', status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
   { id: 'theta', name: 'Theta Group', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },
-  { id: 'kappa', name: 'Kappa Logistics', type: 'Company', status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z', sectionsComplete: 7 },
-  { id: 'lambda', name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z', sectionsComplete: 5, openRequests: 2 },
-  { id: 'mu', name: 'Mu Trading', type: 'Company', status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z', sectionsComplete: 3 },
+  { id: 'kappa', name: 'Kappa Logistics', type: 'Company', status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z' },
+  { id: 'lambda', name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z' },
+  { id: 'mu', name: 'Mu Trading', type: 'Company', status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z' },
   { id: 'nu', name: 'Nu Ventures', type: 'Company', status: 'Rejected', role: 'Administrator', updatedAt: '2026-11-28T12:00:00Z' },
   { id: 'delta', name: 'Delta Solutions', type: 'Company', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
   { id: 'eta', name: 'Eta Enterprises', type: 'LLP', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
@@ -52,7 +53,7 @@ const ANDREW_ENTITIES: Entity[] = [
 ]
 
 const SEED_ENTITIES: StoredEntity[] = [
-  ...ANDREW_ENTITIES.map((entity) => ({ ...entity, userId: 'u-andrew' })),
+  ...ANDREW_ENTITIES.map((entity) => ({ ...entity, userId: ANDREW_ID })),
   {
     id: 'northlight',
     name: 'Northlight Studio',
@@ -60,7 +61,6 @@ const SEED_ENTITIES: StoredEntity[] = [
     status: 'Draft',
     role: 'Administrator',
     updatedAt: '2026-12-14T10:30:00Z',
-    sectionsComplete: 0,
     userId: SAM_ID,
   },
 ]
@@ -86,12 +86,19 @@ function seed(): Db {
     pendingSignInUserId: null,
     pendingSignUp: null,
     users: [
-      { id: 'u-andrew', name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
+      { id: ANDREW_ID, name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
       { id: 'u-nadia', name: 'Nadia Karim', email: DEMO_EMAIL.nadia, kind: 'compliance', title: 'Compliance lead' },
       { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
       { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },
     ],
     entities: SEED_ENTITIES,
+    applications: [...SEED_APPLICATIONS, newApplication({
+        id: 'northlight',
+        reference: 'APP-2026-0466',
+        entityName: 'Northlight Studio',
+        userId: SAM_ID,
+        startedAt: '2026-12-14T10:30:00Z',
+      })],
     activity: SEED_ACTIVITY,
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
     demo: { roles: {}, timeSpeed: 'normal' },
@@ -107,7 +114,7 @@ function save(db: Db) {
 function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
-    // Version 1 had no per-user entities, so it is reseeded rather than patched.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null
