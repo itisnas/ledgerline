@@ -1,4 +1,4 @@
-import type { Role } from '@/components/badges'
+import type { Role } from '@/api/types'
 
 // ponytail: static entity data until GET /entities (slice 1.2) replaces it.
 export type ShellEntity = { id: string; name: string; role: Role; approvals: number }

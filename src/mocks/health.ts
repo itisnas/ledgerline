@@ -1,77 +1,95 @@
 import { delay } from 'msw'
-import type { DemoHealth, Health, Service, ServiceStatus } from '@/api/types'
+import { SERVICE_LABEL, type DemoHealth, type Health, type HealthMode, type Service, type ServiceStatus } from '@/api/types'
 import { read, write } from './db'
-import { problem, random, setSlowdown } from './http'
+import { random } from './random'
+import { problem, unavailable } from './responses'
 
-const prefix = `${import.meta.env.BASE_URL}api/v1`
-
-/** The current mode, with any scheduled outage applied. */
+/** The mode now, with any scheduled outage applied. */
 export function currentHealth(now = Date.now()): DemoHealth {
-  const h = read().health
-  if (!h.schedule) return h
-  if (now >= h.schedule.upAt) {
+  const health = read().health
+  const schedule = health.schedule
+  if (!schedule) return health
+  if (now >= schedule.upAt) {
     write((db) => {
       db.health.schedule = null
     })
     return read().health
   }
-  return now >= h.schedule.downAt ? { ...h, mode: 'down' } : h
+  if (now >= schedule.downAt) return { ...health, mode: 'down' }
+  return health
 }
 
-/** Which backend service a request belongs to, for partial outages. */
+/** URL patterns of each backend service, for partial outages. */
+const SERVICE_PATHS: { service: Service; pattern: RegExp }[] = [
+  { service: 'fx', pattern: /^\/fx\// },
+  { service: 'payments', pattern: /^\/(payments|payment-batches|internal-transfers)\b/ },
+  { service: 'payments', pattern: /^\/entities\/[^/]+\/(payments|approvals)\b/ },
+  { service: 'onboarding', pattern: /^\/(applications|companies-house)\b/ },
+  { service: 'onboarding', pattern: /^\/entities$/ },
+]
+
+/** Which backend service a request path belongs to, if any. */
 export function serviceOf(path: string): Service | null {
-  if (/^\/fx\//.test(path)) return 'fx'
-  if (/^\/(payments|payment-batches|internal-transfers)\b|^\/entities\/[^/]+\/(payments|approvals)\b/.test(path)) return 'payments'
-  if (/^\/(applications|companies-house)\b|^\/entities$/.test(path)) return 'onboarding'
-  return null
+  return SERVICE_PATHS.find((entry) => entry.pattern.test(path))?.service ?? null
 }
 
-const SERVICE_NAMES: Record<Service, string> = { fx: 'FX', payments: 'Payments', onboarding: 'Onboarding' }
+function downFailure() {
+  return unavailable('Service unavailable', 'Ledgerline is down. Try again shortly.')
+}
+
+function partialFailure(path: string, partialService: Service) {
+  if (serviceOf(path) !== partialService) return undefined
+  return unavailable(`${SERVICE_LABEL[partialService]} is temporarily unavailable`)
+}
+
+/** 10% of requests fail: half with 500, half with 502. */
+function degradedFailure() {
+  const roll = random()
+  if (roll < 0.05) return problem(500, 'Internal server error')
+  if (roll < 0.1) return problem(502, 'Bad gateway')
+  return undefined
+}
+
+/** 5% hang for 15s and time out; another 30% fail with 503. */
+async function flakyFailure() {
+  const roll = random()
+  if (roll < 0.05) {
+    await delay(15_000)
+    return problem(504, 'The request timed out')
+  }
+  if (roll < 0.35) return problem(503, 'Service unavailable')
+  return undefined
+}
 
 /**
- * Runs before every /api handler. Returns a failure to inject, or nothing to let the request through.
- * /health and /__demo are never affected.
+ * Runs before every /api handler. Returns the failure the current mode injects,
+ * or undefined to let the request reach its real handler.
  */
-export async function chaos(request: Request): Promise<Response | undefined> {
-  const path = new URL(request.url).pathname.slice(prefix.length)
-  if (path === '/health' || path.startsWith('/__demo')) return
+export async function chaos(path: string): Promise<Response | undefined> {
+  // The health check and Demo controls must keep working whatever the mode.
+  if (path === '/health' || path.startsWith('/__demo')) return undefined
   const { mode, partialService } = currentHealth()
-  const r = random()
-  switch (mode) {
-    case 'down':
-      return problem(503, 'Service unavailable', { detail: 'Ledgerline is down. Try again shortly.' }, { 'Retry-After': '30' })
-    case 'partial':
-      if (serviceOf(path) === partialService)
-        return problem(503, `${SERVICE_NAMES[partialService]} is temporarily unavailable`, {}, { 'Retry-After': '30' })
-      return
-    case 'degraded':
-      if (r < 0.1) return problem(r < 0.05 ? 500 : 502, r < 0.05 ? 'Internal server error' : 'Bad gateway')
-      return
-    case 'flaky':
-      if (r < 0.05) {
-        await delay(15_000)
-        return problem(504, 'The request timed out')
-      }
-      if (r < 0.35) return problem(503, 'Service unavailable')
-      return
-  }
+  if (mode === 'down') return downFailure()
+  if (mode === 'partial') return partialFailure(path, partialService)
+  if (mode === 'degraded') return degradedFailure()
+  if (mode === 'flaky') return flakyFailure()
+  return undefined
+}
+
+/** The overall status /health reports for each mode. */
+const OVERALL: Record<HealthMode, ServiceStatus> = {
+  healthy: 'ok',
+  degraded: 'degraded',
+  flaky: 'degraded',
+  partial: 'degraded',
+  down: 'down',
 }
 
 export function healthReport(): Health {
   const { mode, partialService } = currentHealth()
-  const all = (s: ServiceStatus) => ({ payments: s, fx: s, onboarding: s })
-  const report = (status: ServiceStatus, services: Health['services']) => ({ status, services, checkedAt: new Date().toISOString() })
-  switch (mode) {
-    case 'healthy':
-      return report('ok', all('ok'))
-    case 'degraded':
-    case 'flaky':
-      return report('degraded', all('degraded'))
-    case 'partial':
-      return report('degraded', { ...all('ok'), [partialService]: 'down' })
-    case 'down':
-      return report('down', all('down'))
-  }
+  // In a partial outage the other services are fine; otherwise all match the overall status.
+  const serviceStatus = mode === 'partial' ? 'ok' : OVERALL[mode]
+  const services: Record<Service, ServiceStatus> = { fx: serviceStatus, payments: serviceStatus, onboarding: serviceStatus }
+  if (mode === 'partial') services[partialService] = 'down'
+  return { status: OVERALL[mode], services, checkedAt: new Date().toISOString() }
 }
-
-setSlowdown(() => (currentHealth().mode === 'degraded' ? 3 : 1))

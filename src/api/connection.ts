@@ -1,41 +1,54 @@
 import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
-import { healthQuery, sessionKeys } from './session'
-import type { Service } from './types'
+import { healthQuery, isDataQuery } from './session'
+import { SERVICES, type Health, type Service } from './types'
 
 export type ConnectionStatus = 'unknown' | 'ok' | 'degraded' | 'down'
 export const HEALTH_POLL_MS = 15_000
 
-const subscribeOnline = (cb: () => void) => onlineManager.subscribe(cb)
+/** What the banner and the sidebar dot show, from the browser's online state and the last health check. */
+function connectionStatus(online: boolean, health: Health | undefined, healthFailed: boolean): ConnectionStatus {
+  if (!online || healthFailed) return 'down'
+  if (!health) return 'unknown'
+  if (health.status === 'down') return 'down'
+  if (health.status === 'degraded') return 'degraded'
+  return 'ok'
+}
 
-/** Backend health, from /health polled every 15s, and the browser's online state. */
+/** In a partial outage, the one service that is down. */
+function downServiceOf(health: Health | undefined): Service | undefined {
+  if (!health) return undefined
+  return SERVICES.find((service) => health.services[service] === 'down')
+}
+
+function useOnline() {
+  return useSyncExternalStore(
+    (onChange) => onlineManager.subscribe(onChange),
+    () => onlineManager.isOnline(),
+  )
+}
+
+/** Backend health, polled every 15s, plus the browser's online state. */
 export function useConnection() {
-  const online = useSyncExternalStore(subscribeOnline, () => onlineManager.isOnline())
+  const online = useOnline()
   const health = useQuery({ ...healthQuery(), refetchInterval: HEALTH_POLL_MS, retry: false, staleTime: 0 })
-
-  let status: ConnectionStatus
-  if (!online || health.isError || health.data?.status === 'down') status = 'down'
-  else if (!health.data) status = 'unknown'
-  else status = health.data.status === 'degraded' ? 'degraded' : 'ok'
-
-  const downService = health.data
-    ? (Object.entries(health.data.services).find(([, s]) => s === 'down')?.[0] as Service | undefined)
-    : undefined
+  const status = connectionStatus(online, health.data, health.isError)
 
   return {
     status,
     online,
-    /** In a partial outage, the one service that is down. */
-    downService: status === 'degraded' ? downService : undefined,
+    downService: status === 'degraded' ? downServiceOf(health.data) : undefined,
     lastCheckedAt: Math.max(health.dataUpdatedAt, health.errorUpdatedAt),
     isChecking: health.isFetching,
     recheck: health.refetch,
   }
 }
 
-/** When the newest data on screen arrived: the "Showing data from 14:32" time. */
+/** When the newest data on screen arrived: the "Showing data from 14:32" time. 0 if none yet. */
 export function useNewestDataAt() {
-  const qc = useQueryClient()
-  return () =>
-    Math.max(0, ...qc.getQueryCache().getAll().filter((q) => q.queryKey[0] !== sessionKeys.health[0]).map((q) => q.state.dataUpdatedAt))
+  const queryClient = useQueryClient()
+  return () => {
+    const times = queryClient.getQueryCache().getAll().filter(isDataQuery).map((query) => query.state.dataUpdatedAt)
+    return Math.max(0, ...times)
+  }
 }

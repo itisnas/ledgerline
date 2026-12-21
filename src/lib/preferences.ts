@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 // Must match the inline script in index.html.
 export type ThemePreference = 'light' | 'dark' | 'system'
-export type Direction = 'ltr' | 'rtl'
+type Direction = 'ltr' | 'rtl'
 
 const THEME_KEY = 'ledgerline-theme'
 const DIR_KEY = 'ledgerline-dir'
@@ -25,13 +25,6 @@ export function setThemePreference(t: ThemePreference) {
 
 export function getDirection(): Direction {
   return localStorage.getItem(DIR_KEY) === 'rtl' ? 'rtl' : 'ltr'
-}
-
-export function setDirection(dir: Direction) {
-  localStorage.setItem(DIR_KEY, dir)
-  const d = document.documentElement
-  d.dir = dir
-  d.lang = dir === 'rtl' ? 'ar' : 'en'
 }
 
 /** System follows prefers-color-scheme live. Call once at start-up. */

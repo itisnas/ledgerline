@@ -1,10 +1,7 @@
 import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { STATUS_TONES, type Status, type Tone } from '@/lib/status'
-
-const toneOf = Object.fromEntries(
-  Object.entries(STATUS_TONES).flatMap(([tone, list]) => list.map((s) => [s, tone])),
-) as Record<Status, Tone>
+import type { Role } from '@/api/types'
+import { STATUS_TONE, type Status, type Tone } from '@/lib/status'
 
 const TONE_CLASS: Record<Tone, string> = {
   success: 'bg-success-bg text-success',
@@ -20,7 +17,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
       className={cn(
         'inline-flex h-[22px] items-center gap-1.5 rounded-full ps-2 pe-[9px] text-caption leading-none font-medium whitespace-nowrap',
         'before:size-1.5 before:shrink-0 before:rounded-full before:bg-current',
-        TONE_CLASS[toneOf[status]],
+        TONE_CLASS[STATUS_TONE[status]],
         className,
       )}
     >
@@ -42,8 +39,6 @@ export function CountBadge({ count, className }: { count: number; className?: st
   )
 }
 
-export type Role = 'Administrator' | 'Approver' | 'Reviewer' | 'Viewer'
-
 const ROLE_ICON: Record<Role, LucideIcon> = {
   Administrator: Shield,
   Approver: CheckCheck,
@@ -51,7 +46,8 @@ const ROLE_ICON: Record<Role, LucideIcon> = {
   Viewer: Eye,
 }
 
-export function RoleBadge({ role, className }: { role: Role; className?: string }) {
+/** The role's icon and name. `label` replaces the text, e.g. "Administrator in Acme Corp". */
+export function RoleBadge({ role, label, className }: { role: Role; label?: string; className?: string }) {
   const Icon = ROLE_ICON[role]
   return (
     <span
@@ -61,7 +57,7 @@ export function RoleBadge({ role, className }: { role: Role; className?: string 
       )}
     >
       <Icon aria-hidden="true" className="size-3" strokeWidth={1.75} />
-      {role}
+      {label ?? role}
     </span>
   )
 }

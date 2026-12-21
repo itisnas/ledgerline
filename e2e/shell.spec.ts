@@ -80,6 +80,19 @@ test('sidebar fills the height and collapses to a remembered 72px rail', async (
   expect((await nav.boundingBox())!.width).toBe(240)
 })
 
+test('below 1024px the sidebar is always the rail, with no toggle that would do nothing', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 900, height: 800 })
+
+  // Act
+  await page.goto('/e/acme/payments')
+
+  // Assert
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  expect((await nav.boundingBox())!.width).toBe(72)
+  await expect(page.getByRole('button', { name: /(Collapse|Expand) sidebar/ })).toHaveCount(0)
+})
+
 test('client users get 403 on compliance routes, unknown routes 404', async ({ page }) => {
   for (const path of ['/compliance', '/compliance/applications/app-kappa', '/compliance/audit']) {
     await page.goto(path)

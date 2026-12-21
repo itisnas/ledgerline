@@ -1,12 +1,12 @@
 import { http } from 'msw'
 import { chaos } from '../health'
-import { api } from '../http'
+import { api, apiPath } from '../http'
 import { demoHandlers } from './demo'
 import { sessionHandlers } from './session'
 
 export const handlers = [
-  // First: inject the current health mode's failures, or fall through to the real handler.
-  http.all(api('/*'), ({ request }) => chaos(request)),
+  // First: inject the current health mode's failure, or fall through to the real handler.
+  http.all(api('/*'), ({ request }) => chaos(apiPath(request))),
   ...demoHandlers,
   ...sessionHandlers,
 ]

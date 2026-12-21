@@ -1,0 +1,105 @@
+## TDD
+Mandatory for any behaviour change.
+- **Red:** write one failing test describing the behaviour. Run it and confirm it fails for
+  the right reason, not a typo, a missing import or a broken runner.
+- **Green:** write the minimum code to pass, and nothing speculative.
+- **Refactor:** clean up with the tests green, then run the full suite.
+- **Bugs:** the red test reproduces the bug exactly as reported, before any fix.
+- **Test written after the code:** prove it catches the defect by temporarily reverting the fix.
+- **Exemptions:**
+  - Docs and config: no test needed.
+  - Pure refactors: no new red test, but the suite must be green before and after.
+  - Dependency upgrades: run the full suite and read the changelog; add a test only if
+    behaviour changes.
+  - Spikes: allowed on a throwaway branch, then delete it and rebuild test-first.
+
+## Test structure
+- Follow the repo's existing test location and naming. If there's none, put tests beside the
+  code using the stack's naming convention.
+- Arrange / Act / Assert in every test, with the sections marked. **Act is one user-level
+  action**, which may be several calls (type, then submit; request, then read the body).
+- Test behaviour through public interfaces, not implementation details.
+- Keep at least one integration test per user-facing flow, through the real entry point.
+
+## Engineering
+- Fix root causes at the boundary where bad data enters, not in each consumer. Prefer failing
+  loudly to passing on silently wrong results.
+- Keep types strict: no escape hatches that hide real errors.
+- Anything shared across components (API contracts, schemas, constants) has one source of
+  truth, never hand-copied.
+- Prefer the standard library and platform features to new dependencies.
+- **Done** = the full test suite and static checks pass, run once (no watch mode).
+
+## Security
+- Never commit secrets; use environment variables and a gitignored local file.
+- Validate and encode at trust boundaries; use parameterised queries, never string-built ones.
+- Check authentication and authorisation on every non-public endpoint.
+- Keep CORS, headers and cookies least-permissive.
+- Run the dependency audit on every dependency change; fix or record findings.
+
+## Simplicity review
+**Required. Never ask to commit without it.** Run it at the end of every piece of work, right
+before it's ready to commit, after all tests and checks pass:
+1. Run `/ponytail:ponytail-review` on the full diff against the base branch, including new
+   files (`git add -N .` first; plain `git diff` skips untracked files).
+2. Address every finding: fix it, or justify keeping it in the commit report.
+3. After any fix, re-run tests and checks, then review the new diff again.
+4. In the commit report, state that the review ran, on which diff, and its findings.
+
+The review covers, and you also check:
+- dead code and unused exports
+- unused dependencies
+- abstractions with a single implementation or caller
+- options or config nobody sets
+- hand-written versions of standard-library or platform features
+- comments that restate the code
+
+## Branching & delivery
+This repo follows the delivery plan's model instead of the template's: each slice is one commit
+on `main`, deployed by CI to GitHub Pages. The user approves each finished slice in advance.
+- Delivery loop per slice: red → green → refactor → checks → **simplicity review
+  (`/ponytail:ponytail-review`, required)** → fix → **`/code-review`, required** → fix →
+  re-run checks → commit → push → watch CI and the deploy.
+- A slice is done when every "Done when" in the delivery plan passes, plus CLS 0 and skeleton
+  parity on the routes and panels it touches, checked against its canvas board in light and dark.
+
+## Accessibility
+Part of done. Target WCAG 2.2 AA.
+- Semantic HTML first (button, nav, table, label, ordered headings); ARIA only to fill gaps.
+- Everything works by keyboard, with a visible focus indicator and a logical focus order.
+- Every input has a programmatic label; images and icons have text alternatives, or are
+  hidden if decorative.
+- Announce dynamic changes (result counts, async status, errors) via live regions; mark
+  loading regions busy.
+- Never convey meaning by colour alone; meet contrast ratios.
+- **Verification:** automated checks such as axe catch only part of what matters. Also check
+  keyboard flow and focus order by hand, and report what couldn't be verified rather than
+  claiming AA.
+
+## React Testing Library
+- Query the way users and assistive technology do: `getByRole` (with `name`), then
+  `getByLabelText`, then `getByText`. Use `getByTestId` only as a last resort.
+- If an element can't be found by role or label, fix the markup, not the test.
+- Drive interactions with `@testing-library/user-event`, not `fireEvent`.
+- Assert on what users perceive (visible text, roles, accessible names, states like
+  `aria-expanded` and `aria-sort`), never on component state, props or class names.
+- Use `findBy*` or `waitFor` for async UI; use `queryBy*` only to assert absence.
+- Cover the loading, empty, error and success states for every data-driven component.
+- Add an automated accessibility check to component tests where feasible: call `axe-core`
+  directly from a shared helper and assert its `violations` equal `[]`. Avoid matcher
+  wrappers (jest-axe, vitest-axe); they lag test-runner majors and need type patches.
+- Configure axe once in the shared test setup. In jsdom, turn off `color-contrast` (no
+  layout or canvas, so its result is meaningless) and check contrast in a real browser,
+  reported as manual.
+
+## Readability
+The code is written for humans to read and follow.
+- Small functions that do one thing. If a function needs a comment to explain its steps,
+  split it into named steps instead.
+- Plain types: named object types and string unions. No conditional, mapped or deeply generic
+  types in app code.
+- Simple logic: early returns over nested branches, lookup tables over long switch or ternary
+  chains, no clever one-liners.
+- Long Tailwind class lists that encode a design rule (the active nav tab, the status banner)
+  get a name in `@layer components` in `src/index.css`.
+- Comments say why, never what.

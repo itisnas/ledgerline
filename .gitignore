@@ -26,3 +26,6 @@ dist-ssr
 # Playwright
 test-results
 playwright-report
+
+# Local Claude settings (.claude is a symlink to .agent)
+.agent/settings.local.json

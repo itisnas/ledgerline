@@ -179,18 +179,16 @@ export function PanelEmpty({
   title,
   children,
   action,
-  illustration = true,
   className,
 }: {
   title: string
   children?: ReactNode
   action?: ReactNode
-  illustration?: boolean
   className?: string
 }) {
   return (
     <div className={cn('flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center', className)}>
-      {illustration && <LedgerIllustration />}
+      <LedgerIllustration />
       <p className="text-card-title font-semibold">{title}</p>
       {children && <p className="max-w-[320px] text-table text-ink-muted">{children}</p>}
       {action}
@@ -199,7 +197,7 @@ export function PanelEmpty({
 }
 
 /** Line drawing in primary with one brass detail (canvas board 0). */
-export function LedgerIllustration() {
+function LedgerIllustration() {
   return (
     <svg width="120" height="84" viewBox="0 0 120 84" fill="none" aria-hidden="true">
       <rect x="14" y="10" width="92" height="66" rx="6" stroke="var(--primary-text)" strokeWidth="1.5" />

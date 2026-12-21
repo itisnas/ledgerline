@@ -7,7 +7,8 @@ import type { Me } from '@/api/types'
 import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
-import { api, idempotent, setRandom } from './http'
+import { api, idempotent } from './http'
+import { setRandom } from './random'
 
 let writes = 0
 const server = setupServer(
@@ -58,7 +59,7 @@ describe('mock API', () => {
   it('every POST carries an Idempotency-Key, and a repeated key replays without writing twice', async () => {
     const a = await apiClient.post<{ n: number; key: string }>('/__test/echo', {})
     expect(a.key).toMatch(/^[0-9a-f-]{36}$/)
-    const b = await apiClient.post<{ n: number }>('/__test/echo', {}, { idempotencyKey: a.key })
+    const b = await apiClient.post<{ n: number }>('/__test/echo', {}, a.key)
     expect(b).toEqual(a)
     expect(writes).toBe(1)
     const c = await apiClient.post<{ n: number }>('/__test/echo', {})

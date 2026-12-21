@@ -341,3 +341,53 @@
 }
 :root { --shimmer: rgb(255 255 255 / 0.45); }
 .dark { --shimmer: rgb(255 255 255 / 0.04); }
+
+/* Design rules with a name, so components read as what they are. */
+@layer components {
+  .sidebar {
+    @apply sticky top-0 z-10 flex h-screen shrink-0 flex-col gap-4 border-e border-line bg-surface px-3 pt-4 pb-3;
+  }
+
+  .nav-item {
+    @apply relative flex h-[34px] items-center gap-[9px] rounded-lg px-2.5 text-table font-medium whitespace-nowrap text-ink-muted hover:bg-paper hover:text-ink;
+  }
+  .nav-item svg {
+    @apply size-[18px] shrink-0;
+  }
+
+  /* Expanded sidebar: the active item is an index tab in the page colour, running into the page like a ledger divider. */
+  .nav-item-tab[data-status='active'] {
+    @apply z-[1] -me-[13px] rounded-none rounded-s-lg border border-e-0 border-line bg-paper ps-[9px] pe-[23px] text-ink;
+  }
+  .nav-item-tab[data-status='active'] svg {
+    @apply text-primary-text;
+  }
+
+  /* Rail: icons only; the active item gets the primary tint and a 3px bar on the start edge. */
+  .nav-item-rail {
+    @apply justify-center;
+  }
+  .nav-item-rail[data-status='active'] {
+    @apply bg-primary-tint text-primary-text;
+  }
+  .nav-item-rail[data-status='active']::before {
+    content: '';
+    @apply absolute inset-y-[7px] -start-3 w-[3px] rounded-[3px] bg-primary-text;
+  }
+
+  .status-banner {
+    @apply flex min-h-11 items-center gap-3 px-6 py-2 text-table text-ink shadow-[0_6px_16px_rgb(21_23_28/0.08)];
+  }
+
+  /* The dashed "Demo" pill: presenter tools, visibly not part of the product. */
+  .demo-pill {
+    @apply inline-flex items-center rounded-full border border-dashed border-control font-medium text-ink-muted hover:text-ink;
+  }
+
+  .chip-toggle {
+    @apply inline-flex h-6 items-center rounded-full border border-line bg-surface px-2 text-caption font-medium text-ink-muted hover:text-ink;
+  }
+  .chip-toggle[aria-pressed='true'] {
+    @apply border-primary-text bg-primary-tint text-primary-text;
+  }
+}

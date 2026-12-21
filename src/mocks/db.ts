@@ -14,7 +14,7 @@ export type Db = {
   idempotency: Record<string, StoredResponse>
 }
 
-export function seed(): Db {
+function seed(): Db {
   return {
     version: 1,
     seededAt: new Date().toISOString(),
@@ -31,42 +31,49 @@ export function seed(): Db {
   }
 }
 
-function load(): Db {
+function save(db: Db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db))
+}
+
+/** The stored database, or null if there is none or it can't be read. */
+function readStored(): Db | null {
   try {
-    const raw = localStorage.getItem(DB_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Db
-      if (parsed.version === 1) return { ...seed(), ...parsed, health: parsed.health ?? seed().health }
-    }
+    const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
+    return parsed?.version === 1 ? parsed : null
   } catch {
-    // Corrupt or unavailable storage: start from the seed.
+    return null
   }
+}
+
+function load(): Db {
+  const existing = readStored()
+  // Spread over the seed so a database saved by an older slice gains any new fields.
+  if (existing) return { ...seed(), ...existing }
   const fresh = seed()
-  localStorage.setItem(DB_KEY, JSON.stringify(fresh))
+  save(fresh)
   return fresh
 }
 
 let state = load()
 
-/** Read the database. Treat the result as read-only; change it through `write`. */
+/** Read the database. Change it only through `write`. */
 export function read(): Readonly<Db> {
   return state
 }
 
-/** Change the database and save it to localStorage. */
-export function write<T>(change: (db: Db) => T): T {
-  const result = change(state)
-  localStorage.setItem(DB_KEY, JSON.stringify(state))
-  return result
+/** The only way to change the database, so every change is saved. */
+export function write(change: (db: Db) => void) {
+  change(state)
+  save(state)
 }
 
 /** “Reset demo data”: back to the seed. */
 export function reset() {
   state = seed()
-  localStorage.setItem(DB_KEY, JSON.stringify(state))
+  save(state)
 }
 
-/** Tests: re-read localStorage as a page refresh would. */
+/** Tests: read storage again, as a page refresh would. */
 export function reloadFromStorage() {
   state = load()
 }

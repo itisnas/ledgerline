@@ -2,9 +2,10 @@ import { HttpResponse, http } from 'msw'
 import type { Me } from '@/api/types'
 import { read } from '../db'
 import { healthReport } from '../health'
-import { api, latency, problem } from '../http'
+import { api, latency } from '../http'
+import { problem } from '../responses'
 
-export function currentUser(): Me | undefined {
+function currentUser(): Me | undefined {
   const db = read()
   return db.users.find((u) => u.id === db.sessionUserId)
 }
