@@ -2,33 +2,27 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { Link, linkOptions, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { entitiesQuery, isLive } from '@/api/entities'
+import { entitiesQuery, isApplication } from '@/api/entities'
 import { APPLICATION_SECTIONS, type Entity } from '@/api/types'
 import { RoleBadge, StatusBadge } from '@/components/badges'
 import { Panel, PanelEmpty, Skeleton } from '@/components/panel'
-import { formatDate } from '@/lib/format'
+import { formatDate, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { matches, type EntityFilter } from './filters'
 
 const HEADING_ID = 'your-entities'
-/** The canvas's column widths, so the skeleton and the table line up. */
-const COLUMNS = [
-  { label: 'Name', width: 'w-[29%]' },
-  { label: 'Type', width: 'w-[13%]' },
-  { label: 'Status', width: 'w-[20%]' },
-  { label: 'Onboarding', width: 'w-[13%]' },
-  { label: 'Role', width: 'w-[14%]' },
-  { label: 'Updated', width: 'w-[11%]' },
-]
+const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
 const SKELETON_ROWS = 13
 
-/** A live entity opens its dashboard; an application opens its overview. */
+/** An application opens its overview; any other entity opens its dashboard. */
 function linkTo(entity: Entity) {
-  if (isLive(entity)) return linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } })
-  return linkOptions({ to: '/onboarding/$appId', params: { appId: entity.id } })
+  if (isApplication(entity)) return linkOptions({ to: '/onboarding/$appId', params: { appId: entity.id } })
+  return linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } })
 }
 
-export function EntitiesPanel() {
+/** The table, narrowed to the pressed stat card's entities when `filter` is set. */
+export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
   const { reset } = useQueryErrorResetBoundary()
   return (
     <Panel
@@ -38,7 +32,7 @@ export function EntitiesPanel() {
       what="your entities"
       onRetry={reset}
     >
-      <EntitiesTable />
+      <EntitiesTable filter={filter} />
     </Panel>
   )
 }
@@ -58,8 +52,8 @@ function TableHead() {
     <thead>
       <tr>
         {COLUMNS.map((column) => (
-          <th key={column.label} scope="col" className={cn('entities-head', column.width)}>
-            {column.label}
+          <th key={column} scope="col" className="entities-head">
+            {column}
           </th>
         ))}
       </tr>
@@ -67,43 +61,73 @@ function TableHead() {
   )
 }
 
-function EntitiesTable() {
+function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   if (entities.length === 0) return <PanelEmpty title="No entities yet" />
 
+  // Every row stays in the table and a filter only collapses the others, so the columns, which
+  // fit their content, keep their widths and nothing jumps sideways.
+  const isShown = (entity: Entity) => !filter || matches(entity, filter)
+  const shownCount = entities.filter(isShown).length
   const topLevel = entities.filter((entity) => !entity.parentId)
   const childrenOf = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id)
 
   return (
-    <table aria-labelledby={HEADING_ID} className="entities-table">
-      <TableHead />
-      <tbody>
-        {topLevel.map((entity) => (
-          <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} />
-        ))}
-      </tbody>
-    </table>
+    <>
+      <p role="status" className="sr-only">
+        {filter && `Showing ${shownCount} of ${entities.length} entities`}
+      </p>
+      <table aria-labelledby={HEADING_ID} className="entities-table">
+        <TableHead />
+        <tbody>
+          {topLevel.map((entity) => (
+            <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
 
 /** A top-level entity's row, then its child accounts' rows while expanded. */
-function ParentRows({ entity, childAccounts }: { entity: Entity; childAccounts: Entity[] }) {
+type ParentRowsProps = {
+  entity: Entity
+  childAccounts: Entity[]
+  isShown: (entity: Entity) => boolean
+}
+
+function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
   const [expanded, setExpanded] = useState(true)
   const name = (
     <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
   )
   return (
     <>
-      <EntityRow entity={entity} name={name} />
-      {expanded && childAccounts.map((child) => <EntityRow key={child.id} entity={child} name={<ChildName entity={child} />} />)}
+      <EntityRow entity={entity} name={name} shown={isShown(entity)} />
+      {expanded &&
+        childAccounts.map((child) => (
+          <EntityRow key={child.id} entity={child} name={<ChildName entity={child} />} shown={isShown(child)} />
+        ))}
     </>
   )
 }
 
-function EntityRow({ entity, name }: { entity: Entity; name: ReactNode }) {
+type EntityRowProps = {
+  entity: Entity
+  name: ReactNode
+  /** False when a filter leaves it out: the row collapses but still sizes the columns. */
+  shown: boolean
+}
+
+function EntityRow({ entity, name, shown }: EntityRowProps) {
   const navigate = useNavigate()
   return (
-    <tr onClick={() => void navigate(linkTo(entity))} className={cn('entities-row', entity.parentId && 'bg-subrow')}>
+    <tr
+      onClick={() => void navigate(linkTo(entity))}
+      // Collapsed rows leave the accessibility tree in browsers; aria-hidden says so everywhere.
+      aria-hidden={!shown || undefined}
+      className={cn('entities-row', entity.parentId && 'bg-subrow', !shown && 'collapse')}
+    >
       <th scope="row" className={cn('entities-name', entity.status === 'Inactive' && 'text-ink-muted')}>
         {name}
       </th>
@@ -125,7 +149,7 @@ function EntityRow({ entity, name }: { entity: Entity; name: ReactNode }) {
 function NameLink({ entity }: { entity: Entity }) {
   // The whole row is clickable; the link is how a keyboard opens it.
   return (
-    <Link {...linkTo(entity)} onClick={(event) => event.stopPropagation()} className="hover:underline">
+    <Link {...linkTo(entity)} onClick={(event) => event.stopPropagation()} className="truncate hover:underline">
       {entity.name}
     </Link>
   )
@@ -140,14 +164,14 @@ type ParentNameProps = {
 }
 
 function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps) {
-  const Icon = isLive(entity) ? Building2 : ClipboardList
+  const Icon = isApplication(entity) ? ClipboardList : Building2
   return (
     <span className="flex items-center gap-2.5">
       {childCount > 0 ? <ExpandToggle name={entity.name} expanded={expanded} onToggle={onToggle} /> : <span className="w-3.5" />}
       <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
-      <span className="flex flex-col leading-4">
+      <span className="flex min-w-0 flex-col leading-4">
         <NameLink entity={entity} />
-        {childCount > 0 && <span className="text-caption font-normal text-ink-muted">({childCount} child account{childCount > 1 && 's'})</span>}
+        {childCount > 0 && <span className="truncate text-caption font-normal text-ink-muted">({plural(childCount, 'child account')})</span>}
       </span>
     </span>
   )

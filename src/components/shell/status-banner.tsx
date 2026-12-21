@@ -40,7 +40,7 @@ function useSecondsUntil(at: number, active: boolean) {
 
 function WarningBanner({ message }: { message: string }) {
   return (
-    <div data-status-banner="warning" className="status-banner bg-warning-bg">
+    <div className="status-banner bg-warning-bg">
       <TriangleAlert aria-hidden="true" className="size-[18px] shrink-0 text-warning" />
       <span className="min-w-0 flex-1">{message}</span>
     </div>
@@ -60,7 +60,7 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
   const Icon = online ? CircleX : WifiOff
 
   return (
-    <div data-status-banner="danger" className="status-banner bg-danger-bg">
+    <div className="status-banner bg-danger-bg">
       <Icon aria-hidden="true" className="size-[18px] shrink-0 text-danger" />
       <span className="min-w-0 flex-1">
         {dangerMessage(online, newestDataAt())}
@@ -99,7 +99,7 @@ export function StatusBanner() {
 
   return (
     // The live region is always there, so screen readers hear the banner arrive.
-    <div role="status" aria-live={status === 'down' ? 'assertive' : 'polite'} className="absolute inset-x-0 top-full z-5">
+    <div role="status" aria-label="Connection" aria-live={status === 'down' ? 'assertive' : 'polite'} className="absolute inset-x-0 top-full z-5">
       {status === 'down' && (
         <DangerBanner online={online} lastCheckedAt={lastCheckedAt} isChecking={isChecking} onRetry={retryNow} />
       )}

@@ -1,8 +1,8 @@
-import { write } from '@/mocks/db'
+import { signIn, verifyCode } from '@/api/auth'
+import { DEMO_PASSWORD } from '@/api/types'
 
-/** Signs a user in straight in the mock database, skipping the sign-in pages. */
-export function signInAs(userId: string) {
-  write((db) => {
-    db.sessionUserId = userId
-  })
+/** Signs in through the API, as the sign-in and code pages do, without rendering them. Any 6 digits pass. */
+export async function signInAs(email: string) {
+  await signIn({ email, password: DEMO_PASSWORD })
+  await verifyCode('123456')
 }

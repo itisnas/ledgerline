@@ -29,3 +29,4 @@ playwright-report
 
 # Local Claude settings (.claude is a symlink to .agent)
 .agent/settings.local.json
+e2e/.auth

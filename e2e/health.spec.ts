@@ -1,11 +1,5 @@
-import type { Page } from '@playwright/test'
-import { expect, test } from './signed-in.ts'
-
-declare global {
-  interface Window {
-    __cls: number
-  }
-}
+import { expect, test, type Page } from '@playwright/test'
+import { layoutShift, trackLayoutShift } from './support.ts'
 
 async function setHealth(page: Page, mode: string, service?: string) {
   await page.getByRole('button', { name: 'Demo', exact: true }).click()
@@ -17,24 +11,20 @@ async function setHealth(page: Page, mode: string, service?: string) {
   await expect(sheet).toBeHidden()
 }
 
+const connection = (page: Page) => page.getByRole('status', { name: 'Connection' })
+
 for (const theme of ['light', 'dark'] as const) {
   test(`${theme}: Down shows the danger banner without moving layout, recovery shows the toast`, async ({ page }) => {
-    await page.addInitScript(
-      ([t]) => {
-        localStorage.setItem('ledgerline-theme', t)
-        window.__cls = 0
-        new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
-        }).observe({ type: 'layout-shift', buffered: true })
-      },
-      [theme],
-    )
+    // Arrange
+    await page.emulateMedia({ colorScheme: theme })
+    await trackLayoutShift(page)
     await page.goto('/e/acme/payments')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments')
     const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
 
+    // Act and assert: the backend goes down, then recovers.
     await setHealth(page, 'Down')
-    const banner = page.locator('[data-status-banner=danger]')
+    const banner = connection(page)
     await expect(banner).toContainText('We can’t reach Ledgerline right now. Showing data from')
     await expect(banner).toContainText(/\d\d:\d\d\. Retrying in \d+s…/)
     await expect(banner).toContainText(/Retrying in \d+s…/)
@@ -43,16 +33,16 @@ for (const theme of ['light', 'dark'] as const) {
 
     await setHealth(page, 'Healthy')
     await expect(page.getByText('You’re back online')).toBeVisible()
-    await expect(banner).toHaveCount(0)
+    await expect(banner).toHaveText('')
     await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
-    expect(await page.evaluate(() => window.__cls)).toBe(0)
+    expect(await layoutShift(page)).toBe(0)
   })
 }
 
 test('partial outage names the service; degraded warns; the mode survives a refresh', async ({ page }) => {
   await page.goto('/e/acme/payments')
   await setHealth(page, 'Partial outage', 'Payments')
-  const banner = page.locator('[data-status-banner=warning]')
+  const banner = connection(page)
   await expect(banner).toHaveText('Payments are temporarily unavailable. Everything else is working.')
   await expect(page.getByRole('status').filter({ hasText: 'Degraded' })).toBeVisible()
   await setHealth(page, 'Degraded')
@@ -73,22 +63,21 @@ test('going offline shows the banner; coming back shows the toast', async ({ pag
   await page.goto('/e/acme/payments')
   await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
   await context.setOffline(true)
-  await expect(page.locator('[data-status-banner=danger]')).toContainText('You’re offline.')
+  await expect(connection(page)).toContainText('You’re offline.')
   await context.setOffline(false)
   await expect(page.getByText('You’re back online')).toBeVisible()
 })
 
 test('loading the app while the backend is down shows a recoverable page, never a blank one', async ({ page }) => {
   test.setTimeout(60_000)
-  await page.addInitScript(() => {
-    if (sessionStorage.getItem('seeded')) return
-    sessionStorage.setItem('seeded', '1')
-    localStorage.setItem(
-      'ledgerline-db-v1',
-      JSON.stringify({ version: 1, sessionUserId: 'u-andrew', health: { mode: 'down', partialService: 'fx', schedule: null } }),
-    )
-  })
+  // Arrange
   await page.goto('/e/acme')
+  await setHealth(page, 'Down')
+
+  // Act
+  await page.reload()
+
+  // Assert
   await expect(page.getByRole('heading', { name: 'We can’t reach Ledgerline right now' })).toBeVisible({ timeout: 30_000 })
   await setHealth(page, 'Healthy')
   await page.getByRole('button', { name: 'Retry now' }).click()

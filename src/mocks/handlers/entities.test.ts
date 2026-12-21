@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
-import type { Entity } from '@/api/types'
+import { DEMO_EMAIL, type Entity } from '@/api/types'
 import { reset } from '../db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
@@ -12,7 +12,6 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const signInAsAndrew = () => signInAs('u-andrew')
 const getEntities = () => apiClient.get<Entity[]>('/entities')
 
 describe('GET /entities', () => {
@@ -26,7 +25,7 @@ describe('GET /entities', () => {
 
   it('lists all 13 seeded entities in the dashboard’s order', async () => {
     // Arrange
-    signInAsAndrew()
+    await signInAs(DEMO_EMAIL.andrew)
 
     // Act
     const entities = await getEntities()
@@ -51,7 +50,7 @@ describe('GET /entities', () => {
 
   it('Gamma Services is a sub-account of Beta Industries, and Mu Trading is 3 of 7 sections in', async () => {
     // Arrange
-    signInAsAndrew()
+    await signInAs(DEMO_EMAIL.andrew)
 
     // Act
     const entities = await getEntities()

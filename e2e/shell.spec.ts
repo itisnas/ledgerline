@@ -1,13 +1,8 @@
-import { expect, test } from './signed-in.ts'
-
-declare global {
-  interface Window {
-    __cls: number
-  }
-}
+import { expect, test } from '@playwright/test'
+import { colourAt, layoutShift, PAPER, trackLayoutShift } from './support.ts'
 
 const SHELL_ROUTES: [string, string][] = [
-  ['/', 'Dashboard'],
+  ['/', 'Hello, Andrew.'],
   ['/applications', 'Applications'],
   ['/onboarding/app-mu', 'Application'],
   ['/onboarding/app-mu/business', 'Application section'],
@@ -74,7 +69,7 @@ test('sidebar fills the height and collapses to a remembered 72px rail', async (
   expect((await nav.boundingBox())!.width).toBe(72)
   // Rail items keep an accessible name and show a tooltip.
   await nav.getByRole('link', { name: 'Trades' }).hover()
-  await expect(page.locator('[data-slot=tooltip-content]')).toHaveText('Trades')
+  await expect(page.getByRole('tooltip')).toHaveText('Trades')
   await page.getByRole('button', { name: 'Expand sidebar' }).click()
   expect((await nav.boundingBox())!.width).toBe(240)
 })
@@ -104,29 +99,42 @@ test('client users get 403 on compliance routes, unknown routes 404', async ({ p
   }
 })
 
-test('theme toggle switches and persists', async ({ page }) => {
-  await page.addInitScript(() => localStorage.getItem('ledgerline-theme') ?? localStorage.setItem('ledgerline-theme', 'light'))
-  await page.goto('/e/acme')
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click()
-  await expect(page.locator('html')).toHaveClass(/dark/)
-  await page.reload()
-  await expect(page.locator('html')).toHaveClass(/dark/)
+test.describe('light system theme', () => {
+  test.use({ colorScheme: 'light' })
+
+  test('the theme toggle switches to dark, and it stays dark after a reload', async ({ page }) => {
+    // Arrange
+    await page.goto('/e/acme')
+    // A point of bare page under the content.
+    const paper = () => colourAt(page, 1275, 715)
+    expect(await paper()).toBe(PAPER.light)
+
+    // Act
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click()
+    await page.reload()
+
+    // Assert
+    await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible()
+    expect(await paper()).toBe(PAPER.dark)
+  })
 })
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const path of ['/', '/e/acme/payments', '/nope']) {
-    test(`CLS is 0 on ${path} (${theme})`, async ({ page }) => {
-      await page.addInitScript((t) => {
-        localStorage.setItem('ledgerline-theme', t)
-        window.__cls = 0
-        new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
-        }).observe({ type: 'layout-shift', buffered: true })
-      }, theme)
-      await page.goto(path)
-      await page.evaluate(() => document.fonts.ready)
-      await page.waitForTimeout(500)
-      expect(await page.evaluate(() => window.__cls)).toBe(0)
-    })
-  }
+  test.describe(`${theme} system theme`, () => {
+    test.use({ colorScheme: theme })
+
+    for (const path of ['/', '/e/acme/payments', '/nope']) {
+      test(`CLS is 0 on ${path}`, async ({ page }) => {
+        // Arrange
+        await trackLayoutShift(page)
+
+        // Act
+        await page.goto(path)
+
+        // Assert
+        await page.waitForTimeout(500)
+        expect(await layoutShift(page)).toBe(0)
+      })
+    }
+  })
 }

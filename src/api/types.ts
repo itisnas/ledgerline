@@ -23,7 +23,7 @@ export const DEMO_PASSWORD = 'demo1234'
 export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io' }
 
 type EntityType = 'Company' | 'Sub-account' | 'Fintech' | 'Fund' | 'LLP'
-type EntityStatus = 'Active' | 'Inactive' | 'Draft' | 'In review' | 'More information needed' | 'Rejected'
+export type EntityStatus = 'Active' | 'Inactive' | 'Draft' | 'In review' | 'More information needed' | 'Rejected'
 
 /** Every onboarding application has this many sections (spec: onboarding). */
 export const APPLICATION_SECTIONS = 7
@@ -42,6 +42,24 @@ export type Entity = {
   parentId?: string
   /** Applications in progress only: how many of the APPLICATION_SECTIONS are done. */
   sectionsComplete?: number
+  /** More information needed only: how many of compliance's requests are still open. */
+  openRequests?: number
+}
+
+/** Recent activity shows this many of the newest events. */
+export const RECENT_ACTIVITY = 8
+
+/** The dot beside an activity event: what kind of news it is. */
+export type ActivityTone = 'danger' | 'warning' | 'info' | 'done' | 'neutral'
+
+/** One line of the global dashboard's Recent activity. */
+export type ActivityEvent = {
+  id: string
+  entityName: string
+  message: string
+  /** ISO date-time. */
+  at: string
+  tone: ActivityTone
 }
 
 export type Role = 'Administrator' | 'Approver' | 'Reviewer' | 'Viewer'

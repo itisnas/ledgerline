@@ -17,3 +17,16 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 export function formatDate(iso: string) {
   return dateFormat.format(new Date(iso))
 }
+
+const ukTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+
+/** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */
+export function formatDateTime(when: string | number) {
+  const date = new Date(when)
+  return `${dateFormat.format(date)} at ${ukTime.format(date)}`
+}
+
+/** A count and its word, e.g. "1 sub-account", "2 items". */
+export function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}

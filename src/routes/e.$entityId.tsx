@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router'
 import { AppShell } from '@/components/shell/app-shell'
-import { entitiesQuery, isLive } from '@/api/entities'
+import { entitiesQuery, isApplication } from '@/api/entities'
 import { APPROVALS, type ShellEntity } from '@/lib/static-shell'
 
 // Entity-level pages: the shell with one entity's banking items.
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/e/$entityId')({
     const entities = await context.queryClient.ensureQueryData(entitiesQuery())
     const entity = entities.find((e) => e.id === params.entityId)
     // Applications have no banking pages until they go live (their preview arrives in slice 4.6).
-    if (!entity || !isLive(entity)) throw notFound()
+    if (!entity || isApplication(entity)) throw notFound()
     return { ...entity, approvals: APPROVALS[entity.id] ?? 0 }
   },
   component: EntityLayout,

@@ -383,18 +383,40 @@
     @apply border-primary-text bg-primary-tint text-primary-text;
   }
 
-  /* The global dashboard's entities table (canvas "Global / Dashboard"): 36px head, 44px rows. */
+  /*
+    The global dashboard's entities table (canvas "Global / Dashboard"): 36px head, 44px rows.
+    In two thirds of the page the canvas's fixed column widths overflow, so every column but Name
+    fits its content on one line, and Name takes the rest, truncating if it must.
+  */
   .entities-table {
-    @apply w-full table-fixed border-separate border-spacing-0 text-table;
+    @apply w-full border-separate border-spacing-0 text-table;
   }
   .entities-head {
-    @apply h-9 border-b border-line px-3 text-start text-caption font-medium whitespace-nowrap text-ink-muted first:ps-4;
+    @apply h-9 border-b border-line px-2 text-start text-caption font-medium whitespace-nowrap text-ink-muted first:ps-4;
   }
   .entities-row {
-    @apply cursor-pointer hover:bg-paper [&>td]:h-11 [&>td]:border-b [&>td]:border-line [&>td]:px-3 last:[&>*]:border-b-0;
+    @apply cursor-pointer hover:bg-paper [&>td]:h-11 [&>td]:border-b [&>td]:border-line [&>td]:px-2 [&>td]:whitespace-nowrap last:[&>*]:border-b-0;
   }
   .entities-name {
-    @apply h-11 border-b border-line ps-4 pe-3 text-start font-medium;
+    @apply h-11 w-full max-w-0 border-b border-line ps-4 pe-2 text-start font-medium;
+  }
+
+  /* A global dashboard stat card: the whole card is the filter button; pressed gets the primary tint. */
+  .stat-card {
+    @apply flex size-full flex-col gap-1.5 p-4 text-start outline-none hover:bg-paper focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:bg-primary-tint;
+  }
+
+  /* The big number on a stat card (canvas `.stat .v`). */
+  .stat-value {
+    @apply text-[28px] leading-9 font-semibold tracking-[-0.01em] tabular-nums;
+  }
+
+  /* Recent activity: a dot per event on a vertical line that stops at the last one (canvas `.tl`). */
+  .timeline-item {
+    @apply relative flex gap-3 pb-4 last:pb-0 before:absolute before:start-[7px] before:top-[18px] before:bottom-0 before:w-px before:bg-line last:before:hidden;
+  }
+  .timeline-dot {
+    @apply relative z-[1] mt-0.5 size-[15px] shrink-0 rounded-full border-2 border-control bg-raised;
   }
 
   /* An inline text link in the primary text colour, underlined on hover. */

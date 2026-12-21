@@ -2,8 +2,8 @@ import { queryOptions } from '@tanstack/react-query'
 import { apiClient } from './client'
 import type { Entity } from './types'
 
-/** Live entities bank with us, active or not; the rest are applications. */
-export const isLive = (entity: Entity) => entity.status === 'Active' || entity.status === 'Inactive'
+/** Not yet banking with us: Draft, In review, More information needed or Rejected. Inactive entities still have their history. */
+export const isApplication = (entity: Entity) => entity.status !== 'Active' && entity.status !== 'Inactive'
 
 export function entitiesQuery() {
   return queryOptions({

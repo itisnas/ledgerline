@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './signed-in.ts'
+import { expect, test } from '@playwright/test'
 
 async function openDemoControls(page: Page) {
   await page.getByRole('button', { name: 'Demo', exact: true }).click()
@@ -28,7 +28,7 @@ test('Reset demo data asks first, then restores Healthy and returns to the globa
   await page.goto('/e/acme/payments')
   const sheet = await openDemoControls(page)
   await sheet.getByRole('button', { name: 'Down' }).click()
-  await expect(page.locator('[data-status-banner=danger]')).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Connection' })).toContainText('We can’t reach Ledgerline right now')
 
   // Act
   await sheet.getByRole('button', { name: 'Reset demo data' }).click()
@@ -36,6 +36,6 @@ test('Reset demo data asks first, then restores Healthy and returns to the globa
 
   // Assert
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.locator('[data-status-banner]')).toHaveCount(0)
+  await expect(page.getByRole('status', { name: 'Connection' })).toHaveText('')
   await expect(page.getByRole('navigation', { name: 'Main' })).toContainText('All systems normal')
 })

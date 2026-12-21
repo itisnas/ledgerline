@@ -1,45 +1,52 @@
-import { expect, test } from './signed-in.ts'
+import { expect, test } from '@playwright/test'
+import { colourAt, drawnRows, expectRowsAligned, layoutShift, PAPER, trackLayoutShift } from './support.ts'
 
-declare global {
-  interface Window {
-    __cls: number
-  }
-}
-
-const PAPER = { light: 'rgb(250, 249, 246)', dark: 'rgb(15, 17, 19)' }
+const STREAMING = ['Arrives at 150ms', 'Arrives at 600ms', 'Arrives at 1,100ms']
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`${theme}: the theme is set before any app code runs`, async ({ page }) => {
-    await page.addInitScript(
-      ([t]) => localStorage.setItem('ledgerline-theme', t),
-      [theme],
-    )
-    // Block every script file: only the inline script in index.html can set the theme.
-    await page.route(/\.(js|tsx?)(\?.*)?$/, (route) => route.abort())
-    await page.goto('/design-system')
-    const html = page.locator('html')
-    await expect(html).toHaveClass(theme === 'dark' ? /dark/ : /^(?!.*dark)/)
-    expect(await html.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(PAPER[theme])
-  })
+  test.describe(`${theme} system theme`, () => {
+    test.use({ colorScheme: theme })
 
-  test(`${theme}: reloading /design-system shifts nothing`, async ({ page }) => {
-    await page.addInitScript(
-      ([t]) => {
-        localStorage.setItem('ledgerline-theme', t)
-        ;window.__cls = 0
-        new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
-        }).observe({ type: 'layout-shift', buffered: true })
-      },
-      [theme],
-    )
-    await page.goto('/design-system')
-    await page.reload()
-    await expect(page.getByRole('heading', { name: 'Design system' })).toBeVisible()
-    await page.evaluate(() => document.fonts.ready)
-    // Every streaming panel has arrived; only the two forced-loading gallery panels stay loading.
-    await expect(page.locator('[data-panel][data-state="loading"]')).toHaveCount(2, { timeout: 5000 })
-    await page.waitForTimeout(200) // past the 120ms fade
-    expect(await page.evaluate(() => window.__cls)).toBe(0)
+    test('the theme is painted before any app code runs', async ({ page }) => {
+      // Arrange: block every script file, so only the inline script in index.html can set the theme.
+      await page.route(/\.(js|tsx?)(\?.*)?$/, (route) => route.abort())
+
+      // Act
+      await page.goto('/design-system')
+
+      // Assert
+      expect(await colourAt(page, 10, 10)).toBe(PAPER[theme])
+    })
+
+    test('reloading /design-system shifts nothing', async ({ page }) => {
+      // Arrange
+      await trackLayoutShift(page)
+      await page.goto('/design-system')
+
+      // Act
+      await page.reload()
+
+      // Assert
+      for (const name of STREAMING) await expect(page.getByRole('region', { name })).toHaveAttribute('aria-busy', 'false')
+      await page.waitForTimeout(200) // past the 120ms fade
+      expect(await layoutShift(page)).toBe(0)
+    })
+
+    test('each gallery skeleton draws its rows where its content does', async ({ page }) => {
+      // Arrange
+      await page.goto('/design-system')
+
+      // Act: each pair shows one panel held in its skeleton beside the same panel loaded.
+      for (const name of ['Stat card', 'Recent payments']) {
+        const skeleton = page.getByRole('region', { name: `${name}, loading` })
+        const content = page.getByRole('region', { name: `${name}, loaded` })
+        await expect(skeleton).toHaveAttribute('aria-busy', 'true')
+        await expect(content).toHaveAttribute('aria-busy', 'false')
+        const [placeholders, lines] = await drawnRows(page, await skeleton.screenshot({ animations: 'disabled' }), await content.screenshot({ animations: 'disabled' }))
+
+        // Assert
+        expectRowsAligned(name, placeholders, lines)
+      }
+    })
   })
 }

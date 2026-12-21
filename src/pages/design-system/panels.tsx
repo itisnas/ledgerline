@@ -8,18 +8,17 @@ import type { Status } from '@/lib/status'
 import { LABEL, Section } from './shared'
 
 // Each demo panel has content and a skeleton built to match it, row for row.
-// `data-row` marks the rows the parity test compares.
 
 function StatContent() {
   return (
     <div className="flex flex-col gap-1.5 p-4">
-      <span data-row="" className="text-caption font-medium text-ink-muted">
+      <span className="text-caption font-medium text-ink-muted">
         Live entities
       </span>
-      <span data-row="" className="text-[28px] leading-9 font-semibold tracking-[-0.01em] tabular-nums">
+      <span className="stat-value">
         6
       </span>
-      <span data-row="" className="text-caption text-ink-muted">
+      <span className="text-caption text-ink-muted">
         Including 1 sub-account
       </span>
     </div>
@@ -29,13 +28,13 @@ function StatContent() {
 function StatSkeleton() {
   return (
     <div className="flex flex-col gap-1.5 p-4">
-      <span data-row="" className="flex h-4 items-center">
+      <span className="flex h-4 items-center">
         <Skeleton className="h-3 w-[90px]" />
       </span>
-      <span data-row="" className="flex h-9 items-center">
+      <span className="flex h-9 items-center">
         <Skeleton className="h-7 w-10" />
       </span>
-      <span data-row="" className="flex h-4 items-center">
+      <span className="flex h-4 items-center">
         <Skeleton className="h-3 w-[140px]" />
       </span>
     </div>
@@ -54,7 +53,7 @@ function RecentContent() {
   return (
     <div className="flex flex-col">
       {RECENT.map((p) => (
-        <div key={p.id} data-row="" className={LIST_ROW}>
+        <div key={p.id} className={LIST_ROW}>
           <span className="flex-1 truncate text-table">{p.payee}</span>
           <StatusBadge status={p.status} />
           <Money amount={p.amount} currency={p.currency} className="min-w-[132px] justify-end text-table" />
@@ -68,7 +67,7 @@ function RecentSkeleton() {
   return (
     <div className="flex flex-col">
       {[100, 80, 60].map((w) => (
-        <div key={w} data-row="" className={LIST_ROW}>
+        <div key={w} className={LIST_ROW}>
           <span className="flex-1">
             <Skeleton className="h-3.5" style={{ width: `${w}%` }} />
           </span>
@@ -111,22 +110,22 @@ function ParityPairs() {
     <div className="grid grid-cols-[1fr_2fr] gap-4">
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Stat card · loading | loaded</span>
-        <div className="flex gap-4" data-parity="stat">
-          <Panel className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />} loading>
+        <div className="flex gap-4">
+          <Panel label="Stat card, loading" className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />} loading>
             <StatContent />
           </Panel>
-          <Panel className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />}>
+          <Panel label="Stat card, loaded" className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />}>
             <StatContent />
           </Panel>
         </div>
       </div>
       <div className="flex flex-col gap-2">
         <span className={LABEL}>List panel · loading | loaded</span>
-        <div className="flex gap-4" data-parity="recent">
-          <Panel className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />} loading>
+        <div className="flex gap-4">
+          <Panel label="Recent payments, loading" className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />} loading>
             <RecentContent />
           </Panel>
-          <Panel className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+          <Panel label="Recent payments, loaded" className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
             <RecentContent />
           </Panel>
         </div>
@@ -168,17 +167,17 @@ function LiveStreaming() {
         </Button>
       </div>
       <div key={run} className="grid grid-cols-[1fr_1fr_2fr] gap-4">
-        <Panel className={STAT_FRAME} skeleton={<StatSkeleton />}>
+        <Panel label="Arrives at 150ms" className={STAT_FRAME} skeleton={<StatSkeleton />}>
           <Delayed id={`${run}-a`} ms={150}>
             <StatContent />
           </Delayed>
         </Panel>
-        <Panel className={STAT_FRAME} skeleton={<StatSkeleton />}>
+        <Panel label="Arrives at 600ms" className={STAT_FRAME} skeleton={<StatSkeleton />}>
           <Delayed id={`${run}-b`} ms={600}>
             <StatContent />
           </Delayed>
         </Panel>
-        <Panel className={RECENT_FRAME} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+        <Panel label="Arrives at 1,100ms" className={RECENT_FRAME} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
           <Delayed id={`${run}-c`} ms={1100}>
             <RecentContent />
           </Delayed>

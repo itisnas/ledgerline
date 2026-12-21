@@ -18,10 +18,13 @@ import { cn } from '@/lib/utils'
   - Content may suspend (useSuspenseQuery). Cached data renders at once, never a skeleton.
   - A skeleton that has been shown stays at least 300ms, then content fades in over 120ms.
   - Errors stay inside the frame with Retry; the rest of the page keeps rendering.
-  - data-state on the frame: loading | ready | error. Layout tests wait for "ready" or "error".
+  - The frame is aria-busy while its skeleton shows, so tests and screen readers can tell.
 */
 
 const MIN_SKELETON_MS = 300
+
+/** `?state=loading` on any screen holds every panel in its skeleton (spec: layout stability checks). */
+const forcedLoading = () => new URLSearchParams(window.location.search).get('state') === 'loading'
 
 type PanelProps = {
   /** Frame size and look. Defaults to a card. */
@@ -38,15 +41,17 @@ type PanelProps = {
   onRetry?: () => void
   /** Id of the panel's heading, which names it as a region. */
   labelledBy?: string
+  /** Names the panel as a region when it has no heading, e.g. a stat card. */
+  label?: string
 }
 
-/** Marks the enclosing frame's data-state. Returns a ref for the state's root element. */
+/** Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root element. */
 function useFrameState(state: 'loading' | 'ready' | 'error') {
   const rootRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     // Our own element is attached by now; the frame's ref is not yet on first commit, so walk up.
     const frame = rootRef.current?.closest<HTMLElement>('[data-panel]')
-    if (frame) frame.dataset.state = state
+    frame?.setAttribute('aria-busy', String(state === 'loading'))
   })
   return rootRef
 }
@@ -60,19 +65,21 @@ export function Panel({
   what = 'this',
   onRetry,
   labelledBy,
+  label,
 }: PanelProps) {
   const skeletonShownAt = useRef<number | null>(null)
 
   return (
     <section
       data-panel=""
-      data-state="loading"
+      aria-busy="true"
       aria-labelledby={labelledBy}
+      aria-label={label}
       className={cn('flex flex-col overflow-hidden rounded-[12px] border border-line bg-surface shadow-card', className)}
     >
       {header}
       <div className="relative flex min-h-0 flex-1 flex-col">
-        {loading ? (
+        {loading || forcedLoading() ? (
           <SkeletonShown shownAtRef={skeletonShownAt}>
             {skeleton}
           </SkeletonShown>
@@ -104,7 +111,7 @@ function SkeletonShown({ shownAtRef, children }: { shownAtRef: RefObject<number 
     shownAtRef.current ??= performance.now()
   }, [shownAtRef])
   return (
-    <div ref={rootRef} aria-busy="true" className="flex min-h-0 flex-1 flex-col">
+    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col">
       {children}
     </div>
   )

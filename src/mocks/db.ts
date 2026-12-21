@@ -1,8 +1,11 @@
-import { DEMO_EMAIL, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/types'
+import { DEMO_EMAIL, type ActivityTone, type DemoHealth, type DemoSettings, type Entity, type Me } from '@/api/types'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
 type StoredResponse = { status: number; body: unknown }
+
+/** An activity event as stored: by entity id, so a renamed entity shows its new name. */
+export type StoredActivity = { id: string; entityId: string; message: string; at: string; tone: ActivityTone }
 
 export type Db = {
   version: 1
@@ -13,6 +16,7 @@ export type Db = {
   users: Me[]
   // ponytail: every client sees these, Andrew's entities; per-user membership arrives with sign-up (slice 1.4).
   entities: Entity[]
+  activity: StoredActivity[]
   health: DemoHealth
   demo: DemoSettings
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
@@ -28,12 +32,25 @@ const SEED_ENTITIES: Entity[] = [
   { id: 'zeta', name: 'Zeta Holdings', type: 'Fund', status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
   { id: 'theta', name: 'Theta Group', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },
   { id: 'kappa', name: 'Kappa Logistics', type: 'Company', status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z', sectionsComplete: 7 },
-  { id: 'lambda', name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z', sectionsComplete: 5 },
+  { id: 'lambda', name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z', sectionsComplete: 5, openRequests: 2 },
   { id: 'mu', name: 'Mu Trading', type: 'Company', status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z', sectionsComplete: 3 },
   { id: 'nu', name: 'Nu Ventures', type: 'Company', status: 'Rejected', role: 'Administrator', updatedAt: '2026-11-28T12:00:00Z' },
   { id: 'delta', name: 'Delta Solutions', type: 'Company', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
   { id: 'eta', name: 'Eta Enterprises', type: 'LLP', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
   { id: 'iota', name: 'Iota Investments', type: 'Fund', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-12T12:00:00Z' },
+]
+
+/** The canvas's Recent activity, plus one older event that the newest 8 leave out. */
+const SEED_ACTIVITY: StoredActivity[] = [
+  { id: 'ev-1', entityId: 'acme', message: 'Payment PAY-10477 failed · Beneficiary account closed', at: '2026-12-14T09:41:00Z', tone: 'danger' },
+  { id: 'ev-2', entityId: 'acme', message: 'Sara Okafor submitted PAY-10482 for approval', at: '2026-12-14T08:22:00Z', tone: 'warning' },
+  { id: 'ev-3', entityId: 'acme', message: 'Trade TRD-5521 settled · 63,580.00 USD', at: '2026-12-14T08:05:00Z', tone: 'done' },
+  { id: 'ev-4', entityId: 'beta', message: 'Gamma Services received 42,000.00 EUR', at: '2026-12-13T16:10:00Z', tone: 'done' },
+  { id: 'ev-5', entityId: 'lambda', message: 'Compliance asked Lambda Pay for 2 more items', at: '2026-12-12T11:30:00Z', tone: 'warning' },
+  { id: 'ev-6', entityId: 'mu', message: 'Mu Trading saved “Business profile”', at: '2026-12-11T15:02:00Z', tone: 'neutral' },
+  { id: 'ev-7', entityId: 'kappa', message: 'Kappa Logistics went into compliance review', at: '2026-12-10T09:15:00Z', tone: 'info' },
+  { id: 'ev-8', entityId: 'zeta', message: 'November statement ready for Zeta Holdings', at: '2026-12-01T06:00:00Z', tone: 'neutral' },
+  { id: 'ev-9', entityId: 'delta', message: 'Delta Solutions was closed', at: '2026-10-30T12:00:00Z', tone: 'neutral' },
 ]
 
 function seed(): Db {
@@ -49,6 +66,7 @@ function seed(): Db {
       { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
     ],
     entities: SEED_ENTITIES,
+    activity: SEED_ACTIVITY,
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
     demo: { roles: {}, timeSpeed: 'normal' },
     idempotency: {},

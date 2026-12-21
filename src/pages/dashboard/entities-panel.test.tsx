@@ -10,6 +10,7 @@ import { unavailable } from '@/mocks/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { EntitiesPanel } from './entities-panel'
+import { DEMO_EMAIL } from '@/api/types'
 import { signInAs } from '@/test/session'
 
 const server = setupServer(...handlers)
@@ -17,9 +18,9 @@ const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
-beforeEach(() => {
+beforeEach(async () => {
   reset()
-  signInAs('u-andrew')
+  await signInAs(DEMO_EMAIL.andrew)
 })
 
 const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
@@ -132,7 +133,7 @@ describe('Your entities', () => {
 
     // Assert
     const panel = await screen.findByRole('region', { name: 'Your entities' })
-    expect(panel.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(panel.getAttribute('aria-busy')).toBe('true')
     expect(screen.queryByRole('table')).toBeNull()
   })
 

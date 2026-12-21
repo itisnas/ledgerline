@@ -5,10 +5,8 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { SettingsPage } from './settings'
 
 describe('Settings › Preferences', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    document.documentElement.className = ''
-  })
+  // A fresh browser for each test.
+  beforeEach(() => localStorage.clear())
 
   it('has no accessibility violations', async () => {
     // Act
@@ -18,15 +16,16 @@ describe('Settings › Preferences', () => {
     await expectNoAxeViolations(container)
   })
 
-  it('Dark switches the theme', async () => {
+  it('Dark is remembered after a reload', async () => {
     // Arrange
-    render(<SettingsPage />)
+    const { unmount } = render(<SettingsPage />)
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Dark' }))
+    unmount()
+    render(<SettingsPage />)
 
     // Assert
     expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeDefined()
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 })

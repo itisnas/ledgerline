@@ -3,7 +3,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
 import { retryDelay, shouldRetry } from '@/api/query-client'
-import type { DemoSettings, DemoSettingsUpdate, Me } from '@/api/types'
+import { DEMO_EMAIL, type DemoSettings, type DemoSettingsUpdate, type Me } from '@/api/types'
 import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
@@ -34,11 +34,11 @@ const server = setupServer(
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear()
   reset()
   // These tests use /me as an ordinary endpoint, so Andrew is signed in.
-  signInAs('u-andrew')
+  await signInAs(DEMO_EMAIL.andrew)
   writes = 0
   setRandom(Math.random)
 })
@@ -100,7 +100,7 @@ describe('mock database', () => {
   })
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
-    // Arrange: an older or partial database, as end-to-end tests write to start signed in.
+    // Arrange: a database saved before some fields existed.
     localStorage.setItem(DB_KEY, JSON.stringify({ version: 1, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt

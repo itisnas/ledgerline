@@ -27,3 +27,15 @@ Decided 21/12/26:
 - **Signed-out visitors** are sent to `/sign-in` from every page except the sign-in pages and `/design-system`. The design system is a presenter tool with no user data, and Demo controls link to it.
 - **Reset demo data keeps the presenter signed in.** It reseeds everything else. The spec says the database is reseeded on reset; signing the presenter out mid-demo would only add a step.
 - **The code page shows "•••• ••• 4821" for every user**, as the spec's copy does. No code is really sent, and Nadia has no phone number in the seed.
+
+## Global dashboard (slices 1.2 and 1.3)
+
+Decided 21/12/26:
+
+- **`GET /activity` is a stand-in.** The spec builds Recent activity from a live query across the payments, trades and applications collections, and those arrive in later slices. Until then, a seeded endpoint returns the 8 newest events. Replace it when the collections exist.
+- **The entities table fits its columns to their content.** At two thirds of a 1440px page, the canvas's fixed column widths overflow ("More information needed" runs into the progress bar). Every column but Name stays on one line, and Name takes the rest, truncating if it must.
+- **Activity messages are one line each**, truncated, so every row matches its skeleton. The full text is still read out. The canvas's bold and monospace runs are left out.
+- **"View all" on Recent activity is left out** until there is a page for it to open.
+- **Tests act only as a user would.** They find things by role, name and visible text, and check what a user perceives, including ARIA states such as `aria-busy`. Nothing reads markup, test-only attributes or storage. So skeleton parity is checked on what is drawn, not on boxes in the markup. The e2e suite screenshots each panel in its skeleton (`?state=loading`) and with its content, leaves out what both draw identically, and requires one line of content for each placeholder bar, their middles within 1px. A bar and a line of text never have quite the same height, so edges can't match to 0px. Only the vertical is compared: a bar's width is a placeholder length, not the text's. On a screen, the skeleton and the content come from two loads of the page (`?state=loading`, then without it); the design-system gallery shows each pair side by side. It also checks that every frame keeps its size and that nothing shifts (CLS 0).
+- **Recent activity shows when each event happened as a date and time** ("14/12/26 at 09:41"), as the canvas does, not the spec's "2h ago".
+- **One exception to tests acting as a user:** `src/mocks/mock-api.test.ts` reads and writes `localStorage` directly, because storage is the thing it tests: that the mock database survives a reload, fills in missing fields and reseeds when corrupt.

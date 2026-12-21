@@ -28,8 +28,11 @@ declare module '@tanstack/react-router' {
   }
 }
 
-// The mock backend must be listening before the first request.
-await startMockApi()
+// The mock backend must be listening before the first request. The fonts load first too: a face
+// only starts loading when text needs it, so text would paint in the fallback font and visibly
+// repaint a moment later. A font that fails to load must not keep the app from rendering.
+const fonts = [...document.fonts].map((face) => face.load())
+await Promise.all([startMockApi(), Promise.allSettled(fonts)])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

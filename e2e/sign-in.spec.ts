@@ -1,10 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { layoutShift, trackLayoutShift } from './support.ts'
 
-declare global {
-  interface Window {
-    __cls: number
-  }
-}
+// These start signed out, not from the signed-in session the other specs share.
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function enterCode(page: Page) {
   await page.getByLabel('Digit 1 of 6').click()
@@ -35,20 +33,20 @@ test('Journey 1 starts: sign in, enter the code, land on the global dashboard', 
 
   // Assert
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Andrew.')
 })
 
 test('the session survives a refresh', async ({ page }) => {
   // Arrange
   await signInAsAndrew(page)
   await enterCode(page)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Andrew.')
 
   // Act
   await page.reload()
 
   // Assert
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Andrew.')
 })
 
 test('Nadia lands in the Compliance console', async ({ page }) => {
@@ -72,24 +70,21 @@ test('the code page without a sign-in first goes back to sign in', async ({ page
 })
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`${theme}: sign in and the code page shift nothing`, async ({ page }) => {
-    // Arrange
-    await page.addInitScript((t) => {
-      localStorage.setItem('ledgerline-theme', t)
-      window.__cls = 0
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
-      }).observe({ type: 'layout-shift', buffered: true })
-    }, theme)
-    await page.goto('/sign-in')
-    await page.evaluate(() => document.fonts.ready)
+  test.describe(`${theme} system theme`, () => {
+    test.use({ colorScheme: theme })
 
-    // Act
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+    test('sign in and the code page shift nothing', async ({ page }) => {
+      // Arrange
+      await trackLayoutShift(page)
+      await page.goto('/sign-in')
 
-    // Assert
-    await expect(page.getByText('We sent a code to •••• ••• 4821')).toBeVisible()
-    await page.waitForTimeout(500) // past any late layout work
-    expect(await page.evaluate(() => window.__cls)).toBe(0)
+      // Act
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+
+      // Assert
+      await expect(page.getByText('We sent a code to •••• ••• 4821')).toBeVisible()
+      await page.waitForTimeout(500) // past any late layout work
+      expect(await layoutShift(page)).toBe(0)
+    })
   })
 }
