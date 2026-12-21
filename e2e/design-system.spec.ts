@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './signed-in.ts'
 
 declare global {
   interface Window {

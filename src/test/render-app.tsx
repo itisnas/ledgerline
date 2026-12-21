@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
 
 /**
  * Renders `ui` the way the app does: with TanStack Query and a router, starting on `/e/acme`.
- * `/` shows "Global dashboard", so tests can see navigation happen.
+ * `/`, `/sign-in`, `/mfa` and `/compliance` show a line of text, so tests can see navigation happen.
  */
 export function renderApp(ui: ReactNode) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -26,6 +26,9 @@ export function renderApp(ui: ReactNode) {
   })
   const routes = [
     createRoute({ getParentRoute: () => root, path: '/', component: () => <p>Global dashboard</p> }),
+    createRoute({ getParentRoute: () => root, path: '/sign-in', component: () => <p>Sign-in page</p> }),
+    createRoute({ getParentRoute: () => root, path: '/mfa', component: () => <p>Two-step verification page</p> }),
+    createRoute({ getParentRoute: () => root, path: '/compliance', component: () => <p>Compliance console</p> }),
     createRoute({ getParentRoute: () => root, path: '/e/acme', component: () => null }),
     createRoute({ getParentRoute: () => root, path: '/design-system', component: () => null }),
   ]

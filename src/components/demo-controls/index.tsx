@@ -16,7 +16,7 @@ function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => vo
       <div className="flex-1" />
       <div className="flex items-center justify-between gap-3">
         <ResetDemo onDone={onClose} />
-        <Link to="/design-system" onClick={onClose} className="text-table font-medium text-primary-text hover:underline">
+        <Link to="/design-system" onClick={onClose} className="link text-table">
           Open the design system
         </Link>
       </div>

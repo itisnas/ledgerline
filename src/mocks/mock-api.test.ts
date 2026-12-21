@@ -36,6 +36,10 @@ afterAll(() => server.close())
 beforeEach(() => {
   localStorage.clear()
   reset()
+  // These tests use /me as an ordinary endpoint, so Andrew is signed in.
+  write((db) => {
+    db.sessionUserId = 'u-andrew'
+  })
   writes = 0
   setRandom(Math.random)
 })
@@ -94,6 +98,21 @@ describe('mock database', () => {
     reloadFromStorage()
     expect(read().users[0].name).toBe('Andrew M.')
     expect(read().seededAt).toBe(seededAt)
+  })
+
+  it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
+    // Arrange: an older or partial database, as end-to-end tests write to start signed in.
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 1, sessionUserId: 'u-andrew' }))
+    reloadFromStorage()
+    const seededAt = read().seededAt
+
+    // Act
+    reloadFromStorage()
+
+    // Assert
+    expect(read().seededAt).toBe(seededAt)
+    expect(JSON.parse(localStorage.getItem(DB_KEY)!).users).toHaveLength(4)
+    expect(read().sessionUserId).toBe('u-andrew')
   })
 
   it('reseeds when storage is corrupt', () => {
@@ -233,5 +252,13 @@ describe('demo settings', () => {
     // Assert
     expect(read().health.mode).toBe('healthy')
     expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
+  })
+
+  it('Reset demo data keeps the presenter signed in', async () => {
+    // Act
+    await apiClient.post('/__demo/reset')
+
+    // Assert
+    expect((await apiClient.get<Me>('/me')).id).toBe('u-andrew')
   })
 })

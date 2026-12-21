@@ -62,7 +62,12 @@ export const demoHandlers = [
 
   // Back to the seed: every change gone, health Healthy, settings back to normal.
   http.post(api('/__demo/reset'), () => {
+    // Resets the demo data, not the presenter: whoever is signed in stays signed in.
+    const signedIn = read().sessionUserId
     reset()
+    write((db) => {
+      db.sessionUserId = signedIn
+    })
     return HttpResponse.json(read().demo)
   }),
 ]

@@ -382,4 +382,28 @@
   .chip-toggle[aria-pressed='true'] {
     @apply border-primary-text bg-primary-tint text-primary-text;
   }
+
+  /* An inline text link in the primary text colour, underlined on hover. */
+  .link {
+    @apply font-medium text-primary-text hover:underline;
+  }
+
+  /* Text inputs, canvas board 0 "forms": 32px, control border, primary ring on focus, danger when invalid. */
+  .input {
+    @apply h-8 w-full rounded-lg border border-control bg-surface px-2.5 text-table text-ink placeholder:text-ink-muted focus-visible:border-primary-text aria-invalid:border-danger;
+  }
+
+  /* One box of a 6-digit code, used with .input: square, with a large centred digit. */
+  .code-box {
+    @apply size-11 px-0 text-center text-section font-semibold tabular-nums;
+  }
+
+  /* The sign-in brand half: faint ruled lines, like a ledger page, in its text colour so dark mode shows them too. */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 31px,
+      color-mix(in srgb, currentColor 7%, transparent) 31px 32px
+    );
+  }
 }

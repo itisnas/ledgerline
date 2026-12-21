@@ -12,6 +12,16 @@ export type Me = {
   title?: string
 }
 
+export type SignInRequest = { email: string; password: string }
+export type MfaRequest = { code: string }
+
+/** Where the sign-in code was sent, masked, e.g. "•••• ••• 4821". */
+export type MfaChallenge = { codeSentTo: string }
+
+/** Every demo user shares this password (spec: seed data). */
+export const DEMO_PASSWORD = 'demo1234'
+export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io' }
+
 export type Role = 'Administrator' | 'Approver' | 'Reviewer' | 'Viewer'
 export const ROLES: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
 export const TIME_SPEEDS: TimeSpeed[] = ['normal', 'fast']

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './signed-in.ts'
 
 declare global {
   interface Window {
@@ -84,7 +85,7 @@ test('loading the app while the backend is down shows a recoverable page, never 
     sessionStorage.setItem('seeded', '1')
     localStorage.setItem(
       'ledgerline-db-v1',
-      JSON.stringify({ version: 1, health: { mode: 'down', partialService: 'fx', schedule: null } }),
+      JSON.stringify({ version: 1, sessionUserId: 'u-andrew', health: { mode: 'down', partialService: 'fx', schedule: null } }),
     )
   })
   await page.goto('/e/acme')

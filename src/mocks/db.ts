@@ -1,4 +1,4 @@
-import type { DemoHealth, DemoSettings, Me } from '@/api/types'
+import { DEMO_EMAIL, type DemoHealth, type DemoSettings, type Me } from '@/api/types'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
@@ -8,6 +8,8 @@ export type Db = {
   version: 1
   seededAt: string
   sessionUserId: string | null
+  /** Signed in with a password, waiting for the code. */
+  pendingSignInUserId: string | null
   users: Me[]
   health: DemoHealth
   demo: DemoSettings
@@ -19,11 +21,11 @@ function seed(): Db {
   return {
     version: 1,
     seededAt: new Date().toISOString(),
-    // ponytail: signed in as Andrew until sign-in (slice 1.1) sets the session.
-    sessionUserId: 'u-andrew',
+    sessionUserId: null,
+    pendingSignInUserId: null,
     users: [
-      { id: 'u-andrew', name: 'Andrew Mensah', email: 'andrew@acmecorp.co.uk', phone: '+44 7700 900482', kind: 'client' },
-      { id: 'u-nadia', name: 'Nadia Karim', email: 'nadia@ledgerline.io', kind: 'compliance', title: 'Compliance lead' },
+      { id: 'u-andrew', name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
+      { id: 'u-nadia', name: 'Nadia Karim', email: DEMO_EMAIL.nadia, kind: 'compliance', title: 'Compliance lead' },
       { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
       { id: 'u-sam', name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', kind: 'client' },
     ],
@@ -49,11 +51,10 @@ function readStored(): Db | null {
 
 function load(): Db {
   const existing = readStored()
-  // Spread over the seed so a database saved by an older slice gains any new fields.
-  if (existing) return { ...seed(), ...existing }
-  const fresh = seed()
-  save(fresh)
-  return fresh
+  // Spread over the seed so a database saved by an older slice gains any new fields, then saved so they stay put.
+  const db = existing ? { ...seed(), ...existing } : seed()
+  save(db)
+  return db
 }
 
 let state = load()

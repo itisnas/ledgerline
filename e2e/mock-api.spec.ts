@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './signed-in.ts'
 
 test('the production build serves the mock API from the service worker', async ({ page }) => {
   await page.goto('/e/acme')

@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test'
+import type { Locator } from '@playwright/test'
+import { expect, test } from './signed-in.ts'
 
 // Spec: render a panel's skeleton and its content in the same frame size and assert
 // the frame and every row have identical boxes (0px tolerance).

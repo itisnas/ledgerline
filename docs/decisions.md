@@ -19,3 +19,11 @@ Extra tokens the canvas adds: `control` border (#C9C4B9 / #454C53) for inputs, c
 ## No right-to-left support
 
 Decided 21/12/26: Ledgerline is left to right only. The direction switch (Settings and Demo controls), the saved `ledgerline-dir` preference, the RTL-only layout rules and the RTL end-to-end tests are removed. This overrides the spec's direction preference, the delivery plan's slice 0.7 "Done when: RTL mirrors the shell correctly", and slice 9.4 (the RTL sweep), which is dropped.
+
+## Sign-in (slice 1.1)
+
+Decided 21/12/26:
+
+- **Signed-out visitors** are sent to `/sign-in` from every page except the sign-in pages and `/design-system`. The design system is a presenter tool with no user data, and Demo controls link to it.
+- **Reset demo data keeps the presenter signed in.** It reseeds everything else. The spec says the database is reseeded on reset; signing the presenter out mid-demo would only add a step.
+- **The code page shows "•••• ••• 4821" for every user**, as the spec's copy does. No code is really sent, and Nadia has no phone number in the seed.

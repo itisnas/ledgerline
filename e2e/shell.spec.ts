@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './signed-in.ts'
 
 declare global {
   interface Window {
@@ -36,7 +36,6 @@ const AUTH_ROUTES: [string, string][] = [
   ['/sign-up', 'Create your account'],
   ['/verify-email', 'Verify your email'],
   ['/forgot-password', 'Reset your password'],
-  ['/mfa', 'Two-step verification'],
 ]
 
 test('every route opens inside the shell with its title', async ({ page }) => {
