@@ -20,11 +20,10 @@ type MoneyProps = {
   className?: string
 }
 
-/** Amount, flag and ISO code. Always left to right, tabular figures. */
+/** Amount, flag and ISO code, in tabular figures. */
 export function Money({ amount, currency, signed = false, flag = true, className }: MoneyProps) {
   return (
-    <bdi
-      dir="ltr"
+    <span
       className={cn(
         'inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums',
         signed && amount > 0 && 'text-success',
@@ -34,6 +33,6 @@ export function Money({ amount, currency, signed = false, flag = true, className
       {flag && <Flag currency={currency} />}
       {formatAmount(amount, currency, { signed })}
       <span className="text-caption font-medium text-ink-muted">{currency}</span>
-    </bdi>
+    </span>
   )
 }

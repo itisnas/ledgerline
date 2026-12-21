@@ -2,7 +2,6 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AppDirection } from '@/components/app-direction'
 import { Toaster } from '@/components/ui/sonner'
 import { createQueryClient } from '@/api/query-client'
 import { watchSystemTheme } from '@/lib/preferences'
@@ -35,10 +34,8 @@ await startMockApi()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AppDirection>
-        <RouterProvider router={router} />
-        <Toaster />
-      </AppDirection>
+      <RouterProvider router={router} />
+      <Toaster />
     </QueryClientProvider>
   </StrictMode>,
 )

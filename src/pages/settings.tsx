@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { DirectionSwitch } from '@/components/direction-switch'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { PageHeader } from '@/components/page-header'
 
@@ -23,9 +22,6 @@ export function SettingsPage() {
       <section aria-label="Preferences" className="flex max-w-[760px] flex-col rounded-[12px] border border-line bg-surface p-5 shadow-card">
         <PreferenceRow title="Theme" hint="System follows your device setting">
           <ThemeSwitch />
-        </PreferenceRow>
-        <PreferenceRow title="Text direction" hint="Right to left mirrors the layout. Amounts, IBANs and dates stay left to right.">
-          <DirectionSwitch />
         </PreferenceRow>
       </section>
     </>

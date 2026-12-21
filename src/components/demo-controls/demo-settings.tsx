@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftRight, Clock, Shield } from 'lucide-react'
+import { Clock, Shield } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import { demoSettingsQuery, sessionKeys } from '@/api/session'
 import { ROLES, type DemoSettings, type DemoSettingsUpdate, type TimeSpeed } from '@/api/types'
-import { DirectionSwitch } from '@/components/direction-switch'
 import { Segmented } from '@/components/segmented'
 import type { ShellEntity } from '@/lib/static-shell'
 import { ControlCard } from './control-card'
@@ -50,16 +49,8 @@ export function TimeSpeedControl() {
         value={settings?.timeSpeed}
         options={SPEEDS}
         onChange={(timeSpeed) => update({ timeSpeed })}
+        className="self-start"
       />
-    </ControlCard>
-  )
-}
-
-/** Direction is a browser preference, not backend state, so it changes at once without a request. */
-export function DirectionControl() {
-  return (
-    <ControlCard icon={ArrowLeftRight} title="Direction">
-      <DirectionSwitch short />
     </ControlCard>
   )
 }

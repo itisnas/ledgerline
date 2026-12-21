@@ -68,7 +68,7 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
           <>
             {' '}
             {/* Changes every second: a fixed box, so nothing around it moves. */}
-            <span dir="ltr" className="inline-block w-[16ch] text-left tabular-nums">
+            <span className="inline-block w-[16ch] text-left tabular-nums">
               {countdownText(seconds, isChecking)}
             </span>
           </>

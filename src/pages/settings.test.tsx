@@ -8,7 +8,6 @@ describe('Settings › Preferences', () => {
   beforeEach(() => {
     localStorage.clear()
     document.documentElement.className = ''
-    document.documentElement.dir = 'ltr'
   })
 
   it('has no accessibility violations', async () => {
@@ -29,17 +28,5 @@ describe('Settings › Preferences', () => {
     // Assert
     expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeDefined()
     expect(document.documentElement.classList.contains('dark')).toBe(true)
-  })
-
-  it('Right to left mirrors the page', async () => {
-    // Arrange
-    render(<SettingsPage />)
-
-    // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Right to left' }))
-
-    // Assert
-    expect(await screen.findByRole('button', { name: 'Right to left', pressed: true })).toBeDefined()
-    expect(document.documentElement.dir).toBe('rtl')
   })
 })

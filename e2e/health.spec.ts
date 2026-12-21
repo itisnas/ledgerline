@@ -17,38 +17,35 @@ async function setHealth(page: Page, mode: string, service?: string) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const dir of ['ltr', 'rtl'] as const) {
-    test(`${theme} ${dir}: Down shows the danger banner without moving layout, recovery shows the toast`, async ({ page }) => {
-      await page.addInitScript(
-        ([t, d]) => {
-          localStorage.setItem('ledgerline-theme', t)
-          localStorage.setItem('ledgerline-dir', d)
-          window.__cls = 0
-          new PerformanceObserver((list) => {
-            for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
-          }).observe({ type: 'layout-shift', buffered: true })
-        },
-        [theme, dir],
-      )
-      await page.goto('/e/acme/payments')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments')
-      const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
+  test(`${theme}: Down shows the danger banner without moving layout, recovery shows the toast`, async ({ page }) => {
+    await page.addInitScript(
+      ([t]) => {
+        localStorage.setItem('ledgerline-theme', t)
+        window.__cls = 0
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) window.__cls += (e as PerformanceEntry & { value: number }).value
+        }).observe({ type: 'layout-shift', buffered: true })
+      },
+      [theme],
+    )
+    await page.goto('/e/acme/payments')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments')
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
 
-      await setHealth(page, 'Down')
-      const banner = page.locator('[data-status-banner=danger]')
-      await expect(banner).toContainText('We can’t reach Ledgerline right now. Showing data from')
-      await expect(banner).toContainText(/\d\d:\d\d\. Retrying in \d+s…/)
-      await expect(banner).toContainText(/Retrying in \d+s…/)
-      await expect(page.getByRole('status').filter({ hasText: 'Outage' })).toBeVisible()
-      expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(heading)
+    await setHealth(page, 'Down')
+    const banner = page.locator('[data-status-banner=danger]')
+    await expect(banner).toContainText('We can’t reach Ledgerline right now. Showing data from')
+    await expect(banner).toContainText(/\d\d:\d\d\. Retrying in \d+s…/)
+    await expect(banner).toContainText(/Retrying in \d+s…/)
+    await expect(page.getByRole('status').filter({ hasText: 'Outage' })).toBeVisible()
+    expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(heading)
 
-      await setHealth(page, 'Healthy')
-      await expect(page.getByText('You’re back online')).toBeVisible()
-      await expect(banner).toHaveCount(0)
-      await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
-      expect(await page.evaluate(() => window.__cls)).toBe(0)
-    })
-  }
+    await setHealth(page, 'Healthy')
+    await expect(page.getByText('You’re back online')).toBeVisible()
+    await expect(banner).toHaveCount(0)
+    await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
+    expect(await page.evaluate(() => window.__cls)).toBe(0)
+  })
 }
 
 test('partial outage names the service; degraded warns; the mode survives a refresh', async ({ page }) => {

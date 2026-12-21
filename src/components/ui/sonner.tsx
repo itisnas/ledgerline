@@ -1,17 +1,13 @@
 import { CircleCheck, CircleX, Info, Loader2, TriangleAlert } from 'lucide-react'
 import { Toaster as Sonner } from 'sonner'
-import { useDirection } from '@/components/ui/direction'
 import { useResolvedTheme } from '@/lib/preferences'
 
 // Toasts are overlays: they never move the page. Canvas board 0, section 10.
 const Toaster = () => {
   const theme = useResolvedTheme()
-  const dir = useDirection()
   return (
     <Sonner
       theme={theme}
-      dir={dir}
-      position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
       icons={{
         success: <CircleCheck className="size-[18px] text-success" />,
         info: <Info className="size-[18px] text-info" />,

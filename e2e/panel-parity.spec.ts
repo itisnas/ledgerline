@@ -18,28 +18,23 @@ async function boxes(panel: Locator) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const dir of ['ltr', 'rtl'] as const) {
-    test(`${theme} ${dir}: skeletons match their content box for box`, async ({ page }) => {
-      await page.addInitScript(
-        ([t, d]) => {
-          localStorage.setItem('ledgerline-theme', t)
-          localStorage.setItem('ledgerline-dir', d)
-        },
-        [theme, dir],
-      )
-      await page.goto('/design-system')
-      await page.evaluate(() => document.fonts.ready)
-      const pairs = page.locator('[data-parity]')
-      await expect(pairs).toHaveCount(2)
-      for (const pair of await pairs.all()) {
-        const [skeleton, content] = await pair.locator('[data-panel]').all()
-        await expect(skeleton).toHaveAttribute('data-state', 'loading')
-        await expect(content).toHaveAttribute('data-state', 'ready')
-        const a = await boxes(skeleton)
-        const b = await boxes(content)
-        expect(a.rows.length).toBeGreaterThan(0)
-        expect(a).toEqual(b)
-      }
-    })
-  }
+  test(`${theme}: skeletons match their content box for box`, async ({ page }) => {
+    await page.addInitScript(
+      ([t]) => localStorage.setItem('ledgerline-theme', t),
+      [theme],
+    )
+    await page.goto('/design-system')
+    await page.evaluate(() => document.fonts.ready)
+    const pairs = page.locator('[data-parity]')
+    await expect(pairs).toHaveCount(2)
+    for (const pair of await pairs.all()) {
+      const [skeleton, content] = await pair.locator('[data-panel]').all()
+      await expect(skeleton).toHaveAttribute('data-state', 'loading')
+      await expect(content).toHaveAttribute('data-state', 'ready')
+      const a = await boxes(skeleton)
+      const b = await boxes(content)
+      expect(a.rows.length).toBeGreaterThan(0)
+      expect(a).toEqual(b)
+    }
+  })
 }

@@ -27,7 +27,7 @@ function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {
         const last = i === crumbs.length - 1
         return (
           <Fragment key={c.label}>
-            {i > 0 && <ChevronRight aria-hidden="true" className="size-3.5 opacity-60 rtl:-scale-x-100" />}
+            {i > 0 && <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />}
             {last ? (
               <span aria-current="page" className="truncate font-medium text-ink">
                 {c.label}

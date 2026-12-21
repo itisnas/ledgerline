@@ -69,7 +69,7 @@ function TokenSwatches() {
         <div key={cssVar} className="flex flex-col gap-1.5">
           <div className="h-14 rounded-[10px] border border-line" style={{ background: `var(${cssVar})` }} />
           <span className="text-table font-medium">{name}</span>
-          <bdi className="font-mono text-[11.5px] text-ink-muted">{tokenValue(cssVar)}</bdi>
+          <span className="font-mono text-[11.5px] text-ink-muted">{tokenValue(cssVar)}</span>
         </div>
       ))}
     </div>
@@ -84,9 +84,9 @@ function SemanticCards() {
           <div className="flex h-11 items-center px-3.5 text-table font-semibold" style={{ background: `var(${bg})`, color: `var(${fg})` }}>
             {name}
           </div>
-          <bdi className="block px-3.5 py-2.5 font-mono text-[12.5px] text-ink-muted">
+          <span className="block px-3.5 py-2.5 font-mono text-[12.5px] text-ink-muted">
             {tokenValue(fg)} on {tokenValue(bg)}
-          </bdi>
+          </span>
         </div>
       ))}
     </div>
@@ -102,11 +102,11 @@ function BandsRow() {
           <span key={cssVar} className="h-3 w-14 rounded-[3px]" style={{ background: `var(${cssVar})` }} />
         ))}
       </div>
-      <bdi className="font-mono text-[12.5px] text-ink-muted">{BANDS.map(tokenValue).join(' · ')}</bdi>
+      <span className="font-mono text-[12.5px] text-ink-muted">{BANDS.map(tokenValue).join(' · ')}</span>
       <span className="flex-1" />
       <span className={LABEL}>Compliance sidebar</span>
       <span className="h-6 w-14 rounded-md bg-compliance-sidebar" />
-      <bdi className="font-mono text-[12.5px] text-ink-muted">{tokenValue('--compliance-sidebar')}</bdi>
+      <span className="font-mono text-[12.5px] text-ink-muted">{tokenValue('--compliance-sidebar')}</span>
     </div>
   )
 }
@@ -164,16 +164,16 @@ const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
   },
   {
     name: 'Mono',
-    sample: <bdi className="font-mono text-table">GB29 LDGR 4012 3456 7890 12 · LDGRGB2L · PAY-10482</bdi>,
+    sample: <span className="font-mono text-table">GB29 LDGR 4012 3456 7890 12 · LDGRGB2L · PAY-10482</span>,
     spec: 'Geist Mono 400 · 12–13',
   },
   {
     name: 'Amounts',
-    sample: <bdi className="text-[24px] font-semibold tabular-nums">
+    sample: <span className="text-[24px] font-semibold tabular-nums">
       1,245,987.50 <span className="text-body font-medium text-ink-muted">GBP</span>
       <span className="ms-6 text-success">+4,200.00</span>
       <span className="ms-6">{'\u2212'}1,111.11</span>
-    </bdi>,
+    </span>,
     spec: 'tabular-nums · true minus U+2212',
   },
 ]

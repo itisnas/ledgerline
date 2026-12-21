@@ -9,19 +9,15 @@ declare global {
 const PAPER = { light: 'rgb(250, 249, 246)', dark: 'rgb(15, 17, 19)' }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`${theme}: theme and direction are set before any app code runs`, async ({ page }) => {
+  test(`${theme}: the theme is set before any app code runs`, async ({ page }) => {
     await page.addInitScript(
-      ([t]) => {
-        localStorage.setItem('ledgerline-theme', t)
-        localStorage.setItem('ledgerline-dir', 'rtl')
-      },
+      ([t]) => localStorage.setItem('ledgerline-theme', t),
       [theme],
     )
     // Block every script file: only the inline script in index.html can set the theme.
     await page.route(/\.(js|tsx?)(\?.*)?$/, (route) => route.abort())
     await page.goto('/design-system')
     const html = page.locator('html')
-    await expect(html).toHaveAttribute('dir', 'rtl')
     await expect(html).toHaveClass(theme === 'dark' ? /dark/ : /^(?!.*dark)/)
     expect(await html.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(PAPER[theme])
   })

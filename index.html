@@ -1,16 +1,15 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ledgerline</title>
-    <!-- Theme and direction before first paint. Keep in step with src/lib/preferences.ts. -->
+    <!-- Theme before first paint. Keep in step with src/lib/preferences.ts. -->
     <script>
       try {
         var d = document.documentElement
         var t = localStorage.getItem('ledgerline-theme')
         d.classList.toggle('dark', t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
-        if (localStorage.getItem('ledgerline-dir') === 'rtl') { d.dir = 'rtl'; d.lang = 'ar' }
       } catch (e) {}
     </script>
     <link rel="preload" href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

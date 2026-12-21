@@ -125,7 +125,7 @@ function CollapseButton({ rail, onToggle }: { rail: boolean; onToggle: () => voi
       aria-expanded={!rail}
       className="absolute top-5 -end-3 z-30 grid size-6 place-items-center rounded-full border border-line bg-surface text-ink-muted shadow-card hover:text-ink"
     >
-      <ChevronLeft aria-hidden="true" className={cn('size-3.5 rtl:-scale-x-100', rail && 'rotate-180')} />
+      <ChevronLeft aria-hidden="true" className={cn('size-3.5', rail && 'rotate-180')} />
     </button>
   )
 }

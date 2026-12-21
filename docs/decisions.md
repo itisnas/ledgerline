@@ -15,3 +15,7 @@ Where the design canvas and the spec (`Ledgerline_product_and_engineering_spec.m
 | Applications page | Cards for active applications, a table for closed ones | A table |
 
 Extra tokens the canvas adds: `control` border (#C9C4B9 / #454C53) for inputs, checkboxes and radios; `subrow` (#F6F5F4 / #1A191B) for expanded child rows.
+
+## No right-to-left support
+
+Decided 21/12/26: Ledgerline is left to right only. The direction switch (Settings and Demo controls), the saved `ledgerline-dir` preference, the RTL-only layout rules and the RTL end-to-end tests are removed. This overrides the spec's direction preference, the delivery plan's slice 0.7 "Done when: RTL mirrors the shell correctly", and slice 9.4 (the RTL sweep), which is dropped.
