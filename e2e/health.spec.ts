@@ -37,6 +37,7 @@ for (const theme of ['light', 'dark'] as const) {
       await setHealth(page, 'Down')
       const banner = page.locator('[data-status-banner=danger]')
       await expect(banner).toContainText('We can’t reach Ledgerline right now. Showing data from')
+      await expect(banner).toContainText(/\d\d:\d\d\. Retrying in \d+s…/)
       await expect(banner).toContainText(/Retrying in \d+s…/)
       await expect(page.getByRole('status').filter({ hasText: 'Outage' })).toBeVisible()
       expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(heading)

@@ -87,8 +87,9 @@ export function StatusBanner() {
           <span className="min-w-0 flex-1">
             {message}
             {/* Ticks every second: a fixed box with tabular figures, so the text around it never moves. */}
+            {countdown && ' '}
             {countdown && (
-              <span dir="ltr" className="ms-1 inline-block w-[16ch] text-left tabular-nums">
+              <span dir="ltr" className="inline-block w-[16ch] text-left tabular-nums">
                 {countdown}
               </span>
             )}
