@@ -187,6 +187,10 @@ type Decided = {
   status: ApplicationStatus
   decidedAt: string
   rejectionReason?: string
+  /** Its way to the decision, where a board shows it. */
+  sectionsFinishedAt?: string
+  submittedAt?: string
+  reviewStartedAt?: string
 }
 
 function closed({ companyNumber, website, phoneNumber, ...application }: Decided): StoredApplication {
@@ -233,7 +237,8 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     submittedAt: '2026-12-01T09:00:00Z',
     reviewStartedAt: '2026-12-03T10:00:00Z',
     infoRequestedAt: '2026-12-12T11:30:00Z',
-    reviewer: 'Owen Price',
+    // The canvas's overview board (More information needed): Nadia Karim sent the requests.
+    reviewer: 'Nadia Karim',
     sections: sectionsWith(['Complete', 'Complete', 'Complete', 'Action required', 'Complete', 'Action required', 'Complete']),
     requests: [
       { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },
@@ -305,6 +310,10 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     status: 'Rejected',
     decidedAt: '2026-11-28T12:00:00Z',
     rejectionReason: 'We couldn’t verify the source of funds. This decision is final.',
+    // The canvas's overview board (Rejected).
+    sectionsFinishedAt: '2026-10-20T15:00:00Z',
+    submittedAt: '2026-11-04T09:00:00Z',
+    reviewStartedAt: '2026-11-06T10:00:00Z',
     companyNumber: '12890417',
     website: 'https://nuventures.com',
     phoneNumber: '20 7946 0544',

@@ -1,13 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Declaration, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
-import { isEditable, sectionsLeft } from '@/domain/applications'
+import { isSentBack, sectionsLeft } from '@/domain/applications'
 import { applicableDeclarations, changedDeclarations, declarationsStatus } from '@/domain/declarations'
 import { apiClient } from '@/web/api/client'
 import { Checkbox } from '@/web/components/checkbox'
 import { ReviewSummary } from './review-summary'
 import { SectionFrame } from './section-frame'
-import { COMPLETE_ALL_SECTIONS, SubmitApplication } from './submit-dialog'
+import { COMPLETE_ALL_SECTIONS, resubmitReason } from './overview-copy'
+import { SubmitApplication } from './submit-dialog'
 import { useSectionForm, type SectionRules } from './use-section-form'
 import { WhyWeAsk } from './why-we-ask'
 
@@ -51,7 +52,14 @@ export function ReviewSection({ application }: { application: Application }) {
           <p>If we need anything else, we’ll email you and list it on your application.</p>
         </WhyWeAsk>
       }
-      primary={<SubmitApplication application={application} reason={submitReason(application, form.answers)} save={form.save.flush} />}
+      primary={
+        <SubmitApplication
+          application={application}
+          sending={isSentBack(application) ? 'resubmit' : 'submit'}
+          reason={submitReason(application, form.answers)}
+          save={form.save.flush}
+        />
+      }
     >
       <ReviewSummary application={application} />
       <Declarations entityName={application.entityName} answers={form.answers} onChange={form.update} />
@@ -79,7 +87,7 @@ function Declarations({ entityName, answers, onChange }: DeclarationsProps) {
 function submitReason(application: Application, answers: DeclarationsAnswers) {
   const othersLeft = sectionsLeft(application).filter((name) => name !== 'Declarations and review')
 
-  if (!isEditable(application)) return 'Submitted for review'
+  if (isSentBack(application)) return resubmitReason(application)
   if (othersLeft.length > 0) return COMPLETE_ALL_SECTIONS
   if (declarationsStatus(answers) !== 'Complete') return 'Confirm all three declarations to submit'
 

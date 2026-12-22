@@ -1,6 +1,6 @@
 import { endpoints, type DeclarationsAnswers } from '@/contract'
 import { withDeclarations } from '@/domain/application-saves'
-import { sectionsLeft, submitted } from '@/domain/applications'
+import { isDraft, isSentBack, openRequests, resubmitted, sectionsLeft, submitted } from '@/domain/applications'
 import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
@@ -13,12 +13,24 @@ const saveDeclarations = (application: StoredApplication, answers: DeclarationsA
   saveSection(application.id, (stored) => withDeclarations(stored, answers))
 
 function submit(application: StoredApplication) {
+  if (!isDraft(application)) return problem(409, 'Already sent to compliance', { detail: 'An application compliance sent back is resubmitted instead.' })
+
   const left = sectionsLeft(application)
   if (left.length > 0) return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
 
   return saveSection(application.id, (stored) => submitted(stored, new Date().toISOString()))
 }
 
+function resubmit(application: StoredApplication) {
+  if (!isSentBack(application)) return problem(409, 'Not waiting on you', { detail: 'Only an application compliance sent back can be resubmitted.' })
+
+  const open = openRequests(application).map((request) => request.section)
+  if (open.length > 0) return problem(422, 'Answer every request first', { detail: `Resolve the requests in ${inEnglish.format(open)} first.` })
+
+  return saveSection(application.id, (stored) => resubmitted(stored, new Date().toISOString()))
+}
+
+// Section 7's actions: its declarations, then submitting, and resubmitting once compliance sends it back.
 export const declarationsHandlers = [
   routeWithBody(endpoints.saveDeclarations, async (answers, { id }) => {
     await latency()
@@ -30,5 +42,11 @@ export const declarationsHandlers = [
     await latency()
 
     return withEditable(id, submit)
+  }),
+
+  route(endpoints.resubmitApplication, async ({ id }) => {
+    await latency()
+
+    return withEditable(id, resubmit)
   }),
 ]

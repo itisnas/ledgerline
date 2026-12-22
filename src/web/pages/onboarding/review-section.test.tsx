@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 /** Mu Trading's Declarations and review: as seeded, with its other six sections finished first, or submitted. */
-async function openSection({ finished = false, submitted = false } = {}) {
+async function openSection({ finished = false, submitted = false, id = 'mu' } = {}) {
   await signInAs(DEMO_EMAIL.andrew)
   if (finished || submitted) await finishMuSections()
 
@@ -40,7 +40,7 @@ async function openSection({ finished = false, submitted = false } = {}) {
     await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
   }
 
-  const application = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+  const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(
     <>
       <ReviewSection application={application} />
@@ -100,9 +100,18 @@ describe('Declarations and review', () => {
     await openSection({ submitted: true })
 
     // Assert
-    expect(screen.getByRole('button', { name: 'Submit application' }).getAttribute('aria-disabled')).toBe('true')
-    expect(screen.getByText('Submitted for review')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Submit application' })).toBeNull()
+    expect(screen.getByText(/Read only: this application is with compliance\./)).toBeDefined()
     expect(within(summaryOf('People')).getByRole('link', { name: 'View People' })).toBeDefined()
+  })
+
+  it('sent back by compliance, resubmits instead, once every request is answered', async () => {
+    // Act
+    await openSection({ id: 'lambda' })
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText('Resolve 2 requests to resubmit')).toBeDefined()
   })
 
   it('can’t be submitted while other sections aren’t complete, and says so', async () => {

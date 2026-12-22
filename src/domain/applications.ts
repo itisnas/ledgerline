@@ -33,6 +33,21 @@ export const isEditable = (application: Application) => EDITABLE[application.sta
 export const sectionsLeft = (application: Application) =>
   application.sections.filter((section) => section.status !== 'Complete').map((section) => section.name)
 
+/** The requests still to answer: their section is marked Action required until the client saves it again. */
+export const openRequests = (application: Application) =>
+  application.requests.filter((request) => application.sections.some(({ name, status }) => name === request.section && status === 'Action required'))
+
+/** Not yet sent to compliance: the only status that submits. */
+export const isDraft = (application: Application) => application.status === 'Draft'
+
+/** Waiting on the client to answer compliance's requests. */
+export const isSentBack = (application: Application) => application.status === 'More information needed'
+
+/** Back with its reviewer at `at`, who picks the review up again then; its requests are answered. */
+export function resubmitted<A extends Application>(application: A, at: string): A {
+  return { ...application, status: 'In review', requests: [], reviewStartedAt: at }
+}
+
 /** Sent to compliance at `at`. Its sections count as finished then too, unless they already were. */
 export function submitted<A extends Application>(application: A, at: string): A {
   return { ...application, status: 'Submitted', submittedAt: at, sectionsFinishedAt: application.sectionsFinishedAt ?? at }

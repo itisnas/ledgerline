@@ -4,6 +4,7 @@ import { personName } from '@/domain/people'
 import type { AvatarTone } from '@/web/components/avatar'
 import { formatDate, initialsOf, plural } from '@/web/lib/format'
 import { workingDaysSince } from '@/domain/working-days'
+import { required } from '@/web/lib/required'
 
 /** How long compliance usually takes, from the spec's "usually within 2 working days". */
 const USUAL_REVIEW_DAYS = 2
@@ -11,13 +12,6 @@ const USUAL_REVIEW_DAYS = 2
 export type StageState = 'done' | 'current' | 'next'
 export type Stage = { label: string; caption: string; state: StageState }
 export type WaitingOn = { initials: string; tone: AvatarTone; who: string; detail: string }
-
-/** A date the application must have by its status; missing means the data is wrong, so say so. */
-function required(iso: string | undefined, what: string) {
-  if (!iso) throw new Error(`Application has no ${what}`)
-
-  return iso
-}
 
 export const dateOf = (iso: string | undefined, what: string) => formatDate(required(iso, what))
 

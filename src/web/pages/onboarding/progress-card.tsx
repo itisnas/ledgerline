@@ -1,10 +1,10 @@
-import { Check } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useId } from 'react'
 import { sectionsComplete, sectionsPercent } from '@/domain/applications'
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
 import { SECTIONS } from '@/web/lib/sections'
 import { cn } from '@/web/lib/utils'
-import { legendOf, type Stage } from './overview-copy'
+import { legendOf, type Stage, type StageState } from './overview-copy'
 
 const RADIUS = 36
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -19,13 +19,11 @@ const SEGMENT: Record<SectionStatus, { bar: string; label: string }> = {
 
 type ProgressCardProps = {
   application: Application
-  /** Draft → Submitted → In review → Approved, with what each one says. */
+  /** Draft → Submitted → In review → Approved (or Rejected), each with what it says and where it is. */
   stages: Stage[]
-  /** The stage the application is at; those before it are done. */
-  current: number
 }
 
-export function ProgressCard({ application, stages, current }: ProgressCardProps) {
+export function ProgressCard({ application, stages }: ProgressCardProps) {
   const titleId = useId()
 
   return (
@@ -39,7 +37,7 @@ export function ProgressCard({ application, stages, current }: ProgressCardProps
           <span className="text-caption text-ink-muted">{legendOf(application)}</span>
         </div>
         <SectionBar application={application} />
-        <Stages stages={stages} current={current} />
+        <Stages stages={stages} />
       </div>
     </section>
   )
@@ -87,34 +85,38 @@ function SectionBar({ application }: { application: Application }) {
   )
 }
 
-type StageState = 'done' | 'current' | 'later'
-
-/** How each state of stage is drawn (canvas OnbOverview's tracker). */
+/** How each state of stage is drawn (canvas OnbOverview's tracker): the dot, the line on to the next stage, the label. */
 const STAGE_LOOK: Record<StageState, { dot: string; line: string; label: string }> = {
   done: { dot: 'stage-dot-done', line: 'border-primary-text', label: 'text-ink' },
   current: { dot: 'stage-dot-current', line: 'border-dashed border-primary-text', label: 'font-semibold' },
+  waiting: { dot: 'stage-dot-waiting', line: 'border-dashed border-warning', label: 'font-semibold' },
   later: { dot: 'stage-dot-later', line: 'border-line', label: 'text-ink-muted' },
+  rejected: { dot: 'stage-dot-rejected', line: 'border-line', label: 'text-ink' },
 }
 
-function stateOf(index: number, current: number): StageState {
-  if (index < current) return 'done'
-  if (index === current) return 'current'
+/** A tick once passed, a cross where it ended, otherwise the stage's number. */
+function StageMark({ state, number }: { state: StageState; number: number }) {
+  if (state === 'done') return <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+  if (state === 'rejected') return <X aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
 
-  return 'later'
+  return number
 }
 
-/** The stages in order: done ones ticked, the current one marked as the step it's at. */
-function Stages({ stages, current }: { stages: Stage[]; current: number }) {
+const isAt = (state: StageState) => state === 'current' || state === 'waiting'
+
+/** The stages in order, the one it's at marked as the current step. */
+function Stages({ stages }: { stages: Stage[] }) {
   return (
     <ol aria-label="Application stages" className="flex gap-2 border-t border-line pt-4">
       {stages.map((stage, i) => {
-        const state = stateOf(i, current)
-        const look = STAGE_LOOK[state]
+        const look = STAGE_LOOK[stage.state]
 
         return (
-          <li key={stage.label} aria-current={state === 'current' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
+          <li key={stage.label} aria-current={isAt(stage.state) ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="mb-1 flex items-center gap-2">
-              <span className={cn('stage-dot', look.dot)}>{state === 'done' ? <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} /> : i + 1}</span>
+              <span className={cn('stage-dot', look.dot)}>
+                <StageMark state={stage.state} number={i + 1} />
+              </span>
               {i < stages.length - 1 && <span aria-hidden="true" className={cn('h-0 flex-1 border-t-2', look.line)} />}
             </div>
             <span className={cn('text-table', look.label)}>{stage.label}</span>

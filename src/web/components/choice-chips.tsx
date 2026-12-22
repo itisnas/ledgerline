@@ -1,4 +1,6 @@
+import { use } from 'react'
 import { RadioGroup, RadioGroupItem } from '@/web/components/ui/radio-group'
+import { ReadOnly } from './read-only'
 
 type ChoiceChipsProps<Value extends string> = {
   id: string
@@ -25,6 +27,7 @@ export function ChoiceChips<Value extends string>({ id, labelId, options, value,
   return (
     <RadioGroup
       id={id}
+      disabled={use(ReadOnly)}
       aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-invalid={invalid ? true : undefined}

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
 import { ALL_DECLARED } from '@/domain/declarations'
+import { answerLambdasRequests } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
@@ -121,6 +122,18 @@ describe('POST /applications/:id/submit', () => {
     expect(entities.find((entity) => entity.id === 'mu')?.status).toBe('Submitted')
   })
 
+  it('isn’t how a sent-back application goes back: that is resubmitting', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequests()
+
+    // Act
+    const error = await failureOf(submit('lambda'))
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+
   it('can’t be sent twice', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -133,5 +146,55 @@ describe('POST /applications/:id/submit', () => {
 
     // Assert
     expect(error?.status).toBe(409)
+  })
+})
+
+describe('POST /applications/:id/resubmit', () => {
+  const resubmit = (id = 'lambda') => apiClient.send(endpoints.resubmitApplication, undefined, { params: { id } })
+
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failureOf(resubmit())
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('is only for an application compliance sent back', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failureOf(resubmit('mu'))
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+
+  it('refuses while a request’s section still needs action, and names them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failureOf(resubmit())
+
+    // Assert
+    expect(error?.status).toBe(422)
+    expect(error?.problem?.detail).toBe('Resolve the requests in Documents and People first.')
+  })
+
+  it('with every request answered, goes back to the same reviewer: In review again, with no requests', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequests()
+
+    // Act
+    const resubmitted = await resubmit()
+    const entities = await apiClient.get(endpoints.entities)
+
+    // Assert
+    expect([resubmitted.status, resubmitted.reviewer, resubmitted.requests]).toEqual(['In review', 'Nadia Karim', []])
+    expect(resubmitted.reviewStartedAt).toBe('2026-12-15T10:00:00.000Z')
+    expect(entities.find((entity) => entity.id === 'lambda')?.status).toBe('In review')
   })
 })
