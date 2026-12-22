@@ -48,6 +48,8 @@ test('partial outage names the service; degraded warns; the mode survives a refr
   await setHealth(page, 'Degraded')
   await expect(banner).toHaveText('Some services are running slowly.')
   await page.reload()
+  // Degraded slows every start-up request and fails some, which retry: the page can take many seconds to appear.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Payments', { timeout: 20_000 })
   await expect(banner).toHaveText('Some services are running slowly.')
 })
 
