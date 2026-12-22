@@ -5,6 +5,7 @@ import { activityHandlers } from './activity'
 import { applicationHandlers } from './applications'
 import { authHandlers } from './auth'
 import { demoHandlers } from './demo'
+import { documentsHandlers } from './documents'
 import { entityHandlers } from './entities'
 import { forgotPasswordHandlers } from './forgot-password'
 import { identityHandlers } from './identity'
@@ -24,5 +25,6 @@ export const handlers = [
   ...applicationHandlers,
   ...peopleHandlers,
   ...identityHandlers,
+  ...documentsHandlers,
   ...activityHandlers,
 ]

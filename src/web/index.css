@@ -385,6 +385,11 @@
     @apply flex min-h-11 items-center gap-3 px-6 py-2 text-table text-ink shadow-[0_6px_16px_rgb(21_23_28/0.08)];
   }
 
+  /* One row of the Documents checklist (canvas OnbS6Docs). */
+  .document-row {
+    @apply flex items-center gap-3.5 border-b border-line px-4 py-3.5 last:border-b-0;
+  }
+
   /* Something went wrong that the user can fix, e.g. an identity check that failed. */
   .danger-banner {
     @apply rounded-[10px] bg-danger-bg px-3.5 py-2.5 text-table text-ink;

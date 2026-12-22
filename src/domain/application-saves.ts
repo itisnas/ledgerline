@@ -1,19 +1,22 @@
 // What saving each onboarding section does to its application, and to the entity it's for.
 // The sections' own rules (what applies, what's missing, their status) live in their modules;
 // this is the one place that puts a section's result into the whole application.
-import type { Application, BusinessProfileAnswers, CompanyDetailsAnswers, Entity, EntityTypeAnswers, RegisteredCompany } from '@/contract'
+import type { Application, BusinessProfileAnswers, CompanyDetailsAnswers, DocumentsAnswers, Entity, EntityTypeAnswers, RegisteredCompany } from '@/contract'
 import { NEW_ENTITY, withSectionStatus } from './applications'
 import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
 import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from './company-details'
+import { applicableDocuments, documentsStatus } from './documents'
 import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from './entity-type'
 import { identityStatus, type TrackedIdentity } from './identity'
 import { peopleStatus } from './people'
 
-/** Saving Entity type: the answers that apply, the kind they make, and the section's status. */
+/** Saving Entity type: the answers that apply, the kind they make, and the section's status. The kind sets the Documents checklist, so Documents is saved again against it. */
 export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
   const entityType = applicableAnswers(answers)
 
-  return withSectionStatus({ ...application, entityType, kind: completeKind(entityType) }, 'Entity type', entityTypeStatus(entityType))
+  const saved = withSectionStatus({ ...application, entityType, kind: completeKind(entityType) }, 'Entity type', entityTypeStatus(entityType))
+
+  return withDocuments(saved, saved.documents)
 }
 
 /** The answers with the register's details over them, when the company was picked from it. */
@@ -52,6 +55,13 @@ export function withBusinessProfile<A extends Application>(application: A, answe
 /** The application with new people, and the People section's status that follows from them. */
 export function withPeople<A extends Application>(application: A, people: A['people']): A {
   return withSectionStatus({ ...application, people }, 'People', peopleStatus(people))
+}
+
+/** Saving Documents: those on the entity type's checklist, and the section's status. */
+export function withDocuments<A extends Application>(application: A, answers: DocumentsAnswers): A {
+  const documents = applicableDocuments(answers, application.kind)
+
+  return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
 }
 
 /** Your identity check, and the Verify your identity status that follows from it. */

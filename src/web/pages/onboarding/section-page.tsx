@@ -4,6 +4,7 @@ import { Panel, PanelEmpty } from '@/web/components/panel'
 import { SECTIONS, sectionAt } from '@/web/lib/sections'
 import { BusinessProfileSection } from './business-profile-section'
 import { CompanyDetailsSection } from './company-details-section'
+import { DocumentsSection } from './documents-section'
 import { EntityTypeSection } from './entity-type-section'
 import { IdentitySection } from './identity-section'
 import { PeopleSection } from './people-section'
@@ -17,6 +18,7 @@ export function SectionPage({ application, step }: { application: Application; s
   if (section === 'Business profile') return <BusinessProfileSection key={application.id} application={application} />
   if (section === 'People') return <PeopleSection key={application.id} application={application} />
   if (section === 'Verify your identity') return <IdentitySection key={application.id} application={application} />
+  if (section === 'Documents') return <DocumentsSection key={application.id} application={application} />
 
   return (
     <>

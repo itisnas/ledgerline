@@ -56,7 +56,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   Documents: {
     step: 'documents',
-    slice: '2.7',
     hint: 'Incorporation, proof of address and ownership.',
     description: 'Incorporation, proof of address and ownership.',
     short: 'Documents',

@@ -5,11 +5,13 @@ import {
   type ApplicationPerson,
   type ApplicationStatus,
   type BusinessProfileAnswers,
+  type DocumentsAnswers,
   type Identity,
   type Industry,
   type SectionStatus,
 } from '@/contract'
 import { newDraft, ONBOARDING_CONTACT } from '@/domain/applications'
+import { NO_DOCUMENTS } from '@/domain/documents'
 import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
 import { ANDREW_ID, SAM_ID } from './user-ids'
@@ -158,6 +160,21 @@ const MU_IDENTITY: Identity = {
   checkChangedAt: '2026-12-14T08:30:00Z',
 }
 
+/** A company's four documents, all uploaded when its sections were finished. */
+function companyDocuments(uploadedAt: string): DocumentsAnswers {
+  return {
+    incorporation: { name: 'certificate-of-incorporation.pdf', size: 398_336, uploadedAt },
+    proofOfAddress: { name: 'utility-bill.pdf', size: 1_153_434, uploadedAt },
+    ownershipChart: { name: 'ownership-chart.png', size: 245_760, uploadedAt },
+    bankStatement: { name: 'bank-statement.pdf', size: 870_400, uploadedAt },
+  }
+}
+
+/** A fintech's: a company's four, and its licence. */
+function fintechDocuments(uploadedAt: string): DocumentsAnswers {
+  return { ...companyDocuments(uploadedAt), regulatoryLicence: { name: 'fca-licence.pdf', size: 512_000, uploadedAt } }
+}
+
 /** A decided application: everything filled in and checked. */
 type Decided = {
   id: string
@@ -185,6 +202,7 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     requests: [],
     people: [ANDREW_DIRECTOR],
     identity: verifiedPassport(application.decidedAt),
+    documents: companyDocuments(application.decidedAt),
   }
 }
 
@@ -221,6 +239,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     ],
     people: [ANDREW_DIRECTOR, DANIEL_OSEI],
     identity: verifiedPassport('2026-11-02T16:00:00Z'),
+    documents: fintechDocuments('2026-11-02T16:00:00Z'),
   },
   {
     ...ANDREWS,
@@ -239,6 +258,8 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     requests: [],
     people: MU_PEOPLE,
     identity: MU_IDENTITY,
+    // Empty, as on the overview board: the first journey uploads them.
+    documents: NO_DOCUMENTS,
   },
   {
     ...ANDREWS,
@@ -260,6 +281,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     requests: [],
     people: [ANDREW_DIRECTOR],
     identity: verifiedPassport('2026-11-18T15:00:00Z'),
+    documents: companyDocuments('2026-11-18T15:00:00Z'),
   },
   closed({
     id: 'theta',
