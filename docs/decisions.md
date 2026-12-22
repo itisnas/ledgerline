@@ -154,3 +154,24 @@ Decided 21/12/26:
 - **Seeds:** Mu Trading's answers are the board's. The other finished applications get a short UK profile. Mock database version 7.
 - **"Receiving customer payments" reads "From the businesses you sell to"**, not the board's "From retailers you sell to", which is Mu Trading's own case.
 - **Germany keeps its own flag**, not the euro flag the board draws beside it; a country gets its country's flag.
+
+## Slice 2.5: People
+
+- **How an ID check fails:** neither the spec nor the boards say. Demo controls gain an "ID checks" setting, Pass or Fail (user decision). A link sent while it is on Fail ends Failed, with "Photo didn't match the ID", instead of Verified.
+- **The card's "…" menu has Edit and Remove** (user decision). Edit reopens the drawer filled in; Remove asks first. You can be edited but not removed, since you verify yourself in Section 5.
+- **ID checks finish on the backend's clock:** sending a link stores when it ends, 15 seconds later, or 3 at Fast time speed. Any read of an application stores the checks whose time has come, so a refresh never undoes one. The page asks again every 3 seconds while a link is out. Seeded links (Amara's) have no end: they stay "Link sent", as on the board.
+- **One endpoint per action:** add, edit and remove a person, and send their link. Each saves at once, so the page has nothing waiting to autosave, and its footer only moves on. The API gains DELETE for removing a person.
+- **People are complete** with at least one director, no more than 100% owned, and everyone but you verified. Your own check belongs to Section 5. "Save and continue" won't move on while ownership is over 100%; it moves focus to the warning.
+- **The drawer asks the spec's details as the board lays them out:** roles, first and last name, date of birth, nationality, email, mobile and home address. Every detail is required. Ownership appears when Owner is ticked, from 25% to 100%; nobody else keeps a share. The client checks the same rules as the server, which answers a 422 per field.
+- **The date of birth uses the browser's date field**, which shows dd/mm/yyyy in a UK browser, as on the board.
+- **Home address is a plain text field.** The board's "Start typing a postcode" suggests an address lookup, which no slice builds, so it isn't promised.
+- **Nationality** lists the app's 16 countries by their people ("British"), each with its flag.
+- **The ownership bar** gives each owner a segment as wide as their share. Over 100% it is scaled to fit, and the share that tips it over turns red, as on the board.
+- **Seeds:** Mu Trading's four people are the board's, you first. Every seeded person now has full details. Mock database version 8.
+- **The send button's accessible name includes the person**, e.g. "Send ID check link to Ben Adeyemi", since every card has one.
+- **A sent link goes to Verified or Failed, with no In progress step.** The plan says "Link sent, then Verified after 15s"; In progress is left to Section 5, where you verify yourself.
+- **Changing someone's name, date of birth, nationality or email starts their check again**, Not sent, since the old check (or link) was for other details. Changing their roles or share keeps it.
+- **A toast confirms each link sent**, naming the address, and says when a send or remove fails. The boards show neither, but the badge changing alone isn't announced to screen readers.
+- **Editing uses the add drawer**, titled "Edit <name>" with "Save changes" and no "send them a link" note.
+- **Your card shows "Go to section 5" until you're verified**, then nothing, like anyone verified.
+- **The ownership bar has four colours** (the board's two, then the account bands), so up to four owners each get their own.

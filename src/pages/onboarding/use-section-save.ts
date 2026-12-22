@@ -71,14 +71,22 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
 }
 
 function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
-  const queryClient = useQueryClient()
+  const storeSaved = useStoreSavedApplication()
   return useMutation({
     mutationFn: (answers: Answers) => send(id, answers),
     onSuccess: (application) => {
       onSaved(application)
-      queryClient.setQueryData(applicationQuery(id).queryKey, application)
-      void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
-      void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
+      storeSaved(application)
     },
   })
+}
+
+/** After a save: the application as saved, and the lists that show it (Applications, entities) fetched again. */
+export function useStoreSavedApplication() {
+  const queryClient = useQueryClient()
+  return (application: Application) => {
+    queryClient.setQueryData(applicationQuery(application.id).queryKey, application)
+    void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
+    void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
+  }
 }

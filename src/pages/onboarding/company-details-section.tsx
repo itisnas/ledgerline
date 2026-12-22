@@ -13,11 +13,11 @@ import { endpoints, type Application, type CompanyDetailsAnswers } from '@/api/c
 import { COUNTRIES } from '@/lib/countries'
 import { Checkbox } from '@/components/checkbox'
 import { PhoneField } from '@/components/phone-field'
-import { CountryChoice, RegisteredDetails } from './company-details-fields'
+import { RegisteredDetails } from './company-details-fields'
 import { CompanySearch } from './company-search'
 import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'
-import { TextAnswer } from './section-fields'
+import { CountryField, TextAnswer } from './section-fields'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
 import { WhyWeAsk } from './why-we-ask'
@@ -81,7 +81,13 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
     >
       <ErrorSummary items={summary} ref={form.summaryRef} />
       <div className="form-grid">
-        <CountryChoice value={answers.country} onChange={(country) => update(answersForCountry(country))} error={problemOf('country')} />
+        <CountryField
+          field="country"
+          label="Country of incorporation"
+          value={answers.country}
+          onChange={(country) => update(answersForCountry(country))}
+          error={problemOf('country')}
+        />
         {searchable && <CompanySearch error={problemOf('source')} onPick={(company) => update(registeredDetails(company))} onEnterYourself={() => update({ ...NO_REGISTERED_DETAILS, source: 'Entered' })} />}
       </div>
       <RegisteredDetails

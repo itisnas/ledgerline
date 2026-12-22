@@ -1,9 +1,24 @@
 import { seededCompanyDetails } from './seed-companies-house'
-import { SectionName, type Application, type ApplicationStatus, type BusinessProfileAnswers, type Industry, type SectionStatus } from '@/api/contract'
+import {
+  DEMO_EMAIL,
+  SectionName,
+  type Application,
+  type ApplicationPerson,
+  type ApplicationStatus,
+  type BusinessProfileAnswers,
+  type Industry,
+  type SectionStatus,
+} from '@/api/contract'
 import { ANDREW_ID } from './user-ids'
 
+/** An ID check whose link has been sent: when the person finishes it, and how it ends (Demo controls). */
+export type PendingCheck = { endsAt: number; outcome: 'Verified' | 'Failed' }
+
+/** A person as stored: with their ID check's end, while it is under way. */
+export type StoredPerson = ApplicationPerson & { pendingCheck?: PendingCheck }
+
 /** An application as stored: with the one user who sees it. */
-export type StoredApplication = Application & { userId: string }
+export type StoredApplication = Application & { userId: string; people: StoredPerson[] }
 
 /** Every client's onboarding contact (spec: onboarding overview). */
 export const ONBOARDING_CONTACT = { name: 'Elena Varga', email: 'onboarding@ledgerline.io', phone: '+44 20 7946 0321' }
@@ -20,7 +35,88 @@ function allSections(status: SectionStatus): Application['sections'] {
 
 const ALL_COMPLETE = allSections('Complete')
 const PRIVATE_LIMITED = { business: 'Private limited company' } as const
-const ANDREW_DIRECTOR = { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'Verified' } as const
+/** Andrew as a person on his applications: he verifies his own identity in Section 5. */
+const ANDREW = {
+  id: 'andrew',
+  isYou: true,
+  firstName: 'Andrew',
+  lastName: 'Mensah',
+  dateOfBirth: '1979-03-22',
+  nationality: 'United Kingdom',
+  email: DEMO_EMAIL.andrew,
+  mobileCode: '+44',
+  mobileNumber: '7700 900482',
+  homeAddress: '27 Elgin Crescent, London W11 2JD',
+} as const
+const ANDREW_DIRECTOR: ApplicationPerson = { ...ANDREW, roles: ['Director'], idCheck: 'Verified' }
+
+/** Mu Trading's people, as on the canvas (OnbS4People). */
+const MU_PEOPLE: ApplicationPerson[] = [
+  { ...ANDREW, roles: ['Director', 'Signatory'], idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
+  {
+    id: 'kenji',
+    isYou: false,
+    roles: ['Director', 'Owner'],
+    firstName: 'Kenji',
+    lastName: 'Mori',
+    dateOfBirth: '1981-08-14',
+    nationality: 'Japan',
+    email: 'kenji.mori@mutrading.co.uk',
+    mobileCode: '+44',
+    mobileNumber: '7700 900233',
+    homeAddress: '8 Cleveland Square, London W2 6DH',
+    ownership: 60,
+    idCheck: 'Verified',
+    idCheckChangedAt: '2026-12-02T10:15:00Z',
+  },
+  {
+    id: 'amara',
+    isYou: false,
+    roles: ['Director', 'Owner', 'Signatory'],
+    firstName: 'Amara',
+    lastName: 'Kowalski',
+    dateOfBirth: '1987-05-02',
+    nationality: 'United Kingdom',
+    email: 'amara.kowalski@mutrading.co.uk',
+    mobileCode: '+44',
+    mobileNumber: '7700 900561',
+    homeAddress: '41 Albion Street, Leeds LS1 6HX',
+    ownership: 40,
+    idCheck: 'Link sent',
+    idCheckChangedAt: '2026-12-12T09:00:00Z',
+  },
+  {
+    id: 'ben',
+    isYou: false,
+    roles: ['Signatory'],
+    firstName: 'Ben',
+    lastName: 'Adeyemi',
+    dateOfBirth: '1990-01-19',
+    nationality: 'United Kingdom',
+    email: 'ben.adeyemi@mutrading.co.uk',
+    mobileCode: '+44',
+    mobileNumber: '7700 900744',
+    homeAddress: '3 Canal Street, Manchester M1 3HE',
+    idCheck: 'Not sent',
+  },
+]
+
+const DANIEL_OSEI: ApplicationPerson = {
+  id: 'daniel',
+  isYou: false,
+  roles: ['Director', 'Owner'],
+  firstName: 'Daniel',
+  lastName: 'Osei',
+  dateOfBirth: '1984-11-07',
+  nationality: 'United Kingdom',
+  email: 'daniel.osei@lambdapay.io',
+  mobileCode: '+44',
+  mobileNumber: '7700 900918',
+  homeAddress: '12 Mare Street, London E8 4RP',
+  ownership: 25,
+  idCheck: 'Verified',
+  idCheckChangedAt: '2026-11-01T12:00:00Z',
+}
 
 /** Mu Trading's Business profile, as on the canvas (OnbS3Profile). */
 const MU_PROFILE: BusinessProfileAnswers = {
@@ -109,7 +205,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },
       { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
     ],
-    people: [ANDREW_DIRECTOR, { name: 'Daniel Osei', isYou: false, roles: 'Director · 25% owner', idCheck: 'Verified' }],
+    people: [ANDREW_DIRECTOR, DANIEL_OSEI],
     contact: ONBOARDING_CONTACT,
     userId: ANDREW_ID,
   },
@@ -127,12 +223,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     savedAt: '2026-12-11T15:02:00Z',
     sections: sectionsWith(['Complete', 'Not started', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
     requests: [],
-    people: [
-      { name: 'Kenji Mori', isYou: false, roles: '60% owner', idCheck: 'Verified' },
-      { name: 'Amara Kowalski', isYou: false, roles: 'Director', idCheck: 'Link sent', idCheckChangedAt: '2026-12-12T09:00:00Z' },
-      { name: 'Ben Adeyemi', isYou: false, roles: 'Director', idCheck: 'Not sent' },
-      { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
-    ],
+    people: MU_PEOPLE,
     contact: ONBOARDING_CONTACT,
     userId: ANDREW_ID,
   },

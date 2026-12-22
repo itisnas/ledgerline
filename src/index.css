@@ -409,6 +409,15 @@
     @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;
   }
 
+  /* One of a person's roles (canvas `.tag`). */
+  .role-tag {
+    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-[7px] text-[11.5px] font-medium whitespace-nowrap text-neutral;
+  }
+  /* A person on the People section: who, born, share, ID check, actions (canvas OnbS4People). */
+  .person-card {
+    @apply grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,1.1fr)_170px] items-center gap-4 px-4 py-3.5;
+  }
+
   /* A section's fields, two to a row (canvas onboarding sections). */
   .form-grid {
     @apply grid grid-cols-2 gap-4;

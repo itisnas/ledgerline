@@ -1,48 +1,7 @@
-import { Country, type CompanyDetailsAnswers } from '@/api/contract'
+import type { CompanyDetailsAnswers } from '@/api/contract'
 import type { CompanyField } from '@/api/company-details'
-import { describedBy } from '@/components/described-by'
-import { Field, FieldError, FieldLabel } from '@/components/field'
-import { Flag } from '@/components/flag'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select'
-import { COUNTRIES } from '@/lib/countries'
 import { formatFullDate } from '@/lib/format'
-import { fieldId } from './field-id'
 import { TextAnswer } from './section-fields'
-
-type CountryChoiceProps = { value: Country | undefined; onChange: (country: Country) => void; error: string | undefined }
-
-const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: country }))
-
-export function CountryChoice({ value, onChange, error }: CountryChoiceProps) {
-  const id = fieldId('country')
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>Country of incorporation</FieldLabel>
-      <Select items={COUNTRY_ITEMS} value={value ?? null} onValueChange={(country) => country && onChange(Country.parse(country))}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, undefined, error)}>
-          <SelectValue>{(country: Country | null) => (country ? <CountryName country={country} /> : <span className="text-ink-muted">Choose one</span>)}</SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {Country.options.map((country) => (
-            <SelectItem key={country} value={country}>
-              <CountryName country={country} />
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
-    </Field>
-  )
-}
-
-function CountryName({ country }: { country: Country }) {
-  return (
-    <span className="flex items-center gap-2">
-      <Flag flag={COUNTRIES[country].flag} />
-      {country}
-    </span>
-  )
-}
 
 type RegisteredDetailsProps = {
   answers: CompanyDetailsAnswers

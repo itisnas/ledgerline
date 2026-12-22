@@ -5,6 +5,7 @@ import { SECTIONS, sectionAt } from '@/lib/sections'
 import { BusinessProfileSection } from './business-profile-section'
 import { CompanyDetailsSection } from './company-details-section'
 import { EntityTypeSection } from './entity-type-section'
+import { PeopleSection } from './people-section'
 
 /** The section at /onboarding/:appId/:step. Sections not built yet name the slice that builds them. */
 export function SectionPage({ application, step }: { application: Application; step: string }) {
@@ -13,6 +14,7 @@ export function SectionPage({ application, step }: { application: Application; s
   if (section === 'Entity type') return <EntityTypeSection key={application.id} application={application} />
   if (section === 'Company details') return <CompanyDetailsSection key={application.id} application={application} />
   if (section === 'Business profile') return <BusinessProfileSection key={application.id} application={application} />
+  if (section === 'People') return <PeopleSection key={application.id} application={application} />
   return (
     <>
       <PageHeader title={section} subtitle={application.entityName} />

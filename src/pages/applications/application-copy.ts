@@ -1,7 +1,8 @@
 import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/api/applications'
 import { APPLICATION_SECTIONS, type Application, type ApplicationPerson } from '@/api/contract'
+import { personName } from '@/api/people'
 import type { AvatarTone } from '@/components/avatar'
-import { firstName, formatDate, initialsOf, plural } from '@/lib/format'
+import { formatDate, initialsOf, plural } from '@/lib/format'
 import { workingDaysSince } from '@/lib/working-days'
 
 /** How long compliance usually takes, from the spec's "usually within 2 working days". */
@@ -60,10 +61,10 @@ function waitingOnDraft(application: Application, you: string): WaitingOn {
   const left = `${plural(APPLICATION_SECTIONS - sectionsComplete(application), 'section')} to finish`
   const unopened = application.people.filter((person) => person.idCheck === 'Link sent')
   if (unopened.length === 0) return { initials: you, tone: 'neutral', who: 'You', detail: `${left}.` }
-  const names = unopened.map((person) => person.name).join(' and ')
+  const names = unopened.map(personName).join(' and ')
   const notOpened =
     unopened.length === 1
-      ? `${firstName(unopened[0].name)} hasn’t opened the ID check link yet`
+      ? `${unopened[0].firstName} hasn’t opened the ID check link yet`
       : `${unopened.length} people haven’t opened their ID check links yet`
   return { initials: String(unopened.length + 1), tone: 'neutral', who: `You and ${names}`, detail: `${left}, and ${notOpened}.` }
 }
@@ -94,10 +95,15 @@ export function idChecksHeading(people: ApplicationPerson[]) {
   return `ID checks · ${verified} of ${people.length} verified`
 }
 
+/** E.g. "Director · 25% owner". */
+function rolesLine(person: ApplicationPerson) {
+  return person.roles.map((role) => (role === 'Owner' ? `${person.ownership}% owner` : role)).join(' · ')
+}
+
 /** The line under a person's name: their roles once verified, otherwise where their check is. */
 export function personCaption(person: ApplicationPerson) {
   const CAPTION: Record<ApplicationPerson['idCheck'], () => string> = {
-    Verified: () => person.roles,
+    Verified: () => rolesLine(person),
     'Link sent': () => `Link sent ${dateOf(person.idCheckChangedAt, 'link date')} · not opened`,
     'In progress': () => `Started ${dateOf(person.idCheckChangedAt, 'check date')}`,
     'Not sent': () => 'Add their details in People first',

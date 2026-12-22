@@ -9,7 +9,7 @@ import { api } from '@/mocks/http'
 import type { ShellEntity } from '@/lib/static-shell'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
-import { RoleControl, TimeSpeedControl } from './demo-settings'
+import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { ResetDemo } from './reset-demo'
 
 const server = setupServer(...handlers)
@@ -85,6 +85,21 @@ describe('Time speed', () => {
     // Assert
     expect(await screen.findByRole('button', { name: 'Fast (5×)', pressed: true })).toBeDefined()
     expect(read().demo.timeSpeed).toBe('fast')
+  })
+})
+
+describe('ID checks', () => {
+  it('Fail is selected and stored, so links sent from now on end Failed', async () => {
+    // Arrange
+    renderApp(<IdChecksControl />)
+    await screen.findByRole('button', { name: 'Pass', pressed: true })
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Fail' }))
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Fail', pressed: true })).toBeDefined()
+    expect(read().demo.idChecks).toBe('fail')
   })
 })
 

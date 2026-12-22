@@ -42,7 +42,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   People: {
     step: 'people',
-    slice: '2.5',
     hint: 'Directors, owners and signatories.',
     description: 'Directors, owners of 25% or more, and signatories.',
     short: 'People',

@@ -3,7 +3,7 @@ import { endpoints, type Entity, type Me } from '@/api/contract'
 import { read, type StoredEntity } from '../db'
 import { latency, route } from '../http'
 import type { StoredApplication } from '../seed-applications'
-import { applicationsOf } from './applications'
+import { applicationsOf } from './application-store'
 import { currentUser, signedOut } from './session'
 
 /** An entity's onboarding progress comes from its application, so the two never disagree. */
