@@ -104,6 +104,38 @@
                   "cn"
                 ],
                 "message": "The mock backend imports the contract and the domain, never the web app."
+              },
+              {
+                "group": [
+                  "**/store/db"
+                ],
+                "allowTypeImports": true,
+                "message": "Only server/store reads or writes the database; everything else goes through its repositories."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/store/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/web/**",
+                  "react",
+                  "react-dom",
+                  "@tanstack/*",
+                  "@/components/ui/**",
+                  "cn"
+                ],
+                "message": "The mock backend imports the contract and the domain, never the web app."
               }
             ]
           }
@@ -126,6 +158,77 @@
                   "msw/*"
                 ],
                 "message": "The web app reaches the backend only through the API client, never its code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/handlers/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/web/**",
+                  "react",
+                  "react-dom",
+                  "@tanstack/*",
+                  "@/components/ui/**",
+                  "cn"
+                ],
+                "message": "The mock backend imports the contract and the domain, never the web app."
+              },
+              {
+                "group": [
+                  "**/store/db"
+                ],
+                "allowTypeImports": true,
+                "message": "Only server/store reads or writes the database; everything else goes through its repositories."
+              },
+              {
+                "group": [
+                  "./*",
+                  "**/handlers/*"
+                ],
+                "message": "Each handler file stands alone: shared checks live in server/guards.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/handlers/index.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/web/**",
+                  "react",
+                  "react-dom",
+                  "@tanstack/*",
+                  "@/components/ui/**",
+                  "cn"
+                ],
+                "message": "The mock backend imports the contract and the domain, never the web app."
+              },
+              {
+                "group": [
+                  "**/store/db"
+                ],
+                "allowTypeImports": true,
+                "message": "Only server/store reads or writes the database; everything else goes through its repositories."
               }
             ]
           }

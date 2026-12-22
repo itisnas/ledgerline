@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { Toaster } from '@/web/components/toaster'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -22,6 +22,7 @@ afterEach(() => {
   server.resetHandlers()
   vi.useRealTimers()
 })
+
 beforeEach(() => reset())
 
 /** An application's People section, as seeded: Mu Trading's unless another is named. */
@@ -35,6 +36,7 @@ async function openSection(id = 'mu') {
     </>,
   )
   await screen.findByRole('heading', { level: 1, name: 'People' })
+
   return view
 }
 

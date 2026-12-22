@@ -1,7 +1,7 @@
 import { delay, http, type HttpResponseResolver } from 'msw'
 import type { z } from 'zod'
 import { API_PREFIX, type Endpoint, type EndpointWithBody, type PathParams } from '@/contract'
-import { read, write } from './db'
+import { rememberAnswer, rememberedAnswer } from './store/idempotency'
 import { currentHealth } from './health'
 import { random } from './random'
 import { problem } from './responses'
@@ -30,6 +30,7 @@ export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: Path
   return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
     const query = queryOf(endpoint, request)
     if (!query) return problem(400, 'The request doesn’t match the API', { errors: { query: `Needs ${endpoint.query?.join(', ')}` } })
+
     return reply(await resolve({ ...asStrings(params), ...query }))
   })
 }
@@ -39,6 +40,7 @@ function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | un
   const search = new URL(request.url).searchParams
   const names = endpoint.query ?? []
   if (names.some((name) => !search.has(name))) return undefined
+
   return Object.fromEntries(names.map((name) => [name, search.get(name) ?? '']))
 }
 
@@ -49,6 +51,7 @@ function asStrings(params: Record<string, string | readonly string[] | undefined
 
 function oneString(name: string, value: string | readonly string[] | undefined) {
   if (typeof value !== 'string') throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
+
   return value
 }
 
@@ -67,6 +70,7 @@ export function routeWithBody<Result, Body>(endpoint: EndpointWithBody<Result, B
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)
     if (!body.success) return problem(400, 'The request doesn’t match the API', { errors: fieldErrors(body.error) })
+
     return reply(await resolve(body.data, asStrings(params)))
   })
 }
@@ -85,6 +89,7 @@ const LATENCY = {
 /** Wait like a real backend: a range per kind of call, an occasional 2–3s tail, ×3 when degraded. */
 export async function latency(kind: 'critical' | 'default' = 'default') {
   if (import.meta.env.MODE === 'test') return
+
   const [min, max] = LATENCY[kind]
   const hasTail = kind === 'default' && random() < 0.03
   const ms = hasTail ? 2000 + random() * 1000 : min + random() * (max - min)
@@ -101,10 +106,8 @@ function replay(stored: { status: number; body: unknown }) {
 
 async function remember(key: string, res: Response) {
   const body: unknown = await res.clone().json()
-  // ponytail: keys are kept forever; prune by age if the stored database grows past a few hundred KB.
-  write((db) => {
-    db.idempotency[key] = { status: res.status, body }
-  })
+
+  rememberAnswer(key, { status: res.status, body })
 }
 
 /**
@@ -116,12 +119,13 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
     const key = info.request.headers.get('Idempotency-Key')
     if (!key) return problem(400, 'Missing Idempotency-Key header')
 
-    const seen = read().idempotency[key]
+    const seen = rememberedAnswer(key)
     if (seen) return replay(seen)
 
     const res = await handler(info)
     // Server errors are not remembered, so the client can retry them.
     if (res instanceof Response && res.status < 500) await remember(key, res)
+
     return res
   }
 }

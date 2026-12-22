@@ -25,6 +25,7 @@ const HEALTH_LINE: Record<ConnectionStatus, { label: string; dot: string }> = {
 /** On the rail, labels are hidden, so each item gets a tooltip instead. */
 function RailTip({ rail, label, children }: { rail: boolean; label: string; children: ReactElement }) {
   if (!rail) return children
+
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
@@ -36,6 +37,7 @@ function RailTip({ rail, label, children }: { rail: boolean; label: string; chil
 function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: Trail }) {
   const Icon = item.icon
   const countClass = rail ? 'absolute end-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
+
   return (
     <RailTip rail={rail} label={item.label}>
       <Link
@@ -76,6 +78,7 @@ function SwitcherCard({ name, caption }: { name: string; caption: string }) {
       <ChevronsUpDown aria-hidden="true" className="size-4 text-ink-muted" />
     </button>
   )
+
   return (
     <EntitySwitcher side="bottom">
       <PopoverTrigger render={card} />
@@ -118,6 +121,7 @@ function RailHeader({ name }: { name: string }) {
 function HealthLine({ rail }: { rail: boolean }) {
   const { status } = useConnection()
   const { label, dot } = HEALTH_LINE[status]
+
   return (
     <RailTip rail={rail} label={label}>
       <div
@@ -160,6 +164,7 @@ type SidebarProps = {
 function entitiesCaption(entities: Entity[]) {
   const count = entities.length
   if (entities.every(isApplication)) return plural(count, 'application')
+
   return `${count} ${count === 1 ? 'entity' : 'entities'}`
 }
 

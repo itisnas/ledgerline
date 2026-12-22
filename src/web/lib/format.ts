@@ -30,6 +30,7 @@ const ukTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-di
 /** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */
 export function formatDateTime(when: string | number) {
   const date = new Date(when)
+
   return `${dateFormat.format(date)} at ${ukTime.format(date)}`
 }
 
@@ -37,6 +38,7 @@ export function formatDateTime(when: string | number) {
 export function formatSavedAt(iso: string) {
   const date = new Date(iso)
   if (dateFormat.format(date) !== dateFormat.format(new Date())) return formatDateTime(iso)
+
   return ukTime.format(date)
 }
 

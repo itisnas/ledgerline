@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application, type PersonDetails } from '@/contract'
 import { signInAs } from '@/test/session'
-import { reset } from '../db'
+import { reset } from '../store/db'
 import { handlers } from './index'
 
 const server = setupServer(...handlers)
@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })
+
 afterEach(() => vi.useRealTimers())
 
 const DANIEL: PersonDetails = {
@@ -40,6 +41,7 @@ const peopleStatus = (application: Application) => application.sections.find((se
 const personNamed = (application: Application, firstName: string) => {
   const person = application.people.find((candidate) => candidate.firstName === firstName)
   if (!person) throw new Error(`${firstName} isn’t on ${application.entityName}`)
+
   return person
 }
 

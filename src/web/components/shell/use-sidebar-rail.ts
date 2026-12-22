@@ -8,6 +8,7 @@ function useIsNarrow() {
     (onChange) => {
       const query = matchMedia(NARROW)
       query.addEventListener('change', onChange)
+
       return () => query.removeEventListener('change', onChange)
     },
     () => matchMedia(NARROW).matches,

@@ -20,6 +20,7 @@ export function SectionCards({ application }: { application: Application }) {
 function SectionCard({ appId, section, number }: { appId: string; section: ApplicationSection; number: number }) {
   const { icon: Icon, step, description } = SECTIONS[section.name]
   const headingId = useId()
+
   return (
     <article aria-labelledby={headingId} className="card flex items-start gap-3.5 p-4">
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-tint text-primary-text">
@@ -42,6 +43,7 @@ function SectionCard({ appId, section, number }: { appId: string; section: Appli
 
 function SectionLink({ appId, section, step }: { appId: string; section: ApplicationSection; step: string }) {
   const { label, primary } = SECTION_ACTION[section.status]
+
   return (
     <Link
       to="/onboarding/$appId/$step"

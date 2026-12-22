@@ -39,6 +39,7 @@ export function FirstTimeDashboard() {
 function Welcome() {
   const { data: me } = useSuspenseQuery(meQuery())
   const { reset } = useQueryErrorResetBoundary()
+
   return (
     <section aria-labelledby={WELCOME_HEADING_ID} className="card flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-1">
@@ -66,11 +67,13 @@ function FirstApplication() {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const application = entities.find(isApplication)
   if (!application) return <PanelEmpty className="p-4" title="No application yet" />
+
   return <ApplicationProgress application={application} />
 }
 
 function ApplicationProgress({ application }: { application: Entity }) {
   const done = application.sectionsComplete ?? 0
+
   return (
     <div className="flex flex-col gap-3.5 p-4">
       <div className="flex items-center gap-3">

@@ -13,14 +13,18 @@ type RouteMeta = StaticDataRouteOption & { parent?: Crumb }
 export function useRouteMeta(): RouteMeta {
   const match = [...useMatches()].reverse().find((m) => m.staticData.title)
   if (!match) return {}
+
   const meta = pageMetaOf(match.loaderData)
+
   return { ...match.staticData, title: meta?.title ?? match.staticData.title, parent: meta?.parent }
 }
 
 /** A loader that returns a PageMeta names its own page. */
 function pageMetaOf(data: unknown): PageMeta | undefined {
   if (typeof data !== 'object' || data === null || !('title' in data) || typeof data.title !== 'string') return undefined
+
   const parent = 'parent' in data ? data.parent : undefined
+
   return { title: data.title, parent: isCrumb(parent) ? parent : undefined }
 }
 

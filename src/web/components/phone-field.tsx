@@ -8,6 +8,7 @@ import { DIALLING_CODES } from '@/domain/countries'
 /** A flag and its code; the list adds the country, the closed box (104px on the boards) has room for the code only. */
 function DiallingCode({ code, withCountry = false }: { code: string; withCountry?: boolean }) {
   const option = DIALLING_CODES.find((candidate) => candidate.value === code)
+
   return (
     <>
       <Flag flag={option?.flag} />

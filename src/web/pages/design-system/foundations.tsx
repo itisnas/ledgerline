@@ -7,6 +7,7 @@ import { CARD, LABEL, Section } from './shared'
 function tokenValue(cssVar: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim().toUpperCase()
 }
+
 export function LogoSection() {
   return (
     <Section

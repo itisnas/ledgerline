@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -29,6 +29,7 @@ function expectCard(name: string, count: string, caption: string | RegExp) {
   expect(within(card(name)).getByText(count)).toBeDefined()
   expect(within(card(name)).getByText(caption)).toBeDefined()
 }
+
 const entityRows = () => within(screen.getByRole('table', { name: 'Your entities' })).getAllByRole('row').slice(1)
 const entityNames = () => entityRows().map((r) => within(r).getByRole('link').textContent)
 const loaded = () => screen.findByRole('table', { name: 'Your entities' })

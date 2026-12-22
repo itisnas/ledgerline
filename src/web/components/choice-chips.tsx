@@ -18,8 +18,10 @@ export function ChoiceChips<Value extends string>({ id, labelId, options, value,
   const choose = (chosen: unknown) => {
     const option = options.find((o) => o === chosen)
     if (!option) throw new Error(`${String(chosen)} isn't one of the choices`)
+
     onChange(option)
   }
+
   return (
     <RadioGroup
       id={id}

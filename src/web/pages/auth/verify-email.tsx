@@ -13,6 +13,7 @@ import { AuthLayout } from './auth-layout'
 function useVerifyEmail() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: verifyEmail,
     onSuccess: (me: Me) => {
@@ -60,6 +61,7 @@ export function VerifyEmailPage() {
 
 function ResendCode() {
   const { mutate, isPending, isSuccess, isError } = useMutation({ mutationFn: resendEmailCode })
+
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-table text-ink-muted">

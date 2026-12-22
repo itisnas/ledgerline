@@ -1,4 +1,4 @@
-import { CompanyDetailsAnswers, type Country, type RegisteredCompany, type SectionStatus } from '@/contract'
+import { COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, type Country, type RegisteredCompany, type SectionStatus } from '@/contract'
 import type { FieldProblem } from './field-problem'
 
 export type CompanyField = keyof CompanyDetailsAnswers
@@ -11,7 +11,9 @@ const isEntered = (answers: CompanyDetailsAnswers) => answers.source === 'Entere
 /** A full web address: http or https, and a host with a dot in it. */
 function isWebAddress(value: string) {
   if (!URL.canParse(value)) return false
+
   const url = new URL(value)
+
   return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname.includes('.')
 }
 
@@ -48,17 +50,20 @@ export function applicableCompanyDetails(answers: CompanyDetailsAnswers): Compan
   if (kept.tradingAddressSame !== false) delete kept.tradingAddress
   if (isBlank(kept.phoneNumber)) delete kept.phoneCode
   const answered = Object.entries(kept).filter(([, value]) => value !== undefined && (typeof value !== 'string' || value.trim() !== ''))
+
   return CompanyDetailsAnswers.parse(Object.fromEntries(answered))
 }
 
 export function companyDetailsStatus(answers: CompanyDetailsAnswers): SectionStatus {
   if (Object.keys(applicableCompanyDetails(answers)).length === 0) return 'Not started'
+
   return companyDetailsProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 
 /** The questions on screen whose answers differ from the saved ones. The dialling code goes with the number. */
 export function changedCompanyDetails(on: CompanyDetailsAnswers, saved: CompanyDetailsAnswers): CompanyField[] {
   const shown = CompanyDetailsAnswers.keyof().options.filter((field) => field !== 'phoneCode' && field !== 'source')
+
   return shown.filter((field) => on[field] !== saved[field] || (field === 'phoneNumber' && on.phoneCode !== saved.phoneCode))
 }
 
@@ -70,5 +75,19 @@ export function answersForCountry(country: Country): CompanyDetailsAnswers {
 /** The registered details a pick from Companies House fills in: the register's, never the client's. */
 export function registeredDetails(company: RegisteredCompany): CompanyDetailsAnswers {
   const { companyNumber, legalName, incorporatedOn, sicCode, registeredAddress } = company
+
   return { country: 'United Kingdom', source: 'Companies House', companyNumber, legalName, incorporatedOn, sicCode, registeredAddress }
+}
+
+/**
+ * Companies whose name contains the search, or whose number starts with it, at most COMPANY_SEARCH_LIMIT.
+ * Fewer letters than COMPANY_SEARCH_MIN match too much, so are refused.
+ */
+export function searchRegister(register: readonly RegisteredCompany[], search: string): RegisteredCompany[] | 'too short' {
+  const query = search.trim().toLowerCase()
+  if (query.length < COMPANY_SEARCH_MIN) return 'too short'
+
+  const matches = (company: RegisteredCompany) => company.legalName.toLowerCase().includes(query) || company.companyNumber.startsWith(query)
+
+  return register.filter(matches).slice(0, COMPANY_SEARCH_LIMIT)
 }

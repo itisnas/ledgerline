@@ -15,6 +15,7 @@ function useDemoHealth() {
     // A scheduled outage changes the mode on its own, so keep checking while one is set.
     refetchInterval: (q) => (q.state.data?.schedule ? 5_000 : false),
   })
+
   const mutation = useMutation({
     mutationFn: (update: DemoHealthUpdate) => apiClient.send(endpoints.updateDemoHealth, update),
     onSuccess: (next) => {
@@ -22,6 +23,7 @@ function useDemoHealth() {
       void queryClient.refetchQueries({ queryKey: sessionKeys.health })
     },
   })
+
   return { health: query.data, update: mutation.mutate }
 }
 

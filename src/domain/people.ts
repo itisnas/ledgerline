@@ -13,6 +13,7 @@ const isEmail = (value: string) => z.email().safeParse(value.trim()).success
 /** A real date, e.g. "1990-01-19", before today. */
 function isPastDate(value: string) {
   if (!z.iso.date().safeParse(value).success) return false
+
   return Date.parse(value) < Date.now()
 }
 
@@ -41,6 +42,7 @@ export function personProblems(details: PersonDetails): FieldProblem<PersonField
 /** The details as they are kept: trimmed, roles in the contract's order, and a share for owners only. */
 export function applicablePerson(details: PersonDetails): PersonDetails {
   const { ownership, ...rest } = details
+
   return {
     ...rest,
     roles: PersonRole.options.filter((role) => details.roles.includes(role)),
@@ -63,7 +65,9 @@ export function ownershipTotal(people: readonly PersonDetails[]) {
 /** Complete once there's a director, no more than 100% is owned, and everyone but you is verified (you verify in Section 5). */
 export function peopleStatus(people: readonly ApplicationPerson[]): SectionStatus {
   if (people.length === 0) return 'Not started'
+
   const hasDirector = people.some((person) => person.roles.includes('Director'))
   const othersVerified = people.every((person) => person.isYou || person.idCheck === 'Verified')
+
   return hasDirector && othersVerified && ownershipTotal(people) <= 100 ? 'Complete' : 'In progress'
 }

@@ -5,6 +5,7 @@ import { COMPANY_SEARCH_MIN, endpoints } from '@/contract'
 /** Companies House matches for what's typed. Shorter than the minimum, it doesn't ask. */
 export function companySearchQuery(typed: string) {
   const q = typed.trim()
+
   return queryOptions({
     queryKey: ['companies-house', q.toLowerCase()],
     queryFn: ({ signal }) => apiClient.get(endpoints.searchCompaniesHouse, signal, { q }),

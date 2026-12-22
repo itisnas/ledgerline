@@ -60,6 +60,7 @@ export function ApplicationsPage() {
 
 function Summary({ open, closedCount }: { open: OpenApplication[]; closedCount: number }) {
   const countOf = (waiting: Waiting) => open.filter((application) => WAITING_ON[application.status] === waiting).length
+
   return (
     <ul aria-label="Summary" className="flex items-center gap-3.5 text-ink">
       {SUMMARY.map(({ waiting, label, dot }) => (

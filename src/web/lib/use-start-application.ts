@@ -10,6 +10,7 @@ import { entitiesQuery } from '@/web/api/entities'
 export function useStartApplication(onStarted?: () => void) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: () => apiClient.send(endpoints.startApplication, undefined),
     onSuccess: (started) => {
@@ -17,6 +18,7 @@ export function useStartApplication(onStarted?: () => void) {
       void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
       void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
       onStarted?.()
+
       return navigate({ to: '/onboarding/$appId', params: { appId: started.id } })
     },
     onError: () => toast.error('We couldn’t start a new entity. Try again.'),

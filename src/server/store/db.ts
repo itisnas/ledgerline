@@ -1,0 +1,106 @@
+import type { ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
+import type { SignUpDetails } from '@/domain/accounts'
+import type { TrackedPerson } from '@/domain/id-checks'
+import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
+import { SEED_APPLICATIONS } from '../seeds/applications'
+
+export const DB_KEY = 'ledgerline-db-v1'
+
+/** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
+const DB_VERSION = 8
+
+export type StoredResponse = { status: number; body: unknown }
+
+/** An activity event as stored: by entity id, so a renamed entity shows its new name. */
+export type StoredActivity = { id: string; entityId: string; message: string; at: string; tone: ActivityTone }
+
+/** An application as stored: with the one user who sees it, and each person's ID check end while it is under way. */
+export type StoredApplication = Application & { userId: string; people: TrackedPerson[] }
+
+/** An entity as stored: with the one user who sees it. */
+export type StoredEntity = Entity & { userId: string }
+
+export type Db = {
+  version: typeof DB_VERSION
+  seededAt: string
+  sessionUserId: string | null
+  /** Signed in with a password, waiting for the code. */
+  pendingSignInUserId: string | null
+  /** Signed up, waiting for the email code. Nothing is created until the code is entered. */
+  pendingSignUp: SignUpDetails | null
+  users: Me[]
+  entities: StoredEntity[]
+  applications: StoredApplication[]
+  activity: StoredActivity[]
+  health: DemoHealth
+  demo: DemoSettings
+  /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
+  idempotency: Record<string, StoredResponse>
+}
+
+/** A fresh database. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
+function seed(): Db {
+  return structuredClone({
+    version: DB_VERSION,
+    seededAt: new Date().toISOString(),
+    sessionUserId: null,
+    pendingSignInUserId: null,
+    pendingSignUp: null,
+    users: SEED_USERS,
+    entities: SEED_ENTITIES,
+    applications: SEED_APPLICATIONS,
+    activity: SEED_ACTIVITY,
+    health: { mode: 'healthy', partialService: 'fx', schedule: null },
+    demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
+    idempotency: {},
+  } satisfies Db)
+}
+
+function save(db: Db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db))
+}
+
+/** The stored database, or null if there is none or it can't be read. */
+function readStored(): Db | null {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
+
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details.
+    return parsed?.version === DB_VERSION ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function load(): Db {
+  const existing = readStored()
+  // Spread over the seed so a database saved by an older slice gains any new fields, then saved so they stay put.
+  const db = existing ? { ...seed(), ...existing } : seed()
+  save(db)
+
+  return db
+}
+
+let state = load()
+
+/** Read the database. Change it only through `write`. */
+export function read(): Readonly<Db> {
+  return state
+}
+
+/** The only way to change the database, so every change is saved. */
+export function write(change: (db: Db) => void) {
+  change(state)
+  save(state)
+}
+
+/** “Reset demo data”: back to the seed. */
+export function reset() {
+  state = seed()
+  save(state)
+}
+
+/** Tests: read storage again, as a page refresh would. */
+export function reloadFromStorage() {
+  state = load()
+}

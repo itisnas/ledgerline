@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ApiError, apiClient } from '@/web/api/client'
 import { retryDelay, shouldRetry } from '@/web/api/query-client'
 import { DEMO_EMAIL, endpoints, type DemoHealthUpdate, type DemoSettingsUpdate, type Endpoint } from '@/contract'
-import { DB_KEY, read, reloadFromStorage, reset, write } from './db'
+import { DB_KEY, read, reloadFromStorage, reset, write } from './store/db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
 import { api, idempotent } from './http'
@@ -21,6 +21,7 @@ const echo: Endpoint<{ n: number; key: string | null }, object> = {
   body: z.object({}),
   response: z.object({ n: z.number(), key: z.string().nullable() }),
 }
+
 const failsWithProblem: Endpoint<unknown> = { method: 'GET', path: '/__test/problem', summary: 'Always a 422.', response: z.unknown() }
 
 let writes = 0
@@ -51,6 +52,7 @@ beforeEach(async () => {
   writes = 0
   setRandom(Math.random)
 })
+
 afterEach(() => {
   server.resetHandlers()
   vi.restoreAllMocks()
@@ -66,6 +68,7 @@ describe('mock API', () => {
     write((db) => {
       db.sessionUserId = null
     })
+
     await expect(apiClient.get(endpoints.me)).rejects.toMatchObject({ status: 401 })
   })
 
@@ -102,6 +105,7 @@ describe('mock database', () => {
     write((db) => {
       db.users[0].name = 'Andrew M.'
     })
+
     expect(JSON.parse(localStorage.getItem(DB_KEY)!).users[0].name).toBe('Andrew M.')
     reloadFromStorage()
     expect(read().users[0].name).toBe('Andrew M.')
@@ -204,6 +208,17 @@ describe('health modes', () => {
     expect(await statusOf('/me')).toBe(200)
     expect(read().health.schedule).toBeNull()
     spy.mockRestore()
+  })
+
+  it('picking a mode by hand cancels a scheduled outage, even one set in the same update', async () => {
+    // Arrange
+    await setHealth({ scheduleOutage: true })
+
+    // Act
+    await setHealth({ scheduleOutage: true, mode: 'degraded' })
+
+    // Assert
+    expect(read().health).toMatchObject({ mode: 'degraded', schedule: null })
   })
 
   it('maps paths to services', () => {

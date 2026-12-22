@@ -12,12 +12,14 @@ function connectionStatus(online: boolean, health: Health | undefined, healthFai
   if (!health) return 'unknown'
   if (health.status === 'down') return 'down'
   if (health.status === 'degraded') return 'degraded'
+
   return 'ok'
 }
 
 /** In a partial outage, the one service that is down. */
 function downServiceOf(health: Health | undefined): Service | undefined {
   if (!health) return undefined
+
   return SERVICES.find((service) => health.services[service] === 'down')
 }
 
@@ -47,8 +49,10 @@ export function useConnection() {
 /** When the newest data on screen arrived: the "Showing data from 14:32" time. 0 if none yet. */
 export function useNewestDataAt() {
   const queryClient = useQueryClient()
+
   return () => {
     const times = queryClient.getQueryCache().getAll().filter(isDataQuery).map((query) => query.state.dataUpdatedAt)
+
     return Math.max(0, ...times)
   }
 }

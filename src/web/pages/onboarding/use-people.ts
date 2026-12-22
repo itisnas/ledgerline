@@ -19,12 +19,14 @@ export function useLiveApplication(application: Application) {
     initialData: application,
     refetchInterval: (query) => (awaitingCheck(query.state.data) ? CHECK_POLL_MS : false),
   })
+
   return data
 }
 
 /** A change to the application's people, sent now. Each use is its own, so only its button shows it working. */
 export function usePeopleChange<Input>(appId: string, send: (input: Input) => Promise<Application>) {
   const storeSaved = useStoreSavedApplication()
+
   return useMutation({ mutationKey: peopleChanges(appId), mutationFn: send, onSuccess: storeSaved })
 }
 
@@ -34,5 +36,6 @@ export function usePeopleChange<Input>(appId: string, send: (input: Input) => Pr
  */
 export function usePeopleSave(application: Application): SectionSave {
   const saving = useIsMutating({ mutationKey: peopleChanges(application.id) }) > 0
+
   return { saved: application, unsaved: 0, saving, failed: false, flush: () => Promise.resolve(application) }
 }

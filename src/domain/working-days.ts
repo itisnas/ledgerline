@@ -13,5 +13,6 @@ export function workingDaysSince(iso: string, now = new Date()) {
     day.setTime(day.getTime() + DAY_MS)
     if (isWeekday(day)) count++
   }
+
   return count
 }

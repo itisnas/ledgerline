@@ -1,0 +1,59 @@
+// What saving each onboarding section does to its application, and to the entity it's for.
+// The sections' own rules (what applies, what's missing, their status) live in their modules;
+// this is the one place that puts a section's result into the whole application.
+import type { Application, BusinessProfileAnswers, CompanyDetailsAnswers, Entity, EntityTypeAnswers, RegisteredCompany } from '@/contract'
+import { NEW_ENTITY, withSectionStatus } from './applications'
+import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
+import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from './company-details'
+import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from './entity-type'
+import { peopleStatus } from './people'
+
+/** Saving Entity type: the answers that apply, the kind they make, and the section's status. */
+export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
+  const entityType = applicableAnswers(answers)
+
+  return withSectionStatus({ ...application, entityType, kind: completeKind(entityType) }, 'Entity type', entityTypeStatus(entityType))
+}
+
+/** The answers with the register's details over them, when the company was picked from it. */
+function withRegister(answers: CompanyDetailsAnswers, registered: RegisteredCompany | undefined): CompanyDetailsAnswers {
+  if (answers.source !== 'Companies House' || !registered) return answers
+
+  return { ...answers, ...registeredDetails(registered) }
+}
+
+/**
+ * Saving Company details: the answers that apply and the section's status. Picked from Companies House,
+ * the company must be on the register, and its details are the register's. A new entity takes its name from them.
+ */
+export function withCompanyDetails<A extends Application>(
+  application: A,
+  answers: CompanyDetailsAnswers,
+  registered: RegisteredCompany | undefined,
+): A | 'not on the register' {
+  if (answers.source === 'Companies House' && !registered) return 'not on the register'
+
+  const companyDetails = applicableCompanyDetails(withRegister(answers, registered))
+
+  const name = companyDetails.tradingName ?? companyDetails.legalName
+  const entityName = name && application.entityName === NEW_ENTITY ? name : application.entityName
+
+  return withSectionStatus({ ...application, companyDetails, entityName }, 'Company details', companyDetailsStatus(companyDetails))
+}
+
+/** Saving Business profile: the answers that apply and the section's status. */
+export function withBusinessProfile<A extends Application>(application: A, answers: BusinessProfileAnswers): A {
+  const businessProfile = applicableBusinessProfile(answers)
+
+  return withSectionStatus({ ...application, businessProfile }, 'Business profile', businessProfileStatus(businessProfile))
+}
+
+/** The application with new people, and the People section's status that follows from them. */
+export function withPeople<A extends Application>(application: A, people: A['people']): A {
+  return withSectionStatus({ ...application, people }, 'People', peopleStatus(people))
+}
+
+/** An entity takes its application's name and type whenever the application is saved, so the two never disagree. */
+export function matchingEntity<E extends Entity>(entity: E, application: Application): E {
+  return { ...entity, name: application.entityName, type: completeEntityType(application.entityType) }
+}

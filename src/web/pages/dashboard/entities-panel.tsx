@@ -21,6 +21,7 @@ const SKELETON_ROWS = 13
 /** The table, narrowed to the pressed stat card's entities when `filter` is set. */
 export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
   const { reset } = useQueryErrorResetBoundary()
+
   return (
     <Panel
       labelledBy={HEADING_ID}
@@ -109,6 +110,7 @@ function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
   const name = (
     <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
   )
+
   return (
     <>
       <EntityRow entity={entity} name={name} shown={isShown(entity)} />
@@ -129,6 +131,7 @@ type EntityRowProps = {
 
 function EntityRow({ entity, name, shown }: EntityRowProps) {
   const navigate = useNavigate()
+
   return (
     <tr
       onClick={() => void navigate(entityLink(entity))}
@@ -173,6 +176,7 @@ type ParentNameProps = {
 
 function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps) {
   const Icon = isApplication(entity) ? ClipboardList : Building2
+
   return (
     <span className="flex items-center gap-2.5">
       {childCount > 0 ? <ExpandToggle name={entity.name} expanded={expanded} onToggle={onToggle} /> : <span className="w-3.5" />}
@@ -213,7 +217,9 @@ function ChildName({ entity }: { entity: Entity }) {
 
 function Progress({ entity }: { entity: Entity }) {
   if (entity.sectionsComplete === undefined) return <span className="text-ink-muted">—</span>
+
   const percent = onboardingPercent(entity)
+
   return (
     <span className="flex items-center gap-2">
       <span aria-hidden="true" className="h-1 w-12 overflow-hidden rounded-full bg-neutral-bg">

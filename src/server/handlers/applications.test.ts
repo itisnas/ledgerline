@@ -6,7 +6,7 @@ import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers, t
 import { companyDetailsStatus } from '@/domain/company-details'
 import { completeKind } from '@/domain/entity-type'
 import { signInAs } from '@/test/session'
-import { reset } from '../db'
+import { reset } from '../store/db'
 import { handlers } from './index'
 
 const server = setupServer(...handlers)
@@ -262,6 +262,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
       fundAdministrator: 'Harbour Fund Services',
       investorTypes: ['Professional investors'],
     })
+
     expect(sectionStatus(saved)).toBe('Complete')
   })
 
@@ -285,6 +286,17 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
     // Assert
     expect([error?.status, error?.problem?.title]).toEqual([409, 'This application can’t be changed now'])
+  })
+
+  it('takes changes again once compliance asks for more information', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const saved = await saveEntityType('lambda', { business: 'Sole trader' })
+
+    // Assert
+    expect([saved.status, saved.entityType.business]).toEqual(['More information needed', 'Sole trader'])
   })
 })
 

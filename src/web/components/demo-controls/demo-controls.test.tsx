@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { read, reset } from '@/server/db'
+import { read, reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import type { ShellEntity } from '@/web/lib/static-shell'
@@ -22,6 +22,7 @@ afterEach(() => server.resetHandlers())
 
 function pressedIn(group: string) {
   const buttons = within(screen.getByRole('group', { name: group })).getAllByRole('button')
+
   return buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)
 }
 
@@ -107,6 +108,7 @@ describe('Reset demo data', () => {
   const renderReset = async () => {
     const result = renderApp(<ResetDemo onDone={() => {}} />)
     await screen.findByRole('button', { name: 'Reset demo data' })
+
     return result
   }
 

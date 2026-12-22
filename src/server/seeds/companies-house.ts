@@ -97,5 +97,6 @@ type HowTheyTrade = { tradingName: string; website: string; phoneNumber: string 
 export function seededCompanyDetails(companyNumber: string, trading: HowTheyTrade): CompanyDetailsAnswers {
   const company = registeredCompany(companyNumber)
   if (!company) throw new Error(`No company ${companyNumber} on the mock register`)
+
   return { ...registeredDetails(company), ...trading, tradingAddressSame: true, phoneCode: COUNTRIES['United Kingdom'].diallingCode }
 }

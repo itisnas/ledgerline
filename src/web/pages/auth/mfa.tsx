@@ -15,6 +15,7 @@ const HOME = { client: '/', compliance: '/compliance' } as const
 function useVerifyCode() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: verifyCode,
     onSuccess: (me: Me) => {

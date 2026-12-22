@@ -15,6 +15,7 @@ function errorMessage(error: Error) {
 
 function useSignIn() {
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: signIn,
     onSuccess: () => navigate({ to: '/mfa' }),

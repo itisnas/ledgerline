@@ -28,7 +28,9 @@ const LATER: Record<LaterStatus, { what: string; slice: string }> = {
 /** /onboarding/:appId. Only the Draft overview is built so far; the others name their slice. */
 export function ApplicationOverview({ application }: { application: Application }) {
   if (application.status === 'Draft') return <DraftOverview application={application} />
+
   const { what, slice } = LATER[application.status]
+
   return (
     <>
       <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
@@ -94,6 +96,7 @@ function ExploreBanking() {
 function SubmitRow({ allDone }: { allDone: boolean }) {
   const reason = allDone ? 'Submitting arrives in slice 2.8.' : 'Complete all sections to submit'
   const reasonId = useId()
+
   return (
     <div className="flex items-center justify-end gap-3">
       <span id={reasonId} className="text-table text-ink-muted">

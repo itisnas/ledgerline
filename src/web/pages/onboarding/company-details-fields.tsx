@@ -17,7 +17,9 @@ type RegisteredDetailsProps = {
  */
 export function RegisteredDetails({ answers, onChange, problemOf, onSearchInstead }: RegisteredDetailsProps) {
   if (!answers.source) return null
+
   const fromRegister = answers.source === 'Companies House'
+
   return (
     <section aria-labelledby="registered-details" className="card flex flex-col gap-3.5 p-4 shadow-none">
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -43,6 +45,7 @@ export function RegisteredDetails({ answers, onChange, problemOf, onSearchInstea
 
 function FromRegister({ answers }: { answers: CompanyDetailsAnswers }) {
   const noChange = () => undefined
+
   return (
     <div className="form-grid">
       <TextAnswer field="legalName" label="Legal name" value={answers.legalName} onChange={noChange} readOnly />

@@ -1,0 +1,21 @@
+import { DEMO_PASSWORD, type SignUpRequest } from '@/contract'
+import { firstName } from './names'
+
+/** Every demo account has the one password (spec: mocked authentication). */
+export const isRightPassword = (password: string) => password === DEMO_PASSWORD
+
+/** Any six digits pass (spec: mocked authentication). */
+export const isVerificationCode = (code: string) => /^\d{6}$/.test(code)
+
+/** Emails match whatever their case or surrounding spaces. */
+export const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** A sign-up's details as kept until the email code is entered. */
+export type SignUpDetails = { name: string; email: string; phone: string }
+
+export function signUpDetails({ name, email, phone }: SignUpRequest): SignUpDetails {
+  return { name: name.trim(), email: email.trim(), phone: phone.trim() }
+}
+
+/** A new client's first application is named after them, since sign-up asks no business name. */
+export const firstBusinessName = (name: string) => `${firstName(name)}’s business`

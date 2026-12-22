@@ -17,6 +17,7 @@ const DOT: Record<ActivityTone, string> = {
 
 export function ActivityPanel() {
   const { reset } = useQueryErrorResetBoundary()
+
   return (
     <Panel
       labelledBy={HEADING_ID}
@@ -43,6 +44,7 @@ function ActivityHeader() {
 function ActivityList() {
   const { data: events } = useSuspenseQuery(activityQuery())
   if (events.length === 0) return <PanelEmpty title="No activity yet" />
+
   return (
     <ol aria-labelledby={HEADING_ID} className="flex flex-col p-4">
       {events.map((event) => (

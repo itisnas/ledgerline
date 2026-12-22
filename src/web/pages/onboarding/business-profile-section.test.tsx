@@ -4,7 +4,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
@@ -26,6 +26,7 @@ async function openSection({ fresh = false } = {}) {
     : await apiClient.get(endpoints.application, undefined, { id: 'mu' })
   const view = renderApp(<BusinessProfileSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Business profile' })
+
   return view
 }
 

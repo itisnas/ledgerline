@@ -5,6 +5,7 @@ import { getThemePreference, setThemePreference, type ThemePreference } from '@/
 /** Light · Dark · System. */
 export function ThemeSwitch({ className }: { className?: string }) {
   const [pref, setPref] = useState<ThemePreference>(getThemePreference)
+
   return (
     <Segmented
       label="Theme"

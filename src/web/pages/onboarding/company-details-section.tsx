@@ -143,6 +143,7 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
 
 function TradingAddressSame({ value, onChange }: { value: boolean; onChange: (same: boolean) => void }) {
   const labelId = useId()
+
   return (
     <div className="flex flex-col gap-1.5">
       <span id={labelId} className="text-table font-medium">

@@ -7,6 +7,7 @@ export async function redirectOn401(request: Promise<unknown>, to: '/sign-in' | 
     await request
   } catch (error) {
     if (isUnauthorized(error)) throw redirect({ to })
+
     throw error
   }
 }

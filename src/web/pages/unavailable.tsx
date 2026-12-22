@@ -15,10 +15,13 @@ export function UnavailablePage({ reset }: ErrorComponentProps) {
     reset()
     void router.invalidate()
   }
+
   useEffect(() => {
     const id = setInterval(retry, 15_000)
+
     return () => clearInterval(id)
   })
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-6">

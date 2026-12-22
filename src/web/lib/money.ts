@@ -20,5 +20,6 @@ export function formatAmount(minor: number, currency: Currency, { signed = false
     Math.abs(minor) / 10 ** d,
   )
   if (minor < 0) return MINUS + abs
+
   return signed && minor > 0 ? '+' + abs : abs
 }

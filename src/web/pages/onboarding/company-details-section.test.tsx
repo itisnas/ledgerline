@@ -5,8 +5,8 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { reset } from '@/server/db'
-import { seededCompanyDetails } from '@/server/seed-companies-house'
+import { reset } from '@/server/store/db'
+import { seededCompanyDetails } from '@/server/seeds/companies-house'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -32,6 +32,7 @@ async function openSection({ fresh = false } = {}) {
     : await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, { params: { id: 'mu' } })
   const view = renderApp(<CompanyDetailsSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Company details' })
+
   return view
 }
 

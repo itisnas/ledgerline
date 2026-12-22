@@ -45,6 +45,7 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
     (next: Answers) => {
       const saving = mutateAsync(next)
       inFlight.current = saving.catch(() => undefined)
+
       return saving
     },
     [mutateAsync],
@@ -53,7 +54,9 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
   useEffect(() => {
     // One save at a time: when it lands, this runs again and saves whatever changed meanwhile.
     if (unsaved === 0 || isPending || failedOnTheseAnswers) return
+
     const timer = setTimeout(() => save(answers).catch(() => undefined), AUTOSAVE_DELAY_MS)
+
     return () => clearTimeout(timer)
   }, [answers, unsaved, isPending, failedOnTheseAnswers, save])
 
@@ -65,6 +68,7 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
     // Waits for a save in flight first, so an older save can't land after this one and undo it.
     flush: async () => {
       await inFlight.current
+
       return unsaved === 0 ? saved : save(answers)
     },
   }
@@ -72,6 +76,7 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
 
 function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
   const storeSaved = useStoreSavedApplication()
+
   return useMutation({
     mutationFn: (answers: Answers) => send(id, answers),
     onSuccess: (application) => {
@@ -84,6 +89,7 @@ function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answer
 /** After a save: the application as saved, and the lists that show it (Applications, entities) fetched again. */
 export function useStoreSavedApplication() {
   const queryClient = useQueryClient()
+
   return (application: Application) => {
     queryClient.setQueryData(applicationQuery(application.id).queryKey, application)
     void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })

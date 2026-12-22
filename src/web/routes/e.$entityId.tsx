@@ -10,6 +10,7 @@ export const Route = createFileRoute('/e/$entityId')({
     const entity = entities.find((e) => e.id === params.entityId)
     // Applications have no banking pages until they go live (their preview arrives in slice 4.6).
     if (!entity || isApplication(entity)) throw notFound()
+
     return { ...entity, approvals: APPROVALS[entity.id] ?? 0 }
   },
   component: EntityLayout,
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/e/$entityId')({
 
 function EntityLayout() {
   const entity = Route.useLoaderData()
+
   return (
     <AppShell entity={entity}>
       <Outlet />

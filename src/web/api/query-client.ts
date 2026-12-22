@@ -27,12 +27,14 @@ function isOutage(error: unknown) {
  */
 function outageWatcher(checkHealth: () => void) {
   let failures = 0
+
   return {
     succeeded() {
       failures = 0
     },
     failed(error: unknown) {
       if (!isOutage(error)) return
+
       failures += 1
       if (failures >= 2) checkHealth()
     },
@@ -57,5 +59,6 @@ export function createQueryClient() {
       mutations: { retry: false },
     },
   })
+
   return client
 }

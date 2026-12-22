@@ -38,12 +38,14 @@ export function questionsFor(business: BusinessKind | undefined): Field[] {
 /** Only the answers that apply to the chosen business: switching away from Fintech drops its licence. */
 export function applicableAnswers(answers: EntityTypeAnswers): EntityTypeAnswers {
   const kept = questionsFor(answers.business).filter((field) => isAnswered(answers[field]))
+
   return Object.fromEntries(kept.map((field) => [field, answers[field]]))
 }
 
 function isAnswered(value: EntityTypeAnswers[Field]) {
   if (typeof value === 'string') return value.trim() !== ''
   if (Array.isArray(value)) return value.length > 0
+
   return value !== undefined
 }
 
@@ -60,11 +62,13 @@ const UNANSWERED: Record<Field, string> = {
 /** The questions this business asks that are still unanswered. */
 export function entityTypeProblems(answers: EntityTypeAnswers): FieldProblem<Field>[] {
   const unanswered = questionsFor(answers.business).filter((field) => !isAnswered(answers[field]))
+
   return unanswered.map((field) => ({ field, message: UNANSWERED[field] }))
 }
 
 export function entityTypeStatus(answers: EntityTypeAnswers): SectionStatus {
   if (!answers.business) return 'Not started'
+
   return entityTypeProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 
@@ -77,12 +81,14 @@ function completedBusiness(answers: EntityTypeAnswers) {
 export function completeKind(answers: EntityTypeAnswers): EntityKind | undefined {
   const business = completedBusiness(answers)
   if (business !== 'Fintech') return business
+
   return answers.licenceType && FINTECH_KIND[answers.licenceType]
 }
 
 /** The dashboard's Type, once the section is complete. */
 export function completeEntityType(answers: EntityTypeAnswers): Entity['type'] {
   const business = completedBusiness(answers)
+
   return business && ENTITY_TYPE[business]
 }
 

@@ -13,6 +13,7 @@ export const Route = createFileRoute('/_app/onboarding/$appId/')({
       .then((application) => ({ title: application.entityName }))
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 404) throw notFound()
+
         throw error
       }),
   component: OverviewRoute,
@@ -21,5 +22,6 @@ export const Route = createFileRoute('/_app/onboarding/$appId/')({
 function OverviewRoute() {
   const { appId } = Route.useParams()
   const { data: application } = useSuspenseQuery(applicationQuery(appId))
+
   return <ApplicationOverview application={application} />
 }

@@ -18,6 +18,7 @@ const SEGMENT: Record<SectionStatus, { bar: string; label: string }> = {
 
 export function ProgressCard({ application }: { application: Application }) {
   const titleId = useId()
+
   return (
     <section aria-labelledby={titleId} className="card grid grid-cols-[96px_minmax(0,1fr)] items-center gap-6 p-4">
       <Ring percent={sectionsPercent(sectionsComplete(application))} />
@@ -83,6 +84,7 @@ function Stages({ stages }: { stages: Stage[] }) {
     <ol aria-label="Application stages" className="flex gap-2 border-t border-line pt-4">
       {stages.map((stage, i) => {
         const current = i === 0
+
         return (
           <li key={stage.label} aria-current={current ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="mb-1 flex items-center gap-2">

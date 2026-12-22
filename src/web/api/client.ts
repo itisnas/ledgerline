@@ -32,6 +32,7 @@ function fillPath(path: string, params: PathParams = {}) {
   return path.replace(PATH_PARAM, (_, name: string) => {
     const value = params[name]
     if (value === undefined) throw new Error(`${path} needs a value for :${name}`)
+
     return encodeURIComponent(value)
   })
 }
@@ -39,16 +40,20 @@ function fillPath(path: string, params: PathParams = {}) {
 /** The query string for the endpoint's query parameters, e.g. "?q=mu+t". A missing value is a bug, so it throws. */
 function queryFor(endpoint: AnyEndpoint, params: PathParams = {}) {
   if (!endpoint.query) return ''
+
   const pairs = endpoint.query.map((name) => {
     const value = params[name]
     if (value === undefined) throw new Error(`${endpoint.path} needs a value for ?${name}`)
+
     return [name, value]
   })
+
   return `?${new URLSearchParams(pairs)}`
 }
 
 function urlFor(endpoint: AnyEndpoint, params?: PathParams) {
   const path = `${import.meta.env.BASE_URL}${API_PREFIX}${fillPath(endpoint.path, params)}${queryFor(endpoint, params)}`
+
   return new URL(path, location.origin).href
 }
 
@@ -57,6 +62,7 @@ function headersFor(method: Method, options: RequestOptions) {
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   // Every POST carries a key, so a retried write can never happen twice.
   if (method === 'POST') headers['Idempotency-Key'] = options.idempotencyKey ?? crypto.randomUUID()
+
   return headers
 }
 
@@ -65,6 +71,7 @@ async function toApiError(res: Response) {
   // Error bodies are part of the contract too: a malformed one is a backend bug.
   const problem = isJson ? Problem.parse(await res.json()) : undefined
   const retryAfter = Number(res.headers.get('Retry-After')) || undefined
+
   return new ApiError(res.status, problem, retryAfter)
 }
 
@@ -72,6 +79,7 @@ async function toApiError(res: Response) {
 function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unknown) {
   const result = endpoint.response.safeParse(json)
   if (result.success) return result.data
+
   throw new Error(`${endpoint.method} ${endpoint.path} answered with a body its contract doesn’t allow: ${result.error.message}`)
 }
 
@@ -82,7 +90,9 @@ async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: 
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
   })
+
   if (!res.ok) throw await toApiError(res)
+
   return checkResponse(endpoint, await res.json())
 }
 

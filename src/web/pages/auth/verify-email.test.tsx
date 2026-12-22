@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { signUp } from '@/web/api/auth'
 import { endpoints } from '@/contract'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -27,6 +27,7 @@ beforeEach(async () => {
     acceptedTerms: true,
   })
 })
+
 afterEach(() => server.resetHandlers())
 
 const loaded = () => screen.findByText('sam@northlightstudio.co.uk')

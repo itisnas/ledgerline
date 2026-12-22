@@ -56,6 +56,7 @@ function ClosedRow({ application }: { application: Application }) {
   const approved = application.status === 'Approved'
   const Icon = approved ? Building2 : ClipboardList
   const decided = dateOf(application.decidedAt, 'decision date')
+
   return (
     <TableRow>
       <TableHead scope="row" className="h-11 text-table font-medium text-ink">

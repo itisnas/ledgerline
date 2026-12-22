@@ -53,6 +53,7 @@ function useFrameState(state: 'loading' | 'ready' | 'error') {
     const frame = rootRef.current?.closest<HTMLElement>('[data-panel]')
     frame?.setAttribute('aria-busy', String(state === 'loading'))
   })
+
   return rootRef
 }
 
@@ -110,6 +111,7 @@ function SkeletonShown({ shownAtRef, children }: { shownAtRef: RefObject<number 
     // oxlint-disable-next-line react/immutability
     shownAtRef.current ??= performance.now()
   }, [shownAtRef])
+
   return (
     <div ref={rootRef} className="flex min-h-0 flex-1 flex-col">
       {children}
@@ -136,7 +138,9 @@ function Reveal({
 
   useEffect(() => {
     if (!hold) return
+
     const t = setTimeout(() => setHold(0), hold)
+
     return () => clearTimeout(t)
   }, [hold])
 
@@ -147,6 +151,7 @@ function Reveal({
       </SkeletonShown>
     )
   }
+
   return (
     <Ready fade={wasLoading}>
       {children}
@@ -156,6 +161,7 @@ function Reveal({
 
 function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
   const rootRef = useFrameState('ready')
+
   return (
     <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[120ms]')}>
       {children}
@@ -170,18 +176,21 @@ class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
   static getDerivedStateFromError() {
     return { failed: true }
   }
+
   retry = () => {
     this.props.onRetry?.()
     this.setState({ failed: false })
   }
   render() {
     if (!this.state.failed) return this.props.children
+
     return <PanelError what={this.props.what} onRetry={this.retry} />
   }
 }
 
 function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
   const rootRef = useFrameState('error')
+
   return (
     <div ref={rootRef} role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
       <CircleAlert aria-hidden="true" className="size-[18px] text-danger" />

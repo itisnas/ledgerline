@@ -18,6 +18,7 @@ const sharesLine = (owners: Owner[]) => owners.map(({ name, share }) => `${name}
 function captionOf(owners: Owner[], over: boolean) {
   const shares = owners.length > 0 ? `${sharesLine(owners)}.` : ''
   if (over) return shares
+
   return `${shares} Add anyone who owns or controls 25% or more.`.trim()
 }
 
@@ -40,6 +41,7 @@ export function OwnershipCard({ people, warningRef }: OwnershipCardProps) {
   const owners = ownersOf(people)
   const total = ownershipTotal(people)
   const over = total > 100
+
   return (
     <section aria-labelledby={titleId} className={cn('card flex flex-col gap-2 p-4 shadow-none', over && 'border-danger')}>
       <div className="flex items-center justify-between">
@@ -64,6 +66,7 @@ export function OwnershipCard({ people, warningRef }: OwnershipCardProps) {
 function runningTotalsOf(owners: Owner[]) {
   const totals: number[] = []
   for (const { share } of owners) totals.push((totals.at(-1) ?? 0) + share)
+
   return totals
 }
 
@@ -71,6 +74,7 @@ function runningTotalsOf(owners: Owner[]) {
 function OwnershipBar({ owners, total }: { owners: Owner[]; total: number }) {
   const scale = Math.max(total, 100)
   const runningTotals = runningTotalsOf(owners)
+
   return (
     <div aria-hidden="true" className="flex h-1.5 gap-0.5">
       {owners.map(({ id, share }, i) => (

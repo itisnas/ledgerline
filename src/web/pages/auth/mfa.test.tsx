@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_PASSWORD, endpoints } from '@/contract'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -21,6 +21,7 @@ beforeEach(async () => {
   reset()
   await signIn('andrew@acmecorp.co.uk')
 })
+
 afterEach(() => server.resetHandlers())
 
 const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })

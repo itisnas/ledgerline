@@ -20,6 +20,7 @@ type ErrorSummaryProps = { items: SummaryItem[]; ref: RefObject<HTMLElement | nu
 export function ErrorSummary({ items, ref }: ErrorSummaryProps) {
   const titleId = useId()
   if (items.length === 0) return null
+
   return (
     <section ref={ref} tabIndex={-1} role="alert" aria-labelledby={titleId} className="card overflow-hidden shadow-none outline-none">
       <div className="flex items-start gap-3 p-4">
@@ -51,6 +52,7 @@ function headingFor(count: number) {
 
 function SummaryLink({ item }: { item: SummaryItem }) {
   const Icon = item.icon
+
   return (
     <a href={`#${item.fieldId}`} className="error-summary-row" onClick={(event) => goToField(event, item.fieldId)}>
       <span className="error-summary-icon">
