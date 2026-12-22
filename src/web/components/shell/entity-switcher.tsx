@@ -19,6 +19,7 @@ const GROUPS: Group[] = ['Live', 'In onboarding', 'Inactive']
 const GROUP_OF: Record<EntityStatus, Group> = {
   Active: 'Live',
   Draft: 'In onboarding',
+  Submitted: 'In onboarding',
   'In review': 'In onboarding',
   'More information needed': 'In onboarding',
   Inactive: 'Inactive',

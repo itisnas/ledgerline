@@ -1,0 +1,137 @@
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, apiClient } from '@/web/api/client'
+import { DEMO_EMAIL, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
+import { ALL_DECLARED } from '@/domain/declarations'
+import { finishMuSections } from '@/test/finish-mu'
+import { signInAs } from '@/test/session'
+import { reset } from '../store/db'
+import { handlers } from './index'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+
+beforeEach(() => {
+  reset()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
+})
+
+afterEach(() => vi.useRealTimers())
+
+const saveDeclarations = (answers: DeclarationsAnswers, id = 'mu') => apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
+const submit = (id = 'mu') => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
+const failureOf = (call: Promise<unknown>) => call.then(() => undefined, (e: ApiError) => e)
+
+const statusOf = (application: Application, section = 'Declarations and review') => application.sections.find(({ name }) => name === section)?.status
+
+describe('PUT /applications/:id/sections/declarations', () => {
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failureOf(saveDeclarations(ALL_DECLARED))
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('is complete once all three are confirmed, in progress before then, and not started with none', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const one = await saveDeclarations({ accurate: true })
+    const all = await saveDeclarations(ALL_DECLARED)
+    const none = await saveDeclarations({ accurate: false, authorised: false, notPoliticallyExposed: false })
+
+    // Assert
+    expect([statusOf(one), statusOf(all), statusOf(none)]).toEqual(['In progress', 'Complete', 'Not started'])
+    expect(all.declarations).toEqual(ALL_DECLARED)
+  })
+
+  it('can’t be changed once the application is with compliance', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failureOf(saveDeclarations({ accurate: false }, 'kappa'))
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+
+  it('seeds Mu Trading with nothing confirmed', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const mu = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+
+    // Assert
+    expect([mu.declarations, statusOf(mu)]).toEqual([{}, 'Not started'])
+  })
+})
+
+describe('POST /applications/:id/submit', () => {
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failureOf(submit())
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('answers someone else’s application as missing', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+
+    // Act
+    const error = await failureOf(submit('mu'))
+
+    // Assert
+    expect(error?.status).toBe(404)
+  })
+
+  it('refuses while any section isn’t complete, and names them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await saveDeclarations(ALL_DECLARED)
+
+    // Act
+    const error = await failureOf(submit())
+
+    // Assert
+    expect(error?.status).toBe(422)
+    expect(error?.problem?.detail).toBe('Complete Company details, People, Verify your identity and Documents first.')
+  })
+
+  it('with every section complete, sends it to compliance: the application and its entity are Submitted', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await finishMuSections()
+    await saveDeclarations(ALL_DECLARED)
+
+    // Act
+    const submitted = await submit()
+    const entities = await apiClient.get(endpoints.entities)
+
+    // Assert
+    expect([submitted.status, submitted.submittedAt, submitted.sectionsFinishedAt]).toEqual(['Submitted', '2026-12-15T10:00:15.000Z', '2026-12-15T10:00:15.000Z'])
+    expect(entities.find((entity) => entity.id === 'mu')?.status).toBe('Submitted')
+  })
+
+  it('can’t be sent twice', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await finishMuSections()
+    await saveDeclarations(ALL_DECLARED)
+    await submit()
+
+    // Act
+    const error = await failureOf(submit())
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+})

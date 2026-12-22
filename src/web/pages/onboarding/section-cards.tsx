@@ -4,20 +4,23 @@ import type { Application, ApplicationSection } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '@/web/lib/sections'
-import { SECTION_ACTION } from './overview-copy'
+import { isEditable } from '@/domain/applications'
+import { SECTION_ACTION, VIEW_ACTION } from './overview-copy'
 
 /** Every section as a card, two to a row, in order. Sections can be done in any order. */
 export function SectionCards({ application }: { application: Application }) {
   return (
     <section aria-label="Sections" className="grid grid-cols-2 gap-3">
       {application.sections.map((section, i) => (
-        <SectionCard key={section.name} appId={application.id} section={section} number={i + 1} />
+        <SectionCard key={section.name} appId={application.id} section={section} number={i + 1} viewOnly={!isEditable(application)} />
       ))}
     </section>
   )
 }
 
-function SectionCard({ appId, section, number }: { appId: string; section: ApplicationSection; number: number }) {
+type SectionCardProps = { appId: string; section: ApplicationSection; number: number; viewOnly: boolean }
+
+function SectionCard({ appId, section, number, viewOnly }: SectionCardProps) {
   const { icon: Icon, step, description } = SECTIONS[section.name]
   const headingId = useId()
 
@@ -34,15 +37,18 @@ function SectionCard({ appId, section, number }: { appId: string; section: Appli
         <p className="text-table text-ink-muted">{description}</p>
         <div className="mt-2.5 flex items-center justify-between">
           <StatusBadge status={section.status} />
-          <SectionLink appId={appId} section={section} step={step} />
+          <SectionLink appId={appId} section={section} step={step} viewOnly={viewOnly} />
         </div>
       </div>
     </article>
   )
 }
 
-function SectionLink({ appId, section, step }: { appId: string; section: ApplicationSection; step: string }) {
-  const { label, primary } = SECTION_ACTION[section.status]
+type SectionLinkProps = { appId: string; section: ApplicationSection; step: string; viewOnly: boolean }
+
+/** What to do with the section: by its status, or only view it once the application is with compliance. */
+function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
+  const { label, primary } = viewOnly ? VIEW_ACTION : SECTION_ACTION[section.status]
 
   return (
     <Link

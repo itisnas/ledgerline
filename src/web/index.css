@@ -541,6 +541,9 @@
   .stage-dot-current {
     @apply border-2 border-primary-text bg-primary-tint text-primary-text shadow-[0_0_0_4px_var(--color-primary-tint)];
   }
+  .stage-dot-done {
+    @apply bg-primary-text text-surface;
+  }
   .stage-dot-later {
     @apply border-[1.5px] border-line bg-surface text-ink-muted;
   }

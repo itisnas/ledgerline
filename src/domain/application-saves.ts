@@ -1,10 +1,22 @@
 // What saving each onboarding section does to its application, and to the entity it's for.
 // The sections' own rules (what applies, what's missing, their status) live in their modules;
 // this is the one place that puts a section's result into the whole application.
-import type { Application, BusinessProfileAnswers, CompanyDetailsAnswers, DocumentsAnswers, Entity, EntityTypeAnswers, RegisteredCompany } from '@/contract'
+import type {
+  Application,
+  ApplicationStatus,
+  BusinessProfileAnswers,
+  CompanyDetailsAnswers,
+  DeclarationsAnswers,
+  DocumentsAnswers,
+  Entity,
+  EntityStatus,
+  EntityTypeAnswers,
+  RegisteredCompany,
+} from '@/contract'
 import { NEW_ENTITY, withSectionStatus } from './applications'
 import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
 import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from './company-details'
+import { applicableDeclarations, declarationsStatus } from './declarations'
 import { applicableDocuments, documentsStatus } from './documents'
 import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from './entity-type'
 import { identityStatus, type TrackedIdentity } from './identity'
@@ -69,7 +81,24 @@ export function withIdentity<A extends Application>(application: A, identity: Tr
   return withSectionStatus({ ...application, identity }, 'Verify your identity', identityStatus(identity))
 }
 
-/** An entity takes its application's name and type whenever the application is saved, so the two never disagree. */
+/** Saving Declarations: the three confirmations, and the section's status. */
+export function withDeclarations<A extends Application>(application: A, answers: DeclarationsAnswers): A {
+  const declarations = applicableDeclarations(answers)
+
+  return withSectionStatus({ ...application, declarations }, 'Declarations and review', declarationsStatus(declarations))
+}
+
+/** The entity's status for each of its application's. An approved application's entity is live. */
+const ENTITY_STATUS: Record<ApplicationStatus, EntityStatus> = {
+  Draft: 'Draft',
+  Submitted: 'Submitted',
+  'In review': 'In review',
+  'More information needed': 'More information needed',
+  Approved: 'Active',
+  Rejected: 'Rejected',
+}
+
+/** An entity takes its application's name, type and status whenever the application is saved, so the two never disagree. */
 export function matchingEntity<E extends Entity>(entity: E, application: Application): E {
-  return { ...entity, name: application.entityName, type: completeEntityType(application.entityType) }
+  return { ...entity, name: application.entityName, type: completeEntityType(application.entityType), status: ENTITY_STATUS[application.status] }
 }

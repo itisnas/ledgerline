@@ -208,3 +208,11 @@ Decided 21/12/26:
 - **Files are kept as a name, size and upload date**, never their contents, with the same file rule as Verify your identity (`domain/uploads`). A document left off the checklist isn't kept.
 - **The upload is simulated in the page:** it counts up for about a second, with a progress bar and Cancel, so the board's in-progress state can be shown; only then is the file saved.
 - **Mu Trading starts with no documents**, as on the overview board, which the first journey starts from. The Documents board shows a moment partway through it.
+
+## Slice 2.8: Review and submit
+- **The declarations are saved like any section:** each tick autosaves, and Section 7 is Complete once all three are confirmed. Submitting needs all seven sections Complete, the overview's rule, so "Submit application" works the same from the overview and from Section 7.
+- **Section 7 shows its summary whatever is done:** the board's line "Shown here once every section is complete" is left out of the intro. Before then, each card's status says what's left and Submit says "Complete all sections to submit".
+- **`POST /applications/:id/submit` answers 422 naming the sections that aren't complete**, and 409 once the application is with compliance. It marks the application Submitted and records when; sections count as finished then, unless they already were.
+- **An entity's status follows its application's** whenever the application is saved, from one table in `domain/application-saves`. The contract's entity statuses gain Submitted, which the spec lists for entities in onboarding.
+- **The proof of address shows its upload date**, not "dated" as on the board: the app keeps a file's name, size and upload date, never what the document says.
+- **Section pages have no read-only view yet:** once submitted, the overview's cards say View, but a section page still shows its form. A change there is refused (409) and the save bar says it couldn't be saved. No slice in the plan builds read-only section pages.

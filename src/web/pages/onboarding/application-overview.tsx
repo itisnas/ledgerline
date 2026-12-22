@@ -1,5 +1,5 @@
-import { Sparkles } from 'lucide-react'
-import { useId } from 'react'
+import { Clock, Sparkles } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { sectionsComplete } from '@/domain/applications'
 import { APPLICATION_SECTIONS, type Application } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
@@ -8,26 +8,27 @@ import { CopyField } from '@/web/components/copy-field'
 import { IconTip } from '@/web/components/icon-tip'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel, PanelEmpty } from '@/web/components/panel'
-import { formatDateTime } from '@/web/lib/format'
-import { draftNextSteps } from './overview-copy'
+import { formatDateTime, formatDayAndTime } from '@/web/lib/format'
+import { draftNextSteps, draftStages, submittedAtOf, submittedStages, SUBMITTED_NEXT_STEPS, type Stage } from './overview-copy'
 import { OverviewAside } from './overview-aside'
 import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
+import { COMPLETE_ALL_SECTIONS, SubmitApplication } from './submit-dialog'
 
-type LaterStatus = 'Submitted' | 'In review' | 'More information needed' | 'Approved' | 'Rejected'
+type LaterStatus = 'In review' | 'More information needed' | 'Approved' | 'Rejected'
 
 /** The overviews still to build, and the slice that builds each one. */
 const LATER: Record<LaterStatus, { what: string; slice: string }> = {
-  Submitted: { what: 'a submitted application', slice: '2.8' },
   'In review': { what: 'an application in review', slice: '2.9' },
   'More information needed': { what: 'an application that needs more information', slice: '2.9' },
   Rejected: { what: 'a rejected application', slice: '2.9' },
   Approved: { what: 'an approved application', slice: '3.8' },
 }
 
-/** /onboarding/:appId. Only the Draft overview is built so far; the others name their slice. */
+/** /onboarding/:appId. The Draft and Submitted overviews are built; the others name their slice. */
 export function ApplicationOverview({ application }: { application: Application }) {
   if (application.status === 'Draft') return <DraftOverview application={application} />
+  if (application.status === 'Submitted') return <SubmittedOverview application={application} />
 
   const { what, slice } = LATER[application.status]
 
@@ -44,28 +45,79 @@ export function ApplicationOverview({ application }: { application: Application 
 }
 
 function DraftOverview({ application }: { application: Application }) {
+  const view: OverviewView = {
+    when: `Last saved ${formatDateTime(application.savedAt)}`,
+    stages: draftStages(application),
+    current: 0,
+    nextSteps: draftNextSteps(application),
+  }
+
+  return (
+    <OverviewLayout application={application} view={view}>
+      <SubmitRow application={application} />
+    </OverviewLayout>
+  )
+}
+
+/** With compliance, waiting for an analyst (canvas OnbSubmitted). */
+function SubmittedOverview({ application }: { application: Application }) {
+  const submittedAt = formatDayAndTime(submittedAtOf(application))
+  const view: OverviewView = {
+    when: `Submitted ${submittedAt}`,
+    stages: submittedStages(application),
+    current: 1,
+    nextSteps: SUBMITTED_NEXT_STEPS,
+  }
+
+  const received = (
+    <div className="info-banner">
+      <Clock aria-hidden="true" className="size-4 shrink-0 text-info" />
+      <span>
+        We’ve received your application. A compliance analyst will pick it up shortly, and we’ll email you when there’s news. Submitted {submittedAt}.
+      </span>
+    </div>
+  )
+
+  return <OverviewLayout application={application} view={view} banner={received} />
+}
+
+/** What an overview's status changes: its header's time, its stages and what happens next. */
+type OverviewView = { when: string; stages: Stage[]; current: number; nextSteps: string[] }
+
+type OverviewLayoutProps = {
+  application: Application
+  view: OverviewView
+  /** Under the header: what the status means for the client. */
+  banner?: ReactNode
+  /** Under the sections, e.g. the Submit row. */
+  children?: ReactNode
+}
+
+/** The header, progress, sections and end column every overview shares. */
+function OverviewLayout({ application, view, banner, children }: OverviewLayoutProps) {
   return (
     <>
       <PageHeader
         title={application.entityName}
-        badge={<StatusBadge status="Draft" />}
-        subtitle={<HeaderFacts application={application} />}
+        badge={<StatusBadge status={application.status} />}
+        subtitle={<HeaderFacts application={application} when={view.when} />}
         actions={<ExploreBanking />}
       />
+      {banner}
       <div className="overview-grid">
         <div className="flex flex-col gap-4">
-          <ProgressCard application={application} />
+          <ProgressCard application={application} stages={view.stages} current={view.current} />
           <SectionCards application={application} />
-          <SubmitRow allDone={sectionsComplete(application) === APPLICATION_SECTIONS} />
+          {children}
         </div>
-        <OverviewAside contact={application.contact} nextSteps={draftNextSteps(application)} />
+        <OverviewAside contact={application.contact} nextSteps={view.nextSteps} />
       </div>
     </>
   )
 }
 
-/** The reference to copy, the entity type once chosen, and when it was last saved. */
-function HeaderFacts({ application }: { application: Application }) {
+/** The reference to copy, the entity type once chosen, and when it was last saved or submitted. */
+function HeaderFacts({ application, when }: { application: Application; when: string }) {
   return (
     <span className="flex items-center gap-2.5">
       <CopyField value={application.reference} label="application ID" />
@@ -76,7 +128,7 @@ function HeaderFacts({ application }: { application: Application }) {
         </>
       )}
       <span aria-hidden="true">·</span>
-      <span>Last saved {formatDateTime(application.savedAt)}</span>
+      <span>{when}</span>
     </span>
   )
 }
@@ -92,19 +144,13 @@ function ExploreBanking() {
   )
 }
 
-/** Disabled until every section is done; submitting itself arrives in slice 2.8. */
-function SubmitRow({ allDone }: { allDone: boolean }) {
-  const reason = allDone ? 'Submitting arrives in slice 2.8.' : 'Complete all sections to submit'
-  const reasonId = useId()
+/** Disabled until every section is done, and says why; then it asks before submitting. */
+function SubmitRow({ application }: { application: Application }) {
+  const allDone = sectionsComplete(application) === APPLICATION_SECTIONS
 
   return (
     <div className="flex items-center justify-end gap-3">
-      <span id={reasonId} className="text-table text-ink-muted">
-        {reason}
-      </span>
-      <Button disabled focusableWhenDisabled aria-describedby={reasonId}>
-        Submit application
-      </Button>
+      <SubmitApplication application={application} reason={allDone ? undefined : COMPLETE_ALL_SECTIONS} />
     </div>
   )
 }

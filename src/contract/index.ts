@@ -3,6 +3,7 @@
 // the one place a shape is written. The OpenAPI document is built from it too (./openapi.ts).
 // One file per area; everything is imported from '@/contract'.
 export * from './applications'
+export * from './declarations'
 export * from './demo'
 export * from './endpoints'
 export * from './entities'

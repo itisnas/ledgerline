@@ -34,12 +34,22 @@ export function formatDateTime(when: string | number) {
   return `${dateFormat.format(date)} at ${ukTime.format(date)}`
 }
 
+const isToday = (date: Date) => dateFormat.format(date) === dateFormat.format(new Date())
+
 /** When something was saved: the UK time today ("14:20"), or the date and time before then. */
 export function formatSavedAt(iso: string) {
   const date = new Date(iso)
-  if (dateFormat.format(date) !== dateFormat.format(new Date())) return formatDateTime(iso)
+  if (!isToday(date)) return formatDateTime(iso)
 
   return ukTime.format(date)
+}
+
+/** When something happened: "today at 14:31", or the date and time before today. */
+export function formatDayAndTime(iso: string) {
+  const date = new Date(iso)
+  if (!isToday(date)) return formatDateTime(iso)
+
+  return `today at ${ukTime.format(date)}`
 }
 
 /** A count and its word, e.g. "1 sub-account", "2 items". */
@@ -76,6 +86,9 @@ export function formatList(items: string[]) {
 }
 
 const lowerFirst = (phrase: string) => phrase.charAt(0).toLowerCase() + phrase.slice(1)
+
+/** The phrase starting a sentence: "Today at 14:31". */
+export const upperFirst = (phrase: string) => phrase.charAt(0).toUpperCase() + phrase.slice(1)
 
 /** Phrases joined into one sentence, each after the first lower-cased, e.g. "Director and signatory". */
 export function sentenceList([first = '', ...rest]: string[]) {
