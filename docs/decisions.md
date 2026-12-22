@@ -193,3 +193,11 @@ Decided 21/12/26:
 - **Demo controls follow the same split:** how an update changes the settings or health, and when a scheduled outage is down or over, are domain rules (`demo-controls`). How the mock fails while down, degraded or flaky stays in `server/health.ts`, since it's the fake backend's behaviour, not the bank's.
 - **Sam may sign up again** (the scripted sign-up journey) stays in the sign-up handler: it's about the demo's seed data, not a banking rule.
 - **Seeds share their common fields** through named defaults (`SOMEONE_ELSE`, `ANDREWS`), not a library: the demo's data is scripted, so every value is still written out where it differs. Faker can come when a slice needs bulk data such as payments.
+
+## Slice 2.6: Verify your identity
+- **A passport is its photo page only;** a driving licence and a national ID card ask for front and back (canvas OnbS5Identity).
+- **Files are kept as a name and a size, never their contents.** The demo runs in the browser and stores everything in localStorage, so the upload shows a drawn ID card as its thumbnail. The type (JPG, PNG, PDF) and the 10 MB limit are checked by the same domain rule in the page and the API.
+- **The selfie is a mock camera:** Capture takes a placeholder picture and keeps the time it was taken. "Use my phone instead" is left out; the aside still says you can finish from the link in your email.
+- **Your own check runs on the same clock as everyone else's:** Submitted, then Verified after 15 s (5× faster at Fast speed), or Failed when Demo controls say so. A failed check says why and can be submitted again.
+- **Your People card shows your identity check**, derived from Section 5 when the application is read, so the two can't disagree. Its caption sends you back to Verify your identity rather than offering a link. People's ID check statuses have no "Submitted", so while your check runs the card says In progress, as it does for anyone mid-check; Section 5's badge says Submitted, as on the canvas.
+- **Changing the document clears the uploads**, so a licence's front is never kept as a passport's photo page.

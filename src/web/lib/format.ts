@@ -56,3 +56,28 @@ export function initialsOf(name: string) {
     .slice(0, 2)
     .toUpperCase()
 }
+
+const MB = 1024 * 1024
+
+const megabytes = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 })
+
+/** A file's size as the canvas writes it, e.g. "1.8 MB", or "47 KB" for one under a megabyte. */
+export function formatFileSize(bytes: number) {
+  if (bytes < MB) return `${Math.round(bytes / 1024)} KB`
+
+  return `${megabytes.format(bytes / MB)} MB`
+}
+
+const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' })
+
+/** Items joined as a sentence would, e.g. "France, Germany and Japan". */
+export function formatList(items: string[]) {
+  return listFormat.format(items)
+}
+
+const lowerFirst = (phrase: string) => phrase.charAt(0).toLowerCase() + phrase.slice(1)
+
+/** Phrases joined into one sentence, each after the first lower-cased, e.g. "Director and signatory". */
+export function sentenceList([first = '', ...rest]: string[]) {
+  return formatList([first, ...rest.map(lowerFirst)])
+}

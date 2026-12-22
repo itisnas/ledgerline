@@ -1,13 +1,14 @@
 import type { ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
 import type { SignUpDetails } from '@/domain/accounts'
 import type { TrackedPerson } from '@/domain/id-checks'
+import type { TrackedIdentity } from '@/domain/identity'
 import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
 import { SEED_APPLICATIONS } from '../seeds/applications'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 8
+const DB_VERSION = 9
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -15,7 +16,7 @@ export type StoredResponse = { status: number; body: unknown }
 export type StoredActivity = { id: string; entityId: string; message: string; at: string; tone: ActivityTone }
 
 /** An application as stored: with the one user who sees it, and each person's ID check end while it is under way. */
-export type StoredApplication = Application & { userId: string; people: TrackedPerson[] }
+export type StoredApplication = Application & { userId: string; people: TrackedPerson[]; identity: TrackedIdentity }
 
 /** An entity as stored: with the one user who sees it. */
 export type StoredEntity = Entity & { userId: string }
@@ -65,7 +66,7 @@ function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
 
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details, version 8 no identity check.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

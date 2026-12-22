@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import type { Problem } from '@/contract'
+import type { FieldProblem } from '@/domain/field-problem'
 
 type ProblemDetails = { detail?: string; errors?: Record<string, string> }
 
@@ -11,6 +12,13 @@ export function problem(status: number, title: string, details: ProblemDetails =
     status,
     headers: { 'Content-Type': 'application/problem+json', ...headers },
   })
+}
+
+/** A 422 naming each field to fix. */
+export function invalidFields(title: string, problems: FieldProblem<string>[]) {
+  const errors = Object.fromEntries(problems.map(({ field, message }) => [field, message]))
+
+  return problem(422, title, { errors })
 }
 
 /** Retry-After tells the client when it is worth trying again. */

@@ -1,4 +1,5 @@
 import { APPLICATION_SECTIONS, SectionName, type Application, type ApplicationSection, type ApplicationStatus, type Entity, type SectionStatus } from '@/contract'
+import { NO_IDENTITY } from './identity'
 
 /** Still with the client or compliance: not yet approved or rejected. */
 export type OpenStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed'
@@ -71,6 +72,7 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
     sections: SectionName.options.map((name) => ({ name, status: 'Not started' })),
     requests: [],
     people: [],
+    identity: NO_IDENTITY,
     contact: ONBOARDING_CONTACT,
   }
 }

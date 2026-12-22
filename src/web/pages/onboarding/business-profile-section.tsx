@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Banknote, Coins, Factory, Globe, Hash, NotebookPen, Target, type LucideIcon } from 'lucide-react'
+import { formatList } from '@/web/lib/format'
 import { apiClient } from '@/web/api/client'
 import { applicableBusinessProfile, businessProfileProblems, changedBusinessProfile, type BusinessProfileField } from '@/domain/business-profile'
 import {
@@ -59,7 +60,7 @@ function purposeCodeHelp(countries: readonly Country[] = []) {
   const named = PURPOSE_CODE_COUNTRIES.filter(({ country }) => countries.includes(country)).map(({ inSentence }) => inSentence)
   if (named.length === 0) return undefined
 
-  const list = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(named)
+  const list = formatList(named)
 
   return `Payments to ${list} need a purpose code. We’ll ask for it when you pay.`
 }

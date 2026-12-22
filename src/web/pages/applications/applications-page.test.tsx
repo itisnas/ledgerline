@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
@@ -17,7 +17,10 @@ const server = setupServer(...handlers)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  vi.useRealTimers()
+})
 beforeEach(() => reset())
 
 const loaded = () => screen.findByRole('heading', { level: 1, name: 'Applications' }).then(() => screen.findByRole('table', { name: 'Closed' }))
@@ -102,6 +105,24 @@ describe('Applications', () => {
     expect(within(mu).getByText('5 sections to finish, and Amara hasn’t opened the ID check link yet.')).toBeDefined()
     expect(within(mu).getByText('ID checks · 1 of 4 verified')).toBeDefined()
     expect(within(mu).getByText('Link sent 12/12/26 · not opened')).toBeDefined()
+  })
+
+  it('when your own check fails, Mu Trading says to try again in Verify your identity, not to send a link', async () => {
+    // Arrange
+    vi.useFakeTimers({ toFake: ['Date'] })
+    await signInAs(DEMO_EMAIL.andrew)
+    await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
+    const answers = { document: 'Passport', front: { name: 'passport.jpg', size: 1000 }, selfieAt: '2026-12-15T09:59:00Z' } as const
+    await apiClient.send(endpoints.saveIdentity, answers, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: 'mu' } })
+    vi.setSystemTime(Date.now() + 15_000)
+
+    // Act
+    renderApp(<ApplicationsPage />)
+    await loaded()
+
+    // Assert
+    expect(within(card('Mu Trading')).getByText('Your check failed. Try again in Verify your identity.')).toBeDefined()
   })
 
   it('“Continue” on a draft opens its first unfinished section', async () => {

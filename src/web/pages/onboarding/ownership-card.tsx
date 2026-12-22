@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react'
+import { formatList } from '@/web/lib/format'
 import { useId, type Ref } from 'react'
 import type { ApplicationPerson } from '@/contract'
 import { ownershipTotal, personName } from '@/domain/people'
@@ -22,11 +23,9 @@ function captionOf(owners: Owner[], over: boolean) {
   return `${shares} Add anyone who owns or controls 25% or more.`.trim()
 }
 
-const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' })
-
 /** "Ownership adds up to 110%. Check Kenji Mori’s and Amara Kowalski’s shares, then save." */
 function overWarning(owners: Owner[], total: number) {
-  return `Ownership adds up to ${total}%. Check ${listFormat.format(owners.map(({ name }) => `${name}’s`))} shares, then save.`
+  return `Ownership adds up to ${total}%. Check ${formatList(owners.map(({ name }) => `${name}’s`))} shares, then save.`
 }
 
 type OwnershipCardProps = {

@@ -49,7 +49,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   'Verify your identity': {
     step: 'verify-identity',
-    slice: '2.6',
     hint: 'Your own ID and a quick selfie.',
     description: 'Your own ID document and a quick selfie.',
     short: 'Identity',

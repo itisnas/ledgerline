@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, initialsOf } from './format'
+import { formatDate, formatFileSize, initialsOf } from './format'
 
 describe('formatDate', () => {
   it('shows the UK date, wherever the viewer is', () => {
@@ -18,5 +18,15 @@ describe('initialsOf', () => {
 
     // Assert
     expect(initials).toBe('MA')
+  })
+})
+
+describe('formatFileSize', () => {
+  it('shows megabytes to one place, and smaller files in kilobytes', () => {
+    // Act
+    const sizes = [formatFileSize(1_887_437), formatFileSize(10 * 1024 * 1024), formatFileSize(48_000)]
+
+    // Assert
+    expect(sizes).toEqual(['1.8 MB', '10 MB', '47 KB'])
   })
 })

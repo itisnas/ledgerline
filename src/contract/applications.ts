@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { BusinessProfileAnswers, CompanyDetailsAnswers, EntityTypeAnswers } from './onboarding'
+import { Identity } from './identity'
 import { ApplicationPerson } from './people'
 import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared'
-
 
 export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
 export type SectionStatus = z.infer<typeof SectionStatus>
@@ -56,6 +56,7 @@ export const Application = z
     sections: z.array(ApplicationSection).length(APPLICATION_SECTIONS),
     requests: z.array(InfoRequest),
     people: z.array(ApplicationPerson),
+    identity: Identity.describe('Section 5. The signed-in user’s card in People shows this check.'),
     contact: Contact.describe('The client’s onboarding contact at Ledgerline.'),
   })
   .describe('An onboarding application: what the client has filled in, and where compliance is with it.')

@@ -4,7 +4,7 @@ import { personProblems } from '@/domain/people'
 import { withPeople } from '@/domain/application-saves'
 import type { StoredApplication } from '../store/db'
 import { latency, route, routeWithBody } from '../http'
-import { problem } from '../responses'
+import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import { demoSettings } from '../store/demo'
 import { withEditable } from '../guards'
@@ -14,9 +14,7 @@ function invalid(details: PersonDetails) {
   const problems = personProblems(details)
   if (problems.length === 0) return undefined
 
-  const errors = Object.fromEntries(problems.map(({ field, message }) => [field, message]))
-
-  return problem(422, 'Some details need fixing', { errors })
+  return invalidFields('Some details need fixing', problems)
 }
 
 function savePeople(id: string, change: (people: TrackedPerson[]) => TrackedPerson[]) {
