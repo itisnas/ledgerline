@@ -66,6 +66,8 @@ test('sidebar fills the height and collapses to a remembered 72px rail', async (
   expect((await nav.boundingBox())!.width).toBe(72)
   await page.reload()
   expect((await nav.boundingBox())!.width).toBe(72)
+  // The shell draws before the page loads; hover once it has, as the starting shell is replaced then.
+  await expect(page.getByRole('button', { name: /^Switch entity, current: Acme Corp/ })).toBeVisible()
   // Rail items keep an accessible name and show a tooltip.
   await nav.getByRole('link', { name: 'Trades' }).hover()
   await expect(page.getByRole('tooltip')).toHaveText('Trades')

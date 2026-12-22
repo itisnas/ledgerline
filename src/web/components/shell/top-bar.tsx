@@ -8,6 +8,7 @@ import { IconTip } from '@/web/components/icon-tip'
 import { ThemeSwitch } from '@/web/components/theme-switch'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { Button } from '@/web/components/button'
+import { Skeleton } from '@/web/components/panel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,7 +90,43 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   )
 }
 
-export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEntity }) {
+type TopBarProps = {
+  crumbs: Crumb[]
+  entity?: ShellEntity
+  /** In the loading shell: Demo and the avatar only show, with the signed-in name once it's known. */
+  still?: { name?: string }
+}
+
+/** Demo controls and the account menu: both act on the entity and the session. */
+function SessionControls({ entity }: { entity?: ShellEntity }) {
+  return (
+    <>
+      <DemoControls entity={entity} />
+      <AvatarMenu entity={entity} />
+    </>
+  )
+}
+
+/**
+ * Their look in the loading shell, the same size, so nothing moves: the avatar's initial once the session is known,
+ * a skeleton before. Nothing opens, since that shell and anything open in it are about to be replaced.
+ */
+function StillPlaces({ name }: { name?: string }) {
+  return (
+    <>
+      <span aria-hidden="true" className="demo-pill demo-trigger">Demo</span>
+      {name ? (
+        <span aria-hidden="true">
+          <Avatar name={name} />
+        </span>
+      ) : (
+        <Skeleton className="size-8 shrink-0 rounded-full" />
+      )}
+    </>
+  )
+}
+
+export function TopBar({ crumbs, entity, still }: TopBarProps) {
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
       <Breadcrumb crumbs={crumbs} />
@@ -105,8 +142,7 @@ export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEnti
           </Button>
         </IconTip>
         <ThemeToggle />
-        <DemoControls entity={entity} />
-        <AvatarMenu entity={entity} />
+        {still ? <StillPlaces name={still.name} /> : <SessionControls entity={entity} />}
       </div>
       <StatusBanner />
     </header>

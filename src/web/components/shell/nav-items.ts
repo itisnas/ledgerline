@@ -15,7 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import type { ShellEntity } from '@/web/lib/static-shell'
+import { APPROVALS } from '@/web/lib/static-shell'
 
 /** A section of the app that pages belong under, e.g. an application's overview is under Applications. */
 export type Trail = 'applications'
@@ -39,14 +39,14 @@ export const GLOBAL_ITEMS: NavItem[] = [
 ]
 
 /** Sidebar items at the entity level: one entity's banking screens, in the spec's order. */
-export function entityItems(entity: ShellEntity): NavItem[] {
-  const params = { entityId: entity.id }
+export function entityItems(entityId: string): NavItem[] {
+  const params = { entityId }
 
   return [
     { label: 'Dashboard', icon: LayoutDashboard, link: linkOptions({ to: '/e/$entityId', params }), exact: true },
     { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/e/$entityId/accounts', params }) },
     { label: 'Payments', icon: ArrowUpRight, link: linkOptions({ to: '/e/$entityId/payments', params }) },
-    { label: 'Approvals', icon: CheckCheck, link: linkOptions({ to: '/e/$entityId/approvals', params }), count: entity.approvals },
+    { label: 'Approvals', icon: CheckCheck, link: linkOptions({ to: '/e/$entityId/approvals', params }), count: APPROVALS[entityId] },
     { label: 'Trades', icon: ArrowLeftRight, link: linkOptions({ to: '/e/$entityId/trades', params }) },
     { label: 'Transactions', icon: List, link: linkOptions({ to: '/e/$entityId/transactions', params }) },
     { label: 'Bills', icon: Receipt, link: linkOptions({ to: '/e/$entityId/bills', params }) },

@@ -1,16 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronsUpDown } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useConnection, type ConnectionStatus } from '@/web/api/connection'
-import type { Entity } from '@/contract'
-import { entitiesQuery, isApplication } from '@/web/api/entities'
 import { CountBadge } from '@/web/components/badges'
 import { Logo, LogoMark } from '@/web/components/logo'
+import { Skeleton } from '@/web/components/panel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/web/components/tooltip'
 import { PopoverTrigger } from '@/web/components/popover'
-import { plural } from '@/web/lib/format'
-import type { ShellEntity } from '@/web/lib/static-shell'
 import { cn } from '@/web/lib/utils'
 import { EntitySwitcher } from './entity-switcher'
 import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem, type Trail } from './nav-items'
@@ -63,19 +59,24 @@ function EntityTile({ name }: { name: string }) {
   )
 }
 
-function SwitcherCard({ name, caption }: { name: string; caption: string }) {
-  const card = (
-    <button
-      type="button"
-      aria-label={`Switch entity, current: ${name}, ${caption}`}
-      className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.75 text-start hover:bg-paper"
-    >
+/** What the card shows: the entity's tile, name and caption. */
+function CardFace({ name, caption }: Card) {
+  return (
+    <>
       <EntityTile name={name} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="truncate text-table font-semibold">{name}</span>
         <span className="min-h-4 text-caption text-ink-muted">{caption}</span>
       </span>
       <ChevronsUpDown aria-hidden="true" className="size-4 text-ink-muted" />
+    </>
+  )
+}
+
+function SwitcherCard({ name, caption }: Card) {
+  const card = (
+    <button type="button" aria-label={`Switch entity, current: ${name}, ${caption}`} className="entity-card text-start hover:bg-paper">
+      <CardFace name={name} caption={caption} />
     </button>
   )
 
@@ -86,36 +87,83 @@ function SwitcherCard({ name, caption }: { name: string; caption: string }) {
   )
 }
 
-function FullHeader({ name, caption }: { name: string; caption: string }) {
-  return (
-    <>
-      <Link to="/" aria-label="Ledgerline home" className="flex h-8 items-center self-start rounded-md px-1.5">
-        <Logo />
-      </Link>
-      <SwitcherCard name={name} caption={caption} />
-    </>
-  )
-}
-
-function RailHeader({ name }: { name: string }) {
-  return (
-    <>
+function LogoLink({ rail }: { rail: boolean }) {
+  if (rail) {
+    return (
       <Link to="/" aria-label="Ledgerline home" className="grid h-8 place-items-center rounded-md">
         <LogoMark />
       </Link>
-      <EntitySwitcher side="inline-end">
-        <RailTip rail label={name}>
-          <PopoverTrigger
-            render={
-              <button type="button" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
-                <EntityTile name={name} />
-              </button>
-            }
-          />
-        </RailTip>
-      </EntitySwitcher>
-    </>
+    )
+  }
+
+  return (
+    <Link to="/" aria-label="Ledgerline home" className="flex h-8 items-center self-start rounded-md px-1.5">
+      <Logo />
+    </Link>
   )
+}
+
+function RailCard({ name }: { name: string }) {
+  return (
+    <EntitySwitcher side="inline-end">
+      <RailTip rail label={name}>
+        <PopoverTrigger
+          render={
+            <button type="button" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
+              <EntityTile name={name} />
+            </button>
+          }
+        />
+      </RailTip>
+    </EntitySwitcher>
+  )
+}
+
+/** The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives. */
+function CardPlaceholder({ rail }: { rail: boolean }) {
+  if (rail) return <Skeleton className="mt-1 size-8 rounded-lg" />
+
+  return (
+    <span aria-hidden="true" className="entity-card">
+      <Skeleton className="size-8 shrink-0 rounded-lg" />
+      <span className="flex flex-1 flex-col gap-px">
+        <span className="flex h-5 items-center">
+          <Skeleton className="h-3.5 w-24" />
+        </span>
+        <span className="flex h-4 items-center">
+          <Skeleton className="h-3 w-16" />
+        </span>
+      </span>
+    </span>
+  )
+}
+
+export type Card = { name: string; caption: string }
+
+/** The entity card, which waits for `card`: it's missing while the entity's details load. */
+/** The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it. */
+function StillCard({ rail, card }: { rail: boolean; card: Card }) {
+  if (rail) {
+    return (
+      <span aria-hidden="true" className="mt-1">
+        <EntityTile name={card.name} />
+      </span>
+    )
+  }
+
+  return (
+    <span aria-hidden="true" className="entity-card">
+      <CardFace name={card.name} caption={card.caption} />
+    </span>
+  )
+}
+
+function EntityCard({ rail, card, still }: { rail: boolean; card?: Card; still?: boolean }) {
+  if (!card) return <CardPlaceholder rail={rail} />
+  if (still) return <StillCard rail={rail} card={card} />
+  if (rail) return <RailCard name={card.name} />
+
+  return <SwitcherCard name={card.name} caption={card.caption} />
 }
 
 function HealthLine({ rail }: { rail: boolean }) {
@@ -151,8 +199,12 @@ function CollapseButton({ rail, onToggle }: { rail: boolean; onToggle: () => voi
 }
 
 type SidebarProps = {
-  /** The entity whose banking screens are open; none at the global level. */
-  entity?: ShellEntity
+  /** The entity whose banking screens are open, known from the address; none at the global level. */
+  entityId?: string
+  /** The entity card's lines; missing while they load. */
+  card?: Card
+  /** In the loading shell: the card only shows, since that shell and an open switcher are about to be replaced. */
+  still?: boolean
   rail: boolean
   /** Absent when the window is too narrow for the full sidebar. */
   onToggleRail?: () => void
@@ -160,25 +212,14 @@ type SidebarProps = {
   trail?: Trail
 }
 
-/** "14 entities", or "1 application" while none is live yet (first-time board). */
-function entitiesCaption(entities: Entity[]) {
-  const count = entities.length
-  if (entities.every(isApplication)) return plural(count, 'application')
-
-  return `${count} ${count === 1 ? 'entity' : 'entities'}`
-}
-
-export function Sidebar({ entity, rail, onToggleRail, trail }: SidebarProps) {
-  const name = entity?.name ?? 'All entities'
-  const { data: entities } = useQuery(entitiesQuery())
-  // Blank until the list loads; the caption line keeps its height either way.
-  const caption = entity?.role ?? (entities ? entitiesCaption(entities) : '')
-  const items = entity ? entityItems(entity) : GLOBAL_ITEMS
+export function Sidebar({ entityId, card, still, rail, onToggleRail, trail }: SidebarProps) {
+  const items = entityId ? entityItems(entityId) : GLOBAL_ITEMS
 
   return (
     <nav aria-label="Main" className={cn('sidebar', rail ? 'w-18 items-center' : 'w-60')}>
       {onToggleRail && <CollapseButton rail={rail} onToggle={onToggleRail} />}
-      {rail ? <RailHeader name={name} /> : <FullHeader name={name} caption={caption} />}
+      <LogoLink rail={rail} />
+      <EntityCard rail={rail} card={card} still={still} />
 
       <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
         {items.map((item) => (

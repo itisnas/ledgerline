@@ -13,7 +13,7 @@ import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { ResetDemo } from './reset-demo'
 
 const server = setupServer(...handlers)
-const acme: ShellEntity = { id: 'acme', name: 'Acme Corp', role: 'Administrator', approvals: 4 }
+const acme: ShellEntity = { id: 'acme', name: 'Acme Corp', role: 'Administrator' }
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())

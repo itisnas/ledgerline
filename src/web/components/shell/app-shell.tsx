@@ -1,29 +1,124 @@
-import type { ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useParams, useRouter, useRouterState } from '@tanstack/react-router'
+import { createElement, type ReactNode } from 'react'
 import { TooltipProvider } from '@/web/components/tooltip'
-import { useRouteMeta } from '@/web/lib/route-meta'
+import { useRouteMeta, type Crumb } from '@/web/lib/route-meta'
+import type { Entity } from '@/contract'
+import { entitiesQuery, isApplication } from '@/web/api/entities'
+import { meQuery } from '@/web/api/session'
+import { plural } from '@/web/lib/format'
 import type { ShellEntity } from '@/web/lib/static-shell'
 import { ActionBarHost } from './action-bar'
-import { Sidebar } from './sidebar'
+import { Sidebar, type Card } from './sidebar'
 import { breadcrumbFor } from './breadcrumb'
+import type { Trail } from './nav-items'
 import { TopBar } from './top-bar'
 import { useSidebarRail } from './use-sidebar-rail'
 
-export function AppShell({ entity, children }: { entity?: ShellEntity; children: ReactNode }) {
+type ShellProps = {
+  entity?: ShellEntity
+  /** The entity's id on its own: while it loads, the address gives the id before its details arrive. */
+  entityId?: string
+  card?: Card
+  crumbs: Crumb[]
+  trail?: Trail
+  /**
+   * The loading shell, which the real one replaces: its main area is marked busy, and the card, Demo and
+   * avatar only show (with the signed-in name, once known), as anything opened in them would close.
+   */
+  loading?: { name?: string }
+  children?: ReactNode
+}
+
+function Shell({ entity, entityId, card, crumbs, trail, loading, children }: ShellProps) {
   const { rail, toggle } = useSidebarRail()
-  const { title, trail, parent } = useRouteMeta()
 
   return (
     <TooltipProvider delay={300}>
       <div className="flex min-h-screen">
-        <Sidebar entity={entity} rail={rail} onToggleRail={toggle} trail={trail} />
+        <Sidebar entityId={entityId} card={card} still={loading !== undefined} rail={rail} onToggleRail={toggle} trail={trail} />
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <TopBar crumbs={breadcrumbFor(entity, title, trail, parent)} entity={entity} />
+          <TopBar crumbs={crumbs} entity={entity} still={loading} />
           <ActionBarHost>
-            <main className="mx-auto flex w-full max-w-360 flex-1 flex-col gap-6 p-6">{children}</main>
+            <main
+              aria-busy={loading ? true : undefined}
+              aria-label={loading ? 'Loading Ledgerline' : undefined}
+              className="mx-auto flex w-full max-w-360 flex-1 flex-col gap-6 p-6"
+            >
+              {children}
+            </main>
             <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">Portfolio recreation. All data is fictional.</footer>
           </ActionBarHost>
         </div>
       </div>
     </TooltipProvider>
   )
+}
+
+/** "14 entities", or "1 application" while none is live yet (first-time board). */
+function entitiesCaption(entities: Entity[]) {
+  const count = entities.length
+  if (entities.every(isApplication)) return plural(count, 'application')
+
+  return `${count} ${count === 1 ? 'entity' : 'entities'}`
+}
+
+/** The entity card from what's known: the entity's name and role, nothing while only its id is, or across all of them, how many. */
+function cardOf(entity: ShellEntity | undefined, entityId: string | undefined, entities: Entity[] | undefined): Card | undefined {
+  if (entity) return { name: entity.name, caption: entity.role }
+  if (entityId) return undefined
+
+  // Blank until the list loads; the caption line keeps its height either way.
+  return { name: 'All entities', caption: entities ? entitiesCaption(entities) : '' }
+}
+
+export function AppShell({ entity, children }: { entity?: ShellEntity; children: ReactNode }) {
+  const { title, trail, parent } = useRouteMeta()
+  const { data: entities } = useQuery(entitiesQuery())
+  const card = cardOf(entity, entity?.id, entities)
+
+  return (
+    <Shell entity={entity} entityId={entity?.id} card={card} crumbs={breadcrumbFor(entity, title, trail, parent)} trail={trail}>
+      {children}
+    </Shell>
+  )
+}
+
+/**
+ * The shell while a page loads: on a refresh, or opening an entity whose code or data isn't here yet.
+ * What needs no API draws at once (logo, nav, bell, theme toggle, footer), and so does what's already
+ * cached; the rest (entity card, avatar) holds its place until it arrives. Nothing in it opens.
+ */
+export function StartingShell() {
+  const { entityId } = useParams({ strict: false })
+  const queryClient = useQueryClient()
+  // Read, never watched: a watcher's unmount cancels a request in flight, and the loader waiting on it fails.
+  const me = queryClient.getQueryData(meQuery().queryKey)
+  const entities = queryClient.getQueryData(entitiesQuery().queryKey)
+  const entity = entities?.find((e) => e.id === entityId)
+  const page = usePage()
+  // The root and entity routes' own loading view is this shell, so only a page's own view goes inside it.
+  const pageLoading = page?.pendingComponent === StartingShell ? undefined : page?.pendingComponent
+
+  return (
+    <Shell
+      entity={entity}
+      entityId={entityId}
+      card={cardOf(entity, entityId, entities)}
+      crumbs={[]}
+      trail={page?.staticData?.trail}
+      loading={{ name: me?.name }}
+    >
+      {pageLoading && createElement(pageLoading)}
+    </Shell>
+  )
+}
+
+/** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
+function usePage() {
+  const router = useRouter()
+  const pageId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })
+  if (!pageId) return undefined
+
+  return router.routesById[pageId].options
 }
