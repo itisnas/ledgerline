@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/web/lib/utils'
+import { Skeleton } from './panel'
+
+type LineSize = 'caption' | 'table' | 'body' | 'title' | 'section' | 'page'
+
+/** Each text style's line height and the bar that stands for it, so a skeleton line is as tall as the text it replaces. */
+const LINE: Record<LineSize, { line: string; bar: string }> = {
+  caption: { line: 'h-4', bar: 'h-2.5' },
+  table: { line: 'h-5', bar: 'h-3' },
+  body: { line: 'h-5.25', bar: 'h-3.5' },
+  title: { line: 'h-5', bar: 'h-3.5' },
+  section: { line: 'h-6', bar: 'h-4' },
+  page: { line: 'h-9', bar: 'h-6' },
+}
+
+/** One line of text while it loads: the line's height, with a bar of the given width in it. */
+export function SkeletonLine({ size = 'table', className }: { size?: LineSize; className: string }) {
+  return (
+    <span aria-hidden="true" className={cn('flex items-center', LINE[size].line)}>
+      <Skeleton className={cn(LINE[size].bar, className)} />
+    </span>
+  )
+}
+
+/**
+ * A page's own loading view, named and busy, so assistive technology knows the page is coming. Its gap is the
+ * page's (the shell's main, the auth column), so what it holds sits where the loaded page will.
+ */
+export function LoadingRegion({ what, children }: { what: string; children: ReactNode }) {
+  return (
+    <section aria-label={`Loading ${what}`} aria-busy="true" className="flex flex-col gap-6">
+      {children}
+    </section>
+  )
+}

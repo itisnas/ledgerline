@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/api/applications'
 import { ApiError } from '@/web/api/client'
 import { ApplicationOverview } from '@/web/pages/onboarding/application-overview'
+import { OverviewLoading } from '@/web/pages/onboarding/overview-loading'
 
 export const Route = createFileRoute('/_app/onboarding/$appId/')({
   staticData: { title: 'Application', trail: 'applications' },
@@ -16,6 +17,8 @@ export const Route = createFileRoute('/_app/onboarding/$appId/')({
 
         throw error
       }),
+  // The overview's frame draws at once; the application fills it in.
+  pendingComponent: OverviewLoading,
   component: OverviewRoute,
 })
 

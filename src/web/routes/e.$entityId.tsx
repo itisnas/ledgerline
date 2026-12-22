@@ -15,8 +15,7 @@ export const Route = createFileRoute('/e/$entityId')({
   },
   // The shell draws while the entity loads, rather than a blank page.
   pendingComponent: StartingShell,
-  // 1ms, not 0: at 0 it shows even while a cached list answers, so moving into an entity would flash it.
-  pendingMs: 1,
+  // No minimum: the starting shell is the shell itself, so going as soon as it's ready can't flicker.
   pendingMinMs: 0,
   component: EntityLayout,
 })

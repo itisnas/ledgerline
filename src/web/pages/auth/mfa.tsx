@@ -7,6 +7,7 @@ import { startSession } from '@/web/api/session'
 import type { Me } from '@/contract'
 import { CodeInput } from '@/web/components/code-input'
 import { Button } from '@/web/components/button'
+import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { AuthLayout } from './auth-layout'
 
 /** Compliance staff work in the console; clients start on the global dashboard (spec: flows). */
@@ -31,6 +32,20 @@ function useVerifyCode() {
 
 export function MfaPage() {
   const { data: challenge } = useSuspenseQuery(mfaChallengeQuery())
+
+  return <MfaForm sentTo={challenge.codeSentTo} />
+}
+
+/** The page while the challenge loads: everything but where the code went, and nothing to type into yet. */
+export function MfaLoading() {
+  return (
+    <LoadingRegion what="two-step verification">
+      <MfaForm />
+    </LoadingRegion>
+  )
+}
+
+function MfaForm({ sentTo }: { sentTo?: string }) {
   const [code, setCode] = useState('')
   const { mutate, isPending, error } = useVerifyCode()
 
@@ -43,10 +58,10 @@ export function MfaPage() {
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
         <h1 className="font-serif text-page font-semibold">Two-step verification</h1>
-        <p className="text-ink-muted">We sent a code to {challenge.codeSentTo}</p>
+        {sentTo ? <p className="text-ink-muted">We sent a code to {sentTo}</p> : <SkeletonLine size="body" className="w-56" />}
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <CodeInput label="Verification code" onChange={setCode} onComplete={mutate} disabled={isPending} />
+        <CodeInput label="Verification code" onChange={setCode} onComplete={mutate} disabled={isPending || !sentTo} />
         <p role="alert" className="form-error">
           {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
         </p>

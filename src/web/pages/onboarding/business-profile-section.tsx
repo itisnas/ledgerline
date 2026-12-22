@@ -22,7 +22,6 @@ import { fieldId } from './field-id'
 import { ChoiceField } from './section-fields'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { WhyWeAsk } from './why-we-ask'
 
 /** How Business profile's answers are kept, checked and saved. */
 const BUSINESS_PROFILE_RULES: SectionRules<BusinessProfileAnswers, BusinessProfileField> = {
@@ -74,13 +73,6 @@ export function BusinessProfileSection({ application }: { application: Applicati
   return (
     <SectionFrame
       form={form}
-      intro="Tell us what you do and how you expect to use your account. Estimates are fine."
-      aside={
-        <WhyWeAsk>
-          <p>Regulators require us to understand how you’ll use your account, so we can spot anything unusual.</p>
-          <p>You can change these later. Volumes well above your estimate may prompt a check-in.</p>
-        </WhyWeAsk>
-      }
     >
       <ErrorSummary items={summary} ref={form.summaryRef} />
       <DescriptionAnswer

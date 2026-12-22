@@ -5,21 +5,23 @@ import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/cont
 import { isEditable } from '@/domain/applications'
 import { Button } from '@/web/components/button'
 import { Skeleton } from '@/web/components/panel'
+import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { ReadOnly } from '@/web/components/read-only'
 import { ActionBar } from '@/web/components/shell/action-bar'
 import { formatSavedAt } from '@/web/lib/format'
 import { sectionNumber } from '@/web/lib/sections'
 import { LeaveDialog } from './leave-dialog'
+import { SECTION_COPY } from './section-copy'
+import { AsideSkeleton, SectionFormSkeleton } from './section-skeletons'
 import type { SectionLeave } from './use-section-form'
 import type { SectionSave } from './use-section-save'
 
 type SectionFrameProps = {
   /** What the frame needs from the section's form (useSectionForm). */
   form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
-  /** The line under the title: what the section is for. */
-  intro: string
-  /** The end column, e.g. "Why we ask". */
-  aside: ReactNode
+  /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
+  intro?: string
+  aside?: ReactNode
   /** The save bar's main button, in place of "Save and continue", e.g. "Submit identity check". */
   primary?: ReactNode
   children: ReactNode
@@ -38,7 +40,8 @@ type SectionHeaderProps = {
   section: SectionName
   /** The application's name, or its skeleton while it loads. */
   name: ReactNode
-  intro?: string
+  /** The line under the title, or its skeleton while it loads. */
+  intro: ReactNode
 }
 
 /** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
@@ -54,8 +57,18 @@ function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
           {positionOf(section)} · {name}
         </span>
         <h1 className="font-serif text-page font-semibold tracking-[-0.01em]">{section}</h1>
-        {intro && <p className="text-ink-muted">{intro}</p>}
+        <p className="text-ink-muted">{intro}</p>
       </div>
+    </>
+  )
+}
+
+/** Two lines, as long as Verify your identity's intro, the one that names the applicant. */
+function IntroSkeleton() {
+  return (
+    <>
+      <SkeletonLine className="w-full" />
+      <SkeletonLine className="w-1/5" />
     </>
   )
 }
@@ -68,12 +81,13 @@ const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} 
  */
 export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
   const { application, section, save, leave } = form
+  const copy = SECTION_COPY[section]
   const position = positionOf(section)
   const editable = isEditable(application)
 
   return (
     <>
-      <SectionHeader appId={application.id} section={section} name={application.entityName} intro={intro} />
+      <SectionHeader appId={application.id} section={section} name={application.entityName} intro={intro ?? copy?.intro} />
       <div className="section-grid">
         {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly our Base UI ones. */}
         <ReadOnly value={!editable}>
@@ -81,7 +95,7 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
             {children}
           </fieldset>
         </ReadOnly>
-        {aside}
+        {aside ?? copy?.aside}
       </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
@@ -107,13 +121,25 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
 }
 
 /**
- * The section page before its application loads: what the address gives (back link, title, the save bar's
- * place and buttons) draws at once, at the real sizes. The buttons wait, since there's nothing to save yet.
+ * The section page before its application loads: what needs no answers (back link, title, intro, end
+ * column, the save bar's buttons) draws at once, and the form as a skeleton, at the real sizes. The
+ * buttons wait, since there's nothing to save yet.
  */
 export function SectionFrameLoading({ appId, section }: { appId: string; section: SectionName }) {
+  const copy = SECTION_COPY[section]
+
   return (
-    <>
-      <SectionHeader appId={appId} section={section} name={<Skeleton className="inline-block h-2.5 w-24 align-middle" />} />
+    <LoadingRegion what={section}>
+      <SectionHeader
+        appId={appId}
+        section={section}
+        name={<Skeleton className="inline-block h-2.5 w-24 align-middle" />}
+        intro={copy?.intro ?? <IntroSkeleton />}
+      />
+      <div className="section-grid">
+        <SectionFormSkeleton section={section} />
+        {copy?.aside ?? <AsideSkeleton />}
+      </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
           {positionOf(section)} · <Skeleton className="inline-block h-3 w-40 align-middle" />
@@ -124,6 +150,6 @@ export function SectionFrameLoading({ appId, section }: { appId: string; section
         </Button>
         <Button disabled>Save and continue</Button>
       </ActionBar>
-    </>
+    </LoadingRegion>
   )
 }

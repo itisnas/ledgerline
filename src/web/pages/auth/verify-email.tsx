@@ -7,6 +7,7 @@ import { startSession } from '@/web/api/session'
 import type { Me } from '@/contract'
 import { CodeInput } from '@/web/components/code-input'
 import { Button } from '@/web/components/button'
+import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { cn } from '@/web/lib/utils'
 import { AuthLayout } from './auth-layout'
 
@@ -29,6 +30,20 @@ function useVerifyEmail() {
 
 export function VerifyEmailPage() {
   const { data: challenge } = useSuspenseQuery(emailChallengeQuery())
+
+  return <VerifyEmailForm sentTo={challenge.codeSentTo} />
+}
+
+/** The page while the challenge loads: everything but where the code went, and nothing to type or resend yet. */
+export function VerifyEmailLoading() {
+  return (
+    <LoadingRegion what="verify email">
+      <VerifyEmailForm />
+    </LoadingRegion>
+  )
+}
+
+function VerifyEmailForm({ sentTo }: { sentTo?: string }) {
   const [code, setCode] = useState('')
   const { mutate, isPending, error } = useVerifyEmail()
 
@@ -41,12 +56,16 @@ export function VerifyEmailPage() {
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
         <h1 className="font-serif text-page font-semibold">Verify your email</h1>
-        <p className="text-table text-ink-muted">
-          We sent a 6-digit code to <span className="font-medium text-ink">{challenge.codeSentTo}</span>
-        </p>
+        {sentTo ? (
+          <p className="text-table text-ink-muted">
+            We sent a 6-digit code to <span className="font-medium text-ink">{sentTo}</span>
+          </p>
+        ) : (
+          <SkeletonLine className="w-64" />
+        )}
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <CodeInput label="Email code" onChange={setCode} onComplete={mutate} disabled={isPending} />
+        <CodeInput label="Email code" onChange={setCode} onComplete={mutate} disabled={isPending || !sentTo} />
         <p role="alert" className="form-error">
           {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
         </p>
@@ -54,19 +73,19 @@ export function VerifyEmailPage() {
           {isPending ? 'Verifying…' : 'Verify email'}
         </Button>
       </form>
-      <ResendCode />
+      <ResendCode disabled={!sentTo} />
     </AuthLayout>
   )
 }
 
-function ResendCode() {
+function ResendCode({ disabled }: { disabled: boolean }) {
   const { mutate, isPending, isSuccess, isError } = useMutation({ mutationFn: resendEmailCode })
 
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-table text-ink-muted">
         Didn’t get it? Check your spam folder, or{' '}
-        <Button variant="tertiary" className="text-table" loading={isPending} onClick={() => mutate()}>
+        <Button variant="tertiary" className="text-table" loading={isPending} disabled={disabled} onClick={() => mutate()}>
           Resend code
         </Button>
       </p>

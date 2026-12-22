@@ -8,7 +8,6 @@ import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { WhyWeAsk } from './why-we-ask'
 
 /** Each document's row, in the checklist's order (canvas OnbS6Docs). */
 const DOCUMENTS: Record<DocumentField, DocumentCopy> = {
@@ -74,13 +73,6 @@ export function DocumentsSection({ application }: { application: Application }) 
   return (
     <SectionFrame
       form={form}
-      intro="Upload the documents below. We check each one is valid, readable and recent."
-      aside={
-        <WhyWeAsk title="What we accept">
-          <p>Proof of address can be a utility bill, council tax bill or bank statement for the business, dated in the last 3 months.</p>
-          <p>Documents in another language need a certified English translation.</p>
-        </WhyWeAsk>
-      }
     >
       <ErrorSummary items={summary} ref={form.summaryRef} />
       <ul aria-label="Documents to upload" className="card overflow-hidden shadow-none">

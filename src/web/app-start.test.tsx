@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { StrictMode } from 'react'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -10,6 +11,7 @@ import { reset } from '@/server/store/db'
 import { signInAs } from '@/test/session'
 import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
+import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from './routeTree.gen'
 
 const server = setupServer(...handlers)
@@ -26,7 +28,7 @@ function startOn(path: string, backend: Promise<void>) {
   waitForBackend(backend)
 
   const queryClient = createQueryClient()
-  const router = createRouter({ routeTree, context: { queryClient }, history: createMemoryHistory({ initialEntries: [path] }) })
+  const router = createRouter({ routeTree, context: { queryClient }, ...PENDING_VIEWS, history: createMemoryHistory({ initialEntries: [path] }) })
 
   render(
     <StrictMode>
@@ -66,6 +68,84 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(screen.getAllByText(/^Section 2 of 7/)).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Save and exit' })).toHaveProperty('disabled', true)
     expect(screen.getByRole('button', { name: 'Save and continue' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('region', { name: 'Loading Company details', busy: true })).toBeDefined()
+  })
+
+  it('on Verify your identity, which names the applicant, holds the place of its intro and end column', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/onboarding/mu/verify-identity', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading Verify your identity', busy: true })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Verify your identity' })).toBeDefined()
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
+  it('on an application’s overview, keeps a heading while the application loads', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/onboarding/mu', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Application', level: 1 })).toBeDefined()
+  })
+
+  it('on a section page, draws what it says around the form, which needs no answers', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/onboarding/mu/company-details', neverListening())
+
+    // Assert
+    expect(await screen.findByText(/^Search Companies House and we’ll fill in what it holds/)).toBeDefined()
+    expect(screen.getByRole('complementary', { name: 'Why we ask' })).toBeDefined()
+  })
+
+  it('on Applications, draws its title, New entity and the In progress heading', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/applications', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('heading', { name: 'Applications', level: 1 })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'New entity' })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'In progress' })).toBeDefined()
+    expect(screen.getByRole('region', { name: 'Loading applications', busy: true })).toBeDefined()
+  })
+
+  it('on two-step verification, draws the page with nothing to type into until the code is sent', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/mfa', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('heading', { name: 'Two-step verification' })).toBeDefined()
+    expect(screen.getByRole('textbox', { name: 'Verification code' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('region', { name: 'Loading two-step verification', busy: true })).toBeDefined()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+  })
+
+  it('on verify email, draws the page with nothing to type or resend until the code is sent', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/verify-email', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('heading', { name: 'Verify your email' })).toBeDefined()
+    expect(screen.getByRole('textbox', { name: 'Email code' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Resend code' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('region', { name: 'Loading verify email', busy: true })).toBeDefined()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+  })
+
+  it('on an address that leads nowhere, draws the shell while it checks the session', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/nope', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
   })
 
   it('draws no shell on a page you open signed out', async () => {
@@ -89,5 +169,22 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(await screen.findByRole('button', { name: 'Switch entity, current: Acme Corp, Administrator' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
+  })
+})
+
+describe('moving between pages, once the app has loaded', () => {
+  it('keeps the real shell while the next page loads, and draws that page’s loading view in it', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    startOn('/applications', Promise.resolve())
+    const kappa = await screen.findByRole('article', { name: /Kappa Logistics/ })
+
+    // Act
+    await userEvent.click(within(kappa).getByRole('link', { name: 'Open overview' }))
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
+    expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
   })
 })

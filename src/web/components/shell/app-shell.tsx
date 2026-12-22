@@ -97,8 +97,6 @@ export function StartingShell() {
   const entities = queryClient.getQueryData(entitiesQuery().queryKey)
   const entity = entities?.find((e) => e.id === entityId)
   const page = usePage()
-  // The root and entity routes' own loading view is this shell, so only a page's own view goes inside it.
-  const pageLoading = page?.pendingComponent === StartingShell ? undefined : page?.pendingComponent
 
   return (
     <Shell
@@ -106,12 +104,27 @@ export function StartingShell() {
       entityId={entityId}
       card={cardOf(entity, entityId, entities)}
       crumbs={[]}
-      trail={page?.staticData?.trail}
+      trail={page?.options.staticData?.trail}
       loading={{ name: me?.name }}
     >
-      {pageLoading && createElement(pageLoading)}
+      <PageLoading />
     </Shell>
   )
+}
+
+/** The opening page's own loading view, e.g. a section's title and save bar, if it has one. */
+export function PageLoading() {
+  const page = usePage()
+  if (!page) return null
+
+  // The root's and the entity's loading views hold this one, so drawing theirs here would never end:
+  // on an address that leads nowhere, or an entity that doesn't exist, the page is the root or the entity.
+  if (page.isRoot) return null
+
+  const loading = page.options.pendingComponent
+  if (!loading || loading === StartingShell) return null
+
+  return createElement(loading)
 }
 
 /** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
@@ -120,5 +133,5 @@ function usePage() {
   const pageId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })
   if (!pageId) return undefined
 
-  return router.routesById[pageId].options
+  return router.routesById[pageId]
 }

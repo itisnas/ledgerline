@@ -12,3 +12,6 @@ export const cn = createCn({
     },
   },
 })
+
+/** 0 up to count - 1, to draw a skeleton's row that many times: `times(4).map((i) => <Row key={i} />)`. */
+export const times = (count: number) => Array.from({ length: count }, (_, i) => i)

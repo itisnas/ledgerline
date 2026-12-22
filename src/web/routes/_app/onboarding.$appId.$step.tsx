@@ -24,9 +24,6 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   },
   // The section's title and save bar draw at once; its answers fill in.
   pendingComponent: SectionLoading,
-  // 1ms, not 0: at 0 it shows even while a cached application answers, so moving between sections would flash it.
-  pendingMs: 1,
-  pendingMinMs: 0,
   component: SectionRoute,
 })
 
