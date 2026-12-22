@@ -1,7 +1,7 @@
-export const CURRENCIES = [
-  'GBP', 'EUR', 'USD', 'CHF', 'AUD', 'CAD', 'JPY', 'NZD', 'SGD', 'HKD', 'NOK', 'SEK', 'DKK', 'AED', 'CNY',
-] as const
-export type Currency = (typeof CURRENCIES)[number]
+import type { Currency } from '@/api/contract'
+
+/** The class that draws a currency's flag (src/index.css). */
+export const currencyFlag = (currency: Currency) => `flag-${currency.toLowerCase()}`
 
 const MINUS = '\u2212'
 

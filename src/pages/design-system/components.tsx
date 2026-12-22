@@ -2,9 +2,9 @@ import { ArrowLeftRight, ChevronDown, Ellipsis, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { CountBadge, RoleBadge, StatusBadge, Tag } from '@/components/badges'
 import { CopyField } from '@/components/copy-field'
-import { Flag, Money } from '@/components/money'
+import { CurrencyFlag, Money } from '@/components/money'
 import { Button } from '@/components/button'
-import { CURRENCIES } from '@/lib/money'
+import { Currency } from '@/api/contract'
 import { statusesWithTone, TONES } from '@/lib/status'
 import { cn } from '@/lib/utils'
 import { CARD, LABEL, Section } from './shared'
@@ -165,9 +165,9 @@ export function MoneySection() {
         <div className={cn(CARD, 'flex flex-col gap-2.5 p-4')}>
           <span className={LABEL}>Flags (15 currencies)</span>
           <div className="grid grid-cols-5 gap-x-1 gap-y-2">
-            {CURRENCIES.map((currency) => (
+            {Currency.options.map((currency) => (
               <span key={currency} className="flex items-center gap-[5px] text-caption font-medium text-ink-muted">
-                <Flag currency={currency} />
+                <CurrencyFlag currency={currency} />
                 {currency}
               </span>
             ))}

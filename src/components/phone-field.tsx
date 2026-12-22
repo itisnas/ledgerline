@@ -1,14 +1,9 @@
 import { describedBy } from '@/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/field'
+import { Flag } from '@/components/flag'
 import { Input } from '@/components/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select'
 import { DIALLING_CODES } from '@/lib/countries'
-import { cn } from '@/lib/utils'
-
-/** A country's flag, drawn in CSS. Decorative: the code or name beside it says which. */
-export function Flag({ flag, className }: { flag: string | undefined; className?: string }) {
-  return <span aria-hidden="true" className={cn('size-4 shrink-0 rounded-full ring-1 ring-line', flag, className)} />
-}
 
 /** A flag and its code; the list adds the country, the closed box (104px on the boards) has room for the code only. */
 function DiallingCode({ code, withCountry = false }: { code: string; withCountry?: boolean }) {

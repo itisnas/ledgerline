@@ -1,13 +1,10 @@
 import { cn } from '@/lib/utils'
-import { formatAmount, type Currency } from '@/lib/money'
+import type { Currency } from '@/api/contract'
+import { Flag } from '@/components/flag'
+import { currencyFlag, formatAmount } from '@/lib/money'
 
-export function Flag({ currency, className }: { currency: Currency; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(`flag-${currency.toLowerCase()} inline-block size-4 shrink-0 rounded-full ring-1 ring-line`, className)}
-    />
-  )
+export function CurrencyFlag({ currency, className }: { currency: Currency; className?: string }) {
+  return <Flag flag={currencyFlag(currency)} className={className} />
 }
 
 type MoneyProps = {
@@ -30,7 +27,7 @@ export function Money({ amount, currency, signed = false, flag = true, className
         className,
       )}
     >
-      {flag && <Flag currency={currency} />}
+      {flag && <CurrencyFlag currency={currency} />}
       {formatAmount(amount, currency, { signed })}
       <span className="text-caption font-medium text-ink-muted">{currency}</span>
     </span>

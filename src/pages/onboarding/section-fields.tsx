@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { fieldId } from './field-id'
 
 
-function HelpAndError({ id, help, error }: { id: string; help?: string; error?: string }) {
+export function HelpAndError({ id, help, error }: { id: string; help?: string; error?: string }) {
   return (
     <>
       {help && <FieldDescription id={`${id}-help`}>{help}</FieldDescription>}

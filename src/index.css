@@ -389,6 +389,21 @@
   .radio-card {
     @apply flex cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
+  /* A checkbox card (canvas `.rcard` with `.cb`): smaller than a radio card, three to a row. */
+  .check-card {
+    @apply flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+  /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
+  .choice-chip {
+    @apply relative inline-flex h-[30px] cursor-pointer items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+  /* A chosen item with its flag and a remove button (canvas `.chip`, 28px). */
+  .pick-chip {
+    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface ps-2 pe-1 text-[12px] font-medium whitespace-nowrap text-ink;
+  }
+  .pick-chip-remove {
+    @apply grid size-5 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-text;
+  }
   /* A calm note in a form (canvas `.banner.bn-info`). */
   .info-banner {
     @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;

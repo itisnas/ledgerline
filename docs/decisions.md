@@ -142,3 +142,15 @@ Decided 21/12/26:
 - **The invalid and focus styles stay as utility classes in our wrappers**, not named classes in `@layer components`. They must override shadcn's utilities through `cn`, and a component class loses to a utility.
 - **The section hooks take type parameters** (`SectionRules<Answers, Field>`), like `Endpoint<Result, Body>`: one form for every section's answers, each a plain object type.
 - **Mu Trading's Company details start empty**, so the first demo journey can fill them in with the Companies House search, as the spec's Journey 1 does. Mu Trading opens at 2 of 7 sections complete, not the spec's 3; filling in Company details makes it 3.
+
+## Slice 2.4: Business profile
+
+- **The canvas's questions, where they differ from the spec** (OnbS3Profile): one list of "Countries you'll pay or get paid from", not separate send and receive lists; volume bands from "Under 100k" to "Over 10m" in GBP, not "Under £50k"; payments per month in bands ("Under 50" to "Over 1,000"); and the board's six purposes (Paying suppliers, Receiving customer payments, Currency exchange, Payroll, Intercompany, Investments), not the spec's five.
+- **Every question needs an answer** for the section to be complete. The description is at most 500 characters, counted under the field, which stops typing there. Longer breaks the contract, so the server answers 400 like any request that doesn't match the API, not a 422 field error a user could reach.
+- **Industry and source of funds lists are ours.** The board shows one value of each.
+- **One country list for the whole app**, now 16 countries: incorporation, dialling codes and Business profile all read it, so sign-up's phone codes grow too. Canada is left out because it shares +1 with the United States. The currency list moved into the contract as its one source.
+- **Chosen countries and currencies keep the order they were added**, as the board lists them. "Add country" and "Add currency" open shadcn's menu with a tick per item, which stays open for the next pick.
+- **The purpose-code note** shows under currencies while China or the UAE is chosen, naming the ones chosen ("Payments to China and the UAE need a purpose code").
+- **Seeds:** Mu Trading's answers are the board's. The other finished applications get a short UK profile. Mock database version 7.
+- **"Receiving customer payments" reads "From the businesses you sell to"**, not the board's "From retailers you sell to", which is Mu Trading's own case.
+- **Germany keeps its own flag**, not the euro flag the board draws beside it; a country gets its country's flag.

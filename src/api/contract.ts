@@ -198,7 +198,26 @@ export type EntityTypeAnswers = z.infer<typeof EntityTypeAnswers>
 export const COMPANY_SEARCH_MIN = 3
 export const COMPANY_SEARCH_LIMIT = 5
 
-export const Country = z.enum(['United Kingdom', 'Ireland', 'France', 'Germany', 'United States'])
+export const Country = z
+  .enum([
+    'United Kingdom',
+    'Australia',
+    'China',
+    'Denmark',
+    'France',
+    'Germany',
+    'Hong Kong',
+    'Ireland',
+    'Japan',
+    'New Zealand',
+    'Norway',
+    'Singapore',
+    'Sweden',
+    'Switzerland',
+    'United Arab Emirates',
+    'United States',
+  ])
+  .describe('The countries the demo knows: the United Kingdom first, then the rest alphabetically.')
 export type Country = z.infer<typeof Country>
 
 export const CompanyDetailsAnswers = z
@@ -222,6 +241,52 @@ export const CompanyDetailsAnswers = z
   })
   .describe('Section 2, Company details, as far as it has been answered.')
 export type CompanyDetailsAnswers = z.infer<typeof CompanyDetailsAnswers>
+
+export const Currency = z.enum(['GBP', 'EUR', 'USD', 'CHF', 'AUD', 'CAD', 'JPY', 'NZD', 'SGD', 'HKD', 'NOK', 'SEK', 'DKK', 'AED', 'CNY'])
+export type Currency = z.infer<typeof Currency>
+
+export const Industry = z.enum([
+  'Wholesale trade',
+  'Retail',
+  'Manufacturing',
+  'Technology and software',
+  'Professional services',
+  'Financial services',
+  'Logistics and transport',
+  'Construction and property',
+  'Hospitality and leisure',
+  'Health and care',
+  'Other',
+])
+export type Industry = z.infer<typeof Industry>
+
+export const FundsSource = z.enum(['Revenue from trading', 'Investment from shareholders', 'Loans or credit', 'Sale of assets', 'Grants'])
+export type FundsSource = z.infer<typeof FundsSource>
+
+export const MonthlyVolume = z.enum(['Under 100k', '100k–500k', '500k–2m', '2m–10m', 'Over 10m']).describe('Expected monthly volume, in GBP.')
+export type MonthlyVolume = z.infer<typeof MonthlyVolume>
+
+export const PaymentsPerMonth = z.enum(['Under 50', '50–200', '200–1,000', 'Over 1,000'])
+export type PaymentsPerMonth = z.infer<typeof PaymentsPerMonth>
+
+export const PaymentPurpose = z.enum(['Paying suppliers', 'Receiving customer payments', 'Currency exchange', 'Payroll', 'Intercompany', 'Investments'])
+export type PaymentPurpose = z.infer<typeof PaymentPurpose>
+
+export const DESCRIPTION_MAX = 500
+
+export const BusinessProfileAnswers = z
+  .object({
+    description: z.string().max(DESCRIPTION_MAX).optional().describe('What the business does, in the client’s words.'),
+    industry: Industry.optional(),
+    fundsSource: FundsSource.optional().describe('Where the business’s money mainly comes from.'),
+    countries: z.array(Country).optional().describe('Countries the business will pay or get paid from.'),
+    currencies: z.array(Currency).optional(),
+    monthlyVolume: MonthlyVolume.optional(),
+    paymentsPerMonth: PaymentsPerMonth.optional(),
+    purposes: z.array(PaymentPurpose).optional().describe('What the business will use Ledgerline for.'),
+  })
+  .describe('Section 3, Business profile, as far as it has been answered.')
+export type BusinessProfileAnswers = z.infer<typeof BusinessProfileAnswers>
 
 export const RegisteredCompany = z
   .object({
@@ -263,6 +328,7 @@ export const Application = z
     kind: EntityKind.optional().describe('Absent until the Entity type section is done.'),
     entityType: EntityTypeAnswers,
     companyDetails: CompanyDetailsAnswers,
+    businessProfile: BusinessProfileAnswers,
     status: ApplicationStatus,
     startedAt: IsoDateTime,
     savedAt: IsoDateTime.describe('When the client last saved any section; when it was started, until then.'),
@@ -439,6 +505,13 @@ export const endpoints = {
     summary:
       'Save Section 2, Company details, complete or not. Picked from Companies House, the registered details are the register’s, whatever the body says. 400 for a company number not on the register; 409 once the application is with compliance.',
     body: CompanyDetailsAnswers,
+    response: Application,
+  } satisfies AnyEndpoint,
+  saveBusinessProfile: {
+    method: 'PUT',
+    path: '/applications/:id/sections/business-profile',
+    summary: 'Save Section 3, Business profile, complete or not. 409 once the application is with compliance.',
+    body: BusinessProfileAnswers,
     response: Application,
   } satisfies AnyEndpoint,
   searchCompaniesHouse: {

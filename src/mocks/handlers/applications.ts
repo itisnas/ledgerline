@@ -1,3 +1,4 @@
+import { applicableBusinessProfile, businessProfileStatus } from '@/api/business-profile'
 import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from '@/api/company-details'
 import {
   COMPANY_SEARCH_LIMIT,
@@ -5,6 +6,7 @@ import {
   endpoints,
   type Application,
   type ApplicationStatus,
+  type BusinessProfileAnswers,
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
   type RegisteredCompany,
@@ -102,6 +104,14 @@ function saveCompanyDetails(id: string, answers: CompanyDetailsAnswers) {
   })
 }
 
+function saveBusinessProfile(id: string, answers: BusinessProfileAnswers) {
+  const businessProfile = applicableBusinessProfile(answers)
+  return saveSection(id, (application) => {
+    application.businessProfile = businessProfile
+    setStatus(application, 'Business profile', businessProfileStatus(businessProfile))
+  })
+}
+
 export const applicationHandlers = [
   // The Applications page's critical data, so it answers at critical speed.
   route(endpoints.applications, async () => {
@@ -132,6 +142,12 @@ export const applicationHandlers = [
     await latency()
     const application = editableApplication(id)
     return application instanceof Response ? application : saveCompanyDetails(id, answers)
+  }),
+
+  routeWithBody(endpoints.saveBusinessProfile, async (answers, { id }) => {
+    await latency()
+    const application = editableApplication(id)
+    return application instanceof Response ? application : saveBusinessProfile(id, answers)
   }),
 
   route(endpoints.searchCompaniesHouse, async ({ q }) => {

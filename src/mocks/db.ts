@@ -4,7 +4,7 @@ import { ANDREW_ID, SAM_ID } from './user-ids'
 
 export const DB_KEY = 'ledgerline-db-v1'
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 6
+const DB_VERSION = 7
 
 type StoredResponse = { status: number; body: unknown }
 
@@ -114,7 +114,7 @@ function save(db: Db) {
 function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null
