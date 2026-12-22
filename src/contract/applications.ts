@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { BusinessProfileAnswers, CompanyDetailsAnswers, EntityTypeAnswers } from './onboarding'
+import { DeclarationsAnswers } from './declarations'
 import { DocumentsAnswers } from './documents'
 import { Identity } from './identity'
 import { ApplicationPerson } from './people'
@@ -59,6 +60,7 @@ export const Application = z
     people: z.array(ApplicationPerson),
     identity: Identity.describe('Section 5. The signed-in user’s card in People shows this check.'),
     documents: DocumentsAnswers,
+    declarations: DeclarationsAnswers,
     contact: Contact.describe('The client’s onboarding contact at Ledgerline.'),
   })
   .describe('An onboarding application: what the client has filled in, and where compliance is with it.')

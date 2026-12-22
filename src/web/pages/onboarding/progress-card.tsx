@@ -1,9 +1,10 @@
+import { Check } from 'lucide-react'
 import { useId } from 'react'
 import { sectionsComplete, sectionsPercent } from '@/domain/applications'
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
 import { SECTIONS } from '@/web/lib/sections'
 import { cn } from '@/web/lib/utils'
-import { draftStages, legendOf, type Stage } from './overview-copy'
+import { legendOf, type Stage } from './overview-copy'
 
 const RADIUS = 36
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -16,7 +17,15 @@ const SEGMENT: Record<SectionStatus, { bar: string; label: string }> = {
   'Not started': { bar: 'bg-neutral-bg', label: 'text-ink-muted' },
 }
 
-export function ProgressCard({ application }: { application: Application }) {
+type ProgressCardProps = {
+  application: Application
+  /** Draft → Submitted → In review → Approved, with what each one says. */
+  stages: Stage[]
+  /** The stage the application is at; those before it are done. */
+  current: number
+}
+
+export function ProgressCard({ application, stages, current }: ProgressCardProps) {
   const titleId = useId()
 
   return (
@@ -30,7 +39,7 @@ export function ProgressCard({ application }: { application: Application }) {
           <span className="text-caption text-ink-muted">{legendOf(application)}</span>
         </div>
         <SectionBar application={application} />
-        <Stages stages={draftStages(application)} />
+        <Stages stages={stages} current={current} />
       </div>
     </section>
   )
@@ -78,22 +87,37 @@ function SectionBar({ application }: { application: Application }) {
   )
 }
 
-/** Draft → Submitted → In review → Approved, with the first stage current. */
-function Stages({ stages }: { stages: Stage[] }) {
+type StageState = 'done' | 'current' | 'later'
+
+/** How each state of stage is drawn (canvas OnbOverview's tracker). */
+const STAGE_LOOK: Record<StageState, { dot: string; line: string; label: string }> = {
+  done: { dot: 'stage-dot-done', line: 'border-primary-text', label: 'text-ink' },
+  current: { dot: 'stage-dot-current', line: 'border-dashed border-primary-text', label: 'font-semibold' },
+  later: { dot: 'stage-dot-later', line: 'border-line', label: 'text-ink-muted' },
+}
+
+function stateOf(index: number, current: number): StageState {
+  if (index < current) return 'done'
+  if (index === current) return 'current'
+
+  return 'later'
+}
+
+/** The stages in order: done ones ticked, the current one marked as the step it's at. */
+function Stages({ stages, current }: { stages: Stage[]; current: number }) {
   return (
     <ol aria-label="Application stages" className="flex gap-2 border-t border-line pt-4">
       {stages.map((stage, i) => {
-        const current = i === 0
+        const state = stateOf(i, current)
+        const look = STAGE_LOOK[state]
 
         return (
-          <li key={stage.label} aria-current={current ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
+          <li key={stage.label} aria-current={state === 'current' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="mb-1 flex items-center gap-2">
-              <span className={cn('stage-dot', current ? 'stage-dot-current' : 'stage-dot-later')}>{i + 1}</span>
-              {i < stages.length - 1 && (
-                <span aria-hidden="true" className={cn('h-0 flex-1 border-t-2', current ? 'border-dashed border-primary-text' : 'border-line')} />
-              )}
+              <span className={cn('stage-dot', look.dot)}>{state === 'done' ? <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} /> : i + 1}</span>
+              {i < stages.length - 1 && <span aria-hidden="true" className={cn('h-0 flex-1 border-t-2', look.line)} />}
             </div>
-            <span className={cn('text-table', current ? 'font-semibold' : 'text-ink-muted')}>{stage.label}</span>
+            <span className={cn('text-table', look.label)}>{stage.label}</span>
             <span className="text-caption text-ink-muted">{stage.caption}</span>
           </li>
         )

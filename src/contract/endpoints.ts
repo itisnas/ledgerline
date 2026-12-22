@@ -3,6 +3,7 @@ import { Application } from './applications'
 import { DemoHealth, DemoHealthUpdate, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
+import { DeclarationsAnswers } from './declarations'
 import { DocumentsAnswers } from './documents'
 import { IdentityAnswers } from './identity'
 import { ID_CHECK_SECONDS, PersonDetails } from './people'
@@ -185,6 +186,19 @@ export const endpoints = {
     method: 'POST',
     path: '/applications/:id/identity',
     summary: `Submit the signed-in user’s identity check: Submitted, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 422 naming what’s still missing; 409 for a check that is under way or verified.`,
+    response: Application,
+  } satisfies AnyEndpoint,
+  saveDeclarations: {
+    method: 'PUT',
+    path: '/applications/:id/sections/declarations',
+    summary: 'Save Section 7’s declarations, confirmed or not. Complete once all three are confirmed. 409 once the application is with compliance.',
+    body: DeclarationsAnswers,
+    response: Application,
+  } satisfies AnyEndpoint,
+  submitApplication: {
+    method: 'POST',
+    path: '/applications/:id/submit',
+    summary: 'Send the application to compliance: it becomes Submitted, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
     response: Application,
   } satisfies AnyEndpoint,
   searchCompaniesHouse: {

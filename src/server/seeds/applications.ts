@@ -11,6 +11,7 @@ import {
   type SectionStatus,
 } from '@/contract'
 import { newDraft, ONBOARDING_CONTACT } from '@/domain/applications'
+import { ALL_DECLARED, NO_DECLARATIONS } from '@/domain/declarations'
 import { NO_DOCUMENTS } from '@/domain/documents'
 import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
@@ -203,6 +204,7 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     people: [ANDREW_DIRECTOR],
     identity: verifiedPassport(application.decidedAt),
     documents: companyDocuments(application.decidedAt),
+    declarations: ALL_DECLARED,
   }
 }
 
@@ -240,6 +242,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     people: [ANDREW_DIRECTOR, DANIEL_OSEI],
     identity: verifiedPassport('2026-11-02T16:00:00Z'),
     documents: fintechDocuments('2026-11-02T16:00:00Z'),
+    declarations: ALL_DECLARED,
   },
   {
     ...ANDREWS,
@@ -260,6 +263,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     identity: MU_IDENTITY,
     // Empty, as on the overview board: the first journey uploads them.
     documents: NO_DOCUMENTS,
+    declarations: NO_DECLARATIONS,
   },
   {
     ...ANDREWS,
@@ -282,6 +286,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     people: [ANDREW_DIRECTOR],
     identity: verifiedPassport('2026-11-18T15:00:00Z'),
     documents: companyDocuments('2026-11-18T15:00:00Z'),
+    declarations: ALL_DECLARED,
   },
   closed({
     id: 'theta',

@@ -1,12 +1,14 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
+import { ALL_DECLARED } from '@/domain/declarations'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { ApplicationOverview } from './application-overview'
@@ -149,6 +151,120 @@ describe('Application overview, Draft', () => {
     expect(screen.getByRole('img', { name: '0% of sections complete' })).toBeDefined()
     expect(screen.queryByText('Private limited company')).toBeNull()
     expect(within(sectionCard('Entity type')).getByRole('link', { name: 'Start Entity type' })).toBeDefined()
+  })
+})
+
+/** Mu Trading with every section finished, all three declarations confirmed, and, unless asked not to, submitted. */
+async function finishMu({ submit = true } = {}) {
+  await signInAs(DEMO_EMAIL.andrew)
+  await finishMuSections()
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
+  if (submit) await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+}
+
+describe('Application overview, every section done', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
+  })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('a Draft with every section complete can be submitted, after asking', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    await finishMu({ submit: false })
+    await openOverview()
+    await user.click(screen.getByRole('button', { name: 'Submit application' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Submit Mu Trading’s application?' })
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Submit application' }))
+
+    // Assert
+    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
+    expect((await apiClient.get(endpoints.application, undefined, { id: 'mu' })).status).toBe('Submitted')
+  })
+})
+
+describe('Application overview, Submitted', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
+  })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('has no accessibility violations', async () => {
+    // Arrange
+    await finishMu()
+
+    // Act
+    const { container } = await openOverview()
+
+    // Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('says it has been received, and when', async () => {
+    // Arrange
+    await finishMu()
+
+    // Act
+    await openOverview()
+
+    // Assert
+    expect(screen.getByRole('heading', { level: 1, name: 'Mu Trading' })).toBeDefined()
+    expect(screen.getByText('Submitted today at 10:00')).toBeDefined()
+    expect(screen.getByText(/^We’ve received your application\. A compliance analyst will pick it up shortly/).textContent).toContain('Submitted today at 10:00.')
+  })
+
+  it('shows Submitted as the current stage, after a finished Draft', async () => {
+    // Arrange
+    await finishMu()
+
+    // Act
+    await openOverview()
+
+    // Assert
+    expect(screen.getByRole('heading', { level: 2, name: '7 of 7 sections complete' })).toBeDefined()
+    const stages = within(screen.getByRole('list', { name: 'Application stages' })).getAllByRole('listitem')
+    expect(stages.map((stage) => stage.textContent)).toEqual([
+      'DraftFinished 15/12/26',
+      '2SubmittedToday at 10:00 · waiting for a reviewer',
+      '3In reviewUsually 2 working days',
+      '4ApprovedAccounts and IBANs issued',
+    ])
+    expect(stages[1].getAttribute('aria-current')).toBe('step')
+  })
+
+  it('lets each section be viewed, and has nothing left to submit', async () => {
+    // Arrange
+    await finishMu()
+
+    // Act
+    await openOverview()
+
+    // Assert
+    expect(within(sectionCard('People')).getByRole('link', { name: 'View People' })).toBeDefined()
+    expect(within(sectionCard('Declarations and review')).getByRole('link', { name: 'View Declarations and review' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Submit application' })).toBeNull()
+  })
+
+  it('says what happens next, now it is with compliance', async () => {
+    // Arrange
+    await finishMu()
+
+    // Act
+    await openOverview()
+
+    // Assert
+    const next = within(screen.getByRole('region', { name: 'What happens next' })).getAllByRole('listitem')
+    expect(next.map((step) => step.textContent)).toEqual([
+      'A compliance analyst picks up your application, usually within a working day.',
+      'They check your details and documents. If they need anything, we’ll email you and list it here.',
+      'Once approved, your accounts and IBANs are issued and banking unlocks.',
+    ])
   })
 })
 

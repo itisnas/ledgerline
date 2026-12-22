@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared'
 
-export const EntityStatus = z.enum(['Active', 'Inactive', 'Draft', 'In review', 'More information needed', 'Rejected'])
+export const EntityStatus = z.enum(['Active', 'Inactive', 'Draft', 'Submitted', 'In review', 'More information needed', 'Rejected'])
 export type EntityStatus = z.infer<typeof EntityStatus>
 
 export const Entity = z

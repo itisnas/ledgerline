@@ -4,6 +4,7 @@ import { api, apiPath } from '../http'
 import { activityHandlers } from './activity'
 import { applicationHandlers } from './applications'
 import { authHandlers } from './auth'
+import { declarationsHandlers } from './declarations'
 import { demoHandlers } from './demo'
 import { documentsHandlers } from './documents'
 import { entityHandlers } from './entities'
@@ -26,5 +27,6 @@ export const handlers = [
   ...peopleHandlers,
   ...identityHandlers,
   ...documentsHandlers,
+  ...declarationsHandlers,
   ...activityHandlers,
 ]

@@ -1,4 +1,5 @@
 import { APPLICATION_SECTIONS, SectionName, type Application, type ApplicationSection, type ApplicationStatus, type Entity, type SectionStatus } from '@/contract'
+import { NO_DECLARATIONS } from './declarations'
 import { NO_DOCUMENTS } from './documents'
 import { NO_IDENTITY } from './identity'
 
@@ -27,6 +28,15 @@ const EDITABLE: Record<ApplicationStatus, boolean> = {
 }
 
 export const isEditable = (application: Application) => EDITABLE[application.status]
+
+/** The sections not yet complete, in order. Submitting waits for none to be left. */
+export const sectionsLeft = (application: Application) =>
+  application.sections.filter((section) => section.status !== 'Complete').map((section) => section.name)
+
+/** Sent to compliance at `at`. Its sections count as finished then too, unless they already were. */
+export function submitted<A extends Application>(application: A, at: string): A {
+  return { ...application, status: 'Submitted', submittedAt: at, sectionsFinishedAt: application.sectionsFinishedAt ?? at }
+}
 
 /** The application with one section's status changed. */
 export function withSectionStatus<A extends Application>(application: A, name: SectionName, status: SectionStatus): A {
@@ -75,6 +85,7 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
     people: [],
     identity: NO_IDENTITY,
     documents: NO_DOCUMENTS,
+    declarations: NO_DECLARATIONS,
     contact: ONBOARDING_CONTACT,
   }
 }

@@ -11,8 +11,6 @@ type Section = {
   /** Its label under the overview's progress bar. */
   short: string
   icon: LucideIcon
-  /** The delivery-plan slice that builds its page, until it is built. */
-  slice?: string
 }
 
 /** The seven onboarding sections (spec: onboarding sections). */
@@ -26,7 +24,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   'Company details': {
     step: 'company-details',
-    slice: '2.3',
     hint: 'Registered name, number and address.',
     description: 'Registered details, found from Companies House.',
     short: 'Company',
@@ -34,7 +31,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   'Business profile': {
     step: 'business-profile',
-    slice: '2.4',
     hint: 'What you do and the money you move.',
     description: 'What you do, where, and how much you’ll move.',
     short: 'Profile',
@@ -63,7 +59,6 @@ export const SECTIONS: Record<SectionName, Section> = {
   },
   'Declarations and review': {
     step: 'review',
-    slice: '2.8',
     hint: 'Check everything and submit.',
     description: 'Check everything and confirm it’s true.',
     short: 'Review',
