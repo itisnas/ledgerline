@@ -55,12 +55,18 @@ The review covers, and you also check:
 - comments that restate the code
 
 ## Branching & delivery
-This repo follows the delivery plan's model instead of the template's: each slice is one commit
-on `main`, deployed by CI to GitHub Pages. Never commit or push until the user says so for that
-change.
-- Delivery loop per slice: red → green → refactor → checks → **simplicity review
+Trunk-based development: `main` is always releasable and CI deploys it to GitHub Pages. Each slice
+is built on its own short-lived branch and lands on `main` as one squashed commit. Never commit,
+push or merge until the user says so for that change.
+- **One branch per slice**, cut from an up-to-date `main` when the slice starts, named
+  `slice/<number>-<short-name>` (e.g. `slice/2.3-company-details`). Fixes outside a slice get
+  `fix/<short-name>`. Nothing else goes on a slice's branch.
+- **Short-lived:** a branch lives only as long as its slice. Rebase on `main` if it moves on.
+- Delivery loop per slice: branch → red → green → refactor → checks → **simplicity review
   (`/ponytail:ponytail-review`, required)** → fix → **`/code-review`, required** → fix →
-  re-run checks → report and wait → (on the user's go-ahead) commit → push → watch CI and the deploy.
+  re-run checks → report and wait → (on the user's go-ahead) commit → push the branch → open a
+  pull request with `Closes #N` → CI checks it → (on the user's go-ahead) squash-merge into `main`
+  and delete the branch → watch CI and the deploy on `main`.
 - A slice is done when every "Done when" in the delivery plan passes, plus CLS 0 and skeleton
   parity on the routes and panels it touches, checked against its canvas board in light and dark.
 
