@@ -163,7 +163,7 @@ function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
   const rootRef = useFrameState('ready')
 
   return (
-    <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-[120ms]')}>
+    <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-120')}>
       {children}
     </div>
   )
@@ -193,7 +193,7 @@ function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
 
   return (
     <div ref={rootRef} role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-      <CircleAlert aria-hidden="true" className="size-[18px] text-danger" />
+      <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />
       <p className="text-table text-ink-muted">We couldn’t load {what}.</p>
       <Button variant="secondary" size="sm" onClick={onRetry}>
         Retry

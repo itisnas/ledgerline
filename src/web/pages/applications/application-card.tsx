@@ -47,7 +47,7 @@ function CardHeader({ application, headingId }: CardProps & { headingId: string 
   const subtitle = [application.reference, application.kind].filter(Boolean).join(' · ')
 
   return (
-    <div className="flex items-center gap-3 border-b border-line px-[18px] py-3.5">
+    <div className="flex items-center gap-3 border-b border-line px-4.5 py-3.5">
       <ClipboardList aria-hidden="true" className="size-4 text-ink-muted" />
       <div className="flex flex-col gap-px">
         <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ function Progress({ application }: CardProps) {
   const warning = application.status === 'More information needed'
 
   return (
-    <div className="flex flex-col gap-4 border-e border-line px-[18px] py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">
+    <div className="flex flex-col gap-4 border-e border-line px-4.5 py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">
       <ol aria-label="Stages" className="flex items-start">
         {stagesOf(application).map((stage, i, all) => (
           <StageStep key={stage.label} stage={stage} last={i === all.length - 1} warning={warning} />
@@ -168,7 +168,7 @@ function StageStep({ stage, last, warning }: { stage: Stage; last: boolean; warn
 
 function Column({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col gap-0.5 px-[18px] py-3.5', className)}>
+    <div className={cn('flex flex-col gap-0.5 px-4.5 py-3.5', className)}>
       <span className="pb-1.5 text-caption font-medium text-ink-muted">{title}</span>
       {children}
     </div>
@@ -309,7 +309,7 @@ function ResendButton({ name }: { name: string }) {
 
 function ContactFooter({ contact }: { contact: Application['contact'] }) {
   return (
-    <div className="flex items-center gap-2 border-t border-line bg-paper px-[18px] py-2.5 text-caption text-ink-muted">
+    <div className="flex items-center gap-2 border-t border-line bg-paper px-4.5 py-2.5 text-caption text-ink-muted">
       <Avatar initials={initialsOf(contact.name)} className="size-5" />
       <span>
         Your onboarding contact: <span className="font-medium text-ink">{contact.name}</span>

@@ -34,7 +34,7 @@ export function ApplicationOverview({ application }: { application: Application 
   return (
     <>
       <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
-      <Panel className="min-h-[360px]" skeleton={null}>
+      <Panel className="min-h-90" skeleton={null}>
         <PanelEmpty title="Coming soon">
           The overview for {what} arrives in slice {slice}.
         </PanelEmpty>

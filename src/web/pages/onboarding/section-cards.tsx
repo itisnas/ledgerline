@@ -24,7 +24,7 @@ function SectionCard({ appId, section, number }: { appId: string; section: Appli
   return (
     <article aria-labelledby={headingId} className="card flex items-start gap-3.5 p-4">
       <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-tint text-primary-text">
-        <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
+        <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-caption text-ink-muted">Section {number}</span>

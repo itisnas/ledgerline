@@ -29,13 +29,13 @@ function StatSkeleton() {
   return (
     <div className="flex flex-col gap-1.5 p-4">
       <span className="flex h-4 items-center">
-        <Skeleton className="h-3 w-[90px]" />
+        <Skeleton className="h-3 w-22.5" />
       </span>
       <span className="flex h-9 items-center">
         <Skeleton className="h-7 w-10" />
       </span>
       <span className="flex h-4 items-center">
-        <Skeleton className="h-3 w-[140px]" />
+        <Skeleton className="h-3 w-35" />
       </span>
     </div>
   )
@@ -56,7 +56,7 @@ function RecentContent() {
         <div key={p.id} className={LIST_ROW}>
           <span className="flex-1 truncate text-table">{p.payee}</span>
           <StatusBadge status={p.status} />
-          <Money amount={p.amount} currency={p.currency} className="min-w-[132px] justify-end text-table" />
+          <Money amount={p.amount} currency={p.currency} className="min-w-33 justify-end text-table" />
         </div>
       ))}
     </div>
@@ -71,8 +71,8 @@ function RecentSkeleton() {
           <span className="flex-1">
             <Skeleton className="h-3.5" style={{ width: `${w}%` }} />
           </span>
-          <Skeleton className="h-[22px] w-24 rounded-full" />
-          <Skeleton className="h-3.5 w-[132px]" />
+          <Skeleton className="h-5.5 w-24 rounded-full" />
+          <Skeleton className="h-3.5 w-33" />
         </div>
       ))}
     </div>
@@ -81,15 +81,15 @@ function RecentSkeleton() {
 
 function RecentHeader() {
   return (
-    <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-line px-4">
+    <div className="flex h-13 shrink-0 items-center justify-between border-b border-line px-4">
       <h3 className="text-card-title font-semibold">Recent payments</h3>
       <Button variant="tertiary">View all</Button>
     </div>
   )
 }
 
-const STAT_FRAME = 'h-[114px]'
-const RECENT_FRAME = 'h-[186px]'
+const STAT_FRAME = 'h-28.5'
+const RECENT_FRAME = 'h-46.5'
 
 /** Suspends the first time it renders for a given id, for `ms`. Demo only. */
 const delays = new Map<string, Promise<void>>()
@@ -113,10 +113,10 @@ function ParityPairs() {
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Stat card · loading | loaded</span>
         <div className="flex gap-4">
-          <Panel label="Stat card, loading" className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />} loading>
+          <Panel label="Stat card, loading" className={`${STAT_FRAME} w-50`} skeleton={<StatSkeleton />} loading>
             <StatContent />
           </Panel>
-          <Panel label="Stat card, loaded" className={`${STAT_FRAME} w-[200px]`} skeleton={<StatSkeleton />}>
+          <Panel label="Stat card, loaded" className={`${STAT_FRAME} w-50`} skeleton={<StatSkeleton />}>
             <StatContent />
           </Panel>
         </div>
@@ -124,10 +124,10 @@ function ParityPairs() {
       <div className="flex flex-col gap-2">
         <span className={LABEL}>List panel · loading | loaded</span>
         <div className="flex gap-4">
-          <Panel label="Recent payments, loading" className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />} loading>
+          <Panel label="Recent payments, loading" className={`${RECENT_FRAME} w-105`} header={<RecentHeader />} skeleton={<RecentSkeleton />} loading>
             <RecentContent />
           </Panel>
-          <Panel label="Recent payments, loaded" className={`${RECENT_FRAME} w-[420px]`} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+          <Panel label="Recent payments, loaded" className={`${RECENT_FRAME} w-105`} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
             <RecentContent />
           </Panel>
         </div>
@@ -149,7 +149,7 @@ function ErrorAndEmpty() {
       </div>
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Empty, same frame</span>
-        <Panel className="h-[340px]" header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+        <Panel className="h-85" header={<RecentHeader />} skeleton={<RecentSkeleton />}>
           <PanelEmpty title="No payments yet" action={<Button>New payment</Button>}>
             Payments you send from Theta Group will appear here.
           </PanelEmpty>

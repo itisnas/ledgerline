@@ -10,6 +10,7 @@ import {
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { PageAt } from './page-at'
+import { ActionBarHost } from '@/web/components/shell/action-bar'
 
 /**
  * Renders `ui` the way the app does: with TanStack Query and a router, starting on `/e/acme`.
@@ -21,7 +22,7 @@ export function renderApp(ui: ReactNode) {
   const root = createRootRoute({
     component: () => (
       <>
-        {ui}
+        <ActionBarHost>{ui}</ActionBarHost>
         <Outlet />
       </>
     ),

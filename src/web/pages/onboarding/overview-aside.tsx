@@ -37,7 +37,7 @@ export function OverviewAside({ contact, nextSteps }: { contact: Contact; nextSt
         <h2 id={nextId} className="text-card-title font-semibold">
           What happens next
         </h2>
-        <ol className="flex list-decimal flex-col gap-2 ps-[18px] text-table">
+        <ol className="flex list-decimal flex-col gap-2 ps-4.5 text-table">
           {nextSteps.map((step) => (
             <li key={step}>{step}</li>
           ))}

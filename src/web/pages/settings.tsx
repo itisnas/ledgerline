@@ -4,7 +4,7 @@ import { PageHeader } from '@/web/components/page-header'
 
 function PreferenceRow({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-line py-[18px] first:pt-0 last:border-b-0 last:pb-0">
+    <div className="flex items-center justify-between gap-6 border-b border-line py-4.5 first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex flex-col">
         <span className="text-table font-semibold">{title}</span>
         <span className="text-caption text-ink-muted">{hint}</span>
@@ -19,7 +19,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <section aria-label="Preferences" className="flex max-w-[760px] flex-col rounded-[12px] border border-line bg-surface p-5 shadow-card">
+      <section aria-label="Preferences" className="flex max-w-190 flex-col rounded-[12px] border border-line bg-surface p-5 shadow-card">
         <PreferenceRow title="Theme" hint="System follows your device setting">
           <ThemeSwitch />
         </PreferenceRow>

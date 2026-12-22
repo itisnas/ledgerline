@@ -23,7 +23,7 @@ export function SectionPage({ application, step }: { application: Application; s
   return (
     <>
       <PageHeader title={section} subtitle={application.entityName} />
-      <Panel className="min-h-[360px]" skeleton={null}>
+      <Panel className="min-h-90" skeleton={null}>
         <PanelEmpty title="Coming soon">
           {section} arrives in slice {SECTIONS[section].slice}.
         </PanelEmpty>

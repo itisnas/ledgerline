@@ -97,10 +97,10 @@ export function TopBar({ crumbs, entity }: { crumbs: Crumb[]; entity?: ShellEnti
         {/* ponytail: the bell popover arrives in slice 6.4. */}
         <IconTip label="Notifications">
           <Button variant="ghost" size="icon" aria-label={`Notifications, ${BELL_COUNT} new`} className="relative">
-            <Bell className="size-[18px]" />
+            <Bell className="size-4.5" />
             <CountBadge
               count={BELL_COUNT}
-              className="pointer-events-none absolute end-0 top-0 h-[13px] min-w-[13px] px-[3px] text-[9px] ring-2 ring-surface"
+              className="pointer-events-none absolute inset-e-0 top-0 h-3.25 min-w-3.25 px-0.75 text-[9px] ring-2 ring-surface"
             />
           </Button>
         </IconTip>

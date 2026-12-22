@@ -98,3 +98,17 @@ for (const theme of ['light', 'dark'] as const) {
     })
   })
 }
+
+test('on a page taller than the window, the save bar stays at the bottom of the window', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await page.goto('/onboarding/mu/people')
+  const next = page.getByRole('button', { name: 'Save and continue' })
+
+  // Act
+  await page.getByRole('heading', { level: 1, name: 'People' }).scrollIntoViewIfNeeded()
+
+  // Assert
+  await expect(next).toBeInViewport()
+  await expect(page.getByText('Portfolio recreation. All data is fictional.')).not.toBeInViewport()
+})

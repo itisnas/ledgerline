@@ -25,7 +25,7 @@ type PersonDrawerProps = { application: Application; editing: Editing | undefine
 export function PersonDrawer({ application, editing, onClose }: PersonDrawerProps) {
   return (
     <Sheet open={editing !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="gap-0 data-[side=right]:w-[480px]">
+      <SheetContent className="gap-0 data-[side=right]:w-120">
         {editing && <PersonForm key={editing.person?.id ?? 'new'} application={application} person={editing.person} onClose={onClose} />}
       </SheetContent>
     </Sheet>
@@ -123,7 +123,7 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
         </div>
         {!person && (
           <p className="info-banner">
-            <Info aria-hidden="true" className="size-[18px] shrink-0 text-info" />
+            <Info aria-hidden="true" className="size-4.5 shrink-0 text-info" />
             After you save, send them an ID check link. It takes them about 3 minutes.
           </p>
         )}

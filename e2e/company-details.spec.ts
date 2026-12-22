@@ -37,6 +37,26 @@ test('“Save and continue” with a bad website lists it, and its link puts the
   await expect(page).toHaveURL(/\/onboarding\/mu\/company-details$/)
 })
 
+test('on a wide window the save bar spans the main area, under the disclaimer (canvas OnbS2Company)', async ({ page }) => {
+  // Arrange
+  const shellPadding = 24
+  await page.setViewportSize({ width: 2000, height: 900 })
+  await page.goto('/onboarding/mu/company-details')
+  const saveState = page.getByText(/^Section 2 of 7 · (Last saved|Saving)/)
+  const disclaimer = page.getByText('Portfolio recreation. All data is fictional.')
+
+  // Act
+  await disclaimer.scrollIntoViewIfNeeded()
+
+  // Assert: the disclaimer's line spans the main area, from the sidebar to the window's edge or scrollbar
+  const area = await disclaimer.boundingBox()
+  const state = await saveState.boundingBox()
+  const next = await page.getByRole('button', { name: 'Save and continue' }).boundingBox()
+  expect(state!.x).toBeCloseTo(area!.x + shellPadding, 0)
+  expect(next!.x + next!.width).toBeCloseTo(area!.x + area!.width - shellPadding, 0)
+  expect(area!.y + area!.height).toBeLessThan(next!.y)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(theme, () => {
     test.use({ colorScheme: theme })

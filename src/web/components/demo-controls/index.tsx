@@ -33,7 +33,7 @@ export function DemoControls({ entity }: { entity?: ShellEntity }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="demo-pill h-8 px-3 text-[12.5px]">Demo</SheetTrigger>
-      <SheetContent className="gap-0 data-[side=right]:w-[480px]">
+      <SheetContent className="gap-0 data-[side=right]:w-120">
         <div className="flex items-center gap-2.5 border-b border-line py-4 ps-5 pe-14">
           <span className="demo-pill h-6 px-2 text-caption">Demo</span>
           <SheetTitle>Demo controls</SheetTitle>

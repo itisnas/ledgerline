@@ -11,7 +11,7 @@ export function ComingSoon() {
   return (
     <>
       <PageHeader title={title} />
-      <Panel className="min-h-[360px]" skeleton={null}>
+      <Panel className="min-h-90" skeleton={null}>
         <PanelEmpty title="Coming soon">
           {title} {slice ? `arrives in slice ${slice}.` : 'is on its way.'}
         </PanelEmpty>
@@ -22,7 +22,7 @@ export function ComingSoon() {
 
 function StatusPage({ code, title, children }: { code: string; title: string; children: React.ReactNode }) {
   return (
-    <Panel className="min-h-[420px]" skeleton={null}>
+    <Panel className="min-h-105" skeleton={null}>
       <PanelEmpty
         title={title}
         action={

@@ -55,7 +55,7 @@ export function EntitySwitcher({ children, side }: SwitcherProps) {
         aria-label="Switch entity"
         side={side}
         align="start"
-        className="w-[340px]"
+        className="w-85"
       >
         <SearchBox value={query} onChange={setQuery} />
         <Entities query={query.trim()} onChoose={close} />
@@ -75,7 +75,7 @@ type SearchBoxProps = { value: string; onChange: (value: string) => void }
 function SearchBox({ value, onChange }: SearchBoxProps) {
   return (
     <div className="relative mb-1">
-      <Search aria-hidden="true" className="pointer-events-none absolute start-2.5 top-2 size-4 text-ink-muted" />
+      <Search aria-hidden="true" className="pointer-events-none absolute inset-s-2.5 top-2 size-4 text-ink-muted" />
       <Input
         type="search"
         aria-label="Search entities"
@@ -178,7 +178,7 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
       {...entityLink(entity)}
       onClick={onChoose}
       activeOptions={{ exact: true }}
-      className={cn('switcher-item group', entity.parentId && 'ps-[34px]')}
+      className={cn('switcher-item group', entity.parentId && 'ps-8.5')}
     >
       <Lead entity={entity} group={group} />
       <span className="flex flex-col">

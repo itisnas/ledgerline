@@ -25,7 +25,7 @@ export function ToneBadge({ tone, children, className }: { tone: Tone; children:
   return (
     <span
       className={cn(
-        'inline-flex h-[22px] items-center gap-1.5 rounded-full ps-2 pe-[9px] text-caption leading-none font-medium whitespace-nowrap',
+        'inline-flex h-5.5 items-center gap-1.5 rounded-full ps-2 pe-2.25 text-caption leading-none font-medium whitespace-nowrap',
         'before:size-1.5 before:shrink-0 before:rounded-full before:bg-current',
         TONE_CLASS[tone],
         className,
@@ -40,7 +40,7 @@ export function CountBadge({ count, className }: { count: number; className?: st
   return (
     <span
       className={cn(
-        'inline-flex h-[18px] min-w-5 items-center justify-center rounded-full bg-brass px-1.5 text-[11px] leading-none font-semibold text-on-brass tabular-nums',
+        'inline-flex h-4.5 min-w-5 items-center justify-center rounded-full bg-brass px-1.5 text-[11px] leading-none font-semibold text-on-brass tabular-nums',
         className,
       )}
     >
@@ -63,7 +63,7 @@ export function RoleBadge({ role, label, className }: { role: Role; label?: stri
   return (
     <span
       className={cn(
-        'inline-flex h-[22px] items-center gap-[5px] rounded-full bg-neutral-bg px-2 text-caption font-medium whitespace-nowrap text-neutral',
+        'inline-flex h-5.5 items-center gap-1.25 rounded-full bg-neutral-bg px-2 text-caption font-medium whitespace-nowrap text-neutral',
         className,
       )}
     >
@@ -78,7 +78,7 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center rounded-full bg-neutral-bg px-[7px] text-[11.5px] font-medium whitespace-nowrap text-neutral',
+        'inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-[11.5px] font-medium whitespace-nowrap text-neutral',
         className,
       )}
     >

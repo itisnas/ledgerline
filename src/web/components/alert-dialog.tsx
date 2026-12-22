@@ -8,7 +8,7 @@ export { AlertDialog } from '@/web/components/ui/alert-dialog'
 export function AlertDialogContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
   return (
     <ShadcnContent
-      className={cn('flex flex-col gap-3 rounded-[12px] border border-line bg-raised p-5 text-ink shadow-sheet ring-0 data-[size=default]:max-w-[440px] data-[size=default]:sm:max-w-[440px]', className)}
+      className={cn('flex flex-col gap-3 rounded-[12px] border border-line bg-raised p-5 text-ink shadow-sheet ring-0 data-[size=default]:max-w-110 data-[size=default]:sm:max-w-110', className)}
       {...props}
     />
   )

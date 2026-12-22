@@ -36,7 +36,7 @@ function RailTip({ rail, label, children }: { rail: boolean; label: string; chil
 
 function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: Trail }) {
   const Icon = item.icon
-  const countClass = rail ? 'absolute end-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
+  const countClass = rail ? 'absolute inset-e-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
 
   return (
     <RailTip rail={rail} label={item.label}>
@@ -68,7 +68,7 @@ function SwitcherCard({ name, caption }: { name: string; caption: string }) {
     <button
       type="button"
       aria-label={`Switch entity, current: ${name}, ${caption}`}
-      className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-[7px] text-start hover:bg-paper"
+      className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.75 text-start hover:bg-paper"
     >
       <EntityTile name={name} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
@@ -143,7 +143,7 @@ function CollapseButton({ rail, onToggle }: { rail: boolean; onToggle: () => voi
       onClick={onToggle}
       aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
       aria-expanded={!rail}
-      className="absolute top-5 -end-3 z-30 grid size-6 place-items-center rounded-full border border-line bg-surface text-ink-muted shadow-card hover:text-ink"
+      className="absolute top-5 -inset-e-3 z-30 grid size-6 place-items-center rounded-full border border-line bg-surface text-ink-muted shadow-card hover:text-ink"
     >
       <ChevronLeft aria-hidden="true" className={cn('size-3.5', rail && 'rotate-180')} />
     </button>
@@ -176,7 +176,7 @@ export function Sidebar({ entity, rail, onToggleRail, trail }: SidebarProps) {
   const items = entity ? entityItems(entity) : GLOBAL_ITEMS
 
   return (
-    <nav aria-label="Main" className={cn('sidebar', rail ? 'w-[72px] items-center' : 'w-60')}>
+    <nav aria-label="Main" className={cn('sidebar', rail ? 'w-18 items-center' : 'w-60')}>
       {onToggleRail && <CollapseButton rail={rail} onToggle={onToggleRail} />}
       {rail ? <RailHeader name={name} /> : <FullHeader name={name} caption={caption} />}
 
