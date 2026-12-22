@@ -10,7 +10,6 @@ import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { WhyWeAsk } from './why-we-ask'
 /** The radio cards, in the canvas's order and words. */
 const BUSINESSES: { value: BusinessKind; description: string; icon: LucideIcon }[] = [
   { value: 'Private limited company', description: 'A company limited by shares and registered at Companies House.', icon: Building2 },
@@ -49,12 +48,7 @@ export function EntityTypeSection({ application }: { application: Application })
   const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
 
   return (
-    <SectionFrame form={form} intro="Tell us what kind of business you are, so we ask only what applies to you." aside={
-        <WhyWeAsk>
-          <p>The type decides who counts as a person with significant control and which documents we need.</p>
-          <p>Not sure? Your certificate of incorporation says which type you are.</p>
-        </WhyWeAsk>
-      }>
+    <SectionFrame form={form}>
       <ErrorSummary items={summary} ref={form.summaryRef} />
       <BusinessChoice
         entityName={application.entityName}

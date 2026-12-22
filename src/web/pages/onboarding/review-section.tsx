@@ -10,7 +10,6 @@ import { SectionFrame } from './section-frame'
 import { COMPLETE_ALL_SECTIONS, resubmitReason } from './overview-copy'
 import { SubmitApplication } from './submit-dialog'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { WhyWeAsk } from './why-we-ask'
 
 /** How the declarations are kept and saved. Nothing to fix: Submit waits until all three are confirmed. */
 const DECLARATIONS_RULES: SectionRules<DeclarationsAnswers, Declaration> = {
@@ -45,13 +44,6 @@ export function ReviewSection({ application }: { application: Application }) {
   return (
     <SectionFrame
       form={form}
-      intro="Check your answers, confirm the declarations, then submit."
-      aside={
-        <WhyWeAsk title="After you submit">
-          <p>We review your application, usually within 2 working days. You can explore a preview of banking while you wait.</p>
-          <p>If we need anything else, we’ll email you and list it on your application.</p>
-        </WhyWeAsk>
-      }
       primary={
         <SubmitApplication
           application={application}

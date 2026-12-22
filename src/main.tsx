@@ -7,6 +7,7 @@ import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
 import { watchSystemTheme } from '@/web/lib/preferences'
 import { startMockApi } from '@/server/browser'
+import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from './web/routeTree.gen'
 import './web/index.css'
 
@@ -27,6 +28,7 @@ const router = createRouter({
   basepath: import.meta.env.BASE_URL,
   defaultPreload: 'intent',
   scrollRestoration: true,
+  ...PENDING_VIEWS,
 })
 
 declare module '@tanstack/react-router' {

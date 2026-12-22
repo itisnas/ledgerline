@@ -20,7 +20,6 @@ import { fieldId } from './field-id'
 import { CountryField, TextAnswer } from './section-fields'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { WhyWeAsk } from './why-we-ask'
 
 /** How Company details' answers are kept, checked and saved. */
 const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> = {
@@ -71,13 +70,6 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
   return (
     <SectionFrame
       form={form}
-      intro="Search Companies House and we’ll fill in what it holds. Check the rest and add how you trade."
-      aside={
-        <WhyWeAsk>
-          <p>We match your details against the official register. Anything that came from Companies House can’t be edited here.</p>
-          <p>Your trading address is where the business actually operates, if that’s different.</p>
-        </WhyWeAsk>
-      }
     >
       <ErrorSummary items={summary} ref={form.summaryRef} />
       <div className="form-grid">

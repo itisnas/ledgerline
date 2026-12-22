@@ -5,7 +5,7 @@ export function WhyWeAsk({ title = 'Why we ask', children }: { title?: string; c
   const titleId = useId()
 
   return (
-    <aside aria-labelledby={titleId} className="flex flex-col gap-2.5 rounded-[12px] border border-line p-4 text-table text-ink-muted">
+    <aside aria-labelledby={titleId} className="why-we-ask text-table text-ink-muted">
       <h2 id={titleId} className="text-card-title font-semibold text-ink">
         {title}
       </h2>

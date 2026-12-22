@@ -260,6 +260,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* A card's corners (canvas `.card`), and its skeleton's. */
+  --radius-card: 12px;
   /* A checkbox's corners: smaller than any step on the --radius scale (canvas `.cb`). */
   --radius-checkbox: 4px;
 }
@@ -344,7 +346,7 @@
 @layer components {
   /* A card: the frame of every panel (canvas `.card`). */
   .card {
-    @apply rounded-[12px] border border-line bg-surface shadow-card;
+    @apply rounded-card border border-line bg-surface shadow-card;
   }
 
   /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
@@ -433,6 +435,11 @@
   /* A person on the People section: who, born, share, ID check, actions (canvas OnbS4People). */
   .person-card {
     @apply grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,1.1fr)_170px] items-center gap-4 px-4 py-3.5;
+  }
+
+  /* A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding sections). */
+  .why-we-ask {
+    @apply flex flex-col gap-2.5 rounded-card border border-line p-4;
   }
 
   /* A section's fields, two to a row (canvas onboarding sections). */
