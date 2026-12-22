@@ -58,6 +58,7 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
     const found = personProblems(applicablePerson(details))
     setChecked(true)
     if (found.length > 0) return focusFirst(found)
+
     save.mutate(details, { onSuccess: onClose, onError: () => toast.error('We couldn’t save their details. Try again.') })
   }
 
@@ -142,6 +143,7 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
 /** The drawer is both add and edit, so one save chooses its endpoint by whether the person exists yet. */
 function useSavePerson(application: Application, person: ApplicationPerson | undefined) {
   const id = application.id
+
   return usePeopleChange(id, (details: PersonDetails) =>
     person
       ? apiClient.send(endpoints.updatePerson, details, { params: { id, personId: person.id } })
@@ -160,6 +162,7 @@ function RoleChoice({ entityName, value, onChange, error }: RoleChoiceProps) {
   const id = fieldId('roles')
   // In the contract's order, so unticking and ticking again leaves the roles as they were.
   const toggle = (role: PersonRole, on: boolean) => onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
+
   return (
     <fieldset id={id} tabIndex={-1} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5 outline-none">
       <legend className="mb-1.5 text-table font-medium">Their role at {entityName}</legend>

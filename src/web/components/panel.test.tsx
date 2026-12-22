@@ -30,17 +30,21 @@ test('a shown skeleton stays at least 300ms, even when data comes sooner', async
   const p = new Promise<void>((r) => (resolve = r))
   function Slow() {
     use(p)
+
     return <span>content</span>
   }
+
   await act(async () => {
     renderPanel(<Slow />)
   })
+
   expect(screen.getByText('skeleton')).toBeDefined()
 
   await act(async () => {
     await vi.advanceTimersByTimeAsync(50)
     resolve()
   })
+
   expect(screen.getByText('skeleton')).toBeDefined() // 50ms in: still held
 
   await act(() => vi.advanceTimersByTimeAsync(260))
@@ -55,10 +59,13 @@ test('errors stay in the frame, and Retry renders again', async () => {
     const [attempt, setAttempt] = useState(0)
     function Child(): React.ReactNode {
       if (attempt === 0) throw new Error('boom')
+
       return <span>content</span>
     }
+
     return panel(<Child />, { what: 'payments', onRetry: () => setAttempt(1) })
   }
+
   render(<Demo />)
   expect(screen.getByRole('alert').textContent).toContain('We couldn’t load payments.')
   expect(screen.getByRole('region', { name: 'Payments' }).getAttribute('aria-busy')).toBe('false')

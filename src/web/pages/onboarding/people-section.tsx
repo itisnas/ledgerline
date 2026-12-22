@@ -21,9 +21,12 @@ export function PeopleSection({ application: loaded }: { application: Applicatio
   /** More than 100% owned can't be right, so "Save and continue" stays and points at the warning. */
   function stopForOwnership() {
     if (ownershipTotal(application.people) <= 100) return false
+
     warningRef.current?.focus()
+
     return true
   }
+
   const leave = useLeaveAfterSaving(application, 'People', save, stopForOwnership)
 
   return (

@@ -9,6 +9,7 @@ import { endpoints } from '@/contract'
 function useResetDemo(onDone: () => void) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: () => apiClient.send(endpoints.resetDemo, undefined),
     onSuccess: async () => {

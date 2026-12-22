@@ -24,6 +24,7 @@ function useDemoSettings() {
     mutationFn: (update: DemoSettingsUpdate) => apiClient.send(endpoints.updateDemoSettings, update),
     onSuccess: (next) => queryClient.setQueryData(sessionKeys.demoSettings, next),
   })
+
   return { settings: query.data, update: mutation.mutate }
 }
 
@@ -47,6 +48,7 @@ export function RoleControl({ entity }: { entity: ShellEntity }) {
 
 export function TimeSpeedControl() {
   const { settings, update } = useDemoSettings()
+
   return (
     <ControlCard icon={Clock} title="Time speed">
       <Segmented
@@ -63,6 +65,7 @@ export function TimeSpeedControl() {
 /** How the ID checks of links sent from now on end, so the presenter can show a failed one. */
 export function IdChecksControl() {
   const { settings, update } = useDemoSettings()
+
   return (
     <ControlCard icon={ScanFace} title="ID checks">
       <Segmented

@@ -96,11 +96,13 @@ const delays = new Map<string, Promise<void>>()
 function Delayed({ id, ms, children }: { id: string; ms: number; children: ReactNode }) {
   if (!delays.has(id)) delays.set(id, new Promise((resolve) => setTimeout(resolve, ms)))
   use(delays.get(id)!)
+
   return children
 }
 
 function FailsUntilRetried({ attempt }: { attempt: number }) {
   if (attempt === 0) throw new Error('Demo failure')
+
   return <StatContent />
 }
 
@@ -136,6 +138,7 @@ function ParityPairs() {
 
 function ErrorAndEmpty() {
   const [attempt, setAttempt] = useState(0)
+
   return (
     <div className="grid grid-cols-[1fr_2fr] gap-4">
       <div className="flex flex-col gap-2">
@@ -158,6 +161,7 @@ function ErrorAndEmpty() {
 
 function LiveStreaming() {
   const [run, setRun] = useState(0)
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3">

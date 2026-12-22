@@ -15,6 +15,7 @@ export function SectionPage({ application, step }: { application: Application; s
   if (section === 'Company details') return <CompanyDetailsSection key={application.id} application={application} />
   if (section === 'Business profile') return <BusinessProfileSection key={application.id} application={application} />
   if (section === 'People') return <PeopleSection key={application.id} application={application} />
+
   return (
     <>
       <PageHeader title={section} subtitle={application.entityName} />

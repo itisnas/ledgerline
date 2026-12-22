@@ -50,6 +50,7 @@ function sendRow<T extends Row>(queryClient: QueryClient, create: Endpoint<T, T>
   const observer = new MutationObserver(queryClient, {
     mutationFn: (newRow: T) => apiClient.send(create, newRow, { idempotencyKey: newRow.id }),
   })
+
   return observer.mutate(row)
 }
 
@@ -98,6 +99,7 @@ function withStatus<T extends Row>(row: T, status: WriteStatus) {
 function mergeRows<T extends Row>(sent: SentRow<T>[], failed: FailedWrite<T>[], order: Options<T>['order']) {
   const failedIds = new Set(failed.map((write) => write.id))
   const stillSent = sent.filter((row) => !failedIds.has(row.id))
+
   return [
     ...stillSent.map((row) => withStatus(row, row.$hasPendingWrites ? 'saving' : 'saved')),
     ...failed.map((write) => withStatus(write.row, 'failed')),
@@ -122,6 +124,7 @@ export function createOptimisticCollection<T extends Row>(options: Options<T>) {
   async function retry(id: string) {
     const write = failed.get(id)
     if (!write) return
+
     const saved = insert(write.row)
     // The optimistic row is already showing, so removing the failed copy now leaves no gap.
     failed.delete(id)
@@ -146,5 +149,6 @@ export type OptimisticCollection<T extends Row> = ReturnType<typeof createOptimi
 export function useOptimisticRows<T extends Row>({ collection, failed, order }: OptimisticCollection<T>) {
   const sent = useLiveQuery(() => collection)
   const notSent = useLiveQuery(() => failed)
+
   return mergeRows(sent.data ?? [], notSent.data ?? [], order)
 }

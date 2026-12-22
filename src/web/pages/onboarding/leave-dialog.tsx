@@ -21,6 +21,7 @@ export function LeaveDialog({ section, unsaved, save }: LeaveDialogProps) {
 
   async function saveAndLeave() {
     if (blocker.status !== 'blocked') return
+
     setSaving(true)
     try {
       await save()

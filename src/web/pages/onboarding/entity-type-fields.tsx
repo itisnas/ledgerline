@@ -25,6 +25,7 @@ const CLIENT_MONEY: { value: ClientMoney; label: string }[] = [
 
 function clientMoneyOf(holds: boolean | undefined): ClientMoney | undefined {
   if (holds === undefined) return undefined
+
   return holds ? 'yes' : 'no'
 }
 
@@ -95,6 +96,7 @@ export function FundFields({ entityName, answers, onChange, problemOf }: FieldsP
 
 function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   const titleId = useId()
+
   return (
     <section aria-labelledby={titleId} className="card flex flex-col gap-3.5 p-4 shadow-none">
       <div className="flex flex-col gap-0.5">
@@ -113,6 +115,7 @@ type InvestorChoiceProps = { value: InvestorType[]; onChange: (value: InvestorTy
 function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
   // In the options' order, so unticking and ticking again leaves the answer as it was.
   const toggle = (type: InvestorType, on: boolean) => onChange(InvestorType.options.filter((t) => (t === type ? on : value.includes(t))))
+
   return (
     <fieldset id={fieldId('investorTypes')} aria-describedby={describedBy(fieldId('investorTypes'), undefined, error)} className="col-span-2 flex flex-col gap-2">
       <legend className="mb-2 text-table font-medium">Who invests in it?</legend>

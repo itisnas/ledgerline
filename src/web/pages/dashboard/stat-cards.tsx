@@ -19,6 +19,7 @@ type CardSpec = {
 
 function requestsOf(entity: Entity) {
   if (entity.openRequests === undefined) throw new Error(`${entity.name} needs information but has no open requests`)
+
   return entity.openRequests
 }
 
@@ -54,6 +55,7 @@ type StatCardsProps = {
 
 export function StatCards({ filter, onFilter }: StatCardsProps) {
   const { reset } = useQueryErrorResetBoundary()
+
   return (
     <div className="grid grid-cols-4 gap-4">
       {CARDS.map((card) => (
@@ -72,6 +74,7 @@ export function StatCards({ filter, onFilter }: StatCardsProps) {
 function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolean; onToggle: () => void }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const counted = entities.filter((entity) => matches(entity, card.filter))
+
   return (
     <button type="button" aria-pressed={pressed} onClick={onToggle} className="stat-card">
       <span className="flex h-[22px] items-center justify-between text-caption font-medium text-ink-muted">

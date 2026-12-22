@@ -1,0 +1,30 @@
+// Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
+// Shared here so each handler file stands alone.
+import type { Application } from '@/contract'
+import { isVerificationCode } from '@/domain/accounts'
+import { isEditable } from '@/domain/applications'
+import { problem } from './responses'
+import { applicationsOf } from './store/applications'
+import type { StoredApplication } from './store/db'
+import { currentUser } from './store/users'
+
+export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
+
+/** A 422 unless the code is six digits (spec: mocked authentication). */
+export function codeProblem(code: string) {
+  return isVerificationCode(code) ? undefined : problem(422, 'Enter the 6-digit code.')
+}
+
+/** Runs `then` with the application, if the signed-in user may change it now; otherwise answers why not. */
+export function withEditable(id: string, then: (application: StoredApplication) => Response | Application) {
+  const user = currentUser()
+  if (!user) return signedOut()
+
+  // Someone else's application is answered as missing, so ids can't be probed.
+  const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
+  if (!application) return problem(404, 'No such application')
+
+  if (!isEditable(application)) return problem(409, 'This application can’t be changed now')
+
+  return then(application)
+}

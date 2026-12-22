@@ -47,6 +47,7 @@ export function EntitySwitcher({ children, side }: SwitcherProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const close = () => setOpen(false)
+
   return (
     <Popover open={open} onOpenChange={setOpen} onOpenChangeComplete={() => setQuery('')}>
       {children}
@@ -93,6 +94,7 @@ function Entities({ query, onChoose }: ListProps) {
   const { data: entities, isError, refetch } = useQuery(entitiesQuery())
   if (isError) return <LoadError onRetry={() => void refetch()} />
   if (!entities) return <p aria-busy="true" className="px-2.5 py-2 text-table text-ink-muted">Loading entities…</p>
+
   return <Groups entities={entities} query={query} onChoose={onChoose} />
 }
 
@@ -103,11 +105,13 @@ function Groups({ entities, query, onChoose }: ListProps & { entities: Entity[] 
     .filter((entity) => found.includes(entity) || found.some((child) => child.parentId === entity.id))
     .sort(byStatus)
   const childCount = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id).length
+
   return (
     <div>
       {GROUPS.map((group) => {
         const inGroup = shown.filter((entity) => GROUP_OF[entity.status] === group)
         if (inGroup.length === 0) return null
+
         return (
           <GroupList key={group} group={group} count={inGroup.length}>
             {inGroup.map((entity) => (
@@ -139,6 +143,7 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
 /** Each parent followed by its sub-accounts, so they can be indented under it. */
 function childrenUnderParents(entities: Entity[]) {
   const parents = entities.filter((entity) => !entity.parentId)
+
   return parents.flatMap((parent) => [parent, ...entities.filter((entity) => entity.parentId === parent.id)])
 }
 
@@ -146,6 +151,7 @@ const matches = (entity: Entity, query: string) => entity.name.toLowerCase().inc
 
 function resultLine(count: number, query: string) {
   if (count === 0) return `No entities match “${query}”`
+
   return count === 1 ? '1 entity' : `${count} entities`
 }
 
@@ -153,6 +159,7 @@ type GroupListProps = { group: Group; count: number; children: ReactNode }
 
 function GroupList({ group, count, children }: GroupListProps) {
   const labelId = useId()
+
   return (
     <>
       <p className="px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-ink-muted">
@@ -187,6 +194,7 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
 /** A sub-account's corner arrow, or the entity's initial in its group's tile. */
 function Lead({ entity, group }: { entity: Entity; group: Group }) {
   if (entity.parentId) return <CornerDownRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />
+
   return (
     <span aria-hidden="true" className={cn('grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold', TILE[group])}>
       {entity.name.charAt(0)}
@@ -198,7 +206,9 @@ function Lead({ entity, group }: { entity: Entity; group: Group }) {
 function Trailing({ entity, group }: { entity: Entity; group: Group }) {
   if (group === 'In onboarding') return <OnboardingBadge entity={entity} />
   if (group === 'Inactive') return <StatusBadge status={entity.status} />
+
   const approvals = APPROVALS[entity.id] ?? 0
+
   return (
     <>
       {approvals > 0 && <Approvals count={approvals} />}
@@ -212,6 +222,7 @@ function Trailing({ entity, group }: { entity: Entity; group: Group }) {
 function OnboardingBadge({ entity }: { entity: Entity }) {
   if (entity.status === 'More information needed') return <StatusBadge status="Action required" />
   if (entity.status === 'Draft') return <StatusBadge status="Draft" label={`Draft · ${onboardingPercent(entity)}%`} />
+
   return <StatusBadge status={entity.status} />
 }
 
@@ -228,6 +239,7 @@ function Approvals({ count }: { count: number }) {
 
 function NewEntity({ onStarted }: { onStarted: () => void }) {
   const start = useStartApplication(onStarted)
+
   return (
     <button
       type="button"

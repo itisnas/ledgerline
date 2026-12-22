@@ -59,5 +59,6 @@ export const TONES: Tone[] = ['success', 'info', 'warning', 'danger', 'neutral']
 /** Every status shown in one tone, in the order listed above. */
 export function statusesWithTone(tone: Tone): Status[] {
   const all = Object.keys(STATUS_TONE) as Status[]
+
   return all.filter((status) => STATUS_TONE[status] === tone)
 }

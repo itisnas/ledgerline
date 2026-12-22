@@ -8,11 +8,14 @@ export function CopyField({ value, label, className }: { value: string; label: s
 
   useEffect(() => {
     if (!copied) return
+
     const t = setTimeout(() => setCopied(false), 1500)
+
     return () => clearTimeout(t)
   }, [copied])
 
   const Icon = copied ? Check : Copy
+
   return (
     <span className={cn('inline-flex items-center gap-1.5', className)}>
       <button

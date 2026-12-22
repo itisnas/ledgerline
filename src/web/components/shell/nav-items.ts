@@ -41,6 +41,7 @@ export const GLOBAL_ITEMS: NavItem[] = [
 /** Sidebar items at the entity level: one entity's banking screens, in the spec's order. */
 export function entityItems(entity: ShellEntity): NavItem[] {
   const params = { entityId: entity.id }
+
   return [
     { label: 'Dashboard', icon: LayoutDashboard, link: linkOptions({ to: '/e/$entityId', params }), exact: true },
     { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/e/$entityId/accounts', params }) },

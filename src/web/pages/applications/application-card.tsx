@@ -29,6 +29,7 @@ type CardProps = { application: OpenApplication }
 export function ApplicationCard({ application }: CardProps) {
   const needsYou = application.status === 'More information needed'
   const headingId = `application-${application.id}`
+
   return (
     <article aria-labelledby={headingId} className={cn('card overflow-hidden', needsYou && 'border-warning')}>
       <CardHeader application={application} headingId={headingId} />
@@ -44,6 +45,7 @@ export function ApplicationCard({ application }: CardProps) {
 
 function CardHeader({ application, headingId }: CardProps & { headingId: string }) {
   const subtitle = [application.reference, application.kind].filter(Boolean).join(' · ')
+
   return (
     <div className="flex items-center gap-3 border-b border-line px-[18px] py-3.5">
       <ClipboardList aria-hidden="true" className="size-4 text-ink-muted" />
@@ -66,6 +68,7 @@ function CardHeader({ application, headingId }: CardProps & { headingId: string 
 function CardActions({ application }: CardProps) {
   const overview = { to: '/onboarding/$appId', params: { appId: application.id } } as const
   const small = (variant: 'ghost' | 'primary' | 'secondary') => buttonVariants({ variant, size: 'sm' })
+
   return (
     <>
       <Link {...overview} className={small('ghost')}>
@@ -93,6 +96,7 @@ function CardActions({ application }: CardProps) {
 
 function firstUnfinishedStep(application: Application) {
   const section = application.sections.find((s) => s.status !== 'Complete') ?? application.sections[0]
+
   return SECTIONS[section.name].step
 }
 
@@ -101,6 +105,7 @@ function Progress({ application }: CardProps) {
   // The board shows one letter for "You", as the top bar's avatar does.
   const waiting = waitingOnOf(application, me.name.charAt(0))
   const warning = application.status === 'More information needed'
+
   return (
     <div className="flex flex-col gap-4 border-e border-line px-[18px] py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">
       <ol aria-label="Stages" className="flex items-start">
@@ -132,6 +137,7 @@ const DOT: Record<Stage['state'], string> = {
 function StageStep({ stage, last, warning }: { stage: Stage; last: boolean; warning: boolean }) {
   const current = stage.state === 'current'
   const tone = current && warning ? 'border-warning text-warning' : ''
+
   return (
     <li aria-current={current ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1.5">
       <div className="flex items-center">
@@ -172,6 +178,7 @@ function Column({ title, children, className }: { title: string; children: React
 function WhatsLeft({ application }: CardProps) {
   if (application.status === 'More information needed') return <Requests application={application} />
   if (application.status === 'Draft') return <SectionsLeft application={application} />
+
   return (
     <Column title="What’s left" className="border-e border-line">
       <div className="flex flex-col gap-2 border-t border-line py-2.5">
@@ -206,10 +213,12 @@ function Requests({ application }: CardProps) {
 function SectionsLeft({ application }: CardProps) {
   const left = application.sections.filter((section) => section.status !== 'Complete')
   const title = `What’s left · ${left.length} of ${APPLICATION_SECTIONS} sections`
+
   return (
     <Column title={title} className="border-e border-line">
       {left.map((section) => {
         const action = section.status === 'Not started' ? 'Start' : 'Continue'
+
         return (
           <Row key={section.name} title={section.name} detail={sectionHint(application, section.name)}>
             <StatusBadge status={section.status} />
@@ -227,6 +236,7 @@ function SectionsLeft({ application }: CardProps) {
 function sectionHint(application: Application, section: SectionName) {
   const notSent = application.people.find((person) => person.idCheck === 'Not sent')
   if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
+
   return SECTIONS[section].hint
 }
 
@@ -259,6 +269,7 @@ function SectionLink({ application, section, label, ariaLabel }: SectionLinkProp
 
 function IdChecks({ people }: { people: ApplicationPerson[] }) {
   const allVerified = people.length > 0 && people.every((person) => person.idCheck === 'Verified')
+
   return (
     <Column title={idChecksHeading(people)}>
       {people.map((person) => (
@@ -272,6 +283,7 @@ function IdChecks({ people }: { people: ApplicationPerson[] }) {
 
 function PersonRow({ person }: { person: ApplicationPerson }) {
   const name = personName(person)
+
   return (
     <div className="flex items-center gap-2 border-t border-line py-1.5">
       <Avatar initials={initialsOf(name)} tone={person.isYou ? 'primary' : 'neutral'} />

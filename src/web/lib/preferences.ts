@@ -8,6 +8,7 @@ const darkQuery = () => matchMedia('(prefers-color-scheme: dark)')
 
 export function getThemePreference(): ThemePreference {
   const t = localStorage.getItem(THEME_KEY)
+
   return t === 'light' || t === 'dark' ? t : 'system'
 }
 
@@ -30,6 +31,7 @@ export function watchSystemTheme() {
 function subscribeToHtml(onChange: () => void) {
   const observer = new MutationObserver(onChange)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
   return () => observer.disconnect()
 }
 

@@ -25,6 +25,7 @@ function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-table text-ink-muted">
       {crumbs.map((c, i) => {
         const last = i === crumbs.length - 1
+
         return (
           <Fragment key={c.label}>
             {i > 0 && <ChevronRight aria-hidden="true" className="size-3.5 opacity-60" />}
@@ -55,6 +56,7 @@ function Avatar({ name }: { name: string }) {
 function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   // In cache from the root loader, so this never suspends.
   const { data: me } = useSuspenseQuery(meQuery())
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label="Account menu" className="rounded-full">

@@ -1,4 +1,3 @@
-import { seededCompanyDetails } from './seed-companies-house'
 import {
   DEMO_EMAIL,
   SectionName,
@@ -9,19 +8,10 @@ import {
   type Industry,
   type SectionStatus,
 } from '@/contract'
-import { ANDREW_ID } from './user-ids'
-
-/** An ID check whose link has been sent: when the person finishes it, and how it ends (Demo controls). */
-export type PendingCheck = { endsAt: number; outcome: 'Verified' | 'Failed' }
-
-/** A person as stored: with their ID check's end, while it is under way. */
-export type StoredPerson = ApplicationPerson & { pendingCheck?: PendingCheck }
-
-/** An application as stored: with the one user who sees it. */
-export type StoredApplication = Application & { userId: string; people: StoredPerson[] }
-
-/** Every client's onboarding contact (spec: onboarding overview). */
-export const ONBOARDING_CONTACT = { name: 'Elena Varga', email: 'onboarding@ledgerline.io', phone: '+44 20 7946 0321' }
+import { newDraft, ONBOARDING_CONTACT } from '@/domain/applications'
+import type { StoredApplication } from '../store/db'
+import { seededCompanyDetails } from './companies-house'
+import { ANDREW_ID, SAM_ID } from './user-ids'
 
 /** The seven sections, in order, with these statuses. */
 function sectionsWith(statuses: SectionStatus[]): Application['sections'] {
@@ -34,7 +24,15 @@ function allSections(status: SectionStatus): Application['sections'] {
 }
 
 const ALL_COMPLETE = allSections('Complete')
+
 const PRIVATE_LIMITED = { business: 'Private limited company' } as const
+
+/** What Andrew's seeded applications share: they're his, and Elena is their contact. */
+const ANDREWS = { userId: ANDREW_ID, contact: ONBOARDING_CONTACT } as const
+
+/** What most seeded people share: someone other than you, British, with a UK mobile, whose check hasn't started. */
+const SOMEONE_ELSE = { isYou: false, nationality: 'United Kingdom', mobileCode: '+44', idCheck: 'Not sent' } as const
+
 /** Andrew as a person on his applications: he verifies his own identity in Section 5. */
 const ANDREW = {
   id: 'andrew',
@@ -48,21 +46,21 @@ const ANDREW = {
   mobileNumber: '7700 900482',
   homeAddress: '27 Elgin Crescent, London W11 2JD',
 } as const
+
 const ANDREW_DIRECTOR: ApplicationPerson = { ...ANDREW, roles: ['Director'], idCheck: 'Verified' }
 
 /** Mu Trading's people, as on the canvas (OnbS4People). */
 const MU_PEOPLE: ApplicationPerson[] = [
   { ...ANDREW, roles: ['Director', 'Signatory'], idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
   {
+    ...SOMEONE_ELSE,
     id: 'kenji',
-    isYou: false,
     roles: ['Director', 'Owner'],
     firstName: 'Kenji',
     lastName: 'Mori',
     dateOfBirth: '1981-08-14',
     nationality: 'Japan',
     email: 'kenji.mori@mutrading.co.uk',
-    mobileCode: '+44',
     mobileNumber: '7700 900233',
     homeAddress: '8 Cleveland Square, London W2 6DH',
     ownership: 60,
@@ -70,15 +68,13 @@ const MU_PEOPLE: ApplicationPerson[] = [
     idCheckChangedAt: '2026-12-02T10:15:00Z',
   },
   {
+    ...SOMEONE_ELSE,
     id: 'amara',
-    isYou: false,
     roles: ['Director', 'Owner', 'Signatory'],
     firstName: 'Amara',
     lastName: 'Kowalski',
     dateOfBirth: '1987-05-02',
-    nationality: 'United Kingdom',
     email: 'amara.kowalski@mutrading.co.uk',
-    mobileCode: '+44',
     mobileNumber: '7700 900561',
     homeAddress: '41 Albion Street, Leeds LS1 6HX',
     ownership: 40,
@@ -86,31 +82,26 @@ const MU_PEOPLE: ApplicationPerson[] = [
     idCheckChangedAt: '2026-12-12T09:00:00Z',
   },
   {
+    ...SOMEONE_ELSE,
     id: 'ben',
-    isYou: false,
     roles: ['Signatory'],
     firstName: 'Ben',
     lastName: 'Adeyemi',
     dateOfBirth: '1990-01-19',
-    nationality: 'United Kingdom',
     email: 'ben.adeyemi@mutrading.co.uk',
-    mobileCode: '+44',
     mobileNumber: '7700 900744',
     homeAddress: '3 Canal Street, Manchester M1 3HE',
-    idCheck: 'Not sent',
   },
 ]
 
 const DANIEL_OSEI: ApplicationPerson = {
+  ...SOMEONE_ELSE,
   id: 'daniel',
-  isYou: false,
   roles: ['Director', 'Owner'],
   firstName: 'Daniel',
   lastName: 'Osei',
   dateOfBirth: '1984-11-07',
-  nationality: 'United Kingdom',
   email: 'daniel.osei@lambdapay.io',
-  mobileCode: '+44',
   mobileNumber: '7700 900918',
   homeAddress: '12 Mare Street, London E8 4RP',
   ownership: 25,
@@ -160,6 +151,7 @@ type Decided = {
 
 function closed({ companyNumber, website, phoneNumber, ...application }: Decided): StoredApplication {
   return {
+    ...ANDREWS,
     ...application,
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
@@ -170,14 +162,13 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],
-    contact: ONBOARDING_CONTACT,
-    userId: ANDREW_ID,
   }
 }
 
-/** The canvas's Applications page: open ones by who they wait on, then closed ones. */
+/** The canvas's Applications page: open ones by who they wait on, then closed ones. Then Sam's. */
 export const SEED_APPLICATIONS: StoredApplication[] = [
   {
+    ...ANDREWS,
     id: 'lambda',
     reference: 'APP-2026-0422',
     entityName: 'Lambda Pay',
@@ -206,10 +197,9 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
     ],
     people: [ANDREW_DIRECTOR, DANIEL_OSEI],
-    contact: ONBOARDING_CONTACT,
-    userId: ANDREW_ID,
   },
   {
+    ...ANDREWS,
     id: 'mu',
     reference: 'APP-2026-0457',
     entityName: 'Mu Trading',
@@ -224,10 +214,9 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     sections: sectionsWith(['Complete', 'Not started', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
     requests: [],
     people: MU_PEOPLE,
-    contact: ONBOARDING_CONTACT,
-    userId: ANDREW_ID,
   },
   {
+    ...ANDREWS,
     id: 'kappa',
     reference: 'APP-2026-0431',
     entityName: 'Kappa Logistics',
@@ -245,8 +234,6 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],
-    contact: ONBOARDING_CONTACT,
-    userId: ANDREW_ID,
   },
   closed({
     id: 'theta',
@@ -289,27 +276,6 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     website: 'https://acmecorp.co.uk',
     phoneNumber: '20 7946 0100',
   }),
+  // Sam's first application, started when he signed up: nothing filled in yet.
+  { ...newDraft({ id: 'northlight', reference: 'APP-2026-0466', entityName: 'Northlight Studio', startedAt: '2026-12-14T10:30:00Z' }), userId: SAM_ID },
 ]
-
-/** A reference for a new application, e.g. "APP-2026-0466". */
-export function newReference(now: string) {
-  return `APP-${now.slice(0, 4)}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`
-}
-
-type NewApplication = { id: string; reference: string; entityName: string; userId: string; startedAt: string }
-
-/** A new Draft: nothing filled in yet, not even the entity type. */
-export function newApplication(fields: NewApplication): StoredApplication {
-  return {
-    ...fields,
-    savedAt: fields.startedAt,
-    entityType: {},
-    companyDetails: {},
-    businessProfile: {},
-    status: 'Draft',
-    sections: allSections('Not started'),
-    requests: [],
-    people: [],
-    contact: ONBOARDING_CONTACT,
-  }
-}

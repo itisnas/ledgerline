@@ -27,11 +27,13 @@ export function businessProfileProblems(answers: BusinessProfileAnswers): FieldP
 /** The answers as they are kept: questions left blank, or with nothing chosen, are dropped. */
 export function applicableBusinessProfile(answers: BusinessProfileAnswers): BusinessProfileAnswers {
   const answered = Object.entries(answers).filter(([, value]) => !isEmpty(typeof value === 'string' ? value.trim() : value))
+
   return BusinessProfileAnswers.parse(Object.fromEntries(answered))
 }
 
 export function businessProfileStatus(answers: BusinessProfileAnswers): SectionStatus {
   if (Object.keys(applicableBusinessProfile(answers)).length === 0) return 'Not started'
+
   return businessProfileProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 

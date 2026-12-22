@@ -48,7 +48,9 @@ export function useSectionForm<Answers, Field extends string>(application: Appli
   /** True when the answers still need something; then it shows what, and the client stays. */
   function stopForProblems() {
     if (rules.problems(rules.applicable(answers)).length === 0) return false
+
     setChecked((times) => times + 1)
+
     return true
   }
 
@@ -98,7 +100,9 @@ export function useLeaveAfterSaving(application: Application, section: SectionNa
     toNextSection: () =>
       saveThen((saved) => {
         if (stopForProblems()) return
+
         const step = nextIncompleteStep(saved.sections, section)
+
         return step ? openSection(step) : openOverview()
       }),
   }

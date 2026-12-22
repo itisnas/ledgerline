@@ -84,6 +84,7 @@ type BusinessChoiceProps = {
 function BusinessChoice({ entityName, value, onChange, error }: BusinessChoiceProps) {
   const labelId = useId()
   const errorId = useId()
+
   return (
     <div id={fieldId('business')} className="flex flex-col gap-2.5">
       <p id={labelId} className="text-table font-medium">

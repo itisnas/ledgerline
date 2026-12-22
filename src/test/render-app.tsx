@@ -26,6 +26,7 @@ export function renderApp(ui: ReactNode) {
       </>
     ),
   })
+
   const routes = [
     createRoute({ getParentRoute: () => root, path: '/', component: () => <p>Global dashboard</p> }),
     createRoute({ getParentRoute: () => root, path: '/sign-in', component: () => <p>Sign-in page</p> }),
@@ -39,5 +40,6 @@ export function renderApp(ui: ReactNode) {
     routeTree: root.addChildren(routes),
     history: createMemoryHistory({ initialEntries: ['/e/acme'] }),
   })
+
   return { router, ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>) }
 }

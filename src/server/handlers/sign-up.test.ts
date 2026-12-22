@@ -4,7 +4,7 @@ import { resendEmailCode, signUp, verifyEmail } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type SignUpRequest } from '@/contract'
 import { sendRaw } from '@/test/raw-request'
-import { reset } from '../db'
+import { reset } from '../store/db'
 import { handlers } from './index'
 
 const server = setupServer(...handlers)

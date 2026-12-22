@@ -12,6 +12,7 @@ import { StatCards } from './stat-cards'
 
 export function GlobalDashboard() {
   const [filter, setFilter] = useState<EntityFilter | null>(null)
+
   return (
     <>
       <Greeting />
@@ -30,5 +31,6 @@ function Greeting() {
   // The subtitle is one line that never wraps, so "Last updated" arriving later shifts nothing.
   const lastUpdated = entities ? ` Last updated ${formatDateTime(dataUpdatedAt)}.` : ''
   const subtitle = `Here’s where things stand across your entities.${lastUpdated}`
+
   return <PageHeader title={`Hello, ${firstName(me.name)}.`} subtitle={subtitle} />
 }

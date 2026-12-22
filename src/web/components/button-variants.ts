@@ -47,5 +47,6 @@ export type Look = { variant?: Variant; size?: Size; className?: string }
 /** The button's classes, for a link that looks like a button. */
 export function buttonVariants({ variant = 'primary', size = 'default', className }: Look = {}) {
   const { shadcn, look } = VARIANTS[variant]
+
   return cn(shadcnButtonVariants({ variant: shadcn, size }), BASE, FOCUS_RING, look, SIZES[size], className)
 }

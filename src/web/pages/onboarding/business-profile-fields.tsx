@@ -15,6 +15,7 @@ type DescriptionProps = { label: string; value: string | undefined; onChange: (v
 export function DescriptionAnswer({ label, value = '', onChange, error }: DescriptionProps) {
   const id = fieldId('description')
   const help = `One or two sentences, in your own words. ${value.length} of ${DESCRIPTION_MAX} characters.`
+
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -42,6 +43,7 @@ type QuestionFrameProps = QuestionProps & { children: (ids: QuestionIds) => Reac
 function Question({ field, label, help, error, children }: QuestionFrameProps) {
   const id = fieldId(field)
   const labelId = `${id}-label`
+
   return (
     <div className="flex flex-col gap-1.5">
       <span id={labelId} className="text-table font-medium">
@@ -94,6 +96,7 @@ export function PurposeCards({ value = [], onChange, error }: PurposesProps) {
   const id = fieldId('purposes')
   // In the options' order, so unticking and ticking again leaves the answer as it was.
   const set = (purpose: PaymentPurpose, on: boolean) => onChange(PaymentPurpose.options.filter((p) => (p === purpose ? on : value.includes(p))))
+
   return (
     <fieldset id={id} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-table font-medium">

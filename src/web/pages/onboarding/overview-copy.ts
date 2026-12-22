@@ -26,6 +26,7 @@ export function draftStages(application: Application): Stage[] {
 
 export function draftNextSteps(application: Application) {
   const left = APPLICATION_SECTIONS - sectionsComplete(application)
+
   return [
     `Finish the remaining ${plural(left, 'section')}. Your progress is saved as you go.`,
     'Submit your application. We usually review it within 2 working days.',

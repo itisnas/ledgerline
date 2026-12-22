@@ -10,12 +10,14 @@ export const isApplication = (entity: Entity) => entity.status !== 'Active' && e
 /** An application opens its overview; any other entity opens its dashboard. */
 export function entityLink(entity: Entity) {
   if (isApplication(entity)) return linkOptions({ to: '/onboarding/$appId', params: { appId: entity.id } })
+
   return linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } })
 }
 
 /** How far through onboarding an application is, as a whole percentage of its sections. */
 export function onboardingPercent(entity: Entity) {
   if (entity.sectionsComplete === undefined) throw new Error(`${entity.name} is in onboarding but has no section count`)
+
   return sectionsPercent(entity.sectionsComplete)
 }
 

@@ -14,5 +14,6 @@ export function healthNote(health: DemoHealth) {
   const schedule = health.schedule
   if (!schedule) return MODES.find((m) => m.value === health.mode)?.effect ?? ''
   if (health.mode === 'down') return `Down until ${formatTime(schedule.upAt)}.`
+
   return `Going down at ${formatTime(schedule.downAt)} for 2 minutes.`
 }

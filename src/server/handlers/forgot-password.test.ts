@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { sendResetLink } from '@/web/api/auth'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { sendRaw } from '@/test/raw-request'
-import { reset } from '../db'
+import { reset } from '../store/db'
 import { handlers } from './index'
 
 const server = setupServer(...handlers)

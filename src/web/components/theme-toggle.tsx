@@ -8,6 +8,7 @@ export function ThemeToggle() {
   const theme = useResolvedTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
   const label = `Switch to ${next} theme`
+
   return (
     <IconTip label={label}>
       <Button variant="ghost" size="icon" aria-label={label} onClick={() => setThemePreference(next)}>

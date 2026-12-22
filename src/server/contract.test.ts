@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { handlers } from '@/server/handlers'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { api } from '@/server/http'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
@@ -92,6 +92,7 @@ describe('the API contract', () => {
     server.use(
       http.get(api('/applications/:id'), ({ request }) => {
         reached = new URL(request.url).pathname
+
         return HttpResponse.json({ message: 'stop here' }, { status: 404 })
       }),
     )

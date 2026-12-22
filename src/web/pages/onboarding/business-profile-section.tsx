@@ -58,7 +58,9 @@ const PURPOSE_CODE_COUNTRIES: { country: Country; inSentence: string }[] = [
 function purposeCodeHelp(countries: readonly Country[] = []) {
   const named = PURPOSE_CODE_COUNTRIES.filter(({ country }) => countries.includes(country)).map(({ inSentence }) => inSentence)
   if (named.length === 0) return undefined
+
   const list = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(named)
+
   return `Payments to ${list} need a purpose code. We’ll ask for it when you pay.`
 }
 

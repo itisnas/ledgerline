@@ -21,6 +21,7 @@ export const DemoHealthUpdate = z.object({
   partialService: Service.optional(),
   scheduleOutage: z.boolean().optional().describe('true: go down in 60s for 2 minutes. false: cancel a scheduled outage.'),
 })
+
 export type DemoHealthUpdate = z.infer<typeof DemoHealthUpdate>
 
 export const IdCheckOutcome = z.enum(['pass', 'fail']).describe('How ID checks sent from now on end: Verified, or Failed.')

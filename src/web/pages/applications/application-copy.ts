@@ -15,6 +15,7 @@ export type WaitingOn = { initials: string; tone: AvatarTone; who: string; detai
 /** A date the application must have by its status; missing means the data is wrong, so say so. */
 function required(iso: string | undefined, what: string) {
   if (!iso) throw new Error(`Application has no ${what}`)
+
   return iso
 }
 
@@ -54,6 +55,7 @@ export const stagesOf = (application: OpenApplication) => STAGES[application.sta
 function theItems(count: number) {
   if (count === 1) return 'the item'
   if (count === 2) return 'both items'
+
   return `all ${count} items`
 }
 
@@ -61,11 +63,13 @@ function waitingOnDraft(application: Application, you: string): WaitingOn {
   const left = `${plural(APPLICATION_SECTIONS - sectionsComplete(application), 'section')} to finish`
   const unopened = application.people.filter((person) => person.idCheck === 'Link sent')
   if (unopened.length === 0) return { initials: you, tone: 'neutral', who: 'You', detail: `${left}.` }
+
   const names = unopened.map(personName).join(' and ')
   const notOpened =
     unopened.length === 1
       ? `${unopened[0].firstName} hasn’t opened the ID check link yet`
       : `${unopened.length} people haven’t opened their ID check links yet`
+
   return { initials: String(unopened.length + 1), tone: 'neutral', who: `You and ${names}`, detail: `${left}, and ${notOpened}.` }
 }
 
@@ -73,6 +77,7 @@ function waitingOnReview(application: Application): WaitingOn {
   const reviewer = required(application.reviewer, 'reviewer')
   const late = workingDaysSince(required(application.reviewStartedAt, 'review date')) > USUAL_REVIEW_DAYS
   const detail = `${reviewer} is reviewing it.${late ? ` This is taking longer than the usual ${USUAL_REVIEW_DAYS} working days.` : ''}`
+
   return { initials: initialsOf(reviewer), tone: 'compliance', who: 'Ledgerline compliance', detail }
 }
 
@@ -81,17 +86,21 @@ export function waitingOnOf(application: OpenApplication, you: string): WaitingO
   const status = application.status
   if (status === 'Draft') return waitingOnDraft(application, you)
   if (status === 'In review') return waitingOnReview(application)
+
   if (status === 'Submitted')
     return { initials: 'LL', tone: 'compliance', who: 'Ledgerline compliance', detail: 'It’s waiting for a reviewer to pick it up.' }
   const detail = `The review is paused until you send ${theItems(application.requests.length)} and resubmit.`
+
   return { initials: you, tone: 'warning', who: 'You', detail }
 }
 
 /** "ID checks · 1 of 4 verified", or "· all verified" once everyone is. */
 export function idChecksHeading(people: ApplicationPerson[]) {
   if (people.length === 0) return 'ID checks'
+
   const verified = people.filter((person) => person.idCheck === 'Verified').length
   if (verified === people.length) return 'ID checks · all verified'
+
   return `ID checks · ${verified} of ${people.length} verified`
 }
 
@@ -109,5 +118,6 @@ export function personCaption(person: ApplicationPerson) {
     'Not sent': () => 'Add their details in People first',
     Failed: () => 'The check failed. Send a new link.',
   }
+
   return CAPTION[person.idCheck]()
 }

@@ -21,11 +21,13 @@ const SAM = { name: 'Sam Patel', email: DEMO_EMAIL.sam, mobile: '7700 900318', p
 /** Taken emails say so; anything else (an outage) asks to try again. */
 function errorMessage(error: Error) {
   if (error instanceof ApiError && error.status === 409) return `${error.message} Sign in instead.`
+
   return 'We couldn’t create your account. Try again.'
 }
 
 function useSignUp() {
   const navigate = useNavigate()
+
   return useMutation({
     mutationFn: signUp,
     onSuccess: () => navigate({ to: '/verify-email' }),
@@ -109,6 +111,7 @@ const METER: Record<PasswordStrength, { filled: number; tone: string; text: stri
 function PasswordField({ value, onChange }: { value: string; onChange: (password: string) => void }) {
   const id = useId()
   const strength = passwordStrength(value)
+
   return (
     <Field>
       <FieldLabel htmlFor={id}>Password</FieldLabel>
@@ -137,6 +140,7 @@ function PasswordField({ value, onChange }: { value: string; onChange: (password
 
 function StrengthMeter({ strength }: { strength: PasswordStrength | null }) {
   const meter = strength ? METER[strength] : { filled: 0, tone: '' }
+
   return (
     <div aria-hidden="true" className="flex gap-1">
       {[0, 1, 2, 3].map((segment) => (

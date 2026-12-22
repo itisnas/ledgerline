@@ -5,6 +5,7 @@ import { latency, routeWithBody } from '../http'
 export const forgotPasswordHandlers = [
   routeWithBody(endpoints.sendResetLink, async () => {
     await latency('critical')
+
     return {}
   }),
 ]

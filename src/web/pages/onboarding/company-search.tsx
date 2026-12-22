@@ -82,6 +82,7 @@ function emptyText(typed: string, searching: boolean, failed: boolean) {
   if (typed.trim().length < COMPANY_SEARCH_MIN) return `Type at least ${COMPANY_SEARCH_MIN} letters to search.`
   if (failed) return 'We couldn’t search Companies House. Try again, or enter your details yourself.'
   if (searching) return 'Searching Companies House…'
+
   return `No companies match “${typed.trim()}”.`
 }
 

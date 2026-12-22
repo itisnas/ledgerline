@@ -1,22 +1,18 @@
 import { delay } from 'msw'
 import { endpoints, SERVICE_LABEL, type DemoHealth, type Health, type HealthMode, type Service, type ServiceStatus } from '@/contract'
-import { read, write } from './db'
+import { healthAt } from '@/domain/demo-controls'
+import { saveHealth, storedHealth } from './store/demo'
 import { random } from './random'
 import { problem, unavailable } from './responses'
 
-/** The mode now, with any scheduled outage applied. */
-export function currentHealth(now = Date.now()): DemoHealth {
-  const health = read().health
-  const schedule = health.schedule
-  if (!schedule) return health
-  if (now >= schedule.upAt) {
-    write((db) => {
-      db.health.schedule = null
-    })
-    return read().health
-  }
-  if (now >= schedule.downAt) return { ...health, mode: 'down' }
-  return health
+/** The mode now, with any scheduled outage applied. An outage that has ended is cleared for good. */
+export function currentHealth(): DemoHealth {
+  const stored = storedHealth()
+  const now = healthAt(stored, Date.now())
+
+  if (stored.schedule && !now.schedule) saveHealth(now)
+
+  return now
 }
 
 /** URL patterns of each backend service, for partial outages. */
@@ -39,6 +35,7 @@ function downFailure() {
 
 function partialFailure(path: string, partialService: Service) {
   if (serviceOf(path) !== partialService) return undefined
+
   return unavailable(`${SERVICE_LABEL[partialService]} is temporarily unavailable`)
 }
 
@@ -47,6 +44,7 @@ function degradedFailure() {
   const roll = random()
   if (roll < 0.05) return problem(500, 'Internal server error')
   if (roll < 0.1) return problem(502, 'Bad gateway')
+
   return undefined
 }
 
@@ -55,9 +53,12 @@ async function flakyFailure() {
   const roll = random()
   if (roll < 0.05) {
     await delay(15_000)
+
     return problem(504, 'The request timed out')
   }
+
   if (roll < 0.35) return problem(503, 'Service unavailable')
+
   return undefined
 }
 
@@ -68,11 +69,13 @@ async function flakyFailure() {
 export async function chaos(path: string): Promise<Response | undefined> {
   // The health check and Demo controls must keep working whatever the mode.
   if (path === endpoints.health.path || path.startsWith('/__demo')) return undefined
+
   const { mode, partialService } = currentHealth()
   if (mode === 'down') return downFailure()
   if (mode === 'partial') return partialFailure(path, partialService)
   if (mode === 'degraded') return degradedFailure()
   if (mode === 'flaky') return flakyFailure()
+
   return undefined
 }
 
@@ -91,5 +94,6 @@ export function healthReport(): Health {
   const serviceStatus = mode === 'partial' ? 'ok' : OVERALL[mode]
   const services: Record<Service, ServiceStatus> = { fx: serviceStatus, payments: serviceStatus, onboarding: serviceStatus }
   if (mode === 'partial') services[partialService] = 'down'
+
   return { status: OVERALL[mode], services, checkedAt: new Date().toISOString() }
 }

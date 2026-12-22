@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -25,6 +25,7 @@ async function openSection(id = 'mu') {
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(<EntityTypeSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Entity type' })
+
   return view
 }
 
@@ -138,6 +139,7 @@ describe('Entity type section', () => {
       http.put(api('/applications/:id/sections/entity-type'), async () => {
         attempts += 1
         await delay(100)
+
         return HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })
       }),
     )

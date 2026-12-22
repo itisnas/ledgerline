@@ -5,6 +5,7 @@ import { useStartApplication } from '@/web/lib/use-start-application'
 /** "+ New entity": starts a Draft and opens its overview. */
 export function NewEntityButton({ variant }: { variant: 'primary' | 'secondary' }) {
   const start = useStartApplication()
+
   return (
     <Button variant={variant} onClick={() => start.mutate()} loading={start.isPending}>
       {!start.isPending && <Plus aria-hidden="true" className="size-4" />}

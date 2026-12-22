@@ -12,10 +12,13 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   loader: async ({ context, params }): Promise<PageMeta> => {
     const section = sectionAt(params.step)
     if (!section) throw notFound()
+
     const application = await context.queryClient.ensureQueryData(applicationQuery(params.appId)).catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 404) throw notFound()
+
       throw error
     })
+
     return { title: section, parent: { label: application.entityName, link: linkOptions({ to: '/onboarding/$appId', params: { appId: application.id } }) } }
   },
   component: SectionRoute,
@@ -24,5 +27,6 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
 function SectionRoute() {
   const { appId, step } = Route.useParams()
   const { data: application } = useSuspenseQuery(applicationQuery(appId))
+
   return <SectionPage application={application} step={step} />
 }

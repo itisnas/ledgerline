@@ -15,6 +15,7 @@ function useRecoveryToast(status: ConnectionStatus) {
   useEffect(() => {
     // "unknown" (no health check yet) tells us nothing, so it must not hide that we were down.
     if (status === 'unknown') return
+
     const was = previous.current
     previous.current = status
     const recovered = status === 'ok' && (was === 'down' || was === 'degraded')
@@ -23,6 +24,7 @@ function useRecoveryToast(status: ConnectionStatus) {
     toast.success(was === 'down' ? 'You’re back online' : 'All services are running normally', {
       description: 'Everything is up to date.',
     })
+
     void queryClient.invalidateQueries({ predicate: isDataQuery })
   }, [status, queryClient])
 }
@@ -32,9 +34,12 @@ function useSecondsUntil(at: number, active: boolean) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!active) return
+
     const id = setInterval(() => setNow(Date.now()), 1000)
+
     return () => clearInterval(id)
   }, [active])
+
   return Math.max(0, Math.ceil((at - now) / 1000))
 }
 

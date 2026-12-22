@@ -9,6 +9,7 @@ export const Me = z.object({
   kind: z.enum(['client', 'compliance']),
   title: z.string().optional().describe('Shown under the name in the compliance console, e.g. "Compliance lead".'),
 })
+
 export type Me = z.infer<typeof Me>
 
 export const SignInRequest = z.object({ email: z.string(), password: z.string() })
@@ -27,6 +28,7 @@ export const SignUpRequest = z.object({
   password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`),
   acceptedTerms: z.literal(true, 'Accept the terms to continue'),
 })
+
 export type SignUpRequest = z.infer<typeof SignUpRequest>
 
 export const ResetLinkRequest = z.object({ email: z.email('Enter an email address') })
@@ -40,6 +42,7 @@ export type EmailChallenge = z.infer<typeof EmailChallenge>
 export const MfaChallenge = z.object({
   codeSentTo: z.string().describe('Where the sign-in code was sent, masked, e.g. "•••• ••• 4821".'),
 })
+
 export type MfaChallenge = z.infer<typeof MfaChallenge>
 
 export const Health = z.object({
@@ -47,4 +50,5 @@ export const Health = z.object({
   services: z.record(Service, ServiceStatus),
   checkedAt: IsoDateTime,
 })
+
 export type Health = z.infer<typeof Health>

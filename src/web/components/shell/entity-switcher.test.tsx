@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { TooltipProvider } from '@/web/components/tooltip'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -36,6 +36,7 @@ async function openSwitcher(rail = false) {
   await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
   const switcher = await screen.findByRole('dialog', { name: 'Switch entity' })
   await within(switcher).findByRole('list', { name: 'Live' })
+
   return { ...view, switcher }
 }
 

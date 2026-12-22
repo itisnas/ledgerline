@@ -59,6 +59,7 @@ const ROLE_ICON: Record<Role, LucideIcon> = {
 /** The role's icon and name. `label` replaces the text, e.g. "Administrator in Acme Corp". */
 export function RoleBadge({ role, label, className }: { role: Role; label?: string; className?: string }) {
   const Icon = ROLE_ICON[role]
+
   return (
     <span
       className={cn(

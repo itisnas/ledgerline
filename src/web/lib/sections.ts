@@ -88,5 +88,6 @@ export function nextIncompleteStep(sections: ApplicationSection[], current: Sect
   const from = SectionName.options.indexOf(current)
   const after = [...sections.slice(from + 1), ...sections.slice(0, from)]
   const next = after.find((section) => section.status !== 'Complete')
+
   return next && SECTIONS[next.name].step
 }

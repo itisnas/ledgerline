@@ -23,6 +23,7 @@ type SectionFrameProps = {
 function saveStateOf(save: SectionSave) {
   if (save.saving) return 'Saving…'
   if (save.failed) return 'Couldn’t save your changes'
+
   return `Last saved ${formatSavedAt(save.saved.savedAt)}`
 }
 
@@ -33,6 +34,7 @@ function saveStateOf(save: SectionSave) {
 export function SectionFrame({ form, intro, aside, children }: SectionFrameProps) {
   const { application, section, save, leave } = form
   const position = `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+
   return (
     <>
       <Link to="/onboarding/$appId" params={{ appId: application.id }} className="back-link">

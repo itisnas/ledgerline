@@ -35,6 +35,7 @@ type TextAnswerProps = {
 
 export function TextAnswer({ field, label, help, error, value, onChange, mono, type = 'text', readOnly, autoComplete, className }: TextAnswerProps) {
   const id = fieldId(field)
+
   return (
     <Field className={className}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -65,6 +66,7 @@ type ChoiceFieldProps = {
 
 export function ChoiceField({ field, label, options, value, onChange, error }: ChoiceFieldProps) {
   const id = fieldId(field)
+
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -106,6 +108,7 @@ export function CountryField({ field, label, value, onChange, error, nameOf = (c
       {nameOf(country)}
     </span>
   )
+
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>

@@ -7,6 +7,7 @@ import { useRouteMeta } from '@/web/lib/route-meta'
 /** Every route that hasn't shipped yet: the real shell, the page title, and a note of the slice that builds it. */
 export function ComingSoon() {
   const { title = '', slice } = useRouteMeta()
+
   return (
     <>
       <PageHeader title={title} />

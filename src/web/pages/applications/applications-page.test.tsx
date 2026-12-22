@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
@@ -28,6 +28,7 @@ async function openAsAndrew() {
   await signInAs(DEMO_EMAIL.andrew)
   const view = renderApp(<ApplicationsPage />)
   await loaded()
+
   return view
 }
 

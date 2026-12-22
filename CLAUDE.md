@@ -19,8 +19,12 @@ the typed `apiClient`. The mock database lives in localStorage under `ledgerline
 cross layers.
 - `src/contract`: the API's shapes and endpoints (zod), one file per area. Imports nothing else.
 - `src/domain`: business rules, as pure functions over the contract: validation, statuses, what
-  a change does. No HTTP, storage, React or framework. A rule changes here, and only here.
-- `src/server`: the mock backend (MSW). Handlers turn requests into domain calls and storage.
+  a change does. No HTTP, storage, React or framework. A rule changes here, and only here. One
+  module per area (`id-checks`, `company-details`…); `application-saves` puts a section's result
+  into its application.
+- `src/server`: the mock backend (MSW). `handlers/` turn requests into domain calls and answers,
+  one file per area, never importing each other; `guards.ts` holds the checks they share.
+  `store/` holds the database and the only code that reads or writes it; `seeds/` the demo data.
 - `src/web`: the app: API client and queries, pages, components (`ui/` is stock shadcn), routes.
 - `src/main.tsx` is the only file that brings `server` and `web` together.
 

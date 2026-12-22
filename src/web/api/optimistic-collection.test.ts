@@ -5,7 +5,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Endpoint } from '@/contract'
-import { reset } from '@/server/db'
+import { reset } from '@/server/store/db'
 import { api, idempotent } from '@/server/http'
 import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
 import { createQueryClient } from './query-client'
@@ -27,6 +27,7 @@ const server = setupServer(
       keysSeen.push(request.headers.get('Idempotency-Key') ?? 'missing')
       const note = (await request.json()) as Note
       stored.push(note)
+
       return HttpResponse.json(note, { status: 201 })
     }),
   ),
@@ -38,6 +39,7 @@ function failNextPost() {
       api('/__test/notes'),
       ({ request }) => {
         keysSeen.push(request.headers.get('Idempotency-Key') ?? 'missing')
+
         return HttpResponse.json({ title: 'Service unavailable', status: 503 }, { status: 503 })
       },
       { once: true },
@@ -65,8 +67,10 @@ beforeEach(async () => {
     queryClient,
     order: (a, b) => a.text.localeCompare(b.text),
   })
+
   await notes.collection.preload()
 })
+
 afterEach(() => {
   server.resetHandlers()
   onlineManager.setOnline(true)

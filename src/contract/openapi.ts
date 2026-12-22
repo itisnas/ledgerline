@@ -15,11 +15,13 @@ export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
 function parametersOf(endpoint: AnyEndpoint) {
   const parameter = (place: 'path' | 'query') => (name: string) => ({ name, in: place, required: true, schema: { type: 'string' } })
   const inPath = [...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name)
+
   return [...inPath.map(parameter('path')), ...(endpoint.query ?? []).map(parameter('query'))]
 }
 
 function operation(name: string, endpoint: AnyEndpoint) {
   const parameters = parametersOf(endpoint)
+
   return {
     operationId: name,
     summary: endpoint.summary,
@@ -39,6 +41,7 @@ export function openApiDocument() {
     const path = openApiPath(endpoint.path)
     paths[path] = { ...paths[path], [endpoint.method.toLowerCase()]: operation(name, endpoint) }
   }
+
   return {
     openapi: '3.1.0',
     info: {

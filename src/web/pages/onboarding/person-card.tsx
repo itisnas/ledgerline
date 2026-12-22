@@ -3,7 +3,8 @@ import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
-import { endpoints, type Application, type ApplicationPerson, type IdCheckStatus } from '@/contract'
+import { endpoints, type Application, type ApplicationPerson } from '@/contract'
+import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/id-checks'
 import { personName } from '@/domain/people'
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
 import { Avatar } from '@/web/components/avatar'
@@ -21,6 +22,7 @@ type PersonCardProps = { application: Application; person: ApplicationPerson; on
 export function PersonCard({ application, person, onEdit }: PersonCardProps) {
   const name = personName(person)
   const nameId = useId()
+
   return (
     <article aria-labelledby={nameId} className="card person-card">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -65,13 +67,11 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** What the card's button does for each check: nothing once it's under way or verified. */
-const SEND_LABEL: Record<IdCheckStatus, string | undefined> = {
+/** The card's button for each check a link can be sent from. */
+const SEND_LABEL: Record<SendableStatus, string> = {
   'Not sent': 'Send ID check link',
   'Link sent': 'Resend',
   Failed: 'Send new link',
-  'In progress': undefined,
-  Verified: undefined,
 }
 
 const IDENTITY = 'Verify your identity'
@@ -79,9 +79,8 @@ const IDENTITY = 'Verify your identity'
 /** Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified. */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
   const send = usePeopleChange(application.id, () => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }))
-  const label = SEND_LABEL[person.idCheck]
-
   if (person.isYou && person.idCheck === 'Verified') return null
+
   if (person.isYou) {
     return (
       <Link to="/onboarding/$appId/$step" params={{ appId: application.id, step: SECTIONS[IDENTITY].step }} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
@@ -89,13 +88,16 @@ function CheckAction({ application, person }: { application: Application; person
       </Link>
     )
   }
-  if (!label) return null
 
+  if (!canSendIdCheck(person)) return null
+
+  const label = SEND_LABEL[person.idCheck]
   const sendLink = () =>
     send.mutate(undefined, {
       onSuccess: () => toast.success(`ID check link sent to ${person.email}`),
       onError: () => toast.error('We couldn’t send the link. Try again.'),
     })
+
   return (
     <Button variant="secondary" size="sm" loading={send.isPending} onClick={sendLink} aria-label={`${label} to ${personName(person)}`}>
       {label}
@@ -107,6 +109,7 @@ function CheckAction({ application, person }: { application: Application; person
 function PersonMenu({ application, person, onEdit }: PersonCardProps) {
   const [removing, setRemoving] = useState(false)
   const name = personName(person)
+
   return (
     <>
       <DropdownMenu>
@@ -118,7 +121,7 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
             <Pencil aria-hidden="true" className="size-4" />
             Edit
           </DropdownMenuItem>
-          {!person.isYou && (
+          {canRemove(person) && (
             <DropdownMenuItem onClick={() => setRemoving(true)}>
               <Trash2 aria-hidden="true" className="size-4" />
               Remove
@@ -137,6 +140,7 @@ function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
   const remove = usePeopleChange(application.id, () => apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }))
   const name = personName(person)
   const confirm = () => remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>

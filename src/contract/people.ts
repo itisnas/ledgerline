@@ -34,6 +34,7 @@ export const ApplicationPerson = PersonDetails.extend({
   idCheckChangedAt: IsoDateTime.optional().describe('When the ID check last moved: the link sent, the check started or finished.'),
   idCheckProblem: z.string().optional().describe('Why a Failed check failed, e.g. "Photo didn’t match the ID".'),
 })
+
 export type ApplicationPerson = z.infer<typeof ApplicationPerson>
 
 /** How long a person takes to finish their ID check after the link is sent, at normal time speed (spec: people). */

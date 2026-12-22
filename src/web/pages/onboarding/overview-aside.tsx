@@ -10,6 +10,7 @@ const CONTACT_HOURS = 'Mon–Fri, 09:00–17:30'
 export function OverviewAside({ contact, nextSteps }: { contact: Contact; nextSteps: string[] }) {
   const contactId = useId()
   const nextId = useId()
+
   return (
     <aside className="overview-aside">
       <section aria-labelledby={contactId} className="card flex flex-col gap-3 p-4">
