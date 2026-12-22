@@ -1,5 +1,5 @@
 import { seededCompanyDetails } from './seed-companies-house'
-import { SectionName, type Application, type ApplicationStatus, type SectionStatus } from '@/api/contract'
+import { SectionName, type Application, type ApplicationStatus, type BusinessProfileAnswers, type Industry, type SectionStatus } from '@/api/contract'
 import { ANDREW_ID } from './user-ids'
 
 /** An application as stored: with the one user who sees it. */
@@ -22,6 +22,33 @@ const ALL_COMPLETE = allSections('Complete')
 const PRIVATE_LIMITED = { business: 'Private limited company' } as const
 const ANDREW_DIRECTOR = { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'Verified' } as const
 
+/** Mu Trading's Business profile, as on the canvas (OnbS3Profile). */
+const MU_PROFILE: BusinessProfileAnswers = {
+  description:
+    'We import kitchenware and small appliances from manufacturers in China and the UAE and sell them wholesale to independent retailers across the UK and Germany.',
+  industry: 'Wholesale trade',
+  fundsSource: 'Revenue from trading',
+  countries: ['United Kingdom', 'Germany', 'China', 'United Arab Emirates', 'United States'],
+  currencies: ['GBP', 'EUR', 'USD', 'CNY', 'AED'],
+  monthlyVolume: '100k–500k',
+  paymentsPerMonth: '50–200',
+  purposes: ['Paying suppliers', 'Receiving customer payments', 'Currency exchange'],
+}
+
+/** A finished Business profile for a business that trades in the UK. */
+function ukProfile(description: string, industry: Industry): BusinessProfileAnswers {
+  return {
+    description,
+    industry,
+    fundsSource: 'Revenue from trading',
+    countries: ['United Kingdom'],
+    currencies: ['GBP'],
+    monthlyVolume: '100k–500k',
+    paymentsPerMonth: '50–200',
+    purposes: ['Paying suppliers', 'Receiving customer payments'],
+  }
+}
+
 /** A decided application: everything filled in and checked. */
 type Decided = {
   id: string
@@ -41,6 +68,7 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
     companyDetails: seededCompanyDetails(companyNumber, { tradingName: application.entityName, website, phoneNumber }),
+    businessProfile: ukProfile(`${application.entityName} sells to businesses across the UK.`, 'Wholesale trade'),
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
     sections: ALL_COMPLETE,
@@ -67,6 +95,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       holdsClientMoney: true,
     },
     companyDetails: seededCompanyDetails('13377120', { tradingName: 'Lambda Pay', website: 'https://lambdapay.io', phoneNumber: '20 7946 0870' }),
+    businessProfile: ukProfile('We process card and bank payments for online shops.', 'Financial services'),
     status: 'More information needed',
     startedAt: '2026-10-20T10:00:00Z',
     savedAt: '2026-12-12T11:42:00Z',
@@ -92,6 +121,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     entityType: PRIVATE_LIMITED,
     // Left empty for the demo's first journey: find Mu Trading on Companies House.
     companyDetails: {},
+    businessProfile: MU_PROFILE,
     status: 'Draft',
     startedAt: '2026-11-21T14:00:00Z',
     savedAt: '2026-12-11T15:02:00Z',
@@ -113,6 +143,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
     companyDetails: seededCompanyDetails('11208456', { tradingName: 'Kappa Logistics', website: 'https://kappalogistics.co.uk', phoneNumber: '161 496 0457' }),
+    businessProfile: ukProfile('We run same-day freight between warehouses in the North West.', 'Logistics and transport'),
     status: 'In review',
     startedAt: '2026-11-03T10:00:00Z',
     savedAt: '2026-12-08T09:00:00Z',
@@ -183,6 +214,7 @@ export function newApplication(fields: NewApplication): StoredApplication {
     savedAt: fields.startedAt,
     entityType: {},
     companyDetails: {},
+    businessProfile: {},
     status: 'Draft',
     sections: allSections('Not started'),
     requests: [],

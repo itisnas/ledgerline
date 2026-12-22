@@ -1,7 +1,8 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
-import { DEMO_EMAIL, endpoints, type Application, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/api/contract'
+import { businessProfileStatus } from '@/api/business-profile'
+import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/api/contract'
 import { companyDetailsStatus } from '@/api/company-details'
 import { completeKind } from '@/api/entity-type'
 import { signInAs } from '@/test/session'
@@ -79,6 +80,20 @@ describe('GET /applications', () => {
     for (const application of applications) {
       const section = application.sections.find((s) => s.name === 'Company details')
       expect([application.id, section?.status]).toEqual([application.id, companyDetailsStatus(application.companyDetails)])
+    }
+  })
+
+  it('every application’s Business profile status is the one its answers give', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const applications = await getApplications()
+
+    // Assert
+    for (const application of applications) {
+      const section = application.sections.find((s) => s.name === 'Business profile')
+      expect([application.id, section?.status]).toEqual([application.id, businessProfileStatus(application.businessProfile)])
     }
   })
 
@@ -446,6 +461,88 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Act
     const error = await failure('mu', { country: 'United Kingdom' })
+
+    // Assert
+    expect(error?.status).toBe(404)
+  })
+})
+
+describe('PUT /applications/:id/sections/business-profile', () => {
+  const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) => apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } })
+  const failure = (id: string, answers: BusinessProfileAnswers) => saveBusinessProfile(id, answers).then(() => undefined, (e: ApiError) => e)
+  const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
+  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Business profile')?.status
+  const OMEGA_PROFILE: BusinessProfileAnswers = {
+    description: 'We supply fresh produce to restaurants in London.',
+    industry: 'Wholesale trade',
+    fundsSource: 'Revenue from trading',
+    countries: ['United Kingdom', 'France'],
+    currencies: ['GBP', 'EUR'],
+    monthlyVolume: 'Under 100k',
+    paymentsPerMonth: 'Under 50',
+    purposes: ['Paying suppliers'],
+  }
+
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failure('mu', { industry: 'Retail' })
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('every question answered completes the section', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    const saved = await saveBusinessProfile(draft.id, OMEGA_PROFILE)
+
+    // Assert
+    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([OMEGA_PROFILE, 'Complete'])
+  })
+
+  it('some questions answered leave it in progress, without the blank ones', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    const saved = await saveBusinessProfile(draft.id, { industry: 'Retail', description: '  ', countries: [] })
+
+    // Assert
+    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([{ industry: 'Retail' }, 'In progress'])
+  })
+
+  it('a description over 500 characters is a bad request', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failure('mu', { description: 'x'.repeat(501) })
+
+    // Assert
+    expect(error?.status).toBe(400)
+  })
+
+  it('can’t change an application that is with compliance', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failure('kappa', OMEGA_PROFILE)
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+
+  it('can’t change someone else’s application', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+
+    // Act
+    const error = await failure('mu', OMEGA_PROFILE)
 
     // Assert
     expect(error?.status).toBe(404)

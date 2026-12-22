@@ -3,7 +3,7 @@ import { StatusBadge } from '@/components/badges'
 import { Money } from '@/components/money'
 import { Panel, PanelEmpty, Skeleton } from '@/components/panel'
 import { Button } from '@/components/button'
-import type { Currency } from '@/lib/money'
+import type { Currency } from '@/api/contract'
 import type { Status } from '@/lib/status'
 import { LABEL, Section } from './shared'
 
