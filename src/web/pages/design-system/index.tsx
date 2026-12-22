@@ -14,7 +14,7 @@ function PageHeader({ themeName }: { themeName: string }) {
       <div className="flex flex-col gap-3">
         <Logo />
         <h1 className="font-serif text-display font-semibold tracking-[-0.01em]">Design system</h1>
-        <p className="max-w-[640px] text-ink-muted">
+        <p className="max-w-160 text-ink-muted">
           Tokens, type and components for Ledgerline. Every component maps one-to-one onto shadcn/ui on Base UI in the Rhea
           style. Every line accounted for.
         </p>

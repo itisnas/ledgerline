@@ -59,7 +59,7 @@ export function StatCards({ filter, onFilter }: StatCardsProps) {
   return (
     <div className="grid grid-cols-4 gap-4">
       {CARDS.map((card) => (
-        <Panel key={card.filter} label={card.label} className="h-[120px]" skeleton={<StatSkeleton />} what="this count" onRetry={reset}>
+        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatSkeleton />} what="this count" onRetry={reset}>
           <StatCard
             card={card}
             pressed={filter === card.filter}
@@ -77,7 +77,7 @@ function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolea
 
   return (
     <button type="button" aria-pressed={pressed} onClick={onToggle} className="stat-card">
-      <span className="flex h-[22px] items-center justify-between text-caption font-medium text-ink-muted">
+      <span className="flex h-5.5 items-center justify-between text-caption font-medium text-ink-muted">
         {card.label}
         {/* The card's label already says this; the badge only draws the eye. */}
         {card.badge && counted.length > 0 && <span aria-hidden="true"><StatusBadge status={card.badge} /></span>}
@@ -95,14 +95,14 @@ function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolea
 function StatSkeleton() {
   return (
     <div className="flex flex-col gap-1.5 p-4">
-      <span className="flex h-[22px] items-center">
-        <Skeleton className="h-3 w-[90px]" />
+      <span className="flex h-5.5 items-center">
+        <Skeleton className="h-3 w-22.5" />
       </span>
       <span className="flex h-9 items-center">
         <Skeleton className="h-7 w-10" />
       </span>
       <span className="flex h-4 items-center">
-        <Skeleton className="h-3 w-[140px]" />
+        <Skeleton className="h-3 w-35" />
       </span>
     </div>
   )

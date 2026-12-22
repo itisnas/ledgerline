@@ -166,7 +166,7 @@ export function MoneySection() {
           <span className={LABEL}>Flags (15 currencies)</span>
           <div className="grid grid-cols-5 gap-x-1 gap-y-2">
             {Currency.options.map((currency) => (
-              <span key={currency} className="flex items-center gap-[5px] text-caption font-medium text-ink-muted">
+              <span key={currency} className="flex items-center gap-1.25 text-caption font-medium text-ink-muted">
                 <CurrencyFlag currency={currency} />
                 {currency}
               </span>

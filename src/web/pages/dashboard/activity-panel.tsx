@@ -33,7 +33,7 @@ export function ActivityPanel() {
 
 function ActivityHeader() {
   return (
-    <div className="flex min-h-[52px] shrink-0 items-center border-b border-line px-4">
+    <div className="flex min-h-13 shrink-0 items-center border-b border-line px-4">
       <h2 id={HEADING_ID} className="text-section font-semibold">
         Recent activity
       </h2>

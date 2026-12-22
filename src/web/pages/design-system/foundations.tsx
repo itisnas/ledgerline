@@ -97,7 +97,7 @@ function SemanticCards() {
 function BandsRow() {
   return (
     <div className="flex items-center gap-4">
-      <span className={cn(LABEL, 'w-[140px]')}>Account card bands</span>
+      <span className={cn(LABEL, 'w-35')}>Account card bands</span>
       <div className="flex gap-2">
         {BANDS.map((cssVar) => (
           <span key={cssVar} className="h-3 w-14 rounded-[3px]" style={{ background: `var(${cssVar})` }} />
@@ -130,7 +130,7 @@ const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
   },
   {
     name: 'Greeting, success, big balance',
-    sample: <span className="font-serif text-[36px] leading-[44px] font-semibold tracking-[-0.01em]">Hello, Andrew.</span>,
+    sample: <span className="font-serif text-[36px] leading-11 font-semibold tracking-[-0.01em]">Hello, Andrew.</span>,
     spec: 'Fraunces 600 · 28–40',
   },
   {

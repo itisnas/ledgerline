@@ -69,7 +69,7 @@ export function LicenceFields({ entityName, answers, onChange, problemOf }: Fiel
           value={clientMoneyOf(answers.holdsClientMoney)}
           onChange={(v) => onChange({ holdsClientMoney: v === 'yes' })}
           describedBy={describedBy(fieldId('holdsClientMoney'), undefined, problemOf('holdsClientMoney'))}
-          className="h-[34px] self-start"
+          className="h-8.5 self-start"
         />
         {problemOf('holdsClientMoney') && <FieldError id={`${fieldId('holdsClientMoney')}-error`}>{problemOf('holdsClientMoney')}</FieldError>}
       </div>

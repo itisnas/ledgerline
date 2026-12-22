@@ -12,7 +12,7 @@ export function ThemeToggle() {
   return (
     <IconTip label={label}>
       <Button variant="ghost" size="icon" aria-label={label} onClick={() => setThemePreference(next)}>
-        {theme === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+        {theme === 'dark' ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
       </Button>
     </IconTip>
   )

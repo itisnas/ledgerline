@@ -52,7 +52,7 @@ function Welcome() {
       </div>
       <Panel
         label="Your application"
-        className="min-h-[148px] rounded-[10px] bg-paper shadow-none"
+        className="min-h-37 rounded-[10px] bg-paper shadow-none"
         skeleton={<ApplicationSkeleton />}
         what="your application"
         onRetry={reset}
@@ -114,7 +114,7 @@ function ApplicationSkeleton() {
             <Skeleton className="h-3 w-48" />
           </span>
         </div>
-        <Skeleton className="h-[22px] w-14 rounded-full" />
+        <Skeleton className="h-5.5 w-14 rounded-full" />
       </div>
       <div className="flex h-4 items-center gap-3">
         <Skeleton className="h-1 flex-1" />
@@ -128,7 +128,7 @@ function ApplicationSkeleton() {
 function HowItWorks() {
   return (
     <section aria-labelledby={STEPS_HEADING_ID} className="card">
-      <div className="flex min-h-[52px] items-center border-b border-line px-4">
+      <div className="flex min-h-13 items-center border-b border-line px-4">
         <h2 id={STEPS_HEADING_ID} className="text-section font-semibold">
           How it works
         </h2>

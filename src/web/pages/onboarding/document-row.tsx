@@ -191,7 +191,7 @@ function RowIcon({ state }: { state: RowIconState }) {
 
   return (
     <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-[10px]', ICON_TONE[state])}>
-      <Icon className="size-[18px]" strokeWidth={1.75} />
+      <Icon className="size-4.5" strokeWidth={1.75} />
     </span>
   )
 }

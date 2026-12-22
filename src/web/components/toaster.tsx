@@ -8,16 +8,16 @@ export function Toaster() {
     <Sonner
       theme={useResolvedTheme()}
       icons={{
-        success: <CircleCheck className="size-[18px] text-success" />,
-        info: <Info className="size-[18px] text-info" />,
-        warning: <TriangleAlert className="size-[18px] text-warning" />,
-        error: <CircleX className="size-[18px] text-danger" />,
-        loading: <Loader2 className="size-[18px] animate-spin text-ink-muted" />,
+        success: <CircleCheck className="size-4.5 text-success" />,
+        info: <Info className="size-4.5 text-info" />,
+        warning: <TriangleAlert className="size-4.5 text-warning" />,
+        error: <CircleX className="size-4.5 text-danger" />,
+        loading: <Loader2 className="size-4.5 animate-spin text-ink-muted" />,
       }}
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast: 'flex w-[356px] items-start gap-2.5 rounded-[12px] border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
+          toast: 'flex w-89 items-start gap-2.5 rounded-[12px] border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
           icon: 'mt-px shrink-0',
           content: 'flex flex-1 flex-col',
           title: 'text-table font-medium',

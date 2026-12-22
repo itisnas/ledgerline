@@ -37,7 +37,7 @@ export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null 
 
 function EntitiesHeader() {
   return (
-    <div className="flex min-h-[52px] shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+    <div className="flex min-h-13 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
       <h2 id={HEADING_ID} className="text-section font-semibold">
         Your entities
       </h2>
@@ -248,13 +248,13 @@ function EntitiesSkeleton() {
                 <Skeleton className="h-3.5 w-16" />
               </td>
               <td>
-                <Skeleton className="h-[22px] w-16 rounded-full" />
+                <Skeleton className="h-5.5 w-16 rounded-full" />
               </td>
               <td>
                 <Skeleton className="h-3.5 w-6" />
               </td>
               <td>
-                <Skeleton className="h-[22px] w-24 rounded-full" />
+                <Skeleton className="h-5.5 w-24 rounded-full" />
               </td>
               <td>
                 <Skeleton className="h-3.5 w-14" />

@@ -122,7 +122,7 @@ function UploadHint({ id, refused, uploaded }: { id: string; refused: string | u
 /** Where the file goes: a click opens the picker; the card around it takes a drop. */
 function DropZone({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
   return (
-    <div className="flex h-[150px] flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-control text-center">
+    <div className="flex h-37.5 flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-control text-center">
       <Upload aria-hidden="true" className="size-5 text-ink-muted" />
       <span className="text-table">
         <button type="button" className="link font-medium" onClick={() => inputRef.current?.click()}>
@@ -138,9 +138,9 @@ function DropZone({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | n
 /** A drawing of an ID card: the demo keeps no file contents to show (canvas OnbS5Identity). */
 function Thumbnail() {
   return (
-    <div aria-hidden="true" className="grid h-[150px] place-items-center overflow-hidden rounded-lg border border-line bg-paper">
-      <div className="flex h-[130px] w-[210px] gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
-        <span className="h-[70px] w-[54px] rounded bg-[#B9D3C8]" />
+    <div aria-hidden="true" className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper">
+      <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
+        <span className="h-17.5 w-13.5 rounded bg-[#B9D3C8]" />
         <span className="flex flex-1 flex-col gap-1.5">
           <span className="h-2 w-4/5 rounded-[3px] bg-[#9DBDB0]" />
           <span className="h-1.5 w-3/5 rounded-[3px] bg-[#C4D9D0]" />
@@ -162,7 +162,7 @@ export function SelfieCard({ selfieAt, onCapture, onRetake }: SelfieCardProps) {
       <div className="card grid grid-cols-[320px_1fr] items-center gap-5 p-4 shadow-none">
         <CameraView captured={selfieAt !== undefined} />
         <div className="flex flex-col gap-2.5">
-          <ul className="flex list-disc flex-col gap-1.5 ps-[18px] text-table">
+          <ul className="flex list-disc flex-col gap-1.5 ps-4.5 text-table">
             <li>Find good light and face the camera.</li>
             <li>Take off glasses and anything covering your face.</li>
             <li>Keep your face inside the oval and press Capture.</li>
@@ -191,7 +191,7 @@ export function SelfieCard({ selfieAt, onCapture, onRetake }: SelfieCardProps) {
 function CameraView({ captured }: { captured: boolean }) {
   return (
     <div aria-hidden="true" className="relative grid h-60 place-items-center overflow-hidden rounded-xl bg-[#1E2226]">
-      <div className="mb-5 grid h-[176px] w-[140px] place-items-end overflow-hidden rounded-[50%] border-[3px] border-[#D6CCE0] shadow-[0_0_0_999px_rgba(15,17,19,.55)]">
+      <div className="mb-5 grid h-44 w-35 place-items-end overflow-hidden rounded-[50%] border-[3px] border-[#D6CCE0] shadow-[0_0_0_999px_rgba(15,17,19,.55)]">
         {captured && (
           <svg viewBox="0 0 140 176" className="size-full">
             <rect width="140" height="176" fill="#8A93A0" />
@@ -201,7 +201,7 @@ function CameraView({ captured }: { captured: boolean }) {
         )}
       </div>
       <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">{captured ? 'Picture taken' : 'Fit your face inside the oval'}</span>
-      <span className="absolute start-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
+      <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
         <span className="size-1.5 rounded-full bg-[#F2776B]" />
         Camera on
       </span>

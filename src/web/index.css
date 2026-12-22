@@ -260,6 +260,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* A checkbox's corners: smaller than any step on the --radius scale (canvas `.cb`). */
+  --radius-checkbox: 4px;
 }
 
 @layer base {
@@ -347,7 +349,7 @@
 
   /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
   .form-error {
-    @apply min-h-[18px] text-caption text-danger;
+    @apply min-h-4.5 text-caption text-danger;
   }
 
   .sidebar {
@@ -355,15 +357,15 @@
   }
 
   .nav-item {
-    @apply relative flex h-[34px] items-center gap-[9px] rounded-lg px-2.5 text-table font-medium whitespace-nowrap text-ink-muted hover:bg-paper hover:text-ink;
+    @apply relative flex h-8.5 items-center gap-2.25 rounded-lg px-2.5 text-table font-medium whitespace-nowrap text-ink-muted hover:bg-paper hover:text-ink;
   }
   .nav-item svg {
-    @apply size-[18px] shrink-0;
+    @apply size-4.5 shrink-0;
   }
 
   /* Expanded sidebar: the active item is an index tab in the page colour, running into the page like a ledger divider. */
   .nav-item-tab:is([data-status='active'], [aria-current='page']) {
-    @apply z-[1] -me-[13px] rounded-none rounded-s-lg border border-e-0 border-line bg-paper ps-[9px] pe-[23px] text-ink;
+    @apply z-1 -me-3.25 rounded-none rounded-s-lg border border-e-0 border-line bg-paper ps-2.25 pe-5.75 text-ink;
   }
   .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
     @apply text-primary-text;
@@ -378,7 +380,7 @@
   }
   .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
     content: '';
-    @apply absolute inset-y-[7px] -start-3 w-[3px] rounded-[3px] bg-primary-text;
+    @apply absolute inset-y-1.75 -inset-s-3 w-0.75 rounded-[3px] bg-primary-text;
   }
 
   .status-banner {
@@ -405,7 +407,7 @@
   }
   /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
   .choice-chip {
-    @apply relative inline-flex h-[30px] cursor-pointer items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply relative inline-flex h-7.5 cursor-pointer items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* A chosen item with its flag and a remove button (canvas `.chip`, 28px). */
   .pick-chip {
@@ -421,7 +423,7 @@
 
   /* One of a person's roles (canvas `.tag`). */
   .role-tag {
-    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-[7px] text-[11.5px] font-medium whitespace-nowrap text-neutral;
+    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-[11.5px] font-medium whitespace-nowrap text-neutral;
   }
   /* A person on the People section: who, born, share, ID check, actions (canvas OnbS4People). */
   .person-card {
@@ -435,7 +437,7 @@
 
   /* A small label in the primary tint beside a heading, e.g. "From Companies House". */
   .chip-primary {
-    @apply rounded-full bg-primary-tint px-[7px] py-px text-[11.5px] font-medium text-primary-text;
+    @apply rounded-full bg-primary-tint px-1.75 py-px text-[11.5px] font-medium text-primary-text;
   }
 
   /* One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company details, errors). */
@@ -459,11 +461,11 @@
   }
 
   /*
-    A section page's footer: stays at the bottom of the window with the save buttons (canvas onboarding sections).
-    Its negative margins undo the shell's main padding (p-6 in app-shell.tsx), so it spans the page edge to edge.
+    A section page's save bar (canvas onboarding sections). ActionBar draws it in the shell's slot,
+    which keeps it at the bottom of the window.
   */
-  .section-footer {
-    @apply sticky bottom-0 z-[4] -mx-6 mt-auto -mb-6 flex h-16 shrink-0 items-center gap-2 border-t border-line bg-surface px-6 shadow-[0_-6px_16px_rgb(21_23_28/0.04)];
+  .action-bar {
+    @apply flex h-16 items-center gap-2 border-t border-line bg-surface px-6 shadow-[0_-6px_16px_rgb(21_23_28/0.04)];
   }
 
   /* The dashed "Demo" pill: presenter tools, visibly not part of the product. */
@@ -513,10 +515,10 @@
 
   /* Recent activity: a dot per event on a vertical line that stops at the last one (canvas `.tl`). */
   .timeline-item {
-    @apply relative flex gap-3 pb-4 last:pb-0 before:absolute before:start-[7px] before:top-[18px] before:bottom-0 before:w-px before:bg-line last:before:hidden;
+    @apply relative flex gap-3 pb-4 last:pb-0 before:absolute before:inset-s-1.75 before:top-4.5 before:bottom-0 before:w-px before:bg-line last:before:hidden;
   }
   .timeline-dot {
-    @apply relative z-[1] mt-0.5 size-[15px] shrink-0 rounded-full border-2 border-control bg-raised;
+    @apply relative z-1 mt-0.5 size-3.75 shrink-0 rounded-full border-2 border-control bg-raised;
   }
 
   /* An inline text link in the primary text colour, underlined on hover. */

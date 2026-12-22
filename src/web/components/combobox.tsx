@@ -15,7 +15,7 @@ export function ComboboxInput({ className, ...props }: ComponentProps<typeof Sha
   return (
     <ShadcnInput
       className={cn(
-        'h-8 w-full rounded-lg border-control bg-surface text-table has-[[aria-invalid=true]]:border-danger [&_input]:text-table',
+        'h-8 w-full rounded-lg border-control bg-surface text-table has-aria-invalid:border-danger [&_input]:text-table',
         // The board's focus ring on the box, as the input inside it is what takes focus.
         'has-[input:focus-visible]:ring-0 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-primary-text has-[input:focus-visible]:outline-solid',
         className,
@@ -30,7 +30,7 @@ export function ComboboxContent({ className, ...props }: ComponentProps<typeof S
 }
 
 export function ComboboxItem({ className, ...props }: ComponentProps<typeof ShadcnItem>) {
-  return <ShadcnItem className={cn('min-h-[52px] gap-2.5 rounded-[7px] px-2.5 text-table text-ink data-highlighted:bg-paper data-highlighted:text-ink', className)} {...props} />
+  return <ShadcnItem className={cn('min-h-13 gap-2.5 rounded-[7px] px-2.5 text-table text-ink data-highlighted:bg-paper data-highlighted:text-ink', className)} {...props} />
 }
 
 export function ComboboxEmpty({ className, ...props }: ComponentProps<typeof ShadcnEmpty>) {

@@ -24,7 +24,7 @@ export function RadioCard({ value, title, description, icon: Icon }: RadioCardPr
         <span className="text-table text-ink-muted">{description}</span>
       </span>
       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-paper text-primary-text">
-        <Icon className="size-[18px]" strokeWidth={1.75} />
+        <Icon className="size-4.5" strokeWidth={1.75} />
       </span>
     </label>
   )

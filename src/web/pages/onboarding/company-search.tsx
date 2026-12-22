@@ -46,7 +46,7 @@ export function CompanySearch({ error, onPick, onEnterYourself }: CompanySearchP
             <span className="text-caption text-ink-muted">Companies House</span>
           </ComboboxAddon>
         </ComboboxInput>
-        <ComboboxContent className="w-[520px] max-w-[520px]">
+        <ComboboxContent className="w-130 max-w-130">
           <ComboboxEmpty>{emptyText(typed, search.isFetching, search.isError)}</ComboboxEmpty>
           <ComboboxList>
             {(company: RegisteredCompany) => (
