@@ -96,9 +96,9 @@ describe('Applications', () => {
 
     // Assert
     const mu = card('Mu Trading')
-    expect(within(mu).getByText('What’s left · 4 of 7 sections')).toBeDefined()
+    expect(within(mu).getByText('What’s left · 5 of 7 sections')).toBeDefined()
     expect(within(mu).getByText('You and Amara Kowalski')).toBeDefined()
-    expect(within(mu).getByText('4 sections to finish, and Amara hasn’t opened the ID check link yet.')).toBeDefined()
+    expect(within(mu).getByText('5 sections to finish, and Amara hasn’t opened the ID check link yet.')).toBeDefined()
     expect(within(mu).getByText('ID checks · 1 of 4 verified')).toBeDefined()
     expect(within(mu).getByText('Link sent 12/12/26 · not opened')).toBeDefined()
   })
@@ -111,7 +111,7 @@ describe('Applications', () => {
     await userEvent.click(within(card('Mu Trading')).getByRole('link', { name: 'Continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/people')).toBeDefined()
+    expect(await screen.findByText('Page at /onboarding/mu/company-details')).toBeDefined()
   })
 
   it('Kappa Logistics is with compliance, and says the review is running late', async () => {

@@ -19,7 +19,7 @@ test('Mu Trading becomes a fintech: its licence saves on its own, and “Save an
   await page.getByRole('button', { name: 'Save and continue' }).click()
 
   // Assert
-  await expect(page).toHaveURL(/\/onboarding\/mu\/people$/)
+  await expect(page).toHaveURL(/\/onboarding\/mu\/company-details$/)
   await page.getByRole('link', { name: 'Mu Trading' }).click()
   await expect(page.getByText('Fintech (EMI)')).toBeVisible()
 })

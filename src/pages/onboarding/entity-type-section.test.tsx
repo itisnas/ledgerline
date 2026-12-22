@@ -103,7 +103,7 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/people')).toBeDefined()
+    expect(await screen.findByText('Page at /onboarding/mu/company-details')).toBeDefined()
   })
 
   it('“Save and exit” goes back to the overview', async () => {
@@ -152,6 +152,48 @@ describe('Entity type section', () => {
     expect(screen.getByRole('status').textContent).toBe('Couldn’t save your changes')
   })
 
+  it('“Save and continue” with answers missing stays, and says what to fix', async () => {
+    // Arrange
+    await openSection()
+    await userEvent.click(business('Fintech'))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+
+    // Assert
+    const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
+    expect(within(summary).getByRole('heading', { name: '4 things need fixing before you can continue' })).toBeDefined()
+    expect(document.activeElement).toBe(summary)
+    expect(screen.getByRole('combobox', { name: 'Licence type' }).getAttribute('aria-invalid')).toBe('true')
+    expect(screen.queryByText(/^Page at/)).toBeNull()
+  })
+
+  it('a question answered with buttons is described by its error', async () => {
+    // Arrange
+    await openSection()
+    await userEvent.click(business('Fintech'))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+
+    // Assert
+    expect(await screen.findByRole('group', { name: 'Do you hold client money?', description: 'Say whether you hold client money' })).toBeDefined()
+  })
+
+  it('a link in the error summary puts the cursor in its field', async () => {
+    // Arrange
+    await openSection()
+    await userEvent.click(business('Fintech'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
+
+    // Act
+    await userEvent.click(within(summary).getByRole('link', { name: /Licence or firm reference number/ }))
+
+    // Assert
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Licence or firm reference number' }))
+  })
+
   it('“Save and continue” during a slow autosave keeps the newer answers', async () => {
     // Arrange: the first save is slow, so it would land after the one the button sends.
     await openSection()
@@ -170,7 +212,7 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    await screen.findByText('Page at /onboarding/mu/people', undefined, { timeout: 3000 })
+    await screen.findByText('Page at /onboarding/mu/company-details', undefined, { timeout: 3000 })
     await new Promise((resolve) => setTimeout(resolve, 800))
     const saved = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
     expect(saved.kind).toBe('LLP or partnership')

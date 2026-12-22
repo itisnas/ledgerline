@@ -1,5 +1,7 @@
 import { API_PREFIX, PATH_PARAM, Problem, type Endpoint, type Method } from './contract'
 
+type AnyEndpoint = Endpoint<unknown, unknown>
+
 /** A 401: nobody is signed in, or the step this answers (a sign-in, a sign-up) has gone. */
 export function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401
@@ -19,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id". */
+/** Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }. */
 export type PathParams = Record<string, string>
 
 type RequestOptions = {
@@ -38,8 +40,20 @@ function fillPath(path: string, params: PathParams = {}) {
   })
 }
 
-function urlFor(path: string, params?: PathParams) {
-  return new URL(`${import.meta.env.BASE_URL}${API_PREFIX}${fillPath(path, params)}`, location.origin).href
+/** The query string for the endpoint's query parameters, e.g. "?q=mu+t". A missing value is a bug, so it throws. */
+function queryFor(endpoint: AnyEndpoint, params: PathParams = {}) {
+  if (!endpoint.query) return ''
+  const pairs = endpoint.query.map((name) => {
+    const value = params[name]
+    if (value === undefined) throw new Error(`${endpoint.path} needs a value for ?${name}`)
+    return [name, value]
+  })
+  return `?${new URLSearchParams(pairs)}`
+}
+
+function urlFor(endpoint: AnyEndpoint, params?: PathParams) {
+  const path = `${import.meta.env.BASE_URL}${API_PREFIX}${fillPath(endpoint.path, params)}${queryFor(endpoint, params)}`
+  return new URL(path, location.origin).href
 }
 
 function headersFor(method: Method, options: RequestOptions) {
@@ -66,7 +80,7 @@ function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unk
 }
 
 async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: RequestOptions = {}) {
-  const res = await fetch(urlFor(endpoint.path, options.params), {
+  const res = await fetch(urlFor(endpoint, options.params), {
     method: endpoint.method,
     headers: headersFor(endpoint.method, options),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),

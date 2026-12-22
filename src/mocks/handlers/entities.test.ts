@@ -48,7 +48,7 @@ describe('GET /entities', () => {
     ])
   })
 
-  it('Gamma Services is a sub-account of Beta Industries, and Mu Trading is 3 of 7 sections in', async () => {
+  it('Gamma Services is a sub-account of Beta Industries, and Mu Trading is 2 of 7 sections in', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
 
@@ -58,6 +58,6 @@ describe('GET /entities', () => {
     // Assert
     const byId = new Map(entities.map((e) => [e.id, e]))
     expect(byId.get('gamma')).toMatchObject({ type: 'Sub-account', parentId: 'beta' })
-    expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 3 })
+    expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
   })
 })

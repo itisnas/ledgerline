@@ -18,6 +18,13 @@ export function formatDate(iso: string) {
   return dateFormat.format(new Date(iso))
 }
 
+const fullDateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/London' })
+
+/** A date with its full year, e.g. "03/03/2021", as the canvas writes a company's incorporation. */
+export function formatFullDate(iso: string) {
+  return fullDateFormat.format(new Date(iso))
+}
+
 const ukTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 
 /** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */

@@ -8,7 +8,7 @@ export function Input({ className, ...props }: ComponentProps<typeof ShadcnInput
   return (
     <ShadcnInput
       className={cn(
-        'rounded-lg border-control bg-surface text-table text-ink placeholder:text-ink-muted focus-visible:border-primary-text md:text-table',
+        'rounded-lg border-control bg-surface text-table text-ink placeholder:text-ink-muted focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0 read-only:border-line read-only:bg-paper md:text-table',
         FOCUS_RING,
         className,
       )}

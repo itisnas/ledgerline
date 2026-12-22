@@ -3,25 +3,35 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/api/contract'
 import { Button } from '@/components/button'
+import { formatSavedAt } from '@/lib/format'
 import { sectionNumber } from '@/lib/sections'
+import { LeaveDialog } from './leave-dialog'
+import type { SectionLeave } from './use-section-form'
+import type { SectionSave } from './use-section-save'
 
 type SectionFrameProps = {
-  application: Application
-  section: SectionName
+  /** What the frame needs from the section's form (useSectionForm). */
+  form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
   /** The line under the title: what the section is for. */
   intro: string
   /** The end column, e.g. "Why we ask". */
   aside: ReactNode
-  /** The footer's save state, e.g. "Last saved 14:20". */
-  saveState: string
-  busy: boolean
-  onSaveAndExit: () => void
-  onSaveAndContinue: () => void
   children: ReactNode
 }
 
-/** Every section page's layout (canvas onboarding sections): back link, title, form and end column, then the save footer. */
-export function SectionFrame({ application, section, intro, aside, saveState, busy, onSaveAndExit, onSaveAndContinue, children }: SectionFrameProps) {
+/** The footer's words for where saving has got to. */
+function saveStateOf(save: SectionSave) {
+  if (save.saving) return 'Saving…'
+  if (save.failed) return 'Couldn’t save your changes'
+  return `Last saved ${formatSavedAt(save.saved.savedAt)}`
+}
+
+/**
+ * Every section page's layout (canvas onboarding sections): back link, title, form and end column,
+ * then the save footer. Leaving with unsaved answers asks first.
+ */
+export function SectionFrame({ form, intro, aside, children }: SectionFrameProps) {
+  const { application, section, save, leave } = form
   const position = `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
   return (
     <>
@@ -42,16 +52,17 @@ export function SectionFrame({ application, section, intro, aside, saveState, bu
       </div>
       <div className="section-footer">
         <span className="text-table text-ink-muted">
-          {position} · <span role="status">{saveState}</span>
+          {position} · <span role="status">{saveStateOf(save)}</span>
         </span>
         <span className="flex-1" />
-        <Button variant="secondary" onClick={onSaveAndExit} disabled={busy}>
+        <Button variant="secondary" onClick={() => void leave.toOverview()} disabled={leave.busy}>
           Save and exit
         </Button>
-        <Button onClick={onSaveAndContinue} loading={busy}>
+        <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
           Save and continue
         </Button>
       </div>
+      <LeaveDialog section={section} unsaved={save.unsaved} save={save.flush} />
     </>
   )
 }

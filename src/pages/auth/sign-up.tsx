@@ -7,35 +7,16 @@ import { DEMO_EMAIL, PASSWORD_MIN_LENGTH } from '@/api/contract'
 import { Checkbox } from '@/components/checkbox'
 import { Field, FieldDescription, FieldLabel } from '@/components/field'
 import { Input } from '@/components/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select'
 import { TextField } from '@/components/text-field'
 import { Button } from '@/components/button'
+import { PhoneField } from '@/components/phone-field'
+import { DIALLING_CODES } from '@/lib/countries'
 import { passwordStrength, type PasswordStrength } from '@/lib/password-strength'
 import { cn } from '@/lib/utils'
 import { AuthLayout } from './auth-layout'
 
 /** The demo's first-time user (spec: seed data). */
 const SAM = { name: 'Sam Patel', email: DEMO_EMAIL.sam, mobile: '7700 900318', password: 'northlight-2026' }
-
-/** Short enough to read in the closed box. Flags are drawn in CSS (src/index.css). */
-const COUNTRY_CODES = [
-  { value: '+44', label: '+44 UK', flag: 'flag-gbp' },
-  { value: '+353', label: '+353 IE', flag: 'flag-ie' },
-  { value: '+33', label: '+33 FR', flag: 'flag-fr' },
-  { value: '+49', label: '+49 DE', flag: 'flag-de' },
-  { value: '+1', label: '+1 US', flag: 'flag-usd' },
-]
-
-/** A flag and its code; the list adds the country, the closed box (104px on the board) has room for the code only. */
-function Country({ code, withName = false }: { code: string; withName?: boolean }) {
-  const country = COUNTRY_CODES.find((option) => option.value === code)
-  return (
-    <>
-      <span aria-hidden="true" className={cn('size-4 shrink-0 rounded-full ring-1 ring-line', country?.flag)} />
-      {withName ? country?.label : code}
-    </>
-  )
-}
 
 /** Taken emails say so; anything else (an outage) asks to try again. */
 function errorMessage(error: Error) {
@@ -54,7 +35,7 @@ function useSignUp() {
 export function SignUpPage() {
   const [name, setName] = useState(SAM.name)
   const [email, setEmail] = useState(SAM.email)
-  const [countryCode, setCountryCode] = useState(COUNTRY_CODES[0].value)
+  const [countryCode, setCountryCode] = useState(DIALLING_CODES[0].value)
   const [mobile, setMobile] = useState(SAM.mobile)
   const [password, setPassword] = useState(SAM.password)
   const { mutate, isPending, error } = useSignUp()
@@ -102,35 +83,18 @@ type MobileFieldProps = {
 }
 
 function MobileField({ countryCode, onCountryCode, mobile, onMobile }: MobileFieldProps) {
-  const id = useId()
   return (
-    <Field>
-      <FieldLabel htmlFor={id}>Mobile number</FieldLabel>
-      <div className="flex gap-2">
-        <Select items={COUNTRY_CODES} value={countryCode} onValueChange={(code) => code && onCountryCode(code)}>
-          <SelectTrigger aria-label="Country code" className="w-26 shrink-0">
-            <SelectValue>{(code: string) => <Country code={code} />}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {COUNTRY_CODES.map(({ value }) => (
-              <SelectItem key={value} value={value}>
-                <Country code={value} withName />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Input
-          id={id}
-          type="tel"
-          autoComplete="tel-national"
-          required
-          aria-describedby={`${id}-help`}
-          value={mobile}
-          onChange={(e) => onMobile(e.target.value)}
-        />
-      </div>
-      <FieldDescription id={`${id}-help`}>We text a code here when you sign in.</FieldDescription>
-    </Field>
+    <PhoneField
+      id={useId()}
+      label="Mobile number"
+      help="We text a code here when you sign in."
+      code={countryCode}
+      onCode={onCountryCode}
+      number={mobile}
+      onNumber={onMobile}
+      autoComplete="tel-national"
+      required
+    />
   )
 }
 

@@ -1,7 +1,8 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/api/client'
-import { DEMO_EMAIL, endpoints, type Application, type EntityTypeAnswers } from '@/api/contract'
+import { DEMO_EMAIL, endpoints, type Application, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/api/contract'
+import { companyDetailsStatus } from '@/api/company-details'
 import { completeKind } from '@/api/entity-type'
 import { signInAs } from '@/test/session'
 import { reset } from '../db'
@@ -67,6 +68,20 @@ describe('GET /applications', () => {
     for (const application of applications) expect(application.kind).toBe(completeKind(application.entityType))
   })
 
+  it('every application’s Company details status is the one its answers give', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const applications = await getApplications()
+
+    // Assert
+    for (const application of applications) {
+      const section = application.sections.find((s) => s.name === 'Company details')
+      expect([application.id, section?.status]).toEqual([application.id, companyDetailsStatus(application.companyDetails)])
+    }
+  })
+
   it('Sam sees only his own new application', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.sam)
@@ -100,6 +115,17 @@ describe('GET /applications/:id', () => {
 
     // Assert
     expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual(['Mu Trading', 'APP-2026-0457', 'Draft', '2026-12-11T15:02:00Z'])
+  })
+
+  it('Mu Trading’s Company details are left for the demo to fill in', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const mu = await getApplication('mu')
+
+    // Assert
+    expect([mu.companyDetails, mu.sections.find((s) => s.name === 'Company details')?.status]).toEqual([{}, 'Not started'])
   })
 
   it('treats someone else’s application as not found', async () => {
@@ -244,5 +270,184 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
     // Assert
     expect([error?.status, error?.problem?.title]).toEqual([409, 'This application can’t be changed now'])
+  })
+})
+
+describe('GET /companies-house/search', () => {
+  const search = (q: string) => apiClient.get(endpoints.searchCompaniesHouse, undefined, { q })
+  const failure = (q: string) => search(q).then(() => undefined, (e: ApiError) => e)
+
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failure('Mu Trading')
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('finds companies by name, whatever the case, with the register’s details', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const results = await search('mu trad')
+
+    // Assert
+    expect(results.map((c) => [c.legalName, c.status])).toEqual([
+      ['MU TRADING LTD', 'Active'],
+      ['MU TRADING GROUP LIMITED', 'Dissolved'],
+    ])
+    expect(results[0]).toMatchObject({ companyNumber: '14829377', incorporatedOn: '2021-03-03', town: 'Leeds' })
+  })
+
+  it('finds a company by its number', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const results = await search('09917')
+
+    // Assert
+    expect(results.map((c) => c.legalName)).toEqual(['MUTRADE SOLUTIONS LTD'])
+  })
+
+  it('needs at least 3 characters', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failure('mu')
+
+    // Assert
+    expect(error?.status).toBe(400)
+  })
+})
+
+describe('PUT /applications/:id/sections/company-details', () => {
+  const saveCompanyDetails = (id: string, answers: CompanyDetailsAnswers) => apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
+  const failure = (id: string, answers: CompanyDetailsAnswers) => saveCompanyDetails(id, answers).then(() => undefined, (e: ApiError) => e)
+  const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
+  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Company details')?.status
+  const HOW_OMEGA_TRADES = { tradingName: 'Omega Foods', phoneCode: '+44', phoneNumber: '113 496 0000' }
+
+  it('needs a signed-in user', async () => {
+    // Act
+    const error = await failure('mu', { country: 'United Kingdom' })
+
+    // Assert
+    expect(error?.status).toBe(401)
+  })
+
+  it('a company picked from the register keeps the register’s details, whatever the body says', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    const saved = await saveCompanyDetails(draft.id, {
+      country: 'United Kingdom',
+      source: 'Companies House',
+      companyNumber: '09917342',
+      legalName: 'SOMETHING ELSE LTD',
+      ...HOW_OMEGA_TRADES,
+    })
+
+    // Assert
+    expect(saved.companyDetails).toMatchObject({ legalName: 'MUTRADE SOLUTIONS LTD', registeredAddress: '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom' })
+    expect(sectionStatus(saved)).toBe('Complete')
+  })
+
+  it('names a new entity after how it trades', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    const saved = await saveCompanyDetails(draft.id, { country: 'United Kingdom', ...HOW_OMEGA_TRADES })
+
+    // Assert
+    expect(saved.entityName).toBe('Omega Foods')
+    const entities = await apiClient.get(endpoints.entities)
+    expect(entities.find((e) => e.id === draft.id)?.name).toBe('Omega Foods')
+  })
+
+  it('a company number not on the register is a validation error on that field', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failure('mu', { country: 'United Kingdom', source: 'Companies House', companyNumber: '00000000' })
+
+    // Assert
+    expect([error?.status, error?.problem?.errors]).toEqual([422, { companyNumber: 'That company isn’t on the Companies House register' }])
+  })
+
+  it('keeps the name of an entity that already has one', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+
+    // Act
+    const saved = await saveCompanyDetails('mu', { ...companyDetails, tradingName: undefined })
+
+    // Assert
+    expect(saved.entityName).toBe('Mu Trading')
+  })
+
+  it('details entered by hand outside the UK complete the section; a trading address the same as registered isn’t kept', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    const saved = await saveCompanyDetails(draft.id, {
+      country: 'Ireland',
+      legalName: 'Omega Foods Limited',
+      companyNumber: '698123',
+      incorporatedOn: '2022-04-01',
+      registeredAddress: '2 Grand Canal Square, Dublin 2, Ireland',
+      tradingAddressSame: true,
+      tradingAddress: 'An old answer',
+      ...HOW_OMEGA_TRADES,
+    })
+
+    // Assert
+    expect(saved.companyDetails).toMatchObject({ source: 'Entered', tradingAddressSame: true })
+    expect(saved.companyDetails.tradingAddress).toBeUndefined()
+    expect(sectionStatus(saved)).toBe('Complete')
+  })
+
+  it('a website that isn’t a full web address leaves the section in progress', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+
+    // Act
+    const saved = await saveCompanyDetails('mu', { ...companyDetails, website: 'mutrading' })
+
+    // Assert
+    expect(sectionStatus(saved)).toBe('In progress')
+  })
+
+  it('can’t change an application that is with compliance', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const error = await failure('kappa', { country: 'United Kingdom' })
+
+    // Assert
+    expect(error?.status).toBe(409)
+  })
+
+  it('can’t change someone else’s application', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+
+    // Act
+    const error = await failure('mu', { country: 'United Kingdom' })
+
+    // Assert
+    expect(error?.status).toBe(404)
   })
 })

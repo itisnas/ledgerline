@@ -123,3 +123,22 @@ Decided 21/12/26:
 - **Later sections' pages name the slice that builds them.**
 - **A section's breadcrumb is "Applications / Mu Trading / Entity type".** A loader can name its page and the page it sits under.
 - **The leave dialog's backdrop is shadcn's**, which blurs the page; the canvas's is a flat scrim of nearly the same colour in light.
+
+## Slice 2.3: Company details
+
+- **What came from Companies House can't be changed here, as on the canvas.** The spec says each auto-filled field is editable; the board shows them read-only ("Wrong? Update Companies House first"). The server takes the register's details for a picked company, whatever the request says, so the record compliance checks is the register's.
+- **"Enter your details yourself"** (the board's link under the results) makes the registered details the client's to fill in, and so does any country outside the United Kingdom, which has no register to search. A UK company entered by hand can go back with "Search Companies House instead".
+- **The search** is `GET /companies-house/search?q=`, from 3 letters, at most 5 matches by name or number. Endpoints can now name query parameters, which the client, the mock and the OpenAPI document all read. A dissolved company is listed, as on the board, but can't be picked. Screen readers hear how many matched.
+- **The mock register** holds every seeded entity and the board's two look-alikes for "Mu Trading". Every seeded application's Company details are picked from it, so the section's status follows from the answers (mock database version 6).
+- **What's required:** the country; a company found or entered (legal name, number, incorporation date and registered address when entered); a trading address when it isn't the registered one; and a phone number. The website is optional, but must be a full web address when given (the board's error). The trading name and SIC code are optional.
+- **A new entity takes its name** from its trading name, or its legal name, once Company details has one. It is "New entity" until then; an entity that already has a name keeps it.
+- **The validation error state comes to Entity type too**, as recorded for slice 2.2. "Save and continue" saves, then stops at an error summary if anything still needs fixing: it takes focus, counts what to fix, and links each item to its field. Each field shows its error under it. The summary goes away as the answers are fixed. "Save and exit" saves without checking.
+- **The incorporation date shows its full year** ("03/03/2021"), as on the board, unlike the app's other short dates.
+- **Fields in error have a red border and message only**, as on the board; shadcn's red label and ring are turned off in our wrappers.
+- **Shared section pieces:** one save hook and one form hook for every section page; the leave dialog and save state live in the frame. The phone field and country list are shared with sign-up.
+- **Entering details by hand after a pick starts them empty**, so a register's company number can't carry edited details. A number not on the register is a 422 on `companyNumber`.
+- **Countries:** the five the demo's entities are registered in. Only the United Kingdom has a register to search.
+- **The website error's example is generic** ("like https://www.example.co.uk"). The board's example is Mu Trading's own address, which would be wrong for any other entity.
+- **The invalid and focus styles stay as utility classes in our wrappers**, not named classes in `@layer components`. They must override shadcn's utilities through `cn`, and a component class loses to a utility.
+- **The section hooks take type parameters** (`SectionRules<Answers, Field>`), like `Endpoint<Result, Body>`: one form for every section's answers, each a plain object type.
+- **Mu Trading's Company details start empty**, so the first demo journey can fill them in with the Companies House search, as the spec's Journey 1 does. Mu Trading opens at 2 of 7 sections complete, not the spec's 3; filling in Company details makes it 3.

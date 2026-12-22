@@ -1,3 +1,4 @@
+import { seededCompanyDetails } from './seed-companies-house'
 import { SectionName, type Application, type ApplicationStatus, type SectionStatus } from '@/api/contract'
 import { ANDREW_ID } from './user-ids'
 
@@ -24,6 +25,9 @@ const ANDREW_DIRECTOR = { name: 'Andrew Mensah', isYou: true, roles: 'Director',
 /** A decided application: everything filled in and checked. */
 type Decided = {
   id: string
+  companyNumber: string
+  website: string
+  phoneNumber: string
   reference: string
   entityName: string
   status: ApplicationStatus
@@ -31,11 +35,12 @@ type Decided = {
   rejectionReason?: string
 }
 
-function closed(application: Decided): StoredApplication {
+function closed({ companyNumber, website, phoneNumber, ...application }: Decided): StoredApplication {
   return {
     ...application,
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
+    companyDetails: seededCompanyDetails(companyNumber, { tradingName: application.entityName, website, phoneNumber }),
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
     sections: ALL_COMPLETE,
@@ -61,6 +66,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       licenceNumber: '931452',
       holdsClientMoney: true,
     },
+    companyDetails: seededCompanyDetails('13377120', { tradingName: 'Lambda Pay', website: 'https://lambdapay.io', phoneNumber: '20 7946 0870' }),
     status: 'More information needed',
     startedAt: '2026-10-20T10:00:00Z',
     savedAt: '2026-12-12T11:42:00Z',
@@ -84,10 +90,12 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     entityName: 'Mu Trading',
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
+    // Left empty for the demo's first journey: find Mu Trading on Companies House.
+    companyDetails: {},
     status: 'Draft',
     startedAt: '2026-11-21T14:00:00Z',
     savedAt: '2026-12-11T15:02:00Z',
-    sections: sectionsWith(['Complete', 'Complete', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
+    sections: sectionsWith(['Complete', 'Not started', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
     requests: [],
     people: [
       { name: 'Kenji Mori', isYou: false, roles: '60% owner', idCheck: 'Verified' },
@@ -104,6 +112,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     entityName: 'Kappa Logistics',
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
+    companyDetails: seededCompanyDetails('11208456', { tradingName: 'Kappa Logistics', website: 'https://kappalogistics.co.uk', phoneNumber: '161 496 0457' }),
     status: 'In review',
     startedAt: '2026-11-03T10:00:00Z',
     savedAt: '2026-12-08T09:00:00Z',
@@ -117,7 +126,16 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     contact: ONBOARDING_CONTACT,
     userId: ANDREW_ID,
   },
-  closed({ id: 'theta', reference: 'APP-2026-0388', entityName: 'Theta Group', status: 'Approved', decidedAt: '2026-11-02T11:00:00Z' }),
+  closed({
+    id: 'theta',
+    reference: 'APP-2026-0388',
+    entityName: 'Theta Group',
+    status: 'Approved',
+    decidedAt: '2026-11-02T11:00:00Z',
+    companyNumber: '10564233',
+    website: 'https://thetagroup.co.uk',
+    phoneNumber: '161 496 0381',
+  }),
   closed({
     id: 'nu',
     reference: 'APP-2026-0409',
@@ -125,9 +143,30 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     status: 'Rejected',
     decidedAt: '2026-11-28T12:00:00Z',
     rejectionReason: 'We couldn’t verify the source of funds. This decision is final.',
+    companyNumber: '12890417',
+    website: 'https://nuventures.com',
+    phoneNumber: '20 7946 0544',
   }),
-  closed({ id: 'beta', reference: 'APP-2025-0214', entityName: 'Beta Industries', status: 'Approved', decidedAt: '2025-06-18T10:00:00Z' }),
-  closed({ id: 'acme', reference: 'APP-2024-0087', entityName: 'Acme Corp', status: 'Approved', decidedAt: '2024-04-03T10:00:00Z' }),
+  closed({
+    id: 'beta',
+    reference: 'APP-2025-0214',
+    entityName: 'Beta Industries',
+    status: 'Approved',
+    decidedAt: '2025-06-18T10:00:00Z',
+    companyNumber: '08814552',
+    website: 'https://betaindustries.co.uk',
+    phoneNumber: '121 496 0219',
+  }),
+  closed({
+    id: 'acme',
+    reference: 'APP-2024-0087',
+    entityName: 'Acme Corp',
+    status: 'Approved',
+    decidedAt: '2024-04-03T10:00:00Z',
+    companyNumber: '07340981',
+    website: 'https://acmecorp.co.uk',
+    phoneNumber: '20 7946 0100',
+  }),
 ]
 
 /** A reference for a new application, e.g. "APP-2026-0466". */
@@ -143,6 +182,7 @@ export function newApplication(fields: NewApplication): StoredApplication {
     ...fields,
     savedAt: fields.startedAt,
     entityType: {},
+    companyDetails: {},
     status: 'Draft',
     sections: allSections('Not started'),
     requests: [],

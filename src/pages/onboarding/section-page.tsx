@@ -2,6 +2,7 @@ import type { Application } from '@/api/contract'
 import { PageHeader } from '@/components/page-header'
 import { Panel, PanelEmpty } from '@/components/panel'
 import { SECTIONS, sectionAt } from '@/lib/sections'
+import { CompanyDetailsSection } from './company-details-section'
 import { EntityTypeSection } from './entity-type-section'
 
 /** The section at /onboarding/:appId/:step. Sections not built yet name the slice that builds them. */
@@ -9,6 +10,7 @@ export function SectionPage({ application, step }: { application: Application; s
   const section = sectionAt(step)
   if (!section) throw new Error(`No section is at “${step}”`)
   if (section === 'Entity type') return <EntityTypeSection key={application.id} application={application} />
+  if (section === 'Company details') return <CompanyDetailsSection key={application.id} application={application} />
   return (
     <>
       <PageHeader title={section} subtitle={application.entityName} />

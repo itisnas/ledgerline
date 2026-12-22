@@ -1,5 +1,10 @@
 import type { ComponentProps } from 'react'
-import { Field as ShadcnField, FieldDescription as ShadcnDescription, FieldLabel as ShadcnLabel } from '@/components/ui/field'
+import {
+  Field as ShadcnField,
+  FieldDescription as ShadcnDescription,
+  FieldError as ShadcnError,
+  FieldLabel as ShadcnLabel,
+} from '@/components/ui/field'
 import { cn } from '@/lib/utils'
 
 /** shadcn's Field with the boards' spacing: label, control and help 6px apart. */
@@ -13,4 +18,9 @@ export function FieldLabel({ className, ...props }: ComponentProps<typeof Shadcn
 
 export function FieldDescription({ className, ...props }: ComponentProps<typeof ShadcnDescription>) {
   return <ShadcnDescription className={cn('text-caption text-ink-muted', className)} {...props} />
+}
+
+/** What's wrong with the answer, in the canvas's danger text under the field. */
+export function FieldError({ className, ...props }: ComponentProps<typeof ShadcnError>) {
+  return <ShadcnError className={cn('text-caption font-normal text-danger', className)} {...props} />
 }

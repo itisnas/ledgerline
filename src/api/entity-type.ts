@@ -1,6 +1,8 @@
 import { EntityTypeAnswers, type BusinessKind, type Entity, type EntityKind, type LicenceType, type SectionStatus } from './contract'
+import type { FieldProblem } from './field-problem'
 
-type Field = keyof EntityTypeAnswers
+export type EntityTypeField = keyof EntityTypeAnswers
+type Field = EntityTypeField
 
 /** The extra questions each kind of business answers, beyond choosing it. */
 const FOLLOW_UPS: Record<BusinessKind, Field[]> = {
@@ -45,11 +47,25 @@ function isAnswered(value: EntityTypeAnswers[Field]) {
   return value !== undefined
 }
 
+const UNANSWERED: Record<Field, string> = {
+  business: 'Choose what kind of business this is',
+  licenceType: 'Choose your licence type',
+  regulator: 'Choose who regulates you',
+  licenceNumber: 'Enter your licence or firm reference number',
+  holdsClientMoney: 'Say whether you hold client money',
+  fundAdministrator: 'Enter who administers the fund',
+  investorTypes: 'Choose who invests in the fund',
+}
+
+/** The questions this business asks that are still unanswered. */
+export function entityTypeProblems(answers: EntityTypeAnswers): FieldProblem<Field>[] {
+  const unanswered = questionsFor(answers.business).filter((field) => !isAnswered(answers[field]))
+  return unanswered.map((field) => ({ field, message: UNANSWERED[field] }))
+}
+
 export function entityTypeStatus(answers: EntityTypeAnswers): SectionStatus {
-  const questions = questionsFor(answers.business)
-  const answered = questions.filter((field) => isAnswered(answers[field]))
-  if (answered.length === 0) return 'Not started'
-  return answered.length === questions.length ? 'Complete' : 'In progress'
+  if (!answers.business) return 'Not started'
+  return entityTypeProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 
 /** The chosen business, once every question it asks is answered. */

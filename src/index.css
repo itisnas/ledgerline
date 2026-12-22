@@ -394,6 +394,26 @@
     @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;
   }
 
+  /* A section's fields, two to a row (canvas onboarding sections). */
+  .form-grid {
+    @apply grid grid-cols-2 gap-4;
+  }
+
+  /* A small label in the primary tint beside a heading, e.g. "From Companies House". */
+  .chip-primary {
+    @apply rounded-full bg-primary-tint px-[7px] py-px text-[11.5px] font-medium text-primary-text;
+  }
+
+  /* One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company details, errors). */
+  .error-summary-row {
+    @apply flex items-center gap-3.5 border-t border-line px-4 py-3 text-ink hover:bg-paper focus-visible:bg-paper [&:hover_.error-summary-field]:underline;
+  }
+
+  /* The field's icon in that row, and in the summary's heading (which adds the danger tone). */
+  .error-summary-icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-lg bg-paper text-ink-muted;
+  }
+
   /* "Back to application overview" above a section page's title. */
   .back-link {
     @apply inline-flex items-center gap-1.5 self-start text-table font-medium text-ink outline-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2;
