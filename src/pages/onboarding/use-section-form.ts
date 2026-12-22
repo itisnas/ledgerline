@@ -72,7 +72,7 @@ export type SectionLeave = {
 }
 
 /** The footer buttons: save, then go to the overview, or on to the next section that isn't complete if nothing needs fixing. */
-function useLeaveAfterSaving(application: Application, section: SectionName, save: SectionSave, stopForProblems: () => boolean): SectionLeave {
+export function useLeaveAfterSaving(application: Application, section: SectionName, save: SectionSave, stopForProblems: () => boolean): SectionLeave {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const params = { appId: application.id }

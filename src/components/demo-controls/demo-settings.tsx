@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock, Shield } from 'lucide-react'
+import { Clock, ScanFace, Shield } from 'lucide-react'
 import { apiClient } from '@/api/client'
 import { demoSettingsQuery, sessionKeys } from '@/api/session'
-import { endpoints, ROLES, type DemoSettingsUpdate, type TimeSpeed } from '@/api/contract'
+import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/api/contract'
 import { Segmented } from '@/components/segmented'
 import type { ShellEntity } from '@/lib/static-shell'
 import { ControlCard } from './control-card'
@@ -10,6 +10,11 @@ import { ControlCard } from './control-card'
 const SPEEDS: { value: TimeSpeed; label: string }[] = [
   { value: 'normal', label: 'Normal' },
   { value: 'fast', label: 'Fast (5×)' },
+]
+
+const OUTCOMES: { value: IdCheckOutcome; label: string }[] = [
+  { value: 'pass', label: 'Pass' },
+  { value: 'fail', label: 'Fail' },
 ]
 
 function useDemoSettings() {
@@ -49,6 +54,22 @@ export function TimeSpeedControl() {
         value={settings?.timeSpeed}
         options={SPEEDS}
         onChange={(timeSpeed) => update({ timeSpeed })}
+        className="self-start"
+      />
+    </ControlCard>
+  )
+}
+
+/** How the ID checks of links sent from now on end, so the presenter can show a failed one. */
+export function IdChecksControl() {
+  const { settings, update } = useDemoSettings()
+  return (
+    <ControlCard icon={ScanFace} title="ID checks">
+      <Segmented
+        label="ID checks"
+        value={settings?.idChecks}
+        options={OUTCOMES}
+        onChange={(idChecks) => update({ idChecks })}
         className="self-start"
       />
     </ControlCard>

@@ -4,6 +4,7 @@ import { ArrowRight, Check, ClipboardList, Clock, Mail } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { OpenApplication } from '@/api/applications'
 import { APPLICATION_SECTIONS, type Application, type ApplicationPerson, type SectionName } from '@/api/contract'
+import { personName } from '@/api/people'
 import { meQuery } from '@/api/session'
 import { Avatar } from '@/components/avatar'
 import { StatusBadge } from '@/components/badges'
@@ -224,7 +225,7 @@ function SectionsLeft({ application }: CardProps) {
 /** People names whoever still needs adding; every other section has a fixed hint. */
 function sectionHint(application: Application, section: SectionName) {
   const notSent = application.people.find((person) => person.idCheck === 'Not sent')
-  if (section === 'People' && notSent) return `Add ${notSent.name}’s details and send the ID check link.`
+  if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
   return SECTIONS[section].hint
 }
 
@@ -260,19 +261,26 @@ function IdChecks({ people }: { people: ApplicationPerson[] }) {
   return (
     <Column title={idChecksHeading(people)}>
       {people.map((person) => (
-        <div key={person.name} className="flex items-center gap-2 border-t border-line py-1.5">
-          <Avatar initials={initialsOf(person.name)} tone={person.isYou ? 'primary' : 'neutral'} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-table font-medium">{person.isYou ? `${person.name} (you)` : person.name}</span>
-            <span className="text-caption text-ink-muted">{personCaption(person)}</span>
-          </div>
-          {person.idCheck === 'Link sent' && <ResendButton name={person.name} />}
-          <StatusBadge status={person.idCheck} />
-        </div>
+        <PersonRow key={person.id} person={person} />
       ))}
       {allVerified && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Everyone named in the application has been verified.</p>}
       {people.length === 0 && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Add your directors and owners in People.</p>}
     </Column>
+  )
+}
+
+function PersonRow({ person }: { person: ApplicationPerson }) {
+  const name = personName(person)
+  return (
+    <div className="flex items-center gap-2 border-t border-line py-1.5">
+      <Avatar initials={initialsOf(name)} tone={person.isYou ? 'primary' : 'neutral'} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-table font-medium">{person.isYou ? `${name} (you)` : name}</span>
+        <span className="text-caption text-ink-muted">{personCaption(person)}</span>
+      </div>
+      {person.idCheck === 'Link sent' && <ResendButton name={name} />}
+      <StatusBadge status={person.idCheck} />
+    </div>
   )
 }
 

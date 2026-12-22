@@ -4,30 +4,19 @@ import {
   COMPANY_SEARCH_LIMIT,
   COMPANY_SEARCH_MIN,
   endpoints,
-  type Application,
-  type ApplicationStatus,
   type BusinessProfileAnswers,
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
   type RegisteredCompany,
-  type SectionName,
-  type SectionStatus,
 } from '@/api/contract'
 import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from '@/api/entity-type'
-import { read, write, type StoredEntity } from '../db'
+import { write, type StoredEntity } from '../db'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
-import { newApplication, newReference, type StoredApplication } from '../seed-applications'
+import { newApplication, newReference } from '../seed-applications'
 import { COMPANIES_HOUSE, registeredCompany } from '../seed-companies-house'
+import { applicationsOf, editableApplication, published, saveSection, setStatus } from './application-store'
 import { currentUser, signedOut } from './session'
-
-function withoutOwner({ userId: _owner, ...application }: StoredApplication): Application {
-  return application
-}
-
-export function applicationsOf(userId: string) {
-  return read().applications.filter((application) => application.userId === userId)
-}
 
 /** A new entity and its Draft application, sharing one id. It has no type until the Entity type section is done. */
 export function startDraft(userId: string, name: string) {
@@ -39,37 +28,6 @@ export function startDraft(userId: string, name: string) {
     db.applications.push(application)
   })
   return application
-}
-
-/** The client can change its answers until it submits, and again when compliance sends something back. */
-const EDITABLE: ApplicationStatus[] = ['Draft', 'More information needed']
-
-/** The signed-in user's application, if they may change it now; otherwise the response that says why not. */
-function editableApplication(id: string): StoredApplication | Response {
-  const user = currentUser()
-  if (!user) return signedOut()
-  const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
-  if (!application) return problem(404, 'No such application')
-  if (!EDITABLE.includes(application.status)) return problem(409, 'This application can’t be changed now')
-  return application
-}
-
-/** Changes an application and its entity together, marks it saved now, and answers with it as stored. */
-function saveSection(id: string, change: (application: StoredApplication, entity: StoredEntity) => void) {
-  write((db) => {
-    const application = db.applications.find((candidate) => candidate.id === id)
-    const entity = db.entities.find((candidate) => candidate.id === id)
-    if (!application || !entity) throw new Error(`Application ${id} has no entity`)
-    change(application, entity)
-    application.savedAt = entity.updatedAt = new Date().toISOString()
-  })
-  const saved = read().applications.find((candidate) => candidate.id === id)
-  if (!saved) throw new Error(`Application ${id} vanished while saving`)
-  return withoutOwner(saved)
-}
-
-function setStatus(application: StoredApplication, name: SectionName, status: SectionStatus) {
-  application.sections = application.sections.map((section) => (section.name === name ? { ...section, status } : section))
 }
 
 /** Stores the answers that apply, and what follows from them: the section's status, the kind and the entity's type. */
@@ -118,7 +76,7 @@ export const applicationHandlers = [
     await latency('critical')
     const user = currentUser()
     if (!user) return signedOut()
-    return applicationsOf(user.id).map(withoutOwner)
+    return applicationsOf(user.id).map(published)
   }),
 
   // The application overview's critical data.
@@ -129,7 +87,7 @@ export const applicationHandlers = [
     const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
     // Someone else's application is answered as missing, so ids can't be probed.
     if (!application) return problem(404, 'No such application')
-    return withoutOwner(application)
+    return published(application)
   }),
 
   routeWithBody(endpoints.saveEntityType, async (answers, { id }) => {
@@ -163,6 +121,6 @@ export const applicationHandlers = [
     await latency()
     const user = currentUser()
     if (!user) return signedOut()
-    return withoutOwner(startDraft(user.id, NEW_ENTITY))
+    return published(startDraft(user.id, NEW_ENTITY))
   }),
 ]

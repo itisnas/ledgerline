@@ -14,7 +14,7 @@ export function api(path: string) {
   return BASE + path
 }
 
-const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put }
+const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, DELETE: http.delete }
 
 /** A mock handler's answer: the body its contract promises, or an error response. */
 type Answer<Result> = Result | Response | Promise<Result | Response>

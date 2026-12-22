@@ -110,7 +110,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 7, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 8, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 
@@ -262,7 +262,7 @@ describe('demo settings', () => {
     // Assert
     expect(badRole.status).toBe(400)
     expect(badSpeed.status).toBe(400)
-    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
+    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal', idChecks: 'pass' })
   })
 
   it('Reset demo data reseeds the database and sets health to Healthy', async () => {
@@ -275,7 +275,7 @@ describe('demo settings', () => {
 
     // Assert
     expect(read().health.mode).toBe('healthy')
-    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal' })
+    expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal', idChecks: 'pass' })
   })
 
   it('Reset demo data keeps the presenter signed in', async () => {

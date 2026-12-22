@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/sheet'
 import type { ShellEntity } from '@/lib/static-shell'
 import { BackendHealth } from './backend-health'
-import { RoleControl, TimeSpeedControl } from './demo-settings'
+import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { ResetDemo } from './reset-demo'
 
 /** The sheet's contents, in the canvas order. Only rendered while open, so nothing polls when it's closed. */
@@ -13,6 +13,7 @@ function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => vo
       {entity && <RoleControl entity={entity} />}
       <BackendHealth />
       <TimeSpeedControl />
+      <IdChecksControl />
       <div className="flex-1" />
       <div className="flex items-center justify-between gap-3">
         <ResetDemo onDone={onClose} />

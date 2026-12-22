@@ -6,7 +6,8 @@ import { route, routeWithBody } from '../http'
 const OUTAGE_STARTS_IN_MS = 60_000
 const OUTAGE_LASTS_MS = 120_000
 
-function timeScale(db: Db) {
+/** How much faster than real time the backend's timers run (Demo controls' time speed). */
+export function timeScale(db: Readonly<Db>) {
   return db.demo.timeSpeed === 'fast' ? 5 : 1
 }
 
@@ -30,6 +31,7 @@ function applyHealthUpdate(db: Db, update: DemoHealthUpdate) {
 function applySettingsUpdate(db: Db, update: DemoSettingsUpdate) {
   if (update.role) db.demo.roles[update.role.entityId] = update.role.role
   if (update.timeSpeed) db.demo.timeSpeed = update.timeSpeed
+  if (update.idChecks) db.demo.idChecks = update.idChecks
 }
 
 // Demo controls. Never delayed and never affected by outages.
