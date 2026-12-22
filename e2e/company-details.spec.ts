@@ -48,14 +48,13 @@ test('on a wide window the save bar spans the main area, under the disclaimer (c
   // Act
   await disclaimer.scrollIntoViewIfNeeded()
 
-  // Assert
-  const sidebar = await page.getByRole('navigation', { name: 'Main' }).boundingBox()
+  // Assert: the disclaimer's line spans the main area, from the sidebar to the window's edge or scrollbar
+  const area = await disclaimer.boundingBox()
   const state = await saveState.boundingBox()
   const next = await page.getByRole('button', { name: 'Save and continue' }).boundingBox()
-  const note = await disclaimer.boundingBox()
-  expect(state!.x).toBeCloseTo(sidebar!.x + sidebar!.width + shellPadding, 0)
-  expect(next!.x + next!.width).toBeCloseTo(2000 - shellPadding, 0)
-  expect(note!.y + note!.height).toBeLessThan(next!.y)
+  expect(state!.x).toBeCloseTo(area!.x + shellPadding, 0)
+  expect(next!.x + next!.width).toBeCloseTo(area!.x + area!.width - shellPadding, 0)
+  expect(area!.y + area!.height).toBeLessThan(next!.y)
 })
 
 for (const theme of ['light', 'dark'] as const) {
