@@ -28,18 +28,23 @@ function useVerifyEmail() {
   })
 }
 
-export function VerifyEmailPage() {
-  const { data: challenge } = useSuspenseQuery(emailChallengeQuery())
+function ResendCode({ disabled }: { disabled: boolean }) {
+  const { mutate, isPending, isSuccess, isError } = useMutation({ mutationFn: resendEmailCode })
 
-  return <VerifyEmailForm sentTo={challenge.codeSentTo} />
-}
-
-/** The page while the challenge loads: everything but where the code went, and nothing to type or resend yet. */
-export function VerifyEmailLoading() {
   return (
-    <LoadingRegion what="verify email">
-      <VerifyEmailForm />
-    </LoadingRegion>
+    <div className="flex flex-col gap-1.5">
+      <p className="text-table text-ink-muted">
+        Didn’t get it? Check your spam folder, or{' '}
+        <Button variant="tertiary" className="text-table" loading={isPending} disabled={disabled} onClick={() => mutate()}>
+          Resend code
+        </Button>
+      </p>
+      {/* Space kept for the answer, so it never moves the page. */}
+      <p role="status" className={cn('min-h-5 text-table', isError ? 'text-danger' : 'text-success')}>
+        {isSuccess && 'We sent a new code. The old one no longer works.'}
+        {isError && 'We couldn’t send a new code. Try again.'}
+      </p>
+    </div>
   )
 }
 
@@ -78,22 +83,17 @@ function VerifyEmailForm({ sentTo }: { sentTo?: string }) {
   )
 }
 
-function ResendCode({ disabled }: { disabled: boolean }) {
-  const { mutate, isPending, isSuccess, isError } = useMutation({ mutationFn: resendEmailCode })
+export function VerifyEmailPage() {
+  const { data: challenge } = useSuspenseQuery(emailChallengeQuery())
 
+  return <VerifyEmailForm sentTo={challenge.codeSentTo} />
+}
+
+/** The page while the challenge loads: everything but where the code went, and nothing to type or resend yet. */
+export function VerifyEmailLoading() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-table text-ink-muted">
-        Didn’t get it? Check your spam folder, or{' '}
-        <Button variant="tertiary" className="text-table" loading={isPending} disabled={disabled} onClick={() => mutate()}>
-          Resend code
-        </Button>
-      </p>
-      {/* Space kept for the answer, so it never moves the page. */}
-      <p role="status" className={cn('min-h-5 text-table', isError ? 'text-danger' : 'text-success')}>
-        {isSuccess && 'We sent a new code. The old one no longer works.'}
-        {isError && 'We couldn’t send a new code. Try again.'}
-      </p>
-    </div>
+    <LoadingRegion what="verify email">
+      <VerifyEmailForm />
+    </LoadingRegion>
   )
 }

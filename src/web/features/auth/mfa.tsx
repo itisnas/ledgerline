@@ -30,21 +30,6 @@ function useVerifyCode() {
   })
 }
 
-export function MfaPage() {
-  const { data: challenge } = useSuspenseQuery(mfaChallengeQuery())
-
-  return <MfaForm sentTo={challenge.codeSentTo} />
-}
-
-/** The page while the challenge loads: everything but where the code went, and nothing to type into yet. */
-export function MfaLoading() {
-  return (
-    <LoadingRegion what="two-step verification">
-      <MfaForm />
-    </LoadingRegion>
-  )
-}
-
 function MfaForm({ sentTo }: { sentTo?: string }) {
   const [code, setCode] = useState('')
   const { mutate, isPending, error } = useVerifyCode()
@@ -70,5 +55,20 @@ function MfaForm({ sentTo }: { sentTo?: string }) {
         </Button>
       </form>
     </AuthLayout>
+  )
+}
+
+export function MfaPage() {
+  const { data: challenge } = useSuspenseQuery(mfaChallengeQuery())
+
+  return <MfaForm sentTo={challenge.codeSentTo} />
+}
+
+/** The page while the challenge loads: everything but where the code went, and nothing to type into yet. */
+export function MfaLoading() {
+  return (
+    <LoadingRegion what="two-step verification">
+      <MfaForm />
+    </LoadingRegion>
   )
 }

@@ -42,6 +42,8 @@ function outageWatcher(checkHealth: () => void) {
 }
 
 export function createQueryClient() {
+  // The watcher and the client need each other; the watcher calls the client only after it exists.
+  // oxlint-disable-next-line no-use-before-define
   const watcher = outageWatcher(() => void client.refetchQueries({ queryKey: sessionKeys.health }))
 
   const client: QueryClient = new QueryClient({

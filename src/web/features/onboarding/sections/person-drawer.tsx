@@ -21,17 +21,6 @@ export type Editing = { person?: ApplicationPerson }
 
 type PersonDrawerProps = { application: Application; editing: Editing | undefined; onClose: () => void }
 
-/** The add-person drawer, also used to change someone's details (canvas OnbS4Drawer). */
-export function PersonDrawer({ application, editing, onClose }: PersonDrawerProps) {
-  return (
-    <Sheet open={editing !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="gap-0 data-[side=right]:w-120">
-        {editing && <PersonForm key={editing.person?.id ?? 'new'} application={application} person={editing.person} onClose={onClose} />}
-      </SheetContent>
-    </Sheet>
-  )
-}
-
 const NEW_PERSON: PersonDetails = {
   roles: [],
   firstName: '',
@@ -43,7 +32,46 @@ const NEW_PERSON: PersonDetails = {
   homeAddress: '',
 }
 
+/** The drawer is both add and edit, so one save chooses its endpoint by whether the person exists yet. */
+function useSavePerson(application: Application, person: ApplicationPerson | undefined) {
+  const id = application.id
+
+  return usePeopleChange(id, (details: PersonDetails) =>
+    person
+      ? apiClient.send(endpoints.updatePerson, details, { params: { id, personId: person.id } })
+      : apiClient.send(endpoints.addPerson, details, { params: { id } }),
+  )
+}
+
+/** Moves focus to the first detail to fix, so the client starts there. */
+function focusFirst(problems: FieldProblem<PersonField>[]) {
+  document.getElementById(fieldId(problems[0].field))?.focus()
+}
+
 const ROLE_LABEL: Record<PersonRole, string> = { Director: 'Director', Owner: 'Owner (25% or more)', Signatory: 'Signatory' }
+
+type RoleChoiceProps = { entityName: string; value: PersonRole[]; onChange: (roles: PersonRole[]) => void; error: string | undefined }
+
+function RoleChoice({ entityName, value, onChange, error }: RoleChoiceProps) {
+  const id = fieldId('roles')
+  // In the contract's order, so unticking and ticking again leaves the roles as they were.
+  const toggle = (role: PersonRole, on: boolean) => onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
+
+  return (
+    <fieldset id={id} tabIndex={-1} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5 outline-none">
+      <legend className="mb-1.5 text-table font-medium">Their role at {entityName}</legend>
+      <div className="flex flex-wrap gap-4">
+        {PersonRole.options.map((role) => (
+          <label key={role} className="flex items-center gap-2 text-table">
+            <Checkbox checked={value.includes(role)} onCheckedChange={(on) => toggle(role, on)} />
+            {ROLE_LABEL[role]}
+          </label>
+        ))}
+      </div>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </fieldset>
+  )
+}
 
 type PersonFormProps = { application: Application; person: ApplicationPerson | undefined; onClose: () => void }
 
@@ -140,41 +168,13 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
   )
 }
 
-/** The drawer is both add and edit, so one save chooses its endpoint by whether the person exists yet. */
-function useSavePerson(application: Application, person: ApplicationPerson | undefined) {
-  const id = application.id
-
-  return usePeopleChange(id, (details: PersonDetails) =>
-    person
-      ? apiClient.send(endpoints.updatePerson, details, { params: { id, personId: person.id } })
-      : apiClient.send(endpoints.addPerson, details, { params: { id } }),
-  )
-}
-
-/** Moves focus to the first detail to fix, so the client starts there. */
-function focusFirst(problems: FieldProblem<PersonField>[]) {
-  document.getElementById(fieldId(problems[0].field))?.focus()
-}
-
-type RoleChoiceProps = { entityName: string; value: PersonRole[]; onChange: (roles: PersonRole[]) => void; error: string | undefined }
-
-function RoleChoice({ entityName, value, onChange, error }: RoleChoiceProps) {
-  const id = fieldId('roles')
-  // In the contract's order, so unticking and ticking again leaves the roles as they were.
-  const toggle = (role: PersonRole, on: boolean) => onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
-
+/** The add-person drawer, also used to change someone's details (canvas OnbS4Drawer). */
+export function PersonDrawer({ application, editing, onClose }: PersonDrawerProps) {
   return (
-    <fieldset id={id} tabIndex={-1} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5 outline-none">
-      <legend className="mb-1.5 text-table font-medium">Their role at {entityName}</legend>
-      <div className="flex flex-wrap gap-4">
-        {PersonRole.options.map((role) => (
-          <label key={role} className="flex items-center gap-2 text-table">
-            <Checkbox checked={value.includes(role)} onCheckedChange={(on) => toggle(role, on)} />
-            {ROLE_LABEL[role]}
-          </label>
-        ))}
-      </div>
-      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
-    </fieldset>
+    <Sheet open={editing !== undefined} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="gap-0 data-[side=right]:w-120">
+        {editing && <PersonForm key={editing.person?.id ?? 'new'} application={application} person={editing.person} onClose={onClose} />}
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -11,15 +11,6 @@ const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-neutral-bg text-neutral',
 }
 
-/** The status in its tone. `label` replaces the text, e.g. "Draft · 43%". */
-export function StatusBadge({ status, label, className }: { status: Status; label?: string; className?: string }) {
-  return (
-    <ToneBadge tone={STATUS_TONE[status]} className={className}>
-      {label ?? status}
-    </ToneBadge>
-  )
-}
-
 /** A dot and a few words in a tone, e.g. "2 to fix" in danger. */
 export function ToneBadge({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
@@ -33,6 +24,15 @@ export function ToneBadge({ tone, children, className }: { tone: Tone; children:
     >
       {children}
     </span>
+  )
+}
+
+/** The status in its tone. `label` replaces the text, e.g. "Draft · 43%". */
+export function StatusBadge({ status, label, className }: { status: Status; label?: string; className?: string }) {
+  return (
+    <ToneBadge tone={STATUS_TONE[status]} className={className}>
+      {label ?? status}
+    </ToneBadge>
   )
 }
 

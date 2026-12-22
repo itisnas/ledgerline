@@ -34,6 +34,32 @@ type OwnershipCardProps = {
   warningRef: Ref<HTMLParagraphElement>
 }
 
+/** Each owner's share added to everyone's before them, e.g. 70, 110. */
+function runningTotalsOf(owners: Owner[]) {
+  const totals: number[] = []
+  for (const { share } of owners) totals.push((totals.at(-1) ?? 0) + share)
+
+  return totals
+}
+
+/** One segment per owner, as wide as their share. Over 100%, the bar is scaled to fit and the shares past 100% turn red. */
+function OwnershipBar({ owners, total }: { owners: Owner[]; total: number }) {
+  const scale = Math.max(total, 100)
+  const runningTotals = runningTotalsOf(owners)
+
+  return (
+    <div aria-hidden="true" className="flex h-1.5 gap-0.5">
+      {owners.map(({ id, share }, i) => (
+        <span
+          key={id}
+          style={{ width: `${(share / scale) * 100}%` }}
+          className={cn('h-1.5 first:rounded-s-full last:rounded-e-full', runningTotals[i] > 100 ? 'bg-danger' : SEGMENT_COLOURS[i % SEGMENT_COLOURS.length])}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** How much of the business the owners declared, warning when it adds up to more than 100%. */
 export function OwnershipCard({ people, warningRef }: OwnershipCardProps) {
   const titleId = useId()
@@ -58,31 +84,5 @@ export function OwnershipCard({ people, warningRef }: OwnershipCardProps) {
         </p>
       )}
     </section>
-  )
-}
-
-/** Each owner's share added to everyone's before them, e.g. 70, 110. */
-function runningTotalsOf(owners: Owner[]) {
-  const totals: number[] = []
-  for (const { share } of owners) totals.push((totals.at(-1) ?? 0) + share)
-
-  return totals
-}
-
-/** One segment per owner, as wide as their share. Over 100%, the bar is scaled to fit and the shares past 100% turn red. */
-function OwnershipBar({ owners, total }: { owners: Owner[]; total: number }) {
-  const scale = Math.max(total, 100)
-  const runningTotals = runningTotalsOf(owners)
-
-  return (
-    <div aria-hidden="true" className="flex h-1.5 gap-0.5">
-      {owners.map(({ id, share }, i) => (
-        <span
-          key={id}
-          style={{ width: `${(share / scale) * 100}%` }}
-          className={cn('h-1.5 first:rounded-s-full last:rounded-e-full', runningTotals[i] > 100 ? 'bg-danger' : SEGMENT_COLOURS[i % SEGMENT_COLOURS.length])}
-        />
-      ))}
-    </div>
   )
 }

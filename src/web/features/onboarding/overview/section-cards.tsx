@@ -7,27 +7,27 @@ import { SECTIONS } from '../section-list'
 import { isEditable, openRequests } from '@/domain/applications'
 import { SECTION_ACTION, VIEW_ACTION } from '../overview-copy'
 
-/** Every section as a card, two to a row, in order. Sections can be done in any order. */
-export function SectionCards({ application }: { application: Application }) {
-  return (
-    <section aria-label="Sections" className="grid grid-cols-2 gap-3">
-      {application.sections.map((section, i) => (
-        <SectionCard
-          key={section.name}
-          appId={application.id}
-          section={section}
-          number={i + 1}
-          viewOnly={!isEditable(application)}
-          request={requestFor(application, section)}
-        />
-      ))}
-    </section>
-  )
-}
-
 /** What compliance asked of the section, while it's still open. */
 const requestFor = (application: Application, section: ApplicationSection) =>
   openRequests(application).find((request) => request.section === section.name)?.message
+
+type SectionLinkProps = { appId: string; section: ApplicationSection; step: string; viewOnly: boolean }
+
+/** What to do with the section: by its status, or only view it once the application is with compliance. */
+function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
+  const { label, primary } = viewOnly ? VIEW_ACTION : SECTION_ACTION[section.status]
+
+  return (
+    <Link
+      to="/onboarding/$appId/$step"
+      params={{ appId, step }}
+      aria-label={`${label} ${section.name}`}
+      className={buttonVariants({ variant: primary ? 'primary' : 'secondary', size: 'sm' })}
+    >
+      {label}
+    </Link>
+  )
+}
 
 type SectionCardProps = { appId: string; section: ApplicationSection; number: number; viewOnly: boolean; request: string | undefined }
 
@@ -61,20 +61,20 @@ function SectionCard({ appId, section, number, viewOnly, request }: SectionCardP
   )
 }
 
-type SectionLinkProps = { appId: string; section: ApplicationSection; step: string; viewOnly: boolean }
-
-/** What to do with the section: by its status, or only view it once the application is with compliance. */
-function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
-  const { label, primary } = viewOnly ? VIEW_ACTION : SECTION_ACTION[section.status]
-
+/** Every section as a card, two to a row, in order. Sections can be done in any order. */
+export function SectionCards({ application }: { application: Application }) {
   return (
-    <Link
-      to="/onboarding/$appId/$step"
-      params={{ appId, step }}
-      aria-label={`${label} ${section.name}`}
-      className={buttonVariants({ variant: primary ? 'primary' : 'secondary', size: 'sm' })}
-    >
-      {label}
-    </Link>
+    <section aria-label="Sections" className="grid grid-cols-2 gap-3">
+      {application.sections.map((section, i) => (
+        <SectionCard
+          key={section.name}
+          appId={application.id}
+          section={section}
+          number={i + 1}
+          viewOnly={!isEditable(application)}
+          request={requestFor(application, section)}
+        />
+      ))}
+    </section>
   )
 }

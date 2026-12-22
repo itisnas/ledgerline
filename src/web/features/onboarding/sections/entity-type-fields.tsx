@@ -29,6 +29,22 @@ function clientMoneyOf(holds: boolean | undefined): ClientMoney | undefined {
   return holds ? 'yes' : 'no'
 }
 
+function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+  const titleId = useId()
+
+  return (
+    <section aria-labelledby={titleId} className="card flex flex-col gap-3.5 p-4 shadow-none">
+      <div className="flex flex-col gap-0.5">
+        <h2 id={titleId} className="text-section font-semibold">
+          {title}
+        </h2>
+        <p className="text-table text-ink-muted">{intro}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3.5">{children}</div>
+    </section>
+  )
+}
+
 /** A fintech's regulatory details (canvas Entity type, Fintech). */
 export function LicenceFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
   return (
@@ -77,39 +93,6 @@ export function LicenceFields({ entityName, answers, onChange, problemOf }: Fiel
   )
 }
 
-/** A fund's administrator and investors. The canvas has no board for it; it follows the fintech card. */
-export function FundFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
-  return (
-    <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
-      <TextAnswer
-        field="fundAdministrator"
-        label="Fund administrator"
-        help="The firm that keeps the fund’s books and investor records."
-        value={answers.fundAdministrator}
-        onChange={(fundAdministrator) => onChange({ fundAdministrator })}
-        error={problemOf('fundAdministrator')}
-      />
-      <InvestorChoice value={answers.investorTypes ?? []} onChange={(investorTypes) => onChange({ investorTypes })} error={problemOf('investorTypes')} />
-    </FollowUpCard>
-  )
-}
-
-function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
-  const titleId = useId()
-
-  return (
-    <section aria-labelledby={titleId} className="card flex flex-col gap-3.5 p-4 shadow-none">
-      <div className="flex flex-col gap-0.5">
-        <h2 id={titleId} className="text-section font-semibold">
-          {title}
-        </h2>
-        <p className="text-table text-ink-muted">{intro}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-3.5">{children}</div>
-    </section>
-  )
-}
-
 type InvestorChoiceProps = { value: InvestorType[]; onChange: (value: InvestorType[]) => void; error: string | undefined }
 
 function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
@@ -129,5 +112,22 @@ function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
       </div>
       {error && <FieldError id={`${fieldId('investorTypes')}-error`}>{error}</FieldError>}
     </fieldset>
+  )
+}
+
+/** A fund's administrator and investors. The canvas has no board for it; it follows the fintech card. */
+export function FundFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
+  return (
+    <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
+      <TextAnswer
+        field="fundAdministrator"
+        label="Fund administrator"
+        help="The firm that keeps the fund’s books and investor records."
+        value={answers.fundAdministrator}
+        onChange={(fundAdministrator) => onChange({ fundAdministrator })}
+        error={problemOf('fundAdministrator')}
+      />
+      <InvestorChoice value={answers.investorTypes ?? []} onChange={(investorTypes) => onChange({ investorTypes })} error={problemOf('investorTypes')} />
+    </FollowUpCard>
   )
 }

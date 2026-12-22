@@ -1,9 +1,18 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/features/onboarding/api'
 import { ApplicationOverview } from '@/web/features/onboarding/overview/application-overview'
 import { OverviewLoading } from '@/web/features/onboarding/overview/overview-loading'
 import { ApiError } from '@/web/api/client'
+
+const routeApi = getRouteApi('/_app/onboarding/$appId/')
+
+function OverviewRoute() {
+  const { appId } = routeApi.useParams()
+  const { data: application } = useSuspenseQuery(applicationQuery(appId))
+
+  return <ApplicationOverview application={application} />
+}
 
 export const Route = createFileRoute('/_app/onboarding/$appId/')({
   staticData: { title: 'Application', trail: 'applications' },
@@ -21,10 +30,3 @@ export const Route = createFileRoute('/_app/onboarding/$appId/')({
   pendingComponent: OverviewLoading,
   component: OverviewRoute,
 })
-
-function OverviewRoute() {
-  const { appId } = Route.useParams()
-  const { data: application } = useSuspenseQuery(applicationQuery(appId))
-
-  return <ApplicationOverview application={application} />
-}

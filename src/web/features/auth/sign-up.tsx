@@ -34,6 +34,89 @@ function useSignUp() {
   })
 }
 
+type MobileFieldProps = {
+  countryCode: string
+  onCountryCode: (code: string) => void
+  mobile: string
+  onMobile: (mobile: string) => void
+}
+
+function MobileField({ countryCode, onCountryCode, mobile, onMobile }: MobileFieldProps) {
+  return (
+    <PhoneField
+      id={useId()}
+      label="Mobile number"
+      help="We text a code here when you sign in."
+      code={countryCode}
+      onCode={onCountryCode}
+      number={mobile}
+      onNumber={onMobile}
+      autoComplete="tel-national"
+      required
+    />
+  )
+}
+
+/** Meter segments filled, and the rating's colour on the meter and its words. The rating is always written too. */
+const METER: Record<PasswordStrength, { filled: number; tone: string; text: string }> = {
+  Weak: { filled: 1, tone: 'bg-danger', text: 'text-danger' },
+  Fair: { filled: 2, tone: 'bg-warning', text: 'text-warning' },
+  Good: { filled: 3, tone: 'bg-success', text: 'text-success' },
+  Strong: { filled: 4, tone: 'bg-success', text: 'text-success' },
+}
+
+function StrengthMeter({ strength }: { strength: PasswordStrength | null }) {
+  const meter = strength ? METER[strength] : { filled: 0, tone: '' }
+
+  return (
+    <div aria-hidden="true" className="flex gap-1">
+      {[0, 1, 2, 3].map((segment) => (
+        <span key={segment} className={cn('h-1 flex-1 rounded-full bg-neutral-bg', segment < meter.filled && meter.tone)} />
+      ))}
+    </div>
+  )
+}
+
+function PasswordField({ value, onChange }: { value: string; onChange: (password: string) => void }) {
+  const id = useId()
+  const strength = passwordStrength(value)
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>Password</FieldLabel>
+      <Input
+        id={id}
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={PASSWORD_MIN_LENGTH}
+        aria-describedby={`${id}-help ${id}-strength`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <StrengthMeter strength={strength} />
+      <div className="flex justify-between gap-3 text-caption">
+        <FieldDescription id={`${id}-help`} className="mt-0">
+          At least {PASSWORD_MIN_LENGTH} characters. A phrase is easiest to remember.
+        </FieldDescription>
+        <span id={`${id}-strength`} className={cn('shrink-0 font-medium', strength && METER[strength].text)}>
+          {strength && `${strength} password`}
+        </span>
+      </div>
+    </Field>
+  )
+}
+
+function TermsField() {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 text-table">
+      <Checkbox required className="mt-0.5" />
+      {/* Plain text until Legal (slice 8.6) has pages to link to, as signed-out visitors can't open it yet. */}
+      <span>I agree to the Terms of service and the Privacy notice.</span>
+    </label>
+  )
+}
+
 export function SignUpPage() {
   const [name, setName] = useState(SAM.name)
   const [email, setEmail] = useState(SAM.email)
@@ -74,88 +157,5 @@ export function SignUpPage() {
         </Link>
       </p>
     </AuthLayout>
-  )
-}
-
-type MobileFieldProps = {
-  countryCode: string
-  onCountryCode: (code: string) => void
-  mobile: string
-  onMobile: (mobile: string) => void
-}
-
-function MobileField({ countryCode, onCountryCode, mobile, onMobile }: MobileFieldProps) {
-  return (
-    <PhoneField
-      id={useId()}
-      label="Mobile number"
-      help="We text a code here when you sign in."
-      code={countryCode}
-      onCode={onCountryCode}
-      number={mobile}
-      onNumber={onMobile}
-      autoComplete="tel-national"
-      required
-    />
-  )
-}
-
-/** Meter segments filled, and the rating's colour on the meter and its words. The rating is always written too. */
-const METER: Record<PasswordStrength, { filled: number; tone: string; text: string }> = {
-  Weak: { filled: 1, tone: 'bg-danger', text: 'text-danger' },
-  Fair: { filled: 2, tone: 'bg-warning', text: 'text-warning' },
-  Good: { filled: 3, tone: 'bg-success', text: 'text-success' },
-  Strong: { filled: 4, tone: 'bg-success', text: 'text-success' },
-}
-
-function PasswordField({ value, onChange }: { value: string; onChange: (password: string) => void }) {
-  const id = useId()
-  const strength = passwordStrength(value)
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>Password</FieldLabel>
-      <Input
-        id={id}
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={PASSWORD_MIN_LENGTH}
-        aria-describedby={`${id}-help ${id}-strength`}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <StrengthMeter strength={strength} />
-      <div className="flex justify-between gap-3 text-caption">
-        <FieldDescription id={`${id}-help`} className="mt-0">
-          At least {PASSWORD_MIN_LENGTH} characters. A phrase is easiest to remember.
-        </FieldDescription>
-        <span id={`${id}-strength`} className={cn('shrink-0 font-medium', strength && METER[strength].text)}>
-          {strength && `${strength} password`}
-        </span>
-      </div>
-    </Field>
-  )
-}
-
-function StrengthMeter({ strength }: { strength: PasswordStrength | null }) {
-  const meter = strength ? METER[strength] : { filled: 0, tone: '' }
-
-  return (
-    <div aria-hidden="true" className="flex gap-1">
-      {[0, 1, 2, 3].map((segment) => (
-        <span key={segment} className={cn('h-1 flex-1 rounded-full bg-neutral-bg', segment < meter.filled && meter.tone)} />
-      ))}
-    </div>
-  )
-}
-
-function TermsField() {
-  return (
-    <label className="flex cursor-pointer items-start gap-2.5 text-table">
-      <Checkbox required className="mt-0.5" />
-      {/* Plain text until Legal (slice 8.6) has pages to link to, as signed-out visitors can't open it yet. */}
-      <span>I agree to the Terms of service and the Privacy notice.</span>
-    </label>
   )
 }

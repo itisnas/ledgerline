@@ -1,7 +1,19 @@
-import { createFileRoute, notFound, Outlet } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi, notFound, Outlet } from '@tanstack/react-router'
 import { AppShell, StartingShell } from '@/web/features/shell/app-shell'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, isApplication } from '@/web/api/entities'
+
+const routeApi = getRouteApi('/e/$entityId')
+
+function EntityLayout() {
+  const entity = routeApi.useLoaderData()
+
+  return (
+    <AppShell entity={entity}>
+      <Outlet />
+    </AppShell>
+  )
+}
 
 // Entity-level pages: the shell with one entity's banking items.
 export const Route = createFileRoute('/e/$entityId')({
@@ -19,13 +31,3 @@ export const Route = createFileRoute('/e/$entityId')({
   pendingMinMs: 0,
   component: EntityLayout,
 })
-
-function EntityLayout() {
-  const entity = Route.useLoaderData()
-
-  return (
-    <AppShell entity={entity}>
-      <Outlet />
-    </AppShell>
-  )
-}

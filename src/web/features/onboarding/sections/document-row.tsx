@@ -65,6 +65,83 @@ type DocumentRowProps = {
   onChange: (uploaded: UploadedDocument | undefined) => void
 }
 
+type RowIconState = 'empty' | 'uploading' | 'uploaded'
+
+function rowState(uploaded: UploadedDocument | undefined, uploading: Uploading | undefined): RowIconState {
+  if (uploading) return 'uploading'
+
+  if (uploaded) return 'uploaded'
+
+  return 'empty'
+}
+
+/** The tile at the start of the row, tinted by where the document is. */
+const ICON_TONE: Record<RowIconState, string> = {
+  empty: 'bg-neutral-bg text-neutral',
+  uploading: 'bg-info-bg text-info',
+  uploaded: 'bg-success-bg text-success',
+}
+
+function RowIcon({ state }: { state: RowIconState }) {
+  const Icon = state === 'uploading' ? Upload : FileText
+
+  return (
+    <span aria-hidden="true" className={cn('icon-tile', ICON_TONE[state])}>
+      <Icon className="size-4.5" strokeWidth={1.75} />
+    </span>
+  )
+}
+
+type UploadProgressProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploading: Uploading; onCancel: () => void }
+
+/** "64%", the bar, and how much of the file is in. */
+function UploadProgress({ ref, titleId, title, uploading, onCancel }: UploadProgressProps) {
+  const percent = Math.round((uploading.steps / UPLOAD_STEPS) * 100)
+  const sent = (uploading.file.size * uploading.steps) / UPLOAD_STEPS
+
+  return (
+    <>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex justify-between">
+          <span id={titleId} className="text-table font-semibold">
+            {title}
+          </span>
+          <span className="text-caption tabular-nums">{percent}%</span>
+        </div>
+        <Progress value={percent} aria-label={`Uploading ${uploading.file.name}`} />
+        <span className="text-caption text-ink-muted">
+          {uploading.file.name} · {formatFileSize(sent)} of {formatFileSize(uploading.file.size)}
+        </span>
+      </div>
+      <Button ref={ref} variant="ghost" size="sm" aria-label="Cancel upload" onClick={onCancel}>
+        Cancel
+      </Button>
+    </>
+  )
+}
+
+type UploadedFileLineProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploaded: UploadedDocument; onRemove: () => void }
+
+/** The file that's in: its name, size and date, and Remove. */
+function UploadedFileLine({ ref, titleId, title, uploaded, onRemove }: UploadedFileLineProps) {
+  return (
+    <>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span id={titleId} className="text-table font-semibold">
+          {title}
+        </span>
+        <span className="text-caption text-ink-muted">
+          {uploaded.name} · {formatFileSize(uploaded.size)} · uploaded {formatDate(uploaded.uploadedAt)}
+        </span>
+      </div>
+      <ToneBadge tone="success">Uploaded</ToneBadge>
+      <Button ref={ref} variant="ghost" size="icon-sm" aria-label={`Remove ${uploaded.name}`} onClick={onRemove}>
+        <X aria-hidden="true" className="size-4" />
+      </Button>
+    </>
+  )
+}
+
 /**
  * One row of the checklist: a drop zone and Upload, then the upload's progress, then the file with Remove.
  * Each change is announced, and keyboard focus moves to the control that replaces the one just used.
@@ -166,83 +243,6 @@ export function DocumentRow({ copy, inputId, uploaded, onChange }: DocumentRowPr
         {announcement}
       </span>
     </li>
-  )
-}
-
-type RowIconState = 'empty' | 'uploading' | 'uploaded'
-
-function rowState(uploaded: UploadedDocument | undefined, uploading: Uploading | undefined): RowIconState {
-  if (uploading) return 'uploading'
-
-  if (uploaded) return 'uploaded'
-
-  return 'empty'
-}
-
-/** The tile at the start of the row, tinted by where the document is. */
-const ICON_TONE: Record<RowIconState, string> = {
-  empty: 'bg-neutral-bg text-neutral',
-  uploading: 'bg-info-bg text-info',
-  uploaded: 'bg-success-bg text-success',
-}
-
-function RowIcon({ state }: { state: RowIconState }) {
-  const Icon = state === 'uploading' ? Upload : FileText
-
-  return (
-    <span aria-hidden="true" className={cn('icon-tile', ICON_TONE[state])}>
-      <Icon className="size-4.5" strokeWidth={1.75} />
-    </span>
-  )
-}
-
-type UploadProgressProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploading: Uploading; onCancel: () => void }
-
-/** "64%", the bar, and how much of the file is in. */
-function UploadProgress({ ref, titleId, title, uploading, onCancel }: UploadProgressProps) {
-  const percent = Math.round((uploading.steps / UPLOAD_STEPS) * 100)
-  const sent = (uploading.file.size * uploading.steps) / UPLOAD_STEPS
-
-  return (
-    <>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex justify-between">
-          <span id={titleId} className="text-table font-semibold">
-            {title}
-          </span>
-          <span className="text-caption tabular-nums">{percent}%</span>
-        </div>
-        <Progress value={percent} aria-label={`Uploading ${uploading.file.name}`} />
-        <span className="text-caption text-ink-muted">
-          {uploading.file.name} · {formatFileSize(sent)} of {formatFileSize(uploading.file.size)}
-        </span>
-      </div>
-      <Button ref={ref} variant="ghost" size="sm" aria-label="Cancel upload" onClick={onCancel}>
-        Cancel
-      </Button>
-    </>
-  )
-}
-
-type UploadedFileLineProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploaded: UploadedDocument; onRemove: () => void }
-
-/** The file that's in: its name, size and date, and Remove. */
-function UploadedFileLine({ ref, titleId, title, uploaded, onRemove }: UploadedFileLineProps) {
-  return (
-    <>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span id={titleId} className="text-table font-semibold">
-          {title}
-        </span>
-        <span className="text-caption text-ink-muted">
-          {uploaded.name} · {formatFileSize(uploaded.size)} · uploaded {formatDate(uploaded.uploadedAt)}
-        </span>
-      </div>
-      <ToneBadge tone="success">Uploaded</ToneBadge>
-      <Button ref={ref} variant="ghost" size="icon-sm" aria-label={`Remove ${uploaded.name}`} onClick={onRemove}>
-        <X aria-hidden="true" className="size-4" />
-      </Button>
-    </>
   )
 }
 

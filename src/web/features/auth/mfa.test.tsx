@@ -17,6 +17,9 @@ const server = setupServer(...handlers)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
+
+const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })
+
 beforeEach(async () => {
   reset()
   await signIn('andrew@acmecorp.co.uk')
@@ -24,7 +27,6 @@ beforeEach(async () => {
 
 afterEach(() => server.resetHandlers())
 
-const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })
 const codeField = () => screen.getByRole('textbox', { name: 'Verification code' })
 const findCodeField = () => screen.findByRole('textbox', { name: 'Verification code' })
 

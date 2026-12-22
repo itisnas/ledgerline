@@ -17,6 +17,12 @@ export type SectionRules<Answers, Field extends string> = {
   problems: (answers: Answers) => FieldProblem<Field>[]
 }
 
+export type SectionLeave = {
+  busy: boolean
+  toOverview: () => Promise<void>
+  toNextSection: () => Promise<void>
+}
+
 type SectionForm<Answers, Field extends string> = {
   application: Application
   section: SectionName
@@ -31,46 +37,6 @@ type SectionForm<Answers, Field extends string> = {
   problemOf: (field: Field) => string | undefined
   /** The error summary, which takes focus when it appears. */
   summaryRef: React.RefObject<HTMLElement | null>
-}
-
-/** A section page's state: its answers, saved as they change, checked when the client asks to move on. */
-export function useSectionForm<Answers, Field extends string>(application: Application, rules: SectionRules<Answers, Field>): SectionForm<Answers, Field> {
-  const [answers, setAnswers] = useState(() => rules.savedOf(application))
-  const save = useSectionSave(application, answers, rules)
-  const [checked, setChecked] = useState(0)
-  const summaryRef = useRef<HTMLElement>(null)
-  const problems = checked > 0 ? rules.problems(rules.applicable(answers)) : []
-
-  useEffect(() => {
-    if (checked > 0) summaryRef.current?.focus()
-  }, [checked])
-
-  /** True when the answers still need something; then it shows what, and the client stays. */
-  function stopForProblems() {
-    if (rules.problems(rules.applicable(answers)).length === 0) return false
-
-    setChecked((times) => times + 1)
-
-    return true
-  }
-
-  return {
-    application,
-    section: rules.section,
-    answers,
-    update: (change) => setAnswers((current) => ({ ...current, ...change })),
-    save,
-    leave: useLeaveAfterSaving(application, rules.section, save, stopForProblems),
-    problems,
-    problemOf: (field) => problems.find((problem) => problem.field === field)?.message,
-    summaryRef,
-  }
-}
-
-export type SectionLeave = {
-  busy: boolean
-  toOverview: () => Promise<void>
-  toNextSection: () => Promise<void>
 }
 
 /** The footer buttons: save, then go to the overview, or on to the next section that isn't complete if nothing needs fixing. */
@@ -105,5 +71,39 @@ export function useLeaveAfterSaving(application: Application, section: SectionNa
 
         return step ? openSection(step) : openOverview()
       }),
+  }
+}
+
+/** A section page's state: its answers, saved as they change, checked when the client asks to move on. */
+export function useSectionForm<Answers, Field extends string>(application: Application, rules: SectionRules<Answers, Field>): SectionForm<Answers, Field> {
+  const [answers, setAnswers] = useState(() => rules.savedOf(application))
+  const save = useSectionSave(application, answers, rules)
+  const [checked, setChecked] = useState(0)
+  const summaryRef = useRef<HTMLElement>(null)
+  const problems = checked > 0 ? rules.problems(rules.applicable(answers)) : []
+
+  useEffect(() => {
+    if (checked > 0) summaryRef.current?.focus()
+  }, [checked])
+
+  /** True when the answers still need something; then it shows what, and the client stays. */
+  function stopForProblems() {
+    if (rules.problems(rules.applicable(answers)).length === 0) return false
+
+    setChecked((times) => times + 1)
+
+    return true
+  }
+
+  return {
+    application,
+    section: rules.section,
+    answers,
+    update: (change) => setAnswers((current) => ({ ...current, ...change })),
+    save,
+    leave: useLeaveAfterSaving(application, rules.section, save, stopForProblems),
+    problems,
+    problemOf: (field) => problems.find((problem) => problem.field === field)?.message,
+    summaryRef,
   }
 }

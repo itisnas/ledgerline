@@ -23,26 +23,6 @@ type ProgressCardProps = {
   stages: Stage[]
 }
 
-export function ProgressCard({ application, stages }: ProgressCardProps) {
-  const titleId = useId()
-
-  return (
-    <section aria-labelledby={titleId} className="card grid grid-cols-[96px_minmax(0,1fr)] items-center gap-6 p-4">
-      <Ring percent={sectionsPercent(sectionsComplete(application))} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-section font-semibold">
-            {sectionsComplete(application)} of {APPLICATION_SECTIONS} sections complete
-          </h2>
-          <span className="text-caption text-ink-muted">{legendOf(application)}</span>
-        </div>
-        <SectionBar application={application} />
-        <Stages stages={stages} />
-      </div>
-    </section>
-  )
-}
-
 function Ring({ percent }: { percent: number }) {
   return (
     <div role="img" aria-label={`${percent}% of sections complete`} className="relative size-24">
@@ -125,5 +105,25 @@ function Stages({ stages }: { stages: Stage[] }) {
         )
       })}
     </ol>
+  )
+}
+
+export function ProgressCard({ application, stages }: ProgressCardProps) {
+  const titleId = useId()
+
+  return (
+    <section aria-labelledby={titleId} className="card grid grid-cols-[96px_minmax(0,1fr)] items-center gap-6 p-4">
+      <Ring percent={sectionsPercent(sectionsComplete(application))} />
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id={titleId} className="text-section font-semibold">
+            {sectionsComplete(application)} of {APPLICATION_SECTIONS} sections complete
+          </h2>
+          <span className="text-caption text-ink-muted">{legendOf(application)}</span>
+        </div>
+        <SectionBar application={application} />
+        <Stages stages={stages} />
+      </div>
+    </section>
   )
 }

@@ -11,6 +11,41 @@ const HEADING_ID = 'closed'
 const NARROW_HIDDEN = 'max-[1100px]:hidden'
 const ROW_ACTION = buttonVariants({ variant: 'ghost', size: 'sm' })
 
+function ClosedRow({ application }: { application: Application }) {
+  const approved = application.status === 'Approved'
+  const Icon = approved ? Building2 : ClipboardList
+  const decided = dateOf(application.decidedAt, 'decision date')
+
+  return (
+    <TableRow>
+      <TableHead scope="row" className="h-11 text-table font-medium text-ink">
+        <span className="flex items-center gap-2.5">
+          <Icon aria-hidden="true" className="size-4 text-ink-muted" />
+          {application.entityName}
+        </span>
+      </TableHead>
+      <TableCell className={`font-mono text-ink-muted ${NARROW_HIDDEN}`}>{application.reference}</TableCell>
+      <TableCell className={`text-ink-muted ${NARROW_HIDDEN}`}>{application.kind}</TableCell>
+      <TableCell>
+        <StatusBadge status={application.status} />
+      </TableCell>
+      <TableCell className="text-ink-muted tabular-nums">{decided}</TableCell>
+      <TableCell className="whitespace-normal text-ink-muted">{approved ? `Live since ${decided}` : application.rejectionReason}</TableCell>
+      <TableCell className="text-end">
+        {approved ? (
+          <Link to="/e/$entityId" params={{ entityId: application.id }} className={ROW_ACTION}>
+            Open dashboard
+          </Link>
+        ) : (
+          <Link to="/onboarding/$appId" params={{ appId: application.id }} className={ROW_ACTION}>
+            View decision
+          </Link>
+        )}
+      </TableCell>
+    </TableRow>
+  )
+}
+
 /** Decided applications (canvas "Global / Applications"): approved ones are live entities, rejected ones are final. */
 export function ClosedApplications({ applications }: { applications: Application[] }) {
   return (
@@ -49,40 +84,5 @@ export function ClosedApplications({ applications }: { applications: Application
       )}
       <p className="text-caption text-ink-muted">Sub-account requests aren’t applications. They show on the dashboard as Pending under their parent.</p>
     </section>
-  )
-}
-
-function ClosedRow({ application }: { application: Application }) {
-  const approved = application.status === 'Approved'
-  const Icon = approved ? Building2 : ClipboardList
-  const decided = dateOf(application.decidedAt, 'decision date')
-
-  return (
-    <TableRow>
-      <TableHead scope="row" className="h-11 text-table font-medium text-ink">
-        <span className="flex items-center gap-2.5">
-          <Icon aria-hidden="true" className="size-4 text-ink-muted" />
-          {application.entityName}
-        </span>
-      </TableHead>
-      <TableCell className={`font-mono text-ink-muted ${NARROW_HIDDEN}`}>{application.reference}</TableCell>
-      <TableCell className={`text-ink-muted ${NARROW_HIDDEN}`}>{application.kind}</TableCell>
-      <TableCell>
-        <StatusBadge status={application.status} />
-      </TableCell>
-      <TableCell className="text-ink-muted tabular-nums">{decided}</TableCell>
-      <TableCell className="whitespace-normal text-ink-muted">{approved ? `Live since ${decided}` : application.rejectionReason}</TableCell>
-      <TableCell className="text-end">
-        {approved ? (
-          <Link to="/e/$entityId" params={{ entityId: application.id }} className={ROW_ACTION}>
-            Open dashboard
-          </Link>
-        ) : (
-          <Link to="/onboarding/$appId" params={{ appId: application.id }} className={ROW_ACTION}>
-            View decision
-          </Link>
-        )}
-      </TableCell>
-    </TableRow>
   )
 }

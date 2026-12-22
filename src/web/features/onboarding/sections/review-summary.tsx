@@ -12,6 +12,33 @@ type Fact = { label: string; value: ReactNode }
 
 const NOT_YET = 'Not answered yet'
 
+/** "Driving licence and selfie", or as much as has been given. */
+function documentOf({ document, selfieAt }: Identity) {
+  if (!document) return NOT_YET
+  if (!selfieAt) return document
+
+  return `${document} and selfie`
+}
+
+function identityFacts({ people, identity }: Application): Fact[] {
+  const you = people.find((person) => person.isYou)
+
+  return [
+    { label: you ? `${personName(you)} (you)` : 'You', value: identity.check },
+    { label: 'Document', value: documentOf(identity) },
+  ]
+}
+
+function documentFacts({ documents, kind }: Application): Fact[] {
+  const checklist = documentChecklist(kind)
+  const uploaded = checklist.filter((field) => documents[field]).length
+
+  return [
+    { label: 'Uploaded', value: `${uploaded} of ${checklist.length} required` },
+    { label: 'Proof of address', value: documents.proofOfAddress ? `uploaded ${formatDate(documents.proofOfAddress.uploadedAt)}` : 'Not uploaded' },
+  ]
+}
+
 /** What each section's card shows (canvas OnbS7Review). The review is the page itself, so it has no card. */
 const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> = {
   'Entity type': ({ kind }) => [{ label: 'Type', value: kind ?? NOT_YET }],
@@ -30,49 +57,6 @@ const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> 
   'Verify your identity': identityFacts,
   Documents: documentFacts,
   'Declarations and review': null,
-}
-
-function identityFacts({ people, identity }: Application): Fact[] {
-  const you = people.find((person) => person.isYou)
-
-  return [
-    { label: you ? `${personName(you)} (you)` : 'You', value: identity.check },
-    { label: 'Document', value: documentOf(identity) },
-  ]
-}
-
-/** "Driving licence and selfie", or as much as has been given. */
-function documentOf({ document, selfieAt }: Identity) {
-  if (!document) return NOT_YET
-  if (!selfieAt) return document
-
-  return `${document} and selfie`
-}
-
-function documentFacts({ documents, kind }: Application): Fact[] {
-  const checklist = documentChecklist(kind)
-  const uploaded = checklist.filter((field) => documents[field]).length
-
-  return [
-    { label: 'Uploaded', value: `${uploaded} of ${checklist.length} required` },
-    { label: 'Proof of address', value: documents.proofOfAddress ? `uploaded ${formatDate(documents.proofOfAddress.uploadedAt)}` : 'Not uploaded' },
-  ]
-}
-
-/** A card per section, in order, two to a row: its key answers, its status and a link to change or view it. */
-export function ReviewSummary({ application }: { application: Application }) {
-  const action = isEditable(application) ? 'Edit' : 'View'
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {application.sections.map((section) => {
-        const facts = FACTS[section.name]
-        if (!facts) return null
-
-        return <SummaryCard key={section.name} appId={application.id} section={section} facts={facts(application)} action={action} />
-      })}
-    </div>
-  )
 }
 
 type SummaryCardProps = { appId: string; section: ApplicationSection; facts: Fact[]; action: 'Edit' | 'View' }
@@ -102,5 +86,21 @@ function SummaryCard({ appId, section, facts, action }: SummaryCardProps) {
         ))}
       </dl>
     </article>
+  )
+}
+
+/** A card per section, in order, two to a row: its key answers, its status and a link to change or view it. */
+export function ReviewSummary({ application }: { application: Application }) {
+  const action = isEditable(application) ? 'Edit' : 'View'
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {application.sections.map((section) => {
+        const facts = FACTS[section.name]
+        if (!facts) return null
+
+        return <SummaryCard key={section.name} appId={application.id} section={section} facts={facts(application)} action={action} />
+      })}
+    </div>
   )
 }

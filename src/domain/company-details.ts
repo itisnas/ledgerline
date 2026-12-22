@@ -40,6 +40,11 @@ export function companyDetailsProblems(answers: CompanyDetailsAnswers): FieldPro
   return CHECKS.filter((check) => check.fails(answers)).map(({ field, message }) => ({ field, message }))
 }
 
+/** A country's answer, and outside the United Kingdom, which has the only register, that the details are entered. */
+export function answersForCountry(country: Country): CompanyDetailsAnswers {
+  return country === 'United Kingdom' ? { country } : { country, source: 'Entered' }
+}
+
 /**
  * The answers as they are kept: blanks dropped, a trading address only when it isn't the registered
  * one, a dialling code only with a number. Outside the United Kingdom there is no register to search.
@@ -65,11 +70,6 @@ export function changedCompanyDetails(on: CompanyDetailsAnswers, saved: CompanyD
   const shown = CompanyDetailsAnswers.keyof().options.filter((field) => field !== 'phoneCode' && field !== 'source')
 
   return shown.filter((field) => on[field] !== saved[field] || (field === 'phoneNumber' && on.phoneCode !== saved.phoneCode))
-}
-
-/** A country's answer, and outside the United Kingdom, which has the only register, that the details are entered. */
-export function answersForCountry(country: Country): CompanyDetailsAnswers {
-  return country === 'United Kingdom' ? { country } : { country, source: 'Entered' }
 }
 
 /** The registered details a pick from Companies House fills in: the register's, never the client's. */
