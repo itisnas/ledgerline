@@ -49,9 +49,9 @@ const QUESTIONS: Record<CompanyField, { label: string; icon: LucideIcon }> = {
   phoneNumber: { label: 'Business phone', icon: Phone },
 }
 
-/** Nothing picked or entered yet: what "Search Companies House instead" goes back to. */
 const UK_DIALLING_CODE = COUNTRIES['United Kingdom'].diallingCode
 
+/** Nothing picked or entered yet: what "Search Companies House instead" goes back to. */
 const NO_REGISTERED_DETAILS: CompanyDetailsAnswers = {
   source: undefined,
   legalName: undefined,
