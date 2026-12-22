@@ -39,6 +39,14 @@ export const RECENT_ACTIVITY = 8
 
 export const IsoDateTime = z.iso.datetime()
 
+/** The largest file an upload accepts (canvas OnbS5Identity, OnbS6Docs). */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+export const UploadedFile = z
+  .object({ name: z.string().min(1), size: z.number().int().nonnegative().describe('In bytes.') })
+  .describe('A file as the demo keeps it: its name and size, never its contents. JPG, PNG or PDF, up to 10 MB.')
+export type UploadedFile = z.infer<typeof UploadedFile>
+
 export const Problem = z
   .object({
     type: z.string().optional(),

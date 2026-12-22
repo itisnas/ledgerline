@@ -1,4 +1,5 @@
 import { APPLICATION_SECTIONS, SectionName, type Application, type ApplicationSection, type ApplicationStatus, type Entity, type SectionStatus } from '@/contract'
+import { NO_DOCUMENTS } from './documents'
 import { NO_IDENTITY } from './identity'
 
 /** Still with the client or compliance: not yet approved or rejected. */
@@ -73,6 +74,7 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
     requests: [],
     people: [],
     identity: NO_IDENTITY,
+    documents: NO_DOCUMENTS,
     contact: ONBOARDING_CONTACT,
   }
 }

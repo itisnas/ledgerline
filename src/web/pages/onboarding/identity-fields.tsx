@@ -1,7 +1,7 @@
 import { BookUser, Camera, CheckCircle2, CreditCard, IdCard, Upload, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type DragEvent } from 'react'
 import { IdentityDocument, type Identity, type UploadedFile } from '@/contract'
-import { UPLOAD_TYPES, uploadProblem } from '@/domain/identity'
+import { UPLOAD_TYPES, uploadProblem } from '@/domain/uploads'
 import { Button } from '@/web/components/button'
 import { RadioCard, RadioCards } from '@/web/components/radio-cards'
 import { formatDateTime, formatFileSize } from '@/web/lib/format'

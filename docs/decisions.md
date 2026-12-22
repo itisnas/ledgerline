@@ -201,3 +201,10 @@ Decided 21/12/26:
 - **Your own check runs on the same clock as everyone else's:** Submitted, then Verified after 15 s (5× faster at Fast speed), or Failed when Demo controls say so. A failed check says why and can be submitted again.
 - **Your People card shows your identity check**, derived from Section 5 when the application is read, so the two can't disagree. Its caption sends you back to Verify your identity rather than offering a link. People's ID check statuses have no "Submitted", so while your check runs the card says In progress, as it does for anyone mid-check; Section 5's badge says Submitted, as on the canvas.
 - **Changing the document clears the uploads**, so a licence's front is never kept as a passport's photo page.
+
+## Slice 2.7: Documents
+- **The checklist follows the entity type:** every business uploads a certificate of incorporation, proof of address, ownership chart and business bank statement; a fintech also uploads its regulatory licence. Other types show the licence as "Not needed", as on the canvas (OnbS6Docs). The spec names no other difference, so none is made. One table in `domain/documents` lists every entity type, so a new type won't compile until it says what it needs.
+- **Changing the entity type saves Documents again against the new checklist:** becoming a fintech adds the licence, so a complete section is In progress again; a fintech that becomes a company keeps no licence.
+- **Files are kept as a name, size and upload date**, never their contents, with the same file rule as Verify your identity (`domain/uploads`). A document left off the checklist isn't kept.
+- **The upload is simulated in the page:** it counts up for about a second, with a progress bar and Cancel, so the board's in-progress state can be shown; only then is the file saved.
+- **Mu Trading starts with no documents**, as on the overview board, which the first journey starts from. The Documents board shows a moment partway through it.

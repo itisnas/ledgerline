@@ -1,16 +1,15 @@
 import {
   IdentityAnswers,
-  MAX_UPLOAD_BYTES,
   type ApplicationPerson,
   type Identity,
   type IdentityCheck,
   type IdentityDocument,
   type IdCheckStatus,
   type SectionStatus,
-  type UploadedFile,
 } from '@/contract'
 import type { FieldProblem } from './field-problem'
 import { FAILURE, pendingCheckFrom, type CheckOptions, type PendingCheck } from './id-checks'
+import { fileProblems } from './uploads'
 
 /** Your identity check, with when it will finish while it is under way. */
 export type TrackedIdentity = Identity & { pendingCheck?: PendingCheck }
@@ -46,9 +45,6 @@ const AS_ID_CHECK: Record<IdentityCheck, IdCheckStatus> = {
   Failed: 'Failed',
 }
 
-/** Checked by name, as the demo keeps no contents to sniff. */
-export const UPLOAD_TYPES = ['.jpg', '.jpeg', '.png', '.pdf']
-
 /** The answers alone, without where the check is. */
 export const identityAnswersOf = ({ document, front, back, selfieAt }: Identity): IdentityAnswers => ({ document, front, back, selfieAt })
 
@@ -69,28 +65,12 @@ export function changedIdentity(on: IdentityAnswers, saved: IdentityAnswers): Id
   return IdentityAnswers.keyof().options.filter((field) => JSON.stringify(on[field]) !== JSON.stringify(saved[field]))
 }
 
-/** Why a file can't be uploaded, or undefined when it can. */
-export function uploadProblem(file: UploadedFile): string | undefined {
-  const name = file.name.toLowerCase()
-  if (!UPLOAD_TYPES.some((type) => name.endsWith(type))) return 'Upload a JPG, PNG or PDF'
-
-  if (file.size > MAX_UPLOAD_BYTES) return 'Upload a file of 10 MB or less'
-
-  return undefined
-}
-
 /** Each uploaded file that can't be kept, and why. */
 export function uploadProblems(answers: IdentityAnswers): FieldProblem<IdentityField>[] {
-  const sides: { field: IdentityField; file?: UploadedFile }[] = [
+  return fileProblems<IdentityField>([
     { field: 'front', file: answers.front },
     { field: 'back', file: answers.back },
-  ]
-
-  return sides.flatMap(({ field, file }) => {
-    const message = file && uploadProblem(file)
-
-    return message ? [{ field, message }] : []
-  })
+  ])
 }
 
 /** What the answers still need before they can be submitted. */

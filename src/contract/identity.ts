@@ -1,16 +1,8 @@
 import { z } from 'zod'
-import { IsoDateTime } from './shared'
+import { IsoDateTime, UploadedFile } from './shared'
 
 export const IdentityDocument = z.enum(['Passport', 'Driving licence', 'National ID card'])
 export type IdentityDocument = z.infer<typeof IdentityDocument>
-
-/** The largest file an upload accepts (canvas OnbS5Identity). */
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-
-export const UploadedFile = z
-  .object({ name: z.string().min(1), size: z.number().int().nonnegative().describe('In bytes.') })
-  .describe('A file as the demo keeps it: its name and size, never its contents. JPG, PNG or PDF, up to 10 MB.')
-export type UploadedFile = z.infer<typeof UploadedFile>
 
 export const IdentityAnswers = z
   .object({

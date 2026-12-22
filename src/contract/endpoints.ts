@@ -3,6 +3,7 @@ import { Application } from './applications'
 import { DemoHealth, DemoHealthUpdate, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
+import { DocumentsAnswers } from './documents'
 import { IdentityAnswers } from './identity'
 import { ID_CHECK_SECONDS, PersonDetails } from './people'
 import { RECENT_ACTIVITY } from './shared'
@@ -163,6 +164,13 @@ export const endpoints = {
     method: 'POST',
     path: '/applications/:id/people/:personId/id-check',
     summary: `Email a person their ID check link: Link sent, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 409 for the signed-in user, or for a check that is under way or verified.`,
+    response: Application,
+  } satisfies AnyEndpoint,
+  saveDocuments: {
+    method: 'PUT',
+    path: '/applications/:id/sections/documents',
+    summary: 'Save Section 6, Documents, complete or not: upload or remove one. 422 for a file that isn’t a JPG, PNG or PDF, or is over 10 MB. 409 once the application is with compliance.',
+    body: DocumentsAnswers,
     response: Application,
   } satisfies AnyEndpoint,
   saveIdentity: {
