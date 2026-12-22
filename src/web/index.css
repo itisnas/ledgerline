@@ -9,27 +9,27 @@
   &[data-demo-hover] { @slot; }
 }
 
-/* ---------- Fonts: self-hosted, Latin files preloaded in index.html ---------- */
+/* ---------- Fonts: self-hosted from ./fonts (Latin, with their OFL licences), preloaded in index.html ---------- */
 @font-face {
   font-family: "Geist";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("./fonts/geist.woff2") format("woff2-variations");
 }
 @font-face {
   font-family: "Fraunces";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("./fonts/fraunces.woff2") format("woff2-variations");
 }
 @font-face {
   font-family: "Geist Mono";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("./fonts/geist-mono.woff2") format("woff2-variations");
 }
 
 /* Metric-matched fallbacks: no reflow when the real fonts arrive.
@@ -356,6 +356,11 @@
     @apply sticky top-0 z-10 flex h-screen shrink-0 flex-col gap-4 border-e border-line bg-surface px-3 pt-4 pb-3;
   }
 
+  /* The sidebar's entity card, and its placeholder while the entity loads: one box, so nothing moves. */
+  .entity-card {
+    @apply flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.75;
+  }
+
   .nav-item {
     @apply relative flex h-8.5 items-center gap-2.25 rounded-lg px-2.5 text-table font-medium whitespace-nowrap text-ink-muted hover:bg-paper hover:text-ink;
   }
@@ -481,6 +486,11 @@
   /* The dashed "Demo" pill: presenter tools, visibly not part of the product. */
   .demo-pill {
     @apply inline-flex items-center rounded-full border border-dashed border-control font-medium text-ink-muted hover:text-ink;
+  }
+
+  /* The top bar's Demo button, and its place while the app starts: one size, so nothing moves. */
+  .demo-trigger {
+    @apply h-8 px-3 text-[12.5px];
   }
 
   .chip-toggle {

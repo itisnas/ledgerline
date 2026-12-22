@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
 import { isEditable } from '@/domain/applications'
 import { Button } from '@/web/components/button'
+import { Skeleton } from '@/web/components/panel'
 import { ReadOnly } from '@/web/components/read-only'
 import { ActionBar } from '@/web/components/shell/action-bar'
 import { formatSavedAt } from '@/web/lib/format'
@@ -32,28 +33,47 @@ function saveStateOf(save: SectionSave) {
   return `Last saved ${formatSavedAt(save.saved.savedAt)}`
 }
 
+type SectionHeaderProps = {
+  appId: string
+  section: SectionName
+  /** The application's name, or its skeleton while it loads. */
+  name: ReactNode
+  intro?: string
+}
+
+/** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
+function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
+  return (
+    <>
+      <Link to="/onboarding/$appId" params={{ appId }} className="back-link">
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Back to application overview
+      </Link>
+      <div className="flex max-w-190 flex-col gap-1">
+        <span className="text-caption text-ink-muted">
+          {positionOf(section)} · {name}
+        </span>
+        <h1 className="font-serif text-page font-semibold tracking-[-0.01em]">{section}</h1>
+        {intro && <p className="text-ink-muted">{intro}</p>}
+      </div>
+    </>
+  )
+}
+
+const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+
 /**
  * Every section page's layout (canvas onboarding sections): back link, title, form and end column,
  * then the save bar. Leaving with unsaved answers asks first.
  */
 export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
   const { application, section, save, leave } = form
-  const position = `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+  const position = positionOf(section)
   const editable = isEditable(application)
 
   return (
     <>
-      <Link to="/onboarding/$appId" params={{ appId: application.id }} className="back-link">
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Back to application overview
-      </Link>
-      <div className="flex max-w-190 flex-col gap-1">
-        <span className="text-caption text-ink-muted">
-          {position} · {application.entityName}
-        </span>
-        <h1 className="font-serif text-page font-semibold tracking-[-0.01em]">{section}</h1>
-        <p className="text-ink-muted">{intro}</p>
-      </div>
+      <SectionHeader appId={application.id} section={section} name={application.entityName} intro={intro} />
       <div className="section-grid">
         {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly our Base UI ones. */}
         <ReadOnly value={!editable}>
@@ -82,6 +102,28 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
         )}
       </ActionBar>
       <LeaveDialog section={section} unsaved={save.unsaved} save={save.flush} />
+    </>
+  )
+}
+
+/**
+ * The section page before its application loads: what the address gives (back link, title, the save bar's
+ * place and buttons) draws at once, at the real sizes. The buttons wait, since there's nothing to save yet.
+ */
+export function SectionFrameLoading({ appId, section }: { appId: string; section: SectionName }) {
+  return (
+    <>
+      <SectionHeader appId={appId} section={section} name={<Skeleton className="inline-block h-2.5 w-24 align-middle" />} />
+      <ActionBar>
+        <span className="text-table text-ink-muted">
+          {positionOf(section)} · <Skeleton className="inline-block h-3 w-40 align-middle" />
+        </span>
+        <span className="flex-1" />
+        <Button variant="secondary" disabled>
+          Save and exit
+        </Button>
+        <Button disabled>Save and continue</Button>
+      </ActionBar>
     </>
   )
 }

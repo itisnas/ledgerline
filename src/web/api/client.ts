@@ -83,7 +83,19 @@ function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unk
   throw new Error(`${endpoint.method} ${endpoint.path} answered with a body its contract doesn’t allow: ${result.error.message}`)
 }
 
+// The mock backend answers from a service worker that starts with the page. Until it's listening a
+// request would reach the network, so every request waits for it, and the app can draw without it.
+// ponytail: one module-level gate, set once at boot; a real backend would drop it.
+let backendReady: Promise<void> = Promise.resolve()
+
+/** Hold every request until `ready` resolves. main.tsx passes the mock API's start. */
+export function waitForBackend(ready: Promise<void>) {
+  backendReady = ready
+}
+
 async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: RequestOptions = {}) {
+  await backendReady
+
   const res = await fetch(urlFor(endpoint, options.params), {
     method: endpoint.method,
     headers: headersFor(endpoint.method, options),

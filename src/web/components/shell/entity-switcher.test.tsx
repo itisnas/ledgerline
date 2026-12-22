@@ -20,12 +20,12 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(() => reset())
 
-const ACME = { id: 'acme', name: 'Acme Corp', role: 'Administrator', approvals: 4 } as const
+const ACME = { id: 'acme', name: 'Acme Corp', role: 'Administrator' } as const
 
 function renderSidebar(rail = false) {
   return renderApp(
     <TooltipProvider>
-      <Sidebar entity={ACME} rail={rail} />
+      <Sidebar entityId={ACME.id} card={{ name: ACME.name, caption: ACME.role }} rail={rail} />
     </TooltipProvider>,
   )
 }

@@ -44,6 +44,8 @@ test('on a wide window the save bar spans the main area, under the disclaimer (c
   await page.goto('/onboarding/mu/company-details')
   const saveState = page.getByText(/^Section 2 of 7 · (Last saved|Saving)/)
   const disclaimer = page.getByText('Portfolio recreation. All data is fictional.')
+  // The disclaimer draws with the shell, before the page that pushes it down.
+  await expect(saveState).toBeVisible()
 
   // Act
   await disclaimer.scrollIntoViewIfNeeded()

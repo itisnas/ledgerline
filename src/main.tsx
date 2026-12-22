@@ -3,6 +3,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from '@/web/components/toaster'
+import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
 import { watchSystemTheme } from '@/web/lib/preferences'
 import { startMockApi } from '@/server/browser'
@@ -10,6 +11,12 @@ import { routeTree } from './web/routeTree.gen'
 import './web/index.css'
 
 watchSystemTheme()
+
+// Requests wait for the mock backend; the page draws without it. Only the fonts hold the first frame:
+// a face starts loading when text needs it, so text would paint in the fallback font and visibly
+// repaint a moment later. A font that fails to load must not keep the app from rendering.
+waitForBackend(startMockApi().then(() => undefined))
+await Promise.allSettled([...document.fonts].map((face) => face.load()))
 
 const queryClient = createQueryClient()
 const router = createRouter({
@@ -27,12 +34,6 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
-
-// The mock backend must be listening before the first request. The fonts load first too: a face
-// only starts loading when text needs it, so text would paint in the fallback font and visibly
-// repaint a moment later. A font that fails to load must not keep the app from rendering.
-const fonts = [...document.fonts].map((face) => face.load())
-await Promise.all([startMockApi(), Promise.allSettled(fonts)])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
