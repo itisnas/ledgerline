@@ -445,9 +445,19 @@
     @apply flex items-center gap-3.5 border-t border-line px-4 py-3 text-ink hover:bg-paper focus-visible:bg-paper [&:hover_.error-summary-field]:underline;
   }
 
-  /* The field's icon in that row, and in the summary's heading (which adds the danger tone). */
-  .error-summary-icon {
+  /* A list row's 32px icon: the error summary's fields and compliance's requests (canvas `.rq-ic`). */
+  .row-icon {
     @apply grid size-8 shrink-0 place-items-center rounded-lg bg-paper text-ink-muted;
+  }
+
+  /* A 36px tile holding a section's, a document's or a note's icon (canvas `.sec-ic`); each use adds its tone. */
+  .icon-tile {
+    @apply grid size-9 shrink-0 place-items-center rounded-[10px];
+  }
+
+  /* One item under a compliance note: what it's about, and what to do (canvas `.rq`). */
+  .note-row {
+    @apply flex items-center gap-3.5 border-t border-line px-4 py-3.5;
   }
 
   /* "Back to application overview" above a section page's title. */
@@ -543,6 +553,12 @@
   }
   .stage-dot-done {
     @apply bg-primary-text text-surface;
+  }
+  .stage-dot-waiting {
+    @apply border-2 border-warning bg-warning-bg text-warning shadow-[0_0_0_4px_var(--color-warning-bg)];
+  }
+  .stage-dot-rejected {
+    @apply bg-danger text-surface;
   }
   .stage-dot-later {
     @apply border-[1.5px] border-line bg-surface text-ink-muted;

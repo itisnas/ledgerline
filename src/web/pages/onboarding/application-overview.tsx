@@ -8,48 +8,70 @@ import { CopyField } from '@/web/components/copy-field'
 import { IconTip } from '@/web/components/icon-tip'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel, PanelEmpty } from '@/web/components/panel'
-import { formatDateTime, formatDayAndTime } from '@/web/lib/format'
-import { draftNextSteps, draftStages, submittedAtOf, submittedStages, SUBMITTED_NEXT_STEPS, type Stage } from './overview-copy'
+import { formatDate, formatDateTime, formatDayAndTime, plural } from '@/web/lib/format'
+import { required } from '@/web/lib/required'
+import { DecisionCard, RequestsCard } from './compliance-notes'
+import {
+  COMPLETE_ALL_SECTIONS,
+  draftNextSteps,
+  draftStages,
+  rejectedStages,
+  REJECTED_NEXT_STEPS,
+  resubmitReason,
+  reviewDay,
+  reviewNextSteps,
+  reviewStages,
+  sentBackNextSteps,
+  sentBackStages,
+  submittedStages,
+  SUBMITTED_NEXT_STEPS,
+  type Stage,
+} from './overview-copy'
 import { OverviewAside } from './overview-aside'
 import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
-import { COMPLETE_ALL_SECTIONS, SubmitApplication } from './submit-dialog'
+import { SubmitApplication } from './submit-dialog'
 
-type LaterStatus = 'In review' | 'More information needed' | 'Approved' | 'Rejected'
+/** /onboarding/:appId, for each status. An approved application's screen arrives in slice 3.8. */
+export function ApplicationOverview({ application }: { application: Application }) {
+  const status = application.status
+  if (status === 'Approved') return <ApprovedLater application={application} />
 
-/** The overviews still to build, and the slice that builds each one. */
-const LATER: Record<LaterStatus, { what: string; slice: string }> = {
-  'In review': { what: 'an application in review', slice: '2.9' },
-  'More information needed': { what: 'an application that needs more information', slice: '2.9' },
-  Rejected: { what: 'a rejected application', slice: '2.9' },
-  Approved: { what: 'an approved application', slice: '3.8' },
+  const Overview = OVERVIEW[status]
+
+  return <Overview application={application} />
 }
 
-/** /onboarding/:appId. The Draft and Submitted overviews are built; the others name their slice. */
-export function ApplicationOverview({ application }: { application: Application }) {
-  if (application.status === 'Draft') return <DraftOverview application={application} />
-  if (application.status === 'Submitted') return <SubmittedOverview application={application} />
+type OverviewProps = { application: Application }
 
-  const { what, slice } = LATER[application.status]
+/** Every status but Approved, which has its own screen. */
+type OverviewStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed' | 'Rejected'
 
+const OVERVIEW: Record<OverviewStatus, (props: OverviewProps) => ReactNode> = {
+  Draft: DraftOverview,
+  Submitted: SubmittedOverview,
+  'In review': InReviewOverview,
+  'More information needed': SentBackOverview,
+  Rejected: RejectedOverview,
+}
+
+function ApprovedLater({ application }: OverviewProps) {
   return (
     <>
       <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
       <Panel className="min-h-90" skeleton={null}>
-        <PanelEmpty title="Coming soon">
-          The overview for {what} arrives in slice {slice}.
-        </PanelEmpty>
+        <PanelEmpty title="Coming soon">The overview for an approved application arrives in slice 3.8.</PanelEmpty>
       </Panel>
     </>
   )
 }
 
-function DraftOverview({ application }: { application: Application }) {
+function DraftOverview({ application }: OverviewProps) {
   const view: OverviewView = {
     when: `Last saved ${formatDateTime(application.savedAt)}`,
     stages: draftStages(application),
-    current: 0,
     nextSteps: draftNextSteps(application),
+    explore: true,
   }
 
   return (
@@ -60,29 +82,73 @@ function DraftOverview({ application }: { application: Application }) {
 }
 
 /** With compliance, waiting for an analyst (canvas OnbSubmitted). */
-function SubmittedOverview({ application }: { application: Application }) {
-  const submittedAt = formatDayAndTime(submittedAtOf(application))
-  const view: OverviewView = {
-    when: `Submitted ${submittedAt}`,
-    stages: submittedStages(application),
-    current: 1,
-    nextSteps: SUBMITTED_NEXT_STEPS,
-  }
+function SubmittedOverview({ application }: OverviewProps) {
+  const submittedAt = formatDayAndTime(required(application.submittedAt, 'submit date'))
+  const view: OverviewView = { when: `Submitted ${submittedAt}`, stages: submittedStages(application), nextSteps: SUBMITTED_NEXT_STEPS, explore: true }
 
   const received = (
-    <div className="info-banner">
-      <Clock aria-hidden="true" className="size-4 shrink-0 text-info" />
-      <span>
-        We’ve received your application. A compliance analyst will pick it up shortly, and we’ll email you when there’s news. Submitted {submittedAt}.
-      </span>
-    </div>
+    <InfoBanner>
+      We’ve received your application. A compliance analyst will pick it up shortly, and we’ll email you when there’s news. Submitted {submittedAt}.
+    </InfoBanner>
   )
 
   return <OverviewLayout application={application} view={view} banner={received} />
 }
 
-/** What an overview's status changes: its header's time, its stages and what happens next. */
-type OverviewView = { when: string; stages: Stage[]; current: number; nextSteps: string[] }
+/** A reviewer is checking it (canvas OnbReview). */
+function InReviewOverview({ application }: OverviewProps) {
+  const submittedOn = formatDate(required(application.submittedAt, 'submit date'))
+  const view: OverviewView = { when: `Submitted ${submittedOn}`, stages: reviewStages(application), nextSteps: reviewNextSteps(application), explore: true }
+
+  const reviewing = (
+    <InfoBanner>
+      We’re reviewing your application. We’ll email you when there’s news. Submitted {submittedOn} · in review for {plural(reviewDay(application), 'working day')}.
+    </InfoBanner>
+  )
+
+  return <OverviewLayout application={application} view={view} banner={reviewing} />
+}
+
+/** Compliance sent it back with requests; Resubmit once they're answered (canvas OnbMoreInfo). */
+function SentBackOverview({ application }: OverviewProps) {
+  const view: OverviewView = {
+    when: `Last saved ${formatDateTime(application.savedAt)}`,
+    stages: sentBackStages(application),
+    nextSteps: sentBackNextSteps(application),
+    explore: true,
+  }
+  return (
+    <OverviewLayout application={application} view={view} banner={<RequestsCard application={application} />}>
+      <div className="flex items-center justify-end gap-3">
+        <SubmitApplication application={application} sending="resubmit" reason={resubmitReason(application)} />
+      </div>
+    </OverviewLayout>
+  )
+}
+
+/** Closed: the decision, and nothing left to do (canvas OnbRejected). */
+function RejectedOverview({ application }: OverviewProps) {
+  const view: OverviewView = {
+    when: `Closed ${formatDate(required(application.decidedAt, 'decision date'))}`,
+    stages: rejectedStages(application),
+    nextSteps: REJECTED_NEXT_STEPS,
+    explore: false,
+  }
+
+  return <OverviewLayout application={application} view={view} banner={<DecisionCard application={application} />} />
+}
+
+function InfoBanner({ children }: { children: ReactNode }) {
+  return (
+    <div className="info-banner">
+      <Clock aria-hidden="true" className="size-4 shrink-0 text-info" />
+      <span>{children}</span>
+    </div>
+  )
+}
+
+/** What an overview's status changes: its header's time, its stages, what happens next, and whether there's a banking preview. */
+type OverviewView = { when: string; stages: Stage[]; nextSteps: string[]; explore: boolean }
 
 type OverviewLayoutProps = {
   application: Application
@@ -101,12 +167,12 @@ function OverviewLayout({ application, view, banner, children }: OverviewLayoutP
         title={application.entityName}
         badge={<StatusBadge status={application.status} />}
         subtitle={<HeaderFacts application={application} when={view.when} />}
-        actions={<ExploreBanking />}
+        actions={view.explore && <ExploreBanking />}
       />
       {banner}
       <div className="overview-grid">
         <div className="flex flex-col gap-4">
-          <ProgressCard application={application} stages={view.stages} current={view.current} />
+          <ProgressCard application={application} stages={view.stages} />
           <SectionCards application={application} />
           {children}
         </div>

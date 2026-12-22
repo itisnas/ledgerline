@@ -190,7 +190,7 @@ function RowIcon({ state }: { state: RowIconState }) {
   const Icon = state === 'uploading' ? Upload : FileText
 
   return (
-    <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-[10px]', ICON_TONE[state])}>
+    <span aria-hidden="true" className={cn('icon-tile', ICON_TONE[state])}>
       <Icon className="size-4.5" strokeWidth={1.75} />
     </span>
   )

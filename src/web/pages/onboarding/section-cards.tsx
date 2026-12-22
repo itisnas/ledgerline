@@ -4,7 +4,7 @@ import type { Application, ApplicationSection } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '@/web/lib/sections'
-import { isEditable } from '@/domain/applications'
+import { isEditable, openRequests } from '@/domain/applications'
 import { SECTION_ACTION, VIEW_ACTION } from './overview-copy'
 
 /** Every section as a card, two to a row, in order. Sections can be done in any order. */
@@ -12,21 +12,32 @@ export function SectionCards({ application }: { application: Application }) {
   return (
     <section aria-label="Sections" className="grid grid-cols-2 gap-3">
       {application.sections.map((section, i) => (
-        <SectionCard key={section.name} appId={application.id} section={section} number={i + 1} viewOnly={!isEditable(application)} />
+        <SectionCard
+          key={section.name}
+          appId={application.id}
+          section={section}
+          number={i + 1}
+          viewOnly={!isEditable(application)}
+          request={requestFor(application, section)}
+        />
       ))}
     </section>
   )
 }
 
-type SectionCardProps = { appId: string; section: ApplicationSection; number: number; viewOnly: boolean }
+/** What compliance asked of the section, while it's still open. */
+const requestFor = (application: Application, section: ApplicationSection) =>
+  openRequests(application).find((request) => request.section === section.name)?.message
 
-function SectionCard({ appId, section, number, viewOnly }: SectionCardProps) {
+type SectionCardProps = { appId: string; section: ApplicationSection; number: number; viewOnly: boolean; request: string | undefined }
+
+function SectionCard({ appId, section, number, viewOnly, request }: SectionCardProps) {
   const { icon: Icon, step, description } = SECTIONS[section.name]
   const headingId = useId()
 
   return (
     <article aria-labelledby={headingId} className="card flex items-start gap-3.5 p-4">
-      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-tint text-primary-text">
+      <span className="icon-tile bg-primary-tint text-primary-text">
         <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -35,6 +46,12 @@ function SectionCard({ appId, section, number, viewOnly }: SectionCardProps) {
           {section.name}
         </h3>
         <p className="text-table text-ink-muted">{description}</p>
+        {request && (
+          <p className="mt-1.5 flex items-center gap-2 text-table">
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-warning" />
+            {request}
+          </p>
+        )}
         <div className="mt-2.5 flex items-center justify-between">
           <StatusBadge status={section.status} />
           <SectionLink appId={appId} section={section} step={step} viewOnly={viewOnly} />

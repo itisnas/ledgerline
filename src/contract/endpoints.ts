@@ -201,6 +201,13 @@ export const endpoints = {
     summary: 'Send the application to compliance: it becomes Submitted, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
     response: Application,
   } satisfies AnyEndpoint,
+  resubmitApplication: {
+    method: 'POST',
+    path: '/applications/:id/resubmit',
+    summary:
+      'Send an application compliance sent back to its reviewer again: In review, with its requests closed. 422 while a request’s section still needs action; 409 unless it is waiting on more information.',
+    response: Application,
+  } satisfies AnyEndpoint,
   searchCompaniesHouse: {
     method: 'GET',
     path: '/companies-house/search',

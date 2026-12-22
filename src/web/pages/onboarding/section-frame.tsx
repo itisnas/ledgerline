@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
+import { isEditable } from '@/domain/applications'
 import { Button } from '@/web/components/button'
+import { ReadOnly } from '@/web/components/read-only'
 import { ActionBar } from '@/web/components/shell/action-bar'
 import { formatSavedAt } from '@/web/lib/format'
 import { sectionNumber } from '@/web/lib/sections'
@@ -37,6 +39,7 @@ function saveStateOf(save: SectionSave) {
 export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
   const { application, section, save, leave } = form
   const position = `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+  const editable = isEditable(application)
 
   return (
     <>
@@ -52,21 +55,30 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
         <p className="text-ink-muted">{intro}</p>
       </div>
       <div className="section-grid">
-        <div className="flex min-w-0 flex-col gap-5">{children}</div>
+        {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly our Base UI ones. */}
+        <ReadOnly value={!editable}>
+          <fieldset disabled={!editable} className="flex min-w-0 flex-col gap-5">
+            {children}
+          </fieldset>
+        </ReadOnly>
         {aside}
       </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
-          {position} · <span role="status">{saveStateOf(save)}</span>
+          {position} · {editable ? <span role="status">{saveStateOf(save)}</span> : 'Read only: this application is with compliance.'}
         </span>
-        <span className="flex-1" />
-        <Button variant="secondary" onClick={() => void leave.toOverview()} disabled={leave.busy}>
-          Save and exit
-        </Button>
-        {primary ?? (
-          <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
-            Save and continue
-          </Button>
+        {editable && (
+          <>
+            <span className="flex-1" />
+            <Button variant="secondary" onClick={() => void leave.toOverview()} disabled={leave.busy}>
+              Save and exit
+            </Button>
+            {primary ?? (
+              <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
+                Save and continue
+              </Button>
+            )}
+          </>
         )}
       </ActionBar>
       <LeaveDialog section={section} unsaved={save.unsaved} save={save.flush} />

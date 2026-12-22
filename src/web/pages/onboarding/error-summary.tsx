@@ -24,7 +24,7 @@ export function ErrorSummary({ items, ref }: ErrorSummaryProps) {
   return (
     <section ref={ref} tabIndex={-1} role="alert" aria-labelledby={titleId} className="card overflow-hidden shadow-none outline-none">
       <div className="flex items-start gap-3 p-4">
-        <span className="error-summary-icon size-9 rounded-[10px] bg-danger-bg text-danger">
+        <span className="icon-tile bg-danger-bg text-danger">
           <CircleAlert aria-hidden="true" className="size-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -55,7 +55,7 @@ function SummaryLink({ item }: { item: SummaryItem }) {
 
   return (
     <a href={`#${item.fieldId}`} className="error-summary-row" onClick={(event) => goToField(event, item.fieldId)}>
-      <span className="error-summary-icon">
+      <span className="row-icon">
         <Icon aria-hidden="true" className="size-4" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

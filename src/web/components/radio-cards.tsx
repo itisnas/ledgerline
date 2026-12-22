@@ -1,11 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { use, type ComponentProps } from 'react'
 import { RadioGroup, RadioGroupItem } from '@/web/components/ui/radio-group'
 import { cn } from '@/web/lib/utils'
+import { ReadOnly } from './read-only'
 
 /** shadcn's RadioGroup laid out as the canvas's radio cards, two to a row. Name it with aria-labelledby. */
-export function RadioCards({ className, ...props }: ComponentProps<typeof RadioGroup>) {
-  return <RadioGroup className={cn('grid-cols-2 gap-3', className)} {...props} />
+export function RadioCards({ className, disabled, ...props }: ComponentProps<typeof RadioGroup>) {
+  const readOnly = use(ReadOnly)
+
+  return <RadioGroup className={cn('grid-cols-2 gap-3', className)} disabled={disabled || readOnly} {...props} />
 }
 
 /** The canvas's radio: a ring with a dot while chosen, not shadcn's filled disc. Utilities, so they win over shadcn's own. */
@@ -23,7 +26,7 @@ export function RadioCard({ value, title, description, icon: Icon }: RadioCardPr
         <span className="text-[14px] leading-5 font-semibold">{title}</span>
         <span className="text-table text-ink-muted">{description}</span>
       </span>
-      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-paper text-primary-text">
+      <span aria-hidden="true" className="icon-tile bg-paper text-primary-text">
         <Icon className="size-4.5" strokeWidth={1.75} />
       </span>
     </label>

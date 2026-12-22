@@ -1,6 +1,8 @@
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
-import { sectionsComplete } from '@/domain/applications'
+import { openRequests, sectionsComplete } from '@/domain/applications'
+import { workingDaysSince } from '@/domain/working-days'
 import { formatDate, formatDayAndTime, plural, upperFirst } from '@/web/lib/format'
+import { required } from '@/web/lib/required'
 
 const LEGEND_ORDER: SectionStatus[] = ['Complete', 'In progress', 'Action required', 'Not started']
 
@@ -12,38 +14,57 @@ export function legendOf(application: Application) {
     .join(' · ')
 }
 
-export type Stage = { label: string; caption: string }
+/** Where a stage is: passed, current, current but waiting on the client, still ahead, or where it ended. */
+export type StageState = 'done' | 'current' | 'waiting' | 'later' | 'rejected'
+export type Stage = { label: string; caption: string; state: StageState }
 
-const IN_REVIEW_LATER: Stage = { label: 'In review', caption: 'Usually 2 working days' }
-const APPROVED_LATER: Stage = { label: 'Approved', caption: 'Accounts and IBANs issued' }
+/** The working day of its review it's on: the day it started is day 1. */
+export const reviewDay = (application: Application) => workingDaysSince(required(application.reviewStartedAt, 'review date')) + 1
+
+const finished = (application: Application): Stage => ({ label: 'Draft', caption: `Finished ${formatDate(required(application.sectionsFinishedAt, 'finish date'))}`, state: 'done' })
+const submittedOn = (application: Application): Stage => ({ label: 'Submitted', caption: `On ${formatDate(required(application.submittedAt, 'submit date'))}`, state: 'done' })
+const IN_REVIEW_LATER: Stage = { label: 'In review', caption: 'Usually 2 working days', state: 'later' }
+const APPROVED_LATER: Stage = { label: 'Approved', caption: 'Accounts and IBANs issued', state: 'later' }
 
 /** A Draft's four stages; the first is where it is (canvas OnbOverview, Draft). */
 export function draftStages(application: Application): Stage[] {
   return [
-    { label: 'Draft', caption: `Started ${formatDate(application.startedAt)}` },
-    { label: 'Submitted', caption: `When all ${APPLICATION_SECTIONS} sections are done` },
+    { label: 'Draft', caption: `Started ${formatDate(application.startedAt)}`, state: 'current' },
+    { label: 'Submitted', caption: `When all ${APPLICATION_SECTIONS} sections are done`, state: 'later' },
     IN_REVIEW_LATER,
     APPROVED_LATER,
   ]
 }
 
-/** When it was sent to compliance. A Submitted application always knows. */
-export function submittedAtOf(application: Application) {
-  if (!application.submittedAt) throw new Error(`${application.entityName}’s application has no submit time`)
+/** Waiting for a reviewer (canvas OnbSubmitted). */
+export function submittedStages(application: Application): Stage[] {
+  const submittedAt = formatDayAndTime(required(application.submittedAt, 'submit date'))
 
-  return application.submittedAt
+  return [finished(application), { label: 'Submitted', caption: `${upperFirst(submittedAt)} · waiting for a reviewer`, state: 'current' }, IN_REVIEW_LATER, APPROVED_LATER]
 }
 
-/** A Submitted application's stages; the second is where it is (canvas OnbSubmitted). */
-export function submittedStages(application: Application): Stage[] {
-  const submittedAt = submittedAtOf(application)
-  const finishedAt = application.sectionsFinishedAt ?? submittedAt
+/** With a reviewer, on day N of it (canvas OnbReview). */
+export function reviewStages(application: Application): Stage[] {
+  const since = formatDate(required(application.reviewStartedAt, 'review date'))
 
+  return [finished(application), submittedOn(application), { label: 'In review', caption: `Since ${since} · day ${reviewDay(application)}`, state: 'current' }, APPROVED_LATER]
+}
+
+/** The review paused on the client's answers (canvas OnbMoreInfo). */
+export function sentBackStages(application: Application): Stage[] {
+  const open = openRequests(application).length
+  const caption = open > 0 ? `Waiting on ${plural(open, 'item')} from you` : 'Ready for you to resubmit'
+
+  return [finished(application), submittedOn(application), { label: 'In review', caption, state: 'waiting' }, { label: 'Approved', caption: 'After you resubmit', state: 'later' }]
+}
+
+/** Every stage passed, ending in the decision (canvas OnbRejected). */
+export function rejectedStages(application: Application): Stage[] {
   return [
-    { label: 'Draft', caption: `Finished ${formatDate(finishedAt)}` },
-    { label: 'Submitted', caption: `${upperFirst(formatDayAndTime(submittedAt))} · waiting for a reviewer` },
-    IN_REVIEW_LATER,
-    APPROVED_LATER,
+    { label: 'Draft', caption: formatDate(required(application.sectionsFinishedAt, 'finish date')), state: 'done' },
+    { label: 'Submitted', caption: formatDate(required(application.submittedAt, 'submit date')), state: 'done' },
+    { label: 'In review', caption: formatDate(required(application.reviewStartedAt, 'review date')), state: 'done' },
+    { label: 'Rejected', caption: `Rejected ${formatDate(required(application.decidedAt, 'decision date'))}`, state: 'rejected' },
   ]
 }
 
@@ -51,6 +72,43 @@ export const SUBMITTED_NEXT_STEPS = [
   'A compliance analyst picks up your application, usually within a working day.',
   'They check your details and documents. If they need anything, we’ll email you and list it here.',
   'Once approved, your accounts and IBANs are issued and banking unlocks.',
+]
+
+export const reviewNextSteps = (application: Application) => [
+  `${required(application.reviewer, 'reviewer')} from compliance is checking your details and documents.`,
+  'If we need anything else, we’ll email you and list it here.',
+  'Once approved, your accounts and IBANs are issued and banking unlocks.',
+]
+
+/** The first thing to do: answer what's still open, then resubmit. */
+function answerFirst(application: Application) {
+  const open = openRequests(application).length
+  if (open === 0) return 'Every request is answered.'
+
+  return `Resolve ${plural(open, 'request')} from compliance. Each one links to its section.`
+}
+
+export const sentBackNextSteps = (application: Application) => [
+  answerFirst(application),
+  'Resubmit. Your application goes straight back to the same reviewer.',
+  'We’ll email you once the review is finished.',
+]
+
+/** Why Submit can't be pressed yet, while any section isn't complete. */
+export const COMPLETE_ALL_SECTIONS = 'Complete all sections to submit'
+
+/** Why a sent-back application can't be resubmitted yet, if it can't. */
+export function resubmitReason(application: Application) {
+  const open = openRequests(application).length
+  if (open === 0) return undefined
+
+  return `Resolve ${plural(open, 'request')} to resubmit`
+}
+
+export const REJECTED_NEXT_STEPS = [
+  'Your application is closed and can’t be edited.',
+  'We keep your records for 5 years, as the law requires.',
+  'Talk to your onboarding team if you have questions about this decision.',
 ]
 
 export function draftNextSteps(application: Application) {

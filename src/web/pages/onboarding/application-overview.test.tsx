@@ -8,6 +8,7 @@ import { ALL_DECLARED } from '@/domain/declarations'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { answerLambdasDocumentsRequest, answerLambdasRequests } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -268,13 +269,174 @@ describe('Application overview, Submitted', () => {
   })
 })
 
-describe('Application overview, other statuses', () => {
-  it('says which slice builds the view for an application in review', async () => {
+/** The seeded applications compliance has: today is the canvas's, Kappa's fourth working day in review. */
+function onTheBoardsDay() {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
+  })
+
+  afterEach(() => vi.useRealTimers())
+}
+
+const stagesShown = () => within(screen.getByRole('list', { name: 'Application stages' })).getAllByRole('listitem')
+const nextSteps = () => within(screen.getByRole('region', { name: 'What happens next' })).getAllByRole('listitem').map((step) => step.textContent)
+
+describe('Application overview, In review', () => {
+  onTheBoardsDay()
+
+  it('has no accessibility violations', async () => {
+    // Act
+    const { container } = await openOverview('kappa')
+
+    // Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('says it is being reviewed, since when, and for how long', async () => {
     // Act
     await openOverview('kappa')
 
     // Assert
-    expect(screen.getByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeDefined()
-    expect(screen.getByText('The overview for an application in review arrives in slice 2.9.')).toBeDefined()
+    expect(screen.getByText('Submitted 08/12/26')).toBeDefined()
+    expect(screen.getByText('We’re reviewing your application. We’ll email you when there’s news. Submitted 08/12/26 · in review for 4 working days.')).toBeDefined()
+    expect(stagesShown().map((stage) => stage.textContent)).toEqual([
+      'DraftFinished 18/11/26',
+      'SubmittedOn 08/12/26',
+      '3In reviewSince 10/12/26 · day 4',
+      '4ApprovedAccounts and IBANs issued',
+    ])
+    expect(stagesShown()[2].getAttribute('aria-current')).toBe('step')
+  })
+
+  it('can only be viewed, and names who is reviewing it', async () => {
+    // Act
+    await openOverview('kappa')
+
+    // Assert
+    expect(within(sectionCard('Documents')).getByRole('link', { name: 'View Documents' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: /Submit application/ })).toBeNull()
+    expect(nextSteps()[0]).toBe('Nadia Karim from compliance is checking your details and documents.')
+  })
+})
+
+describe('Application overview, More information needed', () => {
+  onTheBoardsDay()
+
+  it('has no accessibility violations', async () => {
+    // Act
+    const { container } = await openOverview('lambda')
+
+    // Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('lists compliance’s requests in their words, each linking to its section', async () => {
+    // Act
+    await openOverview('lambda')
+
+    // Assert
+    const requests = screen.getByRole('region', { name: 'Requests from compliance' })
+    expect(within(requests).getByRole('heading', { name: 'We need 2 more things before we can finish our review' })).toBeDefined()
+    expect(within(requests).getByText('From Nadia Karim, Ledgerline compliance · 12/12/26 at 11:30')).toBeDefined()
+    expect(within(requests).getByText('2 open')).toBeDefined()
+    expect(within(requests).getByText('“Please confirm Daniel Osei’s date of birth.”')).toBeDefined()
+    expect(within(requests).getByRole('link', { name: 'Go to Documents' }).getAttribute('href')).toBe('/onboarding/lambda/documents')
+  })
+
+  it('with one request answered, counts only the one left, and marks the other answered', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasDocumentsRequest()
+
+    // Act
+    await openOverview('lambda')
+
+    // Assert
+    const requests = screen.getByRole('region', { name: 'Requests from compliance' })
+    expect(within(requests).getByRole('heading', { name: 'We need 1 more thing before we can finish our review' })).toBeDefined()
+    expect(within(requests).getByText('1 open')).toBeDefined()
+    expect(within(within(requests).getByRole('listitem', { name: 'Documents' })).getByText('Answered')).toBeDefined()
+    expect(nextSteps()[0]).toBe('Resolve 1 request from compliance. Each one links to its section.')
+  })
+
+  it('marks the sections to fix, and waits on the client', async () => {
+    // Act
+    await openOverview('lambda')
+
+    // Assert
+    const people = sectionCard('People')
+    expect(within(people).getByText('Action required')).toBeDefined()
+    expect(within(people).getByText('Please confirm Daniel Osei’s date of birth.')).toBeDefined()
+    expect(within(people).getByRole('link', { name: 'Fix this People' })).toBeDefined()
+    expect(stagesShown().map((stage) => stage.textContent)).toEqual([
+      'DraftFinished 02/11/26',
+      'SubmittedOn 01/12/26',
+      '3In reviewWaiting on 2 items from you',
+      '4ApprovedAfter you resubmit',
+    ])
+  })
+
+  it('keeps Resubmit disabled until every request is answered, and says why', async () => {
+    // Act
+    await openOverview('lambda')
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText('Resolve 2 requests to resubmit')).toBeDefined()
+  })
+
+  it('with every request answered, resubmits after asking: back in review', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequests()
+    await openOverview('lambda')
+    await user.click(screen.getByRole('button', { name: 'Resubmit application' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Resubmit Lambda Pay’s application?' })
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Resubmit application' }))
+
+    // Assert
+    expect(await screen.findByText('Page at /onboarding/lambda')).toBeDefined()
+    expect((await apiClient.get(endpoints.application, undefined, { id: 'lambda' })).status).toBe('In review')
+  })
+})
+
+describe('Application overview, Rejected', () => {
+  onTheBoardsDay()
+
+  it('has no accessibility violations', async () => {
+    // Act
+    const { container } = await openOverview('nu')
+
+    // Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('gives the decision and its reason, with a way to ask about it', async () => {
+    // Act
+    await openOverview('nu')
+
+    // Assert
+    const decision = screen.getByRole('region', { name: 'Decision from compliance' })
+    expect(within(decision).getByRole('heading', { name: 'We can’t open an account for Nu Ventures' })).toBeDefined()
+    expect(within(decision).getByText('Ledgerline compliance · Decided 28/11/26')).toBeDefined()
+    expect(within(decision).getByText('Final')).toBeDefined()
+    expect(within(decision).getByText('We couldn’t verify the source of funds. This decision is final.')).toBeDefined()
+    expect(within(decision).getByRole('link', { name: 'Contact your onboarding team' }).getAttribute('href')).toBe('mailto:onboarding@ledgerline.io')
+  })
+
+  it('is closed: every stage passed, ending Rejected, and nothing to do but view', async () => {
+    // Act
+    await openOverview('nu')
+
+    // Assert
+    expect(screen.getByText('Closed 28/11/26')).toBeDefined()
+    expect(stagesShown().map((stage) => stage.textContent)).toEqual(['Draft20/10/26', 'Submitted04/11/26', 'In review06/11/26', 'RejectedRejected 28/11/26'])
+    expect(within(sectionCard('People')).getByRole('link', { name: 'View People' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Explore what you’ll get' })).toBeNull()
+    expect(nextSteps()[0]).toBe('Your application is closed and can’t be edited.')
   })
 })
