@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { applicationsQuery } from '@/web/api/applications'
-import { ApplicationsLoading } from '@/web/pages/applications/applications-loading'
-import { ApplicationsPage } from '@/web/pages/applications/applications-page'
+import { applicationsQuery } from '@/web/features/onboarding/api'
+import { ApplicationsLoading } from '@/web/features/onboarding/list/applications-loading'
+import { ApplicationsPage } from '@/web/features/onboarding/list/applications-page'
 
 export const Route = createFileRoute('/_app/applications')({
   staticData: { title: 'Applications' },

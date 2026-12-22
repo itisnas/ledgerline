@@ -1,11 +1,11 @@
 import { createFileRoute, linkOptions, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { applicationQuery } from '@/web/api/applications'
+import { applicationQuery } from '@/web/features/onboarding/api'
+import { sectionAt } from '@/web/features/onboarding/section-list'
+import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-frame'
+import { SectionPage } from '@/web/features/onboarding/sections/section-page'
 import { ApiError } from '@/web/api/client'
-import type { PageMeta } from '@/web/lib/route-meta'
-import { sectionAt } from '@/web/lib/sections'
-import { SectionFrameLoading } from '@/web/pages/onboarding/section-frame'
-import { SectionPage } from '@/web/pages/onboarding/section-page'
+import type { PageMeta } from '@/web/features/shell/route-meta'
 
 export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   staticData: { title: 'Application section', trail: 'applications' },

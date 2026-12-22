@@ -1,9 +1,9 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { applicationQuery } from '@/web/api/applications'
+import { applicationQuery } from '@/web/features/onboarding/api'
+import { ApplicationOverview } from '@/web/features/onboarding/overview/application-overview'
+import { OverviewLoading } from '@/web/features/onboarding/overview/overview-loading'
 import { ApiError } from '@/web/api/client'
-import { ApplicationOverview } from '@/web/pages/onboarding/application-overview'
-import { OverviewLoading } from '@/web/pages/onboarding/overview-loading'
 
 export const Route = createFileRoute('/_app/onboarding/$appId/')({
   staticData: { title: 'Application', trail: 'applications' },

@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router'
-import { AppShell, StartingShell } from '@/web/components/shell/app-shell'
+import { AppShell, StartingShell } from '@/web/features/shell/app-shell'
+import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, isApplication } from '@/web/api/entities'
-import type { ShellEntity } from '@/web/lib/static-shell'
 
 // Entity-level pages: the shell with one entity's banking items.
 export const Route = createFileRoute('/e/$entityId')({

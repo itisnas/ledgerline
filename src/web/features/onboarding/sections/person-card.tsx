@@ -1,0 +1,160 @@
+import { Link } from '@tanstack/react-router'
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { apiClient } from '@/web/api/client'
+import { endpoints, type Application, type ApplicationPerson } from '@/contract'
+import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/id-checks'
+import { personName } from '@/domain/people'
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
+import { Avatar } from '@/web/components/avatar'
+import { StatusBadge } from '@/web/components/badges'
+import { Button } from '@/web/components/button'
+import { buttonVariants } from '@/web/components/button-variants'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/web/components/dropdown-menu'
+import { formatFullDate, initialsOf } from '@/web/lib/format'
+import { SECTIONS, sectionNumber } from '../section-list'
+import { usePeopleChange } from './use-people'
+
+type PersonCardProps = { application: Application; person: ApplicationPerson; onEdit: () => void }
+
+/** One person on the People section: who they are, their share and where their ID check is (canvas OnbS4People). */
+export function PersonCard({ application, person, onEdit }: PersonCardProps) {
+  const name = personName(person)
+  const nameId = useId()
+
+  return (
+    <article aria-labelledby={nameId} className="card person-card">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar initials={initialsOf(name)} tone={person.isYou ? 'primary' : 'neutral'} size="default" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex items-baseline gap-1">
+            <h2 id={nameId} className="text-table font-semibold">
+              {name}
+            </h2>
+            {person.isYou && <span className="text-caption text-ink-muted">(you)</span>}
+          </div>
+          <ul aria-label="Roles" className="flex flex-wrap gap-1">
+            {person.roles.map((role) => (
+              <li key={role} className="role-tag">
+                {role}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <Detail label="Date of birth">{formatFullDate(person.dateOfBirth)}</Detail>
+      <Detail label="Ownership">{person.ownership === undefined ? <span className="text-ink-muted">—</span> : `${person.ownership}%`}</Detail>
+      <div className="flex flex-col items-start gap-0.5">
+        <span className="text-caption text-ink-muted">ID check</span>
+        <StatusBadge status={person.idCheck} />
+        {person.idCheckProblem && <span className="text-caption text-danger">{person.idCheckProblem}</span>}
+      </div>
+      <div className="flex items-center justify-end gap-1">
+        <CheckAction application={application} person={person} />
+        <PersonMenu application={application} person={person} onEdit={onEdit} />
+      </div>
+    </article>
+  )
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col">
+      <span className="text-caption text-ink-muted">{label}</span>
+      <span className="text-table tabular-nums">{children}</span>
+    </div>
+  )
+}
+
+/** The card's button for each check a link can be sent from. */
+const SEND_LABEL: Record<SendableStatus, string> = {
+  'Not sent': 'Send ID check link',
+  'Link sent': 'Resend',
+  Failed: 'Send new link',
+}
+
+const IDENTITY = 'Verify your identity'
+
+/** Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified. */
+function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
+  const send = usePeopleChange(application.id, () => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }))
+  if (person.isYou && person.idCheck === 'Verified') return null
+
+  if (person.isYou) {
+    return (
+      <Link to="/onboarding/$appId/$step" params={{ appId: application.id, step: SECTIONS[IDENTITY].step }} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+        Go to section {sectionNumber(IDENTITY)}
+      </Link>
+    )
+  }
+
+  if (!canSendIdCheck(person)) return null
+
+  const label = SEND_LABEL[person.idCheck]
+  const sendLink = () =>
+    send.mutate(undefined, {
+      onSuccess: () => toast.success(`ID check link sent to ${person.email}`),
+      onError: () => toast.error('We couldn’t send the link. Try again.'),
+    })
+
+  return (
+    <Button variant="secondary" size="sm" loading={send.isPending} onClick={sendLink} aria-label={`${label} to ${personName(person)}`}>
+      {label}
+    </Button>
+  )
+}
+
+/** Edit, and Remove for anyone but you. */
+function PersonMenu({ application, person, onEdit }: PersonCardProps) {
+  const [removing, setRemoving] = useState(false)
+  const name = personName(person)
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={`More for ${name}`} className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}>
+          <Ellipsis aria-hidden="true" className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40 p-1.5">
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil aria-hidden="true" className="size-4" />
+            Edit
+          </DropdownMenuItem>
+          {canRemove(person) && (
+            <DropdownMenuItem onClick={() => setRemoving(true)}>
+              <Trash2 aria-hidden="true" className="size-4" />
+              Remove
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {removing && <RemoveDialog application={application} person={person} onClose={() => setRemoving(false)} />}
+    </>
+  )
+}
+
+type RemoveDialogProps = { application: Application; person: ApplicationPerson; onClose: () => void }
+
+function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
+  const remove = usePeopleChange(application.id, () => apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }))
+  const name = personName(person)
+  const confirm = () => remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
+        <AlertDialogDescription>They come off the application, and so does their ID check.</AlertDialogDescription>
+        <div className="mt-2 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={confirm} loading={remove.isPending}>
+            Remove
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

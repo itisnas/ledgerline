@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { activityQuery } from '@/web/api/activity'
+import { activityQuery } from '@/web/features/dashboard/api'
+import { FirstTimeDashboard } from '@/web/features/dashboard/first-time'
+import { GlobalDashboard } from '@/web/features/dashboard/global-dashboard'
 import { entitiesQuery } from '@/web/api/entities'
-import { FirstTimeDashboard } from '@/web/pages/dashboard/first-time'
-import { GlobalDashboard } from '@/web/pages/dashboard/global-dashboard'
 
 /** `?view=new-user` shows the first-time variant, where sign-up lands (spec: global dashboard). */
 type DashboardSearch = { view?: 'new-user' }

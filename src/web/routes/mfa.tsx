@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { mfaChallengeQuery } from '@/web/api/auth'
-import { redirectOn401 } from '@/web/lib/redirect-on-401'
-import { MfaLoading, MfaPage } from '@/web/pages/auth/mfa'
+import { MfaLoading, MfaPage } from '@/web/features/auth/mfa'
+import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
 
 export const Route = createFileRoute('/mfa')({
   staticData: { title: 'Two-step verification' },
