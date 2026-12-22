@@ -2,12 +2,12 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Toaster } from '@/components/toaster'
-import { createQueryClient } from '@/api/query-client'
-import { watchSystemTheme } from '@/lib/preferences'
-import { startMockApi } from '@/mocks/browser'
-import { routeTree } from './routeTree.gen'
-import './index.css'
+import { Toaster } from '@/web/components/toaster'
+import { createQueryClient } from '@/web/api/query-client'
+import { watchSystemTheme } from '@/web/lib/preferences'
+import { startMockApi } from '@/server/browser'
+import { routeTree } from './web/routeTree.gen'
+import './web/index.css'
 
 watchSystemTheme()
 

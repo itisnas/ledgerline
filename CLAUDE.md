@@ -11,9 +11,18 @@ approves payments and onboards new entities. The presenter is the second user.
 **Sources of truth:** the product and engineering spec, the delivery plan (58 slices, built in
 order) and the design canvas. The canvas wins where they disagree (`docs/decisions.md`).
 
-**Main flow:** `src/main.tsx` starts the mock API (`src/mocks`), then TanStack Router renders a
-route from `src/routes`. Routes read data through TanStack Query (`src/api`), which calls the
-typed `apiClient`. The mock database lives in localStorage under `ledgerline-db-v1`.
+**Main flow:** `src/main.tsx` starts the mock API (`src/server`), then TanStack Router renders a
+route from `src/web/routes`. Routes read data through TanStack Query (`src/web/api`), which calls
+the typed `apiClient`. The mock database lives in localStorage under `ledgerline-db-v1`.
+
+**Layers:** imports go one way, and `pnpm lint` fails on any that don't. Server and web tests may
+cross layers.
+- `src/contract`: the API's shapes and endpoints (zod), one file per area. Imports nothing else.
+- `src/domain`: business rules, as pure functions over the contract: validation, statuses, what
+  a change does. No HTTP, storage, React or framework. A rule changes here, and only here.
+- `src/server`: the mock backend (MSW). Handlers turn requests into domain calls and storage.
+- `src/web`: the app: API client and queries, pages, components (`ui/` is stock shadcn), routes.
+- `src/main.tsx` is the only file that brings `server` and `web` together.
 
 **Commands:** `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` (Vitest, runs once) ·
 `pnpm test:e2e` (Playwright on the production build).

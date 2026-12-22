@@ -3,7 +3,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { openApiDocument } from './src/api/openapi'
+import { openApiDocument } from './src/contract/openapi'
 
 /** Publishes the API contract with the site, as openapi.json. */
 function openApi(): Plugin {
@@ -19,12 +19,19 @@ function openApi(): Plugin {
 export default defineConfig({
   // GitHub Pages serves project sites under /<repo>/; CI sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), openApi()],
+  plugins: [
+    tanstackRouter({ target: 'react', autoCodeSplitting: true, routesDirectory: './src/web/routes', generatedRouteTree: './src/web/routeTree.gen.ts' }),
+    react(),
+    tailwindcss(),
+    openApi(),
+  ],
   resolve: {
     alias: [
+      // shadcn components import each other from here and are never edited, so the path stays theirs.
+      { find: /^@\/components\/ui\//, replacement: new URL('./src/web/components/ui/', import.meta.url).pathname },
       { find: '@', replacement: new URL('./src', import.meta.url).pathname },
       // shadcn components import `cn` from the package; ours knows the theme's names (text-table, shadow-card).
-      { find: /^cn$/, replacement: new URL('./src/lib/utils.ts', import.meta.url).pathname },
+      { find: /^cn$/, replacement: new URL('./src/web/lib/utils.ts', import.meta.url).pathname },
     ],
   },
   test: {

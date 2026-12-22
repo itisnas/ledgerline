@@ -1,0 +1,31 @@
+import type { LucideIcon } from 'lucide-react'
+import type { ComponentProps } from 'react'
+import { RadioGroup, RadioGroupItem } from '@/web/components/ui/radio-group'
+import { cn } from '@/web/lib/utils'
+
+/** shadcn's RadioGroup laid out as the canvas's radio cards, two to a row. Name it with aria-labelledby. */
+export function RadioCards({ className, ...props }: ComponentProps<typeof RadioGroup>) {
+  return <RadioGroup className={cn('grid-cols-2 gap-3', className)} {...props} />
+}
+
+/** The canvas's radio: a ring with a dot while chosen, not shadcn's filled disc. Utilities, so they win over shadcn's own. */
+const DOT =
+  'mt-0.5 border-control bg-surface focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
+
+type RadioCardProps = { value: string; title: string; description: string; icon: LucideIcon }
+
+/** One option: the whole card is its label, tinted while chosen (canvas `.rcard`). */
+export function RadioCard({ value, title, description, icon: Icon }: RadioCardProps) {
+  return (
+    <label className="radio-card">
+      <RadioGroupItem value={value} className={DOT} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-[14px] leading-5 font-semibold">{title}</span>
+        <span className="text-table text-ink-muted">{description}</span>
+      </span>
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-paper text-primary-text">
+        <Icon className="size-[18px]" strokeWidth={1.75} />
+      </span>
+    </label>
+  )
+}

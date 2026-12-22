@@ -1,0 +1,51 @@
+import { z } from 'zod'
+
+export const Role = z.enum(['Administrator', 'Approver', 'Reviewer', 'Viewer'])
+export type Role = z.infer<typeof Role>
+export const ROLES = Role.options
+
+export const TimeSpeed = z.enum(['normal', 'fast']).describe('Normal, or Fast: every backend timer runs 5× faster.')
+export type TimeSpeed = z.infer<typeof TimeSpeed>
+
+export const Service = z.enum(['fx', 'payments', 'onboarding'])
+export type Service = z.infer<typeof Service>
+export const SERVICES = Service.options
+export const SERVICE_LABEL: Record<Service, string> = { fx: 'FX', payments: 'Payments', onboarding: 'Onboarding' }
+
+export const ServiceStatus = z.enum(['ok', 'degraded', 'down'])
+export type ServiceStatus = z.infer<typeof ServiceStatus>
+
+/** Every demo user shares this password (spec: seed data). */
+export const DEMO_PASSWORD = 'demo1234'
+export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io', sam: 'sam@northlightstudio.co.uk' }
+
+/** The seven onboarding sections, in the overview's order (spec: onboarding). */
+export const SectionName = z.enum([
+  'Entity type',
+  'Company details',
+  'Business profile',
+  'People',
+  'Verify your identity',
+  'Documents',
+  'Declarations and review',
+])
+export type SectionName = z.infer<typeof SectionName>
+
+/** Every onboarding application has this many sections (spec: onboarding). */
+export const APPLICATION_SECTIONS = SectionName.options.length
+
+/** Recent activity shows this many of the newest events. */
+export const RECENT_ACTIVITY = 8
+
+export const IsoDateTime = z.iso.datetime()
+
+export const Problem = z
+  .object({
+    type: z.string().optional(),
+    title: z.string(),
+    status: z.number().int(),
+    detail: z.string().optional(),
+    errors: z.record(z.string(), z.string()).optional().describe('Field paths to messages, for forms.'),
+  })
+  .describe('RFC 9457 problem details. Every error response uses this shape.')
+export type Problem = z.infer<typeof Problem>

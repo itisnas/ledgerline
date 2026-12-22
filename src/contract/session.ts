@@ -1,0 +1,50 @@
+import { z } from 'zod'
+import { IsoDateTime, Service, ServiceStatus } from './shared'
+
+export const Me = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  phone: z.string().optional(),
+  kind: z.enum(['client', 'compliance']),
+  title: z.string().optional().describe('Shown under the name in the compliance console, e.g. "Compliance lead".'),
+})
+export type Me = z.infer<typeof Me>
+
+export const SignInRequest = z.object({ email: z.string(), password: z.string() })
+export type SignInRequest = z.infer<typeof SignInRequest>
+
+/** A six-digit code from a text or an email. */
+export const CodeRequest = z.object({ code: z.string() })
+
+/** The shortest password sign-up accepts: the form and the API share it, so they never disagree. */
+export const PASSWORD_MIN_LENGTH = 8
+
+export const SignUpRequest = z.object({
+  name: z.string().trim().min(1, 'Enter your full name'),
+  email: z.email('Enter an email address'),
+  phone: z.string().trim().min(1, 'Enter your mobile number').describe('With its country code, e.g. "+44 7700 900318".'),
+  password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`),
+  acceptedTerms: z.literal(true, 'Accept the terms to continue'),
+})
+export type SignUpRequest = z.infer<typeof SignUpRequest>
+
+export const ResetLinkRequest = z.object({ email: z.email('Enter an email address') })
+
+/** Says nothing about whether the email has an account, so the page can't reveal who does. */
+export const ResetLinkSent = z.object({})
+
+export const EmailChallenge = z.object({ codeSentTo: z.email().describe('The email address the sign-up code was sent to.') })
+export type EmailChallenge = z.infer<typeof EmailChallenge>
+
+export const MfaChallenge = z.object({
+  codeSentTo: z.string().describe('Where the sign-in code was sent, masked, e.g. "•••• ••• 4821".'),
+})
+export type MfaChallenge = z.infer<typeof MfaChallenge>
+
+export const Health = z.object({
+  status: ServiceStatus,
+  services: z.record(Service, ServiceStatus),
+  checkedAt: IsoDateTime,
+})
+export type Health = z.infer<typeof Health>
