@@ -48,7 +48,7 @@ function isWriteError(error: unknown) {
 /** Sends one new row. As a TanStack Query mutation it waits while offline and resumes when back online. */
 function sendRow<T extends Row>(queryClient: QueryClient, create: Endpoint<T, T>, row: T) {
   const observer = new MutationObserver(queryClient, {
-    mutationFn: (newRow: T) => apiClient.send(create, newRow, newRow.id),
+    mutationFn: (newRow: T) => apiClient.send(create, newRow, { idempotencyKey: newRow.id }),
   })
   return observer.mutate(row)
 }

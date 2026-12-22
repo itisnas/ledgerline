@@ -385,6 +385,33 @@
     @apply flex min-h-11 items-center gap-3 px-6 py-2 text-table text-ink shadow-[0_6px_16px_rgb(21_23_28/0.08)];
   }
 
+  /* A radio card (canvas `.rcard`): the whole card is the label; chosen, it takes the primary tint. */
+  .radio-card {
+    @apply flex cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+  /* A calm note in a form (canvas `.banner.bn-info`). */
+  .info-banner {
+    @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* "Back to application overview" above a section page's title. */
+  .back-link {
+    @apply inline-flex items-center gap-1.5 self-start text-table font-medium text-ink outline-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  /* A section page: the form up to 760px and a 300px end column, 40px apart; one column from 1100px. */
+  .section-grid {
+    @apply grid grid-cols-[minmax(0,760px)_300px] items-start gap-10 max-[1100px]:grid-cols-[minmax(0,760px)];
+  }
+
+  /*
+    A section page's footer: stays at the bottom of the window with the save buttons (canvas onboarding sections).
+    Its negative margins undo the shell's main padding (p-6 in app-shell.tsx), so it spans the page edge to edge.
+  */
+  .section-footer {
+    @apply sticky bottom-0 z-[4] -mx-6 mt-auto -mb-6 flex h-16 shrink-0 items-center gap-2 border-t border-line bg-surface px-6 shadow-[0_-6px_16px_rgb(21_23_28/0.04)];
+  }
+
   /* The dashed "Demo" pill: presenter tools, visibly not part of the product. */
   .demo-pill {
     @apply inline-flex items-center rounded-full border border-dashed border-control font-medium text-ink-muted hover:text-ink;

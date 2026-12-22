@@ -17,7 +17,7 @@ import {
 } from '@/components/dropdown-menu'
 import { meQuery } from '@/api/session'
 import { BELL_COUNT, type ShellEntity } from '@/lib/static-shell'
-import type { Crumb } from './breadcrumb'
+import type { Crumb } from '@/lib/route-meta'
 import { StatusBanner } from './status-banner'
 
 function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {

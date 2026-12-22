@@ -76,7 +76,7 @@ describe('mock API', () => {
   it('every POST carries an Idempotency-Key, and a repeated key replays without writing twice', async () => {
     const a = await apiClient.send(echo, {})
     expect(a.key).toMatch(/^[0-9a-f-]{36}$/)
-    const b = await apiClient.send(echo, {}, a.key ?? undefined)
+    const b = await apiClient.send(echo, {}, { idempotencyKey: a.key ?? undefined })
     expect(b).toEqual(a)
     expect(writes).toBe(1)
     const c = await apiClient.send(echo, {})
@@ -110,7 +110,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 4, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 5, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 

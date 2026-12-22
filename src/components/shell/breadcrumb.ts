@@ -1,14 +1,13 @@
-import { linkOptions, type LinkOptions } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
+import type { Crumb } from '@/lib/route-meta'
 import type { ShellEntity } from '@/lib/static-shell'
 import type { Trail } from './nav-items'
 
-export type Crumb = { label: string; link?: LinkOptions }
-
-/** "Acme Corp", "Applications" or "All entities", then the page title. Dashboards stop at the first crumb. */
-export function breadcrumbFor(entity: ShellEntity | undefined, title: string | undefined, trail?: Trail): Crumb[] {
+/** "Acme Corp", "Applications" or "All entities", then the page it sits under if any, then the page title. Dashboards stop at the first crumb. */
+export function breadcrumbFor(entity: ShellEntity | undefined, title: string | undefined, trail?: Trail, parent?: Crumb): Crumb[] {
   const root = rootCrumb(entity, trail)
   if (!title || title === 'Dashboard') return [root]
-  return [root, { label: title }]
+  return parent ? [root, parent, { label: title }] : [root, { label: title }]
 }
 
 function rootCrumb(entity: ShellEntity | undefined, trail?: Trail): Crumb {

@@ -5,7 +5,7 @@ const SHELL_ROUTES: [string, string][] = [
   ['/', 'Hello, Andrew.'],
   ['/applications', 'Applications'],
   ['/onboarding/mu', 'Mu Trading'],
-  ['/onboarding/mu/business', 'Application section'],
+  ['/onboarding/mu/entity-type', 'Entity type'],
   ['/onboarding/mu/live', 'You’re live'],
   ['/settings', 'Settings'],
   ['/legal', 'Legal'],

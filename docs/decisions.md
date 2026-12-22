@@ -108,3 +108,18 @@ Decided 21/12/26:
 - **Mu Trading keeps two sections in progress** (People and Verify your identity), as the Applications board needs for Andrew's own ID check, where the overview board draws only People in progress. The overview's legend reads "3 complete · 2 in progress · 2 not started".
 - **The contact's role and hours are fixed copy**, as the demo has one onboarding team.
 - **Fixed: a reset kept entities and activity added since.** The seed handed out its own arrays, so writes changed the seed; it is now a deep copy.
+
+## Slice 2.2: Section page frame and autosave
+
+- **One endpoint per section, at the spec's path:** `PUT /applications/:id/sections/entity-type`, so each section's body has its own schema. The answers live on the application (`entityType`), and the mock database moved to version 5.
+- **The server keeps only the answers that apply** (switching away from Fintech drops the licence) and works out the rest: the section's status, the application's kind ("Fintech (EMI)") and the dashboard's Type. The rules are in `src/api/entity-type.ts`, which the mock and the page share.
+- **A fintech answers the canvas's four questions:** licence type, regulator, licence number and whether it holds client money. The spec names only the number and the regulator. The licence type completes the kind.
+- **A fund has no board.** Its card follows the fintech one: the fund administrator, and who invests in it (four kinds of investor).
+- **Answers save on their own 0.8s after they stop changing**, one save at a time; the save buttons wait for one in flight, so an older save never lands last. A save that fails isn't retried until the answers change, so “Couldn’t save your changes” stays put rather than flickering. The footer says so, as on the canvas ("Saving…", "Last saved 14:20", "Couldn’t save your changes"), rather than in the header as the plan says.
+- **No validation yet.** "Save and continue" saves and moves on, and an unfinished section stays In progress. Required answers and the error summary arrive with slice 2.3, whose board draws them.
+- **Leaving with unsaved answers asks first**, as on the canvas, counting the questions on screen whose answers changed (switching away from Fintech is one change, not one per dropped licence detail). Closing the tab asks too, in the browser's own words.
+- **The banner "Changing this later resets the sections that depend on it" is shown, as on the canvas.** The resets arrive with People (2.5) and Documents (2.7).
+- **Answers can change while an application is a Draft or needs more information**; otherwise the API answers 409. Read-only sections for applications with compliance arrive in slice 2.9.
+- **Later sections' pages name the slice that builds them.**
+- **A section's breadcrumb is "Applications / Mu Trading / Entity type".** A loader can name its page and the page it sits under.
+- **The leave dialog's backdrop is shadcn's**, which blurs the page; the canvas's is a flat scrim of nearly the same colour in light.

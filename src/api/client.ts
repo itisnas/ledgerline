@@ -82,7 +82,7 @@ export const apiClient = {
     return request(endpoint, { signal, params })
   },
   /** For POST and PUT. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
-  send<Result, Body>(endpoint: Endpoint<Result, Body>, body: Body, idempotencyKey?: string) {
-    return request(endpoint, { body, idempotencyKey })
+  send<Result, Body>(endpoint: Endpoint<Result, Body>, body: Body, options: { idempotencyKey?: string; params?: PathParams } = {}) {
+    return request(endpoint, { body, ...options })
   },
 }

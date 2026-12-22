@@ -165,6 +165,35 @@ export const EntityKind = z
   .describe('The entity type chosen in the application’s first section.')
 export type EntityKind = z.infer<typeof EntityKind>
 
+// ── Onboarding answers ─────────────────────────────────────────────────────────────────────────
+
+export const BusinessKind = z
+  .enum(['Private limited company', 'Public limited company', 'LLP or partnership', 'Sole trader', 'Fintech', 'Fund or holding company'])
+  .describe('The radio cards in Entity type. A fintech’s licence type completes its EntityKind.')
+export type BusinessKind = z.infer<typeof BusinessKind>
+
+export const LicenceType = z.enum(['Payment institution (PSP)', 'E-money institution (EMI)', 'Money service business (MSB)'])
+export type LicenceType = z.infer<typeof LicenceType>
+
+export const Regulator = z.enum(['Financial Conduct Authority (UK)', 'Central Bank of Ireland', 'De Nederlandsche Bank (Netherlands)'])
+export type Regulator = z.infer<typeof Regulator>
+
+export const InvestorType = z.enum(['Professional investors', 'Institutional investors', 'High-net-worth individuals', 'Retail investors'])
+export type InvestorType = z.infer<typeof InvestorType>
+
+export const EntityTypeAnswers = z
+  .object({
+    business: BusinessKind.optional(),
+    licenceType: LicenceType.optional().describe('Fintech only.'),
+    regulator: Regulator.optional().describe('Fintech only.'),
+    licenceNumber: z.string().optional().describe('Fintech only: as shown on the regulator’s register.'),
+    holdsClientMoney: z.boolean().optional().describe('Fintech only.'),
+    fundAdministrator: z.string().optional().describe('Fund or holding company only.'),
+    investorTypes: z.array(InvestorType).optional().describe('Fund or holding company only.'),
+  })
+  .describe('Section 1, Entity type, as far as it has been answered. Answers that don’t apply to the chosen business are dropped.')
+export type EntityTypeAnswers = z.infer<typeof EntityTypeAnswers>
+
 const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
 export type ApplicationSection = z.infer<typeof ApplicationSection>
 
@@ -190,6 +219,7 @@ export const Application = z
     reference: z.string().describe('E.g. "APP-2026-0422".'),
     entityName: z.string(),
     kind: EntityKind.optional().describe('Absent until the Entity type section is done.'),
+    entityType: EntityTypeAnswers,
     status: ApplicationStatus,
     startedAt: IsoDateTime,
     savedAt: IsoDateTime.describe('When the client last saved any section; when it was started, until then.'),
@@ -349,6 +379,13 @@ export const endpoints = {
     method: 'POST',
     path: '/applications',
     summary: 'Start a Draft application for a new entity, called “New entity” until its details are filled in.',
+    response: Application,
+  } satisfies AnyEndpoint,
+  saveEntityType: {
+    method: 'PUT',
+    path: '/applications/:id/sections/entity-type',
+    summary: 'Save Section 1, Entity type, complete or not. 409 once the application is with compliance.',
+    body: EntityTypeAnswers,
     response: Application,
   } satisfies AnyEndpoint,
   activity: {

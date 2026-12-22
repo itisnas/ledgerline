@@ -18,6 +18,7 @@ function allSections(status: SectionStatus): Application['sections'] {
 }
 
 const ALL_COMPLETE = allSections('Complete')
+const PRIVATE_LIMITED = { business: 'Private limited company' } as const
 const ANDREW_DIRECTOR = { name: 'Andrew Mensah', isYou: true, roles: 'Director', idCheck: 'Verified' } as const
 
 /** A decided application: everything filled in and checked. */
@@ -34,6 +35,7 @@ function closed(application: Decided): StoredApplication {
   return {
     ...application,
     kind: 'Private limited company',
+    entityType: PRIVATE_LIMITED,
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
     sections: ALL_COMPLETE,
@@ -51,6 +53,14 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     reference: 'APP-2026-0422',
     entityName: 'Lambda Pay',
     kind: 'Fintech (PSP)',
+    // The canvas's Entity type board, Fintech variant.
+    entityType: {
+      business: 'Fintech',
+      licenceType: 'Payment institution (PSP)',
+      regulator: 'Financial Conduct Authority (UK)',
+      licenceNumber: '931452',
+      holdsClientMoney: true,
+    },
     status: 'More information needed',
     startedAt: '2026-10-20T10:00:00Z',
     savedAt: '2026-12-12T11:42:00Z',
@@ -73,6 +83,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     reference: 'APP-2026-0457',
     entityName: 'Mu Trading',
     kind: 'Private limited company',
+    entityType: PRIVATE_LIMITED,
     status: 'Draft',
     startedAt: '2026-11-21T14:00:00Z',
     savedAt: '2026-12-11T15:02:00Z',
@@ -92,6 +103,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     reference: 'APP-2026-0431',
     entityName: 'Kappa Logistics',
     kind: 'Private limited company',
+    entityType: PRIVATE_LIMITED,
     status: 'In review',
     startedAt: '2026-11-03T10:00:00Z',
     savedAt: '2026-12-08T09:00:00Z',
@@ -130,6 +142,7 @@ export function newApplication(fields: NewApplication): StoredApplication {
   return {
     ...fields,
     savedAt: fields.startedAt,
+    entityType: {},
     status: 'Draft',
     sections: allSections('Not started'),
     requests: [],

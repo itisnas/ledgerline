@@ -26,6 +26,13 @@ export function formatDateTime(when: string | number) {
   return `${dateFormat.format(date)} at ${ukTime.format(date)}`
 }
 
+/** When something was saved: the UK time today ("14:20"), or the date and time before then. */
+export function formatSavedAt(iso: string) {
+  const date = new Date(iso)
+  if (dateFormat.format(date) !== dateFormat.format(new Date())) return formatDateTime(iso)
+  return ukTime.format(date)
+}
+
 /** A count and its word, e.g. "1 sub-account", "2 items". */
 export function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? '' : 's'}`

@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { applicationQuery, applicationsQuery } from '@/api/applications'
 import { apiClient } from '@/api/client'
 import { endpoints } from '@/api/contract'
+import { entitiesQuery } from '@/api/entities'
 
 /** Starts a Draft for a new entity and opens its overview. `onStarted` runs first, e.g. to close a popover. */
 export function useStartApplication(onStarted?: () => void) {
@@ -14,7 +15,7 @@ export function useStartApplication(onStarted?: () => void) {
     onSuccess: (started) => {
       queryClient.setQueryData(applicationQuery(started.id).queryKey, started)
       void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
-      void queryClient.invalidateQueries({ queryKey: ['entities'] })
+      void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
       onStarted?.()
       return navigate({ to: '/onboarding/$appId', params: { appId: started.id } })
     },

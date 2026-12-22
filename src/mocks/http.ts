@@ -46,13 +46,14 @@ function fieldErrors(error: z.ZodError) {
 /**
  * A mock route for a contract endpoint that takes a request body. The body is checked against the
  * contract first: one that isn't JSON, or breaks the contract, gets a 400 naming each bad field.
+ * `resolve` also gets the path's `:name` values.
  */
-export function routeWithBody<Result, Body>(endpoint: EndpointWithBody<Result, Body>, resolve: (body: Body) => Answer<Result>) {
-  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request }) => {
+export function routeWithBody<Result, Body>(endpoint: EndpointWithBody<Result, Body>, resolve: (body: Body, params: PathParams) => Answer<Result>) {
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)
     if (!body.success) return problem(400, 'The request doesn’t match the API', { errors: fieldErrors(body.error) })
-    return reply(await resolve(body.data))
+    return reply(await resolve(body.data, asStrings(params)))
   })
 }
 
