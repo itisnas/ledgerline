@@ -1,13 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applicationQuery, applicationsQuery } from '@/api/applications'
-import { apiClient } from '@/api/client'
-import { endpoints, type Application, type EntityTypeAnswers } from '@/api/contract'
+import type { Application } from '@/api/contract'
 import { entitiesQuery } from '@/api/entities'
-import { applicableAnswers, changedAnswers } from '@/api/entity-type'
 
 /** How long the answers sit still before they save on their own. */
 const AUTOSAVE_DELAY_MS = 800
+
+/** What a section tells the save hook: how its answers are kept, compared and sent. */
+export type SectionAnswers<Answers> = {
+  /** The answers as the application holds them. */
+  savedOf: (application: Application) => Answers
+  /** The answers as they are kept, e.g. without those that don't apply. */
+  applicable: (answers: Answers) => Answers
+  /** The questions on screen whose answers differ between two sets. */
+  changed: (on: Answers, saved: Answers) => string[]
+  send: (id: string, answers: Answers) => Promise<Application>
+}
 
 export type SectionSave = {
   /** The application as last saved. */
@@ -20,19 +29,20 @@ export type SectionSave = {
   flush: () => Promise<Application>
 }
 
-/** Saves Entity type's answers a moment after they change, and on demand. */
-export function useEntityTypeSave(application: Application, onScreen: EntityTypeAnswers): SectionSave {
+/** Saves a section's answers a moment after they change, and on demand. */
+export function useSectionSave<Answers>(application: Application, onScreen: Answers, section: SectionAnswers<Answers>): SectionSave {
   const [saved, setSaved] = useState(application)
-  const answers = useMemo(() => applicableAnswers(onScreen), [onScreen])
-  const mutation = useSaveMutation(application.id, setSaved)
-  const unsaved = changedAnswers(answers, saved.entityType).length
+  const { applicable, changed, savedOf } = section
+  const answers = useMemo(() => applicable(onScreen), [applicable, onScreen])
+  const mutation = useSaveMutation(application.id, section.send, setSaved)
+  const unsaved = changed(answers, savedOf(saved)).length
   const { mutateAsync, isPending } = mutation
   // A save that failed stays failed until the answers change, rather than retrying in a loop.
   const failedOnTheseAnswers = mutation.isError && mutation.variables === answers
 
   const inFlight = useRef<Promise<unknown>>(undefined)
   const save = useCallback(
-    (next: EntityTypeAnswers) => {
+    (next: Answers) => {
       const saving = mutateAsync(next)
       inFlight.current = saving.catch(() => undefined)
       return saving
@@ -60,10 +70,10 @@ export function useEntityTypeSave(application: Application, onScreen: EntityType
   }
 }
 
-function useSaveMutation(id: string, onSaved: (application: Application) => void) {
+function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (answers: EntityTypeAnswers) => apiClient.send(endpoints.saveEntityType, answers, { params: { id } }),
+    mutationFn: (answers: Answers) => send(id, answers),
     onSuccess: (application) => {
       onSaved(application)
       queryClient.setQueryData(applicationQuery(id).queryKey, application)

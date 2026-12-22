@@ -12,12 +12,14 @@ function requestBodyOf(body: z.ZodType) {
 /** "/applications/:id" in OpenAPI's form: "/applications/{id}". */
 export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
 
-function parametersOf(path: string) {
-  return [...path.matchAll(PATH_PARAM)].map(([, name]) => ({ name, in: 'path', required: true, schema: { type: 'string' } }))
+function parametersOf(endpoint: Endpoint<unknown, unknown>) {
+  const parameter = (place: 'path' | 'query') => (name: string) => ({ name, in: place, required: true, schema: { type: 'string' } })
+  const inPath = [...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name)
+  return [...inPath.map(parameter('path')), ...(endpoint.query ?? []).map(parameter('query'))]
 }
 
 function operation(name: string, endpoint: Endpoint<unknown, unknown>) {
-  const parameters = parametersOf(endpoint.path)
+  const parameters = parametersOf(endpoint)
   return {
     operationId: name,
     summary: endpoint.summary,

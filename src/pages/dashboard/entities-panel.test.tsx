@@ -55,7 +55,7 @@ describe('Your entities', () => {
     await table()
 
     // Assert
-    expect(cells('Mu Trading')[2]).toBe('43%')
+    expect(cells('Mu Trading')[2]).toBe('29%')
     expect(cells('Lambda Pay')[2]).toBe('71%')
     expect(cells('Kappa Logistics')[2]).toBe('100%')
     expect(cells('Nu Ventures')[2]).toBe('—')

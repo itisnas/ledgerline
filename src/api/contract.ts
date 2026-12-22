@@ -194,6 +194,48 @@ export const EntityTypeAnswers = z
   .describe('Section 1, Entity type, as far as it has been answered. Answers that don’t apply to the chosen business are dropped.')
 export type EntityTypeAnswers = z.infer<typeof EntityTypeAnswers>
 
+/** Companies House search: fewer letters than this match too much to be useful. */
+export const COMPANY_SEARCH_MIN = 3
+export const COMPANY_SEARCH_LIMIT = 5
+
+export const Country = z.enum(['United Kingdom', 'Ireland', 'France', 'Germany', 'United States'])
+export type Country = z.infer<typeof Country>
+
+export const CompanyDetailsAnswers = z
+  .object({
+    country: Country.optional().describe('Country of incorporation. Only the United Kingdom has a register to search.'),
+    source: z
+      .enum(['Companies House', 'Entered'])
+      .optional()
+      .describe('Companies House: picked from the register, so the registered details are the register’s. Entered: typed by the client.'),
+    legalName: z.string().optional(),
+    companyNumber: z.string().optional(),
+    incorporatedOn: z.iso.date().optional(),
+    sicCode: z.string().optional().describe('E.g. "46900 · Non-specialised wholesale trade".'),
+    registeredAddress: z.string().optional(),
+    tradingName: z.string().optional().describe('The name customers know the business by.'),
+    tradingAddressSame: z.boolean().optional().describe('The trading address is the registered one. Taken as yes until answered.'),
+    tradingAddress: z.string().optional().describe('Only when it isn’t the registered address.'),
+    website: z.string().optional(),
+    phoneCode: z.string().optional().describe('The dialling code, e.g. "+44".'),
+    phoneNumber: z.string().optional(),
+  })
+  .describe('Section 2, Company details, as far as it has been answered.')
+export type CompanyDetailsAnswers = z.infer<typeof CompanyDetailsAnswers>
+
+export const RegisteredCompany = z
+  .object({
+    companyNumber: z.string(),
+    legalName: z.string(),
+    status: z.enum(['Active', 'Dissolved']),
+    incorporatedOn: z.iso.date(),
+    sicCode: z.string(),
+    registeredAddress: z.string(),
+    town: z.string(),
+  })
+  .describe('A company on the (mock) Companies House register.')
+export type RegisteredCompany = z.infer<typeof RegisteredCompany>
+
 const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
 export type ApplicationSection = z.infer<typeof ApplicationSection>
 
@@ -220,6 +262,7 @@ export const Application = z
     entityName: z.string(),
     kind: EntityKind.optional().describe('Absent until the Entity type section is done.'),
     entityType: EntityTypeAnswers,
+    companyDetails: CompanyDetailsAnswers,
     status: ApplicationStatus,
     startedAt: IsoDateTime,
     savedAt: IsoDateTime.describe('When the client last saved any section; when it was started, until then.'),
@@ -290,6 +333,8 @@ export type Endpoint<Result, Body = undefined> = {
   method: Method
   path: string
   summary: string
+  /** The query string's parameter names, e.g. ['q']. Each is required. */
+  query?: readonly string[]
   /** What the request body must be. Absent when it takes none. */
   body?: z.ZodType<Body>
   response: z.ZodType<Result>
@@ -387,6 +432,21 @@ export const endpoints = {
     summary: 'Save Section 1, Entity type, complete or not. 409 once the application is with compliance.',
     body: EntityTypeAnswers,
     response: Application,
+  } satisfies AnyEndpoint,
+  saveCompanyDetails: {
+    method: 'PUT',
+    path: '/applications/:id/sections/company-details',
+    summary:
+      'Save Section 2, Company details, complete or not. Picked from Companies House, the registered details are the register’s, whatever the body says. 400 for a company number not on the register; 409 once the application is with compliance.',
+    body: CompanyDetailsAnswers,
+    response: Application,
+  } satisfies AnyEndpoint,
+  searchCompaniesHouse: {
+    method: 'GET',
+    path: '/companies-house/search',
+    query: ['q'],
+    summary: `Companies on the register whose name or number matches q, at most ${COMPANY_SEARCH_LIMIT}. 400 if q is shorter than ${COMPANY_SEARCH_MIN} letters.`,
+    response: z.array(RegisteredCompany),
   } satisfies AnyEndpoint,
   activity: {
     method: 'GET',

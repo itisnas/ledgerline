@@ -6,16 +6,19 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  describedBy,
   className,
 }: {
   label: string
+  /** The ids of what describes the choice, e.g. its error. */
+  describedBy?: string
   value: T | undefined
   options: { value: T; label: string }[]
   onChange: (value: T) => void
   className?: string
 }) {
   return (
-    <div role="group" aria-label={label} className={cn('inline-flex gap-0.5 rounded-[9px] bg-neutral-bg p-0.5', className)}>
+    <div role="group" aria-label={label} aria-describedby={describedBy} className={cn('inline-flex gap-0.5 rounded-[9px] bg-neutral-bg p-0.5', className)}>
       {options.map((o) => (
         <button
           key={o.value}

@@ -8,7 +8,7 @@ export { Select, SelectValue } from '@/components/ui/select'
 export function SelectTrigger({ className, ...props }: ComponentProps<typeof ShadcnTrigger>) {
   return (
     <ShadcnTrigger
-      className={cn('rounded-lg border-control bg-surface px-2.5 text-table focus-visible:border-primary-text', className)}
+      className={cn('rounded-lg border-control bg-surface px-2.5 text-table focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0', className)}
       {...props}
     />
   )

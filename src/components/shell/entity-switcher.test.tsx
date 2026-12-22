@@ -63,7 +63,7 @@ describe('Entity switcher', () => {
       expect.stringMatching(/^TTheta Group/),
     ])
     const onboarding = within(screen.getByRole('list', { name: 'In onboarding' })).getAllByRole('link')
-    expect(onboarding.map((link) => link.textContent)).toEqual(['KKappa LogisticsIn review', 'LLambda PayAction required', 'MMu TradingDraft · 43%'])
+    expect(onboarding.map((link) => link.textContent)).toEqual(['KKappa LogisticsIn review', 'LLambda PayAction required', 'MMu TradingDraft · 29%'])
     const inactive = within(screen.getByRole('list', { name: 'Inactive' })).getAllByRole('link')
     expect(inactive.map((link) => link.textContent)).toEqual([
       'DDelta SolutionsInactive',

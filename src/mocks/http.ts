@@ -23,9 +23,24 @@ function reply<Result>(result: Result | Response) {
   return result instanceof Response ? result : Response.json(result)
 }
 
-/** A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values. */
+/**
+ * A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name`
+ * values and the endpoint's query parameters; a request missing one gets a 400.
+ */
 export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
-  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ params }) => reply(await resolve(asStrings(params))))
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
+    const query = queryOf(endpoint, request)
+    if (!query) return problem(400, 'The request doesn’t match the API', { errors: { query: `Needs ${endpoint.query?.join(', ')}` } })
+    return reply(await resolve({ ...asStrings(params), ...query }))
+  })
+}
+
+/** The endpoint's query parameters from the request's URL, or undefined if one is missing. */
+function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | undefined {
+  const search = new URL(request.url).searchParams
+  const names = endpoint.query ?? []
+  if (names.some((name) => !search.has(name))) return undefined
+  return Object.fromEntries(names.map((name) => [name, search.get(name) ?? '']))
 }
 
 /** MSW types a value as possibly an array or missing; the contract's paths give exactly one string each. */

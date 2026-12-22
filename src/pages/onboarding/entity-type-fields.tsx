@@ -1,15 +1,19 @@
 import { useId, type ReactNode } from 'react'
 import { InvestorType, LicenceType, Regulator, type EntityTypeAnswers } from '@/api/contract'
+import type { EntityTypeField } from '@/api/entity-type'
 import { Checkbox } from '@/components/checkbox'
-import { Field, FieldDescription, FieldLabel } from '@/components/field'
-import { Input } from '@/components/input'
+import { describedBy } from '@/components/described-by'
+import { FieldError } from '@/components/field'
 import { Segmented } from '@/components/segmented'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select'
+import { fieldId } from './field-id'
+import { ChoiceField, TextAnswer } from './section-fields'
 
 type FieldsProps = {
   entityName: string
   answers: EntityTypeAnswers
   onChange: (change: EntityTypeAnswers) => void
+  /** The message for a question while it needs fixing. */
+  problemOf: (field: EntityTypeField) => string | undefined
 }
 
 type ClientMoney = 'yes' | 'no'
@@ -25,19 +29,35 @@ function clientMoneyOf(holds: boolean | undefined): ClientMoney | undefined {
 }
 
 /** A fintech's regulatory details (canvas Entity type, Fintech). */
-export function LicenceFields({ entityName, answers, onChange }: FieldsProps) {
+export function LicenceFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
   return (
     <FollowUpCard title="Your licence" intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}>
-      <ChoiceField label="Licence type" options={LicenceType.options} value={answers.licenceType} onChange={(v) => onChange({ licenceType: LicenceType.parse(v) })} />
-      <ChoiceField label="Regulator" options={Regulator.options} value={answers.regulator} onChange={(v) => onChange({ regulator: Regulator.parse(v) })} />
+      <ChoiceField
+        field="licenceType"
+        label="Licence type"
+        options={LicenceType.options}
+        value={answers.licenceType}
+        onChange={(v) => onChange({ licenceType: LicenceType.parse(v) })}
+        error={problemOf('licenceType')}
+      />
+      <ChoiceField
+        field="regulator"
+        label="Regulator"
+        options={Regulator.options}
+        value={answers.regulator}
+        onChange={(v) => onChange({ regulator: Regulator.parse(v) })}
+        error={problemOf('regulator')}
+      />
       <TextAnswer
+        field="licenceNumber"
         label="Licence or firm reference number"
         help="As shown on the regulator’s register."
         value={answers.licenceNumber}
         onChange={(licenceNumber) => onChange({ licenceNumber })}
+        error={problemOf('licenceNumber')}
         mono
       />
-      <div className="flex flex-col gap-1.5">
+      <div id={fieldId('holdsClientMoney')} className="flex flex-col gap-1.5">
         {/* The buttons are a group named by this same question, so it is said once. */}
         <span aria-hidden="true" className="text-table font-medium">
           Do you hold client money?
@@ -47,24 +67,28 @@ export function LicenceFields({ entityName, answers, onChange }: FieldsProps) {
           options={CLIENT_MONEY}
           value={clientMoneyOf(answers.holdsClientMoney)}
           onChange={(v) => onChange({ holdsClientMoney: v === 'yes' })}
+          describedBy={describedBy(fieldId('holdsClientMoney'), undefined, problemOf('holdsClientMoney'))}
           className="h-[34px] self-start"
         />
+        {problemOf('holdsClientMoney') && <FieldError id={`${fieldId('holdsClientMoney')}-error`}>{problemOf('holdsClientMoney')}</FieldError>}
       </div>
     </FollowUpCard>
   )
 }
 
 /** A fund's administrator and investors. The canvas has no board for it; it follows the fintech card. */
-export function FundFields({ entityName, answers, onChange }: FieldsProps) {
+export function FundFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
   return (
     <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
       <TextAnswer
+        field="fundAdministrator"
         label="Fund administrator"
         help="The firm that keeps the fund’s books and investor records."
         value={answers.fundAdministrator}
         onChange={(fundAdministrator) => onChange({ fundAdministrator })}
+        error={problemOf('fundAdministrator')}
       />
-      <InvestorChoice value={answers.investorTypes ?? []} onChange={(investorTypes) => onChange({ investorTypes })} />
+      <InvestorChoice value={answers.investorTypes ?? []} onChange={(investorTypes) => onChange({ investorTypes })} error={problemOf('investorTypes')} />
     </FollowUpCard>
   )
 }
@@ -84,47 +108,13 @@ function FollowUpCard({ title, intro, children }: { title: string; intro: string
   )
 }
 
-type ChoiceFieldProps = { label: string; options: readonly string[]; value: string | undefined; onChange: (value: string) => void }
+type InvestorChoiceProps = { value: InvestorType[]; onChange: (value: InvestorType[]) => void; error: string | undefined }
 
-function ChoiceField({ label, options, value, onChange }: ChoiceFieldProps) {
-  const id = useId()
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select items={options.map((option) => ({ value: option, label: option }))} value={value ?? null} onValueChange={(v) => v && onChange(v)}>
-        <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder="Choose one" />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
-  )
-}
-
-type TextAnswerProps = { label: string; help: string; value: string | undefined; onChange: (value: string) => void; mono?: boolean }
-
-function TextAnswer({ label, help, value, onChange, mono }: TextAnswerProps) {
-  const id = useId()
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-describedby={`${id}-help`} className={mono ? 'font-mono' : undefined} />
-      <FieldDescription id={`${id}-help`}>{help}</FieldDescription>
-    </Field>
-  )
-}
-
-function InvestorChoice({ value, onChange }: { value: InvestorType[]; onChange: (value: InvestorType[]) => void }) {
+function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
   // In the options' order, so unticking and ticking again leaves the answer as it was.
   const toggle = (type: InvestorType, on: boolean) => onChange(InvestorType.options.filter((t) => (t === type ? on : value.includes(t))))
   return (
-    <fieldset className="col-span-2 flex flex-col gap-2">
+    <fieldset id={fieldId('investorTypes')} aria-describedby={describedBy(fieldId('investorTypes'), undefined, error)} className="col-span-2 flex flex-col gap-2">
       <legend className="mb-2 text-table font-medium">Who invests in it?</legend>
       <div className="grid grid-cols-2 gap-2">
         {InvestorType.options.map((type) => (
@@ -134,6 +124,7 @@ function InvestorChoice({ value, onChange }: { value: InvestorType[]; onChange: 
           </label>
         ))}
       </div>
+      {error && <FieldError id={`${fieldId('investorTypes')}-error`}>{error}</FieldError>}
     </fieldset>
   )
 }

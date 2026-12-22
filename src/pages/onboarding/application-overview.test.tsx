@@ -54,9 +54,9 @@ describe('Application overview, Draft', () => {
     await openOverview()
 
     // Assert
-    expect(screen.getByRole('img', { name: '43% of sections complete' })).toBeDefined()
-    expect(screen.getByRole('heading', { level: 2, name: '3 of 7 sections complete' })).toBeDefined()
-    expect(screen.getByText('3 complete · 2 in progress · 2 not started')).toBeDefined()
+    expect(screen.getByRole('img', { name: '29% of sections complete' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 2, name: '2 of 7 sections complete' })).toBeDefined()
+    expect(screen.getByText('2 complete · 2 in progress · 3 not started')).toBeDefined()
     const stages = within(screen.getByRole('list', { name: 'Application stages' })).getAllByRole('listitem')
     expect(stages.map((stage) => stage.textContent)).toEqual([
       '1DraftStarted 21/11/26',
@@ -132,7 +132,7 @@ describe('Application overview, Draft', () => {
     expect(within(contact).getByText('Elena Varga')).toBeDefined()
     expect(within(contact).getByRole('link', { name: 'onboarding@ledgerline.io' }).getAttribute('href')).toBe('mailto:onboarding@ledgerline.io')
     const next = within(screen.getByRole('region', { name: 'What happens next' })).getAllByRole('listitem')
-    expect(next[0].textContent).toBe('Finish the remaining 4 sections. Your progress is saved as you go.')
+    expect(next[0].textContent).toBe('Finish the remaining 5 sections. Your progress is saved as you go.')
   })
 
   it('a new entity starts at nothing done, with no type yet', async () => {
