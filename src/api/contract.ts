@@ -503,7 +503,7 @@ export const endpoints = {
     method: 'PUT',
     path: '/applications/:id/sections/company-details',
     summary:
-      'Save Section 2, Company details, complete or not. Picked from Companies House, the registered details are the register’s, whatever the body says. 400 for a company number not on the register; 409 once the application is with compliance.',
+      'Save Section 2, Company details, complete or not. Picked from Companies House, the registered details are the register’s, whatever the body says. 422 for a company number not on the register; 409 once the application is with compliance.',
     body: CompanyDetailsAnswers,
     response: Application,
   } satisfies AnyEndpoint,

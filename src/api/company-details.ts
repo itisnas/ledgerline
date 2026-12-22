@@ -62,12 +62,12 @@ export function changedCompanyDetails(on: CompanyDetailsAnswers, saved: CompanyD
   return shown.filter((field) => on[field] !== saved[field] || (field === 'phoneNumber' && on.phoneCode !== saved.phoneCode))
 }
 
-/** The registered details a pick from Companies House fills in: the register's, never the client's. */
 /** A country's answer, and outside the United Kingdom, which has the only register, that the details are entered. */
 export function answersForCountry(country: Country): CompanyDetailsAnswers {
   return country === 'United Kingdom' ? { country } : { country, source: 'Entered' }
 }
 
+/** The registered details a pick from Companies House fills in: the register's, never the client's. */
 export function registeredDetails(company: RegisteredCompany): CompanyDetailsAnswers {
   const { companyNumber, legalName, incorporatedOn, sicCode, registeredAddress } = company
   return { country: 'United Kingdom', source: 'Companies House', companyNumber, legalName, incorporatedOn, sicCode, registeredAddress }
