@@ -32,39 +32,81 @@ import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
 import { SubmitApplication } from '../submit-dialog'
 
-/** /onboarding/:appId, for each status. An approved application's screen arrives in slice 3.8. */
-export function ApplicationOverview({ application }: { application: Application }) {
-  const status = application.status
-  if (status === 'Approved') return <ApprovedLater application={application} />
-
-  const Overview = OVERVIEW[status]
-
-  return <Overview application={application} />
+/** The reference to copy, the entity type once chosen, and when it was last saved or submitted. */
+function HeaderFacts({ application, when }: { application: Application; when: string }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <CopyField value={application.reference} label="application ID" />
+      {application.kind && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{application.kind}</span>
+        </>
+      )}
+      <span aria-hidden="true">·</span>
+      <span>{when}</span>
+    </span>
+  )
 }
 
-type OverviewProps = { application: Application }
-
-/** Every status but Approved, which has its own screen. */
-type OverviewStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed' | 'Rejected'
-
-const OVERVIEW: Record<OverviewStatus, (props: OverviewProps) => ReactNode> = {
-  Draft: DraftOverview,
-  Submitted: SubmittedOverview,
-  'In review': InReviewOverview,
-  'More information needed': SentBackOverview,
-  Rejected: RejectedOverview,
+function ExploreBanking() {
+  return (
+    <IconTip label="The banking preview arrives in slice 4.6.">
+      <Button variant="secondary" disabled focusableWhenDisabled>
+        <Sparkles aria-hidden="true" className="size-4" />
+        Explore what you’ll get
+      </Button>
+    </IconTip>
+  )
 }
 
-function ApprovedLater({ application }: OverviewProps) {
+/** What an overview's status changes: its header's time, its stages, what happens next, and whether there's a banking preview. */
+type OverviewView = { when: string; stages: Stage[]; nextSteps: string[]; explore: boolean }
+
+type OverviewLayoutProps = {
+  application: Application
+  view: OverviewView
+  /** Under the header: what the status means for the client. */
+  banner?: ReactNode
+  /** Under the sections, e.g. the Submit row. */
+  children?: ReactNode
+}
+
+/** The header, progress, sections and end column every overview shares. */
+function OverviewLayout({ application, view, banner, children }: OverviewLayoutProps) {
   return (
     <>
-      <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
-      <Panel className="min-h-90" skeleton={null}>
-        <PanelEmpty title="Coming soon">The overview for an approved application arrives in slice 3.8.</PanelEmpty>
-      </Panel>
+      <PageHeader
+        title={application.entityName}
+        badge={<StatusBadge status={application.status} />}
+        subtitle={<HeaderFacts application={application} when={view.when} />}
+        actions={view.explore && <ExploreBanking />}
+      />
+      {banner}
+      <div className="overview-grid">
+        <div className="flex flex-col gap-4">
+          <ProgressCard application={application} stages={view.stages} />
+          <SectionCards application={application} />
+          {children}
+        </div>
+        <OverviewAside contact={application.contact} nextSteps={view.nextSteps} />
+      </div>
     </>
   )
 }
+
+/** Disabled until every section is done, and says why; then it asks before submitting. */
+function SubmitRow({ application }: { application: Application }) {
+  const allDone = sectionsComplete(application) === APPLICATION_SECTIONS
+
+  return (
+    <div className="flex items-center justify-end gap-3">
+      <SubmitApplication application={application} reason={allDone ? undefined : COMPLETE_ALL_SECTIONS} />
+    </div>
+  )
+}
+
+type OverviewProps = { application: Application }
 
 function DraftOverview({ application }: OverviewProps) {
   const view: OverviewView = {
@@ -78,6 +120,15 @@ function DraftOverview({ application }: OverviewProps) {
     <OverviewLayout application={application} view={view}>
       <SubmitRow application={application} />
     </OverviewLayout>
+  )
+}
+
+function InfoBanner({ children }: { children: ReactNode }) {
+  return (
+    <div className="info-banner">
+      <Clock aria-hidden="true" className="size-4 shrink-0 text-info" />
+      <span>{children}</span>
+    </div>
   )
 }
 
@@ -138,85 +189,34 @@ function RejectedOverview({ application }: OverviewProps) {
   return <OverviewLayout application={application} view={view} banner={<DecisionCard application={application} />} />
 }
 
-function InfoBanner({ children }: { children: ReactNode }) {
-  return (
-    <div className="info-banner">
-      <Clock aria-hidden="true" className="size-4 shrink-0 text-info" />
-      <span>{children}</span>
-    </div>
-  )
+/** Every status but Approved, which has its own screen. */
+type OverviewStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed' | 'Rejected'
+
+const OVERVIEW: Record<OverviewStatus, (props: OverviewProps) => ReactNode> = {
+  Draft: DraftOverview,
+  Submitted: SubmittedOverview,
+  'In review': InReviewOverview,
+  'More information needed': SentBackOverview,
+  Rejected: RejectedOverview,
 }
 
-/** What an overview's status changes: its header's time, its stages, what happens next, and whether there's a banking preview. */
-type OverviewView = { when: string; stages: Stage[]; nextSteps: string[]; explore: boolean }
-
-type OverviewLayoutProps = {
-  application: Application
-  view: OverviewView
-  /** Under the header: what the status means for the client. */
-  banner?: ReactNode
-  /** Under the sections, e.g. the Submit row. */
-  children?: ReactNode
-}
-
-/** The header, progress, sections and end column every overview shares. */
-function OverviewLayout({ application, view, banner, children }: OverviewLayoutProps) {
+function ApprovedLater({ application }: OverviewProps) {
   return (
     <>
-      <PageHeader
-        title={application.entityName}
-        badge={<StatusBadge status={application.status} />}
-        subtitle={<HeaderFacts application={application} when={view.when} />}
-        actions={view.explore && <ExploreBanking />}
-      />
-      {banner}
-      <div className="overview-grid">
-        <div className="flex flex-col gap-4">
-          <ProgressCard application={application} stages={view.stages} />
-          <SectionCards application={application} />
-          {children}
-        </div>
-        <OverviewAside contact={application.contact} nextSteps={view.nextSteps} />
-      </div>
+      <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
+      <Panel className="min-h-90" skeleton={null}>
+        <PanelEmpty title="Coming soon">The overview for an approved application arrives in slice 3.8.</PanelEmpty>
+      </Panel>
     </>
   )
 }
 
-/** The reference to copy, the entity type once chosen, and when it was last saved or submitted. */
-function HeaderFacts({ application, when }: { application: Application; when: string }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <CopyField value={application.reference} label="application ID" />
-      {application.kind && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{application.kind}</span>
-        </>
-      )}
-      <span aria-hidden="true">·</span>
-      <span>{when}</span>
-    </span>
-  )
-}
+/** /onboarding/:appId, for each status. An approved application's screen arrives in slice 3.8. */
+export function ApplicationOverview({ application }: { application: Application }) {
+  const status = application.status
+  if (status === 'Approved') return <ApprovedLater application={application} />
 
-function ExploreBanking() {
-  return (
-    <IconTip label="The banking preview arrives in slice 4.6.">
-      <Button variant="secondary" disabled focusableWhenDisabled>
-        <Sparkles aria-hidden="true" className="size-4" />
-        Explore what you’ll get
-      </Button>
-    </IconTip>
-  )
-}
+  const Overview = OVERVIEW[status]
 
-/** Disabled until every section is done, and says why; then it asks before submitting. */
-function SubmitRow({ application }: { application: Application }) {
-  const allDone = sectionsComplete(application) === APPLICATION_SECTIONS
-
-  return (
-    <div className="flex items-center justify-end gap-3">
-      <SubmitApplication application={application} reason={allDone ? undefined : COMPLETE_ALL_SECTIONS} />
-    </div>
-  )
+  return <Overview application={application} />
 }

@@ -18,46 +18,6 @@ import { usePeopleChange } from './use-people'
 
 type PersonCardProps = { application: Application; person: ApplicationPerson; onEdit: () => void }
 
-/** One person on the People section: who they are, their share and where their ID check is (canvas OnbS4People). */
-export function PersonCard({ application, person, onEdit }: PersonCardProps) {
-  const name = personName(person)
-  const nameId = useId()
-
-  return (
-    <article aria-labelledby={nameId} className="card person-card">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Avatar initials={initialsOf(name)} tone={person.isYou ? 'primary' : 'neutral'} size="default" />
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex items-baseline gap-1">
-            <h2 id={nameId} className="text-table font-semibold">
-              {name}
-            </h2>
-            {person.isYou && <span className="text-caption text-ink-muted">(you)</span>}
-          </div>
-          <ul aria-label="Roles" className="flex flex-wrap gap-1">
-            {person.roles.map((role) => (
-              <li key={role} className="role-tag">
-                {role}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <Detail label="Date of birth">{formatFullDate(person.dateOfBirth)}</Detail>
-      <Detail label="Ownership">{person.ownership === undefined ? <span className="text-ink-muted">—</span> : `${person.ownership}%`}</Detail>
-      <div className="flex flex-col items-start gap-0.5">
-        <span className="text-caption text-ink-muted">ID check</span>
-        <StatusBadge status={person.idCheck} />
-        {person.idCheckProblem && <span className="text-caption text-danger">{person.idCheckProblem}</span>}
-      </div>
-      <div className="flex items-center justify-end gap-1">
-        <CheckAction application={application} person={person} />
-        <PersonMenu application={application} person={person} onEdit={onEdit} />
-      </div>
-    </article>
-  )
-}
-
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col">
@@ -105,6 +65,31 @@ function CheckAction({ application, person }: { application: Application; person
   )
 }
 
+type RemoveDialogProps = { application: Application; person: ApplicationPerson; onClose: () => void }
+
+function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
+  const remove = usePeopleChange(application.id, () => apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }))
+  const name = personName(person)
+  const confirm = () => remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
+        <AlertDialogDescription>They come off the application, and so does their ID check.</AlertDialogDescription>
+        <div className="mt-2 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={confirm} loading={remove.isPending}>
+            Remove
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
 /** Edit, and Remove for anyone but you. */
 function PersonMenu({ application, person, onEdit }: PersonCardProps) {
   const [removing, setRemoving] = useState(false)
@@ -134,27 +119,42 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
   )
 }
 
-type RemoveDialogProps = { application: Application; person: ApplicationPerson; onClose: () => void }
-
-function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
-  const remove = usePeopleChange(application.id, () => apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }))
+/** One person on the People section: who they are, their share and where their ID check is (canvas OnbS4People). */
+export function PersonCard({ application, person, onEdit }: PersonCardProps) {
   const name = personName(person)
-  const confirm = () => remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+  const nameId = useId()
 
   return (
-    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
-      <AlertDialogContent>
-        <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-        <AlertDialogDescription>They come off the application, and so does their ID check.</AlertDialogDescription>
-        <div className="mt-2 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="destructive" onClick={confirm} loading={remove.isPending}>
-            Remove
-          </Button>
+    <article aria-labelledby={nameId} className="card person-card">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar initials={initialsOf(name)} tone={person.isYou ? 'primary' : 'neutral'} size="default" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex items-baseline gap-1">
+            <h2 id={nameId} className="text-table font-semibold">
+              {name}
+            </h2>
+            {person.isYou && <span className="text-caption text-ink-muted">(you)</span>}
+          </div>
+          <ul aria-label="Roles" className="flex flex-wrap gap-1">
+            {person.roles.map((role) => (
+              <li key={role} className="role-tag">
+                {role}
+              </li>
+            ))}
+          </ul>
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      </div>
+      <Detail label="Date of birth">{formatFullDate(person.dateOfBirth)}</Detail>
+      <Detail label="Ownership">{person.ownership === undefined ? <span className="text-ink-muted">—</span> : `${person.ownership}%`}</Detail>
+      <div className="flex flex-col items-start gap-0.5">
+        <span className="text-caption text-ink-muted">ID check</span>
+        <StatusBadge status={person.idCheck} />
+        {person.idCheckProblem && <span className="text-caption text-danger">{person.idCheckProblem}</span>}
+      </div>
+      <div className="flex items-center justify-end gap-1">
+        <CheckAction application={application} person={person} />
+        <PersonMenu application={application} person={person} onEdit={onEdit} />
+      </div>
+    </article>
   )
 }

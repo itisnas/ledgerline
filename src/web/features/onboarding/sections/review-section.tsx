@@ -37,28 +37,6 @@ const DECLARATION_TEXT: Record<Declaration, (entityName: string) => ReactNode> =
     'Nobody named in this application is a politically exposed person (PEP) or subject to sanctions, except as I’ve told Ledgerline.',
 }
 
-/** Section 7: every other section summed up, the three declarations, then Submit. */
-export function ReviewSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, DECLARATIONS_RULES)
-
-  return (
-    <SectionFrame
-      form={form}
-      primary={
-        <SubmitApplication
-          application={application}
-          sending={isSentBack(application) ? 'resubmit' : 'submit'}
-          reason={submitReason(application, form.answers)}
-          save={form.save.flush}
-        />
-      }
-    >
-      <ReviewSummary application={application} />
-      <Declarations entityName={application.entityName} answers={form.answers} onChange={form.update} />
-    </SectionFrame>
-  )
-}
-
 type DeclarationsProps = { entityName: string; answers: DeclarationsAnswers; onChange: (change: DeclarationsAnswers) => void }
 
 function Declarations({ entityName, answers, onChange }: DeclarationsProps) {
@@ -84,4 +62,26 @@ function submitReason(application: Application, answers: DeclarationsAnswers) {
   if (declarationsStatus(answers) !== 'Complete') return 'Confirm all three declarations to submit'
 
   return undefined
+}
+
+/** Section 7: every other section summed up, the three declarations, then Submit. */
+export function ReviewSection({ application }: { application: Application }) {
+  const form = useSectionForm(application, DECLARATIONS_RULES)
+
+  return (
+    <SectionFrame
+      form={form}
+      primary={
+        <SubmitApplication
+          application={application}
+          sending={isSentBack(application) ? 'resubmit' : 'submit'}
+          reason={submitReason(application, form.answers)}
+          save={form.save.flush}
+        />
+      }
+    >
+      <ReviewSummary application={application} />
+      <Declarations entityName={application.entityName} answers={form.answers} onChange={form.update} />
+    </SectionFrame>
+  )
 }

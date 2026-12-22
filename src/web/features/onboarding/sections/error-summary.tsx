@@ -13,6 +13,35 @@ type SummaryItem = {
 
 type ErrorSummaryProps = { items: SummaryItem[]; ref: RefObject<HTMLElement | null> }
 
+function headingFor(count: number) {
+  return count === 1 ? '1 thing needs fixing before you can continue' : `${plural(count, 'thing')} need fixing before you can continue`
+}
+
+/** Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take the click. */
+function goToField(event: React.MouseEvent, fieldId: string) {
+  event.preventDefault()
+  const field = document.getElementById(fieldId)
+  const control = field?.matches('input, button, textarea') ? field : field?.querySelector<HTMLElement>('input, button, textarea')
+  control?.focus()
+}
+
+function SummaryLink({ item }: { item: SummaryItem }) {
+  const Icon = item.icon
+
+  return (
+    <a href={`#${item.fieldId}`} className="error-summary-row" onClick={(event) => goToField(event, item.fieldId)}>
+      <span className="row-icon">
+        <Icon aria-hidden="true" className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="error-summary-field text-table font-semibold">{item.label}</span>
+        <span className="text-table text-ink-muted">{item.message}</span>
+      </span>
+      <ArrowDown aria-hidden="true" className="size-4 text-ink-muted" />
+    </a>
+  )
+}
+
 /**
  * What to fix before moving on, each linked to its field (canvas Company details, errors).
  * It takes focus when it appears, so a keyboard or screen reader user lands on it.
@@ -44,33 +73,4 @@ export function ErrorSummary({ items, ref }: ErrorSummaryProps) {
       </ul>
     </section>
   )
-}
-
-function headingFor(count: number) {
-  return count === 1 ? '1 thing needs fixing before you can continue' : `${plural(count, 'thing')} need fixing before you can continue`
-}
-
-function SummaryLink({ item }: { item: SummaryItem }) {
-  const Icon = item.icon
-
-  return (
-    <a href={`#${item.fieldId}`} className="error-summary-row" onClick={(event) => goToField(event, item.fieldId)}>
-      <span className="row-icon">
-        <Icon aria-hidden="true" className="size-4" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="error-summary-field text-table font-semibold">{item.label}</span>
-        <span className="text-table text-ink-muted">{item.message}</span>
-      </span>
-      <ArrowDown aria-hidden="true" className="size-4 text-ink-muted" />
-    </a>
-  )
-}
-
-/** Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take the click. */
-function goToField(event: React.MouseEvent, fieldId: string) {
-  event.preventDefault()
-  const field = document.getElementById(fieldId)
-  const control = field?.matches('input, button, textarea') ? field : field?.querySelector<HTMLElement>('input, button, textarea')
-  control?.focus()
 }

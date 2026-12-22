@@ -23,54 +23,6 @@ const STEPS = [
   { title: 'Banking unlocks', detail: 'Accounts, payments, FX and approvals for your business.' },
 ]
 
-/** `/?view=new-user`, where sign-up lands: what to do first, in place of the stat cards and entities table. */
-export function FirstTimeDashboard() {
-  return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-4">
-      <div className="flex flex-col gap-4">
-        <Welcome />
-        <HowItWorks />
-      </div>
-      <PreviewCard />
-    </div>
-  )
-}
-
-function Welcome() {
-  const { data: me } = useSuspenseQuery(meQuery())
-  const { reset } = useQueryErrorResetBoundary()
-
-  return (
-    <section aria-labelledby={WELCOME_HEADING_ID} className="card flex flex-col gap-5 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 id={WELCOME_HEADING_ID} className="font-serif text-page font-semibold tracking-[-0.01em]">
-          Welcome to Ledgerline, {firstName(me.name)}.
-        </h1>
-        <p className="text-table text-ink-muted">
-          Let’s get your business set up. Your application saves as you go, so you can stop and come back any time.
-        </p>
-      </div>
-      <Panel
-        label="Your application"
-        className="min-h-37 rounded-[10px] bg-paper shadow-none"
-        skeleton={<ApplicationSkeleton />}
-        what="your application"
-        onRetry={reset}
-      >
-        <FirstApplication />
-      </Panel>
-    </section>
-  )
-}
-
-function FirstApplication() {
-  const { data: entities } = useSuspenseQuery(entitiesQuery())
-  const application = entities.find(isApplication)
-  if (!application) return <PanelEmpty className="p-4" title="No application yet" />
-
-  return <ApplicationProgress application={application} />
-}
-
 function ApplicationProgress({ application }: { application: Entity }) {
   const done = application.sectionsComplete ?? 0
 
@@ -100,6 +52,14 @@ function ApplicationProgress({ application }: { application: Entity }) {
   )
 }
 
+function FirstApplication() {
+  const { data: entities } = useSuspenseQuery(entitiesQuery())
+  const application = entities.find(isApplication)
+  if (!application) return <PanelEmpty className="p-4" title="No application yet" />
+
+  return <ApplicationProgress application={application} />
+}
+
 /** Same rows, heights and gaps as ApplicationProgress. */
 function ApplicationSkeleton() {
   return (
@@ -122,6 +82,33 @@ function ApplicationSkeleton() {
       </div>
       <Skeleton className="h-8 w-44 rounded-lg" />
     </div>
+  )
+}
+
+function Welcome() {
+  const { data: me } = useSuspenseQuery(meQuery())
+  const { reset } = useQueryErrorResetBoundary()
+
+  return (
+    <section aria-labelledby={WELCOME_HEADING_ID} className="card flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-1">
+        <h1 id={WELCOME_HEADING_ID} className="font-serif text-page font-semibold tracking-[-0.01em]">
+          Welcome to Ledgerline, {firstName(me.name)}.
+        </h1>
+        <p className="text-table text-ink-muted">
+          Let’s get your business set up. Your application saves as you go, so you can stop and come back any time.
+        </p>
+      </div>
+      <Panel
+        label="Your application"
+        className="min-h-37 rounded-[10px] bg-paper shadow-none"
+        skeleton={<ApplicationSkeleton />}
+        what="your application"
+        onRetry={reset}
+      >
+        <FirstApplication />
+      </Panel>
+    </section>
   )
 }
 
@@ -174,5 +161,18 @@ function PreviewCard() {
         <span className="text-caption text-ink-muted">Coming soon</span>
       </div>
     </section>
+  )
+}
+
+/** `/?view=new-user`, where sign-up lands: what to do first, in place of the stat cards and entities table. */
+export function FirstTimeDashboard() {
+  return (
+    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-4">
+      <div className="flex flex-col gap-4">
+        <Welcome />
+        <HowItWorks />
+      </div>
+      <PreviewCard />
+    </div>
   )
 }

@@ -84,6 +84,32 @@ export function AppShell({ entity, children }: { entity?: ShellEntity; children:
   )
 }
 
+/** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
+function usePage() {
+  const router = useRouter()
+  const pageId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })
+  if (!pageId) return undefined
+
+  return router.routesById[pageId]
+}
+
+/** The opening page's own loading view, e.g. a section's title and save bar, if it has one. */
+export function PageLoading() {
+  const page = usePage()
+  if (!page) return null
+
+  // The root's and the entity's loading views hold this one, so drawing theirs here would never end:
+  // on an address that leads nowhere, or an entity that doesn't exist, the page is the root or the entity.
+  if (page.isRoot) return null
+
+  const loading = page.options.pendingComponent
+  // The starting shell holds this view, so the two refer to each other.
+  // oxlint-disable-next-line no-use-before-define
+  if (!loading || loading === StartingShell) return null
+
+  return createElement(loading)
+}
+
 /**
  * The shell while a page loads: on a refresh, or opening an entity whose code or data isn't here yet.
  * What needs no API draws at once (logo, nav, bell, theme toggle, footer), and so does what's already
@@ -110,28 +136,4 @@ export function StartingShell() {
       <PageLoading />
     </Shell>
   )
-}
-
-/** The opening page's own loading view, e.g. a section's title and save bar, if it has one. */
-export function PageLoading() {
-  const page = usePage()
-  if (!page) return null
-
-  // The root's and the entity's loading views hold this one, so drawing theirs here would never end:
-  // on an address that leads nowhere, or an entity that doesn't exist, the page is the root or the entity.
-  if (page.isRoot) return null
-
-  const loading = page.options.pendingComponent
-  if (!loading || loading === StartingShell) return null
-
-  return createElement(loading)
-}
-
-/** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
-function usePage() {
-  const router = useRouter()
-  const pageId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })
-  if (!pageId) return undefined
-
-  return router.routesById[pageId]
 }

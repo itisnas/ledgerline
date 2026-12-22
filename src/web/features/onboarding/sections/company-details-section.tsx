@@ -60,6 +60,22 @@ const NO_REGISTERED_DETAILS: CompanyDetailsAnswers = {
   registeredAddress: undefined,
 }
 
+function TradingAddressSame({ value, onChange }: { value: boolean; onChange: (same: boolean) => void }) {
+  const labelId = useId()
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id={labelId} className="text-table font-medium">
+        Trading address
+      </span>
+      <label className="flex h-8 items-center gap-2 text-table">
+        <Checkbox checked={value} onCheckedChange={onChange} aria-describedby={labelId} />
+        Same as registered address
+      </label>
+    </div>
+  )
+}
+
 /** Section 2: the company as Companies House holds it, then how it trades. */
 export function CompanyDetailsSection({ application }: { application: Application }) {
   const form = useSectionForm(application, COMPANY_DETAILS_RULES)
@@ -130,21 +146,5 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
         />
       </div>
     </SectionFrame>
-  )
-}
-
-function TradingAddressSame({ value, onChange }: { value: boolean; onChange: (same: boolean) => void }) {
-  const labelId = useId()
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span id={labelId} className="text-table font-medium">
-        Trading address
-      </span>
-      <label className="flex h-8 items-center gap-2 text-table">
-        <Checkbox checked={value} onCheckedChange={onChange} aria-describedby={labelId} />
-        Same as registered address
-      </label>
-    </div>
   )
 }

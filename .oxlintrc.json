@@ -12,6 +12,12 @@
       {
         "allowConstantExport": true
       }
+    ],
+    "no-use-before-define": [
+      "error",
+      {
+        "ignoreTypeReferences": false
+      }
     ]
   },
   "overrides": [
@@ -22,6 +28,14 @@
       ],
       "rules": {
         "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "src/web/components/ui/**"
+      ],
+      "rules": {
+        "no-use-before-define": "off"
       }
     },
     {

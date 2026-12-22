@@ -15,22 +15,6 @@ const DOT: Record<ActivityTone, string> = {
   neutral: '',
 }
 
-export function ActivityPanel() {
-  const { reset } = useQueryErrorResetBoundary()
-
-  return (
-    <Panel
-      labelledBy={HEADING_ID}
-      header={<ActivityHeader />}
-      skeleton={<ActivitySkeleton />}
-      what="recent activity"
-      onRetry={reset}
-    >
-      <ActivityList />
-    </Panel>
-  )
-}
-
 function ActivityHeader() {
   return (
     <div className="flex min-h-13 shrink-0 items-center border-b border-line px-4">
@@ -38,19 +22,6 @@ function ActivityHeader() {
         Recent activity
       </h2>
     </div>
-  )
-}
-
-function ActivityList() {
-  const { data: events } = useSuspenseQuery(activityQuery())
-  if (events.length === 0) return <PanelEmpty title="No activity yet" />
-
-  return (
-    <ol aria-labelledby={HEADING_ID} className="flex flex-col p-4">
-      {events.map((event) => (
-        <ActivityItem key={event.id} event={event} />
-      ))}
-    </ol>
   )
 }
 
@@ -66,6 +37,19 @@ function ActivityItem({ event }: { event: ActivityEvent }) {
         </span>
       </span>
     </li>
+  )
+}
+
+function ActivityList() {
+  const { data: events } = useSuspenseQuery(activityQuery())
+  if (events.length === 0) return <PanelEmpty title="No activity yet" />
+
+  return (
+    <ol aria-labelledby={HEADING_ID} className="flex flex-col p-4">
+      {events.map((event) => (
+        <ActivityItem key={event.id} event={event} />
+      ))}
+    </ol>
   )
 }
 
@@ -86,5 +70,21 @@ function ActivitySkeleton() {
         </div>
       ))}
     </div>
+  )
+}
+
+export function ActivityPanel() {
+  const { reset } = useQueryErrorResetBoundary()
+
+  return (
+    <Panel
+      labelledBy={HEADING_ID}
+      header={<ActivityHeader />}
+      skeleton={<ActivitySkeleton />}
+      what="recent activity"
+      onRetry={reset}
+    >
+      <ActivityList />
+    </Panel>
   )
 }

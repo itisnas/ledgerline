@@ -57,6 +57,104 @@ function useFrameState(state: 'loading' | 'ready' | 'error') {
   return rootRef
 }
 
+function SkeletonShown({ shownAtRef, children }: { shownAtRef: RefObject<number | null>; children: ReactNode }) {
+  const rootRef = useFrameState('loading')
+  useLayoutEffect(() => {
+    // Panel owns this ref; the skeleton stamps when it first appeared.
+    // oxlint-disable-next-line react/immutability
+    shownAtRef.current ??= performance.now()
+  }, [shownAtRef])
+
+  return (
+    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col">
+      {children}
+    </div>
+  )
+}
+
+function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
+  const rootRef = useFrameState('ready')
+
+  return (
+    <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-120')}>
+      {children}
+    </div>
+  )
+}
+
+function Reveal({
+  shownAtRef,
+  skeleton,
+  children,
+}: {
+  shownAtRef: RefObject<number | null>
+  skeleton: ReactNode
+  children: ReactNode
+}) {
+  // Read once, in the initializer, on the render where data first arrives: was a skeleton shown, and when?
+  // oxlint-disable-next-line react/refs
+  const [skeletonSince] = useState(() => shownAtRef.current)
+  const wasLoading = skeletonSince !== null
+  const [hold, setHold] = useState(() =>
+    skeletonSince === null ? 0 : Math.max(0, MIN_SKELETON_MS - (performance.now() - skeletonSince)),
+  )
+
+  useEffect(() => {
+    if (!hold) return
+
+    const t = setTimeout(() => setHold(0), hold)
+
+    return () => clearTimeout(t)
+  }, [hold])
+
+  if (hold) {
+    return (
+      <SkeletonShown shownAtRef={shownAtRef}>
+        {skeleton}
+      </SkeletonShown>
+    )
+  }
+
+  return (
+    <Ready fade={wasLoading}>
+      {children}
+    </Ready>
+  )
+}
+
+function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
+  const rootRef = useFrameState('error')
+
+  return (
+    <div ref={rootRef} role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
+      <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />
+      <p className="text-table text-ink-muted">We couldn’t load {what}.</p>
+      <Button variant="secondary" size="sm" onClick={onRetry}>
+        Retry
+      </Button>
+    </div>
+  )
+}
+
+type BoundaryProps = { what: string; onRetry?: () => void; children: ReactNode }
+
+class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  retry = () => {
+    this.props.onRetry?.()
+    this.setState({ failed: false })
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+
+    return <PanelError what={this.props.what} onRetry={this.retry} />
+  }
+}
+
 export function Panel({
   className,
   header,
@@ -104,101 +202,21 @@ export function Panel({
   )
 }
 
-function SkeletonShown({ shownAtRef, children }: { shownAtRef: RefObject<number | null>; children: ReactNode }) {
-  const rootRef = useFrameState('loading')
-  useLayoutEffect(() => {
-    // Panel owns this ref; the skeleton stamps when it first appeared.
-    // oxlint-disable-next-line react/immutability
-    shownAtRef.current ??= performance.now()
-  }, [shownAtRef])
-
+/** Line drawing in primary with one brass detail (canvas board 0). */
+function LedgerIllustration() {
   return (
-    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col">
-      {children}
-    </div>
-  )
-}
-
-function Reveal({
-  shownAtRef,
-  skeleton,
-  children,
-}: {
-  shownAtRef: RefObject<number | null>
-  skeleton: ReactNode
-  children: ReactNode
-}) {
-  // Read once, in the initializer, on the render where data first arrives: was a skeleton shown, and when?
-  // oxlint-disable-next-line react/refs
-  const [skeletonSince] = useState(() => shownAtRef.current)
-  const wasLoading = skeletonSince !== null
-  const [hold, setHold] = useState(() =>
-    skeletonSince === null ? 0 : Math.max(0, MIN_SKELETON_MS - (performance.now() - skeletonSince)),
-  )
-
-  useEffect(() => {
-    if (!hold) return
-
-    const t = setTimeout(() => setHold(0), hold)
-
-    return () => clearTimeout(t)
-  }, [hold])
-
-  if (hold) {
-    return (
-      <SkeletonShown shownAtRef={shownAtRef}>
-        {skeleton}
-      </SkeletonShown>
-    )
-  }
-
-  return (
-    <Ready fade={wasLoading}>
-      {children}
-    </Ready>
-  )
-}
-
-function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
-  const rootRef = useFrameState('ready')
-
-  return (
-    <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-120')}>
-      {children}
-    </div>
-  )
-}
-
-type BoundaryProps = { what: string; onRetry?: () => void; children: ReactNode }
-
-class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  retry = () => {
-    this.props.onRetry?.()
-    this.setState({ failed: false })
-  }
-  render() {
-    if (!this.state.failed) return this.props.children
-
-    return <PanelError what={this.props.what} onRetry={this.retry} />
-  }
-}
-
-function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
-  const rootRef = useFrameState('error')
-
-  return (
-    <div ref={rootRef} role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-      <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />
-      <p className="text-table text-ink-muted">We couldn’t load {what}.</p>
-      <Button variant="secondary" size="sm" onClick={onRetry}>
-        Retry
-      </Button>
-    </div>
+    <svg width="120" height="84" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+      <rect x="14" y="10" width="92" height="66" rx="6" stroke="var(--primary-text)" strokeWidth="1.5" />
+      <path d="M60 10v66" stroke="var(--primary-text)" strokeWidth="1.5" />
+      <path
+        d="M24 26h26M24 36h26M24 46h20M70 26h26M70 36h26M70 46h16"
+        stroke="var(--primary-text)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity=".5"
+      />
+      <path d="M70 58h18" stroke="var(--brass)" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
   )
 }
 
@@ -221,24 +239,6 @@ export function PanelEmpty({
       {children && <p className="max-w-[320px] text-table text-ink-muted">{children}</p>}
       {action}
     </div>
-  )
-}
-
-/** Line drawing in primary with one brass detail (canvas board 0). */
-function LedgerIllustration() {
-  return (
-    <svg width="120" height="84" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-      <rect x="14" y="10" width="92" height="66" rx="6" stroke="var(--primary-text)" strokeWidth="1.5" />
-      <path d="M60 10v66" stroke="var(--primary-text)" strokeWidth="1.5" />
-      <path
-        d="M24 26h26M24 36h26M24 46h20M70 26h26M70 36h26M70 46h16"
-        stroke="var(--primary-text)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity=".5"
-      />
-      <path d="M70 58h18" stroke="var(--brass)" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
   )
 }
 

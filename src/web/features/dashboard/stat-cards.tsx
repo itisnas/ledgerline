@@ -53,24 +53,6 @@ type StatCardsProps = {
   onFilter: (filter: EntityFilter | null) => void
 }
 
-export function StatCards({ filter, onFilter }: StatCardsProps) {
-  const { reset } = useQueryErrorResetBoundary()
-
-  return (
-    <div className="grid grid-cols-4 gap-4">
-      {CARDS.map((card) => (
-        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatSkeleton />} what="this count" onRetry={reset}>
-          <StatCard
-            card={card}
-            pressed={filter === card.filter}
-            onToggle={() => onFilter(filter === card.filter ? null : card.filter)}
-          />
-        </Panel>
-      ))}
-    </div>
-  )
-}
-
 function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolean; onToggle: () => void }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const counted = entities.filter((entity) => matches(entity, card.filter))
@@ -104,6 +86,24 @@ function StatSkeleton() {
       <span className="flex h-4 items-center">
         <Skeleton className="h-3 w-35" />
       </span>
+    </div>
+  )
+}
+
+export function StatCards({ filter, onFilter }: StatCardsProps) {
+  const { reset } = useQueryErrorResetBoundary()
+
+  return (
+    <div className="grid grid-cols-4 gap-4">
+      {CARDS.map((card) => (
+        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatSkeleton />} what="this count" onRetry={reset}>
+          <StatCard
+            card={card}
+            pressed={filter === card.filter}
+            onToggle={() => onFilter(filter === card.filter ? null : card.filter)}
+          />
+        </Panel>
+      ))}
     </div>
   )
 }

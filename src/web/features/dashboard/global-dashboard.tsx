@@ -10,6 +10,16 @@ import { EntitiesPanel } from './entities-panel'
 import type { EntityFilter } from './filters'
 import { StatCards } from './stat-cards'
 
+function Greeting() {
+  const { data: me } = useSuspenseQuery(meQuery())
+  const { data: entities, dataUpdatedAt } = useQuery(entitiesQuery())
+  // The subtitle is one line that never wraps, so "Last updated" arriving later shifts nothing.
+  const lastUpdated = entities ? ` Last updated ${formatDateTime(dataUpdatedAt)}.` : ''
+  const subtitle = `Here’s where things stand across your entities.${lastUpdated}`
+
+  return <PageHeader title={`Hello, ${firstName(me.name)}.`} subtitle={subtitle} />
+}
+
 export function GlobalDashboard() {
   const [filter, setFilter] = useState<EntityFilter | null>(null)
 
@@ -23,14 +33,4 @@ export function GlobalDashboard() {
       </div>
     </>
   )
-}
-
-function Greeting() {
-  const { data: me } = useSuspenseQuery(meQuery())
-  const { data: entities, dataUpdatedAt } = useQuery(entitiesQuery())
-  // The subtitle is one line that never wraps, so "Last updated" arriving later shifts nothing.
-  const lastUpdated = entities ? ` Last updated ${formatDateTime(dataUpdatedAt)}.` : ''
-  const subtitle = `Here’s where things stand across your entities.${lastUpdated}`
-
-  return <PageHeader title={`Hello, ${firstName(me.name)}.`} subtitle={subtitle} />
 }

@@ -19,6 +19,34 @@ type CompanySearchProps = {
 const id = fieldId('source')
 const HELP = `Type at least ${COMPANY_SEARCH_MIN} letters of its name, or its number.`
 
+/** For screen readers, once the results are in. */
+function foundText(count: number) {
+  return count === 1 ? '1 company found' : `${count} companies found`
+}
+
+/** What the list says when it has no companies to show. */
+function emptyText(typed: string, searching: boolean, failed: boolean) {
+  if (typed.trim().length < COMPANY_SEARCH_MIN) return `Type at least ${COMPANY_SEARCH_MIN} letters to search.`
+  if (failed) return 'We couldn’t search Companies House. Try again, or enter your details yourself.'
+  if (searching) return 'Searching Companies House…'
+
+  return `No companies match “${typed.trim()}”.`
+}
+
+function CompanyOption({ company }: { company: RegisteredCompany }) {
+  return (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-table font-semibold">{company.legalName}</span>
+        <span className="text-caption text-ink-muted">
+          <span className="font-mono">{company.companyNumber}</span> · Incorporated {formatFullDate(company.incorporatedOn)} · {company.town}
+        </span>
+      </span>
+      <ToneBadge tone={company.status === 'Active' ? 'success' : 'neutral'}>{company.status}</ToneBadge>
+    </>
+  )
+}
+
 /** "Find your company": Companies House matches from 3 letters, and a way out for a company it can't find. */
 export function CompanySearch({ error, onPick, onEnterYourself }: CompanySearchProps) {
   const [typed, setTyped] = useState('')
@@ -69,33 +97,5 @@ export function CompanySearch({ error, onPick, onEnterYourself }: CompanySearchP
         {tooShort || search.isFetching ? '' : foundText(results.length)}
       </span>
     </Field>
-  )
-}
-
-/** For screen readers, once the results are in. */
-function foundText(count: number) {
-  return count === 1 ? '1 company found' : `${count} companies found`
-}
-
-/** What the list says when it has no companies to show. */
-function emptyText(typed: string, searching: boolean, failed: boolean) {
-  if (typed.trim().length < COMPANY_SEARCH_MIN) return `Type at least ${COMPANY_SEARCH_MIN} letters to search.`
-  if (failed) return 'We couldn’t search Companies House. Try again, or enter your details yourself.'
-  if (searching) return 'Searching Companies House…'
-
-  return `No companies match “${typed.trim()}”.`
-}
-
-function CompanyOption({ company }: { company: RegisteredCompany }) {
-  return (
-    <>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-table font-semibold">{company.legalName}</span>
-        <span className="text-caption text-ink-muted">
-          <span className="font-mono">{company.companyNumber}</span> · Incorporated {formatFullDate(company.incorporatedOn)} · {company.town}
-        </span>
-      </span>
-      <ToneBadge tone={company.status === 'Active' ? 'success' : 'neutral'}>{company.status}</ToneBadge>
-    </>
   )
 }

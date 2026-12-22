@@ -1,4 +1,4 @@
-import { createFileRoute, linkOptions, notFound } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi, linkOptions, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/features/onboarding/api'
 import { sectionAt } from '@/web/features/onboarding/section-list'
@@ -6,6 +6,23 @@ import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-
 import { SectionPage } from '@/web/features/onboarding/sections/section-page'
 import { ApiError } from '@/web/api/client'
 import type { PageMeta } from '@/web/features/shell/route-meta'
+
+const routeApi = getRouteApi('/_app/onboarding/$appId/$step')
+
+function SectionLoading() {
+  const { appId, step } = routeApi.useParams()
+  const section = sectionAt(step)
+  if (!section) return null
+
+  return <SectionFrameLoading appId={appId} section={section} />
+}
+
+function SectionRoute() {
+  const { appId, step } = routeApi.useParams()
+  const { data: application } = useSuspenseQuery(applicationQuery(appId))
+
+  return <SectionPage application={application} step={step} />
+}
 
 export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   staticData: { title: 'Application section', trail: 'applications' },
@@ -26,18 +43,3 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   pendingComponent: SectionLoading,
   component: SectionRoute,
 })
-
-function SectionLoading() {
-  const { appId, step } = Route.useParams()
-  const section = sectionAt(step)
-  if (!section) return null
-
-  return <SectionFrameLoading appId={appId} section={section} />
-}
-
-function SectionRoute() {
-  const { appId, step } = Route.useParams()
-  const { data: application } = useSuspenseQuery(applicationQuery(appId))
-
-  return <SectionPage application={application} step={step} />
-}

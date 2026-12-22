@@ -22,6 +22,26 @@ function reply<Result>(result: Result | Response) {
   return result instanceof Response ? result : Response.json(result)
 }
 
+/** The endpoint's query parameters from the request's URL, or undefined if one is missing. */
+function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | undefined {
+  const search = new URL(request.url).searchParams
+  const names = endpoint.query ?? []
+  if (names.some((name) => !search.has(name))) return undefined
+
+  return Object.fromEntries(names.map((name) => [name, search.get(name) ?? '']))
+}
+
+function oneString(name: string, value: string | readonly string[] | undefined) {
+  if (typeof value !== 'string') throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
+
+  return value
+}
+
+/** MSW types a value as possibly an array or missing; the contract's paths give exactly one string each. */
+function asStrings(params: Record<string, string | readonly string[] | undefined>): PathParams {
+  return Object.fromEntries(Object.entries(params).map(([name, value]) => [name, oneString(name, value)]))
+}
+
 /**
  * A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name`
  * values and the endpoint's query parameters; a request missing one gets a 400.
@@ -33,26 +53,6 @@ export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: Path
 
     return reply(await resolve({ ...asStrings(params), ...query }))
   })
-}
-
-/** The endpoint's query parameters from the request's URL, or undefined if one is missing. */
-function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | undefined {
-  const search = new URL(request.url).searchParams
-  const names = endpoint.query ?? []
-  if (names.some((name) => !search.has(name))) return undefined
-
-  return Object.fromEntries(names.map((name) => [name, search.get(name) ?? '']))
-}
-
-/** MSW types a value as possibly an array or missing; the contract's paths give exactly one string each. */
-function asStrings(params: Record<string, string | readonly string[] | undefined>): PathParams {
-  return Object.fromEntries(Object.entries(params).map(([name, value]) => [name, oneString(name, value)]))
-}
-
-function oneString(name: string, value: string | readonly string[] | undefined) {
-  if (typeof value !== 'string') throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
-
-  return value
 }
 
 /** Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong. */

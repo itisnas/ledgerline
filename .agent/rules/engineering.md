@@ -101,6 +101,10 @@ Part of done. Target WCAG 2.2 AA.
 
 ## Readability
 The code is written for humans to read and follow.
+- Define before use: a function, constant, component or type sits above the code that uses it, so a file
+  reads top to bottom from its parts to what puts them together. `pnpm lint` checks it
+  (`no-use-before-define`); stock shadcn in `components/ui` is left as shipped. A route file's
+  components come before `Route`, so they read it through `getRouteApi('<route id>')`.
 - Small functions that do one thing. If a function needs a comment to explain its steps,
   split it into named steps instead.
 - Plain types: named object types and string unions. No conditional, mapped or deeply generic

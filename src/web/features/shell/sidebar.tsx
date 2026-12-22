@@ -59,6 +59,8 @@ function EntityTile({ name }: { name: string }) {
   )
 }
 
+export type Card = { name: string; caption: string }
+
 /** What the card shows: the entity's tile, name and caption. */
 function CardFace({ name, caption }: Card) {
   return (
@@ -137,8 +139,6 @@ function CardPlaceholder({ rail }: { rail: boolean }) {
     </span>
   )
 }
-
-export type Card = { name: string; caption: string }
 
 /** The entity card, which waits for `card`: it's missing while the entity's details load. */
 /** The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it. */

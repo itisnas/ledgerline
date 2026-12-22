@@ -52,6 +52,9 @@ export const identityAnswersOf = ({ document, front, back, selfieAt }: Identity)
 const isUntouched = (identity: Identity) =>
   identity.check === 'Not submitted' && Object.values(identityAnswersOf(identity)).every((answer) => answer === undefined)
 
+/** A passport has no back to upload. */
+export const needsBack = (document: IdentityDocument | undefined) => document !== undefined && SIDES[document].back !== undefined
+
 /** The answers that are kept: a passport has no back. */
 export function applicableIdentity(answers: IdentityAnswers): IdentityAnswers {
   const kept = IdentityAnswers.parse(answers)
@@ -85,9 +88,6 @@ export function identityProblems(answers: IdentityAnswers): FieldProblem<Identit
 
   return problems
 }
-
-/** A passport has no back to upload. */
-export const needsBack = (document: IdentityDocument | undefined) => document !== undefined && SIDES[document].back !== undefined
 
 /** Why the answers can't be changed or submitted now, or undefined when they can. */
 export function identityRefusal(identity: Identity): IdentityRefusal | undefined {

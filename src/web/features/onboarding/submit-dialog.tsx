@@ -41,6 +41,46 @@ type SubmitApplicationProps = {
   save?: () => Promise<unknown>
 }
 
+function useSendApplication(id: string, action: SendAction) {
+  const navigate = useNavigate()
+  const storeSaved = useStoreSavedApplication()
+
+  return useMutation({
+    mutationFn: () => action.send(id),
+    onSuccess: (sent) => {
+      storeSaved(sent)
+      void navigate({ to: '/onboarding/$appId', params: { appId: sent.id } })
+    },
+    onError: () => toast.error(action.failure),
+  })
+}
+
+type SubmitDialogProps = { application: Application; action: SendAction; open: boolean; onOpenChange: (open: boolean) => void }
+
+/** Asks before sending the application to compliance (canvas OnbS7Confirm). Submitted, it opens the overview. */
+function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogProps) {
+  const submit = useSendApplication(application.id, action)
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogTitle>
+          {action.question} {application.entityName}’s application?
+        </AlertDialogTitle>
+        <AlertDialogDescription>{action.description}</AlertDialogDescription>
+        <div className="mt-2 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={() => submit.mutate()} loading={submit.isPending}>
+            {action.button}
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
 /** "Submit application", with why it can't be pressed yet, and the question it asks before submitting. */
 export function SubmitApplication({ application, sending = 'submit', reason, save }: SubmitApplicationProps) {
   const [asking, setAsking] = useState(false)
@@ -70,44 +110,4 @@ export function SubmitApplication({ application, sending = 'submit', reason, sav
       <SubmitDialog application={application} action={SENDING[sending]} open={asking} onOpenChange={setAsking} />
     </>
   )
-}
-
-type SubmitDialogProps = { application: Application; action: SendAction; open: boolean; onOpenChange: (open: boolean) => void }
-
-/** Asks before sending the application to compliance (canvas OnbS7Confirm). Submitted, it opens the overview. */
-function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogProps) {
-  const submit = useSendApplication(application.id, action)
-
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogTitle>
-          {action.question} {application.entityName}’s application?
-        </AlertDialogTitle>
-        <AlertDialogDescription>{action.description}</AlertDialogDescription>
-        <div className="mt-2 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={() => submit.mutate()} loading={submit.isPending}>
-            {action.button}
-          </Button>
-        </div>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
-function useSendApplication(id: string, action: SendAction) {
-  const navigate = useNavigate()
-  const storeSaved = useStoreSavedApplication()
-
-  return useMutation({
-    mutationFn: () => action.send(id),
-    onSuccess: (sent) => {
-      storeSaved(sent)
-      void navigate({ to: '/onboarding/$appId', params: { appId: sent.id } })
-    },
-    onError: () => toast.error(action.failure),
-  })
 }

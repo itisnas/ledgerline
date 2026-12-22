@@ -22,6 +22,13 @@ import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus }
 import { identityStatus, type TrackedIdentity } from './identity'
 import { peopleStatus } from './people'
 
+/** Saving Documents: those on the entity type's checklist, and the section's status. */
+export function withDocuments<A extends Application>(application: A, answers: DocumentsAnswers): A {
+  const documents = applicableDocuments(answers, application.kind)
+
+  return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
+}
+
 /** Saving Entity type: the answers that apply, the kind they make, and the section's status. The kind sets the Documents checklist, so Documents is saved again against it. */
 export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
   const entityType = applicableAnswers(answers)
@@ -67,13 +74,6 @@ export function withBusinessProfile<A extends Application>(application: A, answe
 /** The application with new people, and the People section's status that follows from them. */
 export function withPeople<A extends Application>(application: A, people: A['people']): A {
   return withSectionStatus({ ...application, people }, 'People', peopleStatus(people))
-}
-
-/** Saving Documents: those on the entity type's checklist, and the section's status. */
-export function withDocuments<A extends Application>(application: A, answers: DocumentsAnswers): A {
-  const documents = applicableDocuments(answers, application.kind)
-
-  return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
 }
 
 /** Your identity check, and the Verify your identity status that follows from it. */

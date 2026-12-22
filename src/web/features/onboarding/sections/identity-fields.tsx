@@ -47,6 +47,56 @@ type UploadCardProps = {
   onChange: (file: UploadedFile) => void
 }
 
+/** Why a file was refused, or the tip for taking the photo until one is in. Always there, so a refusal is announced. */
+function UploadHint({ id, refused, uploaded }: { id: string; refused: string | undefined; uploaded: boolean }) {
+  if (refused) {
+    return (
+      <p id={id} aria-live="polite" className="text-table text-danger">
+        {refused}
+      </p>
+    )
+  }
+
+  return (
+    <p id={id} aria-live="polite" className="text-table text-ink-muted">
+      {uploaded ? '' : 'Make sure all four corners are visible.'}
+    </p>
+  )
+}
+
+/** Where the file goes: a click opens the picker; the card around it takes a drop. */
+function DropZone({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
+  return (
+    <div className="flex h-37.5 flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-control text-center">
+      <Upload aria-hidden="true" className="size-5 text-ink-muted" />
+      <span className="text-table">
+        <button type="button" className="link font-medium" onClick={() => inputRef.current?.click()}>
+          Choose a file
+        </button>{' '}
+        or drag it here
+      </span>
+      <span className="text-caption text-ink-muted">JPG, PNG or PDF, up to 10 MB</span>
+    </div>
+  )
+}
+
+/** A drawing of an ID card: the demo keeps no file contents to show (canvas OnbS5Identity). */
+function Thumbnail() {
+  return (
+    <div aria-hidden="true" className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper">
+      <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
+        <span className="h-17.5 w-13.5 rounded bg-[#B9D3C8]" />
+        <span className="flex flex-1 flex-col gap-1.5">
+          <span className="h-2 w-4/5 rounded-[3px] bg-[#9DBDB0]" />
+          <span className="h-1.5 w-3/5 rounded-[3px] bg-[#C4D9D0]" />
+          <span className="h-1.5 w-[70%] rounded-[3px] bg-[#C4D9D0]" />
+          <span className="h-1.5 w-1/2 rounded-[3px] bg-[#C4D9D0]" />
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /** One side of the document: a drop zone until a file is chosen, then a thumbnail with its name, size and Replace. A file can be dropped on either. */
 export function UploadCard({ label, file, onChange }: UploadCardProps) {
   const labelId = useId()
@@ -102,57 +152,29 @@ export function UploadCard({ label, file, onChange }: UploadCardProps) {
   )
 }
 
-/** Why a file was refused, or the tip for taking the photo until one is in. Always there, so a refusal is announced. */
-function UploadHint({ id, refused, uploaded }: { id: string; refused: string | undefined; uploaded: boolean }) {
-  if (refused) {
-    return (
-      <p id={id} aria-live="polite" className="text-table text-danger">
-        {refused}
-      </p>
-    )
-  }
-
-  return (
-    <p id={id} aria-live="polite" className="text-table text-ink-muted">
-      {uploaded ? '' : 'Make sure all four corners are visible.'}
-    </p>
-  )
-}
-
-/** Where the file goes: a click opens the picker; the card around it takes a drop. */
-function DropZone({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
-  return (
-    <div className="flex h-37.5 flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-control text-center">
-      <Upload aria-hidden="true" className="size-5 text-ink-muted" />
-      <span className="text-table">
-        <button type="button" className="link font-medium" onClick={() => inputRef.current?.click()}>
-          Choose a file
-        </button>{' '}
-        or drag it here
-      </span>
-      <span className="text-caption text-ink-muted">JPG, PNG or PDF, up to 10 MB</span>
-    </div>
-  )
-}
-
-/** A drawing of an ID card: the demo keeps no file contents to show (canvas OnbS5Identity). */
-function Thumbnail() {
-  return (
-    <div aria-hidden="true" className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper">
-      <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
-        <span className="h-17.5 w-13.5 rounded bg-[#B9D3C8]" />
-        <span className="flex flex-1 flex-col gap-1.5">
-          <span className="h-2 w-4/5 rounded-[3px] bg-[#9DBDB0]" />
-          <span className="h-1.5 w-3/5 rounded-[3px] bg-[#C4D9D0]" />
-          <span className="h-1.5 w-[70%] rounded-[3px] bg-[#C4D9D0]" />
-          <span className="h-1.5 w-1/2 rounded-[3px] bg-[#C4D9D0]" />
-        </span>
-      </div>
-    </div>
-  )
-}
-
 type SelfieCardProps = { selfieAt: string | undefined; onCapture: () => void; onRetake: () => void }
+
+/** The camera's view: dark, with the oval to fit your face in, and the placeholder picture once taken. */
+function CameraView({ captured }: { captured: boolean }) {
+  return (
+    <div aria-hidden="true" className="relative grid h-60 place-items-center overflow-hidden rounded-xl bg-[#1E2226]">
+      <div className="mb-5 grid h-44 w-35 place-items-end overflow-hidden rounded-[50%] border-[3px] border-[#D6CCE0] shadow-[0_0_0_999px_rgba(15,17,19,.55)]">
+        {captured && (
+          <svg viewBox="0 0 140 176" className="size-full">
+            <rect width="140" height="176" fill="#8A93A0" />
+            <circle cx="70" cy="70" r="34" fill="#D8C3A8" />
+            <path d="M14 176c4-40 28-58 56-58s52 18 56 58z" fill="#3D4652" />
+          </svg>
+        )}
+      </div>
+      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">{captured ? 'Picture taken' : 'Fit your face inside the oval'}</span>
+      <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
+        <span className="size-1.5 rounded-full bg-[#F2776B]" />
+        Camera on
+      </span>
+    </div>
+  )
+}
 
 /** "2. A quick selfie": a mock camera with an oval frame. Capture takes a placeholder picture (spec: Verify your identity). */
 export function SelfieCard({ selfieAt, onCapture, onRetake }: SelfieCardProps) {
@@ -183,28 +205,6 @@ export function SelfieCard({ selfieAt, onCapture, onRetake }: SelfieCardProps) {
           <span className="text-caption text-ink-muted">We only use your selfie to check it matches your ID.</span>
         </div>
       </div>
-    </div>
-  )
-}
-
-/** The camera's view: dark, with the oval to fit your face in, and the placeholder picture once taken. */
-function CameraView({ captured }: { captured: boolean }) {
-  return (
-    <div aria-hidden="true" className="relative grid h-60 place-items-center overflow-hidden rounded-xl bg-[#1E2226]">
-      <div className="mb-5 grid h-44 w-35 place-items-end overflow-hidden rounded-[50%] border-[3px] border-[#D6CCE0] shadow-[0_0_0_999px_rgba(15,17,19,.55)]">
-        {captured && (
-          <svg viewBox="0 0 140 176" className="size-full">
-            <rect width="140" height="176" fill="#8A93A0" />
-            <circle cx="70" cy="70" r="34" fill="#D8C3A8" />
-            <path d="M14 176c4-40 28-58 56-58s52 18 56 58z" fill="#3D4652" />
-          </svg>
-        )}
-      </div>
-      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">{captured ? 'Picture taken' : 'Fit your face inside the oval'}</span>
-      <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
-        <span className="size-1.5 rounded-full bg-[#F2776B]" />
-        Camera on
-      </span>
     </div>
   )
 }

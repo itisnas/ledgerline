@@ -21,6 +21,18 @@ declare module '@tanstack/react-router' {
 /** Pages a signed-out visitor may open. The design system is a presenter tool with no user data. */
 const PUBLIC_PATHS = ['/sign-in', '/sign-up', '/verify-email', '/forgot-password', '/mfa', '/design-system']
 
+/**
+ * While the session or the page loads. The shell draws at once, and goes as soon as it's ready: it is the shell
+ * itself, so there's no flicker to hide. The root waits while any page below it loads, so a page you open
+ * signed out (verify email, two-step verification) gets its own loading view alone, never the app's shell.
+ */
+function RootLoading() {
+  const pathname = useLocation({ select: (location) => location.pathname })
+  if (PUBLIC_PATHS.includes(pathname)) return <PageLoading />
+
+  return <StartingShell />
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Critical data: the session decides the shell, so it is in cache before the first frame.
   beforeLoad: async ({ context, location }) => {
@@ -37,15 +49,3 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     </AppShell>
   ),
 })
-
-/**
- * While the session or the page loads. The shell draws at once, and goes as soon as it's ready: it is the shell
- * itself, so there's no flicker to hide. The root waits while any page below it loads, so a page you open
- * signed out (verify email, two-step verification) gets its own loading view alone, never the app's shell.
- */
-function RootLoading() {
-  const pathname = useLocation({ select: (location) => location.pathname })
-  if (PUBLIC_PATHS.includes(pathname)) return <PageLoading />
-
-  return <StartingShell />
-}

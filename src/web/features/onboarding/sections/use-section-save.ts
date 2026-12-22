@@ -29,6 +29,29 @@ export type SectionSave = {
   flush: () => Promise<Application>
 }
 
+/** After a save: the application as saved, and the lists that show it (Applications, entities) fetched again. */
+export function useStoreSavedApplication() {
+  const queryClient = useQueryClient()
+
+  return (application: Application) => {
+    queryClient.setQueryData(applicationQuery(application.id).queryKey, application)
+    void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
+    void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
+  }
+}
+
+function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
+  const storeSaved = useStoreSavedApplication()
+
+  return useMutation({
+    mutationFn: (answers: Answers) => send(id, answers),
+    onSuccess: (application) => {
+      onSaved(application)
+      storeSaved(application)
+    },
+  })
+}
+
 /** Saves a section's answers a moment after they change, and on demand. */
 export function useSectionSave<Answers>(application: Application, onScreen: Answers, section: SectionAnswers<Answers>): SectionSave {
   const [saved, setSaved] = useState(application)
@@ -71,28 +94,5 @@ export function useSectionSave<Answers>(application: Application, onScreen: Answ
 
       return unsaved === 0 ? saved : save(answers)
     },
-  }
-}
-
-function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
-  const storeSaved = useStoreSavedApplication()
-
-  return useMutation({
-    mutationFn: (answers: Answers) => send(id, answers),
-    onSuccess: (application) => {
-      onSaved(application)
-      storeSaved(application)
-    },
-  })
-}
-
-/** After a save: the application as saved, and the lists that show it (Applications, entities) fetched again. */
-export function useStoreSavedApplication() {
-  const queryClient = useQueryClient()
-
-  return (application: Application) => {
-    queryClient.setQueryData(applicationQuery(application.id).queryKey, application)
-    void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
-    void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
   }
 }

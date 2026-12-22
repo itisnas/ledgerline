@@ -17,6 +17,58 @@ function requestsTitle(open: number) {
   return `We need ${plural(open, 'more thing')} before we can finish our review`
 }
 
+/** A request is a warning: the review waits on it. A decision is final, so danger. */
+const NOTE_ICON: Record<'warning' | 'danger', string> = {
+  warning: 'bg-warning-bg text-warning',
+  danger: 'bg-danger-bg text-danger',
+}
+
+type NoteCardProps = {
+  label: string
+  tone: 'warning' | 'danger'
+  icon: LucideIcon
+  title: string
+  caption: string
+  badge: ReactNode
+  children: ReactNode
+}
+
+function NoteCard({ label, tone, icon: Icon, title, caption, badge, children }: NoteCardProps) {
+  return (
+    <section aria-label={label} className="card overflow-hidden">
+      <div className="flex items-start gap-3 p-4">
+        <span className={cn('icon-tile', NOTE_ICON[tone])}>
+          <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="text-card-title font-semibold">{title}</h2>
+          <span className="text-caption text-ink-muted">{caption}</span>
+        </div>
+        {badge}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+type NoteRowProps = { icon: LucideIcon; title: string; text: string; children: ReactNode }
+
+/** One item under a note: what it's about, in compliance's words, and what to do about it. */
+function NoteRow({ icon: Icon, title, text, children }: NoteRowProps) {
+  return (
+    <div className="note-row">
+      <span className="row-icon">
+        <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-table">
+        <span className="font-semibold">{title}</span>
+        <span className="text-ink-muted">{text}</span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
 /** What compliance sent back, in their words, each linking to its section (canvas OnbMoreInfo). */
 export function RequestsCard({ application }: { application: Application }) {
   const open = openRequests(application)
@@ -68,57 +120,5 @@ export function DecisionCard({ application }: { application: Application }) {
         </a>
       </NoteRow>
     </NoteCard>
-  )
-}
-
-/** A request is a warning: the review waits on it. A decision is final, so danger. */
-const NOTE_ICON: Record<'warning' | 'danger', string> = {
-  warning: 'bg-warning-bg text-warning',
-  danger: 'bg-danger-bg text-danger',
-}
-
-type NoteCardProps = {
-  label: string
-  tone: 'warning' | 'danger'
-  icon: LucideIcon
-  title: string
-  caption: string
-  badge: ReactNode
-  children: ReactNode
-}
-
-function NoteCard({ label, tone, icon: Icon, title, caption, badge, children }: NoteCardProps) {
-  return (
-    <section aria-label={label} className="card overflow-hidden">
-      <div className="flex items-start gap-3 p-4">
-        <span className={cn('icon-tile', NOTE_ICON[tone])}>
-          <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="text-card-title font-semibold">{title}</h2>
-          <span className="text-caption text-ink-muted">{caption}</span>
-        </div>
-        {badge}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-type NoteRowProps = { icon: LucideIcon; title: string; text: string; children: ReactNode }
-
-/** One item under a note: what it's about, in compliance's words, and what to do about it. */
-function NoteRow({ icon: Icon, title, text, children }: NoteRowProps) {
-  return (
-    <div className="note-row">
-      <span className="row-icon">
-        <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-table">
-        <span className="font-semibold">{title}</span>
-        <span className="text-ink-muted">{text}</span>
-      </div>
-      {children}
-    </div>
   )
 }

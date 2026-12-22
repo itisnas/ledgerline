@@ -35,18 +35,18 @@ export function questionsFor(business: BusinessKind | undefined): Field[] {
   return business ? ['business', ...FOLLOW_UPS[business]] : ['business']
 }
 
-/** Only the answers that apply to the chosen business: switching away from Fintech drops its licence. */
-export function applicableAnswers(answers: EntityTypeAnswers): EntityTypeAnswers {
-  const kept = questionsFor(answers.business).filter((field) => isAnswered(answers[field]))
-
-  return Object.fromEntries(kept.map((field) => [field, answers[field]]))
-}
-
 function isAnswered(value: EntityTypeAnswers[Field]) {
   if (typeof value === 'string') return value.trim() !== ''
   if (Array.isArray(value)) return value.length > 0
 
   return value !== undefined
+}
+
+/** Only the answers that apply to the chosen business: switching away from Fintech drops its licence. */
+export function applicableAnswers(answers: EntityTypeAnswers): EntityTypeAnswers {
+  const kept = questionsFor(answers.business).filter((field) => isAnswered(answers[field]))
+
+  return Object.fromEntries(kept.map((field) => [field, answers[field]]))
 }
 
 const UNANSWERED: Record<Field, string> = {

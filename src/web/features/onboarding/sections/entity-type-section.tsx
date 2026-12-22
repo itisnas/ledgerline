@@ -41,33 +41,6 @@ const QUESTIONS: Record<EntityTypeField, { label: string; icon: LucideIcon }> = 
   investorTypes: { label: 'Who invests in it', icon: Users },
 }
 
-/** Section 1: what kind of business it is, which decides what the later sections ask. */
-export function EntityTypeSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, ENTITY_TYPE_RULES)
-  const { answers, update, problemOf } = form
-  const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
-
-  return (
-    <SectionFrame form={form}>
-      <ErrorSummary items={summary} ref={form.summaryRef} />
-      <BusinessChoice
-        entityName={application.entityName}
-        value={answers.business}
-        onChange={(business) => update({ business })}
-        error={problemOf('business')}
-      />
-      {answers.business === 'Fintech' && <LicenceFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />}
-      {answers.business === 'Fund or holding company' && (
-        <FundFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />
-      )}
-      <p className="info-banner">
-        <Info aria-hidden="true" className="size-4 shrink-0 text-info" />
-        Changing this later resets the sections that depend on it, such as People and Documents.
-      </p>
-    </SectionFrame>
-  )
-}
-
 type BusinessChoiceProps = {
   entityName: string
   value: BusinessKind | undefined
@@ -101,5 +74,32 @@ function BusinessChoice({ entityName, value, onChange, error }: BusinessChoicePr
         ))}
       </RadioCards>
     </div>
+  )
+}
+
+/** Section 1: what kind of business it is, which decides what the later sections ask. */
+export function EntityTypeSection({ application }: { application: Application }) {
+  const form = useSectionForm(application, ENTITY_TYPE_RULES)
+  const { answers, update, problemOf } = form
+  const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+
+  return (
+    <SectionFrame form={form}>
+      <ErrorSummary items={summary} ref={form.summaryRef} />
+      <BusinessChoice
+        entityName={application.entityName}
+        value={answers.business}
+        onChange={(business) => update({ business })}
+        error={problemOf('business')}
+      />
+      {answers.business === 'Fintech' && <LicenceFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />}
+      {answers.business === 'Fund or holding company' && (
+        <FundFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />
+      )}
+      <p className="info-banner">
+        <Info aria-hidden="true" className="size-4 shrink-0 text-info" />
+        Changing this later resets the sections that depend on it, such as People and Documents.
+      </p>
+    </SectionFrame>
   )
 }

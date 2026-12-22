@@ -25,43 +25,10 @@ import { IconTip } from '@/web/components/icon-tip'
 
 type CardProps = { application: OpenApplication }
 
-/** One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks. */
-export function ApplicationCard({ application }: CardProps) {
-  const needsYou = application.status === 'More information needed'
-  const headingId = `application-${application.id}`
+function firstUnfinishedStep(application: Application) {
+  const section = application.sections.find((s) => s.status !== 'Complete') ?? application.sections[0]
 
-  return (
-    <article aria-labelledby={headingId} className={cn('card overflow-hidden', needsYou && 'border-warning')}>
-      <CardHeader application={application} headingId={headingId} />
-      <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.95fr)] max-[1359px]:grid-cols-2">
-        <Progress application={application} />
-        <WhatsLeft application={application} />
-        <IdChecks people={application.people} />
-      </div>
-      <ContactFooter contact={application.contact} />
-    </article>
-  )
-}
-
-function CardHeader({ application, headingId }: CardProps & { headingId: string }) {
-  const subtitle = [application.reference, application.kind].filter(Boolean).join(' · ')
-
-  return (
-    <div className="flex items-center gap-3 border-b border-line px-4.5 py-3.5">
-      <ClipboardList aria-hidden="true" className="size-4 text-ink-muted" />
-      <div className="flex flex-col gap-px">
-        <div className="flex items-center gap-2">
-          <h3 id={headingId} className="text-[15px] leading-5 font-semibold">
-            {application.entityName}
-          </h3>
-          <StatusBadge status={application.status} />
-        </div>
-        <span className="text-caption text-ink-muted">{subtitle}</span>
-      </div>
-      <span className="flex-1" />
-      <CardActions application={application} />
-    </div>
-  )
+  return SECTIONS[section.name].step
 }
 
 /** Overview is always there; the main action depends on whose move it is. */
@@ -94,35 +61,23 @@ function CardActions({ application }: CardProps) {
   )
 }
 
-function firstUnfinishedStep(application: Application) {
-  const section = application.sections.find((s) => s.status !== 'Complete') ?? application.sections[0]
-
-  return SECTIONS[section.name].step
-}
-
-function Progress({ application }: CardProps) {
-  const { data: me } = useSuspenseQuery(meQuery())
-  // The board shows one letter for "You", as the top bar's avatar does.
-  const waiting = waitingOnOf(application, me.name.charAt(0))
-  const warning = application.status === 'More information needed'
+function CardHeader({ application, headingId }: CardProps & { headingId: string }) {
+  const subtitle = [application.reference, application.kind].filter(Boolean).join(' · ')
 
   return (
-    <div className="flex flex-col gap-4 border-e border-line px-4.5 py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">
-      <ol aria-label="Stages" className="flex items-start">
-        {stagesOf(application).map((stage, i, all) => (
-          <StageStep key={stage.label} stage={stage} last={i === all.length - 1} warning={warning} />
-        ))}
-      </ol>
-      <div className="mt-auto flex flex-col gap-1.5">
-        <span className="text-caption font-medium text-ink-muted">Waiting on</span>
-        <div className="flex items-start gap-2.5">
-          <Avatar initials={waiting.initials} tone={waiting.tone} className="size-7" />
-          <div className="flex flex-col gap-0.5">
-            <span className="text-table font-semibold">{waiting.who}</span>
-            <span className="text-caption text-ink-muted">{waiting.detail}</span>
-          </div>
+    <div className="flex items-center gap-3 border-b border-line px-4.5 py-3.5">
+      <ClipboardList aria-hidden="true" className="size-4 text-ink-muted" />
+      <div className="flex flex-col gap-px">
+        <div className="flex items-center gap-2">
+          <h3 id={headingId} className="text-[15px] leading-5 font-semibold">
+            {application.entityName}
+          </h3>
+          <StatusBadge status={application.status} />
         </div>
+        <span className="text-caption text-ink-muted">{subtitle}</span>
       </div>
+      <span className="flex-1" />
+      <CardActions application={application} />
     </div>
   )
 }
@@ -166,6 +121,33 @@ function StageStep({ stage, last, warning }: { stage: Stage; last: boolean; warn
   )
 }
 
+function Progress({ application }: CardProps) {
+  const { data: me } = useSuspenseQuery(meQuery())
+  // The board shows one letter for "You", as the top bar's avatar does.
+  const waiting = waitingOnOf(application, me.name.charAt(0))
+  const warning = application.status === 'More information needed'
+
+  return (
+    <div className="flex flex-col gap-4 border-e border-line px-4.5 py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">
+      <ol aria-label="Stages" className="flex items-start">
+        {stagesOf(application).map((stage, i, all) => (
+          <StageStep key={stage.label} stage={stage} last={i === all.length - 1} warning={warning} />
+        ))}
+      </ol>
+      <div className="mt-auto flex flex-col gap-1.5">
+        <span className="text-caption font-medium text-ink-muted">Waiting on</span>
+        <div className="flex items-start gap-2.5">
+          <Avatar initials={waiting.initials} tone={waiting.tone} className="size-7" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-table font-semibold">{waiting.who}</span>
+            <span className="text-caption text-ink-muted">{waiting.detail}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Column({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col gap-0.5 px-4.5 py-3.5', className)}>
@@ -173,71 +155,6 @@ function Column({ title, children, className }: { title: string; children: React
       {children}
     </div>
   )
-}
-
-function WhatsLeft({ application }: CardProps) {
-  if (application.status === 'More information needed') return <Requests application={application} />
-  if (application.status === 'Draft') return <SectionsLeft application={application} />
-
-  return (
-    <Column title="What’s left" className="border-e border-line">
-      <div className="flex flex-col gap-2 border-t border-line py-2.5">
-        <span className="text-table font-medium">Nothing for you to do</span>
-        <span className="text-caption text-ink-muted">
-          All {APPLICATION_SECTIONS} sections are complete. If compliance needs anything, we’ll email you and it appears here.
-        </span>
-      </div>
-      <p className="flex items-start gap-2 rounded-lg bg-paper px-3 py-2.5 text-caption text-ink-muted">
-        <Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-        Need a date? Ask {firstName(application.contact.name)}, who can see where the review is up to.
-      </p>
-    </Column>
-  )
-}
-
-function Requests({ application }: CardProps) {
-  return (
-    <Column title={`What’s left · ${plural(application.requests.length, 'request')}`} className="border-e border-line">
-      {application.requests.map((request) => (
-        <Row key={request.section} title={request.section} detail={`“${request.message}”`}>
-          <SectionLink application={application} section={request.section} label={`Go to ${request.section}`} />
-        </Row>
-      ))}
-      <p className="border-t border-line pt-2 text-caption text-ink-muted">
-        Then resubmit from the overview. Usually reviewed again within 1 working day.
-      </p>
-    </Column>
-  )
-}
-
-function SectionsLeft({ application }: CardProps) {
-  const left = application.sections.filter((section) => section.status !== 'Complete')
-  const title = `What’s left · ${left.length} of ${APPLICATION_SECTIONS} sections`
-
-  return (
-    <Column title={title} className="border-e border-line">
-      {left.map((section) => {
-        const action = section.status === 'Not started' ? 'Start' : 'Continue'
-
-        return (
-          <Row key={section.name} title={section.name} detail={sectionHint(application, section.name)}>
-            <StatusBadge status={section.status} />
-            {section.name !== 'Declarations and review' && (
-              <SectionLink application={application} section={section.name} label={action} ariaLabel={`${action} ${section.name}`} />
-            )}
-          </Row>
-        )
-      })}
-    </Column>
-  )
-}
-
-/** People names whoever still needs adding; every other section has a fixed hint. */
-function sectionHint(application: Application, section: SectionName) {
-  const notSent = application.people.find((person) => person.idCheck === 'Not sent')
-  if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
-
-  return SECTIONS[section].hint
 }
 
 function Row({ title, detail, children }: { title: string; detail: string; children: ReactNode }) {
@@ -267,17 +184,78 @@ function SectionLink({ application, section, label, ariaLabel }: SectionLinkProp
   )
 }
 
-function IdChecks({ people }: { people: ApplicationPerson[] }) {
-  const allVerified = people.length > 0 && people.every((person) => person.idCheck === 'Verified')
+function Requests({ application }: CardProps) {
+  return (
+    <Column title={`What’s left · ${plural(application.requests.length, 'request')}`} className="border-e border-line">
+      {application.requests.map((request) => (
+        <Row key={request.section} title={request.section} detail={`“${request.message}”`}>
+          <SectionLink application={application} section={request.section} label={`Go to ${request.section}`} />
+        </Row>
+      ))}
+      <p className="border-t border-line pt-2 text-caption text-ink-muted">
+        Then resubmit from the overview. Usually reviewed again within 1 working day.
+      </p>
+    </Column>
+  )
+}
+
+/** People names whoever still needs adding; every other section has a fixed hint. */
+function sectionHint(application: Application, section: SectionName) {
+  const notSent = application.people.find((person) => person.idCheck === 'Not sent')
+  if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
+
+  return SECTIONS[section].hint
+}
+
+function SectionsLeft({ application }: CardProps) {
+  const left = application.sections.filter((section) => section.status !== 'Complete')
+  const title = `What’s left · ${left.length} of ${APPLICATION_SECTIONS} sections`
 
   return (
-    <Column title={idChecksHeading(people)}>
-      {people.map((person) => (
-        <PersonRow key={person.id} person={person} />
-      ))}
-      {allVerified && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Everyone named in the application has been verified.</p>}
-      {people.length === 0 && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Add your directors and owners in People.</p>}
+    <Column title={title} className="border-e border-line">
+      {left.map((section) => {
+        const action = section.status === 'Not started' ? 'Start' : 'Continue'
+
+        return (
+          <Row key={section.name} title={section.name} detail={sectionHint(application, section.name)}>
+            <StatusBadge status={section.status} />
+            {section.name !== 'Declarations and review' && (
+              <SectionLink application={application} section={section.name} label={action} ariaLabel={`${action} ${section.name}`} />
+            )}
+          </Row>
+        )
+      })}
     </Column>
+  )
+}
+
+function WhatsLeft({ application }: CardProps) {
+  if (application.status === 'More information needed') return <Requests application={application} />
+  if (application.status === 'Draft') return <SectionsLeft application={application} />
+
+  return (
+    <Column title="What’s left" className="border-e border-line">
+      <div className="flex flex-col gap-2 border-t border-line py-2.5">
+        <span className="text-table font-medium">Nothing for you to do</span>
+        <span className="text-caption text-ink-muted">
+          All {APPLICATION_SECTIONS} sections are complete. If compliance needs anything, we’ll email you and it appears here.
+        </span>
+      </div>
+      <p className="flex items-start gap-2 rounded-lg bg-paper px-3 py-2.5 text-caption text-ink-muted">
+        <Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+        Need a date? Ask {firstName(application.contact.name)}, who can see where the review is up to.
+      </p>
+    </Column>
+  )
+}
+
+function ResendButton({ name }: { name: string }) {
+  return (
+    <IconTip label="Resending ID check links arrives in slice 2.5.">
+      <Button variant="tertiary" size="sm" className="h-6" aria-label={`Resend ID check link to ${name}`} disabled focusableWhenDisabled>
+        Resend
+      </Button>
+    </IconTip>
   )
 }
 
@@ -297,13 +275,17 @@ function PersonRow({ person }: { person: ApplicationPerson }) {
   )
 }
 
-function ResendButton({ name }: { name: string }) {
+function IdChecks({ people }: { people: ApplicationPerson[] }) {
+  const allVerified = people.length > 0 && people.every((person) => person.idCheck === 'Verified')
+
   return (
-    <IconTip label="Resending ID check links arrives in slice 2.5.">
-      <Button variant="tertiary" size="sm" className="h-6" aria-label={`Resend ID check link to ${name}`} disabled focusableWhenDisabled>
-        Resend
-      </Button>
-    </IconTip>
+    <Column title={idChecksHeading(people)}>
+      {people.map((person) => (
+        <PersonRow key={person.id} person={person} />
+      ))}
+      {allVerified && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Everyone named in the application has been verified.</p>}
+      {people.length === 0 && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Add your directors and owners in People.</p>}
+    </Column>
   )
 }
 
@@ -321,5 +303,23 @@ function ContactFooter({ contact }: { contact: Application['contact'] }) {
       </a>
       <span className="tabular-nums">· {contact.phone}</span>
     </div>
+  )
+}
+
+/** One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks. */
+export function ApplicationCard({ application }: CardProps) {
+  const needsYou = application.status === 'More information needed'
+  const headingId = `application-${application.id}`
+
+  return (
+    <article aria-labelledby={headingId} className={cn('card overflow-hidden', needsYou && 'border-warning')}>
+      <CardHeader application={application} headingId={headingId} />
+      <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.95fr)] max-[1359px]:grid-cols-2">
+        <Progress application={application} />
+        <WhatsLeft application={application} />
+        <IdChecks people={application.people} />
+      </div>
+      <ContactFooter contact={application.contact} />
+    </article>
   )
 }

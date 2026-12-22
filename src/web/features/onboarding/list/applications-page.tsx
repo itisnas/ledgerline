@@ -28,6 +28,22 @@ const SUMMARY: { waiting: Waiting; label: string; dot: string }[] = [
   { waiting: 'compliance', label: 'with compliance', dot: 'bg-info' },
 ]
 
+function Summary({ open, closedCount }: { open: OpenApplication[]; closedCount: number }) {
+  const countOf = (waiting: Waiting) => open.filter((application) => WAITING_ON[application.status] === waiting).length
+
+  return (
+    <ul aria-label="Summary" className="flex items-center gap-3.5 text-ink">
+      {SUMMARY.map(({ waiting, label, dot }) => (
+        <li key={waiting} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={cn('size-2 rounded-full', dot)} />
+          <b className="font-semibold">{countOf(waiting)}</b> {label}
+        </li>
+      ))}
+      <li className="text-ink-muted">· {closedCount} closed</li>
+    </ul>
+  )
+}
+
 /** The user's applications: open ones as cards, closed ones in a table. */
 export function ApplicationsPage() {
   const { data: applications } = useSuspenseQuery(applicationsQuery())
@@ -55,21 +71,5 @@ export function ApplicationsPage() {
       </section>
       <ClosedApplications applications={closed} />
     </>
-  )
-}
-
-function Summary({ open, closedCount }: { open: OpenApplication[]; closedCount: number }) {
-  const countOf = (waiting: Waiting) => open.filter((application) => WAITING_ON[application.status] === waiting).length
-
-  return (
-    <ul aria-label="Summary" className="flex items-center gap-3.5 text-ink">
-      {SUMMARY.map(({ waiting, label, dot }) => (
-        <li key={waiting} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={cn('size-2 rounded-full', dot)} />
-          <b className="font-semibold">{countOf(waiting)}</b> {label}
-        </li>
-      ))}
-      <li className="text-ink-muted">· {closedCount} closed</li>
-    </ul>
   )
 }

@@ -18,23 +18,6 @@ const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
 const SKELETON_ROWS = 13
 
-/** The table, narrowed to the pressed stat card's entities when `filter` is set. */
-export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
-  const { reset } = useQueryErrorResetBoundary()
-
-  return (
-    <Panel
-      labelledBy={HEADING_ID}
-      header={<EntitiesHeader />}
-      skeleton={<EntitiesSkeleton />}
-      what="your entities"
-      onRetry={reset}
-    >
-      <EntitiesTable filter={filter} />
-    </Panel>
-  )
-}
-
 function EntitiesHeader() {
   return (
     <div className="flex min-h-13 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
@@ -68,57 +51,18 @@ function TableHead() {
   )
 }
 
-function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
-  const { data: entities } = useSuspenseQuery(entitiesQuery())
-  if (entities.length === 0) return <PanelEmpty title="No entities yet" />
+function Progress({ entity }: { entity: Entity }) {
+  if (entity.sectionsComplete === undefined) return <span className="text-ink-muted">—</span>
 
-  // Every row stays in the table and a filter only collapses the others, so the columns, which
-  // fit their content, keep their widths and nothing jumps sideways.
-  const isShown = (entity: Entity) => !filter || matches(entity, filter)
-  const shownCount = entities.filter(isShown).length
-  const topLevel = entities.filter((entity) => !entity.parentId)
-  const childrenOf = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id)
+  const percent = onboardingPercent(entity)
 
   return (
-    <>
-      <p role="status" className="sr-only">
-        {filter && `Showing ${shownCount} of ${entities.length} entities`}
-      </p>
-      <div role="region" aria-label="Your entities table" tabIndex={0} className="entities-scroll">
-        <table aria-labelledby={HEADING_ID} className="entities-table">
-          <TableHead />
-          <tbody>
-            {topLevel.map((entity) => (
-              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  )
-}
-
-/** A top-level entity's row, then its child accounts' rows while expanded. */
-type ParentRowsProps = {
-  entity: Entity
-  childAccounts: Entity[]
-  isShown: (entity: Entity) => boolean
-}
-
-function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
-  const [expanded, setExpanded] = useState(true)
-  const name = (
-    <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
-  )
-
-  return (
-    <>
-      <EntityRow entity={entity} name={name} shown={isShown(entity)} />
-      {expanded &&
-        childAccounts.map((child) => (
-          <EntityRow key={child.id} entity={child} name={<ChildName entity={child} />} shown={isShown(child)} />
-        ))}
-    </>
+    <span className="flex items-center gap-2">
+      <span aria-hidden="true" className="h-1 w-12 overflow-hidden rounded-full bg-neutral-bg">
+        <span className="block h-full rounded-full bg-primary-text" style={{ width: `${percent}%` }} />
+      </span>
+      <span className="text-caption tabular-nums">{percent}%</span>
+    </span>
   )
 }
 
@@ -166,6 +110,23 @@ function NameLink({ entity }: { entity: Entity }) {
   )
 }
 
+function ExpandToggle({ name, expanded, onToggle }: { name: string; expanded: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Child accounts of ${name}`}
+      aria-expanded={expanded}
+      onClick={(event) => {
+        event.stopPropagation() // toggles the children without opening the row
+        onToggle()
+      }}
+      className="grid size-3.5 place-items-center rounded-sm text-ink-muted hover:text-ink"
+    >
+      <ChevronDown aria-hidden="true" className={cn('size-3.5', !expanded && '-rotate-90')} />
+    </button>
+  )
+}
+
 type ParentNameProps = {
   entity: Entity
   /** How many child accounts sit under it; 0 for most. */
@@ -189,23 +150,6 @@ function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps)
   )
 }
 
-function ExpandToggle({ name, expanded, onToggle }: { name: string; expanded: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={`Child accounts of ${name}`}
-      aria-expanded={expanded}
-      onClick={(event) => {
-        event.stopPropagation() // toggles the children without opening the row
-        onToggle()
-      }}
-      className="grid size-3.5 place-items-center rounded-sm text-ink-muted hover:text-ink"
-    >
-      <ChevronDown aria-hidden="true" className={cn('size-3.5', !expanded && '-rotate-90')} />
-    </button>
-  )
-}
-
 function ChildName({ entity }: { entity: Entity }) {
   return (
     <span className="flex items-center gap-2 ps-6">
@@ -215,18 +159,57 @@ function ChildName({ entity }: { entity: Entity }) {
   )
 }
 
-function Progress({ entity }: { entity: Entity }) {
-  if (entity.sectionsComplete === undefined) return <span className="text-ink-muted">—</span>
+/** A top-level entity's row, then its child accounts' rows while expanded. */
+type ParentRowsProps = {
+  entity: Entity
+  childAccounts: Entity[]
+  isShown: (entity: Entity) => boolean
+}
 
-  const percent = onboardingPercent(entity)
+function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
+  const [expanded, setExpanded] = useState(true)
+  const name = (
+    <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
+  )
 
   return (
-    <span className="flex items-center gap-2">
-      <span aria-hidden="true" className="h-1 w-12 overflow-hidden rounded-full bg-neutral-bg">
-        <span className="block h-full rounded-full bg-primary-text" style={{ width: `${percent}%` }} />
-      </span>
-      <span className="text-caption tabular-nums">{percent}%</span>
-    </span>
+    <>
+      <EntityRow entity={entity} name={name} shown={isShown(entity)} />
+      {expanded &&
+        childAccounts.map((child) => (
+          <EntityRow key={child.id} entity={child} name={<ChildName entity={child} />} shown={isShown(child)} />
+        ))}
+    </>
+  )
+}
+
+function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
+  const { data: entities } = useSuspenseQuery(entitiesQuery())
+  if (entities.length === 0) return <PanelEmpty title="No entities yet" />
+
+  // Every row stays in the table and a filter only collapses the others, so the columns, which
+  // fit their content, keep their widths and nothing jumps sideways.
+  const isShown = (entity: Entity) => !filter || matches(entity, filter)
+  const shownCount = entities.filter(isShown).length
+  const topLevel = entities.filter((entity) => !entity.parentId)
+  const childrenOf = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id)
+
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {filter && `Showing ${shownCount} of ${entities.length} entities`}
+      </p>
+      <div role="region" aria-label="Your entities table" tabIndex={0} className="entities-scroll">
+        <table aria-labelledby={HEADING_ID} className="entities-table">
+          <TableHead />
+          <tbody>
+            {topLevel.map((entity) => (
+              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }
 
@@ -264,5 +247,22 @@ function EntitiesSkeleton() {
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** The table, narrowed to the pressed stat card's entities when `filter` is set. */
+export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
+  const { reset } = useQueryErrorResetBoundary()
+
+  return (
+    <Panel
+      labelledBy={HEADING_ID}
+      header={<EntitiesHeader />}
+      skeleton={<EntitiesSkeleton />}
+      what="your entities"
+      onRetry={reset}
+    >
+      <EntitiesTable filter={filter} />
+    </Panel>
   )
 }

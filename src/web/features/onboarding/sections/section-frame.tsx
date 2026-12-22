@@ -44,6 +44,8 @@ type SectionHeaderProps = {
   intro: ReactNode
 }
 
+const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+
 /** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
 function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
   return (
@@ -72,8 +74,6 @@ function IntroSkeleton() {
     </>
   )
 }
-
-const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
 
 /**
  * Every section page's layout (canvas onboarding sections): back link, title, form and end column,
