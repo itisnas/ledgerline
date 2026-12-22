@@ -6,6 +6,7 @@ import { NEW_ENTITY, withSectionStatus } from './applications'
 import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
 import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from './company-details'
 import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from './entity-type'
+import { identityStatus, type TrackedIdentity } from './identity'
 import { peopleStatus } from './people'
 
 /** Saving Entity type: the answers that apply, the kind they make, and the section's status. */
@@ -51,6 +52,11 @@ export function withBusinessProfile<A extends Application>(application: A, answe
 /** The application with new people, and the People section's status that follows from them. */
 export function withPeople<A extends Application>(application: A, people: A['people']): A {
   return withSectionStatus({ ...application, people }, 'People', peopleStatus(people))
+}
+
+/** Your identity check, and the Verify your identity status that follows from it. */
+export function withIdentity<A extends Application>(application: A, identity: TrackedIdentity): A {
+  return withSectionStatus({ ...application, identity }, 'Verify your identity', identityStatus(identity))
 }
 
 /** An entity takes its application's name and type whenever the application is saved, so the two never disagree. */

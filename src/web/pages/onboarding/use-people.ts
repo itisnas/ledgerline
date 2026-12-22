@@ -9,10 +9,16 @@ const CHECK_POLL_MS = 3000
 
 const peopleChanges = (appId: string) => ['people', appId]
 
-const awaitingCheck = (application: Application | undefined) =>
-  application?.people.some((person) => !person.isYou && person.idCheck === 'Link sent') ?? false
+/** Whether a check is out: someone's link, or your own identity check. */
+function awaitingCheck(application: Application | undefined) {
+  if (!application) return false
 
-/** The application, asked for again every few seconds while someone's ID check link is out. */
+  const linkOut = application.people.some((person) => !person.isYou && person.idCheck === 'Link sent')
+
+  return linkOut || application.identity.check === 'Submitted'
+}
+
+/** The application, asked for again every few seconds while a check is out. */
 export function useLiveApplication(application: Application) {
   const { data } = useQuery({
     ...applicationQuery(application.id),

@@ -5,6 +5,7 @@ import {
   type ApplicationPerson,
   type ApplicationStatus,
   type BusinessProfileAnswers,
+  type Identity,
   type Industry,
   type SectionStatus,
 } from '@/contract'
@@ -136,6 +137,27 @@ function ukProfile(description: string, industry: Industry): BusinessProfileAnsw
   }
 }
 
+/** Andrew's own check on an application he finished: his passport, verified a few minutes after he submitted it. */
+function verifiedPassport(submittedAt: string): Identity {
+  const verifiedAt = new Date(Date.parse(submittedAt) + 5 * 60_000).toISOString()
+
+  return {
+    document: 'Passport',
+    front: { name: 'passport.jpg', size: 2_097_152 },
+    selfieAt: submittedAt,
+    check: 'Verified',
+    checkChangedAt: verifiedAt,
+  }
+}
+
+/** Mu Trading's, as on the canvas (OnbS5Identity): his licence chosen, only its front uploaded so far. */
+const MU_IDENTITY: Identity = {
+  document: 'Driving licence',
+  front: { name: 'licence-front.jpg', size: 1_887_437 },
+  check: 'Not submitted',
+  checkChangedAt: '2026-12-14T08:30:00Z',
+}
+
 /** A decided application: everything filled in and checked. */
 type Decided = {
   id: string
@@ -162,6 +184,7 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],
+    identity: verifiedPassport(application.decidedAt),
   }
 }
 
@@ -197,6 +220,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
     ],
     people: [ANDREW_DIRECTOR, DANIEL_OSEI],
+    identity: verifiedPassport('2026-11-02T16:00:00Z'),
   },
   {
     ...ANDREWS,
@@ -214,6 +238,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     sections: sectionsWith(['Complete', 'Not started', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
     requests: [],
     people: MU_PEOPLE,
+    identity: MU_IDENTITY,
   },
   {
     ...ANDREWS,
@@ -234,6 +259,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],
+    identity: verifiedPassport('2026-11-18T15:00:00Z'),
   },
   closed({
     id: 'theta',

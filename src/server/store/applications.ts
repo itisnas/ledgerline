@@ -1,24 +1,31 @@
 import type { Application } from '@/contract'
 import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/applications'
-import { matchingEntity, withPeople } from '@/domain/application-saves'
+import { matchingEntity, withIdentity, withPeople } from '@/domain/application-saves'
+import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/identity'
 import { read, write, type StoredApplication } from './db'
 
-/** The application as the API answers with it: without who owns it, or when a pending ID check will end. */
+/** The application as the API answers with it: without who owns it, or when a pending check will end. Your card in People shows your own check. */
 export function published({ userId: _owner, ...application }: StoredApplication): Application {
-  // The intersection types people as both shapes; naming the stored one lets pendingCheck be taken off.
+  // The intersection types people and identity as both shapes; naming the stored ones lets pendingCheck be taken off.
   const people: TrackedPerson[] = application.people
+  const { pendingCheck: _pending, ...identity }: TrackedIdentity = application.identity
 
-  return { ...application, people: people.map(({ pendingCheck: _pending, ...person }) => person) }
+  const shownPeople = people.map(({ pendingCheck: _personPending, ...person }) => person)
+
+  return { ...application, identity, people: withYourCheck(shownPeople, identity) }
 }
 
-const hasCheckDue = (application: StoredApplication, now: number) => application.people.some((person) => isCheckDue(person, now))
+const hasCheckDue = (application: StoredApplication, now: number) =>
+  application.people.some((person) => isCheckDue(person, now)) || isIdentityDue(application.identity, now)
 
-/** The application with every check whose time has come finished, and the People status that follows. */
+/** The application with every check whose time has come finished, and the section statuses that follow. */
 function settled(application: StoredApplication, now: number) {
   if (!hasCheckDue(application, now)) return application
 
-  return withPeople(application, application.people.map((person) => settleIdCheck(person, now)))
+  const withPeopleSettled = withPeople(application, application.people.map((person) => settleIdCheck(person, now)))
+
+  return withIdentity(withPeopleSettled, settledIdentity(application.identity, now))
 }
 
 /** ID checks finish on the backend's clock: whenever applications are read, any whose time has come are stored as finished. */

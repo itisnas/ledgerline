@@ -3,6 +3,7 @@ import { Application } from './applications'
 import { DemoHealth, DemoHealthUpdate, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
+import { IdentityAnswers } from './identity'
 import { ID_CHECK_SECONDS, PersonDetails } from './people'
 import { RECENT_ACTIVITY } from './shared'
 import { CodeRequest, EmailChallenge, Health, Me, MfaChallenge, ResetLinkRequest, ResetLinkSent, SignInRequest, SignUpRequest } from './session'
@@ -162,6 +163,20 @@ export const endpoints = {
     method: 'POST',
     path: '/applications/:id/people/:personId/id-check',
     summary: `Email a person their ID check link: Link sent, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 409 for the signed-in user, or for a check that is under way or verified.`,
+    response: Application,
+  } satisfies AnyEndpoint,
+  saveIdentity: {
+    method: 'PUT',
+    path: '/applications/:id/sections/identity',
+    summary:
+      'Save Section 5, Verify your identity, before it is submitted. A passport has no back. 422 for a file that isn’t JPG, PNG or PDF, or is over 10 MB; 409 once the check is submitted, or the application is with compliance.',
+    body: IdentityAnswers,
+    response: Application,
+  } satisfies AnyEndpoint,
+  submitIdentity: {
+    method: 'POST',
+    path: '/applications/:id/identity',
+    summary: `Submit the signed-in user’s identity check: Submitted, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 422 naming what’s still missing; 409 for a check that is under way or verified.`,
     response: Application,
   } satisfies AnyEndpoint,
   searchCompaniesHouse: {

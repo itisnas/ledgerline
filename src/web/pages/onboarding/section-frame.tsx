@@ -16,6 +16,8 @@ type SectionFrameProps = {
   intro: string
   /** The end column, e.g. "Why we ask". */
   aside: ReactNode
+  /** The footer's main button, in place of "Save and continue", e.g. "Submit identity check". */
+  primary?: ReactNode
   children: ReactNode
 }
 
@@ -31,7 +33,7 @@ function saveStateOf(save: SectionSave) {
  * Every section page's layout (canvas onboarding sections): back link, title, form and end column,
  * then the save footer. Leaving with unsaved answers asks first.
  */
-export function SectionFrame({ form, intro, aside, children }: SectionFrameProps) {
+export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
   const { application, section, save, leave } = form
   const position = `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
 
@@ -60,9 +62,11 @@ export function SectionFrame({ form, intro, aside, children }: SectionFrameProps
         <Button variant="secondary" onClick={() => void leave.toOverview()} disabled={leave.busy}>
           Save and exit
         </Button>
-        <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
-          Save and continue
-        </Button>
+        {primary ?? (
+          <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
+            Save and continue
+          </Button>
+        )}
       </div>
       <LeaveDialog section={section} unsaved={save.unsaved} save={save.flush} />
     </>

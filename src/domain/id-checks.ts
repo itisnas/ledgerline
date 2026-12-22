@@ -27,12 +27,18 @@ const SEND_FROM: Record<IdCheckStatus, true | SendRefusal> = {
 const OUTCOME: Record<IdCheckOutcome, PendingCheck['outcome']> = { pass: 'Verified', fail: 'Failed' }
 
 /** Why a Failed check failed. The demo has one reason. */
-const FAILURE = 'Photo didn’t match the ID'
+export const FAILURE = 'Photo didn’t match the ID'
 
 /** What an ID check checks, and where its link goes: changing any of these needs a new check. Roles and shares don't. */
 const CHECKED_DETAILS: PersonField[] = ['firstName', 'lastName', 'dateOfBirth', 'nationality', 'email']
 
-type SendOptions = { now: number; speed: TimeSpeed; outcome: IdCheckOutcome }
+/** When a check starts, how fast Demo controls run time, and how they say it ends. */
+export type CheckOptions = { now: number; speed: TimeSpeed; outcome: IdCheckOutcome }
+
+/** A check started now: it ends ID_CHECK_SECONDS later (sooner at Fast speed), as Demo controls say. */
+export function pendingCheckFrom({ now, speed, outcome }: CheckOptions): PendingCheck {
+  return { endsAt: now + (ID_CHECK_SECONDS * 1000) / TIME_SCALE[speed], outcome: OUTCOME[outcome] }
+}
 
 /** Someone added by the client: never you (you're on it from the start), and with no check yet. */
 export function newPerson(id: string, details: PersonDetails): TrackedPerson {
@@ -69,18 +75,17 @@ export function canSendIdCheck(person: ApplicationPerson): person is Application
 }
 
 /** The link sent: Link sent now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared. */
-export function sendIdCheck(person: TrackedPerson, { now, speed, outcome }: SendOptions): TrackedPerson | SendRefusal {
+export function sendIdCheck(person: TrackedPerson, options: CheckOptions): TrackedPerson | SendRefusal {
   const refusal = sendRefusal(person)
   if (refusal) return refusal
 
-  const endsAt = now + (ID_CHECK_SECONDS * 1000) / TIME_SCALE[speed]
   const { idCheckProblem: _lastFailure, ...rest } = person
 
   return {
     ...rest,
     idCheck: 'Link sent',
-    idCheckChangedAt: new Date(now).toISOString(),
-    pendingCheck: { endsAt, outcome: OUTCOME[outcome] },
+    idCheckChangedAt: new Date(options.now).toISOString(),
+    pendingCheck: pendingCheckFrom(options),
   }
 }
 
