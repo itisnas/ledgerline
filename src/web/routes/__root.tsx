@@ -1,11 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router'
 import { meQuery } from '@/web/api/session'
-import { AppShell, PageLoading, StartingShell } from '@/web/components/shell/app-shell'
-import type { Trail } from '@/web/components/shell/nav-items'
-import { redirectOn401 } from '@/web/lib/redirect-on-401'
-import { NotFoundPage } from '@/web/pages/placeholders'
-import { UnavailablePage } from '@/web/pages/unavailable'
+import { AppShell, PageLoading, StartingShell } from '@/web/features/shell/app-shell'
+import type { Trail } from '@/web/features/shell/nav-items'
+import { NotFoundPage } from '@/web/features/shell/placeholders'
+import { UnavailablePage } from '@/web/features/shell/unavailable'
+import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {

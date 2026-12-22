@@ -166,6 +166,73 @@
     },
     {
       "files": [
+        "src/web/features/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/server/**",
+                  "msw",
+                  "msw/*"
+                ],
+                "message": "The web app reaches the backend only through the API client, never its code."
+              },
+              {
+                "group": [
+                  "@/web/features/*/**",
+                  "../../**",
+                  "../auth/**",
+                  "../dashboard/**",
+                  "../demo/**",
+                  "../design-system/**",
+                  "../onboarding/**",
+                  "../settings/**",
+                  "../shell/**"
+                ],
+                "message": "Another feature is reached through its index (@/web/features/<name>), never its files or a relative path; a feature's own files import each other by relative path."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/web/api/**",
+        "src/web/components/**",
+        "src/web/lib/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/server/**",
+                  "msw",
+                  "msw/*"
+                ],
+                "message": "The web app reaches the backend only through the API client, never its code."
+              },
+              {
+                "group": [
+                  "@/web/features/**",
+                  "**/features/**"
+                ],
+                "message": "Shared code never imports a feature: move what both need into shared code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "src/server/handlers/**"
       ],
       "rules": {

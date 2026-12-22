@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { emailChallengeQuery } from '@/web/api/auth'
-import { redirectOn401 } from '@/web/lib/redirect-on-401'
-import { VerifyEmailLoading, VerifyEmailPage } from '@/web/pages/auth/verify-email'
+import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
+import { VerifyEmailLoading, VerifyEmailPage } from '@/web/features/auth/verify-email'
 
 export const Route = createFileRoute('/verify-email')({
   staticData: { title: 'Verify your email' },

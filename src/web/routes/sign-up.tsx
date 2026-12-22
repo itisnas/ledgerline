@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { SignUpPage } from '@/web/pages/auth/sign-up'
+import { SignUpPage } from '@/web/features/auth/sign-up'
 
 export const Route = createFileRoute('/sign-up')({
   staticData: { title: 'Create your account' },

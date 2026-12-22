@@ -12,8 +12,9 @@ approves payments and onboards new entities. The presenter is the second user.
 order) and the design canvas. The canvas wins where they disagree (`docs/decisions.md`).
 
 **Main flow:** `src/main.tsx` starts the mock API (`src/server`), then TanStack Router renders a
-route from `src/web/routes`. Routes read data through TanStack Query (`src/web/api`), which calls
-the typed `apiClient`. The mock database lives in localStorage under `ledgerline-db-v1`.
+route from `src/web/routes`. Routes read data through TanStack Query (a feature's `api.ts`, or
+`src/web/api` for what every feature shares), which calls the typed `apiClient`. The mock database
+lives in localStorage under `ledgerline-db-v1`.
 
 **Layers:** imports go one way, and `pnpm lint` fails on any that don't. Server and web tests may
 cross layers.
@@ -25,7 +26,11 @@ cross layers.
 - `src/server`: the mock backend (MSW). `handlers/` turn requests into domain calls and answers,
   one file per area, never importing each other; `guards.ts` holds the checks they share.
   `store/` holds the database and the only code that reads or writes it; `seeds/` the demo data.
-- `src/web`: the app: API client and queries, pages, components (`ui/` is stock shadcn), routes.
+- `src/web`: the app, one folder per feature in `features/` (`onboarding`, `dashboard`, `auth`,
+  `shell`, `demo`, `settings`, `design-system`), each holding its queries, pages, components and
+  helpers. What several features use is shared: `api/` (client, session, entities), `components/`
+  (`ui/` is stock shadcn) and `lib/`. Shared code never imports a feature; a feature uses another
+  only through its `index.ts`. `routes/` are thin files that import a feature's files directly.
 - `src/main.tsx` is the only file that brings `server` and `web` together.
 
 **Commands:** `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` (Vitest, runs once) ·

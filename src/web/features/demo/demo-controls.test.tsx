@@ -1,0 +1,150 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { read, reset } from '@/server/store/db'
+import { handlers } from '@/server/handlers'
+import { api } from '@/server/http'
+import type { ShellEntity } from '@/web/features/shell/static-shell'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { renderApp } from '@/test/render-app'
+import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
+import { ResetDemo } from './reset-demo'
+
+const server = setupServer(...handlers)
+const acme: ShellEntity = { id: 'acme', name: 'Acme Corp', role: 'Administrator' }
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+beforeEach(() => reset())
+afterEach(() => server.resetHandlers())
+
+function pressedIn(group: string) {
+  const buttons = within(screen.getByRole('group', { name: group })).getAllByRole('button')
+
+  return buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)
+}
+
+describe('Role in this entity', () => {
+  it('while loading, no role is shown as selected', async () => {
+    // Arrange: the settings request never answers.
+    server.use(http.get(api('/__demo/settings'), () => new Promise<never>(() => {})))
+
+    // Act
+    renderApp(<RoleControl entity={acme} />)
+
+    // Assert
+    await screen.findByRole('group', { name: 'Role in Acme Corp' })
+    expect(pressedIn('Role in Acme Corp')).toEqual([])
+  })
+
+  it('with nothing stored, shows the entity’s own role', async () => {
+    // Act
+    renderApp(<RoleControl entity={acme} />)
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Administrator', pressed: true })).toBeDefined()
+  })
+
+  it('if the settings fail to load, no role is shown as selected', async () => {
+    // Arrange
+    server.use(http.get(api('/__demo/settings'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+
+    // Act
+    renderApp(<RoleControl entity={acme} />)
+
+    // Assert
+    await screen.findByRole('group', { name: 'Role in Acme Corp' })
+    expect(pressedIn('Role in Acme Corp')).toEqual([])
+  })
+
+  it('picking a role selects it and stores it for this entity', async () => {
+    // Arrange
+    const { container } = renderApp(<RoleControl entity={acme} />)
+    await screen.findByRole('button', { name: 'Administrator', pressed: true })
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Viewer' }))
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Viewer', pressed: true })).toBeDefined()
+    expect(read().demo.roles.acme).toBe('Viewer')
+    await expectNoAxeViolations(container)
+  })
+})
+
+describe('Time speed', () => {
+  it('Fast is selected and stored', async () => {
+    // Arrange
+    renderApp(<TimeSpeedControl />)
+    await screen.findByRole('button', { name: 'Normal', pressed: true })
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Fast (5×)' }))
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Fast (5×)', pressed: true })).toBeDefined()
+    expect(read().demo.timeSpeed).toBe('fast')
+  })
+})
+
+describe('ID checks', () => {
+  it('Fail is selected and stored, so links sent from now on end Failed', async () => {
+    // Arrange
+    renderApp(<IdChecksControl />)
+    await screen.findByRole('button', { name: 'Pass', pressed: true })
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Fail' }))
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Fail', pressed: true })).toBeDefined()
+    expect(read().demo.idChecks).toBe('fail')
+  })
+})
+
+describe('Reset demo data', () => {
+  const renderReset = async () => {
+    const result = renderApp(<ResetDemo onDone={() => {}} />)
+    await screen.findByRole('button', { name: 'Reset demo data' })
+
+    return result
+  }
+
+  it('asks first, with focus on Cancel so Enter can’t wipe the data by accident', async () => {
+    // Arrange
+    const { container } = await renderReset()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }))
+
+    // Assert
+    expect(screen.getByRole('group', { name: 'Reset all demo data?' })).toBeDefined()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }))
+    await expectNoAxeViolations(container)
+  })
+
+  it('Cancel keeps the data and puts focus back on the button', async () => {
+    // Arrange
+    await renderReset()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    // Assert
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reset demo data' }))
+  })
+
+  it('Reset reseeds the database and returns to the global dashboard', async () => {
+    // Arrange
+    await renderReset()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
+
+    // Assert
+    expect(await screen.findByText('Global dashboard')).toBeDefined()
+    expect(read().health.mode).toBe('healthy')
+  })
+})

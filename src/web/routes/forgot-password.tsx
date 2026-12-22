@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ForgotPasswordPage } from '@/web/pages/auth/forgot-password'
+import { ForgotPasswordPage } from '@/web/features/auth/forgot-password'
 
 type ForgotPasswordSearch = { email?: string }
 
