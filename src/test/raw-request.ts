@@ -1,4 +1,4 @@
-import { api } from '@/mocks/http'
+import { api } from '@/server/http'
 
 /** A request as any caller could send it, outside the contract: a bad body, or a path with no endpoint yet. */
 export function sendRaw(method: string, path: string, body?: unknown) {

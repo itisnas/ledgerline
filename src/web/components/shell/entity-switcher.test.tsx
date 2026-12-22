@@ -1,0 +1,231 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_EMAIL, endpoints } from '@/contract'
+import { TooltipProvider } from '@/web/components/tooltip'
+import { reset } from '@/server/db'
+import { handlers } from '@/server/handlers'
+import { api } from '@/server/http'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { renderApp } from '@/test/render-app'
+import { signInAs } from '@/test/session'
+import { Sidebar } from './sidebar'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
+beforeEach(() => reset())
+
+const ACME = { id: 'acme', name: 'Acme Corp', role: 'Administrator', approvals: 4 } as const
+
+function renderSidebar(rail = false) {
+  return renderApp(
+    <TooltipProvider>
+      <Sidebar entity={ACME} rail={rail} />
+    </TooltipProvider>,
+  )
+}
+
+async function openSwitcher(rail = false) {
+  await signInAs(DEMO_EMAIL.andrew)
+  const view = renderSidebar(rail)
+  await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+  const switcher = await screen.findByRole('dialog', { name: 'Switch entity' })
+  await within(switcher).findByRole('list', { name: 'Live' })
+  return { ...view, switcher }
+}
+
+describe('Entity switcher', () => {
+  it('has no accessibility violations', async () => {
+    // Act
+    const { switcher } = await openSwitcher()
+
+    // Assert
+    await expectNoAxeViolations(switcher)
+  })
+
+  it('groups the entities: live with sub-accounts under their parent, then onboarding, then inactive', async () => {
+    // Act
+    await openSwitcher()
+
+    // Assert
+    const live = within(screen.getByRole('list', { name: 'Live' })).getAllByRole('link')
+    expect(live.map((link) => link.textContent)).toEqual([
+      expect.stringMatching(/^AAcme Corp/),
+      expect.stringMatching(/^BBeta Industries\(1 child account\)/),
+      expect.stringMatching(/^Gamma Services/),
+      expect.stringMatching(/^EEpsilon Systems/),
+      expect.stringMatching(/^ZZeta Holdings/),
+      expect.stringMatching(/^TTheta Group/),
+    ])
+    const onboarding = within(screen.getByRole('list', { name: 'In onboarding' })).getAllByRole('link')
+    expect(onboarding.map((link) => link.textContent)).toEqual(['KKappa LogisticsIn review', 'LLambda PayAction required', 'MMu TradingDraft · 29%'])
+    const inactive = within(screen.getByRole('list', { name: 'Inactive' })).getAllByRole('link')
+    expect(inactive.map((link) => link.textContent)).toEqual([
+      'DDelta SolutionsInactive',
+      'EEta EnterprisesInactive',
+      'IIota InvestmentsInactive',
+      'NNu VenturesRejected',
+    ])
+  })
+
+  it('marks the current entity and its approvals', async () => {
+    // Act
+    await openSwitcher()
+
+    // Assert
+    const acme = screen.getByRole('link', { name: /^Acme Corp/ })
+    expect(acme.getAttribute('aria-current')).toBe('page')
+    expect(within(acme).getByText('4 waiting for your approval')).toBeDefined()
+  })
+
+  it('narrows the list as you type, keeping a matched sub-account’s parent, and says how many match', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search entities' }), 'gam')
+
+    // Assert
+    const live = within(screen.getByRole('list', { name: 'Live' })).getAllByRole('link')
+    expect(live.map((link) => link.textContent)).toEqual([expect.stringMatching(/^BBeta Industries/), expect.stringMatching(/^Gamma Services/)])
+    expect(screen.queryByRole('list', { name: 'In onboarding' })).toBeNull()
+    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe('1 entity')
+  })
+
+  it('says so when nothing matches', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search entities' }), 'zzz')
+
+    // Assert
+    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe('No entities match “zzz”')
+    expect(screen.queryByRole('list', { name: 'Live' })).toBeNull()
+  })
+
+  it('opens a live entity’s dashboard and closes', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: /^Beta Industries/ }))
+
+    // Assert
+    expect(await screen.findByText('Page at /e/beta')).toBeDefined()
+    expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
+  })
+
+  it('opens an application’s overview', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: /^Lambda Pay/ }))
+
+    // Assert
+    expect(await screen.findByText('Page at /onboarding/lambda')).toBeDefined()
+  })
+
+  it('goes back to all entities', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: 'All entities' }))
+
+    // Assert
+    expect(await screen.findByText('Global dashboard')).toBeDefined()
+  })
+
+  it('“New entity” starts a draft, opens its overview and closes', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+
+    // Assert
+    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+    expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
+  })
+
+  it('puts focus in the search box, ready to type', async () => {
+    // Act
+    await openSwitcher()
+
+    // Assert: focus moves a frame after the popover opens.
+    const search = screen.getByRole('searchbox', { name: 'Search entities' })
+    await waitFor(() => expect(document.activeElement).toBe(search))
+  })
+
+  it('closes on Escape and gives focus back to the card', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.keyboard('{Escape}')
+
+    // Assert
+    expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Switch entity/ }))
+  })
+
+  it('opens from the rail too', async () => {
+    // Act
+    await openSwitcher(true)
+
+    // Assert
+    expect(screen.getByRole('searchbox', { name: 'Search entities' })).toBeDefined()
+  })
+
+  it('leaves out groups with nothing in them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+    renderSidebar()
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+
+    // Assert
+    const onboarding = await screen.findByRole('list', { name: 'In onboarding' })
+    expect(within(onboarding).getAllByRole('link').map((link) => link.textContent)).toEqual(['NNorthlight StudioDraft · 0%'])
+    expect(screen.queryByRole('list', { name: 'Live' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Inactive' })).toBeNull()
+  })
+
+  it('says when the list can’t load', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    server.use(http.get(api(endpoints.entities.path), () => HttpResponse.json({ message: 'down' }, { status: 503 })))
+    renderSidebar()
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t load your entities.')).toBeDefined()
+  })
+
+  it('loads the list on Try again once the API is back', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    let down = true
+    server.use(http.get(api(endpoints.entities.path), () => (down ? HttpResponse.json({ message: 'down' }, { status: 503 }) : undefined)))
+    renderSidebar()
+    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+    const tryAgain = await screen.findByRole('button', { name: 'Try again' })
+    down = false
+
+    // Act
+    await userEvent.click(tryAgain)
+
+    // Assert
+    expect(await screen.findByRole('list', { name: 'Live' })).toBeDefined()
+  })
+})

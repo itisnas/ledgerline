@@ -175,3 +175,12 @@ Decided 21/12/26:
 - **Editing uses the add drawer**, titled "Edit <name>" with "Save changes" and no "send them a link" note.
 - **Your card shows "Go to section 5" until you're verified**, then nothing, like anyone verified.
 - **The ownership bar has four colours** (the board's two, then the account bands), so up to four owners each get their own.
+
+## Slice 2.5a: Layers
+
+- **Four layers, imports one way:** `contract` (API shapes), `domain` (business rules), `server` (the mock backend) and `web` (the app). The server and the web app both use the contract and the domain, and never each other. `src/main.tsx` alone brings them together. A rule in `.oxlintrc.json` per layer makes a wrong import a lint error, including shadcn's `@/components/ui` and `cn` paths into the web app. Server and web tests are exempt, since they run the app and the mock backend together; domain tests are not.
+- **Business rules live in `domain`**, apart from HTTP, storage and UI, so a rule can change or grow in one place. The checks the drawer and the forms run are the server's own, so they can't disagree. This first step (PR A) only moves code; the rules still inside mock handlers (ID checks, section saves, sign-up) move into the domain next (PR B).
+- **The contract is one file per area**, read from `@/contract`, so an area's shapes are found together.
+- **shadcn's files keep their own import path** (`@/components/ui/…`), which Vite and TypeScript map to `src/web/components/ui`, so they move without being edited.
+- **Folders keep their names inside a layer** (`web/pages`, `server/handlers`), so the move changes paths, not how the code is found. Domain files are flat, one per area, until an area needs more.
+- **Some pure rules stay in `web` while only the UI uses them:** the dashboard's status filters, the password-strength hint, formats and status colours. One moves to `domain` when the server needs it too.

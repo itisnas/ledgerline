@@ -17,11 +17,130 @@
   "overrides": [
     {
       "files": [
-        "src/components/ui/**",
-        "src/routes/**"
+        "src/web/components/ui/**",
+        "src/web/routes/**"
       ],
       "rules": {
         "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "src/contract/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/domain/**",
+                  "**/server/**",
+                  "**/web/**",
+                  "@/components/ui/**",
+                  "cn",
+                  "react",
+                  "react-dom",
+                  "msw",
+                  "msw/*",
+                  "@tanstack/*",
+                  "sonner",
+                  "lucide-react"
+                ],
+                "message": "The contract is the API's shapes only: it imports nothing else in the app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/domain/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/server/**",
+                  "**/web/**",
+                  "@/components/ui/**",
+                  "cn",
+                  "react",
+                  "react-dom",
+                  "msw",
+                  "msw/*",
+                  "@tanstack/*",
+                  "sonner",
+                  "lucide-react"
+                ],
+                "message": "Business rules stay pure: they import the contract and each other, never the backend, the UI or a framework."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/web/**",
+                  "react",
+                  "react-dom",
+                  "@tanstack/*",
+                  "@/components/ui/**",
+                  "cn"
+                ],
+                "message": "The mock backend imports the contract and the domain, never the web app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/web/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/server/**",
+                  "msw",
+                  "msw/*"
+                ],
+                "message": "The web app reaches the backend only through the API client, never its code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/**/*.test.ts",
+        "src/web/**/*.test.ts",
+        "src/web/**/*.test.tsx",
+        "src/test/**"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     }
   ]

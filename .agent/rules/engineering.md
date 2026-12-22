@@ -108,5 +108,5 @@ The code is written for humans to read and follow.
 - Simple logic: early returns over nested branches, lookup tables over long switch or ternary
   chains, no clever one-liners.
 - Long Tailwind class lists that encode a design rule (the active nav tab, the status banner)
-  get a name in `@layer components` in `src/index.css`.
+  get a name in `@layer components` in `src/web/index.css`.
 - Comments say why, never what.
