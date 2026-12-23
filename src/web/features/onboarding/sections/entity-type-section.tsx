@@ -1,14 +1,17 @@
 import { BadgeCheck, Briefcase, Building2, Hash, Info, Landmark, PieChart, User, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import { apiClient } from '@/web/api/client'
-import { BusinessKind, endpoints, type Application, type EntityTypeAnswers } from '@/contract'
+import { BusinessKind, endpoints, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
 import { applicableAnswers, changedAnswers, entityTypeProblems, type EntityTypeField } from '@/domain/entity-type'
 import { FieldError } from '@/web/components/field'
+import { withForm } from '@/web/components/form'
+import { useBoundField } from '@/web/components/form-context'
 import { RadioCard, RadioCards } from '@/web/components/radio-cards'
-import { FundFields, LicenceFields } from './entity-type-fields'
 import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'
 import { SectionFrame } from './section-frame'
+import { ClientMoneyQuestion, FollowUpCard, InvestorChoice } from './entity-type-fields'
+import { ChoiceField, TextAnswerField } from './section-fields'
 import { useSectionForm, type SectionRules } from './use-section-form'
 /** The radio cards, in the canvas's order and words. */
 const BUSINESSES: { value: BusinessKind; description: string; icon: LucideIcon }[] = [
@@ -41,14 +44,9 @@ const QUESTIONS: Record<EntityTypeField, { label: string; icon: LucideIcon }> = 
   investorTypes: { label: 'Who invests in it', icon: Users },
 }
 
-type BusinessChoiceProps = {
-  entityName: string
-  value: BusinessKind | undefined
-  onChange: (business: BusinessKind) => void
-  error: string | undefined
-}
-
-function BusinessChoice({ entityName, value, onChange, error }: BusinessChoiceProps) {
+/** What kind of business it is. */
+function BusinessChoice({ entityName }: { entityName: string }) {
+  const { value, onChange, error } = useBoundField<BusinessKind | undefined>()
   const labelId = useId()
   const errorId = useId()
 
@@ -77,25 +75,58 @@ function BusinessChoice({ entityName, value, onChange, error }: BusinessChoicePr
   )
 }
 
+const NO_ANSWERS: EntityTypeAnswers = {}
+
+/** A fintech's regulatory details (canvas Entity type, Fintech): fields of the section's form (TanStack Form's withForm). */
+const LicenceFields = withForm({
+  defaultValues: NO_ANSWERS,
+  props: { entityName: '' },
+  render: function LicenceFields({ form, entityName }) {
+    return (
+      <FollowUpCard title="Your licence" intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}>
+        <form.AppField name="licenceType">{() => <ChoiceField label="Licence type" options={LicenceType.options} />}</form.AppField>
+        <form.AppField name="regulator">{() => <ChoiceField label="Regulator" options={Regulator.options} />}</form.AppField>
+        <form.AppField name="licenceNumber">
+          {() => <TextAnswerField label="Licence or firm reference number" help="As shown on the regulator’s register." mono />}
+        </form.AppField>
+        <form.AppField name="holdsClientMoney">
+          {() => <ClientMoneyQuestion />}
+        </form.AppField>
+      </FollowUpCard>
+    )
+  },
+})
+
+/** A fund's administrator and investors. The canvas has no board for it; it follows the fintech card. */
+const FundFields = withForm({
+  defaultValues: NO_ANSWERS,
+  props: { entityName: '' },
+  render: function FundFields({ form, entityName }) {
+    return (
+      <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
+        <form.AppField name="fundAdministrator">
+          {() => <TextAnswerField label="Fund administrator" help="The firm that keeps the fund’s books and investor records." />}
+        </form.AppField>
+        <form.AppField name="investorTypes">
+          {() => <InvestorChoice />}
+        </form.AppField>
+      </FollowUpCard>
+    )
+  },
+})
+
 /** Section 1: what kind of business it is, which decides what the later sections ask. */
 export function EntityTypeSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, ENTITY_TYPE_RULES)
-  const { answers, update, problemOf } = form
-  const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+  const { form, section } = useSectionForm(application, ENTITY_TYPE_RULES)
+  const { business } = section.answers
+  const summary = section.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
 
   return (
-    <SectionFrame form={form}>
-      <ErrorSummary items={summary} ref={form.summaryRef} />
-      <BusinessChoice
-        entityName={application.entityName}
-        value={answers.business}
-        onChange={(business) => update({ business })}
-        error={problemOf('business')}
-      />
-      {answers.business === 'Fintech' && <LicenceFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />}
-      {answers.business === 'Fund or holding company' && (
-        <FundFields entityName={application.entityName} answers={answers} onChange={update} problemOf={problemOf} />
-      )}
+    <SectionFrame form={section}>
+      <ErrorSummary items={summary} ref={section.summaryRef} />
+      <form.AppField name="business">{() => <BusinessChoice entityName={application.entityName} />}</form.AppField>
+      {business === 'Fintech' && <LicenceFields form={form} entityName={application.entityName} />}
+      {business === 'Fund or holding company' && <FundFields form={form} entityName={application.entityName} />}
       <p className="info-banner">
         <Info aria-hidden="true" className="size-4 shrink-0 text-info" />
         Changing this later resets the sections that depend on it, such as People and Documents.

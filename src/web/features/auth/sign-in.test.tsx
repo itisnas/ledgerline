@@ -54,6 +54,37 @@ describe('Sign in', () => {
     expect(await screen.findByText('Two-step verification page')).toBeDefined()
   })
 
+  it('an email and password left out say what each needs, and nothing is sent', async () => {
+    // Arrange
+    renderApp(<SignInPage />)
+    await userEvent.clear(await screen.findByLabelText('Email'))
+    await userEvent.type(email(), 'andrew')
+    await userEvent.clear(password())
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    // Assert
+    expect(await screen.findByText('Enter an email address')).toBeDefined()
+    expect(screen.getByText('Enter your password')).toBeDefined()
+    expect(email().getAttribute('aria-invalid')).toBe('true')
+    expect(screen.queryByText('Page at /mfa')).toBeNull()
+  })
+
+  it('a fixed field stops saying what was wrong as soon as it is fixed', async () => {
+    // Arrange
+    renderApp(<SignInPage />)
+    await userEvent.clear(await screen.findByLabelText('Password'))
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await screen.findByText('Enter your password')
+
+    // Act
+    await userEvent.type(password(), 'x')
+
+    // Assert
+    expect(screen.queryByText('Enter your password')).toBeNull()
+  })
+
   it('a wrong password shows why, and keeps what was typed', async () => {
     // Arrange
     renderApp(<SignInPage />)

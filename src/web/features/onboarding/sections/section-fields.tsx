@@ -2,12 +2,13 @@ import { Country } from '@/contract'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { Flag } from '@/web/components/flag'
+import { useBoundField } from '@/web/components/form-context'
 import { Input } from '@/web/components/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
 import { COUNTRIES } from '@/domain/countries'
 import { fieldId } from './field-id'
 
-
+/** A field's help, and its error once there is one, each with the id the field's aria-describedby names. */
 export function HelpAndError({ id, help, error }: { id: string; help?: string; error?: string }) {
   return (
     <>
@@ -17,13 +18,10 @@ export function HelpAndError({ id, help, error }: { id: string; help?: string; e
   )
 }
 
-type TextAnswerProps = {
-  field: string
+/** How a text answer looks: everything but its value, which a form field binds. */
+export type TextAnswerLook = {
   label: string
   help?: string
-  error?: string
-  value: string | undefined
-  onChange: (value: string) => void
   /** For numbers and codes, e.g. a company number. */
   mono?: boolean
   type?: 'text' | 'url' | 'date' | 'number'
@@ -31,6 +29,13 @@ type TextAnswerProps = {
   readOnly?: boolean
   autoComplete?: string
   className?: string
+}
+
+type TextAnswerProps = TextAnswerLook & {
+  field: string
+  error?: string
+  value: string | undefined
+  onChange: (value: string) => void
 }
 
 export function TextAnswer({ field, label, help, error, value, onChange, mono, type = 'text', readOnly, autoComplete, className }: TextAnswerProps) {
@@ -55,17 +60,17 @@ export function TextAnswer({ field, label, help, error, value, onChange, mono, t
   )
 }
 
-type ChoiceFieldProps = {
-  field: string
-  label: string
-  options: readonly string[]
-  value: string | undefined
-  onChange: (value: string) => void
-  error?: string
+/** A text answer bound to its form field, for use inside `form.AppField`. */
+export function TextAnswerField(look: TextAnswerLook) {
+  const { name, ...field } = useBoundField<string | undefined>()
+
+  return <TextAnswer {...look} {...field} field={name} />
 }
 
-export function ChoiceField({ field, label, options, value, onChange, error }: ChoiceFieldProps) {
-  const id = fieldId(field)
+/** One answer chosen from a list. */
+export function ChoiceField({ label, options }: { label: string; options: readonly string[] }) {
+  const { name, value, onChange, error } = useBoundField<string | undefined>()
+  const id = fieldId(name)
 
   return (
     <Field>
@@ -88,11 +93,7 @@ export function ChoiceField({ field, label, options, value, onChange, error }: C
 }
 
 type CountryFieldProps = {
-  field: string
   label: string
-  value: Country | undefined
-  onChange: (country: Country) => void
-  error: string | undefined
   /** How each country reads in the list, e.g. its people: "British". The country's own name if not given. */
   nameOf?: (country: Country) => string
 }
@@ -100,8 +101,9 @@ type CountryFieldProps = {
 const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: country }))
 
 /** A country from the app's list, with its flag so it's found at a glance. */
-export function CountryField({ field, label, value, onChange, error, nameOf = (country) => country }: CountryFieldProps) {
-  const id = fieldId(field)
+export function CountryField({ label, nameOf = (country) => country }: CountryFieldProps) {
+  const { name, value, onChange, error } = useBoundField<Country | undefined>()
+  const id = fieldId(name)
   const named = (country: Country) => (
     <span className="flex items-center gap-2">
       <Flag flag={COUNTRIES[country].flag} />

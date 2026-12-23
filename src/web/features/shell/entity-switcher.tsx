@@ -11,6 +11,7 @@ import { plural } from '@/web/lib/format'
 import { APPROVALS } from './static-shell'
 import { useStartApplication } from '@/web/features/onboarding'
 import { cn } from '@/web/lib/utils'
+import { useToggle } from '@/web/lib/use-toggle'
 
 type Group = 'Live' | 'In onboarding' | 'Inactive'
 
@@ -229,12 +230,11 @@ function NewEntity({ onStarted }: { onStarted: () => void }) {
 
 /** The sidebar's entity switcher: search, the user's entities in three groups, then "All entities" and "New entity". */
 export function EntitySwitcher({ children, side }: SwitcherProps) {
-  const [open, setOpen] = useState(false)
+  const [open, popover] = useToggle()
   const [query, setQuery] = useState('')
-  const close = () => setOpen(false)
 
   return (
-    <Popover open={open} onOpenChange={setOpen} onOpenChangeComplete={() => setQuery('')}>
+    <Popover open={open} onOpenChange={popover.set} onOpenChangeComplete={() => setQuery('')}>
       {children}
       <PopoverContent
         aria-label="Switch entity"
@@ -243,13 +243,13 @@ export function EntitySwitcher({ children, side }: SwitcherProps) {
         className="w-85"
       >
         <SearchBox value={query} onChange={setQuery} />
-        <Entities query={query.trim()} onChoose={close} />
+        <Entities query={query.trim()} onChoose={popover.off} />
         <hr className="my-1.5 border-line" />
-        <Link to="/" onClick={close} className="switcher-item">
+        <Link to="/" onClick={popover.off} className="switcher-item">
           <LayoutGrid aria-hidden="true" className="size-4 text-ink-muted" strokeWidth={1.75} />
           All entities
         </Link>
-        <NewEntity onStarted={close} />
+        <NewEntity onStarted={popover.off} />
       </PopoverContent>
     </Popover>
   )

@@ -4,15 +4,15 @@ import { Checkbox } from '@/web/components/checkbox'
 import { ChoiceChips } from '@/web/components/choice-chips'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldError, FieldLabel } from '@/web/components/field'
+import { useBoundField } from '@/web/components/form-context'
 import { MultiPick, type PickOption } from '@/web/components/multi-pick'
 import { Textarea } from '@/web/components/textarea'
 import { fieldId } from './field-id'
 import { HelpAndError } from './section-fields'
 
-type DescriptionProps = { label: string; value: string | undefined; onChange: (value: string) => void; error: string | undefined }
-
 /** What the business does, with how much room is left (canvas: "182 of 500 characters"). */
-export function DescriptionAnswer({ label, value = '', onChange, error }: DescriptionProps) {
+export function DescriptionAnswer({ label }: { label: string }) {
+  const { value = '', onChange, error } = useBoundField<string | undefined>()
   const id = fieldId('description')
   const help = `One or two sentences, in your own words. ${value.length} of ${DESCRIPTION_MAX} characters.`
 
@@ -32,12 +32,12 @@ export function DescriptionAnswer({ label, value = '', onChange, error }: Descri
   )
 }
 
-type QuestionProps = { field: string; label: string; help?: string; error: string | undefined }
+type QuestionProps = { label: string; help?: string }
 
 /** The ids a question gives the group of controls that answers it. */
 type QuestionIds = { id: string; labelId: string; describedBy: string | undefined }
 
-type QuestionFrameProps = QuestionProps & { children: (ids: QuestionIds) => ReactNode }
+type QuestionFrameProps = QuestionProps & { field: string; error: string | undefined; children: (ids: QuestionIds) => ReactNode }
 
 /** A question answered with a group of controls: its label names the group, its help and error describe it. */
 function Question({ field, label, help, error, children }: QuestionFrameProps) {
@@ -55,27 +55,28 @@ function Question({ field, label, help, error, children }: QuestionFrameProps) {
   )
 }
 
-type PickQuestionProps<Value extends string> = QuestionProps & {
-  options: PickOption<Value>[]
-  value: readonly Value[] | undefined
-  onChange: (value: Value[]) => void
-  addLabel: string
-}
+type PickQuestionProps<Value extends string> = QuestionProps & { options: PickOption<Value>[]; addLabel: string }
 
-export function PickQuestion<Value extends string>({ options, value = [], onChange, addLabel, ...question }: PickQuestionProps<Value>) {
+/** Several answers picked from a list. */
+export function PickQuestion<Value extends string>({ options, addLabel, ...question }: PickQuestionProps<Value>) {
+  const { name, value = [], onChange, error } = useBoundField<Value[] | undefined>()
+
   return (
-    <Question {...question}>
+    <Question {...question} field={name} error={error}>
       {(ids) => <MultiPick {...ids} options={options} value={value} onChange={onChange} addLabel={addLabel} />}
     </Question>
   )
 }
 
-type ChipsQuestionProps<Value extends string> = QuestionProps & { options: readonly Value[]; value: Value | undefined; onChange: (value: Value) => void }
+type ChipsQuestionProps<Value extends string> = QuestionProps & { options: readonly Value[] }
 
-export function ChipsQuestion<Value extends string>({ options, value, onChange, ...question }: ChipsQuestionProps<Value>) {
+/** One answer picked from a row of chips. */
+export function ChipsQuestion<Value extends string>({ options, ...question }: ChipsQuestionProps<Value>) {
+  const { name, value, onChange, error } = useBoundField<Value | undefined>()
+
   return (
-    <Question {...question}>
-      {(ids) => <ChoiceChips {...ids} options={options} value={value} onChange={onChange} invalid={Boolean(question.error)} />}
+    <Question {...question} field={name} error={error}>
+      {(ids) => <ChoiceChips {...ids} options={options} value={value} onChange={onChange} invalid={Boolean(error)} />}
     </Question>
   )
 }
@@ -90,9 +91,9 @@ const PURPOSES: Record<PaymentPurpose, string> = {
   Investments: 'Moving money to invest',
 }
 
-type PurposesProps = { value: readonly PaymentPurpose[] | undefined; onChange: (value: PaymentPurpose[]) => void; error: string | undefined }
-
-export function PurposeCards({ value = [], onChange, error }: PurposesProps) {
+/** What the account is for. */
+export function PurposeCards() {
+  const { value = [], onChange, error } = useBoundField<PaymentPurpose[] | undefined>()
   const id = fieldId('purposes')
   // In the options' order, so unticking and ticking again leaves the answer as it was.
   const set = (purpose: PaymentPurpose, on: boolean) => onChange(PaymentPurpose.options.filter((p) => (p === purpose ? on : value.includes(p))))

@@ -1,14 +1,16 @@
 import { FileText, Upload, X } from 'lucide-react'
-import { useEffect, useEffectEvent, useId, useRef, useState, type DragEvent, type Ref } from 'react'
+import { useEffect, useEffectEvent, useId, useReducer, useRef, useState, type DragEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { UploadedDocument, UploadedFile } from '@/contract'
 import { UPLOAD_TYPES, uploadProblem } from '@/domain/uploads'
 import { ToneBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
+import { useBoundField } from '@/web/components/form-context'
 import { Progress } from '@/web/components/progress'
 import { formatDate, formatFileSize } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
+import { fieldId } from './field-id'
 
 /** How long the mock upload takes, in steps, so a presenter can see it and cancel it (canvas OnbS6Docs). */
 const UPLOAD_STEPS = 10
@@ -57,13 +59,6 @@ function useMockUpload(onUploaded: (file: UploadedFile) => void) {
   }
 }
 
-type DocumentRowProps = {
-  copy: DocumentCopy
-  /** The id the error summary links to. */
-  inputId: string
-  uploaded: UploadedDocument | undefined
-  onChange: (uploaded: UploadedDocument | undefined) => void
-}
 
 type RowIconState = 'empty' | 'uploading' | 'uploaded'
 
@@ -142,23 +137,53 @@ function UploadedFileLine({ ref, titleId, title, uploaded, onRemove }: UploadedF
   )
 }
 
+/** What the row says: why a file was refused, and the line read to screen readers. */
+type RowNotice = { refused: string | undefined; announcement: string }
+
+type RowEvent =
+  | { type: 'refused'; name: string; problem: string }
+  | { type: 'started'; name: string }
+  | { type: 'uploaded'; name: string }
+  | { type: 'cancelled' }
+  | { type: 'removed'; name: string }
+
+const QUIET: RowNotice = { refused: undefined, announcement: '' }
+
+/** Choosing a file sets both parts at once, so they are one state. */
+function noticeAfter(notice: RowNotice, event: RowEvent): RowNotice {
+  switch (event.type) {
+    case 'refused':
+      return { refused: event.problem, announcement: `${event.name} can’t be uploaded. ${event.problem}.` }
+    case 'started':
+      return { refused: undefined, announcement: `Uploading ${event.name}` }
+    case 'uploaded':
+      return { ...notice, announcement: `${event.name} uploaded` }
+    case 'cancelled':
+      return { ...notice, announcement: 'Upload cancelled' }
+    case 'removed':
+      return { ...notice, announcement: `${event.name} removed` }
+  }
+}
+
 /**
  * One row of the checklist: a drop zone and Upload, then the upload's progress, then the file with Remove.
  * Each change is announced, and keyboard focus moves to the control that replaces the one just used.
  */
-export function DocumentRow({ copy, inputId, uploaded, onChange }: DocumentRowProps) {
+export function DocumentRow({ copy }: { copy: DocumentCopy }) {
+  const { name, value: uploaded, onChange } = useBoundField<UploadedDocument | undefined>()
+  // The id the error summary links to.
+  const inputId = fieldId(name)
   const titleId = useId()
   const rowRef = useRef<HTMLLIElement>(null)
   const uploadRef = useRef<HTMLInputElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const removeRef = useRef<HTMLButtonElement>(null)
-  const [refused, setRefused] = useState<string>()
-  const [announcement, setAnnouncement] = useState('')
+  const [notice, tell] = useReducer(noticeAfter, QUIET)
 
   const upload = useMockUpload((file) => {
     const focusWasHere = rowRef.current?.contains(document.activeElement) ?? false
     flushSync(() => onChange({ ...file, uploadedAt: new Date().toISOString() }))
-    setAnnouncement(`${file.name} uploaded`)
+    tell({ type: 'uploaded', name: file.name })
 
     if (focusWasHere) removeRef.current?.focus()
   })
@@ -169,24 +194,22 @@ export function DocumentRow({ copy, inputId, uploaded, onChange }: DocumentRowPr
 
     const file = { name: chosen.name, size: chosen.size }
     const problem = uploadProblem(file)
-    setRefused(problem)
-
-    if (problem) return setAnnouncement(`${file.name} can’t be uploaded. ${problem}.`)
+    if (problem) return tell({ type: 'refused', name: file.name, problem })
 
     flushSync(() => upload.start(file))
-    setAnnouncement(`Uploading ${file.name}`)
+    tell({ type: 'started', name: file.name })
     cancelRef.current?.focus()
   }
 
   function cancel() {
     flushSync(upload.cancel)
-    setAnnouncement('Upload cancelled')
+    tell({ type: 'cancelled' })
     uploadRef.current?.focus()
   }
 
   function remove(file: UploadedDocument) {
     flushSync(() => onChange(undefined))
-    setAnnouncement(`${file.name} removed`)
+    tell({ type: 'removed', name: file.name })
     uploadRef.current?.focus()
   }
 
@@ -220,7 +243,7 @@ export function DocumentRow({ copy, inputId, uploaded, onChange }: DocumentRowPr
               {copy.title}
             </span>
             <span className="text-caption text-ink-muted">{copy.hint}</span>
-            <span className="text-caption text-danger">{refused}</span>
+            <span className="text-caption text-danger">{notice.refused}</span>
           </div>
           <span className="text-table text-ink-muted">Drag a file here or</span>
           <label className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'has-focus-visible:outline-2 has-focus-visible:outline-primary-text')}>
@@ -233,14 +256,14 @@ export function DocumentRow({ copy, inputId, uploaded, onChange }: DocumentRowPr
               accept={UPLOAD_TYPES.join(',')}
               className="sr-only"
               aria-label={copy.uploadLabel}
-              aria-invalid={refused ? true : undefined}
+              aria-invalid={notice.refused ? true : undefined}
               onChange={(event) => choose(event.target.files?.[0])}
             />
           </label>
         </>
       )}
       <span role="status" className="sr-only">
-        {announcement}
+        {notice.announcement}
       </span>
     </li>
   )

@@ -96,9 +96,31 @@ describe('Sign up', () => {
     // Act
     await userEvent.click(createAccount())
 
-    // Assert: still on the form, with nothing sending.
-    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeDefined()
+    // Assert: still on the form, saying what's needed, with nothing sending.
+    expect(await screen.findByText('Accept the terms to continue')).toBeDefined()
     expect(createAccount()).toHaveProperty('disabled', false)
+    expect(screen.queryByText('Page at /verify-email')).toBeNull()
+  })
+
+  it('each field left wrong says what it needs', async () => {
+    // Arrange
+    renderApp(<SignUpPage />)
+    await loaded()
+    await userEvent.clear(field('Full name'))
+    await userEvent.clear(field('Work email'))
+    await userEvent.type(field('Work email'), 'sam')
+    await userEvent.clear(field('Mobile number'))
+    await userEvent.clear(field('Password'))
+    await userEvent.type(field('Password'), 'short')
+
+    // Act
+    await userEvent.click(createAccount())
+
+    // Assert
+    expect(await screen.findByText('Enter your full name')).toBeDefined()
+    expect(screen.getByText('Enter an email address')).toBeDefined()
+    expect(screen.getByText('Enter your mobile number')).toBeDefined()
+    expect(screen.getByText('Use at least 8 characters')).toBeDefined()
     expect(screen.queryByText('Page at /verify-email')).toBeNull()
   })
 

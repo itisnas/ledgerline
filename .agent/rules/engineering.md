@@ -105,6 +105,17 @@ The code is written for humans to read and follow.
   reads top to bottom from its parts to what puts them together. `pnpm lint` checks it
   (`no-use-before-define`); stock shadcn in `components/ui` is left as shipped. A route file's
   components come before `Route`, so they read it through `getRouteApi('<route id>')`.
+- State says what happens. A boolean is `useToggle` (`src/web/lib/use-toggle.ts`), never
+  `useState(false)`: its controls read as intent (`dialog.on`, `dialog.off`, `rows.toggle`) and keep
+  one identity, so they pass as props and effect deps. Pieces of state that one event changes
+  together are one `useReducer`, with events named for what happened.
+- Every form is a TanStack Form made with `useAppForm` (`src/web/components/form.tsx`, spec: stack).
+  It holds the values, validates with a zod schema (the contract's, or the form's own when the API
+  takes any value) or, where the API checks a domain rule, that same rule (`errorsByField`), and
+  knows when it is submitting. Validation runs on the first submit, then on each change
+  (`VALIDATE_AFTER_SUBMIT`). Fields bind through field components (`field.TextField`), field groups
+  (`PhoneNumberGroup`) or, inside `form.AppField`, a component that calls `useBoundField()`; never a
+  `useState` per field. A change that resets other answers is a field `listeners.onChange`.
 - Small functions that do one thing. If a function needs a comment to explain its steps,
   split it into named steps instead.
 - Plain types: named object types and string unions. No conditional, mapped or deeply generic

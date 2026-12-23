@@ -1,7 +1,7 @@
 // Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
 // Shared here so each handler file stands alone.
 import type { Application } from '@/contract'
-import { isVerificationCode } from '@/domain/accounts'
+import { CODE_PROBLEM, isVerificationCode } from '@/domain/accounts'
 import { isEditable } from '@/domain/applications'
 import { problem } from './responses'
 import { applicationsOf } from './store/applications'
@@ -12,7 +12,7 @@ export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Si
 
 /** A 422 unless the code is six digits (spec: mocked authentication). */
 export function codeProblem(code: string) {
-  return isVerificationCode(code) ? undefined : problem(422, 'Enter the 6-digit code.')
+  return isVerificationCode(code) ? undefined : problem(422, CODE_PROBLEM)
 }
 
 /** Runs `then` with the application, if the signed-in user may change it now; otherwise answers why not. */

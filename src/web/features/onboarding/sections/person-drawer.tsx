@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react'
-import { useState } from 'react'
+import { useStore } from '@tanstack/react-form'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { endpoints, PersonRole, type Application, type ApplicationPerson, type PersonDetails } from '@/contract'
@@ -9,11 +9,13 @@ import { Button } from '@/web/components/button'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
 import { FieldError } from '@/web/components/field'
-import { PhoneField } from '@/web/components/phone-field'
+import { PhoneNumberGroup } from '@/web/components/phone-number-group'
+import { errorsByField, fieldErrorOf, useBoundField } from '@/web/components/form-context'
+import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { Sheet, SheetContent, SheetTitle } from '@/web/components/sheet'
 import { COUNTRIES } from '@/domain/countries'
 import { fieldId } from './field-id'
-import { CountryField, TextAnswer } from './section-fields'
+import { CountryField, TextAnswer, TextAnswerField } from './section-fields'
 import { usePeopleChange } from './use-people'
 
 /** Who the drawer is open for: someone new, or a person already on the application. */
@@ -50,9 +52,9 @@ function focusFirst(problems: FieldProblem<PersonField>[]) {
 
 const ROLE_LABEL: Record<PersonRole, string> = { Director: 'Director', Owner: 'Owner (25% or more)', Signatory: 'Signatory' }
 
-type RoleChoiceProps = { entityName: string; value: PersonRole[]; onChange: (roles: PersonRole[]) => void; error: string | undefined }
-
-function RoleChoice({ entityName, value, onChange, error }: RoleChoiceProps) {
+/** The person's roles. */
+function RoleChoice({ entityName }: { entityName: string }) {
+  const { value, onChange, error } = useBoundField<PersonRole[]>()
   const id = fieldId('roles')
   // In the contract's order, so unticking and ticking again leaves the roles as they were.
   const toggle = (role: PersonRole, on: boolean) => onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
@@ -75,96 +77,86 @@ function RoleChoice({ entityName, value, onChange, error }: RoleChoiceProps) {
 
 type PersonFormProps = { application: Application; person: ApplicationPerson | undefined; onClose: () => void }
 
+/** What the details still need, by the rule the server runs too. */
+const personErrors = ({ value }: { value: PersonDetails }) => errorsByField(personProblems(applicablePerson(value)))
+
 function PersonForm({ application, person, onClose }: PersonFormProps) {
-  const [details, setDetails] = useState<PersonDetails>(person ?? NEW_PERSON)
-  const [checked, setChecked] = useState(false)
   const save = useSavePerson(application, person)
-  const problems = checked ? personProblems(applicablePerson(details)) : []
-  const problemOf = (field: PersonField) => problems.find((problem) => problem.field === field)?.message
-
-  function submit() {
-    const found = personProblems(applicablePerson(details))
-    setChecked(true)
-    if (found.length > 0) return focusFirst(found)
-
-    save.mutate(details, { onSuccess: onClose, onError: () => toast.error('We couldn’t save their details. Try again.') })
-  }
+  const form = useAppForm({
+    defaultValues: person ?? NEW_PERSON,
+    validationLogic: VALIDATE_AFTER_SUBMIT,
+    validators: { onDynamic: personErrors },
+    onSubmitInvalid: ({ value }) => focusFirst(personProblems(applicablePerson(value))),
+    onSubmit: ({ value }) =>
+      save.mutateAsync(value).then(onClose, () => {
+        toast.error('We couldn’t save their details. Try again.')
+      }),
+  })
+  const isOwner = useStore(form.store, (state) => state.values.roles.includes('Owner'))
 
   return (
-    <>
-      <div className="flex items-center border-b border-line py-3.5 ps-5 pe-14">
-        <SheetTitle>{person ? `Edit ${personName(person)}` : 'Add person'}</SheetTitle>
-      </div>
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-        <RoleChoice entityName={application.entityName} value={details.roles} onChange={(roles) => setDetails((d) => ({ ...d, roles }))} error={problemOf('roles')} />
-        {details.roles.includes('Owner') && (
-          <TextAnswer
-            field="ownership"
-            label="Ownership (%)"
-            type="number"
-            value={details.ownership === undefined ? '' : String(details.ownership)}
-            onChange={(share) => setDetails((d) => ({ ...d, ownership: share === '' ? undefined : Number(share) }))}
-            error={problemOf('ownership')}
-          />
-        )}
-        <div className="form-grid">
-          <TextAnswer field="firstName" label="First name" value={details.firstName} onChange={(firstName) => setDetails((d) => ({ ...d, firstName }))} error={problemOf('firstName')} />
-          <TextAnswer field="lastName" label="Last name" value={details.lastName} onChange={(lastName) => setDetails((d) => ({ ...d, lastName }))} error={problemOf('lastName')} />
-          <TextAnswer field="dateOfBirth" label="Date of birth" type="date" value={details.dateOfBirth} onChange={(dateOfBirth) => setDetails((d) => ({ ...d, dateOfBirth }))} error={problemOf('dateOfBirth')} />
-          <CountryField
-            field="nationality"
-            label="Nationality"
-            value={details.nationality}
-            onChange={(nationality) => setDetails((d) => ({ ...d, nationality }))}
-            error={problemOf('nationality')}
-            nameOf={(country) => COUNTRIES[country].nationality}
-          />
-          <TextAnswer
-            field="email"
-            label="Email"
-            help="We send their ID check link here."
-            value={details.email}
-            onChange={(email) => setDetails((d) => ({ ...d, email }))}
-            error={problemOf('email')}
-            className="col-span-2"
-          />
-          <div className="col-span-2">
-            <PhoneField
-              id={fieldId('mobileNumber')}
-              label="Mobile"
-              code={details.mobileCode}
-              onCode={(mobileCode) => setDetails((d) => ({ ...d, mobileCode }))}
-              number={details.mobileNumber}
-              onNumber={(mobileNumber) => setDetails((d) => ({ ...d, mobileNumber }))}
-              error={problemOf('mobileNumber')}
-              autoComplete="off"
-            />
-          </div>
-          <TextAnswer
-            field="homeAddress"
-            label="Home address"
-            value={details.homeAddress}
-            onChange={(homeAddress) => setDetails((d) => ({ ...d, homeAddress }))}
-            error={problemOf('homeAddress')}
-            className="col-span-2"
-          />
+    <form.AppForm>
+      <form.Form className="flex min-h-0 flex-1 flex-col">
+        <div className="flex items-center border-b border-line py-3.5 ps-5 pe-14">
+          <SheetTitle>{person ? `Edit ${personName(person)}` : 'Add person'}</SheetTitle>
         </div>
-        {!person && (
-          <p className="info-banner">
-            <Info aria-hidden="true" className="size-4.5 shrink-0 text-info" />
-            After you save, send them an ID check link. It takes them about 3 minutes.
-          </p>
-        )}
-      </div>
-      <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button onClick={submit} loading={save.isPending}>
-          {person ? 'Save changes' : 'Save person'}
-        </Button>
-      </div>
-    </>
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+          <form.AppField name="roles">
+            {() => <RoleChoice entityName={application.entityName} />}
+          </form.AppField>
+          {isOwner && (
+            <form.AppField name="ownership">
+              {(field) => (
+                <TextAnswer
+                  field="ownership"
+                  label="Ownership (%)"
+                  type="number"
+                  value={field.state.value === undefined ? '' : String(field.state.value)}
+                  onChange={(share) => field.handleChange(share === '' ? undefined : Number(share))}
+                  error={fieldErrorOf(field.state.meta.errors)}
+                />
+              )}
+            </form.AppField>
+          )}
+          <div className="form-grid">
+            <form.AppField name="firstName">{() => <TextAnswerField label="First name" />}</form.AppField>
+            <form.AppField name="lastName">{() => <TextAnswerField label="Last name" />}</form.AppField>
+            <form.AppField name="dateOfBirth">{() => <TextAnswerField label="Date of birth" type="date" />}</form.AppField>
+            <form.AppField name="nationality">
+              {() => <CountryField label="Nationality" nameOf={(country) => COUNTRIES[country].nationality} />}
+            </form.AppField>
+            <form.AppField name="email">
+              {() => <TextAnswerField label="Email" help="We send their ID check link here." className="col-span-2" />}
+            </form.AppField>
+            <div className="col-span-2">
+              <PhoneNumberGroup
+                form={form}
+                fields={{ code: 'mobileCode', number: 'mobileNumber' }}
+                id={fieldId('mobileNumber')}
+                label="Mobile"
+                help=""
+                autoComplete="off"
+              />
+            </div>
+            <form.AppField name="homeAddress">{() => <TextAnswerField label="Home address" className="col-span-2" />}</form.AppField>
+          </div>
+          {!person && (
+            <p className="info-banner">
+              <Info aria-hidden="true" className="size-4.5 shrink-0 text-info" />
+              After you save, send them an ID check link. It takes them about 3 minutes.
+            </p>
+          )}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <form.SubmitButton busy={person ? 'Save changes' : 'Save person'} size="default">
+            {person ? 'Save changes' : 'Save person'}
+          </form.SubmitButton>
+        </div>
+      </form.Form>
+    </form.AppForm>
   )
 }
 

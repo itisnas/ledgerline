@@ -3,6 +3,7 @@ import { useId, useRef, useState, type DragEvent } from 'react'
 import { IdentityDocument, type Identity, type UploadedFile } from '@/contract'
 import { UPLOAD_TYPES, uploadProblem } from '@/domain/uploads'
 import { Button } from '@/web/components/button'
+import { useBoundField } from '@/web/components/form-context'
 import { RadioCard, RadioCards } from '@/web/components/radio-cards'
 import { formatDateTime, formatFileSize } from '@/web/lib/format'
 
@@ -20,10 +21,9 @@ const SENT: Record<IdentityDocument, string> = {
   'National ID card': 'National ID card · front and back',
 }
 
-type DocumentChoiceProps = { value: IdentityDocument | undefined; onChange: (document: IdentityDocument) => void }
-
 /** "1. Your ID document": which one you'll upload. */
-export function DocumentChoice({ value, onChange }: DocumentChoiceProps) {
+export function DocumentChoice() {
+  const { value, onChange } = useBoundField<IdentityDocument | undefined>()
   const headingId = useId()
 
   return (
@@ -38,13 +38,6 @@ export function DocumentChoice({ value, onChange }: DocumentChoiceProps) {
       </RadioCards>
     </div>
   )
-}
-
-type UploadCardProps = {
-  /** The side's name, e.g. "Back"; it labels the file input. */
-  label: string
-  file: UploadedFile | undefined
-  onChange: (file: UploadedFile) => void
 }
 
 /** Why a file was refused, or the tip for taking the photo until one is in. Always there, so a refusal is announced. */
@@ -97,8 +90,9 @@ function Thumbnail() {
   )
 }
 
-/** One side of the document: a drop zone until a file is chosen, then a thumbnail with its name, size and Replace. A file can be dropped on either. */
-export function UploadCard({ label, file, onChange }: UploadCardProps) {
+/** One side of the document (`label`, e.g. "Back"): a drop zone until a file is chosen, then a thumbnail with its name, size and Replace. A file can be dropped on either. */
+export function UploadCard({ label }: { label: string }) {
+  const { value: file, onChange } = useBoundField<UploadedFile | undefined>()
   const labelId = useId()
   const hintId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -152,8 +146,6 @@ export function UploadCard({ label, file, onChange }: UploadCardProps) {
   )
 }
 
-type SelfieCardProps = { selfieAt: string | undefined; onCapture: () => void; onRetake: () => void }
-
 /** The camera's view: dark, with the oval to fit your face in, and the placeholder picture once taken. */
 function CameraView({ captured }: { captured: boolean }) {
   return (
@@ -177,7 +169,11 @@ function CameraView({ captured }: { captured: boolean }) {
 }
 
 /** "2. A quick selfie": a mock camera with an oval frame. Capture takes a placeholder picture (spec: Verify your identity). */
-export function SelfieCard({ selfieAt, onCapture, onRetake }: SelfieCardProps) {
+export function SelfieCard() {
+  const { value: selfieAt, onChange } = useBoundField<string | undefined>()
+  const onCapture = () => onChange(new Date().toISOString())
+  const onRetake = () => onChange(undefined)
+
   return (
     <div className="flex flex-col gap-2.5">
       <h2 className="text-section font-semibold">2. A quick selfie</h2>

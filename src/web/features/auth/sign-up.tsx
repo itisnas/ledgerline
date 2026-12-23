@@ -1,15 +1,17 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useId, useState, type FormEvent } from 'react'
+import { useId } from 'react'
+import { z } from 'zod'
 import { signUp } from '@/web/api/auth'
 import { ApiError } from '@/web/api/client'
-import { DEMO_EMAIL, PASSWORD_MIN_LENGTH } from '@/contract'
+import { DEMO_EMAIL, PASSWORD_MIN_LENGTH, SignUpRequest } from '@/contract'
 import { Checkbox } from '@/web/components/checkbox'
-import { Field, FieldDescription, FieldLabel } from '@/web/components/field'
+import { describedBy } from '@/web/components/described-by'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
+import { useBoundField } from '@/web/components/form-context'
+import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { Input } from '@/web/components/input'
-import { TextField } from '@/web/components/text-field'
-import { Button } from '@/web/components/button'
-import { PhoneField } from '@/web/components/phone-field'
+import { PhoneNumberGroup } from '@/web/components/phone-number-group'
 import { DIALLING_CODES } from '@/domain/countries'
 import { passwordStrength, type PasswordStrength } from './password-strength'
 import { cn } from '@/web/lib/utils'
@@ -34,29 +36,6 @@ function useSignUp() {
   })
 }
 
-type MobileFieldProps = {
-  countryCode: string
-  onCountryCode: (code: string) => void
-  mobile: string
-  onMobile: (mobile: string) => void
-}
-
-function MobileField({ countryCode, onCountryCode, mobile, onMobile }: MobileFieldProps) {
-  return (
-    <PhoneField
-      id={useId()}
-      label="Mobile number"
-      help="We text a code here when you sign in."
-      code={countryCode}
-      onCode={onCountryCode}
-      number={mobile}
-      onNumber={onMobile}
-      autoComplete="tel-national"
-      required
-    />
-  )
-}
-
 /** Meter segments filled, and the rating's colour on the meter and its words. The rating is always written too. */
 const METER: Record<PasswordStrength, { filled: number; tone: string; text: string }> = {
   Weak: { filled: 1, tone: 'bg-danger', text: 'text-danger' },
@@ -77,7 +56,9 @@ function StrengthMeter({ strength }: { strength: PasswordStrength | null }) {
   )
 }
 
-function PasswordField({ value, onChange }: { value: string; onChange: (password: string) => void }) {
+/** The password, with how strong it is. */
+function PasswordField() {
+  const { value, onChange, onBlur, error } = useBoundField<string>()
   const id = useId()
   const strength = passwordStrength(value)
 
@@ -90,9 +71,11 @@ function PasswordField({ value, onChange }: { value: string; onChange: (password
         autoComplete="new-password"
         required
         minLength={PASSWORD_MIN_LENGTH}
-        aria-describedby={`${id}-help ${id}-strength`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${describedBy(id, 'help', error)} ${id}-strength`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
       />
       <StrengthMeter strength={strength} />
       <div className="flex justify-between gap-3 text-caption">
@@ -103,33 +86,62 @@ function PasswordField({ value, onChange }: { value: string; onChange: (password
           {strength && `${strength} password`}
         </span>
       </div>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )
 }
 
+/** Accepting the terms. */
 function TermsField() {
+  const { value: checked, onChange, error } = useBoundField<boolean>()
+  const id = useId()
+
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 text-table">
-      <Checkbox required className="mt-0.5" />
-      {/* Plain text until Legal (slice 8.6) has pages to link to, as signed-out visitors can't open it yet. */}
-      <span>I agree to the Terms of service and the Privacy notice.</span>
-    </label>
+    <Field>
+      <label className="flex cursor-pointer items-start gap-2.5 text-table">
+        <Checkbox
+          required
+          className="mt-0.5"
+          checked={checked}
+          onCheckedChange={onChange}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, undefined, error)}
+        />
+        {/* Plain text until Legal (slice 8.6) has pages to link to, as signed-out visitors can't open it yet. */}
+        <span>I agree to the Terms of service and the Privacy notice.</span>
+      </label>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
   )
 }
 
-export function SignUpPage() {
-  const [name, setName] = useState(SAM.name)
-  const [email, setEmail] = useState(SAM.email)
-  const [countryCode, setCountryCode] = useState(DIALLING_CODES[0].value)
-  const [mobile, setMobile] = useState(SAM.mobile)
-  const [password, setPassword] = useState(SAM.password)
-  const { mutate, isPending, error } = useSignUp()
+/** Sign-up's fields: the request's own rules, with the mobile number apart from its dialling code. */
+const SignUpFields = z.object({
+  name: SignUpRequest.shape.name,
+  email: SignUpRequest.shape.email,
+  countryCode: z.string(),
+  mobile: SignUpRequest.shape.phone,
+  password: SignUpRequest.shape.password,
+  acceptedTerms: SignUpRequest.shape.acceptedTerms,
+})
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    // The terms box is required, so the form only submits once it is ticked.
-    mutate({ name, email, phone: `${countryCode} ${mobile}`, password, acceptedTerms: true })
-  }
+export function SignUpPage() {
+  const { mutateAsync, error } = useSignUp()
+  const form = useAppForm({
+    defaultValues: {
+      name: SAM.name,
+      email: SAM.email,
+      countryCode: DIALLING_CODES[0].value,
+      mobile: SAM.mobile,
+      password: SAM.password,
+      acceptedTerms: false,
+    },
+    validationLogic: VALIDATE_AFTER_SUBMIT,
+    validators: { onDynamic: SignUpFields },
+    // A refused sign-up shows its error above the button, so the form only waits for it to finish.
+    onSubmit: ({ value: { countryCode, mobile, ...rest } }) =>
+      mutateAsync({ ...rest, phone: `${countryCode} ${mobile}`, acceptedTerms: true }).catch(() => undefined),
+  })
 
   return (
     <AuthLayout>
@@ -137,19 +149,30 @@ export function SignUpPage() {
         <h1 className="font-serif text-page font-semibold">Create your account</h1>
         <p className="text-table text-ink-muted">Open business accounts for your company in a few steps.</p>
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <TextField label="Full name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
-        <TextField label="Work email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <MobileField countryCode={countryCode} onCountryCode={setCountryCode} mobile={mobile} onMobile={setMobile} />
-        <PasswordField value={password} onChange={setPassword} />
-        <TermsField />
-        <p role="alert" className="form-error">
-          {error && errorMessage(error)}
-        </p>
-        <Button type="submit" size="lg" loading={isPending}>
-          {isPending ? 'Creating account…' : 'Create account'}
-        </Button>
-      </form>
+      <form.AppForm>
+        <form.Form className="flex flex-col gap-4">
+          <form.AppField name="name">{(field) => <field.TextField label="Full name" autoComplete="name" required />}</form.AppField>
+          <form.AppField name="email">{(field) => <field.TextField label="Work email" type="email" autoComplete="email" required />}</form.AppField>
+          <PhoneNumberGroup
+            form={form}
+            fields={{ code: 'countryCode', number: 'mobile' }}
+            id="mobile"
+            label="Mobile number"
+            help="We text a code here when you sign in."
+            autoComplete="tel-national"
+          />
+          <form.AppField name="password">
+            {() => <PasswordField />}
+          </form.AppField>
+          <form.AppField name="acceptedTerms">
+            {() => <TermsField />}
+          </form.AppField>
+          <p role="alert" className="form-error">
+            {error && errorMessage(error)}
+          </p>
+          <form.SubmitButton busy="Creating account…">Create account</form.SubmitButton>
+        </form.Form>
+      </form.AppForm>
       <p className="text-table text-ink-muted">
         Already have an account?{' '}
         <Link to="/sign-in" className="link">

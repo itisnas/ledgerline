@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
@@ -15,6 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
 import { usePeopleChange } from './use-people'
+import { useToggle } from '@/web/lib/use-toggle'
 
 type PersonCardProps = { application: Application; person: ApplicationPerson; onEdit: () => void }
 
@@ -92,7 +93,7 @@ function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
 
 /** Edit, and Remove for anyone but you. */
 function PersonMenu({ application, person, onEdit }: PersonCardProps) {
-  const [removing, setRemoving] = useState(false)
+  const [removing, removeDialog] = useToggle()
   const name = personName(person)
 
   return (
@@ -107,14 +108,14 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
             Edit
           </DropdownMenuItem>
           {canRemove(person) && (
-            <DropdownMenuItem onClick={() => setRemoving(true)}>
+            <DropdownMenuItem onClick={removeDialog.on}>
               <Trash2 aria-hidden="true" className="size-4" />
               Remove
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {removing && <RemoveDialog application={application} person={person} onClose={() => setRemoving(false)} />}
+      {removing && <RemoveDialog application={application} person={person} onClose={removeDialog.off} />}
     </>
   )
 }

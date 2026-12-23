@@ -66,75 +66,28 @@ function purposeCodeHelp(countries: readonly Country[] = []) {
 
 /** Section 3: what the business does and how it expects to use its account. */
 export function BusinessProfileSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, BUSINESS_PROFILE_RULES)
-  const { answers, update, problemOf } = form
-  const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+  const { form, section } = useSectionForm(application, BUSINESS_PROFILE_RULES)
+  const summary = section.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
 
   return (
-    <SectionFrame
-      form={form}
-    >
-      <ErrorSummary items={summary} ref={form.summaryRef} />
-      <DescriptionAnswer
-        label={`What does ${application.entityName} do?`}
-        value={answers.description}
-        onChange={(description) => update({ description })}
-        error={problemOf('description')}
-      />
+    <SectionFrame form={section}>
+      <ErrorSummary items={summary} ref={section.summaryRef} />
+      <form.AppField name="description">{() => <DescriptionAnswer label={`What does ${application.entityName} do?`} />}</form.AppField>
       <div className="form-grid">
-        <ChoiceField
-          field="industry"
-          label="Industry"
-          options={Industry.options}
-          value={answers.industry}
-          onChange={(industry) => update({ industry: Industry.parse(industry) })}
-          error={problemOf('industry')}
-        />
-        <ChoiceField
-          field="fundsSource"
-          label="Main source of funds"
-          options={FundsSource.options}
-          value={answers.fundsSource}
-          onChange={(fundsSource) => update({ fundsSource: FundsSource.parse(fundsSource) })}
-          error={problemOf('fundsSource')}
-        />
+        <form.AppField name="industry">{() => <ChoiceField label="Industry" options={Industry.options} />}</form.AppField>
+        <form.AppField name="fundsSource">{() => <ChoiceField label="Main source of funds" options={FundsSource.options} />}</form.AppField>
       </div>
-      <PickQuestion
-        field="countries"
-        label="Countries you’ll pay or get paid from"
-        options={COUNTRY_OPTIONS}
-        value={answers.countries}
-        onChange={(countries) => update({ countries })}
-        addLabel="Add country"
-        error={problemOf('countries')}
-      />
-      <PickQuestion
-        field="currencies"
-        label="Currencies you’ll use"
-        help={purposeCodeHelp(answers.countries)}
-        options={CURRENCY_OPTIONS}
-        value={answers.currencies}
-        onChange={(currencies) => update({ currencies })}
-        addLabel="Add currency"
-        error={problemOf('currencies')}
-      />
-      <ChipsQuestion
-        field="monthlyVolume"
-        label="Expected monthly volume, in GBP"
-        options={MonthlyVolume.options}
-        value={answers.monthlyVolume}
-        onChange={(monthlyVolume) => update({ monthlyVolume })}
-        error={problemOf('monthlyVolume')}
-      />
-      <ChipsQuestion
-        field="paymentsPerMonth"
-        label="Payments per month"
-        options={PaymentsPerMonth.options}
-        value={answers.paymentsPerMonth}
-        onChange={(paymentsPerMonth) => update({ paymentsPerMonth })}
-        error={problemOf('paymentsPerMonth')}
-      />
-      <PurposeCards value={answers.purposes} onChange={(purposes) => update({ purposes })} error={problemOf('purposes')} />
+      <form.AppField name="countries">
+        {() => <PickQuestion label="Countries you’ll pay or get paid from" options={COUNTRY_OPTIONS} addLabel="Add country" />}
+      </form.AppField>
+      <form.AppField name="currencies">
+        {() => (
+          <PickQuestion label="Currencies you’ll use" help={purposeCodeHelp(section.answers.countries)} options={CURRENCY_OPTIONS} addLabel="Add currency" />
+        )}
+      </form.AppField>
+      <form.AppField name="monthlyVolume">{() => <ChipsQuestion label="Expected monthly volume, in GBP" options={MonthlyVolume.options} />}</form.AppField>
+      <form.AppField name="paymentsPerMonth">{() => <ChipsQuestion label="Payments per month" options={PaymentsPerMonth.options} />}</form.AppField>
+      <form.AppField name="purposes">{() => <PurposeCards />}</form.AppField>
     </SectionFrame>
   )
 }

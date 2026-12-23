@@ -1,4 +1,5 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import { useToggle } from '@/web/lib/use-toggle'
 
 const RAIL_KEY = 'ledgerline-sidebar'
 const NARROW = '(max-width: 1023px)'
@@ -20,12 +21,12 @@ function useIsNarrow() {
  * below 1024px it is always the rail and can't be expanded.
  */
 export function useSidebarRail() {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(RAIL_KEY) === 'rail')
+  const [collapsed, rail] = useToggle(localStorage.getItem(RAIL_KEY) === 'rail')
   const isNarrow = useIsNarrow()
 
   const toggle = () => {
     localStorage.setItem(RAIL_KEY, collapsed ? 'full' : 'rail')
-    setCollapsed(!collapsed)
+    rail.toggle()
   }
 
   return { rail: collapsed || isNarrow, toggle: isNarrow ? undefined : toggle }
