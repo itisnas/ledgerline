@@ -276,3 +276,8 @@ Decided 21/12/26:
 - **A resubmission that changed nothing says "Nothing changed"** in the banner, the bell and the overview, rather than "0 fields changed".
 - **Mark all as read clears the count until the page reloads.** The client's bell keeps its static count until slice 6.4.
 - **Stored data changed shape** (`previous` replaced `changedFields`), so the database version is now 16 and an older one is seeded again.
+
+## Fix: segmented control height
+
+- **A segmented control beside a text field is as tall as the field.** On the canvas `.seg` is 30px and `.input` 32px, so where they share a row (Entity type's "Do you hold client money?" beside the licence number) their bottoms sit 2px apart. The user asked for them aligned, so that control is 32px, its options 28px with the same 2px inset. Every other segmented control stays the canvas's 30px.
+- **Options fill their track** (`h-full`), so a track's height alone sets the control's.

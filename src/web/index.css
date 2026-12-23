@@ -483,11 +483,11 @@
   /* The segmented control (canvas `.seg`): a grey track, the chosen option raised. Segmented marks it with
      aria-pressed, a menu's radio items with data-checked. */
   .seg-track {
-    @apply inline-flex gap-0.5 rounded-[9px] bg-neutral-bg p-0.5;
+    @apply inline-flex h-7.5 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5;
   }
 
   .seg-option {
-    @apply h-6.5 flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+    @apply h-full flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
 
   /*
