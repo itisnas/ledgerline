@@ -52,13 +52,13 @@ export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof
 
 /** One choice drawn as a segment of the board's segmented control (`.seg`), still a menu item so the menu's arrow keys
  * reach it. The chosen one is raised; shadcn's tick is hidden, since the raised look says it. Focus is a ring, not the
- * menu's highlight, so a focused segment never looks chosen. The sizes repeat `.seg-option`'s because shadcn's own
- * utilities would beat a component class. */
+ * menu's highlight, so a focused segment never looks chosen. Its height and padding are set again here because
+ * shadcn's own utilities would beat a component class. */
 export function DropdownMenuSegment({ className, ...props }: ComponentProps<typeof ShadcnRadioItem>) {
   return (
     <ShadcnRadioItem
       className={cn(
-        'seg-option h-6.5 min-h-0 cursor-pointer justify-center rounded-[7px] px-2.5 py-0 text-[12.5px] focus:bg-transparent focus:text-ink focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-checked:focus:bg-surface [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden',
+        'seg-option h-full min-h-0 cursor-pointer justify-center rounded-[7px] px-2.5 py-0 text-[12.5px] focus:bg-transparent focus:text-ink focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-checked:focus:bg-surface [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden',
         className,
       )}
       {...props}

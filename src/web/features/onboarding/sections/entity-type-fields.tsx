@@ -53,7 +53,8 @@ export function ClientMoneyQuestion() {
         value={clientMoneyOf(value)}
         onChange={(v) => onChange(v === 'yes')}
         describedBy={describedBy(id, undefined, error)}
-        className="h-8.5 self-start"
+        // As tall as the licence field beside it.
+        className="h-8 self-start"
       />
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
