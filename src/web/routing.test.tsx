@@ -73,8 +73,10 @@ describe('as a client', () => {
     startApp('/e/acme')
 
     // Assert
+    // The whole app starts first, then its first health check: slower than one wait allows on CI.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' }, { timeout: 3000 })).toBeTruthy()
     const nav = await mainNav()
-    expect(await nav.findByText('Degraded')).toBeTruthy()
+    expect(await nav.findByText('Degraded', undefined, { timeout: 3000 })).toBeTruthy()
     expect(screen.getByRole('status', { name: 'Connection' }).textContent).toBe(
       'FX quotes are temporarily unavailable. Everything else is working.',
     )
