@@ -12,7 +12,7 @@ import {
   needsBack,
   type IdentityField,
 } from '@/domain/onboarding/identity'
-import { firstName } from '@/domain/onboarding/names'
+import { firstName } from '@/domain/names'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
