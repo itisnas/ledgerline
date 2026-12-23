@@ -5,7 +5,10 @@ import { matchingEntity, withIdentity, withPeople } from '@/domain/application-s
 import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/identity'
 import { read, write, type StoredApplication } from './db'
 
-/** The application as the API answers with it: without who owns it, or when a pending check will end. Your card in People shows your own check. */
+/**
+ * The application as the API answers with it: without who owns it, or when a pending check will end. Your card in
+ * People shows your own check.
+ */
 export function published({ userId: _owner, ...application }: StoredApplication): Application {
   // The intersection types people and identity as both shapes; naming the stored ones lets pendingCheck be taken off.
   const people: TrackedPerson[] = application.people
@@ -31,7 +34,10 @@ function settled(application: StoredApplication, now: number) {
   return withIdentity(withPeopleSettled, settledIdentity(application.identity, now))
 }
 
-/** ID checks finish on the backend's clock: whenever applications are read, any whose time has come are stored as finished. */
+/**
+ * ID checks finish on the backend's clock: whenever applications are read, any whose time has come are stored as
+ * finished.
+ */
 function settleIdChecks() {
   const now = Date.now()
   if (!read().applications.some((application) => hasCheckDue(application, now))) return
@@ -54,7 +60,10 @@ export function applicationsOf(userId: string) {
   return read().applications.filter((application) => application.userId === userId)
 }
 
-/** Stores the application as `change` makes it, marked saved now, with its entity matching it. Answers with it as the API shows it. */
+/**
+ * Stores the application as `change` makes it, marked saved now, with its entity matching it. Answers with it as the
+ * API shows it.
+ */
 export function saveSection(id: string, change: (application: StoredApplication) => StoredApplication) {
   write((db) => {
     const index = db.applications.findIndex((candidate) => candidate.id === id)

@@ -76,7 +76,10 @@ export function ownershipTotal(people: readonly PersonDetails[]) {
   return people.reduce((total, person) => total + (person.ownership ?? 0), 0)
 }
 
-/** Complete once there's a director, no more than 100% is owned, and everyone but you is verified (you verify in Section 5). */
+/**
+ * Complete once there's a director, no more than 100% is owned, and everyone but you is verified (you verify in
+ * Section 5).
+ */
 export function peopleStatus(people: readonly ApplicationPerson[]): SectionStatus {
   if (people.length === 0) return 'Not started'
 

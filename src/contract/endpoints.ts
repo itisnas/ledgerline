@@ -33,10 +33,15 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 /** Every endpoint path is under this, relative to the site's base URL. */
 export const API_PREFIX = 'api/v1'
 
-/** A path's `:name` parts, e.g. `:id` in "/applications/:id". The client, the mock and the OpenAPI document all read paths with it. */
+/**
+ * A path's `:name` parts, e.g. `:id` in "/applications/:id". The client, the mock and the OpenAPI document all read
+ * paths with it.
+ */
 export const PATH_PARAM = /:(\w+)/g
 
-/** Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }. */
+/**
+ * Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }.
+ */
 export type PathParams = Record<string, string>
 
 /** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */

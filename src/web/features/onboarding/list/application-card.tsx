@@ -332,7 +332,9 @@ function ContactFooter({ contact }: { contact: Application['contact'] }) {
   )
 }
 
-/** One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks. */
+/**
+ * One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks.
+ */
 export function ApplicationCard({ application }: CardProps) {
   const needsYou = application.status === 'More information needed'
   const headingId = `application-${application.id}`

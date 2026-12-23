@@ -60,7 +60,10 @@ function ExploreBanking() {
   )
 }
 
-/** What an overview's status changes: its header's time, its stages, what happens next, and whether there's a banking preview. */
+/**
+ * What an overview's status changes: its header's time, its stages, what happens next, and whether there's a banking
+ * preview.
+ */
 type OverviewView = { when: string; stages: Stage[]; nextSteps: string[]; explore: boolean }
 
 type OverviewLayoutProps = {

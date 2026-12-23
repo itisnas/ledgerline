@@ -98,7 +98,10 @@ function Thumbnail() {
   )
 }
 
-/** One side of the document (`label`, e.g. "Back"): a drop zone until a file is chosen, then a thumbnail with its name, size and Replace. A file can be dropped on either. */
+/**
+ * One side of the document (`label`, e.g. "Back"): a drop zone until a file is chosen, then a thumbnail with its name,
+ * size and Replace. A file can be dropped on either.
+ */
 export function UploadCard({ label }: { label: string }) {
   const { value: file, onChange } = useBoundField<UploadedFile | undefined>()
   const labelId = useId()
@@ -187,7 +190,10 @@ function CameraView({ captured }: { captured: boolean }) {
   )
 }
 
-/** "2. A quick selfie": a mock camera with an oval frame. Capture takes a placeholder picture (spec: Verify your identity). */
+/**
+ * "2. A quick selfie": a mock camera with an oval frame. Capture takes a placeholder picture (spec: Verify your
+ * identity).
+ */
 export function SelfieCard() {
   const { value: selfieAt, onChange } = useBoundField<string | undefined>()
   const onCapture = () => onChange(new Date().toISOString())

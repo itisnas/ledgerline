@@ -83,7 +83,10 @@ export function inTab(tab: QueueTab, item: QueueItem, reviewer: string, now = ne
   return belongs[tab]()
 }
 
-/** The open cases `reviewer` holds, the overview's "My reviews": those waiting on them first, then those waiting on the client. */
+/**
+ * The open cases `reviewer` holds, the overview's "My reviews": those waiting on them first, then those waiting on the
+ * client.
+ */
 export function reviewsOf(items: QueueItem[], reviewer: string) {
   const theirs = items.filter((item) => item.reviewer === reviewer)
 

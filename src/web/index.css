@@ -440,8 +440,10 @@
     @apply min-h-4.5 text-caption text-danger;
   }
 
-  /* The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its edges.
-     The panel scrolls, so its top bar and action bar stick inside its rounded edges. */
+  /*
+   * The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its
+   * edges. The panel scrolls, so its top bar and action bar stick inside its rounded edges.
+   */
   .app-frame {
     @apply flex h-dvh bg-frame p-2;
   }
@@ -473,7 +475,9 @@
     @apply h-6.5 flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
 
-  /* The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast. */
+  /*
+   * The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast.
+   */
   .compliance-tag {
     @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
   }
@@ -566,7 +570,10 @@
     @apply grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,1.1fr)_170px] items-center gap-4 px-4 py-3.5;
   }
 
-  /* A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding sections). */
+  /*
+   * A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding
+   * sections).
+   */
   .why-we-ask {
     @apply flex flex-col gap-2.5 rounded-card border border-line p-4;
   }
@@ -581,7 +588,10 @@
     @apply rounded-full bg-primary-tint px-1.75 py-px text-[11.5px] font-medium text-primary-text;
   }
 
-  /* One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company details, errors). */
+  /*
+   * One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company
+   * details, errors).
+   */
   .error-summary-row {
     @apply flex items-center gap-3.5 border-t border-line px-4 py-3 text-ink hover:bg-paper focus-visible:bg-paper [&:hover_.error-summary-field]:underline;
   }
@@ -715,7 +725,10 @@
     @apply font-medium text-primary-text hover:underline;
   }
 
-  /* The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end column's cards side by side. */
+  /*
+   * The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end
+   * column's cards side by side.
+   */
   .overview-grid {
     @apply grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1359px]:grid-cols-[minmax(0,1fr)_280px] max-[1100px]:grid-cols-[minmax(0,1fr)];
   }
@@ -749,7 +762,10 @@
   }
 }
 
-/* shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay untouched. */
+/*
+ * shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay
+ * untouched.
+ */
 [data-slot='sheet-overlay'] {
   background-color: var(--color-scrim);
   backdrop-filter: none;

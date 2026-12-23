@@ -11,7 +11,10 @@ export function RadioCards({ className, disabled, ...props }: ComponentProps<typ
   return <RadioGroup className={cn('grid-cols-2 gap-3', className)} disabled={disabled || readOnly} {...props} />
 }
 
-/** The canvas's radio: a ring with a dot while chosen, not shadcn's filled disc. Utilities, so they win over shadcn's own. */
+/**
+ * The canvas's radio: a ring with a dot while chosen, not shadcn's filled disc. Utilities, so they win over shadcn's
+ * own.
+ */
 const DOT =
   'mt-0.5 border-control bg-surface focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
 

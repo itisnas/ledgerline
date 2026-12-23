@@ -68,7 +68,9 @@ function SectionBar({ application }: { application: Application }) {
   )
 }
 
-/** How each state of stage is drawn (canvas OnbOverview's tracker): the dot, the line on to the next stage, the label. */
+/**
+ * How each state of stage is drawn (canvas OnbOverview's tracker): the dot, the line on to the next stage, the label.
+ */
 const STAGE_LOOK: Record<StageState, { dot: string; line: string; label: string }> = {
   done: { dot: 'stage-dot-done', line: 'border-primary-text', label: 'text-ink' },
   current: { dot: 'stage-dot-current', line: 'border-dashed border-primary-text', label: 'font-semibold' },

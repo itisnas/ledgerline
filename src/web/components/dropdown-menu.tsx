@@ -42,7 +42,10 @@ export function DropdownMenuSeparator({ className, ...props }: ComponentProps<ty
   return <ShadcnSeparator className={cn('bg-line', className)} {...props} />
 }
 
-/** A group's name, in the board's small muted label. The size repeats `.menu-label`'s, since shadcn's text-xs would beat it. */
+/**
+ * A group's name, in the board's small muted label. The size repeats `.menu-label`'s, since shadcn's text-xs would beat
+ * it.
+ */
 export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof ShadcnLabel>) {
   return <ShadcnLabel className={cn('menu-label px-2.5 pt-2 pb-1 text-[11.5px]', className)} {...props} />
 }

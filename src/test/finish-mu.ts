@@ -4,7 +4,8 @@ import { apiClient } from '@/web/api/client'
 
 /**
  * Mu Trading's first six sections finished the way Andrew finishes them in Journey 1, through the API.
- * Needs Andrew signed in, and Date faked (vi.useFakeTimers({ toFake: ['Date'] })): the ID checks finish when the clock passes them.
+ * Needs Andrew signed in, and Date faked (vi.useFakeTimers({ toFake: ['Date'] })): the ID checks finish when the clock
+ * passes them.
  */
 export async function finishMuSections() {
   const params = { params: { id: 'mu' } }

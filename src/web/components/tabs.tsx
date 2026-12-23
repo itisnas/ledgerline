@@ -18,7 +18,10 @@ export function TabsList({ className, ...props }: ComponentProps<typeof ShadcnLi
   )
 }
 
-/** The board's 36px tab: muted, then ink with a primary underline on the hairline once it's the one shown (canvas `.tab`). */
+/**
+ * The board's 36px tab: muted, then ink with a primary underline on the hairline once it's the one shown (canvas
+ * `.tab`).
+ */
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof ShadcnTrigger>) {
   return (
     <ShadcnTrigger

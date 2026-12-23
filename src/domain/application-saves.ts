@@ -29,7 +29,10 @@ export function withDocuments<A extends Application>(application: A, answers: Do
   return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
 }
 
-/** Saving Entity type: the answers that apply, the kind they make, and the section's status. The kind sets the Documents checklist, so Documents is saved again against it. */
+/**
+ * Saving Entity type: the answers that apply, the kind they make, and the section's status. The kind sets the Documents
+ * checklist, so Documents is saved again against it.
+ */
 export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
   const entityType = applicableAnswers(answers)
 
@@ -117,7 +120,9 @@ const ENTITY_STATUS: Record<ApplicationStatus, EntityStatus> = {
   Rejected: 'Rejected',
 }
 
-/** An entity takes its application's name, type and status whenever the application is saved, so the two never disagree. */
+/**
+ * An entity takes its application's name, type and status whenever the application is saved, so the two never disagree.
+ */
 export function matchingEntity<E extends Entity>(entity: E, application: Application): E {
   return {
     ...entity,

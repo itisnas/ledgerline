@@ -4,7 +4,9 @@ import { Skeleton } from './panel'
 
 type LineSize = 'caption' | 'table' | 'body' | 'title' | 'section' | 'page'
 
-/** Each text style's line height and the bar that stands for it, so a skeleton line is as tall as the text it replaces. */
+/**
+ * Each text style's line height and the bar that stands for it, so a skeleton line is as tall as the text it replaces.
+ */
 const LINE: Record<LineSize, { line: string; bar: string }> = {
   caption: { line: 'h-4', bar: 'h-2.5' },
   table: { line: 'h-5', bar: 'h-3' },

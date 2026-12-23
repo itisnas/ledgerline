@@ -4,7 +4,10 @@ import { apiClient } from './client'
 import { sectionsPercent } from '@/domain/applications'
 import { endpoints, type Entity } from '@/contract'
 
-/** Not yet banking with us: Draft, Submitted, In review, More information needed or Rejected. Inactive entities still have their history. */
+/**
+ * Not yet banking with us: Draft, Submitted, In review, More information needed or Rejected. Inactive entities still
+ * have their history.
+ */
 export const isApplication = (entity: Entity) => entity.status !== 'Active' && entity.status !== 'Inactive'
 
 /** An application opens its overview; any other entity opens its dashboard. */

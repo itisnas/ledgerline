@@ -25,7 +25,10 @@ export function isOpen(application: Application): application is OpenApplication
   return application.status !== 'Approved' && application.status !== 'Rejected'
 }
 
-/** Whether the client can change its answers: until it submits, and again when compliance sends something back. Every status is listed, so a new one needs a decision here. */
+/**
+ * Whether the client can change its answers: until it submits, and again when compliance sends something back. Every
+ * status is listed, so a new one needs a decision here.
+ */
 const EDITABLE: Record<ApplicationStatus, boolean> = {
   Draft: true,
   Submitted: false,
@@ -78,7 +81,10 @@ export function withSectionStatus<A extends Application>(application: A, name: S
 /** What a new entity is called until Company details gives it a name. */
 export const NEW_ENTITY = 'New entity'
 
-/** An entity's onboarding progress, shown on the dashboard: sections done while it's open, and requests while compliance waits. */
+/**
+ * An entity's onboarding progress, shown on the dashboard: sections done while it's open, and requests while compliance
+ * waits.
+ */
 export type Progress = { sectionsComplete?: number; openRequests?: number }
 
 export function progressOf(application: Application | undefined): Progress {

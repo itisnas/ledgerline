@@ -121,7 +121,9 @@ export function withIdentityAnswers(identity: TrackedIdentity, answers: Identity
   return { ...applicableIdentity(answers), check, checkChangedAt, checkProblem }
 }
 
-/** Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared. */
+/**
+ * Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared.
+ */
 export function submittedIdentity(identity: TrackedIdentity, options: CheckOptions): TrackedIdentity {
   const { checkProblem: _lastFailure, ...rest } = identity
 

@@ -47,7 +47,9 @@ const SEND_LABEL: Record<SendableStatus, string> = {
 
 const IDENTITY = 'Verify your identity'
 
-/** Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified. */
+/**
+ * Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified.
+ */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
   const send = usePeopleChange(application.id, () =>
     apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }),

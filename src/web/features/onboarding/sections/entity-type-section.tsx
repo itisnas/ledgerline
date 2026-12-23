@@ -103,7 +103,10 @@ function BusinessChoice({ entityName }: { entityName: string }) {
 
 const NO_ANSWERS: EntityTypeAnswers = {}
 
-/** A fintech's regulatory details (canvas Entity type, Fintech): fields of the section's form (TanStack Form's withForm). */
+/**
+ * A fintech's regulatory details (canvas Entity type, Fintech): fields of the section's form (TanStack Form's
+ * withForm).
+ */
 const LicenceFields = withForm({
   defaultValues: NO_ANSWERS,
   props: { entityName: '' },

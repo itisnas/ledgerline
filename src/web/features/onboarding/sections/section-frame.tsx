@@ -94,7 +94,8 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
         intro={intro ?? copy?.intro}
       />
       <div className="section-grid">
-        {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly our Base UI ones. */}
+        {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly
+            our Base UI ones. */}
         <ReadOnly value={!editable}>
           <fieldset disabled={!editable} className="flex min-w-0 flex-col gap-5">
             {children}

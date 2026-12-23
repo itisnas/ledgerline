@@ -17,7 +17,10 @@ export function consoleBreadcrumb(title: string | undefined): Crumb[] {
   return title ? [root, { label: title }] : [root]
 }
 
-/** "Acme Corp", "Applications" or "All entities", then the page it sits under if any, then the page title. Dashboards stop at the first crumb. */
+/**
+ * "Acme Corp", "Applications" or "All entities", then the page it sits under if any, then the page title. Dashboards
+ * stop at the first crumb.
+ */
 export function breadcrumbFor(
   entity: ShellEntity | undefined,
   title: string | undefined,

@@ -59,7 +59,9 @@ export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: Path
   })
 }
 
-/** Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong. */
+/**
+ * Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong.
+ */
 function fieldErrors(error: z.ZodError) {
   return Object.fromEntries(error.issues.map((issue) => [issue.path.join('.') || 'body', issue.message]))
 }

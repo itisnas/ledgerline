@@ -5,7 +5,9 @@ import type { ApplicationPerson } from '@/contract'
 import { ownershipTotal, personName } from '@/domain/people'
 import { cn } from '@/web/lib/utils'
 
-/** The bar's colours, owner by owner: the board's two, then the account bands' others, so four owners never share one. */
+/**
+ * The bar's colours, owner by owner: the board's two, then the account bands' others, so four owners never share one.
+ */
 const SEGMENT_COLOURS = ['bg-primary-text', 'bg-brass', 'bg-band-3', 'bg-band-4']
 
 type Owner = { id: string; name: string; share: number }
@@ -44,7 +46,9 @@ function runningTotalsOf(owners: Owner[]) {
   return totals
 }
 
-/** One segment per owner, as wide as their share. Over 100%, the bar is scaled to fit and the shares past 100% turn red. */
+/**
+ * One segment per owner, as wide as their share. Over 100%, the bar is scaled to fit and the shares past 100% turn red.
+ */
 function OwnershipBar({ owners, total }: { owners: Owner[]; total: number }) {
   const scale = Math.max(total, 100)
   const runningTotals = runningTotalsOf(owners)

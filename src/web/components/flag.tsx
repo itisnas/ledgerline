@@ -1,6 +1,9 @@
 import { cn } from '@/web/lib/utils'
 
-/** A country's or currency's flag, drawn in CSS (`flag-…` in src/web/index.css). Decorative: the name beside it says which. */
+/**
+ * A country's or currency's flag, drawn in CSS (`flag-…` in src/web/index.css). Decorative: the name beside it says
+ * which.
+ */
 export function Flag({ flag, className }: { flag: string | undefined; className?: string }) {
   return (
     <span

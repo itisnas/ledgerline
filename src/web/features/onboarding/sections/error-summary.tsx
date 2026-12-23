@@ -19,7 +19,10 @@ function headingFor(count: number) {
     : `${plural(count, 'thing')} need fixing before you can continue`
 }
 
-/** Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take the click. */
+/**
+ * Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take
+ * the click.
+ */
 function goToField(event: React.MouseEvent, fieldId: string) {
   event.preventDefault()
   const field = document.getElementById(fieldId)

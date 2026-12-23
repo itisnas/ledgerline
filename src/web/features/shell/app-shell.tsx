@@ -61,7 +61,8 @@ function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, chil
         ) : (
           renderSidebar()
         )}
-        {/* With the sidebar collapsed, the page keeps its full width and its content and footer clear the floating rail (it sits below the top bar). */}
+        {/* With the sidebar collapsed, the page keeps its full width and its content and footer clear the floating rail
+            (it sits below the top bar). */}
         <div id="page" className={cn('app-panel', sidebar.mode === 'rail' && '[&>:is(main,footer)]:ps-23')}>
           <TopBar inConsole={inConsole} crumbs={crumbs} entity={entity} still={loading} sidebar={sidebar} />
           <ActionBarHost>
@@ -90,7 +91,10 @@ function entitiesCaption(entities: Entity[]) {
   return `${count} ${count === 1 ? 'entity' : 'entities'}`
 }
 
-/** The entity card from what's known: the entity's name and role, nothing while only its id is, or across all of them, how many. */
+/**
+ * The entity card from what's known: the entity's name and role, nothing while only its id is, or across all of them,
+ * how many.
+ */
 function cardOf(
   entity: ShellEntity | undefined,
   entityId: string | undefined,
@@ -132,7 +136,10 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   )
 }
 
-/** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
+/**
+ * The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and
+ * save bar.
+ */
 function usePage() {
   const router = useRouter()
   const pageId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })

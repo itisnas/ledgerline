@@ -158,7 +158,9 @@ function RailCard({ name }: { name: string }) {
   )
 }
 
-/** The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives. */
+/**
+ * The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives.
+ */
 function CardPlaceholder({ rail }: { rail: boolean }) {
   if (rail) return <Skeleton className="mt-1 size-9.5 rounded-lg" />
 
@@ -177,7 +179,9 @@ function CardPlaceholder({ rail }: { rail: boolean }) {
   )
 }
 
-/** The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it. */
+/**
+ * The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it.
+ */
 function StillCard({ rail, card }: { rail: boolean; card: Card }) {
   if (rail) {
     return (

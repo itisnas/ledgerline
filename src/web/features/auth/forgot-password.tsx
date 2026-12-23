@@ -22,7 +22,9 @@ type LinkSentProps = {
   onTryAnother: () => void
 }
 
-/** Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body. */
+/**
+ * Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body.
+ */
 const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
 function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {

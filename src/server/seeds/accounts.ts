@@ -10,7 +10,9 @@ export const SEED_USERS: Me[] = [
   { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },
 ]
 
-/** Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
+/**
+ * Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive.
+ */
 // One row per line, so the seed reads as a table.
 // prettier-ignore
 const ANDREW_ENTITIES: Entity[] = [

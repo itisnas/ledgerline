@@ -4,7 +4,9 @@ import type { LinkOptions } from '@tanstack/react-router'
 /** One step of the breadcrumb: a link, except the page you're on. */
 export type Crumb = { label: string; link?: LinkOptions }
 
-/** What a loader may say about its page: its title, and the page it sits under, e.g. a section under its application. */
+/**
+ * What a loader may say about its page: its title, and the page it sits under, e.g. a section under its application.
+ */
 export type PageMeta = { title: string; parent?: Crumb }
 
 type RouteMeta = StaticDataRouteOption & { parent?: Crumb }

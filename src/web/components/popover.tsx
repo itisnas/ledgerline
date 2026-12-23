@@ -4,7 +4,10 @@ import { cn } from '@/web/lib/utils'
 
 export { Popover, PopoverTrigger } from '@/web/components/ui/popover'
 
-/** shadcn's popover as the boards draw one: raised surface, line border, 12px radius, sheet shadow; scrolls when the window is short. */
+/**
+ * shadcn's popover as the boards draw one: raised surface, line border, 12px radius, sheet shadow; scrolls when the
+ * window is short.
+ */
 export function PopoverContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
   return (
     <ShadcnContent

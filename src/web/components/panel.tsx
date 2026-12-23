@@ -45,7 +45,10 @@ type PanelProps = {
   label?: string
 }
 
-/** Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root element. */
+/**
+ * Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root
+ * element.
+ */
 function useFrameState(state: 'loading' | 'ready' | 'error') {
   const rootRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {

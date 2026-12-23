@@ -11,7 +11,9 @@ type ShadcnVariant = 'default' | 'outline' | 'link' | 'destructive' | 'ghost'
 const BASE =
   'data-demo-focus:outline-2 data-demo-focus:outline-offset-2 data-demo-focus:outline-solid data-demo-focus:outline-primary-text rounded-lg transition-colors duration-180 ease-out active:not-aria-[haspopup]:translate-y-0 focus-visible:border-transparent disabled:pointer-events-auto disabled:opacity-100 disabled:not-aria-busy:opacity-45 aria-disabled:opacity-45'
 
-/** Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled. */
+/**
+ * Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled.
+ */
 const VARIANTS: Record<Variant, { shadcn: ShadcnVariant; look: string }> = {
   primary: {
     shadcn: 'default',

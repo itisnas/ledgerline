@@ -47,7 +47,10 @@ export function businessProfileStatus(answers: BusinessProfileAnswers): SectionS
   return businessProfileProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 
-/** The questions whose answers differ from the saved ones. A list differs in its items or their order, since order is kept. */
+/**
+ * The questions whose answers differ from the saved ones. A list differs in its items or their order, since order is
+ * kept.
+ */
 export function changedBusinessProfile(
   on: BusinessProfileAnswers,
   saved: BusinessProfileAnswers,

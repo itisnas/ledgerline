@@ -129,7 +129,10 @@ function rolesLine(person: ApplicationPerson) {
   return person.roles.map((role) => (role === 'Owner' ? `${person.ownership}% owner` : role)).join(' · ')
 }
 
-/** The line under a person's name: their roles once verified, otherwise where their check is. You don't get a link: you check yourself in Section 5. */
+/**
+ * The line under a person's name: their roles once verified, otherwise where their check is. You don't get a link: you
+ * check yourself in Section 5.
+ */
 export function personCaption(person: ApplicationPerson) {
   if (person.isYou && person.idCheck === 'Failed') return 'Your check failed. Try again in Verify your identity.'
 
