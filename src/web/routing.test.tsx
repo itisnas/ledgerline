@@ -1,0 +1,254 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { setupServer } from 'msw/node'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_EMAIL } from '@/contract'
+import { handlers } from '@/server/handlers'
+import { reset } from '@/server/store/db'
+import { saveHealth } from '@/server/store/demo'
+import { signInAs } from '@/test/session'
+import { startApp } from '@/test/start-app'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+beforeEach(() => reset())
+
+const mainNav = async () => within(await screen.findByRole('navigation', { name: 'Main' }))
+const breadcrumb = async () => (await screen.findByRole('navigation', { name: 'Breadcrumb' })).textContent
+
+// A reset database has nobody signed in.
+describe('signed out', () => {
+  it('a visitor is sent to sign in', async () => {
+    // Act
+    startApp('/e/acme/payments')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeTruthy()
+  })
+
+  it('the code page without a sign-in first goes back to sign in', async () => {
+    // Act
+    startApp('/mfa')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeTruthy()
+  })
+
+  it.each([
+    ['/sign-in', 'Sign in'],
+    ['/sign-up', 'Create your account'],
+    ['/forgot-password', 'Reset your password'],
+  ])('%s opens on its own, without the shell', async (path, title) => {
+    // Arrange: nothing, the address alone
+
+    // Act
+    startApp(path)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+  })
+
+  it('the email code page with no sign-up waiting goes back to sign up', async () => {
+    // Act
+    startApp('/verify-email')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Create your account' })).toBeTruthy()
+  })
+})
+
+describe('as a client', () => {
+  beforeEach(async () => {
+    await signInAs(DEMO_EMAIL.andrew)
+  })
+
+  it('an outage the presenter left on is still on when the app starts again: the banner warns, the sidebar says so', async () => {
+    // Arrange
+    saveHealth({ mode: 'partial', partialService: 'fx', schedule: null })
+
+    // Act
+    startApp('/e/acme')
+
+    // Assert
+    // The whole app starts first, then its first health check: slower than one wait allows on CI.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' }, { timeout: 3000 })).toBeTruthy()
+    const nav = await mainNav()
+    expect(await nav.findByText('Degraded', undefined, { timeout: 3000 })).toBeTruthy()
+    expect(screen.getByRole('status', { name: 'Connection' }).textContent).toBe(
+      'FX quotes are temporarily unavailable. Everything else is working.',
+    )
+  })
+
+  it.each([
+    ['/', 'Hello, Andrew.'],
+    ['/applications', 'Applications'],
+    ['/onboarding/mu', 'Mu Trading'],
+    ['/onboarding/mu/entity-type', 'Entity type'],
+    ['/onboarding/mu/live', 'You’re live'],
+    ['/settings', 'Settings'],
+    ['/legal', 'Legal'],
+    ['/help', 'Help & Support'],
+    ['/e/acme', 'Dashboard'],
+    ['/e/acme/accounts', 'Accounts'],
+    ['/e/acme/accounts/acc-vendors', 'Account'],
+    ['/e/acme/payments', 'Payments'],
+    ['/e/acme/payments/new', 'New payment'],
+    ['/e/acme/payments/bulk', 'Bulk payment'],
+    ['/e/acme/approvals', 'Approvals'],
+    ['/e/acme/trades', 'Trades'],
+    ['/e/acme/trades/new', 'New trade'],
+    ['/e/acme/transactions', 'Transactions'],
+    ['/e/acme/bills', 'Bills'],
+    ['/e/acme/invoices', 'Invoices'],
+    ['/e/acme/invoices/new', 'New invoice'],
+    ['/e/acme/users', 'User admin'],
+    ['/e/acme/payees', 'Payees'],
+  ])('%s opens inside the shell, titled %s', async (path, title) => {
+    // Arrange: nothing, the address alone
+
+    // Act
+    startApp(path)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(await mainNav()).toBeTruthy()
+  })
+
+  it.each(['/compliance', '/compliance/applications/kappa', '/compliance/audit'])(
+    'gets no access to the console’s %s',
+    async (path) => {
+      // Arrange: nothing, the address alone
+
+      // Act
+      startApp(path)
+
+      // Assert
+      expect(await screen.findByText('You don’t have access to this page')).toBeTruthy()
+    },
+  )
+
+  it.each(['/nope', '/e/unknown-entity/payments', '/e/mu'])(
+    'finds nothing at %s, inside the shell (an application has no banking pages yet)',
+    async (path) => {
+      // Arrange: nothing, the address alone
+
+      // Act
+      startApp(path)
+
+      // Assert
+      expect(await screen.findByText('We can’t find that page')).toBeTruthy()
+      expect(await mainNav()).toBeTruthy()
+    },
+  )
+
+  it('the sidebar moves between pages and marks where you are', async () => {
+    // Arrange
+    startApp('/e/acme')
+    const nav = await mainNav()
+
+    // Act
+    await userEvent.click(nav.getByRole('link', { name: 'Payments' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Payments' })).toBeTruthy()
+    expect(nav.getByRole('link', { name: 'Payments' }).getAttribute('aria-current')).toBe('page')
+    expect(nav.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBeNull()
+    expect(await breadcrumb()).toMatch(/Acme Corp.*Payments/)
+    expect(nav.getByRole('link', { name: /Approvals/ }).textContent).toContain('4')
+  })
+
+  it('an application’s overview sits under Applications', async () => {
+    // Act
+    startApp('/onboarding/mu')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/^Applications.*Mu Trading$/)
+    const nav = await mainNav()
+    expect(nav.getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('a section sits under its application', async () => {
+    // Act
+    startApp('/onboarding/mu/entity-type')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Entity type' })).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/^Applications.*Mu Trading.*Entity type$/)
+    const nav = await mainNav()
+    expect(nav.getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBe('page')
+  })
+})
+
+describe('in the Compliance console', () => {
+  beforeEach(async () => {
+    await signInAs(DEMO_EMAIL.nadia)
+  })
+
+  it('has its own sidebar, with counts, and a top bar that says it is internal', async () => {
+    // Act
+    startApp('/compliance')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+    const nav = await mainNav()
+    expect(nav.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
+    expect(nav.getByRole('link', { name: /^Applications/ }).textContent).toBe('Applications2')
+    expect(nav.getByRole('link', { name: /^Sub-account requests/ }).textContent).toBe('Sub-account requests3')
+    expect(nav.queryByRole('button', { name: /Switch entity/ })).toBeNull()
+  })
+
+  it('the account menu says who the presenter is now, and offers the client app instead of Settings', async () => {
+    // Arrange
+    startApp('/compliance')
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+
+    // Assert
+    const menu = within(await screen.findByRole('menu'))
+    expect(menu.getByText('Nadia Karim · Compliance lead')).toBeTruthy()
+    expect(menu.getByRole('menuitem', { name: 'Switch to client app' })).toBeTruthy()
+    expect(menu.queryByRole('menuitem', { name: 'Settings' })).toBeNull()
+  })
+
+  it('a page that isn’t built yet says which slice brings it', async () => {
+    // Act
+    startApp('/compliance/audit')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Audit log' })).toBeTruthy()
+    expect(screen.getByText('Audit log arrives in slice 3.9.')).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/Compliance.*Audit log/)
+  })
+
+  it('opens the queue on the view its address holds, as after a reload', async () => {
+    // Act
+    startApp('/compliance/applications?tab=decided&risk=%5B%22High%22%5D')
+
+    // Assert
+    const decided = within(await screen.findByRole('table', { name: 'Decided' }))
+    expect(await decided.findByRole('row', { name: /Nu Ventures/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Decided/ }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByText('3 applications')).toBeTruthy()
+  })
+
+  it('resetting the demo keeps the presenter in the console', async () => {
+    // Arrange
+    startApp('/compliance/audit')
+    await userEvent.click(await screen.findByRole('button', { name: 'Demo' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Demo controls' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Reset demo data' }))
+
+    // Act
+    const confirm = within(sheet.getByRole('group', { name: 'Reset all demo data?' }))
+    await userEvent.click(confirm.getByRole('button', { name: 'Reset' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+  })
+})

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 declare global {
   interface Window {
@@ -24,6 +24,20 @@ export async function trackLayoutShift(page: Page) {
 }
 
 export const layoutShift = (page: Page) => page.evaluate(() => window.__layoutShift)
+
+/** No layout shift so far, once any late layout work has had its chance to move something. */
+export async function expectNoLayoutShift(page: Page) {
+  await page.waitForTimeout(500)
+  expect(await layoutShift(page)).toBe(0)
+}
+
+/** Where an element is drawn; fails loudly when it isn't, so a layout check can't pass on nothing. */
+export async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`${locator} is not on the page`)
+
+  return box
+}
 
 /** The colour on screen at one point, as `rgb(r, g, b)`: what the user sees there, read from a screenshot. */
 export async function colourAt(page: Page, x: number, y: number) {
