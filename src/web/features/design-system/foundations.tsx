@@ -13,7 +13,7 @@ export function LogoSection() {
     <Section
       n="01"
       title="Logo"
-      note="24px mark: a brass note head on a ledger line, the short line music uses to write beyond the staff. No tile, no container. Wordmark Fraunces 600, −0.02em."
+      note="24px mark: one brass ledger line on an ink tile, 7px radius. One shape, so it reads at 16px and on the collapsed rail. Wordmark Fraunces 600, −0.02em."
     >
       <div className="grid grid-cols-3 gap-4">
         <div className={cn(CARD, 'grid h-40 place-items-center')}>

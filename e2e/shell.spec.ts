@@ -56,36 +56,84 @@ test('sidebar navigates client-side and marks the active item', async ({ page })
   await expect(nav.getByRole('link', { name: /Approvals/ })).toContainText('4')
 })
 
-test('sidebar fills the height and collapses to a remembered 72px rail', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/e/acme/payments')
-  const nav = page.getByRole('navigation', { name: 'Main' })
-  expect((await nav.boundingBox())!.height).toBe(900)
-  expect((await nav.boundingBox())!.width).toBe(240)
-  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
-  expect((await nav.boundingBox())!.width).toBe(72)
-  await page.reload()
-  expect((await nav.boundingBox())!.width).toBe(72)
-  // The shell draws before the page loads; hover once it has, as the starting shell is replaced then.
-  await expect(page.getByRole('button', { name: /^Switch entity, current: Acme Corp/ })).toBeVisible()
-  // Rail items keep an accessible name and show a tooltip.
-  await nav.getByRole('link', { name: 'Trades' }).hover()
-  await expect(page.getByRole('tooltip')).toHaveText('Trades')
-  await page.getByRole('button', { name: 'Expand sidebar' }).click()
-  expect((await nav.boundingBox())!.width).toBe(240)
-})
-
-test('below 1024px the sidebar is always the rail, with no toggle that would do nothing', async ({ page }) => {
+test('the sidebar sits on the frame beside the inset page', async ({ page }) => {
   // Arrange
-  await page.setViewportSize({ width: 900, height: 800 })
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   // Act
   await page.goto('/e/acme/payments')
 
   // Assert
+  expect(await page.getByRole('navigation', { name: 'Main' }).boundingBox()).toEqual({ x: 8, y: 8, width: 240, height: 884 })
+})
+
+test('collapsed, the sidebar is a floating rail the page clears', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/e/acme/payments')
+
+  // Act
+  await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()
+
+  // Assert: a 52px card 16px from the start edge, centred down the window, clear of the page title
+  const rail = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!
+  expect(rail.x).toBe(16)
+  expect(rail.width).toBe(52)
+  expect(rail.y + rail.height / 2).toBeCloseTo(450, 0)
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  expect(title.x).toBeGreaterThan(rail.x + rail.width)
+})
+
+test('the rail is remembered, labels its icons with tooltips, and expands again', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/e/acme/payments')
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await page.reload()
   const nav = page.getByRole('navigation', { name: 'Main' })
-  expect((await nav.boundingBox())!.width).toBe(72)
-  await expect(page.getByRole('button', { name: /(Collapse|Expand) sidebar/ })).toHaveCount(0)
+  // The shell draws before the page loads; hover once it has, as the starting shell is replaced then.
+  await expect(page.getByRole('button', { name: /^Switch entity, current: Acme Corp/ })).toBeVisible()
+  await nav.getByRole('link', { name: 'Trades' }).hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Trades')
+
+  // Act
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
+
+  // Assert
+  expect((await nav.boundingBox())!.width).toBe(240)
+})
+
+test('a new page opens at its top, though the last one was scrolled', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 1440, height: 400 })
+  // Both pages' data is cached, so the second opens at once, with no loading view to shorten the page between them.
+  await page.goto('/')
+  await page.getByRole('heading', { level: 1, name: 'Hello, Andrew.' }).waitFor()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Applications' }).click()
+  await page.getByRole('heading', { level: 1, name: 'Applications' }).waitFor()
+  await page.getByText('Portfolio recreation. All data is fictional.').scrollIntoViewIfNeeded()
+  await expect(page.getByRole('heading', { level: 1, name: 'Applications' })).not.toBeInViewport()
+
+  // Act
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Dashboard' }).click()
+
+  // Assert
+  await expect(page.getByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeInViewport()
+})
+
+test('below 1024px the sidebar opens as a sheet from the top bar', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 900, height: 800 })
+  await page.goto('/e/acme/payments')
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+
+  // Act
+  await page.getByRole('banner').getByRole('button', { name: 'Expand sidebar' }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Trades' }).click()
+
+  // Assert: the link goes there, and the sheet closes behind it
+  await expect(page).toHaveURL(/\/e\/acme\/trades$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('client users get 403 on compliance routes, unknown routes 404', async ({ page }) => {
@@ -107,7 +155,7 @@ test.describe('light system theme', () => {
     // Arrange
     await page.goto('/e/acme')
     // A point of bare page under the content.
-    const paper = () => colourAt(page, 1275, 715)
+    const paper = () => colourAt(page, 1255, 695)
     expect(await paper()).toBe(PAPER.light)
 
     // Act

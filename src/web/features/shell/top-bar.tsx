@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeftRight, Bell, ChevronRight, Lock, LogOut, Settings } from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronRight, Lock, LogOut, PanelLeft, Settings } from 'lucide-react'
 import { Fragment } from 'react'
 import { CountBadge, RoleBadge } from '@/web/components/badges'
 import { useSignOut } from '@/web/features/auth'
@@ -149,6 +149,9 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   )
 }
 
+/** The top bar's sidebar toggle: whether the sidebar shows in full (or its sheet is open), and what flips it. */
+type SidebarToggle = { expanded: boolean; toggle: () => void }
+
 type TopBarProps = {
   crumbs: Crumb[]
   /** The Compliance console's top bar: it says it is internal, and its bell counts new cases. */
@@ -156,6 +159,7 @@ type TopBarProps = {
   entity?: ShellEntity
   /** In the loading shell: Demo and the avatar only show, with the signed-in name once it's known. */
   still?: { name?: string }
+  sidebar: SidebarToggle
 }
 
 /** Demo controls and the account menu: both act on the entity and the session. */
@@ -197,12 +201,25 @@ function InternalPill() {
   )
 }
 
-export function TopBar({ crumbs, inConsole = false, entity, still }: TopBarProps) {
+/** The panel icon, then a hairline before the breadcrumb (canvas Top bar, inset). */
+function SidebarButton({ expanded, toggle }: SidebarToggle) {
+  return (
+    <>
+      <Button variant="ghost" size="icon" aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={expanded} onClick={toggle}>
+        <PanelLeft className="size-4.5" />
+      </Button>
+      <span aria-hidden="true" className="h-4 w-px shrink-0 bg-line" />
+    </>
+  )
+}
+
+export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: TopBarProps) {
   const bellCount = inConsole ? CONSOLE_BELL_COUNT : BELL_COUNT
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-paper px-6">
       <div className="flex min-w-0 items-center gap-3">
+        <SidebarButton expanded={sidebar.expanded} toggle={sidebar.toggle} />
         {inConsole && <InternalPill />}
         <Breadcrumb crumbs={crumbs} />
       </div>

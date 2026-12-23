@@ -26,9 +26,11 @@ afterEach(() => {
   localStorage.clear()
 })
 
+const SIDEBAR = { expanded: true, toggle: () => {} }
+
 async function showTopBarSignedIn() {
   await signInAs(DEMO_EMAIL.andrew)
-  renderApp(<TopBar crumbs={[]} />)
+  renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
 }
 
 const openAccountMenu = async () => userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
@@ -71,7 +73,7 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
     server.use(http.post(api(endpoints.signOut.path), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
     renderApp(
       <>
-        <TopBar crumbs={[]} />
+        <TopBar crumbs={[]} sidebar={SIDEBAR} />
         <Toaster />
       </>,
     )

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronLeft, ChevronsUpDown } from 'lucide-react'
+import { ChevronsUpDown, Lock } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useConnection, type ConnectionStatus } from './connection-status'
 import { CountBadge } from '@/web/components/badges'
@@ -31,9 +31,11 @@ function RailTip({ rail, label, children }: { rail: boolean; label: string; chil
   )
 }
 
-function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: Trail }) {
+type NavLinkProps = { item: NavItem; rail: boolean; trail?: Trail; onNavigate?: () => void }
+
+function NavLink({ item, rail, trail, onNavigate }: NavLinkProps) {
   const Icon = item.icon
-  const countClass = rail ? 'absolute inset-e-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
+  const countClass = rail ? 'absolute inset-e-1.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : 'ms-auto'
 
   return (
     <RailTip rail={rail} label={item.label}>
@@ -42,6 +44,7 @@ function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: 
         activeOptions={{ exact: item.exact }}
         aria-current={item.trail && item.trail === trail ? 'page' : undefined}
         aria-label={rail ? item.label : undefined}
+        onClick={onNavigate}
         className={cn('nav-item', rail ? 'nav-item-rail' : 'nav-item-tab')}
       >
         <Icon aria-hidden="true" strokeWidth={1.75} />
@@ -52,9 +55,15 @@ function NavLink({ item, rail, trail }: { item: NavItem; rail: boolean; trail?: 
   )
 }
 
-function EntityTile({ name }: { name: string }) {
+/** The entity's initial on a tile; on the floating rail, the size of the buttons below it. */
+function EntityTile({ name, rail = false }: { name: string; rail?: boolean }) {
   return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-tint text-body font-semibold text-primary-text">
+    <span
+      className={cn(
+        'grid shrink-0 place-items-center rounded-lg bg-primary-tint text-body font-semibold text-primary-text',
+        rail ? 'size-9.5' : 'size-8',
+      )}
+    >
       {name.charAt(0)}
     </span>
   )
@@ -90,25 +99,32 @@ function SwitcherCard({ name, caption }: Card) {
   )
 }
 
-function LogoLink({ rail, inConsole }: { rail: boolean; inConsole: boolean }) {
+type LogoLinkProps = { rail: boolean; inConsole: boolean; onNavigate?: () => void }
+
+function LogoLink({ rail, inConsole, onNavigate }: LogoLinkProps) {
   const home = HOME[inConsole ? 'compliance' : 'client']
 
   if (rail) {
     return (
-      <Link to={home} aria-label="Ledgerline home" className="grid h-8 place-items-center rounded-md">
+      <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="grid h-8 place-items-center rounded-md">
         <LogoMark />
       </Link>
     )
   }
 
   return (
-    <div className="flex h-8 items-center gap-1">
-      <Link to={home} aria-label="Ledgerline home" className="flex h-8 items-center rounded-md px-1.5">
-        <Logo />
-      </Link>
-      {/* The canvas's tag has a lock too; beside our serif wordmark it runs under the collapse button, so the top bar's pill keeps it. */}
-      {inConsole && <span className="compliance-tag">Compliance</span>}
-    </div>
+    <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="flex h-8 items-center self-start rounded-md px-1.5">
+      <Logo />
+    </Link>
+  )
+}
+
+function ComplianceTag() {
+  return (
+    <span className="compliance-tag">
+      <Lock aria-hidden="true" className="size-3" />
+      Compliance
+    </span>
   )
 }
 
@@ -119,7 +135,7 @@ function RailCard({ name }: { name: string }) {
         <PopoverTrigger
           render={
             <button type="button" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
-              <EntityTile name={name} />
+              <EntityTile name={name} rail />
             </button>
           }
         />
@@ -130,7 +146,7 @@ function RailCard({ name }: { name: string }) {
 
 /** The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives. */
 function CardPlaceholder({ rail }: { rail: boolean }) {
-  if (rail) return <Skeleton className="mt-1 size-8 rounded-lg" />
+  if (rail) return <Skeleton className="mt-1 size-9.5 rounded-lg" />
 
   return (
     <span aria-hidden="true" className="entity-card">
@@ -147,13 +163,12 @@ function CardPlaceholder({ rail }: { rail: boolean }) {
   )
 }
 
-/** The entity card, which waits for `card`: it's missing while the entity's details load. */
 /** The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it. */
 function StillCard({ rail, card }: { rail: boolean; card: Card }) {
   if (rail) {
     return (
       <span aria-hidden="true" className="mt-1">
-        <EntityTile name={card.name} />
+        <EntityTile name={card.name} rail />
       </span>
     )
   }
@@ -182,26 +197,12 @@ function HealthLine({ rail }: { rail: boolean }) {
       <div
         role="status"
         aria-label={rail ? label : undefined}
-        className={cn('sidebar-quiet flex h-7 items-center gap-2 px-2.5 text-caption', rail && 'justify-center px-0')}
+        className={cn('flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted', rail && 'w-full justify-center px-0')}
       >
         <span className={cn('size-2 shrink-0 rounded-full', dot)} />
         {!rail && <span>{label}</span>}
       </div>
     </RailTip>
-  )
-}
-
-function CollapseButton({ rail, onToggle }: { rail: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
-      aria-expanded={!rail}
-      className="absolute top-5 -inset-e-3 z-30 grid size-6 place-items-center rounded-full border border-line bg-surface text-ink-muted shadow-card hover:text-ink"
-    >
-      <ChevronLeft aria-hidden="true" className={cn('size-3.5', rail && 'rotate-180')} />
-    </button>
   )
 }
 
@@ -214,7 +215,7 @@ function itemsFor(inConsole: boolean, entityId: string | undefined) {
 }
 
 type SidebarProps = {
-  /** The Compliance console's sidebar: dark, with its own items and no entity card. */
+  /** The Compliance console's sidebar: its own items, a brass tag and no entity card. */
   inConsole?: boolean
   /** The entity whose banking screens are open, known from the address; none at the global level. */
   entityId?: string
@@ -222,34 +223,36 @@ type SidebarProps = {
   card?: Card
   /** In the loading shell: the card only shows, since that shell and an open switcher are about to be replaced. */
   still?: boolean
+  /** Collapsed to the floating rail. */
   rail: boolean
-  /** Absent when the window is too narrow for the full sidebar. */
-  onToggleRail?: () => void
   /** The page's trail, which marks its nav item active. */
   trail?: Trail
+  /** In the sheet on a narrow window: following a link closes it. */
+  onNavigate?: () => void
 }
 
-export function Sidebar({ inConsole = false, entityId, card, still, rail, onToggleRail, trail }: SidebarProps) {
+export function Sidebar({ inConsole = false, entityId, card, still, rail, trail, onNavigate }: SidebarProps) {
   const items = itemsFor(inConsole, entityId)
+  const list = cn('flex flex-col gap-0.5', rail && 'w-full items-center')
 
   return (
-    <nav aria-label="Main" className={cn('sidebar', inConsole && 'sidebar-console', rail ? 'w-18 items-center' : 'w-60')}>
-      {onToggleRail && <CollapseButton rail={rail} onToggle={onToggleRail} />}
-      <LogoLink rail={rail} inConsole={inConsole} />
+    <nav aria-label="Main" className={cn(rail ? 'sidebar-rail' : 'sidebar', inConsole && 'sidebar-console')}>
+      <LogoLink rail={rail} inConsole={inConsole} onNavigate={onNavigate} />
+      {inConsole && !rail && <ComplianceTag />}
       {!inConsole && <EntityCard rail={rail} card={card} still={still} />}
 
-      <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
+      <div className={list}>
         {items.map((item) => (
-          <NavLink key={item.label} item={item} rail={rail} trail={trail} />
+          <NavLink key={item.label} item={item} rail={rail} trail={trail} onNavigate={onNavigate} />
         ))}
       </div>
 
       <div className="flex-1" />
-      <hr className={cn('sidebar-rule', rail ? 'w-10' : 'w-full')} />
-      <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
+      <hr className={cn('border-line', rail ? 'w-8' : 'w-full')} />
+      <div className={list}>
         <HealthLine rail={rail} />
         {FOOTER_ITEMS.map((item) => (
-          <NavLink key={item.label} item={item} rail={rail} />
+          <NavLink key={item.label} item={item} rail={rail} onNavigate={onNavigate} />
         ))}
       </div>
     </nav>

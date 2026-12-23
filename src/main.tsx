@@ -28,6 +28,8 @@ const router = createRouter({
   basepath: import.meta.env.BASE_URL,
   defaultPreload: 'intent',
   scrollRestoration: true,
+  // The page scrolls inside the shell's panel, not the window, so a new page resets the panel too.
+  scrollToTopSelectors: ['#page'],
   ...PENDING_VIEWS,
 })
 
