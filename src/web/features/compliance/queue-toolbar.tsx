@@ -152,7 +152,8 @@ export function QueueToolbar({ items, search, onSearch, shown, you }: ToolbarPro
         />
       ))}
       <SubmittedMenu value={search.submitted} onChoose={(submitted) => onSearch({ ...search, submitted })} />
-      <span role="status" className="ms-auto text-table text-ink-muted">
+      {/* A fixed size, so the row wraps and stands the same way before the count arrives as after. */}
+      <span role="status" className="ms-auto h-5 w-32 text-end text-table text-ink-muted">
         {shown !== undefined && plural(shown, 'application')}
       </span>
     </div>
