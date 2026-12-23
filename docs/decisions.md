@@ -8,7 +8,7 @@ Where the design canvas and the spec (`Ledgerline_product_and_engineering_spec.m
 | Logo | Brass note head on two short ink lines; Fraunces 600 wordmark, −0.02em | Three stacked bars, Geist wordmark |
 | Active nav item | Index tab in the page colour, like a ledger divider | Primary tint and a 3px start bar |
 | Account card | Small 10px colour square before the name. No band, no texture. Bands: #2E2733, #E3A535, #8C8494, #C9C4B9 (dark #D6CCE0, #F0B955, #8C8494, #5A5560) | 4px band and ruled-paper texture |
-| Compliance shell | Outlined brass "Compliance" tag with a lock. No top border | 2px brass top border |
+| Compliance shell | Outlined brass "Compliance" tag with a lock. No top border. (Built without the tag's lock: beside the serif wordmark it ran under the collapse button; the top bar's "Internal" pill carries the lock.) | 2px brass top border |
 | Mu Trading's type | Private limited company (Companies House lookup, adds UBOs) | Sole trader |
 | Mu Trading's identity check | Andrew, added to People as director and signatory | The signed-in user |
 | Below 1360px | Low-priority columns hide (canvas page 8) | Not specified |

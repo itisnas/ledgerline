@@ -5,7 +5,8 @@ type ControlCardProps = {
   icon: LucideIcon
   title: string
   action?: ReactNode
-  children: ReactNode
+  /** Nothing below the heading when the action is all there is, e.g. Mode. */
+  children?: ReactNode
 }
 
 /** One group of Demo controls (canvas `.dsec`). */

@@ -1,13 +1,17 @@
 import { z } from 'zod'
 import { IsoDateTime, Service, ServiceStatus } from './shared'
 
+/** Who a user is to Ledgerline: a client, or Ledgerline's own compliance staff. */
+export const UserKind = z.enum(['client', 'compliance'])
+export type UserKind = z.infer<typeof UserKind>
+
 export const Me = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
   phone: z.string().optional(),
-  kind: z.enum(['client', 'compliance']),
-  title: z.string().optional().describe('Shown under the name in the compliance console, e.g. "Compliance lead".'),
+  kind: UserKind,
+  title: z.string().optional().describe('Shown after the name in the avatar menu of the compliance console, e.g. "Compliance lead".'),
 })
 
 export type Me = z.infer<typeof Me>

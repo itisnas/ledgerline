@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { UserKind } from './session'
 import { Role, Service, TimeSpeed } from './shared'
 
 export const HealthMode = z.enum(['healthy', 'degraded', 'flaky', 'partial', 'down'])
@@ -40,3 +41,8 @@ export const DemoSettingsUpdate = z
   .object({ role: z.object({ entityId: z.string(), role: Role }).optional(), timeSpeed: TimeSpeed.optional(), idChecks: IdCheckOutcome.optional() })
   .describe('Only the fields given change.')
 export type DemoSettingsUpdate = z.infer<typeof DemoSettingsUpdate>
+
+export const DemoModeSwitch = z
+  .object({ mode: UserKind })
+  .describe('Demo controls: jump to the client app (as Andrew) or the Compliance console (as Nadia).')
+export type DemoModeSwitch = z.infer<typeof DemoModeSwitch>

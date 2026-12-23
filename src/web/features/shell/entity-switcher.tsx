@@ -84,7 +84,7 @@ function GroupList({ group, count, children }: GroupListProps) {
 
   return (
     <>
-      <p className="px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-ink-muted">
+      <p className="menu-label px-2.5 pt-2 pb-1">
         <span id={labelId}>{group}</span> · {count}
       </p>
       <ul aria-labelledby={labelId}>{children}</ul>

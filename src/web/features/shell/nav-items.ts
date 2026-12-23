@@ -6,16 +6,19 @@ import {
   CheckCheck,
   CircleHelp,
   ClipboardList,
+  Clock,
   FileText,
+  GitBranch,
   Landmark,
   LayoutDashboard,
   List,
   Receipt,
   Scale,
+  SearchAlert,
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { APPROVALS } from './static-shell'
+import { APPROVALS, PENDING_REQUESTS, UNASSIGNED_APPLICATIONS } from './static-shell'
 
 /** A section of the app that pages belong under, e.g. an application's overview is under Applications. */
 export type Trail = 'applications'
@@ -55,6 +58,15 @@ export function entityItems(entityId: string): NavItem[] {
     { label: 'Payees', icon: BookUser, link: linkOptions({ to: '/e/$entityId/payees', params }) },
   ]
 }
+
+/** The Compliance console's sidebar (spec: Compliance shell; canvas Sidebar, compliance level). */
+export const CONSOLE_ITEMS: NavItem[] = [
+  { label: 'Overview', icon: LayoutDashboard, link: linkOptions({ to: '/compliance' }), exact: true },
+  { label: 'Applications', icon: ClipboardList, link: linkOptions({ to: '/compliance/applications' }), count: UNASSIGNED_APPLICATIONS },
+  { label: 'Sub-account requests', icon: GitBranch, link: linkOptions({ to: '/compliance/requests' }), count: PENDING_REQUESTS },
+  { label: 'Screening', icon: SearchAlert, link: linkOptions({ to: '/compliance/screening' }) },
+  { label: 'Audit log', icon: Clock, link: linkOptions({ to: '/compliance/audit' }) },
+]
 
 /** Pinned to the bottom of the sidebar at every level. */
 export const FOOTER_ITEMS: NavItem[] = [
