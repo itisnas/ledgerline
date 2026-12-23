@@ -218,7 +218,7 @@ export function EvidenceFrame({ icon: Icon, title, sub, children, action }: Evid
         <span className="text-caption text-ink-muted">{sub}</span>
       </div>
       <div className="flex-1 overflow-auto">{children}</div>
-      <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
+      <div className="sheet-footer">
         <SheetClose render={<Button variant="tertiary" />}>Close</SheetClose>
         {action}
       </div>

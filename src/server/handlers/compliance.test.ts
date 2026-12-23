@@ -1,7 +1,14 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type FieldCheck, type OverrideRiskRequest, type ResolveHitRequest } from '@/contract'
+import {
+  DEMO_EMAIL,
+  endpoints,
+  type FieldCheck,
+  type OverrideRiskRequest,
+  type ResolveHitRequest,
+  type SendInfoRequest,
+} from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { finishMuSections } from '@/test/finish-mu'
 import { sendRaw } from '@/test/raw-request'
@@ -519,5 +526,74 @@ describe('POST /compliance/applications/:id/risk-override', () => {
 
     // Assert
     expect(response.status).toBe(400)
+  })
+})
+
+const requestInfo = (id: string, body: SendInfoRequest) =>
+  apiClient.send(endpoints.requestInfo, body, { params: { id } })
+
+describe('POST /compliance/applications/:id/info-requests', () => {
+  const NOTE: SendInfoRequest = { note: 'Thanks, Andrew. Two small things before we can finish.' }
+
+  it('sends the flagged fields to the client as one request, and the case waits on them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const kappa = await requestInfo('kappa', NOTE)
+
+    // Assert
+    expect(kappa.item).toMatchObject({ status: 'More information needed', openRequests: 2 })
+  })
+
+  it('shows the client the requests, the note and the sections to fix straight away', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await requestInfo('kappa', NOTE)
+
+    // Act
+    await signInAs(DEMO_EMAIL.andrew)
+    const kappa = await apiClient.get(endpoints.application, undefined, { id: 'kappa' })
+
+    // Assert
+    expect(kappa).toMatchObject({ status: 'More information needed', infoNote: NOTE.note })
+    expect(kappa.requests.map((request) => request.section)).toEqual(['Company details', 'Documents'])
+    expect(
+      kappa.sections.filter((section) => section.status === 'Action required').map((section) => section.name),
+    ).toEqual(['Company details', 'Documents'])
+  })
+
+  it('refuses a reviewer who doesn’t hold the case with 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(requestInfo('kappa', NOTE))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+
+  it('refuses a second request while the client has the first with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await requestInfo('kappa', NOTE)
+
+    // Act
+    const status = await failure(requestInfo('kappa', NOTE))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
+  it('refuses a request with nothing flagged with 422', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(requestInfo('rho', { note: '' }))
+
+    // Assert
+    expect(status).toBe(422)
   })
 })

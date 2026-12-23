@@ -6,8 +6,15 @@ import {
   type OverrideRiskRequest,
   type QueueItem,
   type ResolveHitRequest,
+  type SendInfoRequest,
 } from '@/contract'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
+import {
+  flaggedRequests,
+  infoRequestRefusal,
+  sentBack,
+  type InfoRequestRefusal,
+} from '@/domain/compliance/info-request'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
 import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
@@ -125,6 +132,23 @@ function overrideRisk(lead: Me, application: StoredApplication, override: Overri
   return caseFile(application)
 }
 
+const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, { status: number; title: string }> = {
+  ...CHECKS_REFUSED,
+  'sent back': { status: 409, title: 'This case is already waiting on the client' },
+  'nothing flagged': { status: 422, title: 'Flag something for the client to do first' },
+}
+
+function requestInfo(reviewer: Me, application: StoredApplication, { note }: SendInfoRequest) {
+  const { checks } = reviewOf(application.id)
+  const refusal = infoRequestRefusal(application, reviewer.name, checks)
+  if (refusal) return problem(INFO_REQUEST_REFUSED[refusal].status, INFO_REQUEST_REFUSED[refusal].title)
+
+  const changed = sentBack(application, flaggedRequests(checks), note, new Date().toISOString())
+  storeApplication(application.id, () => changed)
+
+  return caseFile(changed)
+}
+
 const isReviewer = (name: string) => reviewers().some((reviewer) => reviewer.name === name)
 
 function assign(lead: Me, application: StoredApplication, to: string) {
@@ -177,6 +201,12 @@ export const complianceHandlers = [
     await latency()
 
     return withCase(id, (lead, application) => overrideRisk(lead, application, override))
+  }),
+
+  routeWithBody(endpoints.requestInfo, async (body, { id }) => {
+    await latency()
+
+    return withCase(id, (reviewer, application) => requestInfo(reviewer, application, body))
   }),
 
   route(endpoints.complianceReviewers, async () => {

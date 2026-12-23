@@ -75,6 +75,14 @@ export type FieldCheck = z.infer<typeof FieldCheck>
 export const ChecksRequest = z.object({ checks: z.array(FieldCheck).min(1) })
 export type ChecksRequest = z.infer<typeof ChecksRequest>
 
+export const SendInfoRequest = z.object({
+  note: z
+    .string()
+    .trim()
+    .describe('A note to the client above the flagged items, shown word for word. Empty for none.'),
+})
+export type SendInfoRequest = z.infer<typeof SendInfoRequest>
+
 export const ScreeningList = z.enum(['Sanctions', 'Adverse media', 'PEP']).describe('PEP: politically exposed persons.')
 export type ScreeningList = z.infer<typeof ScreeningList>
 

@@ -445,6 +445,11 @@
     @apply ms-auto text-[11.5px] font-medium;
   }
 
+  /* A sheet's or dialog's footer: its actions at the end, on a rule (canvas `.sheet-f`). */
+  .sheet-footer {
+    @apply flex justify-end gap-2 border-t border-line px-5 py-3;
+  }
+
   /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
   .form-error {
     @apply min-h-4.5 text-caption text-danger;
@@ -570,6 +575,16 @@
   .pick-chip-remove {
     @apply grid size-5 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-text;
   }
+  /* A banner that waits on someone: the client's, when compliance needs something (canvas `.banner.bn-warn`). */
+  .warning-banner {
+    @apply flex items-center gap-3 rounded-[10px] bg-warning-bg px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* What the client will see, drawn as a dashed sheet of paper inside the console (canvas `.preview`). */
+  .client-preview {
+    @apply flex flex-col gap-2.5 rounded-[10px] border border-dashed border-control bg-paper p-3.5;
+  }
+
   /* A calm note in a form (canvas `.banner.bn-info`). */
   .info-banner {
     @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;

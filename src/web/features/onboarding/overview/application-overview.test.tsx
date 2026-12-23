@@ -366,6 +366,21 @@ describe('Application overview, More information needed', () => {
     )
   })
 
+  it('shows the reviewer’s note above the requests, the moment they are sent', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    const note = 'Thanks, Andrew. Two small things before we can finish.'
+    await apiClient.send(endpoints.requestInfo, { note }, { params: { id: 'kappa' } })
+
+    // Act
+    await openOverview('kappa')
+
+    // Assert
+    const requests = screen.getByRole('region', { name: 'Requests from compliance' })
+    expect(within(requests).getByText(`“${note}”`)).toBeDefined()
+    expect(within(requests).getByRole('link', { name: 'Go to Company details' })).toBeDefined()
+  })
+
   it('with one request answered, counts only the one left, and marks the other answered', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)

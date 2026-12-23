@@ -490,3 +490,74 @@ describe('Decision bar', () => {
     expect((await hint()).getByText('A true sanctions match blocks approval.')).toBeTruthy()
   })
 })
+
+describe('Request more information', () => {
+  const NOTE = 'Thanks, Andrew. Two small things before we can finish.'
+
+  /** Opens Kappa's request, its two flags in it, as Nadia would from the decision bar. */
+  async function openRequest() {
+    renderCase()
+    await userEvent.click(await screen.findByRole('button', { name: /Request more information/ }))
+
+    return within(await screen.findByRole('dialog', { name: 'Request more information' }))
+  }
+
+  it('gathers the flagged fields into one request, previewed as the client will see it', async () => {
+    // Act
+    const dialog = await openRequest()
+
+    // Assert
+    expect(dialog.getByText(/2 flagged items go to Andrew Mensah as one request/)).toBeTruthy()
+    const preview = within(dialog.getByRole('group', { name: 'What the client will see' }))
+    expect(preview.getByText('Compliance needs 2 things from you.')).toBeTruthy()
+    expect(preview.getByText(/doesn’t match Companies House \(Unit 3\)/)).toBeTruthy()
+    expect(preview.getByText(/The proof of address is older than 3 months/)).toBeTruthy()
+  })
+
+  it('shows the note in the preview as it is typed', async () => {
+    // Arrange
+    const dialog = await openRequest()
+
+    // Act
+    await userEvent.type(dialog.getByRole('textbox', { name: /Note to the client/ }), NOTE)
+
+    // Assert
+    const preview = within(dialog.getByRole('group', { name: 'What the client will see' }))
+    expect(preview.getByText(`Compliance needs 2 things from you. ${NOTE}`)).toBeTruthy()
+  })
+
+  it('has no accessibility violations, the request open', async () => {
+    // Act
+    await openRequest()
+
+    // Assert
+    await expectNoAxeViolations(screen.getByRole('dialog', { name: 'Request more information' }))
+  })
+
+  it('sends it: the case waits on the client, and no second request can go', async () => {
+    // Arrange
+    const dialog = await openRequest()
+    await userEvent.type(dialog.getByRole('textbox', { name: /Note to the client/ }), NOTE)
+
+    // Act
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+
+    // Assert
+    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    expect(await bar.findByText(/Waiting on Andrew Mensah: 2 requests sent/)).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: 'Request more information' })).toBeNull()
+    expect(bar.getByRole('button', { name: /Request more information/ }).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('can’t be sent with nothing flagged', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    renderCase('rho')
+
+    // Assert
+    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    expect(bar.getByRole('button', { name: /Request more information/ }).getAttribute('aria-disabled')).toBe('true')
+  })
+})

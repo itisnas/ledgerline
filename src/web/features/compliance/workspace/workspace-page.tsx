@@ -4,14 +4,17 @@ import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { approvalGaps, type ApprovalGaps } from '@/domain/compliance/approval'
 import { checkOf, checksRefusal } from '@/domain/compliance/review'
+import { isSentBack } from '@/domain/onboarding/applications'
+import { clientName } from '@/domain/onboarding/people'
 import { meQuery } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { IconTip } from '@/web/components/icon-tip'
-import { plural } from '@/web/lib/format'
+import { formatDate, plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { caseQuery, useCheckFields, useClaim } from '../api'
 import { CaseHeader } from './case-header'
 import { EvidenceSheet } from './evidence-sheet'
+import { RequestInfo } from './request-info'
 import { RiskPanel } from './risk-panel'
 import { ScreeningPanel } from './screening-panel'
 import { SectionHeading } from './section-heading'
@@ -101,6 +104,15 @@ function leftToDo({ sections, hits }: ApprovalGaps) {
 
 /** What still stands between the case and approval (canvas CmpWorkspace, the decision bar). */
 function decisionHint(file: CaseFile) {
+  const { application } = file
+  if (isSentBack(application)) {
+    if (!application.infoRequestedAt) throw new Error(`${application.id} was sent back without a date`)
+
+    const requests = plural(application.requests.length, 'request')
+
+    return `Waiting on ${clientName(application)}: ${requests} sent ${formatDate(application.infoRequestedAt)}.`
+  }
+
   const gaps = approvalGaps(file.application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
 
@@ -111,18 +123,11 @@ function decisionHint(file: CaseFile) {
 }
 
 /** The decision bar (canvas `.dbar`): each decision arrives with its slice. */
-function DecisionBar({ file }: { file: CaseFile }) {
-  const flags = file.checks.filter((check) => check.verdict === 'Flagged').length
-
+function DecisionBar({ file, me }: { file: CaseFile; me: Me }) {
   return (
     <div role="region" aria-label="Decision" className="decision-bar">
       <span className="flex-1 text-table text-ink-muted">{decisionHint(file)}</span>
-      <IconTip label="Requesting more information arrives in slice 3.6.">
-        <Button variant="secondary" disabled focusableWhenDisabled>
-          Request more information
-          <span className="ms-1 rounded-full bg-neutral-bg px-1.75 text-caption">{flags}</span>
-        </Button>
-      </IconTip>
+      <RequestInfo file={file} me={me} />
       <IconTip label="Rejecting arrives in slice 3.8.">
         <Button variant="secondary" className="text-danger" disabled focusableWhenDisabled>
           Reject…
@@ -175,7 +180,7 @@ export function WorkspacePage({ appId, section }: WorkspacePageProps) {
           <SectionBody file={file} me={me} section={section} locked={locked} />
         </section>
       </div>
-      {!unclaimed && <DecisionBar file={file} />}
+      {!unclaimed && <DecisionBar file={file} me={me} />}
     </div>
   )
 }
