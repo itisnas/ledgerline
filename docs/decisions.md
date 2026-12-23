@@ -9,6 +9,7 @@ Where the design canvas and the spec (`Ledgerline_product_and_engineering_spec.m
 | Active nav item | Index tab in the page colour, like a ledger divider | Primary tint and a 3px start bar |
 | Account card | Small 10px colour square before the name. No band, no texture. Bands: #2E2733, #E3A535, #8C8494, #C9C4B9 (dark #D6CCE0, #F0B955, #8C8494, #5A5560) | 4px band and ruled-paper texture |
 | Compliance shell | Outlined brass "Compliance" tag with a lock. No top border. (Built without the tag's lock: beside the serif wordmark it ran under the collapse button; the top bar's "Internal" pill carries the lock.) | 2px brass top border |
+| Demo controls switch | Card titled "Console" with a lock | "Mode" |
 | Mu Trading's type | Private limited company (Companies House lookup, adds UBOs) | Sole trader |
 | Mu Trading's identity check | Andrew, added to People as director and signatory | The signed-in user |
 | Below 1360px | Low-priority columns hide (canvas page 8) | Not specified |
@@ -25,6 +26,7 @@ Decided 21/12/26: Ledgerline is left to right only. The direction switch (Settin
 Decided 21/12/26:
 
 - **Signed-out visitors** are sent to `/sign-in` from every page except the sign-in pages and `/design-system`. The design system is a presenter tool with no user data, and Demo controls link to it.
+- **Sign out** (avatar menu, both sides) ends the session, opens `/sign-in` with no shell, and only then forgets the user's cached data, so the shell never asks for it on its way out. Signing out with nobody signed in is fine. If it fails, a toast says so and nothing moves.
 - **Reset demo data keeps the presenter signed in.** It reseeds everything else. The spec says the database is reseeded on reset; signing the presenter out mid-demo would only add a step.
 - **The code page shows "•••• ••• 4821" for every user**, as the spec's copy does. No code is really sent, and Nadia has no phone number in the seed.
 

@@ -21,6 +21,10 @@ export function verifyCode(code: string) {
   return apiClient.send(endpoints.verifyCode, { code })
 }
 
+export function signOut() {
+  return apiClient.send(endpoints.signOut, undefined)
+}
+
 /** The email code waiting to be entered after sign-up. A 401 means there isn't one. */
 export function emailChallengeQuery() {
   return queryOptions({

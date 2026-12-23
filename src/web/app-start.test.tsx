@@ -5,11 +5,11 @@ import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { StrictMode } from 'react'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL } from '@/contract'
+import { DEMO_EMAIL, endpoints } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { reset } from '@/server/store/db'
 import { signInAs } from '@/test/session'
-import { waitForBackend } from '@/web/api/client'
+import { apiClient, waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
 import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from './routeTree.gen'
@@ -186,5 +186,23 @@ describe('moving between pages, once the app has loaded', () => {
     expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
+  })
+})
+
+describe('signing out', () => {
+  it('from the account menu, ends the session and opens the sign-in page with no shell', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    startOn('/', Promise.resolve())
+    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { name: /sign in/i })).toBeDefined()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+    const me = await apiClient.get(endpoints.me).catch((error: unknown) => error)
+    expect(me).toMatchObject({ status: 401 })
   })
 })

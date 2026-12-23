@@ -17,6 +17,14 @@ export function finishSignIn(userId: string) {
   })
 }
 
+export function endSession() {
+  write((db) => {
+    db.sessionUserId = null
+    db.pendingSignInUserId = null
+    db.pendingSignUp = null
+  })
+}
+
 /** Who signed up and still has to enter the email code. */
 export const pendingSignUp = () => read().pendingSignUp
 

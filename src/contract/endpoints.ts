@@ -60,6 +60,12 @@ export const endpoints = {
     body: CodeRequest,
     response: Me,
   } satisfies AnyEndpoint,
+  signOut: {
+    method: 'POST',
+    path: '/auth/sign-out',
+    summary: 'End the session. Fine when nobody is signed in.',
+    response: z.object({}),
+  } satisfies AnyEndpoint,
   signUp: {
     method: 'POST',
     path: '/auth/sign-up',

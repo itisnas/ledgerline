@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeftRight, Bell, ChevronRight, Lock, Settings } from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronRight, Lock, LogOut, Settings } from 'lucide-react'
 import { Fragment } from 'react'
 import { CountBadge, RoleBadge } from '@/web/components/badges'
+import { useSignOut } from '@/web/features/auth'
 import { DemoControls, useSwitchSides } from '@/web/features/demo'
 import { IconTip } from '@/web/components/icon-tip'
 import { ThemeSwitch } from '@/web/components/theme-switch'
@@ -82,6 +83,7 @@ function nameAndTitle(me: Me) {
 function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   // In cache from the root loader, so this never suspends.
   const { data: me } = useSuspenseQuery(meQuery())
+  const signOut = useSignOut()
 
   return (
     <DropdownMenu>
@@ -113,6 +115,10 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
           <span className="menu-label mb-1.5 block">Theme</span>
           <ThemeSwitch className="w-full" />
         </div>
+        <DropdownMenuItem onClick={signOut}>
+          <LogOut aria-hidden="true" className="text-ink-muted" />
+          Sign out
+        </DropdownMenuItem>
         <SwitchSidesItem />
       </DropdownMenuContent>
     </DropdownMenu>

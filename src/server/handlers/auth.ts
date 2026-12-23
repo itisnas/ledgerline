@@ -3,7 +3,7 @@ import { isRightPassword } from '@/domain/accounts'
 import { codeProblem } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
-import { awaitSignInCode, finishSignIn, pendingSignInUserId } from '../store/session'
+import { awaitSignInCode, endSession, finishSignIn, pendingSignInUserId } from '../store/session'
 import { userById, userWithEmail } from '../store/users'
 
 /** The spec's demo phone ending, shown for every user: no real code is sent. */
@@ -44,5 +44,13 @@ export const authHandlers = [
     finishSignIn(userId)
 
     return userById(userId)
+  }),
+
+  route(endpoints.signOut, async () => {
+    await latency('critical')
+
+    endSession()
+
+    return {}
   }),
 ]

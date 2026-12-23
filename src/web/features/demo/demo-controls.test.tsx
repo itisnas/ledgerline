@@ -153,7 +153,7 @@ describe('Reset demo data', () => {
   })
 })
 
-describe('Mode: switch between the client app and the Compliance console', () => {
+describe('Console: switch between the client app and the Compliance console', () => {
   async function openDemoControls() {
     renderApp(
       <>
@@ -164,13 +164,26 @@ describe('Mode: switch between the client app and the Compliance console', () =>
     await userEvent.click(await screen.findByRole('button', { name: 'Demo' }))
   }
 
-  it('signed out, there is nobody to switch, so Mode is not offered', async () => {
+  it('signed out, there is nobody to switch, so the Console card is not offered', async () => {
     // Act
     await openDemoControls()
 
     // Assert
     await screen.findByRole('button', { name: 'Reset demo data' })
-    expect(screen.queryByRole('heading', { name: 'Mode' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Console' })).toBeNull()
+  })
+
+  it('signed in, the Console card offers the other side', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    await openDemoControls()
+
+    // Assert
+    const card = await screen.findByRole('region', { name: 'Console' })
+    expect(within(card).getByRole('button', { name: 'Switch to Compliance console' })).toBeDefined()
+    await expectNoAxeViolations(card)
   })
 
   it('switching goes to the console and closes the controls', async () => {
