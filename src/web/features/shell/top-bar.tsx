@@ -6,14 +6,18 @@ import { CountBadge, RoleBadge } from '@/web/components/badges'
 import { useSignOut } from '@/web/features/auth'
 import { DemoControls, useSwitchSides } from '@/web/features/demo'
 import { IconTip } from '@/web/components/icon-tip'
-import { ThemeSwitch } from '@/web/components/theme-switch'
+import { THEME_OPTIONS, useThemePreference } from '@/web/lib/preferences'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { Button } from '@/web/components/button'
 import { Skeleton } from '@/web/components/panel'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuSegment,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
@@ -64,14 +68,34 @@ function SwitchSidesItem() {
   return (
     <>
       <DropdownMenuSeparator />
-      <span className="menu-label flex items-center gap-1.5 px-2.5 pt-2 pb-1">
-        Demo <span className="demo-pill h-4.5 px-1.5 text-[10.5px]">internal</span>
-      </span>
-      <DropdownMenuItem onClick={() => void sides.switchSides()}>
-        <ArrowLeftRight aria-hidden="true" className="text-ink-muted" />
-        {sides.label}
-      </DropdownMenuItem>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center gap-1.5">
+          Demo <span className="demo-pill h-4.5 px-1.5 text-[10.5px]">internal</span>
+        </DropdownMenuLabel>
+        <DropdownMenuItem onClick={() => void sides.switchSides()}>
+          <ArrowLeftRight aria-hidden="true" className="text-ink-muted" />
+          {sides.label}
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
     </>
+  )
+}
+
+/** Light · Dark · System as the menu's own choices, so its arrow keys reach them. */
+function ThemeChoice() {
+  const { pref, choose } = useThemePreference()
+
+  return (
+    <DropdownMenuRadioGroup value={pref} onValueChange={choose} className="px-2.5 pb-2">
+      <DropdownMenuLabel className="px-0 pt-1.5 pb-1.5">Theme</DropdownMenuLabel>
+      <div className="seg-track flex">
+        {THEME_OPTIONS.map((o) => (
+          <DropdownMenuSegment key={o.value} value={o.value} closeOnClick={false}>
+            {o.label}
+          </DropdownMenuSegment>
+        ))}
+      </div>
+    </DropdownMenuRadioGroup>
   )
 }
 
@@ -90,19 +114,22 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
       <DropdownMenuTrigger aria-label="Account menu" className="rounded-full">
         <Avatar name={me.name} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-70 p-1.5">
-        <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-2.5">
-          <Avatar name={me.name} />
-          <span className="flex min-w-0 flex-col">
-            <span className="text-table font-semibold">{nameAndTitle(me)}</span>
-            <span className="truncate text-caption text-ink-muted">{me.email}</span>
-          </span>
-        </div>
-        {entity && (
-          <div className="px-2.5 pb-2.5">
-            <RoleBadge role={entity.role} label={`${entity.role} in ${entity.name}`} />
+      <DropdownMenuContent align="end" aria-label={`Account, ${nameAndTitle(me)}`} className="w-70 p-1.5">
+        {/* Who is signed in: a named group, since a menu may hold only items, groups and separators. */}
+        <DropdownMenuGroup aria-label="Signed in as">
+          <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-2.5">
+            <Avatar name={me.name} />
+            <span className="flex min-w-0 flex-col">
+              <span className="text-table font-semibold">{nameAndTitle(me)}</span>
+              <span className="truncate text-caption text-ink-muted">{me.email}</span>
+            </span>
           </div>
-        )}
+          {entity && (
+            <div className="px-2.5 pb-2.5">
+              <RoleBadge role={entity.role} label={`${entity.role} in ${entity.name}`} />
+            </div>
+          )}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {/* Settings is the client app's page; the console has none of its own yet. */}
         {me.kind === 'client' && (
@@ -111,10 +138,7 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
             Settings
           </DropdownMenuItem>
         )}
-        <div className="px-2.5 pt-1.5 pb-2">
-          <span className="menu-label mb-1.5 block">Theme</span>
-          <ThemeSwitch className="w-full" />
-        </div>
+        <ThemeChoice />
         <DropdownMenuItem onClick={signOut}>
           <LogOut aria-hidden="true" className="text-ink-muted" />
           Sign out

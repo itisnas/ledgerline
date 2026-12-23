@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 // Must match the inline script in index.html.
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -41,3 +41,23 @@ export function useResolvedTheme(): 'light' | 'dark' {
     document.documentElement.classList.contains('dark') ? 'dark' : 'light',
   )
 }
+
+/** The saved theme choice, and how to change it: the page follows at once. */
+export function useThemePreference() {
+  const [pref, setPref] = useState<ThemePreference>(getThemePreference)
+
+  const choose = (t: ThemePreference) => {
+    setThemePreference(t)
+    setPref(t)
+  }
+
+  return { pref, choose }
+}
+
+export type ThemeOption = { value: ThemePreference; label: string }
+
+export const THEME_OPTIONS: ThemeOption[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+]
