@@ -9,7 +9,8 @@ import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { reset } from '@/server/store/db'
-import { storeScreening } from '@/server/store/reviews'
+import { allApplications } from '@/server/store/applications'
+import { storeResubmission, storeScreening } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -559,5 +560,80 @@ describe('Request more information', () => {
     // Assert
     const bar = within(await screen.findByRole('region', { name: 'Decision' }))
     expect(bar.getByRole('button', { name: /Request more information/ }).getAttribute('aria-disabled')).toBe('true')
+  })
+})
+
+describe('A resubmitted case', () => {
+  beforeEach(async () => {
+    await signInAs(DEMO_EMAIL.owen)
+  })
+
+  it('says when the client resubmitted and how many fields changed', async () => {
+    // Act
+    renderCase('rho', 'profile')
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'Resubmitted 14/12/26 at 16:20. 1 field changed since your last review; the old value is struck through.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('says so when the client resubmitted without changing anything', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    const lambda = allApplications().find((application) => application.id === 'lambda')
+    if (!lambda) throw new Error('No Lambda Pay seeded')
+    storeResubmission(lambda, '2026-12-15T10:00:00Z')
+
+    // Act
+    renderCase('lambda', 'documents')
+
+    // Assert
+    expect(
+      await screen.findByText('Resubmitted 15/12/26 at 10:00. Nothing changed since your last review.'),
+    ).toBeTruthy()
+  })
+
+  it('tags the section the client changed', async () => {
+    // Act
+    renderCase('rho', 'profile')
+
+    // Assert
+    const nav = within(await screen.findByRole('navigation', { name: 'Review sections' }))
+    expect(nav.getByRole('link', { name: /Business profile/ }).textContent).toContain('Changed')
+    expect(nav.getByRole('link', { name: /Company details/ }).textContent).not.toContain('Changed')
+  })
+
+  it('shows the changed field’s new value beside the old one, struck through', async () => {
+    // Act
+    renderCase('rho', 'profile')
+
+    // Assert
+    expect(await screen.findByText('6 fields · 1 changed')).toBeTruthy()
+    const volume = within((await fields()).getByRole('listitem', { name: 'Expected monthly volume' }))
+    expect(volume.getByText('£500k–2m')).toBeTruthy()
+    // A screen reader hears the struck-through value as what it was before.
+    expect(volume.getByText((_, element) => element?.textContent === 'Previously: £100k–500k')).toBeTruthy()
+    expect(volume.getByText('Changed in the resubmission')).toBeTruthy()
+  })
+
+  it('asks for the changed field to be verified before deciding', async () => {
+    // Act
+    renderCase('rho', 'profile')
+
+    // Assert
+    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    expect(bar.getByText('Verify the changed field in Business profile to decide.')).toBeTruthy()
+  })
+
+  it('has no accessibility violations', async () => {
+    // Act
+    const { container } = renderCase('rho', 'profile')
+    await fields()
+
+    // Assert
+    await expectNoAxeViolations(container)
   })
 })

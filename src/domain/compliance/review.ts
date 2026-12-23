@@ -1,4 +1,4 @@
-import type { Application, FieldCheck, ReviewState, SectionName } from '@/contract'
+import type { Application, FieldCheck, FieldRef, ReviewState, SectionName } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { documentChecklist } from '../onboarding/documents'
 
@@ -53,7 +53,7 @@ export const reviewFields = (application: Application, section: SectionName) => 
 /** Why a reviewer may not check a case's fields: it's someone else's, or nobody's yet, or it's decided. */
 export type Refusal = 'not yours' | 'decided'
 
-const sameField = (check: FieldCheck, other: FieldCheck) =>
+export const sameField = (check: FieldRef, other: FieldRef) =>
   check.section === other.section && check.field === other.field
 
 /** The checks as they stand after `changes`: a field's new check replaces its old one. */
@@ -72,7 +72,7 @@ export function undoChecks(checks: FieldCheck[], changes: FieldCheck[], before: 
 
 /** The field's check, if the reviewer has made one. */
 export const checkOf = (checks: FieldCheck[], section: SectionName, field: string) =>
-  checks.find((check) => sameField(check, { section, field, verdict: 'Verified' }))
+  checks.find((check) => sameField(check, { section, field }))
 
 /**
  * Verified once every field is; Needs information as soon as one is flagged (spec: review workspace). A section with

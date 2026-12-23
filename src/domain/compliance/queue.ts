@@ -1,12 +1,27 @@
-import type { Application, FieldCheck, QueueItem, QueueStatus, RiskOverride, RiskRating, Screening } from '@/contract'
+import type {
+  Application,
+  Assignment,
+  FieldCheck,
+  FieldRef,
+  QueueItem,
+  QueueStatus,
+  RiskOverride,
+  RiskRating,
+  Screening,
+} from '@/contract'
 import { isOpen } from '../onboarding/applications'
+import { changedFields, withoutChecksOn } from './changes'
 import { ratingOf, riskAssessment } from './risk'
-import { DAY_MS, workingDaysSince } from './working-days'
+import { DAY_MS, lastWorkingMorning, ukDay, workingDaysSince } from './working-days'
 
 /** What compliance holds about an application apart from the application itself. */
 export type ReviewRecord = {
+  /** The application as its reviewer last saw it, when they sent it back to the client. */
+  previous?: Application
+  /** When the client sent it back to compliance, until the reviewer sends it to them again. */
   resubmittedAt?: string
-  changedFields: string[]
+  /** Absent for a case its reviewer claimed. */
+  assignment?: Assignment
   checks: FieldCheck[]
   /** Absent until the case is first claimed. */
   screening?: Screening
@@ -16,7 +31,24 @@ export type ReviewRecord = {
 }
 
 /** Compliance's record of a case it has just received. */
-export const newReview = (): ReviewRecord => ({ changedFields: [], checks: [] })
+export const newReview = (): ReviewRecord => ({ checks: [] })
+
+/** The fields the client changed when they last resubmitted, measured against what the reviewer last saw. */
+export function changesSinceReview(application: Application, review: ReviewRecord): FieldRef[] {
+  if (!review.resubmittedAt || !review.previous) return []
+
+  return changedFields(review.previous, application)
+}
+
+/** The review once the client resubmits at `at`: the fields they changed lose their checks, to be reviewed again. */
+export function withResubmission(review: ReviewRecord, application: Application, at: string): ReviewRecord {
+  const resubmittedReview = { ...review, resubmittedAt: at }
+
+  return {
+    ...resubmittedReview,
+    checks: withoutChecksOn(review.checks, changesSinceReview(application, resubmittedReview)),
+  }
+}
 
 /** A submitted application: one compliance can see. */
 export type SubmittedApplication = Application & { status: QueueStatus; submittedAt: string }
@@ -48,7 +80,8 @@ export function queueItem(application: SubmittedApplication, review: ReviewRecor
     openRequests: application.requests.length,
     decidedAt: application.decidedAt,
     resubmittedAt: review.resubmittedAt,
-    changedFields: review.changedFields.length,
+    assignment: review.assignment,
+    changedFields: changesSinceReview(application, review).length,
   }
 }
 
@@ -89,6 +122,8 @@ const isUnassigned = (item: QueueItem) => item.status === 'Submitted' && item.re
 
 const isInReview = (item: QueueItem) => item.status === 'In review'
 
+const isOverSla = (item: QueueItem, now: Date) => isInReview(item) && timeInQueue(item, now) > SLA_DAYS
+
 const isWaitingOnClient = (item: QueueItem) => item.status === 'More information needed'
 
 /** Whether the case belongs on the tab, for `reviewer`. */
@@ -112,6 +147,42 @@ export function reviewsOf(items: QueueItem[], reviewer: string) {
   const theirs = items.filter((item) => item.reviewer === reviewer)
 
   return [...theirs.filter(isInReview), ...theirs.filter(isWaitingOnClient)]
+}
+
+/** The console checks the SLA each working morning, so an overdue case is news again each day from then. */
+export const SLA_CHECK_TIME = '08:00'
+
+/** `day` is the UK date it is still over on, e.g. "2026-12-15", checked at SLA_CHECK_TIME. */
+type OverdueNotice = { kind: 'over SLA'; item: QueueItem; days: number; day: string }
+type HandedNotice = { kind: 'assigned'; item: QueueItem } & Assignment
+export type AssignmentNotice = OverdueNotice | HandedNotice
+
+/** Given to `reviewer` by someone else, as the bell tells it; none for a case they claimed or gave themselves. */
+function handedTo(item: QueueItem, reviewer: string): HandedNotice[] {
+  const { assignment } = item
+  if (!assignment || assignment.by === reviewer) return []
+
+  return [{ kind: 'assigned', item, ...assignment }]
+}
+
+/**
+ * The bell's "Assigned to you": the reviewer's cases over the SLA, then those someone else gave them, newest first
+ * (canvas CmpBell).
+ */
+export function yourAssignments(items: QueueItem[], reviewer: string, now = new Date()): AssignmentNotice[] {
+  const theirs = reviewsOf(items, reviewer)
+
+  const checked = lastWorkingMorning(now, SLA_CHECK_TIME)
+  const overdue = theirs
+    .filter((item) => isOverSla(item, checked))
+    .map((item): OverdueNotice => ({ kind: 'over SLA', item, days: timeInQueue(item, checked), day: ukDay(checked) }))
+
+  const handed = theirs
+    .filter((item) => !isOverSla(item, checked))
+    .flatMap((item) => handedTo(item, reviewer))
+    .sort((a, b) => b.at.localeCompare(a.at))
+
+  return [...overdue, ...handed]
 }
 
 /** Cases the client changed when they resubmitted, newest first. */
@@ -159,7 +230,7 @@ export function overviewStats(items: QueueItem[], reviewer: string, now = new Da
       others: othersCounts(inReview, reviewer),
     },
     waitingOnClient: { count: waiting.length, oldest: waiting[0] },
-    slaBreaches: inReview.filter((item) => ageTone(timeInQueue(item, now)) === 'danger').length,
+    slaBreaches: inReview.filter((item) => isOverSla(item, now)).length,
     decidedThisWeek: {
       approved: decided.filter((item) => item.status === 'Approved').length,
       rejected: decided.filter((item) => item.status === 'Rejected').length,

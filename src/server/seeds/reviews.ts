@@ -64,6 +64,9 @@ const RHO_CHECKS: FieldCheck[] = [
     .map((field) => verified('Business profile', field)),
 ]
 
+/** Rho as Owen sent it back on 11 December, before Priya raised its monthly volume (canvas CmpResubmitted). */
+const RHO_BEFORE: Application = { ...RHO, businessProfile: { ...RHO.businessProfile, monthlyVolume: '100k–500k' } }
+
 const LAMBDA = seeded('lambda')
 
 /** A possible match the reviewer closed as someone else. */
@@ -84,7 +87,9 @@ function falsePositive(application: Application, ranAt: string, by: string, at: 
 export const SEED_REVIEWS: StoredReview[] = [
   {
     applicationId: 'lambda',
-    changedFields: [],
+    // The canvas's bell: "Lambda Pay assigned to you · By Owen Price", when its review started.
+    assignment: { by: 'Owen Price', at: '2026-12-03T10:00:00Z' },
+    previous: LAMBDA,
     checks: [],
     screening: falsePositive(LAMBDA, '2026-12-03T10:00:00Z', 'Nadia Karim', '2026-12-03T11:00:00Z'),
     // Its factors make it Medium; the canvas's queue has it Low.
@@ -98,22 +103,21 @@ export const SEED_REVIEWS: StoredReview[] = [
   // Checked on the day it came in (canvas CmpScreening); its PEP hit still open.
   {
     applicationId: 'kappa',
-    changedFields: [],
     checks: KAPPA_CHECKS,
     screening: screened(KAPPA, '2026-12-08T09:00:00Z'),
   },
   {
     applicationId: 'rho',
     resubmittedAt: '2026-12-14T16:20:00Z',
-    changedFields: ['Monthly volume'],
+    previous: RHO_BEFORE,
     checks: RHO_CHECKS,
     screening: falsePositive(RHO, '2026-12-11T09:00:00Z', 'Owen Price', '2026-12-11T09:40:00Z'),
   },
-  { applicationId: 'sigma', changedFields: [], checks: [] },
-  { applicationId: 'omicron', changedFields: [], checks: [] },
-  { applicationId: 'theta', decidedRisk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'nu', decidedRisk: 'High', changedFields: [], checks: [] },
-  { applicationId: 'beta', decidedRisk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'acme', decidedRisk: 'Low', changedFields: [], checks: [] },
-  ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, changedFields: [], checks: [] })),
+  { applicationId: 'sigma', checks: [] },
+  { applicationId: 'omicron', checks: [] },
+  { applicationId: 'theta', decidedRisk: 'Low', checks: [] },
+  { applicationId: 'nu', decidedRisk: 'High', checks: [] },
+  { applicationId: 'beta', decidedRisk: 'Low', checks: [] },
+  { applicationId: 'acme', decidedRisk: 'Low', checks: [] },
+  ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, checks: [] })),
 ]

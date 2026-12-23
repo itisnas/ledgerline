@@ -45,6 +45,18 @@ export function formatLongDate(when: Date) {
 
 const ukTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 
+const dayMonthFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', timeZone: 'Europe/London' })
+
+/** Day and month, for this year's events, e.g. "14/12" (canvas CmpBell). */
+export function formatDayMonth(when: string) {
+  return dayMonthFormat.format(new Date(when))
+}
+
+/** Day, month and UK time, for this year's events, e.g. "14/12 16:20" (canvas CmpBell). */
+export function formatDayTime(when: string) {
+  return `${formatDayMonth(when)} ${ukTime.format(new Date(when))}`
+}
+
 /** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */
 export function formatDateTime(when: string | number) {
   const date = new Date(when)

@@ -12,7 +12,7 @@ import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
 import { saveSection } from '../store/applications'
-import { openReview } from '../store/reviews'
+import { openReview, storeResubmission } from '../store/reviews'
 import type { StoredApplication } from '../store/db'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
@@ -48,7 +48,11 @@ function resubmit(application: StoredApplication) {
       detail: `Resolve the requests in ${inEnglish.format(open)} first.`,
     })
 
-  return saveSection(application.id, (stored) => resubmitted(stored, new Date().toISOString()))
+  const at = new Date().toISOString()
+  const sent = saveSection(application.id, (stored) => resubmitted(stored, at))
+  storeResubmission(sent, at)
+
+  return sent
 }
 
 // Section 7's actions: its declarations, then submitting, and resubmitting once compliance sends it back.

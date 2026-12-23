@@ -7,7 +7,9 @@ import { DEMO_EMAIL } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
+import { allApplications } from '@/server/store/applications'
 import { reset } from '@/server/store/db'
+import { storeResubmission } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -99,6 +101,20 @@ describe('Compliance overview', () => {
     expect(rho.textContent).toContain('14/12/26 at 16:20')
     expect(rho.textContent).toContain('1 field changed')
     expect(rho.textContent).toContain('Owen Price')
+  })
+
+  it('says when a resubmission changed nothing', async () => {
+    // Arrange
+    const seeded = allApplications().find((application) => application.id === 'lambda')
+    if (!seeded) throw new Error('No Lambda Pay seeded')
+    storeResubmission(seeded, '2026-12-15T10:00:00Z')
+
+    // Act
+    renderApp(<OverviewPage />)
+    const [lambda] = await rowsOf('Recently resubmitted')
+
+    // Assert
+    expect(within(lambda).getByText('Nothing changed')).toBeTruthy()
   })
 
   it('opens the queue on a search', async () => {

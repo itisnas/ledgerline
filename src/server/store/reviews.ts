@@ -1,5 +1,5 @@
-import type { FieldCheck, RiskOverride, Screening } from '@/contract'
-import { newReview } from '@/domain/compliance/queue'
+import type { Application, Assignment, FieldCheck, RiskOverride, Screening } from '@/contract'
+import { newReview, withResubmission } from '@/domain/compliance/queue'
 import { read, write, type StoredReview } from './db'
 
 /**
@@ -45,6 +45,27 @@ export function storeScreening(applicationId: string, screening: Screening) {
 export function storeRiskOverride(applicationId: string, override: RiskOverride) {
   changeReview(applicationId, (review) => {
     review.riskOverride = override
+  })
+}
+
+export function storeAssignment(applicationId: string, assignment: Assignment) {
+  changeReview(applicationId, (review) => {
+    review.assignment = assignment
+  })
+}
+
+/** Keeps the case as the reviewer saw it when they sent it back, to show what the client changes. */
+export function storeSentBack(applicationId: string, seen: Application) {
+  changeReview(applicationId, (review) => {
+    review.previous = seen
+    review.resubmittedAt = undefined
+  })
+}
+
+/** The client sent the case back to compliance. */
+export function storeResubmission(application: Application, at: string) {
+  changeReview(application.id, (review) => {
+    Object.assign(review, withResubmission(review, application, at))
   })
 }
 

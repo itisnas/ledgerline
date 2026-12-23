@@ -232,3 +232,15 @@ const ROW_OF: Record<SectionName, RowOf> = {
 /** The section's fields, in the order the reviewer checks them. */
 export const sectionRows = (file: CaseFile, section: SectionName) =>
   reviewFields(file.application, section).map((field) => ROW_OF[section](file, field))
+
+/** The fields of `section` the client changed when they last resubmitted. */
+export const changesIn = (file: CaseFile, section: SectionName) =>
+  file.changes.filter((change) => change.section === section).map((change) => change.field)
+
+/** What a field read when the reviewer last saw it; none for a field that wasn't there then, like a new person's. */
+export function previousValue(file: CaseFile, section: SectionName, field: string) {
+  const { previous } = file
+  if (!previous || !reviewFields(previous, section).includes(field)) return undefined
+
+  return ROW_OF[section]({ ...file, application: previous }, field).value
+}
