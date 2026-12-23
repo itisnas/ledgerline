@@ -66,7 +66,8 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
 
   return (
     <>
-      <div className="flex items-center gap-2.5">
+      {/* As tall as the evidence button, so a section without evidence keeps its title and fields where they were. */}
+      <div className="flex min-h-7 items-center gap-2.5">
         <h2 id="section-heading" className="text-section font-semibold">
           {label}
         </h2>

@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { setupServer } from 'msw/node'
+import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { handlers } from '@/server/handlers'
@@ -19,7 +20,11 @@ const server = setupServer(...handlers)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  // Toasts live outside the page, so one test's would still show in the next.
+  toast.dismiss()
+})
 beforeEach(async () => {
   reset()
   await signInAs(DEMO_EMAIL.nadia)
@@ -30,6 +35,16 @@ const renderCase = (appId = 'kappa', section: WorkspaceSection = 'company') =>
 
 const fields = async () => within(await screen.findByRole('list', { name: 'Fields' }))
 const checkOf = async (label: string) => within(await screen.findByRole('group', { name: `Check ${label}` }))
+
+/** Something a test waits for, and the call that says it happened. */
+function signal() {
+  let resolve = () => {}
+  const promise = new Promise<void>((done) => {
+    resolve = done
+  })
+
+  return { promise, resolve }
+}
 
 describe('Review workspace', () => {
   it('has no accessibility violations', async () => {
@@ -85,6 +100,97 @@ describe('Review workspace', () => {
 
     // Assert
     expect(await website.findByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
+  })
+
+  it('shows a verify at once, before the server has answered', async () => {
+    // Arrange
+    server.use(http.post(api('/compliance/applications/:id/checks'), () => new Promise<never>(() => {})))
+    renderCase()
+    const website = await checkOf('Website')
+
+    // Act
+    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+
+    // Assert
+    expect(await website.findByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
+  })
+
+  it('shows a flag and its message at once, before the server has answered', async () => {
+    // Arrange
+    server.use(http.post(api('/compliance/applications/:id/checks'), () => new Promise<never>(() => {})))
+    renderCase()
+    await userEvent.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Flag Website' }))
+
+    // Act
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Message to the client' }), 'Please check the address.')
+    await userEvent.click(dialog.getByRole('button', { name: 'Flag' }))
+
+    // Assert
+    expect(await (await fields()).findByText('Please check the address.')).toBeTruthy()
+    expect((await checkOf('Website')).getByRole('button', { name: 'Flag', pressed: true })).toBeTruthy()
+  })
+
+  it('when one check is refused while another is saving, takes back only the refused one', async () => {
+    // Arrange: Website's save fails, but only once Phone's has been sent; Phone's never answers.
+    const phoneSent = signal()
+    server.use(
+      http.post(api('/compliance/applications/:id/checks'), async ({ request }) => {
+        const body = await request.clone().json()
+        if (JSON.stringify(body).includes('"phone"')) {
+          phoneSent.resolve()
+          return new Promise<never>(() => {})
+        }
+        await phoneSent.promise
+        return unavailable('Service unavailable')
+      }),
+    )
+    renderApp(
+      <>
+        <WorkspacePage appId="kappa" section="company" />
+        <Toaster />
+      </>,
+    )
+    const website = await checkOf('Website')
+    const phone = await checkOf('Phone')
+
+    // Act
+    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await userEvent.click(phone.getByRole('button', { name: 'Verify' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t save that check. Try again.')).toBeTruthy()
+    expect(website.queryByRole('button', { pressed: true })).toBeNull()
+    expect(phone.getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
+  })
+
+  it('when one check is saved while another is saving, keeps showing both', async () => {
+    // Arrange: Website's save goes through once Phone's has been sent; Phone's never answers.
+    const phoneSent = signal()
+    const websiteSaved = signal()
+    server.use(
+      http.post(api('/compliance/applications/:id/checks'), async ({ request }) => {
+        const body = await request.clone().json()
+        if (JSON.stringify(body).includes('"phone"')) {
+          phoneSent.resolve()
+          return new Promise<never>(() => {})
+        }
+        await phoneSent.promise
+        setTimeout(websiteSaved.resolve, 50) // once the workspace has the server's answer
+      }),
+    )
+    renderCase()
+    const website = await checkOf('Website')
+    const phone = await checkOf('Phone')
+
+    // Act
+    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await userEvent.click(phone.getByRole('button', { name: 'Verify' }))
+
+    // Assert
+    await websiteSaved.promise
+    expect(website.getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
+    expect(phone.getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
   })
 
   it('says so when a check can’t be saved, and leaves the field unchecked', async () => {

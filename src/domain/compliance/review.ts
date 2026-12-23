@@ -63,6 +63,13 @@ export function withChecks(checks: FieldCheck[], changes: FieldCheck[]) {
   return [...unchanged, ...changes]
 }
 
+/** The checks with refused `changes` taken back: each changed field as it was `before` them, every other one kept. */
+export function undoChecks(checks: FieldCheck[], changes: FieldCheck[], before: FieldCheck[]) {
+  const changed = (check: FieldCheck) => changes.some((change) => sameField(check, change))
+
+  return [...checks.filter((check) => !changed(check)), ...before.filter(changed)]
+}
+
 /** The field's check, if the reviewer has made one. */
 export const checkOf = (checks: FieldCheck[], section: SectionName, field: string) =>
   checks.find((check) => sameField(check, { section, field, verdict: 'Verified' }))

@@ -61,6 +61,40 @@ test('the workspace opens without shifting its layout', async ({ page }) => {
   expect(await layoutShift(page)).toBe(0)
 })
 
+test('moving between sections keeps the title and the fields where they were', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.goto('/compliance/applications/kappa?section=type')
+  const title = await boxOf(page.getByRole('heading', { name: 'Entity type', level: 2 }))
+  const fields = await boxOf(page.getByRole('list', { name: 'Fields' }))
+
+  // Act
+  await page
+    .getByRole('navigation', { name: 'Review sections' })
+    .getByRole('link', { name: /Company details/ })
+    .click()
+
+  // Assert
+  const nextTitle = await boxOf(page.getByRole('heading', { name: 'Company details', level: 2 }))
+  const nextFields = await boxOf(page.getByRole('list', { name: 'Fields' }))
+  expect(nextTitle.y).toBe(title.y)
+  expect(nextFields.y).toBe(fields.y)
+})
+
+test('opening a case from the queue draws its loading view, then the case', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.goto('/compliance/applications')
+
+  // Act
+  await page.getByRole('link', { name: 'Open Kappa Logistics' }).click()
+
+  // Assert
+  await expect(page.getByRole('region', { name: 'Loading case' })).toHaveAttribute('aria-busy', 'true')
+  await expect(page.getByRole('complementary', { name: 'Application' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Loading case' })).toBeHidden()
+})
+
 test('on a wide screen the workspace fills the panel edge to edge, as the canvas does', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 2000, height: 1200 })

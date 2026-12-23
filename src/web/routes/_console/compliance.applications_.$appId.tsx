@@ -2,6 +2,7 @@ import { createFileRoute, getRouteApi, linkOptions, notFound } from '@tanstack/r
 import { ApiError } from '@/web/api/client'
 import { caseQuery } from '@/web/features/compliance/api'
 import { WorkspaceSearch } from '@/web/features/compliance/workspace/review-sections'
+import { WorkspaceLoading } from '@/web/features/compliance/workspace/workspace-loading'
 import { WorkspacePage } from '@/web/features/compliance/workspace/workspace-page'
 import type { PageMeta } from '@/web/features/shell/route-meta'
 
@@ -28,5 +29,6 @@ export const Route = createFileRoute('/_console/compliance/applications_/$appId'
       parent: { label: 'Applications', link: linkOptions({ to: '/compliance/applications' }) },
     }
   },
+  pendingComponent: WorkspaceLoading,
   component: Workspace,
 })

@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { FileText, Search, Shield, type LucideIcon } from 'lucide-react'
 import type { CaseFile, Me, ReviewState } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { ageTone, timeInQueue } from '@/domain/compliance/queue'
@@ -11,7 +10,7 @@ import { formatDateTime, plural } from '@/web/lib/format'
 import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
-import { CLIENT_SECTIONS, type WorkspaceSection } from './review-sections'
+import { CLIENT_SECTIONS, REVIEW_TOOLS, type WorkspaceSection } from './review-sections'
 
 function InQueue({ days }: { days: number }) {
   const over = ageTone(days) === 'danger'
@@ -98,13 +97,6 @@ function SectionLink({ appId, sectionKey, label, state, open }: SectionLinkProps
   )
 }
 
-/** The reviewer's own tools, each arriving with its slice of the console. */
-const TOOLS: { label: string; icon: LucideIcon; slice: string }[] = [
-  { label: 'Screening', icon: Search, slice: '3.5' },
-  { label: 'Risk assessment', icon: Shield, slice: '3.5' },
-  { label: 'Notes and audit', icon: FileText, slice: '3.9' },
-]
-
 type ReviewNavProps = { file: CaseFile; section: WorkspaceSection }
 
 function ReviewNav({ file, section }: ReviewNavProps) {
@@ -122,7 +114,7 @@ function ReviewNav({ file, section }: ReviewNavProps) {
         />
       ))}
       <span className="review-nav-group">Review</span>
-      {TOOLS.map(({ label, icon: Icon, slice }) => (
+      {REVIEW_TOOLS.map(({ label, icon: Icon, slice }) => (
         <IconTip key={label} label={`${label} arrives in slice ${slice}.`}>
           {/* A link without an address, so it can be reached for its tip but goes nowhere yet. */}
           <a role="link" aria-disabled="true" tabIndex={0} className="review-nav-item">
@@ -140,7 +132,7 @@ type CaseHeaderProps = CaseSummaryProps & { section: WorkspaceSection }
 /** The start column: the case, then its sections. */
 export function CaseHeader({ section, ...summary }: CaseHeaderProps) {
   return (
-    <aside aria-label="Application" className="flex min-w-0 flex-col border-e border-line bg-surface">
+    <aside aria-label="Application" className="review-case-column">
       <CaseSummary {...summary} />
       <ReviewNav file={summary.file} section={section} />
     </aside>

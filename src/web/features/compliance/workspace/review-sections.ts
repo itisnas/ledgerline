@@ -1,3 +1,4 @@
+import { FileText, Search, Shield, type LucideIcon } from 'lucide-react'
 import { z } from 'zod'
 import type { SectionName } from '@/contract'
 
@@ -34,3 +35,10 @@ export function clientSection(key: WorkspaceSection) {
 
   return section
 }
+
+/** The reviewer's own tools, each arriving with its slice of the console. */
+export const REVIEW_TOOLS: { label: string; icon: LucideIcon; slice: string }[] = [
+  { label: 'Screening', icon: Search, slice: '3.5' },
+  { label: 'Risk assessment', icon: Shield, slice: '3.5' },
+  { label: 'Notes and audit', icon: FileText, slice: '3.9' },
+]

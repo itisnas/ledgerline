@@ -2,12 +2,14 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import { endpoints, type FieldCheck, type QueueItem } from '@/contract'
+import { undoChecks, withChecks } from '@/domain/compliance/review'
 
 const complianceKeys = {
   all: ['compliance'],
   queue: ['compliance', 'queue'],
   reviewers: ['compliance', 'reviewers'],
   case: (id: string) => ['compliance', 'case', id],
+  checks: (id: string) => ['compliance', 'case', id, 'checks'],
 }
 
 export function queueQuery() {
@@ -43,14 +45,36 @@ export function caseQuery(id: string) {
   })
 }
 
-/** Verify or flag fields; the workspace shows the case as the server now has it. */
+/**
+ * Verify or flag fields. A check shows at once, as the reviewer clicks through a section. A refused one is taken back
+ * alone, so checks still saving keep showing; once the last has settled, the case is read again as the server has it.
+ */
 export function useCheckFields(id: string) {
   const queryClient = useQueryClient()
+  const { queryKey } = caseQuery(id)
+  const mutationKey = complianceKeys.checks(id)
 
   return useMutation({
+    mutationKey,
     mutationFn: (checks: FieldCheck[]) => apiClient.send(endpoints.checkFields, { checks }, { params: { id } }),
     meta: toastOnFailure('We couldn’t save that check. Try again.'),
-    onSuccess: (file) => queryClient.setQueryData(caseQuery(id).queryKey, file),
+    onMutate: async (checks) => {
+      // A case still loading would land over the checks shown here.
+      await queryClient.cancelQueries({ queryKey })
+      const before = queryClient.getQueryData(queryKey)?.checks ?? []
+      queryClient.setQueryData(queryKey, (file) => file && { ...file, checks: withChecks(file.checks, checks) })
+
+      return { before }
+    },
+    onError: (_error, checks, context) =>
+      queryClient.setQueryData(
+        queryKey,
+        (file) => file && { ...file, checks: undoChecks(file.checks, checks, context?.before ?? []) },
+      ),
+    onSettled: () => {
+      // Each answer holds only the checks saved by then, so only the last one's is the whole story.
+      if (queryClient.isMutating({ mutationKey }) === 1) void queryClient.invalidateQueries({ queryKey })
+    },
   })
 }
 

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Application, ApplicationPerson, FieldCheck } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
-import { checksRefusal, reviewFields, sectionReview, unknownFields, withChecks, type Refusal } from './review'
+import {
+  checksRefusal,
+  reviewFields,
+  sectionReview,
+  undoChecks,
+  unknownFields,
+  withChecks,
+  type Refusal,
+} from './review'
 
 const NAME: FieldCheck = { section: 'Company details', field: 'legalName', verdict: 'Verified' }
 const NUMBER: FieldCheck = { section: 'Company details', field: 'companyNumber', verdict: 'Verified' }
@@ -132,6 +140,29 @@ describe('checking fields', () => {
 
     // Assert
     expect(checks).toEqual([NAME, ADDRESS_VERIFIED])
+  })
+
+  it('takes back refused changes only: each field as it was before, and every other check kept', async () => {
+    // Arrange
+    const before = [NAME, ADDRESS_FLAG]
+    const shown = [NAME, NUMBER, ADDRESS_VERIFIED]
+
+    // Act
+    const checks = undoChecks(shown, [ADDRESS_VERIFIED], before)
+
+    // Assert
+    expect(checks).toEqual([NAME, NUMBER, ADDRESS_FLAG])
+  })
+
+  it('takes back a refused change to a field that had no check, leaving it unchecked', async () => {
+    // Arrange
+    const shown = [NAME, NUMBER]
+
+    // Act
+    const checks = undoChecks(shown, [NUMBER], [NAME])
+
+    // Assert
+    expect(checks).toEqual([NAME])
   })
 
   it.each(REFUSALS)('%s checking a case %s: %s', (who, _state, refusal, application) => {
