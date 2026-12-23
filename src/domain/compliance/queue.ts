@@ -1,14 +1,14 @@
-import type { Application, QueueItem, QueueStatus, RiskRating } from '@/contract'
+import type { Application, FieldCheck, QueueItem, QueueStatus, RiskRating } from '@/contract'
 import { DAY_MS, workingDaysSince } from './working-days'
 
 /** What compliance holds about an application apart from the application itself. */
-export type ReviewRecord = { risk: RiskRating; resubmittedAt?: string; changedFields: string[] }
+export type ReviewRecord = { risk: RiskRating; resubmittedAt?: string; changedFields: string[]; checks: FieldCheck[] }
 
 /**
  * Compliance's record of a case it has just received.
  * ponytail: every new case is rated Low until the automatic risk rating arrives (slice 3.5).
  */
-export const newReview = (): ReviewRecord => ({ risk: 'Low', changedFields: [] })
+export const newReview = (): ReviewRecord => ({ risk: 'Low', changedFields: [], checks: [] })
 
 /** A submitted application: one compliance can see. */
 export type SubmittedApplication = Application & { status: QueueStatus; submittedAt: string }

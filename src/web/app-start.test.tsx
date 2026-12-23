@@ -97,6 +97,16 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(screen.getByRole('heading', { name: 'Application', level: 1 })).toBeDefined()
   })
 
+  it('on a case in the review workspace, holds the place of the case column, the fields and the decision bar', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startOn('/compliance/applications/kappa', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading case', busy: true })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Application', level: 1 })).toBeDefined()
+  })
+
   it('on a section page, draws what it says around the form, which needs no answers', async () => {
     // Arrange: none, the app starts from nothing
     // Act

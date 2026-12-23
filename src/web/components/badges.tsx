@@ -1,7 +1,7 @@
 import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/web/lib/utils'
 import type { RiskRating, Role } from '@/contract'
-import { STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
+import { RISK_TONE, STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
 
 const TONE_CLASS: Record<Tone, string> = {
   success: 'bg-success-bg text-success',
@@ -95,11 +95,7 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
   )
 }
 
-const RISK: Record<RiskRating, { level: number; tone: Tone }> = {
-  Low: { level: 1, tone: 'success' },
-  Medium: { level: 2, tone: 'warning' },
-  High: { level: 3, tone: 'danger' },
-}
+const RISK_LEVEL: Record<RiskRating, number> = { Low: 1, Medium: 2, High: 3 }
 
 const TONE_TEXT: Record<Tone, string> = {
   success: 'text-success',
@@ -113,7 +109,8 @@ const BAR_HEIGHT = ['h-1.5', 'h-2.25', 'h-3']
 
 /** A risk rating as three rising bars, filled to its level in its tone, so the level reads without colour too. */
 export function RiskMeter({ risk, className }: { risk: RiskRating; className?: string }) {
-  const { level, tone } = RISK[risk]
+  const level = RISK_LEVEL[risk]
+  const tone = RISK_TONE[risk]
 
   return (
     <span aria-hidden="true" className={cn('inline-flex h-3 shrink-0 items-end gap-0.5', TONE_TEXT[tone], className)}>
@@ -127,7 +124,7 @@ export function RiskMeter({ risk, className }: { risk: RiskRating; className?: s
 /** The rating in its tone, its meter in place of the dot. */
 export function RiskBadge({ risk, className }: { risk: RiskRating; className?: string }) {
   return (
-    <span className={cn('tone-badge', TONE_CLASS[RISK[risk].tone], className)}>
+    <span className={cn('tone-badge', TONE_CLASS[RISK_TONE[risk]], className)}>
       <RiskMeter risk={risk} />
       {risk}
     </span>

@@ -1,9 +1,10 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type FieldCheck } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { finishMuSections } from '@/test/finish-mu'
+import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { read, reset } from '../store/db'
 import { handlers } from './index'
@@ -259,5 +260,99 @@ describe('POST /compliance/applications/:id/assign', () => {
 
     // Assert
     expect(status).toBe(409)
+  })
+})
+
+const getCase = (id: string) => apiClient.get(endpoints.complianceCase, undefined, { id })
+
+const check = (id: string, checks: FieldCheck[]) =>
+  apiClient.send(endpoints.checkFields, { checks }, { params: { id } })
+
+const VERIFY_WEBSITE: FieldCheck = { section: 'Company details', field: 'website', verdict: 'Verified' }
+
+describe('GET /compliance/applications/:id', () => {
+  it('opens a case with its checks so far and its company on the register', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const kappa = await getCase('kappa')
+
+    // Assert
+    expect(kappa.item).toMatchObject({ entityName: 'Kappa Logistics', reviewer: 'Nadia Karim' })
+    expect(kappa.checks.filter((fieldCheck) => fieldCheck.verdict === 'Flagged').map(({ field }) => field)).toEqual([
+      'registeredAddress',
+      'proofOfAddress',
+    ])
+    expect(kappa.register?.registeredAddress).toBe('Unit 3, Trafford Park, Manchester, M17 1SN, United Kingdom')
+  })
+
+  it('answers 404 for an application compliance can’t see', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(getCase('mu'))
+
+    // Assert
+    expect(status).toBe(404)
+  })
+
+  it('is for compliance staff: a client gets 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const status = await failure(getCase('kappa'))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+})
+
+describe('POST /compliance/applications/:id/checks', () => {
+  it('records the reviewer’s check, replacing the field’s earlier one', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    const verifyAddress: FieldCheck = { section: 'Company details', field: 'registeredAddress', verdict: 'Verified' }
+
+    // Act
+    const kappa = await check('kappa', [VERIFY_WEBSITE, verifyAddress])
+
+    // Assert
+    const company = kappa.checks.filter((fieldCheck) => fieldCheck.section === 'Company details')
+    expect(company.filter((fieldCheck) => fieldCheck.verdict === 'Flagged')).toEqual([])
+    expect(company).toContainEqual(VERIFY_WEBSITE)
+  })
+
+  it('refuses a reviewer who doesn’t hold the case with 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(check('kappa', [VERIFY_WEBSITE]))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+
+  const BAD_CHECKS: [string, FieldCheck][] = [
+    ['a flag with nothing for the client to do', { section: 'Company details', field: 'website', verdict: 'Flagged' }],
+    [
+      'a verified field with a message',
+      { section: 'Company details', field: 'website', verdict: 'Verified', message: 'Looks fine.' },
+    ],
+    ['a field the section doesn’t have', { section: 'Company details', field: 'favouriteColour', verdict: 'Verified' }],
+  ]
+
+  it.each(BAD_CHECKS)('refuses %s with 400', async (_case, badCheck) => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const response = await sendRaw('POST', '/compliance/applications/kappa/checks', { checks: [badCheck] })
+
+    // Assert
+    expect(response.status).toBe(400)
   })
 })

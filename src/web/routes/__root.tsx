@@ -15,6 +15,11 @@ declare module '@tanstack/react-router' {
     slice?: string
     /** Pages that belong under Applications: their breadcrumb starts there, and the sidebar marks it. */
     trail?: Trail
+    /**
+     * A page that fills the panel edge to edge, like the review workspace: no centred, padded column and no footer, so
+     * it brings its own spacing and clears the collapsed rail itself.
+     */
+    fillsPanel?: boolean
   }
 }
 

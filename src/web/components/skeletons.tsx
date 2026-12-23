@@ -27,11 +27,20 @@ export function SkeletonLine({ size = 'table', className }: { size?: LineSize; c
 
 /**
  * A page's own loading view, named and busy, so assistive technology knows the page is coming. Its gap is the
- * page's (the shell's main, the auth column), so what it holds sits where the loaded page will.
+ * page's (the shell's main, the auth column), so what it holds sits where the loaded page will; a page that fills
+ * the panel has none, and lays itself out with `className`.
  */
-export function LoadingRegion({ what, children }: { what: string; children: ReactNode }) {
+export function LoadingRegion({
+  what,
+  className,
+  children,
+}: {
+  what: string
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <section aria-label={`Loading ${what}`} aria-busy="true" className="flex flex-col gap-6">
+    <section aria-label={`Loading ${what}`} aria-busy="true" className={cn('flex flex-col gap-6', className)}>
       {children}
     </section>
   )

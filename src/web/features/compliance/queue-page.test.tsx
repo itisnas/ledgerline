@@ -218,7 +218,6 @@ describe('Compliance queue', () => {
 
     // Assert
     const menu = within(await screen.findByRole('menu', { name: 'Actions for Sigma Remit' }))
-    expect(menu.getByRole('menuitem', { name: 'Open without claiming' }).getAttribute('aria-disabled')).toBe('true')
     expect(menu.getByRole('group', { name: 'Assign to… · leads only' })).toBeTruthy()
     await menu.findByRole('menuitem', { name: /Owen Price/ })
     expect(menu.getByRole('menuitem', { name: 'Nadia Karim (you) Lead · 2 open' })).toBeTruthy()
@@ -297,5 +296,30 @@ describe('Compliance queue', () => {
 
     // Assert
     expect(await screen.findByText('No applications match.')).toBeTruthy()
+  })
+
+  it('opens a held case in the review workspace', async () => {
+    // Arrange
+    renderQueue()
+    const kappa = within(await screen.findByRole('row', { name: /Kappa Logistics/ }))
+
+    // Act
+    await userEvent.click(kappa.getByRole('link', { name: 'Open Kappa Logistics' }))
+
+    // Assert
+    expect(await screen.findByText('Page at /compliance/applications/kappa')).toBeTruthy()
+  })
+
+  it('opens an unclaimed case without claiming it', async () => {
+    // Arrange
+    renderQueue({ tab: 'unassigned' })
+    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Open without claiming' }))
+
+    // Assert
+    expect(await screen.findByText('Page at /compliance/applications/sigma')).toBeTruthy()
   })
 })
