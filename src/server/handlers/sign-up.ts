@@ -1,5 +1,5 @@
 import { endpoints, type EmailChallenge, type Me } from '@/contract'
-import { firstBusinessName, signUpDetails, type SignUpDetails } from '@/domain/accounts'
+import { firstBusinessName, signUpDetails, type SignUpDetails } from '@/domain/account/accounts'
 import { SAM_ID } from '../seeds/user-ids'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'

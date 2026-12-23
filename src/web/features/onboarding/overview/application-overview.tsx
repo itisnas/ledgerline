@@ -1,6 +1,6 @@
 import { Clock, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { sectionsComplete } from '@/domain/applications'
+import { sectionsComplete } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Application } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'

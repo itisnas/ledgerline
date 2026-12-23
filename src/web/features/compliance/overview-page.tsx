@@ -11,7 +11,7 @@ import {
   reviewsOf,
   timeInQueue,
   type OverviewStats,
-} from '@/domain/compliance-queue'
+} from '@/domain/compliance/queue'
 import { meQuery } from '@/web/api/session'
 import { RiskBadge, StatusBadge, Tag, ToneBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'

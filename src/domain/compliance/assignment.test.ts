@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Application, StaffTitle } from '@/contract'
-import { newDraft, submitted } from './applications'
-import { assigned, claimed, isLead } from './case-assignment'
+import { newDraft, submitted } from '../onboarding/applications'
+import { assigned, claimed, isLead } from './assignment'
 
 const AT = '2026-12-15T12:00:00Z'
 const NADIA = 'Nadia Karim'

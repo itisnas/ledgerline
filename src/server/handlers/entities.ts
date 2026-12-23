@@ -1,5 +1,5 @@
 import { endpoints, type Entity } from '@/contract'
-import { progressOf } from '@/domain/applications'
+import { progressOf } from '@/domain/onboarding/applications'
 import { latency, route } from '../http'
 import { applicationsOf } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'

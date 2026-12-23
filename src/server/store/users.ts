@@ -1,5 +1,5 @@
 import type { Me, Reviewer } from '@/contract'
-import { sameEmail } from '@/domain/accounts'
+import { sameEmail } from '@/domain/account/accounts'
 import { read, write } from './db'
 
 export function userWithEmail(email: string) {

@@ -6,7 +6,7 @@ import { Panel } from '@/web/components/panel'
 import { StatCardSkeleton } from '@/web/components/skeletons'
 import type { Status } from '@/web/lib/status'
 import { plural } from '@/web/lib/format'
-import { workingDaysSince } from '@/domain/working-days'
+import { workingDaysSince } from '@/domain/compliance/working-days'
 import { matches, type EntityFilter } from './filters'
 
 type CardSpec = {

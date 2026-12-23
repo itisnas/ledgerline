@@ -1,5 +1,5 @@
 import { endpoints } from '@/contract'
-import { DEMO_USER_EMAIL, withHealthUpdate, withSettingsUpdate } from '@/domain/demo-controls'
+import { DEMO_USER_EMAIL, withHealthUpdate, withSettingsUpdate } from '@/domain/account/demo-controls'
 import { currentHealth } from '../health'
 import { signedOut } from '../guards'
 import { route, routeWithBody } from '../http'

@@ -1,6 +1,6 @@
-import { registeredDetails } from '@/domain/company-details'
+import { registeredDetails } from '@/domain/onboarding/company-details'
 import type { CompanyDetailsAnswers, RegisteredCompany } from '@/contract'
-import { COUNTRIES } from '@/domain/countries'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { DECIDED_ELSEWHERE, type DecidedElsewhere } from './other-clients'
 
 /** A decided application's company: registered at an office in its town. */

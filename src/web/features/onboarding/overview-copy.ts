@@ -1,6 +1,6 @@
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
-import { openRequests, sectionsComplete } from '@/domain/applications'
-import { workingDaysSince } from '@/domain/working-days'
+import { openRequests, sectionsComplete } from '@/domain/onboarding/applications'
+import { workingDaysSince } from '@/domain/compliance/working-days'
 import { formatDate, formatDayAndTime, plural, upperFirst } from '@/web/lib/format'
 import { required } from './required'
 

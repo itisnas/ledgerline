@@ -7,7 +7,7 @@ import {
   type TimeSpeed,
 } from '@/contract'
 import { applicablePerson, type PersonField } from './people'
-import { TIME_SCALE } from './time-speed'
+import { TIME_SCALE } from '../account/time-speed'
 
 /** An ID check whose link has been sent: when the person finishes it, and how it ends. */
 export type PendingCheck = { endsAt: number; outcome: 'Verified' | 'Failed' }

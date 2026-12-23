@@ -1,4 +1,4 @@
-import { DAY_MS, daysBetween } from '@/domain/working-days'
+import { DAY_MS, daysBetween } from '@/domain/compliance/working-days'
 
 /** The seed's own "today": the date on the canvas boards, which every seeded date is written around. */
 export const SEED_TODAY = '2026-12-15'

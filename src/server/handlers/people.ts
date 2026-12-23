@@ -6,9 +6,9 @@ import {
   withNewDetails,
   type SendRefusal,
   type TrackedPerson,
-} from '@/domain/id-checks'
-import { personProblems } from '@/domain/people'
-import { withPeople } from '@/domain/application-saves'
+} from '@/domain/onboarding/id-checks'
+import { personProblems } from '@/domain/onboarding/people'
+import { withPeople } from '@/domain/onboarding/application-saves'
 import type { StoredApplication } from '../store/db'
 import { latency, route, routeWithBody } from '../http'
 import { invalidFields, problem } from '../responses'

@@ -6,7 +6,7 @@ import {
   type RegisteredCompany,
   type SectionStatus,
 } from '@/contract'
-import type { FieldProblem } from './field-problem'
+import type { FieldProblem } from '../field-problem'
 
 export type CompanyField = keyof CompanyDetailsAnswers
 

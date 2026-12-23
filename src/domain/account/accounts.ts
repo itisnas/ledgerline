@@ -1,5 +1,5 @@
 import { DEMO_PASSWORD, type SignUpRequest } from '@/contract'
-import { firstName } from './names'
+import { firstName } from '../onboarding/names'
 
 /** Every demo account has the one password (spec: mocked authentication). */
 export const isRightPassword = (password: string) => password === DEMO_PASSWORD

@@ -5,9 +5,9 @@ import {
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
 } from '@/contract'
-import { NEW_ENTITY } from '@/domain/applications'
-import { searchRegister } from '@/domain/company-details'
-import { withBusinessProfile, withCompanyDetails, withEntityType } from '@/domain/application-saves'
+import { NEW_ENTITY } from '@/domain/onboarding/applications'
+import { searchRegister } from '@/domain/onboarding/company-details'
+import { withBusinessProfile, withCompanyDetails, withEntityType } from '@/domain/onboarding/application-saves'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'

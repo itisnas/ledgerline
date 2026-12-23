@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { Application } from '@/contract'
-import { ownershipTotal } from '@/domain/people'
+import { ownershipTotal } from '@/domain/onboarding/people'
 import { Button } from '@/web/components/button'
 import { OwnershipCard } from './ownership-card'
 import { PersonCard } from './person-card'

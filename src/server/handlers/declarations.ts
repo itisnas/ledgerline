@@ -1,6 +1,13 @@
 import { endpoints, type DeclarationsAnswers } from '@/contract'
-import { withDeclarations } from '@/domain/application-saves'
-import { isDraft, isSentBack, openRequests, resubmitted, sectionsLeft, submitted } from '@/domain/applications'
+import { withDeclarations } from '@/domain/onboarding/application-saves'
+import {
+  isDraft,
+  isSentBack,
+  openRequests,
+  resubmitted,
+  sectionsLeft,
+  submitted,
+} from '@/domain/onboarding/applications'
 import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'

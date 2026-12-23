@@ -1,6 +1,6 @@
 import { endpoints, type DocumentsAnswers } from '@/contract'
-import { withDocuments } from '@/domain/application-saves'
-import { documentUploadProblems } from '@/domain/documents'
+import { withDocuments } from '@/domain/onboarding/application-saves'
+import { documentUploadProblems } from '@/domain/onboarding/documents'
 import { withEditable } from '../guards'
 import { latency, routeWithBody } from '../http'
 import { invalidFields } from '../responses'

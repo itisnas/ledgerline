@@ -1,5 +1,5 @@
 import { endpoints, type IdentityAnswers } from '@/contract'
-import { withIdentity } from '@/domain/application-saves'
+import { withIdentity } from '@/domain/onboarding/application-saves'
 import {
   identityProblems,
   identityRefusal,
@@ -7,7 +7,7 @@ import {
   uploadProblems,
   withIdentityAnswers,
   type IdentityRefusal,
-} from '@/domain/identity'
+} from '@/domain/onboarding/identity'
 import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { invalidFields, problem } from '../responses'

@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { useId } from 'react'
-import { sectionsComplete, sectionsPercent } from '@/domain/applications'
+import { sectionsComplete, sectionsPercent } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
 import { SECTIONS } from '../section-list'
 import { cn } from '@/web/lib/utils'

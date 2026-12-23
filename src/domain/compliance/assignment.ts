@@ -1,5 +1,5 @@
 import type { Application, QueueItem, StaffTitle } from '@/contract'
-import { isOpen } from './applications'
+import { isOpen } from '../onboarding/applications'
 
 /** Only a lead hands work to others (spec: compliance console, roles). */
 export const isLead = (title: StaffTitle | undefined) => title === 'Compliance lead'

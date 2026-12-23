@@ -1,6 +1,6 @@
 import { Hourglass } from 'lucide-react'
-import { ageTone, SLA_DAYS, type AgeTone } from '@/domain/compliance-queue'
-import { daysBetween } from '@/domain/working-days'
+import { ageTone, SLA_DAYS, type AgeTone } from '@/domain/compliance/queue'
+import { daysBetween } from '@/domain/compliance/working-days'
 import { FOCUS_RING } from '@/web/components/focus-ring'
 import { IconTip } from '@/web/components/icon-tip'
 import { formatDate, plural } from '@/web/lib/format'

@@ -1,8 +1,8 @@
 import type { Application } from '@/contract'
-import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/id-checks'
-import { draftEntity, newDraft, referenceFor } from '@/domain/applications'
-import { matchingEntity, withIdentity, withPeople } from '@/domain/application-saves'
-import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/identity'
+import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/onboarding/id-checks'
+import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
+import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
+import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/onboarding/identity'
 import { read, write, type StoredApplication } from './db'
 
 /**

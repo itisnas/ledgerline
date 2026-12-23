@@ -1,4 +1,4 @@
-import type { SignUpDetails } from '@/domain/accounts'
+import type { SignUpDetails } from '@/domain/account/accounts'
 import { read, write } from './db'
 
 /** Who signed in with a password and still has to enter the code. */

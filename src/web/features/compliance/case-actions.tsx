@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Ellipsis, Eye } from 'lucide-react'
 import type { Me, QueueItem, Reviewer, StaffTitle } from '@/contract'
-import { isLead, isUnclaimed } from '@/domain/case-assignment'
-import { reviewsOf } from '@/domain/compliance-queue'
+import { isLead, isUnclaimed } from '@/domain/compliance/assignment'
+import { reviewsOf } from '@/domain/compliance/queue'
 import { Button } from '@/web/components/button'
 import {
   DropdownMenu,

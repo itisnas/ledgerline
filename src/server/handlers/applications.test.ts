@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { businessProfileStatus } from '@/domain/business-profile'
+import { businessProfileStatus } from '@/domain/onboarding/business-profile'
 import {
   DEMO_EMAIL,
   endpoints,
@@ -10,8 +10,8 @@ import {
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
 } from '@/contract'
-import { companyDetailsStatus } from '@/domain/company-details'
-import { completeKind } from '@/domain/entity-type'
+import { companyDetailsStatus } from '@/domain/onboarding/company-details'
+import { completeKind } from '@/domain/onboarding/entity-type'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'

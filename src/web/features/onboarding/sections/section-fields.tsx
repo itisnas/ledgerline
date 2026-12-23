@@ -5,7 +5,7 @@ import { Flag } from '@/web/components/flag'
 import { useBoundField } from '@/web/components/form-context'
 import { Input } from '@/web/components/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
-import { COUNTRIES } from '@/domain/countries'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { fieldId } from './field-id'
 
 /** A field's help, and its error once there is one, each with the id the field's aria-describedby names. */
