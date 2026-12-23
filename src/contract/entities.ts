@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared'
+import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared.ts'
 
 export const EntityStatus = z.enum([
   'Active',

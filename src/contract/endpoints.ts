@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { Application } from './applications'
-import { AssignRequest, CaseFile, ChecksRequest, QueueItem, Reviewer } from './compliance'
-import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
-import { ActivityEvent, Entity } from './entities'
+import { Application } from './applications.ts'
+import { AssignRequest, CaseFile, ChecksRequest, QueueItem, Reviewer } from './compliance.ts'
+import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo.ts'
+import { ActivityEvent, Entity } from './entities.ts'
 import {
   BusinessProfileAnswers,
   COMPANY_SEARCH_LIMIT,
@@ -10,12 +10,12 @@ import {
   CompanyDetailsAnswers,
   EntityTypeAnswers,
   RegisteredCompany,
-} from './onboarding'
-import { DeclarationsAnswers } from './declarations'
-import { DocumentsAnswers } from './documents'
-import { IdentityAnswers } from './identity'
-import { ID_CHECK_SECONDS, PersonDetails } from './people'
-import { RECENT_ACTIVITY } from './shared'
+} from './onboarding.ts'
+import { DeclarationsAnswers } from './declarations.ts'
+import { DocumentsAnswers } from './documents.ts'
+import { IdentityAnswers } from './identity.ts'
+import { ID_CHECK_SECONDS, PersonDetails } from './people.ts'
+import { RECENT_ACTIVITY } from './shared.ts'
 import {
   CodeRequest,
   EmailChallenge,
@@ -26,7 +26,7 @@ import {
   ResetLinkSent,
   SignInRequest,
   SignUpRequest,
-} from './session'
+} from './session.ts'
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 

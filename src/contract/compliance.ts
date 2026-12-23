@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { Application, ApplicationStatus, EntityKind } from './applications'
-import { Country, RegisteredCompany } from './onboarding'
-import { StaffTitle } from './session'
-import { IsoDateTime, SectionName } from './shared'
+import { Application, ApplicationStatus, EntityKind } from './applications.ts'
+import { Country, RegisteredCompany } from './onboarding.ts'
+import { StaffTitle } from './session.ts'
+import { IsoDateTime, SectionName } from './shared.ts'
 
 export const RiskRating = z
   .enum(['Low', 'Medium', 'High'])

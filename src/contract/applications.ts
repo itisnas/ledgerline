@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { BusinessProfileAnswers, CompanyDetailsAnswers, EntityTypeAnswers } from './onboarding'
-import { DeclarationsAnswers } from './declarations'
-import { DocumentsAnswers } from './documents'
-import { Identity } from './identity'
-import { ApplicationPerson } from './people'
-import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared'
+import { BusinessProfileAnswers, CompanyDetailsAnswers, EntityTypeAnswers } from './onboarding.ts'
+import { DeclarationsAnswers } from './declarations.ts'
+import { DocumentsAnswers } from './documents.ts'
+import { Identity } from './identity.ts'
+import { ApplicationPerson } from './people.ts'
+import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared.ts'
 
 export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
 export type SectionStatus = z.infer<typeof SectionStatus>

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { IsoDateTime, UploadedFile } from './shared'
+import { IsoDateTime, UploadedFile } from './shared.ts'
 
 export const IdentityDocument = z.enum(['Passport', 'Driving licence', 'National ID card'])
 export type IdentityDocument = z.infer<typeof IdentityDocument>

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { Country } from './onboarding'
-import { IsoDateTime } from './shared'
+import { Country } from './onboarding.ts'
+import { IsoDateTime } from './shared.ts'
 
 export const IdCheckStatus = z.enum(['Not sent', 'Link sent', 'In progress', 'Verified', 'Failed'])
 export type IdCheckStatus = z.infer<typeof IdCheckStatus>

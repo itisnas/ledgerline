@@ -3,7 +3,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { openApiDocument } from './src/contract/openapi'
+import { openApiDocument } from './src/contract/openapi.ts'
 
 /** Publishes the API contract with the site, as openapi.json. */
 function openApi(): Plugin {
@@ -30,6 +30,20 @@ export default defineConfig({
     tailwindcss(),
     openApi(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Keeps every chunk under the 500 kB warning: MSW gets its own, and the mock backend another, with the code
+          // (zod, the contract) it shares with the app. Both still preload with the page.
+          groups: [
+            { name: 'msw', test: /[\\/]node_modules[\\/](msw|@mswjs)[\\/]/ },
+            { name: 'mock-api', test: /[\\/]src[\\/]server[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: [
       // shadcn components import each other from here and are never edited, so the path stays theirs.
