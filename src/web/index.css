@@ -585,6 +585,39 @@
     @apply text-[28px] leading-9 font-semibold tracking-[-0.01em] tabular-nums;
   }
 
+  /* A status pill: a tone's tint and text, rounded, at caption size (canvas `.badge`). */
+  .tone-badge {
+    @apply inline-flex h-5.5 items-center gap-1.5 rounded-full ps-2 pe-2.25 text-caption leading-none font-medium whitespace-nowrap;
+  }
+
+  /* A tab's count: neutral, then the primary tint on the tab that's shown (canvas `.tab .n`). */
+  .tab-count {
+    @apply rounded-full bg-neutral-bg px-1.75 py-px text-[11.5px] leading-4 text-ink-muted tabular-nums in-data-active:bg-primary-tint in-data-active:text-primary-text;
+  }
+
+  /* A stat card that opens a view: the whole card is the link, and it lifts on hover (canvas `.stat.lift`). */
+  .stat-link {
+    @apply flex size-full flex-col gap-1.5 p-4 outline-none transition-transform duration-150 hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
+
+  /* A sortable column's header button: its name and a faint sort icon, ink once it sorts (canvas `.tbl th .sort`). */
+  .sort-button {
+    @apply inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  /* A list card's header: its title and count at the start, a link or a note at the end (canvas `.card-h`). */
+  .card-header {
+    @apply flex min-h-13 items-center justify-between gap-3 border-b border-line px-4 py-3;
+  }
+
+  /* A list card's column names, and its rows: each list names its grid columns (canvas `.lh`, `.lrow`). */
+  .list-head {
+    @apply grid items-center gap-x-4 border-b border-line px-4 py-2 text-caption font-medium text-ink-muted;
+  }
+  .list-row {
+    @apply grid min-h-14 items-center gap-x-4 border-b border-line px-4 py-2.5 last:border-b-0 hover:bg-paper;
+  }
+
   /* Recent activity: a dot per event on a vertical line that stops at the last one (canvas `.tl`). */
   .timeline-item {
     @apply relative flex gap-3 pb-4 last:pb-0 before:absolute before:inset-s-1.75 before:top-4.5 before:bottom-0 before:w-px before:bg-line last:before:hidden;

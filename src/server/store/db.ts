@@ -1,14 +1,17 @@
 import type { ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
+import type { ReviewRecord } from '@/domain/compliance-queue'
 import type { SignUpDetails } from '@/domain/accounts'
 import type { TrackedPerson } from '@/domain/id-checks'
 import type { TrackedIdentity } from '@/domain/identity'
 import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
 import { SEED_APPLICATIONS } from '../seeds/applications'
+import { SEED_REVIEWS } from '../seeds/reviews'
+import { anchoredToToday } from '../seeds/today'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 12
+const DB_VERSION = 13
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -17,6 +20,12 @@ export type StoredActivity = { id: string; entityId: string; message: string; at
 
 /** An application as stored: with the one user who sees it, and each person's ID check end while it is under way. */
 export type StoredApplication = Application & { userId: string; people: TrackedPerson[]; identity: TrackedIdentity }
+
+/**
+ * Compliance's own record of a submitted application, apart from the application itself, which its client
+ * receives: the risk rating, and what the client changed when they last resubmitted.
+ */
+export type StoredReview = ReviewRecord & { applicationId: string }
 
 /** An entity as stored: with the one user who sees it. */
 export type StoredEntity = Entity & { userId: string }
@@ -32,6 +41,7 @@ export type Db = {
   users: Me[]
   entities: StoredEntity[]
   applications: StoredApplication[]
+  reviews: StoredReview[]
   activity: StoredActivity[]
   health: DemoHealth
   demo: DemoSettings
@@ -39,9 +49,9 @@ export type Db = {
   idempotency: Record<string, StoredResponse>
 }
 
-/** A fresh database. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
+/** A fresh database, its dates moved to today. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
 function seed(): Db {
-  return structuredClone({
+  return anchoredToToday(structuredClone({
     version: DB_VERSION,
     seededAt: new Date().toISOString(),
     sessionUserId: null,
@@ -50,11 +60,12 @@ function seed(): Db {
     users: SEED_USERS,
     entities: SEED_ENTITIES,
     applications: SEED_APPLICATIONS,
+    reviews: SEED_REVIEWS,
     activity: SEED_ACTIVITY,
     health: { mode: 'healthy', partialService: 'fx', schedule: null },
     demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
     idempotency: {},
-  } satisfies Db)
+  } satisfies Db))
 }
 
 function save(db: Db) {
@@ -66,7 +77,7 @@ function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
 
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no declarations, version 11 the older Lambda Pay and Nu Ventures seeds.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed seed dates.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

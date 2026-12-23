@@ -1,8 +1,14 @@
 import { cleanup } from '@testing-library/react'
 import axe from 'axe-core'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { SEED_TODAY } from '@/server/seeds/today'
 
 afterEach(cleanup)
+
+// Every test runs on the seed's own day, so seeded dates stay as written and ages read as on the boards.
+// Only Date is faked, and it keeps moving, so waits and timeouts behave as usual.
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${SEED_TODAY}T12:00:00Z`), shouldAdvanceTime: true }))
+afterEach(() => vi.useRealTimers())
 
 // jsdom has no layout or canvas, so contrast results are meaningless here; contrast is checked in a real browser.
 axe.configure({ rules: [{ id: 'color-contrast', enabled: false }] })

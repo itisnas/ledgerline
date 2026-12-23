@@ -1,0 +1,39 @@
+import type { ComponentProps } from 'react'
+import { Tabs, TabsContent, TabsList as ShadcnList, TabsTrigger as ShadcnTrigger } from '@/web/components/ui/tabs'
+import { cn } from '@/web/lib/utils'
+
+export { Tabs, TabsContent }
+
+/** shadcn's line tabs in the board's look (canvas `.tabs`): a row on a hairline. */
+export function TabsList({ className, ...props }: ComponentProps<typeof ShadcnList>) {
+  return (
+    <ShadcnList
+      variant="line"
+      className={cn('w-full justify-start gap-1 rounded-none border-b border-line p-0 group-data-horizontal/tabs:h-auto', className)}
+      {...props}
+    />
+  )
+}
+
+/** The board's 36px tab: muted, then ink with a primary underline on the hairline once it's the one shown (canvas `.tab`). */
+export function TabsTrigger({ className, ...props }: ComponentProps<typeof ShadcnTrigger>) {
+  return (
+    <ShadcnTrigger
+      className={cn(
+        'h-9 flex-none rounded-none px-2.5 text-table text-ink-muted hover:text-ink data-active:text-ink',
+        'group-data-horizontal/tabs:after:-bottom-px after:bg-primary-text',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/** A tab's count, in the primary tint on the tab that's shown (canvas `.tab .n`). */
+export function TabCount({ count }: { count: number }) {
+  return (
+    <span className="tab-count">
+      {count}
+    </span>
+  )
+}

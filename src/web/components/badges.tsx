@@ -1,6 +1,6 @@
 import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/web/lib/utils'
-import type { Role } from '@/contract'
+import type { RiskRating, Role } from '@/contract'
 import { STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
 
 const TONE_CLASS: Record<Tone, string> = {
@@ -16,7 +16,7 @@ export function ToneBadge({ tone, children, className }: { tone: Tone; children:
   return (
     <span
       className={cn(
-        'inline-flex h-5.5 items-center gap-1.5 rounded-full ps-2 pe-2.25 text-caption leading-none font-medium whitespace-nowrap',
+        'tone-badge',
         'before:size-1.5 before:shrink-0 before:rounded-full before:bg-current',
         TONE_CLASS[tone],
         className,
@@ -83,6 +83,51 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
       )}
     >
       {children}
+    </span>
+  )
+}
+
+const RISK: Record<RiskRating, { level: number; tone: Tone }> = {
+  Low: { level: 1, tone: 'success' },
+  Medium: { level: 2, tone: 'warning' },
+  High: { level: 3, tone: 'danger' },
+}
+
+const TONE_TEXT: Record<Tone, string> = {
+  success: 'text-success',
+  info: 'text-info',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  neutral: 'text-neutral',
+}
+
+const BAR_HEIGHT = ['h-1.5', 'h-2.25', 'h-3']
+
+/** A risk rating as three rising bars, filled to its level in its tone, so the level reads without colour too. */
+export function RiskMeter({ risk, className }: { risk: RiskRating; className?: string }) {
+  const { level, tone } = RISK[risk]
+
+  return (
+    <span aria-hidden="true" className={cn('inline-flex h-3 shrink-0 items-end gap-0.5', TONE_TEXT[tone], className)}>
+      {BAR_HEIGHT.map((height, index) => (
+        <span key={height} className={cn('w-0.75 rounded-full', height, index < level ? 'bg-current' : 'bg-line')} />
+      ))}
+    </span>
+  )
+}
+
+/** The rating in its tone, its meter in place of the dot. */
+export function RiskBadge({ risk, className }: { risk: RiskRating; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'tone-badge',
+        TONE_CLASS[RISK[risk].tone],
+        className,
+      )}
+    >
+      <RiskMeter risk={risk} />
+      {risk}
     </span>
   )
 }

@@ -15,6 +15,7 @@ import { ALL_DECLARED, NO_DECLARATIONS } from '@/domain/declarations'
 import { NO_DOCUMENTS } from '@/domain/documents'
 import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
+import { DECIDED_ELSEWHERE, OTHER_CLIENTS_ID, type DecidedElsewhere } from './other-clients'
 import { ANDREW_ID, SAM_ID } from './user-ids'
 
 /** The seven sections, in order, with these statuses. */
@@ -33,6 +34,9 @@ const PRIVATE_LIMITED = { business: 'Private limited company' } as const
 
 /** What Andrew's seeded applications share: they're his, and Elena is their contact. */
 const ANDREWS = { userId: ANDREW_ID, contact: ONBOARDING_CONTACT } as const
+
+/** What other clients' seeded applications share: only compliance sees them, and Elena is their contact. */
+const OTHER_CLIENTS = { userId: OTHER_CLIENTS_ID, contact: ONBOARDING_CONTACT } as const
 
 /** What most seeded people share: someone other than you, British, with a UK mobile, whose check hasn't started. */
 const SOMEONE_ELSE = { isYou: false, nationality: 'United Kingdom', mobileCode: '+44', idCheck: 'Not sent' } as const
@@ -111,6 +115,24 @@ const DANIEL_OSEI: ApplicationPerson = {
   ownership: 25,
   idCheck: 'Verified',
   idCheckChangedAt: '2026-11-01T12:00:00Z',
+}
+
+/** Another client as a person on their own application: its director, who verified their identity. */
+function clientDirector(firstName: string, lastName: string, email: string): ApplicationPerson {
+  return {
+    ...SOMEONE_ELSE,
+    id: firstName.toLowerCase(),
+    isYou: true,
+    roles: ['Director', 'Owner'],
+    firstName,
+    lastName,
+    dateOfBirth: '1980-06-15',
+    email,
+    mobileNumber: '7700 900100',
+    homeAddress: '1 High Street, London EC1A 1AA',
+    ownership: 100,
+    idCheck: 'Verified',
+  }
 }
 
 /** Mu Trading's Business profile, as on the canvas (OnbS3Profile). */
@@ -210,6 +232,98 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     documents: companyDocuments(application.decidedAt),
     declarations: ALL_DECLARED,
   }
+}
+
+/** Another client's decided application, for the console's Decided tab: submitted and reviewed in the days before. */
+function decidedElsewhere({ town, risk: _risk, reviewer, ...application }: DecidedElsewhere): StoredApplication {
+  const daysBefore = (days: number) => new Date(Date.parse(application.decidedAt) - days * 24 * 60 * 60 * 1000).toISOString()
+
+  return {
+    ...closed({ ...application, website: `https://${application.id}.co.uk`, phoneNumber: '20 7946 0999', submittedAt: daysBefore(4), reviewStartedAt: daysBefore(3) }),
+    ...OTHER_CLIENTS,
+    reviewer,
+    people: [clientDirector('Alex', 'Morgan', `alex@${application.id}.co.uk`)],
+    businessProfile: ukProfile(`${application.entityName} serves customers around ${town}.`, 'Wholesale trade'),
+  }
+}
+
+/** Rho Analytics: in review with Owen, resubmitted after he asked about its volumes (canvas CmpResubmitted). */
+const RHO: StoredApplication = {
+  ...OTHER_CLIENTS,
+  id: 'rho',
+  reference: 'APP-2026-0438',
+  entityName: 'Rho Analytics',
+  kind: 'Private limited company',
+  entityType: PRIVATE_LIMITED,
+  companyDetails: seededCompanyDetails('12480733', { tradingName: 'Rho Analytics', website: 'https://rhoanalytics.io', phoneNumber: '20 7946 0438' }),
+  // The one field Rho changed when it resubmitted: 100k–500k before.
+  businessProfile: { ...ukProfile('We build demand-forecasting software for retailers.', 'Technology and software'), monthlyVolume: '500k–2m' },
+  status: 'In review',
+  startedAt: '2026-11-24T10:00:00Z',
+  savedAt: '2026-12-14T16:20:00Z',
+  sectionsFinishedAt: '2026-12-09T17:00:00Z',
+  submittedAt: '2026-12-10T10:00:00Z',
+  reviewStartedAt: '2026-12-11T09:00:00Z',
+  infoRequestedAt: '2026-12-11T14:00:00Z',
+  reviewer: 'Owen Price',
+  sections: ALL_COMPLETE,
+  requests: [],
+  people: [clientDirector('Priya', 'Shah', 'priya@rhoanalytics.io')],
+  identity: verifiedPassport('2026-12-09T17:00:00Z'),
+  documents: companyDocuments('2026-12-09T17:00:00Z'),
+  declarations: ALL_DECLARED,
+}
+
+/** Sigma Remit: a fintech nobody has claimed yet (canvas CmpQueue, Unassigned). */
+const SIGMA: StoredApplication = {
+  ...OTHER_CLIENTS,
+  id: 'sigma',
+  reference: 'APP-2026-0444',
+  entityName: 'Sigma Remit',
+  kind: 'Fintech (EMI)',
+  entityType: {
+    business: 'Fintech',
+    licenceType: 'E-money institution (EMI)',
+    regulator: 'Financial Conduct Authority (UK)',
+    licenceNumber: '902118',
+    holdsClientMoney: true,
+  },
+  companyDetails: seededCompanyDetails('13894021', { tradingName: 'Sigma Remit', website: 'https://sigmaremit.com', phoneNumber: '20 7946 0444' }),
+  businessProfile: ukProfile('We send money home for workers in the UK, mostly to Nigeria, Ghana and India.', 'Financial services'),
+  status: 'Submitted',
+  startedAt: '2026-11-27T09:00:00Z',
+  savedAt: '2026-12-10T17:45:00Z',
+  sectionsFinishedAt: '2026-12-10T17:45:00Z',
+  submittedAt: '2026-12-10T17:45:00Z',
+  sections: ALL_COMPLETE,
+  requests: [],
+  people: [clientDirector('Tunde', 'Bakare', 'tunde@sigmaremit.com')],
+  identity: verifiedPassport('2026-12-10T17:45:00Z'),
+  documents: fintechDocuments('2026-12-10T17:45:00Z'),
+  declarations: ALL_DECLARED,
+}
+
+/** Omicron Freight: submitted the day before the boards, waiting to be claimed. */
+const OMICRON: StoredApplication = {
+  ...OTHER_CLIENTS,
+  id: 'omicron',
+  reference: 'APP-2026-0449',
+  entityName: 'Omicron Freight',
+  kind: 'Private limited company',
+  entityType: PRIVATE_LIMITED,
+  companyDetails: seededCompanyDetails('12650318', { tradingName: 'Omicron Freight', website: 'https://omicronfreight.co.uk', phoneNumber: '1394 496 0449' }),
+  businessProfile: ukProfile('We move containers from Felixstowe to warehouses across the Midlands.', 'Logistics and transport'),
+  status: 'Submitted',
+  startedAt: '2026-12-01T09:00:00Z',
+  savedAt: '2026-12-14T11:00:00Z',
+  sectionsFinishedAt: '2026-12-14T11:00:00Z',
+  submittedAt: '2026-12-14T11:00:00Z',
+  sections: ALL_COMPLETE,
+  requests: [],
+  people: [clientDirector('Graham', 'Whitlock', 'graham@omicronfreight.co.uk')],
+  identity: verifiedPassport('2026-12-14T11:00:00Z'),
+  documents: companyDocuments('2026-12-14T11:00:00Z'),
+  declarations: ALL_DECLARED,
 }
 
 /** The canvas's Applications page: open ones by who they wait on, then closed ones. Then Sam's. */
@@ -340,4 +454,9 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
   }),
   // Sam's first application, started when he signed up: nothing filled in yet.
   { ...newDraft({ id: 'northlight', reference: 'APP-2026-0466', entityName: 'Northlight Studio', startedAt: '2026-12-14T10:30:00Z' }), userId: SAM_ID },
+  // Other clients': only compliance sees them.
+  RHO,
+  SIGMA,
+  OMICRON,
+  ...DECIDED_ELSEWHERE.map(decidedElsewhere),
 ]

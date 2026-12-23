@@ -38,6 +38,13 @@ function settleIdChecks() {
   })
 }
 
+/** Every client's applications: compliance sees them all. */
+export function allApplications() {
+  settleIdChecks()
+
+  return read().applications
+}
+
 export function applicationsOf(userId: string) {
   settleIdChecks()
 

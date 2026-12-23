@@ -3,6 +3,7 @@ import { chaos } from '../health'
 import { api, apiPath } from '../http'
 import { activityHandlers } from './activity'
 import { applicationHandlers } from './applications'
+import { complianceHandlers } from './compliance'
 import { authHandlers } from './auth'
 import { declarationsHandlers } from './declarations'
 import { demoHandlers } from './demo'
@@ -29,4 +30,5 @@ export const handlers = [
   ...documentsHandlers,
   ...declarationsHandlers,
   ...activityHandlers,
+  ...complianceHandlers,
 ]

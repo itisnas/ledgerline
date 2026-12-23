@@ -1,6 +1,20 @@
 import { registeredDetails } from '@/domain/company-details'
 import type { CompanyDetailsAnswers, RegisteredCompany } from '@/contract'
 import { COUNTRIES } from '@/domain/countries'
+import { DECIDED_ELSEWHERE, type DecidedElsewhere } from './other-clients'
+
+/** A decided application's company: registered at an office in its town. */
+function decidedCompany({ companyNumber, entityName, town }: DecidedElsewhere): RegisteredCompany {
+  return {
+    companyNumber,
+    legalName: `${entityName.toUpperCase()} LTD`,
+    status: 'Active',
+    incorporatedOn: '2019-04-01',
+    sicCode: '82990 · Other business support service activities',
+    registeredAddress: `1 High Street, ${town}, United Kingdom`,
+    town,
+  }
+}
 
 /** The mock Companies House register: every seeded entity, and the canvas's look-alikes for “Mu Trading”. */
 export const COMPANIES_HOUSE: RegisteredCompany[] = [
@@ -85,6 +99,34 @@ export const COMPANIES_HOUSE: RegisteredCompany[] = [
     registeredAddress: '100 Bishopsgate, London, EC2N 4AG, United Kingdom',
     town: 'London',
   },
+  {
+    companyNumber: '12480733',
+    legalName: 'RHO ANALYTICS LTD',
+    status: 'Active',
+    incorporatedOn: '2020-02-19',
+    sicCode: '62012 · Business and domestic software development',
+    registeredAddress: '15 Hatton Garden, London, EC1N 8AT, United Kingdom',
+    town: 'London',
+  },
+  {
+    companyNumber: '13894021',
+    legalName: 'SIGMA REMIT LIMITED',
+    status: 'Active',
+    incorporatedOn: '2022-01-24',
+    sicCode: '64999 · Financial intermediation not elsewhere classified',
+    registeredAddress: '30 Crown Place, London, EC2A 4ES, United Kingdom',
+    town: 'London',
+  },
+  {
+    companyNumber: '12650318',
+    legalName: 'OMICRON FREIGHT LTD',
+    status: 'Active',
+    incorporatedOn: '2020-06-08',
+    sicCode: '52290 · Other transportation support activities',
+    registeredAddress: 'Port House, Felixstowe, IP11 3SY, United Kingdom',
+    town: 'Felixstowe',
+  },
+  ...DECIDED_ELSEWHERE.map(decidedCompany),
 ]
 
 export function registeredCompany(companyNumber: string | undefined) {

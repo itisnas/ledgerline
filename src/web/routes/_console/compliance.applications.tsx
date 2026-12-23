@@ -1,7 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ComingSoon } from '@/web/features/shell/placeholders'
+import { createFileRoute, getRouteApi } from '@tanstack/react-router'
+import { QueuePage } from '@/web/features/compliance/queue-page'
+import { QueueSearch } from '@/web/features/compliance/queue-search'
+
+const route = getRouteApi('/_console/compliance/applications')
+
+function Queue() {
+  const navigate = route.useNavigate()
+
+  // Each keystroke and filter replaces the address, so Back leaves the queue rather than undoing a letter.
+  return <QueuePage search={route.useSearch()} onSearch={(search) => void navigate({ search, replace: true })} />
+}
 
 export const Route = createFileRoute('/_console/compliance/applications')({
-  staticData: { title: 'Applications', slice: '3.2' },
-  component: ComingSoon,
+  staticData: { title: 'Applications' },
+  validateSearch: (search) => QueueSearch.parse(search),
+  component: Queue,
 })

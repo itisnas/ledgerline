@@ -25,6 +25,14 @@ export function formatFullDate(iso: string) {
   return fullDateFormat.format(new Date(iso))
 }
 
+const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'Europe/London' })
+const longDateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })
+
+/** The day written out, e.g. "Tuesday 15 December 2026", as the console's overview heads its page. */
+export function formatLongDate(when: Date) {
+  return `${weekdayFormat.format(when)} ${longDateFormat.format(when)}`
+}
+
 const ukTime = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
 
 /** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */

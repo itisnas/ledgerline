@@ -2,7 +2,8 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { entitiesQuery } from '@/web/api/entities'
 import type { Entity } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
-import { Panel, Skeleton } from '@/web/components/panel'
+import { Panel } from '@/web/components/panel'
+import { StatCardSkeleton } from '@/web/components/skeletons'
 import type { Status } from '@/web/lib/status'
 import { plural } from '@/web/lib/format'
 import { workingDaysSince } from '@/domain/working-days'
@@ -74,29 +75,13 @@ function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolea
   )
 }
 
-function StatSkeleton() {
-  return (
-    <div className="flex flex-col gap-1.5 p-4">
-      <span className="flex h-5.5 items-center">
-        <Skeleton className="h-3 w-22.5" />
-      </span>
-      <span className="flex h-9 items-center">
-        <Skeleton className="h-7 w-10" />
-      </span>
-      <span className="flex h-4 items-center">
-        <Skeleton className="h-3 w-35" />
-      </span>
-    </div>
-  )
-}
-
 export function StatCards({ filter, onFilter }: StatCardsProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (
     <div className="grid grid-cols-4 gap-4">
       {CARDS.map((card) => (
-        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatSkeleton />} what="this count" onRetry={reset}>
+        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatCardSkeleton />} what="this count" onRetry={reset}>
           <StatCard
             card={card}
             pressed={filter === card.filter}

@@ -1,4 +1,4 @@
-const DAY_MS = 24 * 60 * 60 * 1000
+export const DAY_MS = 24 * 60 * 60 * 1000
 // en-CA writes dates as YYYY-MM-DD, which sort as text.
 const ukDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' })
 
@@ -15,4 +15,9 @@ export function workingDaysSince(iso: string, now = new Date()) {
   }
 
   return count
+}
+
+/** Calendar days from `isoDate`'s UK date to `now`'s, e.g. 7 from "2026-12-15" to any time on 22 December. */
+export function daysBetween(isoDate: string, now = new Date()) {
+  return Math.round((Date.parse(ukDate.format(now)) - Date.parse(ukDate.format(new Date(isoDate)))) / DAY_MS)
 }

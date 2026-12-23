@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Application } from './applications'
+import { QueueItem } from './compliance'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
@@ -265,5 +266,11 @@ export const endpoints = {
     path: '/__demo/reset',
     summary: 'Demo controls: back to the seed data. Whoever is signed in stays signed in.',
     response: DemoSettings,
+  } satisfies AnyEndpoint,
+  complianceQueue: {
+    method: 'GET',
+    path: '/compliance/queue',
+    summary: 'Every submitted application, for the compliance console’s overview and queue. 403 for clients.',
+    response: z.array(QueueItem),
   } satisfies AnyEndpoint,
 }
