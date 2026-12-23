@@ -20,6 +20,12 @@ Mandatory for any behaviour change.
   action**, which may be several calls (type, then submit; request, then read the body).
 - Test behaviour through public interfaces, not implementation details.
 - Keep at least one integration test per user-facing flow, through the real entry point.
+- E2E (Playwright) is for what only a real browser shows. `e2e/journeys/` holds the demo journeys,
+  `e2e/layout/` layout shift, skeletons and geometry (light theme only), and `e2e/platform/` the
+  production build, theme paint and offline. Everything else is an RTL or server test; route-level
+  behaviour (redirects, 403/404, breadcrumbs) goes in `src/web/routing.test.tsx`. A slice adds an
+  e2e test only when it adds a step to a journey or something only a browser can show, and a new
+  page's no-shift check is one row in `e2e/layout/no-shift.spec.ts`.
 
 ## Engineering
 - Fix root causes at the boundary where bad data enters, not in each consumer. Prefer failing

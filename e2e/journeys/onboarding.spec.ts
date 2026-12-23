@@ -1,12 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { layoutShift, trackLayoutShift } from './support.ts'
-
-/** Picks a setting in Demo controls, as the presenter does, then closes the sheet. */
-async function demoSetting(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Demo', exact: true }).click()
-  await page.getByRole('dialog', { name: 'Demo controls' }).getByRole('button', { name, exact: true }).click()
-  await page.keyboard.press('Escape')
-}
+import { demoSetting } from '../support/steps.ts'
 
 const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('a scan') })
 
@@ -70,7 +63,9 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
 }) => {
   // Arrange
   test.slow()
-  await page.goto('/onboarding/mu')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Mu Trading' }).click()
+  await page.getByRole('heading', { level: 1, name: 'Mu Trading' }).waitFor()
   await demoSetting(page, 'Fast (5×)')
   await companyDetails(page)
   await people(page)
@@ -100,23 +95,3 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
   await sidebar.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('row', { name: /Mu Trading/ }).getByText('Submitted', { exact: true })).toBeVisible()
 })
-
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(theme, () => {
-    test.use({ colorScheme: theme })
-
-    test('the Declarations and review page does not shift as it loads', async ({ page }) => {
-      // Arrange
-      await trackLayoutShift(page)
-      await page.goto('/onboarding/mu/review')
-      await page.getByRole('heading', { level: 1, name: 'Declarations and review' }).waitFor()
-
-      // Act
-      await page.reload()
-      await page.getByRole('article', { name: 'Documents' }).waitFor()
-
-      // Assert
-      expect(await layoutShift(page)).toBe(0)
-    })
-  })
-}
