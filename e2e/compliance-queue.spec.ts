@@ -42,6 +42,41 @@ test('a filtered view lives in the address, so a reload keeps it', async ({ page
   await expect(page.getByRole('table', { name: 'Decided' }).getByRole('row', { name: /Nu Ventures/ })).toBeVisible()
 })
 
+test('claiming a case moves it from Unassigned to My reviews', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.getByRole('link', { name: /^Unassigned/ }).click()
+  const omicron = page.getByRole('table', { name: 'Unassigned' }).getByRole('row', { name: /Omicron Freight/ })
+
+  // Act
+  await omicron.getByRole('button', { name: 'Claim' }).click()
+
+  // Assert
+  await expect(omicron).toBeHidden()
+  await page.getByRole('tab', { name: /My reviews/ }).click()
+  await expect(
+    page.getByRole('table', { name: 'My reviews' }).getByRole('row', { name: /Omicron Freight/ }),
+  ).toBeVisible()
+})
+
+test('a lead assigns a case to an analyst from its More actions menu', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.getByRole('link', { name: /^Unassigned/ }).click()
+  const sigma = page.getByRole('table', { name: 'Unassigned' }).getByRole('row', { name: /Sigma Remit/ })
+  await sigma.getByRole('button', { name: 'More actions for Sigma Remit' }).click()
+
+  // Act
+  await page.getByRole('menuitem', { name: /Owen Price/ }).click()
+
+  // Assert
+  await expect(sigma).toBeHidden()
+  await page.getByRole('tab', { name: /All in review/ }).click()
+  await expect(
+    page.getByRole('table', { name: 'All in review' }).getByRole('row', { name: /Sigma Remit.*Owen Price/ }),
+  ).toBeVisible()
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`${theme} system theme`, () => {
     test.use({ colorScheme: theme })

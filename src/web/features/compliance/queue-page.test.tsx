@@ -1,10 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL } from '@/contract'
+import { DEMO_EMAIL, endpoints } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -12,6 +12,8 @@ import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { apiClient } from '@/web/api/client'
+import { Toaster } from '@/web/components/toaster'
 import { QueuePage } from './queue-page'
 import type { QueueSearch } from './queue-search'
 
@@ -191,6 +193,99 @@ describe('Compliance queue', () => {
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
+  })
+
+  it('claims a case: it leaves Unassigned and is yours, in review', async () => {
+    // Arrange
+    renderQueue({ tab: 'unassigned' })
+    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+
+    // Act
+    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+
+    // Assert
+    await waitFor(async () => expect(await names()).toEqual(['Sigma Remit']))
+    expect(screen.getByRole('tab', { name: /My reviews/ }).textContent).toBe('My reviews2')
+  })
+
+  it('offers a lead every reviewer to assign to, with what each holds', async () => {
+    // Arrange
+    renderQueue({ tab: 'unassigned' })
+    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+
+    // Act
+    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+
+    // Assert
+    const menu = within(await screen.findByRole('menu', { name: 'Actions for Sigma Remit' }))
+    expect(menu.getByRole('menuitem', { name: 'Open without claiming' }).getAttribute('aria-disabled')).toBe('true')
+    expect(menu.getByRole('group', { name: 'Assign to… · leads only' })).toBeTruthy()
+    await menu.findByRole('menuitem', { name: /Owen Price/ })
+    expect(menu.getByRole('menuitem', { name: 'Nadia Karim (you) Lead · 2 open' })).toBeTruthy()
+    expect(menu.getByRole('menuitem', { name: 'Owen Price Analyst · 1 open' })).toBeTruthy()
+  })
+
+  it('assigns a case to the reviewer a lead picks', async () => {
+    // Arrange
+    renderQueue({ tab: 'unassigned' })
+    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Owen Price/ }))
+
+    // Assert
+    await waitFor(async () => expect(await names()).toEqual(['Omicron Freight']))
+    await userEvent.click(screen.getByRole('tab', { name: /All in review/ }))
+    expect(cells('Sigma Remit')[7]).toBe('OOwen Price')
+  })
+
+  it('offers an analyst no one to assign to', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+    renderQueue({ tab: 'unassigned' })
+    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+
+    // Act
+    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+
+    // Assert
+    const menu = within(await screen.findByRole('menu', { name: 'Actions for Sigma Remit' }))
+    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Open without claiming'])
+  })
+
+  it('says so when a claim fails, and leaves the case unassigned', async () => {
+    // Arrange
+    server.use(http.post(api('/compliance/applications/:id/claim'), () => unavailable('Service unavailable')))
+    renderApp(
+      <>
+        <Queue initial={{ tab: 'unassigned' }} />
+        <Toaster />
+      </>,
+    )
+    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+
+    // Act
+    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t claim Omicron Freight. Try again.')).toBeTruthy()
+    expect(await names()).toEqual(['Sigma Remit', 'Omicron Freight'])
+  })
+
+  it('drops a case someone else claimed first from Unassigned when the claim is refused', async () => {
+    // Arrange
+    renderQueue({ tab: 'unassigned' })
+    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+    await signInAs(DEMO_EMAIL.owen)
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'omicron' } })
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+
+    // Assert
+    await waitFor(async () => expect(await names()).toEqual(['Sigma Remit']))
   })
 
   it('shows an empty queue as empty', async () => {

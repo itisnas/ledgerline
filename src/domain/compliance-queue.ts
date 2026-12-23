@@ -4,6 +4,12 @@ import { DAY_MS, workingDaysSince } from './working-days'
 /** What compliance holds about an application apart from the application itself. */
 export type ReviewRecord = { risk: RiskRating; resubmittedAt?: string; changedFields: string[] }
 
+/**
+ * Compliance's record of a case it has just received.
+ * ponytail: every new case is rated Low until the automatic risk rating arrives (slice 3.5).
+ */
+export const newReview = (): ReviewRecord => ({ risk: 'Low', changedFields: [] })
+
 /** A submitted application: one compliance can see. */
 export type SubmittedApplication = Application & { status: QueueStatus; submittedAt: string }
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Application } from './applications'
-import { QueueItem } from './compliance'
+import { AssignRequest, QueueItem, Reviewer } from './compliance'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import {
@@ -304,5 +304,26 @@ export const endpoints = {
     path: '/compliance/queue',
     summary: 'Every submitted application, for the compliance console’s overview and queue. 403 for clients.',
     response: z.array(QueueItem),
+  } satisfies AnyEndpoint,
+  complianceReviewers: {
+    method: 'GET',
+    path: '/compliance/reviewers',
+    summary: 'The compliance team, for “Assign to…”. 403 for clients.',
+    response: z.array(Reviewer),
+  } satisfies AnyEndpoint,
+  claimApplication: {
+    method: 'POST',
+    path: '/compliance/applications/:id/claim',
+    summary:
+      'Take an unassigned case: In review, with the signed-in reviewer, on both sides. 409 once someone has claimed it; 404 for no submitted application; 403 for clients.',
+    response: QueueItem,
+  } satisfies AnyEndpoint,
+  assignApplication: {
+    method: 'POST',
+    path: '/compliance/applications/:id/assign',
+    summary:
+      'Give a case to a reviewer; an unassigned one goes into review. 403 unless the signed-in reviewer is a lead; 422 for no such reviewer; 409 once it is decided; 404 for no submitted application.',
+    body: AssignRequest,
+    response: QueueItem,
   } satisfies AnyEndpoint,
 }

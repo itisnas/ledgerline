@@ -51,7 +51,7 @@ function TabTable({ tab, search }: { tab: QueueTab; search: QueueSearch }) {
 
   if (!shown.length) return <PanelEmpty title="No applications match." />
 
-  return <QueueTable items={shown} label={TAB_LABEL[tab]} you={me.name} />
+  return <QueueTable items={shown} label={TAB_LABEL[tab]} me={me} />
 }
 
 /** The console's queue (canvas CmpQueue): a tab per stage, then search and filters over the tab's cases. */

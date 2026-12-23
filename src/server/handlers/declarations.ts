@@ -5,6 +5,7 @@ import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
 import { saveSection } from '../store/applications'
+import { openReview } from '../store/reviews'
 import type { StoredApplication } from '../store/db'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
@@ -22,7 +23,10 @@ function submit(application: StoredApplication) {
   if (left.length > 0)
     return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
 
-  return saveSection(application.id, (stored) => submitted(stored, new Date().toISOString()))
+  const sent = saveSection(application.id, (stored) => submitted(stored, new Date().toISOString()))
+  openReview(application.id)
+
+  return sent
 }
 
 function resubmit(application: StoredApplication) {

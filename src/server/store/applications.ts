@@ -60,27 +60,36 @@ export function applicationsOf(userId: string) {
   return read().applications.filter((application) => application.userId === userId)
 }
 
-/**
- * Stores the application as `change` makes it, marked saved now, with its entity matching it. Answers with it as the
- * API shows it.
- */
-export function saveSection(id: string, change: (application: StoredApplication) => StoredApplication) {
+/** Stores the application as `change` makes it, with its entity matching it. Answers with it as the API shows it. */
+export function storeApplication(id: string, change: (application: StoredApplication) => StoredApplication) {
   write((db) => {
     const index = db.applications.findIndex((candidate) => candidate.id === id)
-    const entityIndex = db.entities.findIndex((candidate) => candidate.id === id)
-    if (index < 0 || entityIndex < 0) throw new Error(`Application ${id} has no entity`)
+    if (index < 0) throw new Error(`No application ${id}`)
 
-    const savedAt = new Date().toISOString()
-    const changed = { ...change(db.applications[index]), savedAt }
-
+    const changed = change(db.applications[index])
     db.applications[index] = changed
-    db.entities[entityIndex] = { ...matchingEntity(db.entities[entityIndex], changed), updatedAt: savedAt }
+
+    // The demo's other clients have no entities: nobody signs in as them, so no dashboard shows one.
+    const entityIndex = db.entities.findIndex((candidate) => candidate.id === id)
+    if (entityIndex < 0) return
+
+    db.entities[entityIndex] = {
+      ...matchingEntity(db.entities[entityIndex], changed),
+      updatedAt: new Date().toISOString(),
+    }
   })
 
-  const saved = read().applications.find((candidate) => candidate.id === id)
-  if (!saved) throw new Error(`Application ${id} vanished while saving`)
+  const stored = read().applications.find((candidate) => candidate.id === id)
+  if (!stored) throw new Error(`Application ${id} vanished while saving`)
 
-  return published(saved)
+  return published(stored)
+}
+
+/** The client's change, stored as `storeApplication` does, and marked saved now. Only a client's has an entity. */
+export function saveSection(id: string, change: (application: StoredApplication) => StoredApplication) {
+  if (!read().entities.some((entity) => entity.id === id)) throw new Error(`Application ${id} has no entity`)
+
+  return storeApplication(id, (application) => ({ ...change(application), savedAt: new Date().toISOString() }))
 }
 
 /** A new Draft for a new entity of this user's, sharing one id, stored together. */

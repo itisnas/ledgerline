@@ -1,54 +1,16 @@
-import { Ellipsis } from 'lucide-react'
 import { useMemo } from 'react'
-import { RiskRating, type Country, type QueueItem } from '@/contract'
+import { RiskRating, type Country, type Me, type QueueItem } from '@/contract'
 import { timeInQueue } from '@/domain/compliance-queue'
 import { COUNTRIES } from '@/domain/countries'
 import { RiskBadge, StatusBadge, ToneBadge } from '@/web/components/badges'
-import { Button } from '@/web/components/button'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { Flag } from '@/web/components/flag'
-import { IconTip } from '@/web/components/icon-tip'
 import { formatDate } from '@/web/lib/format'
+import { CaseActions } from './case-actions'
 import { STATUS_LABEL } from './queue-copy'
 import { NOBODY } from './queue-search'
 import { ReviewerAvatar } from './reviewer-avatar'
 import { SlaClock } from './sla-clock'
-
-/** Claiming a case arrives in slice 3.3, and opening it in 3.4; until then the buttons say so. */
-function Actions({ item }: { item: QueueItem }) {
-  if (item.status === 'Submitted' && !item.reviewer) {
-    return (
-      <span className="flex justify-end gap-1">
-        <IconTip label="Claiming arrives in slice 3.3.">
-          <Button variant="secondary" size="sm" disabled focusableWhenDisabled>
-            Claim
-          </Button>
-        </IconTip>
-        <IconTip label="More actions arrive in slice 3.3.">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled
-            focusableWhenDisabled
-            aria-label={`More actions for ${item.entityName}`}
-          >
-            <Ellipsis aria-hidden="true" className="size-4" />
-          </Button>
-        </IconTip>
-      </span>
-    )
-  }
-
-  return (
-    <span className="flex justify-end">
-      <IconTip label="The review workspace arrives in slice 3.4.">
-        <Button variant="tertiary" size="sm" disabled focusableWhenDisabled>
-          Open
-        </Button>
-      </IconTip>
-    </span>
-  )
-}
 
 /** The reviewer and their avatar, or Unassigned. */
 function Assignee({ reviewer, you }: { reviewer: string | undefined; you: string }) {
@@ -88,7 +50,7 @@ function Name({ item }: { item: QueueItem }) {
  * The canvas's columns: each that must show whole is as wide as its longest content ("Fund or holding company",
  * "Waiting on client") at the board's 10px padding, and the entity name, without a width, takes what's left.
  */
-const columnsFor = (you: string): DataColumn<QueueItem>[] => [
+const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
   {
     id: 'reference',
     header: 'Application ID',
@@ -127,7 +89,7 @@ const columnsFor = (you: string): DataColumn<QueueItem>[] => [
     header: 'Assignee',
     width: 124,
     sortBy: (item) => item.reviewer ?? '',
-    cell: (item) => <Assignee reviewer={item.reviewer} you={you} />,
+    cell: (item) => <Assignee reviewer={item.reviewer} you={me.name} />,
   },
   {
     id: 'status',
@@ -136,12 +98,18 @@ const columnsFor = (you: string): DataColumn<QueueItem>[] => [
     sortBy: (item) => STATUS_LABEL[item.status],
     cell: (item) => <StatusBadge status={STATUS_LABEL[item.status]} />,
   },
-  { id: 'actions', header: 'Actions', headerHidden: true, width: 108, cell: (item) => <Actions item={item} /> },
+  {
+    id: 'actions',
+    header: 'Actions',
+    headerHidden: true,
+    width: 108,
+    cell: (item) => <CaseActions item={item} me={me} />,
+  },
 ]
 
 /** The queue's cases (canvas CmpQueue): oldest first, and any column with a sort button sorts by it. */
-export function QueueTable({ items, label, you }: { items: QueueItem[]; label: string; you: string }) {
-  const columns = useMemo(() => columnsFor(you), [you])
+export function QueueTable({ items, label, me }: { items: QueueItem[]; label: string; me: Me }) {
+  const columns = useMemo(() => columnsFor(me), [me])
 
   return (
     // The fixed columns and the name's "Changed since review" tag need 1240px; a narrower panel scrolls the table
