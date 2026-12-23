@@ -2,14 +2,11 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { useNavigate } from '@tanstack/react-router'
 import { mfaChallengeQuery, verifyCode } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
-import { startSession } from '@/web/api/session'
+import { HOME, startSession } from '@/web/api/session'
 import type { Me } from '@/contract'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { AuthLayout } from './auth-layout'
 import { useCodeForm } from './use-code-form'
-
-/** Compliance staff work in the console; clients start on the global dashboard (spec: flows). */
-const HOME = { client: '/', compliance: '/compliance' } as const
 
 function useVerifyCode() {
   const queryClient = useQueryClient()

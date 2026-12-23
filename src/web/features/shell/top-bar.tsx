@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bell, ChevronRight, Settings } from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronRight, Lock, Settings } from 'lucide-react'
 import { Fragment } from 'react'
 import { CountBadge, RoleBadge } from '@/web/components/badges'
-import { DemoControls } from '@/web/features/demo'
+import { DemoControls, useSwitchSides } from '@/web/features/demo'
 import { IconTip } from '@/web/components/icon-tip'
 import { ThemeSwitch } from '@/web/components/theme-switch'
 import { ThemeToggle } from '@/web/components/theme-toggle'
@@ -16,8 +16,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
+import type { Me } from '@/contract'
 import { meQuery } from '@/web/api/session'
-import { BELL_COUNT, type ShellEntity } from './static-shell'
+import { BELL_COUNT, CONSOLE_BELL_COUNT, type ShellEntity } from './static-shell'
 import type { Crumb } from './route-meta'
 import { StatusBanner } from './status-banner'
 
@@ -54,6 +55,30 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
+/** The presenter's jump to the other side of the demo, set apart from the product's own items. */
+function SwitchSidesItem() {
+  const sides = useSwitchSides()
+  if (!sides) return null
+
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <span className="menu-label flex items-center gap-1.5 px-2.5 pt-2 pb-1">
+        Demo <span className="demo-pill h-4.5 px-1.5 text-[10.5px]">internal</span>
+      </span>
+      <DropdownMenuItem onClick={() => void sides.switchSides()}>
+        <ArrowLeftRight aria-hidden="true" className="text-ink-muted" />
+        {sides.label}
+      </DropdownMenuItem>
+    </>
+  )
+}
+
+/** "Nadia Karim · Compliance lead" for staff; clients have no title, so just their name. */
+function nameAndTitle(me: Me) {
+  return me.title ? `${me.name} · ${me.title}` : me.name
+}
+
 function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   // In cache from the root loader, so this never suspends.
   const { data: me } = useSuspenseQuery(meQuery())
@@ -67,7 +92,7 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
         <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-2.5">
           <Avatar name={me.name} />
           <span className="flex min-w-0 flex-col">
-            <span className="text-table font-semibold">{me.name}</span>
+            <span className="text-table font-semibold">{nameAndTitle(me)}</span>
             <span className="truncate text-caption text-ink-muted">{me.email}</span>
           </span>
         </div>
@@ -77,14 +102,18 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
           </div>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link to="/settings" />}>
-          <Settings aria-hidden="true" className="text-ink-muted" />
-          Settings
-        </DropdownMenuItem>
+        {/* Settings is the client app's page; the console has none of its own yet. */}
+        {me.kind === 'client' && (
+          <DropdownMenuItem render={<Link to="/settings" />}>
+            <Settings aria-hidden="true" className="text-ink-muted" />
+            Settings
+          </DropdownMenuItem>
+        )}
         <div className="px-2.5 pt-1.5 pb-2">
-          <span className="mb-1.5 block text-[11.5px] font-medium text-ink-muted">Theme</span>
+          <span className="menu-label mb-1.5 block">Theme</span>
           <ThemeSwitch className="w-full" />
         </div>
+        <SwitchSidesItem />
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -92,6 +121,8 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
 
 type TopBarProps = {
   crumbs: Crumb[]
+  /** The Compliance console's top bar: it says it is internal, and its bell counts new cases. */
+  inConsole?: boolean
   entity?: ShellEntity
   /** In the loading shell: Demo and the avatar only show, with the signed-in name once it's known. */
   still?: { name?: string }
@@ -126,17 +157,32 @@ function StillPlaces({ name }: { name?: string }) {
   )
 }
 
-export function TopBar({ crumbs, entity, still }: TopBarProps) {
+/** Before the console's breadcrumb, so nobody mistakes it for the client app (spec: Compliance console, Look). */
+function InternalPill() {
+  return (
+    <span className="internal-pill">
+      <Lock aria-hidden="true" className="size-3.5" />
+      Internal · Ledgerline staff only
+    </span>
+  )
+}
+
+export function TopBar({ crumbs, inConsole = false, entity, still }: TopBarProps) {
+  const bellCount = inConsole ? CONSOLE_BELL_COUNT : BELL_COUNT
+
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6">
-      <Breadcrumb crumbs={crumbs} />
+      <div className="flex min-w-0 items-center gap-3">
+        {inConsole && <InternalPill />}
+        <Breadcrumb crumbs={crumbs} />
+      </div>
       <div className="flex items-center gap-2">
         {/* ponytail: the bell popover arrives in slice 6.4. */}
         <IconTip label="Notifications">
-          <Button variant="ghost" size="icon" aria-label={`Notifications, ${BELL_COUNT} new`} className="relative">
+          <Button variant="ghost" size="icon" aria-label={`Notifications, ${bellCount} new`} className="relative">
             <Bell className="size-4.5" />
             <CountBadge
-              count={BELL_COUNT}
+              count={bellCount}
               className="pointer-events-none absolute inset-e-0 top-0 h-3.25 min-w-3.25 px-0.75 text-[9px] ring-2 ring-surface"
             />
           </Button>

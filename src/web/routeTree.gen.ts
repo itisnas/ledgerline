@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ConsoleRouteImport } from './routes/_console'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MfaRouteImport } from './routes/mfa'
@@ -22,8 +23,12 @@ import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppLegalRouteImport } from './routes/_app/legal'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as EEntityIdRouteImport } from './routes/e.$entityId'
-import { Route as AppComplianceIndexRouteImport } from './routes/_app/compliance.index'
-import { Route as AppComplianceSplatRouteImport } from './routes/_app/compliance.$'
+import { Route as ConsoleComplianceIndexRouteImport } from './routes/_console/compliance.index'
+import { Route as ConsoleComplianceSplatRouteImport } from './routes/_console/compliance.$'
+import { Route as ConsoleComplianceApplicationsRouteImport } from './routes/_console/compliance.applications'
+import { Route as ConsoleComplianceAuditRouteImport } from './routes/_console/compliance.audit'
+import { Route as ConsoleComplianceRequestsRouteImport } from './routes/_console/compliance.requests'
+import { Route as ConsoleComplianceScreeningRouteImport } from './routes/_console/compliance.screening'
 import { Route as EEntityIdIndexRouteImport } from './routes/e.$entityId/index'
 import { Route as EEntityIdApprovalsRouteImport } from './routes/e.$entityId/approvals'
 import { Route as EEntityIdBillsRouteImport } from './routes/e.$entityId/bills'
@@ -45,6 +50,10 @@ import { Route as EEntityIdTradesNewRouteImport } from './routes/e.$entityId/tra
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsoleRoute = ConsoleRouteImport.update({
+  id: '/_console',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignSystemRoute = DesignSystemRouteImport.update({
@@ -107,16 +116,39 @@ const EEntityIdRoute = EEntityIdRouteImport.update({
   path: '/e/$entityId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppComplianceIndexRoute = AppComplianceIndexRouteImport.update({
+const ConsoleComplianceIndexRoute = ConsoleComplianceIndexRouteImport.update({
   id: '/compliance/',
   path: '/compliance/',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => ConsoleRoute,
 } as any)
-const AppComplianceSplatRoute = AppComplianceSplatRouteImport.update({
+const ConsoleComplianceSplatRoute = ConsoleComplianceSplatRouteImport.update({
   id: '/compliance/$',
   path: '/compliance/$',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => ConsoleRoute,
 } as any)
+const ConsoleComplianceApplicationsRoute =
+  ConsoleComplianceApplicationsRouteImport.update({
+    id: '/compliance/applications',
+    path: '/compliance/applications',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
+const ConsoleComplianceAuditRoute = ConsoleComplianceAuditRouteImport.update({
+  id: '/compliance/audit',
+  path: '/compliance/audit',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsoleComplianceRequestsRoute =
+  ConsoleComplianceRequestsRouteImport.update({
+    id: '/compliance/requests',
+    path: '/compliance/requests',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
+const ConsoleComplianceScreeningRoute =
+  ConsoleComplianceScreeningRouteImport.update({
+    id: '/compliance/screening',
+    path: '/compliance/screening',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
 const EEntityIdIndexRoute = EEntityIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -222,13 +254,17 @@ export interface FileRoutesByFullPath {
   '/legal': typeof AppLegalRoute
   '/settings': typeof AppSettingsRoute
   '/e/$entityId': typeof EEntityIdRouteWithChildren
-  '/compliance/$': typeof AppComplianceSplatRoute
+  '/compliance/$': typeof ConsoleComplianceSplatRoute
+  '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
+  '/compliance/audit': typeof ConsoleComplianceAuditRoute
+  '/compliance/requests': typeof ConsoleComplianceRequestsRoute
+  '/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
   '/e/$entityId/bills': typeof EEntityIdBillsRoute
   '/e/$entityId/payees': typeof EEntityIdPayeesRoute
   '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
   '/e/$entityId/users': typeof EEntityIdUsersRoute
-  '/compliance/': typeof AppComplianceIndexRoute
+  '/compliance/': typeof ConsoleComplianceIndexRoute
   '/e/$entityId/': typeof EEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
@@ -244,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/e/$entityId/trades/': typeof EEntityIdTradesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof AppIndexRoute
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/mfa': typeof MfaRoute
@@ -254,14 +291,17 @@ export interface FileRoutesByTo {
   '/help': typeof AppHelpRoute
   '/legal': typeof AppLegalRoute
   '/settings': typeof AppSettingsRoute
-  '/': typeof AppIndexRoute
-  '/compliance/$': typeof AppComplianceSplatRoute
+  '/compliance/$': typeof ConsoleComplianceSplatRoute
+  '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
+  '/compliance/audit': typeof ConsoleComplianceAuditRoute
+  '/compliance/requests': typeof ConsoleComplianceRequestsRoute
+  '/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
   '/e/$entityId/bills': typeof EEntityIdBillsRoute
   '/e/$entityId/payees': typeof EEntityIdPayeesRoute
   '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
   '/e/$entityId/users': typeof EEntityIdUsersRoute
-  '/compliance': typeof AppComplianceIndexRoute
+  '/compliance': typeof ConsoleComplianceIndexRoute
   '/e/$entityId': typeof EEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
@@ -279,6 +319,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_console': typeof ConsoleRouteWithChildren
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/mfa': typeof MfaRoute
@@ -291,13 +332,17 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/e/$entityId': typeof EEntityIdRouteWithChildren
   '/_app/': typeof AppIndexRoute
-  '/_app/compliance/$': typeof AppComplianceSplatRoute
+  '/_console/compliance/$': typeof ConsoleComplianceSplatRoute
+  '/_console/compliance/applications': typeof ConsoleComplianceApplicationsRoute
+  '/_console/compliance/audit': typeof ConsoleComplianceAuditRoute
+  '/_console/compliance/requests': typeof ConsoleComplianceRequestsRoute
+  '/_console/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
   '/e/$entityId/bills': typeof EEntityIdBillsRoute
   '/e/$entityId/payees': typeof EEntityIdPayeesRoute
   '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
   '/e/$entityId/users': typeof EEntityIdUsersRoute
-  '/_app/compliance/': typeof AppComplianceIndexRoute
+  '/_console/compliance/': typeof ConsoleComplianceIndexRoute
   '/e/$entityId/': typeof EEntityIdIndexRoute
   '/_app/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/_app/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
@@ -328,6 +373,10 @@ export interface FileRouteTypes {
     | '/settings'
     | '/e/$entityId'
     | '/compliance/$'
+    | '/compliance/applications'
+    | '/compliance/audit'
+    | '/compliance/requests'
+    | '/compliance/screening'
     | '/e/$entityId/approvals'
     | '/e/$entityId/bills'
     | '/e/$entityId/payees'
@@ -349,6 +398,7 @@ export interface FileRouteTypes {
     | '/e/$entityId/trades/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/design-system'
     | '/forgot-password'
     | '/mfa'
@@ -359,8 +409,11 @@ export interface FileRouteTypes {
     | '/help'
     | '/legal'
     | '/settings'
-    | '/'
     | '/compliance/$'
+    | '/compliance/applications'
+    | '/compliance/audit'
+    | '/compliance/requests'
+    | '/compliance/screening'
     | '/e/$entityId/approvals'
     | '/e/$entityId/bills'
     | '/e/$entityId/payees'
@@ -383,6 +436,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/_console'
     | '/design-system'
     | '/forgot-password'
     | '/mfa'
@@ -395,13 +449,17 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/e/$entityId'
     | '/_app/'
-    | '/_app/compliance/$'
+    | '/_console/compliance/$'
+    | '/_console/compliance/applications'
+    | '/_console/compliance/audit'
+    | '/_console/compliance/requests'
+    | '/_console/compliance/screening'
     | '/e/$entityId/approvals'
     | '/e/$entityId/bills'
     | '/e/$entityId/payees'
     | '/e/$entityId/transactions'
     | '/e/$entityId/users'
-    | '/_app/compliance/'
+    | '/_console/compliance/'
     | '/e/$entityId/'
     | '/_app/onboarding/$appId/$step'
     | '/_app/onboarding/$appId/live'
@@ -419,6 +477,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ConsoleRoute: typeof ConsoleRouteWithChildren
   DesignSystemRoute: typeof DesignSystemRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MfaRoute: typeof MfaRoute
@@ -435,6 +494,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_console': {
+      id: '/_console'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ConsoleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-system': {
@@ -521,19 +587,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EEntityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/compliance/': {
-      id: '/_app/compliance/'
+    '/_console/compliance/': {
+      id: '/_console/compliance/'
       path: '/compliance'
       fullPath: '/compliance/'
-      preLoaderRoute: typeof AppComplianceIndexRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof ConsoleComplianceIndexRouteImport
+      parentRoute: typeof ConsoleRoute
     }
-    '/_app/compliance/$': {
-      id: '/_app/compliance/$'
+    '/_console/compliance/$': {
+      id: '/_console/compliance/$'
       path: '/compliance/$'
       fullPath: '/compliance/$'
-      preLoaderRoute: typeof AppComplianceSplatRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof ConsoleComplianceSplatRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/_console/compliance/applications': {
+      id: '/_console/compliance/applications'
+      path: '/compliance/applications'
+      fullPath: '/compliance/applications'
+      preLoaderRoute: typeof ConsoleComplianceApplicationsRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/_console/compliance/audit': {
+      id: '/_console/compliance/audit'
+      path: '/compliance/audit'
+      fullPath: '/compliance/audit'
+      preLoaderRoute: typeof ConsoleComplianceAuditRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/_console/compliance/requests': {
+      id: '/_console/compliance/requests'
+      path: '/compliance/requests'
+      fullPath: '/compliance/requests'
+      preLoaderRoute: typeof ConsoleComplianceRequestsRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/_console/compliance/screening': {
+      id: '/_console/compliance/screening'
+      path: '/compliance/screening'
+      fullPath: '/compliance/screening'
+      preLoaderRoute: typeof ConsoleComplianceScreeningRouteImport
+      parentRoute: typeof ConsoleRoute
     }
     '/e/$entityId/': {
       id: '/e/$entityId/'
@@ -670,8 +764,6 @@ interface AppRouteChildren {
   AppLegalRoute: typeof AppLegalRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppComplianceSplatRoute: typeof AppComplianceSplatRoute
-  AppComplianceIndexRoute: typeof AppComplianceIndexRoute
   AppOnboardingAppIdStepRoute: typeof AppOnboardingAppIdStepRoute
   AppOnboardingAppIdLiveRoute: typeof AppOnboardingAppIdLiveRoute
   AppOnboardingAppIdIndexRoute: typeof AppOnboardingAppIdIndexRoute
@@ -683,14 +775,33 @@ const AppRouteChildren: AppRouteChildren = {
   AppLegalRoute: AppLegalRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
-  AppComplianceSplatRoute: AppComplianceSplatRoute,
-  AppComplianceIndexRoute: AppComplianceIndexRoute,
   AppOnboardingAppIdStepRoute: AppOnboardingAppIdStepRoute,
   AppOnboardingAppIdLiveRoute: AppOnboardingAppIdLiveRoute,
   AppOnboardingAppIdIndexRoute: AppOnboardingAppIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface ConsoleRouteChildren {
+  ConsoleComplianceSplatRoute: typeof ConsoleComplianceSplatRoute
+  ConsoleComplianceApplicationsRoute: typeof ConsoleComplianceApplicationsRoute
+  ConsoleComplianceAuditRoute: typeof ConsoleComplianceAuditRoute
+  ConsoleComplianceRequestsRoute: typeof ConsoleComplianceRequestsRoute
+  ConsoleComplianceScreeningRoute: typeof ConsoleComplianceScreeningRoute
+  ConsoleComplianceIndexRoute: typeof ConsoleComplianceIndexRoute
+}
+
+const ConsoleRouteChildren: ConsoleRouteChildren = {
+  ConsoleComplianceSplatRoute: ConsoleComplianceSplatRoute,
+  ConsoleComplianceApplicationsRoute: ConsoleComplianceApplicationsRoute,
+  ConsoleComplianceAuditRoute: ConsoleComplianceAuditRoute,
+  ConsoleComplianceRequestsRoute: ConsoleComplianceRequestsRoute,
+  ConsoleComplianceScreeningRoute: ConsoleComplianceScreeningRoute,
+  ConsoleComplianceIndexRoute: ConsoleComplianceIndexRoute,
+}
+
+const ConsoleRouteWithChildren =
+  ConsoleRoute._addFileChildren(ConsoleRouteChildren)
 
 interface EEntityIdRouteChildren {
   EEntityIdApprovalsRoute: typeof EEntityIdApprovalsRoute
@@ -734,6 +845,7 @@ const EEntityIdRouteWithChildren = EEntityIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ConsoleRoute: ConsoleRouteWithChildren,
   DesignSystemRoute: DesignSystemRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MfaRoute: MfaRoute,

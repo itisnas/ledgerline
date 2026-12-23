@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -7,9 +7,13 @@ import { read, reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
+import { Toaster } from '@/web/components/toaster'
+import { DEMO_EMAIL } from '@/contract'
+import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
+import { DemoControls } from './demo-controls'
 import { ResetDemo } from './reset-demo'
 
 const server = setupServer(...handlers)
@@ -146,5 +150,68 @@ describe('Reset demo data', () => {
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
     expect(read().health.mode).toBe('healthy')
+  })
+})
+
+describe('Mode: switch between the client app and the Compliance console', () => {
+  async function openDemoControls() {
+    renderApp(
+      <>
+        <DemoControls />
+        <Toaster />
+      </>,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Demo' }))
+  }
+
+  it('signed out, there is nobody to switch, so Mode is not offered', async () => {
+    // Act
+    await openDemoControls()
+
+    // Assert
+    await screen.findByRole('button', { name: 'Reset demo data' })
+    expect(screen.queryByRole('heading', { name: 'Mode' })).toBeNull()
+  })
+
+  it('switching goes to the console and closes the controls', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await openDemoControls()
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch to Compliance console' }))
+
+    // Assert
+    expect(await screen.findByText('Compliance console')).toBeDefined()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Demo controls' })).toBeNull())
+  })
+
+  it('while the switch is under way, the button says so and can’t be pressed again', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    server.use(http.post(api('/__demo/mode'), () => new Promise<never>(() => {})))
+    await openDemoControls()
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch to Compliance console' }))
+
+    // Assert
+    const button = await screen.findByRole('button', { name: 'Switching…' })
+    expect(button).toHaveProperty('disabled', true)
+  })
+
+  it('if the switch fails, it says so and the controls stay open to try again', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    server.use(http.post(api('/__demo/mode'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+    await openDemoControls()
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch to Compliance console' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t switch sides. Try again.')).toBeDefined()
+    expect(screen.getByRole('dialog', { name: 'Demo controls' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Switch to Compliance console' })).toBeDefined()
   })
 })

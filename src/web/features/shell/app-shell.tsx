@@ -1,21 +1,23 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useParams, useRouter, useRouterState } from '@tanstack/react-router'
+import { useLocation, useParams, useRouter, useRouterState } from '@tanstack/react-router'
 import { createElement, type ReactNode } from 'react'
 import { TooltipProvider } from '@/web/components/tooltip'
 import { useRouteMeta, type Crumb } from './route-meta'
 import type { Entity } from '@/contract'
 import { entitiesQuery, isApplication } from '@/web/api/entities'
-import { meQuery } from '@/web/api/session'
+import { HOME, meQuery } from '@/web/api/session'
 import { plural } from '@/web/lib/format'
 import type { ShellEntity } from './static-shell'
 import { ActionBarHost } from '@/web/components/action-bar'
 import { Sidebar, type Card } from './sidebar'
-import { breadcrumbFor } from './breadcrumb'
+import { breadcrumbFor, consoleBreadcrumb } from './breadcrumb'
 import type { Trail } from './nav-items'
 import { TopBar } from './top-bar'
 import { useSidebarRail } from './use-sidebar-rail'
 
 type ShellProps = {
+  /** The Compliance console's shell: its own sidebar and an internal top bar. */
+  inConsole?: boolean
   entity?: ShellEntity
   /** The entity's id on its own: while it loads, the address gives the id before its details arrive. */
   entityId?: string
@@ -30,15 +32,23 @@ type ShellProps = {
   children?: ReactNode
 }
 
-function Shell({ entity, entityId, card, crumbs, trail, loading, children }: ShellProps) {
+function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, children }: ShellProps) {
   const { rail, toggle } = useSidebarRail()
 
   return (
     <TooltipProvider delay={300}>
       <div className="flex min-h-screen">
-        <Sidebar entityId={entityId} card={card} still={loading !== undefined} rail={rail} onToggleRail={toggle} trail={trail} />
+        <Sidebar
+          inConsole={inConsole}
+          entityId={entityId}
+          card={card}
+          still={loading !== undefined}
+          rail={rail}
+          onToggleRail={toggle}
+          trail={trail}
+        />
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <TopBar crumbs={crumbs} entity={entity} still={loading} />
+          <TopBar inConsole={inConsole} crumbs={crumbs} entity={entity} still={loading} />
           <ActionBarHost>
             <main
               aria-busy={loading ? true : undefined}
@@ -84,6 +94,17 @@ export function AppShell({ entity, children }: { entity?: ShellEntity; children:
   )
 }
 
+/** The Compliance console's shell, for Ledgerline staff (spec: Compliance shell). */
+export function ConsoleShell({ children }: { children: ReactNode }) {
+  const { title } = useRouteMeta()
+
+  return (
+    <Shell inConsole crumbs={consoleBreadcrumb(title)}>
+      {children}
+    </Shell>
+  )
+}
+
 /** The page being opened, from its route: its nav item (trail), and its own loading view, e.g. a section's title and save bar. */
 function usePage() {
   const router = useRouter()
@@ -123,9 +144,15 @@ export function StartingShell() {
   const entities = queryClient.getQueryData(entitiesQuery().queryKey)
   const entity = entities?.find((e) => e.id === entityId)
   const page = usePage()
+  const pathname = useLocation({ select: (location) => location.pathname })
+  // A console address loads in the console's shell, unless the session is known to be a client's (their 403 page).
+  // On a cold load nobody is known yet: the presenter opening the console is the case to draw without a shift, and a
+  // client who types a console address sees only the empty frame, never staff data, before their 403.
+  const inConsole = pathname.startsWith(HOME.compliance) && me?.kind !== 'client'
 
   return (
     <Shell
+      inConsole={inConsole}
       entity={entity}
       entityId={entityId}
       card={cardOf(entity, entityId, entities)}

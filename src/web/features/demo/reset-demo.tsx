@@ -1,14 +1,18 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { apiClient } from '@/web/api/client'
+import { HOME, meQuery } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { endpoints } from '@/contract'
 
-/** Reseed the mock database, then refetch everything and go to the global dashboard. */
+/** Reseed the mock database, then refetch everything and go home: the global dashboard, or the console for staff. */
 function useResetDemo(onDone: () => void) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  // The reset keeps the session, so whoever pressed it is still who they were.
+  const { data: me } = useQuery(meQuery())
+  const home = HOME[me?.kind ?? 'client']
 
   return useMutation({
     mutationFn: () => apiClient.send(endpoints.resetDemo, undefined),
@@ -16,7 +20,7 @@ function useResetDemo(onDone: () => void) {
       // Drop every cached answer first, so the dashboard never shows data from before the reset.
       await queryClient.resetQueries()
       onDone()
-      await navigate({ to: '/' })
+      await navigate({ to: home })
     },
   })
 }

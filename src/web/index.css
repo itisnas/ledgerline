@@ -358,6 +358,43 @@
     @apply sticky top-0 z-10 flex h-screen shrink-0 flex-col gap-4 border-e border-line bg-surface px-3 pt-4 pb-3;
   }
 
+  /* The sidebar's quiet text (the health line) and its rule, which the console's dark sidebar recolours. */
+  .sidebar-quiet {
+    @apply text-ink-muted;
+  }
+  .sidebar-rule {
+    @apply border-line;
+  }
+
+  /* The Compliance console's sidebar: dark with white text, so it never passes for the client app (spec: Compliance shell). */
+  .sidebar-console {
+    @apply border-e-black bg-compliance-sidebar text-white;
+  }
+  .sidebar-console .nav-item {
+    @apply text-white/72 hover:bg-white/6 hover:text-white;
+  }
+  .sidebar-console .sidebar-quiet {
+    @apply text-white/60;
+  }
+  .sidebar-console .sidebar-rule {
+    @apply border-white/12;
+  }
+
+  /* A group's small heading inside a menu: Theme, Demo, Your entities. */
+  .menu-label {
+    @apply text-[11.5px] font-medium text-ink-muted;
+  }
+
+  /* The brass "Compliance" tag beside the console's logo. */
+  .compliance-tag {
+    @apply inline-flex h-5 items-center rounded-full border border-brass px-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-brass;
+  }
+
+  /* "Internal · Ledgerline staff only", before the console's breadcrumb. */
+  .internal-pill {
+    @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium whitespace-nowrap text-paper;
+  }
+
   /* The sidebar's entity card, and its placeholder while the entity loads: one box, so nothing moves. */
   .entity-card {
     @apply flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.75;
@@ -388,6 +425,20 @@
   .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
     content: '';
     @apply absolute inset-y-1.75 -inset-s-3 w-0.75 rounded-[3px] bg-primary-text;
+  }
+
+  /* The console's active item: the same index tab with no edge, or on the rail a light wash and a brass bar (canvas .sb.cmp). */
+  .sidebar-console .nav-item-tab:is([data-status='active'], [aria-current='page']) {
+    @apply border-transparent text-ink;
+  }
+  .sidebar-console .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
+    @apply text-ink;
+  }
+  .sidebar-console .nav-item-rail:is([data-status='active'], [aria-current='page']) {
+    @apply bg-white/10 text-white;
+  }
+  .sidebar-console .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
+    @apply bg-brass;
   }
 
   .status-banner {

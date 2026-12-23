@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/web/components/sheet'
 import type { ShellEntity } from '@/web/features/shell'
 import { BackendHealth } from './backend-health'
+import { ModeControl } from './mode-control'
 import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { ResetDemo } from './reset-demo'
 import { useToggle } from '@/web/lib/use-toggle'
@@ -14,6 +15,7 @@ function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => vo
       <BackendHealth />
       <TimeSpeedControl />
       <IdChecksControl />
+      <ModeControl onSwitch={onClose} />
       <div className="flex-1" />
       <div className="flex items-center justify-between gap-3">
         <ResetDemo onDone={onClose} />

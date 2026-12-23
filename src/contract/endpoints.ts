@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Application } from './applications'
-import { DemoHealth, DemoHealthUpdate, DemoSettings, DemoSettingsUpdate } from './demo'
+import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
 import { DeclarationsAnswers } from './declarations'
@@ -246,6 +246,13 @@ export const endpoints = {
     summary: 'Demo controls: change presenter settings.',
     body: DemoSettingsUpdate,
     response: DemoSettings,
+  } satisfies AnyEndpoint,
+  switchDemoMode: {
+    method: 'POST',
+    path: '/__demo/mode',
+    summary: 'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
+    body: DemoModeSwitch,
+    response: Me,
   } satisfies AnyEndpoint,
   resetDemo: {
     method: 'POST',

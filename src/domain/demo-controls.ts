@@ -1,5 +1,8 @@
-import type { DemoHealth, DemoHealthUpdate, DemoSettings, DemoSettingsUpdate, TimeSpeed } from '@/contract'
+import { DEMO_EMAIL, type DemoHealth, type DemoHealthUpdate, type DemoSettings, type DemoSettingsUpdate, type TimeSpeed, type UserKind } from '@/contract'
 import { TIME_SCALE } from './time-speed'
+
+/** Who the presenter becomes on each side of the demo (spec: Demo controls, Mode). */
+export const DEMO_USER_EMAIL: Record<UserKind, string> = { client: DEMO_EMAIL.andrew, compliance: DEMO_EMAIL.nadia }
 
 /** A scheduled outage starts a minute after it's set and lasts two, at normal time speed. */
 const OUTAGE_STARTS_IN_MS = 60_000

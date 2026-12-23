@@ -1,7 +1,10 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query'
 import { AUTH_KEY } from './auth'
 import { apiClient } from './client'
-import { endpoints, type Me } from '@/contract'
+import { endpoints, type Me, type UserKind } from '@/contract'
+
+/** Where each kind of user starts: compliance staff in the console, clients on the global dashboard (spec: flows). */
+export const HOME: Record<UserKind, '/' | '/compliance'> = { client: '/', compliance: '/compliance' }
 
 export const sessionKeys = {
   me: ['me'],

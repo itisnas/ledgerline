@@ -7,9 +7,10 @@ import { Logo, LogoMark } from '@/web/components/logo'
 import { Skeleton } from '@/web/components/panel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/web/components/tooltip'
 import { PopoverTrigger } from '@/web/components/popover'
+import { HOME } from '@/web/api/session'
 import { cn } from '@/web/lib/utils'
 import { EntitySwitcher } from './entity-switcher'
-import { entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem, type Trail } from './nav-items'
+import { CONSOLE_ITEMS, entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem, type Trail } from './nav-items'
 
 const HEALTH_LINE: Record<ConnectionStatus, { label: string; dot: string }> = {
   unknown: { label: 'All systems normal', dot: 'bg-success' },
@@ -89,19 +90,25 @@ function SwitcherCard({ name, caption }: Card) {
   )
 }
 
-function LogoLink({ rail }: { rail: boolean }) {
+function LogoLink({ rail, inConsole }: { rail: boolean; inConsole: boolean }) {
+  const home = HOME[inConsole ? 'compliance' : 'client']
+
   if (rail) {
     return (
-      <Link to="/" aria-label="Ledgerline home" className="grid h-8 place-items-center rounded-md">
+      <Link to={home} aria-label="Ledgerline home" className="grid h-8 place-items-center rounded-md">
         <LogoMark />
       </Link>
     )
   }
 
   return (
-    <Link to="/" aria-label="Ledgerline home" className="flex h-8 items-center self-start rounded-md px-1.5">
-      <Logo />
-    </Link>
+    <div className="flex h-8 items-center gap-1">
+      <Link to={home} aria-label="Ledgerline home" className="flex h-8 items-center rounded-md px-1.5">
+        <Logo />
+      </Link>
+      {/* The canvas's tag has a lock too; beside our serif wordmark it runs under the collapse button, so the top bar's pill keeps it. */}
+      {inConsole && <span className="compliance-tag">Compliance</span>}
+    </div>
   )
 }
 
@@ -175,7 +182,7 @@ function HealthLine({ rail }: { rail: boolean }) {
       <div
         role="status"
         aria-label={rail ? label : undefined}
-        className={cn('flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted', rail && 'justify-center px-0')}
+        className={cn('sidebar-quiet flex h-7 items-center gap-2 px-2.5 text-caption', rail && 'justify-center px-0')}
       >
         <span className={cn('size-2 shrink-0 rounded-full', dot)} />
         {!rail && <span>{label}</span>}
@@ -198,7 +205,17 @@ function CollapseButton({ rail, onToggle }: { rail: boolean; onToggle: () => voi
   )
 }
 
+/** The console's items, an entity's banking screens, or the global level's. */
+function itemsFor(inConsole: boolean, entityId: string | undefined) {
+  if (inConsole) return CONSOLE_ITEMS
+  if (entityId) return entityItems(entityId)
+
+  return GLOBAL_ITEMS
+}
+
 type SidebarProps = {
+  /** The Compliance console's sidebar: dark, with its own items and no entity card. */
+  inConsole?: boolean
   /** The entity whose banking screens are open, known from the address; none at the global level. */
   entityId?: string
   /** The entity card's lines; missing while they load. */
@@ -212,14 +229,14 @@ type SidebarProps = {
   trail?: Trail
 }
 
-export function Sidebar({ entityId, card, still, rail, onToggleRail, trail }: SidebarProps) {
-  const items = entityId ? entityItems(entityId) : GLOBAL_ITEMS
+export function Sidebar({ inConsole = false, entityId, card, still, rail, onToggleRail, trail }: SidebarProps) {
+  const items = itemsFor(inConsole, entityId)
 
   return (
-    <nav aria-label="Main" className={cn('sidebar', rail ? 'w-18 items-center' : 'w-60')}>
+    <nav aria-label="Main" className={cn('sidebar', inConsole && 'sidebar-console', rail ? 'w-18 items-center' : 'w-60')}>
       {onToggleRail && <CollapseButton rail={rail} onToggle={onToggleRail} />}
-      <LogoLink rail={rail} />
-      <EntityCard rail={rail} card={card} still={still} />
+      <LogoLink rail={rail} inConsole={inConsole} />
+      {!inConsole && <EntityCard rail={rail} card={card} still={still} />}
 
       <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
         {items.map((item) => (
@@ -228,7 +245,7 @@ export function Sidebar({ entityId, card, still, rail, onToggleRail, trail }: Si
       </div>
 
       <div className="flex-1" />
-      <hr className={cn('border-line', rail ? 'w-10' : 'w-full')} />
+      <hr className={cn('sidebar-rule', rail ? 'w-10' : 'w-full')} />
       <div className={cn('flex flex-col gap-0.5', rail && 'w-full')}>
         <HealthLine rail={rail} />
         {FOOTER_ITEMS.map((item) => (

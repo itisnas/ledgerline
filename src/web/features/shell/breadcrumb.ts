@@ -10,6 +10,13 @@ function rootCrumb(entity: ShellEntity | undefined, trail?: Trail): Crumb {
   return { label: 'All entities', link: linkOptions({ to: '/' }) }
 }
 
+/** "Compliance", then the console page: the canvas's "Compliance / Overview". */
+export function consoleBreadcrumb(title: string | undefined): Crumb[] {
+  const root = { label: 'Compliance', link: linkOptions({ to: '/compliance' }) }
+
+  return title ? [root, { label: title }] : [root]
+}
+
 /** "Acme Corp", "Applications" or "All entities", then the page it sits under if any, then the page title. Dashboards stop at the first crumb. */
 export function breadcrumbFor(entity: ShellEntity | undefined, title: string | undefined, trail?: Trail, parent?: Crumb): Crumb[] {
   const root = rootCrumb(entity, trail)
