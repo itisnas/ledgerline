@@ -42,7 +42,8 @@ test('a reviewer opens an unclaimed case, claims it, and flags a field with a me
   await page.getByRole('dialog', { name: 'Flag Phone' }).getByRole('button', { name: 'Flag' }).click()
 
   // Assert
-  await expect(page.getByText('Please give a number we can call.')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Flag Phone' })).toBeHidden()
+  await expect(page.getByRole('list', { name: 'Fields' }).getByText('Please give a number we can call.')).toBeVisible()
   await expect(
     page.getByRole('navigation', { name: 'Review sections' }).getByRole('link', { name: /Company details/ }),
   ).toContainText('Needs information')
