@@ -197,6 +197,8 @@
   --color-surface: var(--surface);
   --color-raised: var(--surface-raised);
   --color-line: var(--line);
+  /* The inset shell's frame, under the sidebar and round the page panel (canvas App shell). */
+  --color-frame: color-mix(in srgb, var(--line) 70%, var(--paper));
   --color-control: var(--control);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
@@ -354,30 +356,22 @@
     @apply min-h-4.5 text-caption text-danger;
   }
 
+  /* The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its edges.
+     The panel scrolls, so its top bar and action bar stick inside its rounded edges. */
+  .app-frame {
+    @apply flex h-dvh bg-frame p-2;
+  }
+  .app-panel {
+    @apply relative flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border border-line bg-paper shadow-[0_1px_3px_rgb(21_23_28/0.06)];
+  }
+
   .sidebar {
-    @apply sticky top-0 z-10 flex h-screen shrink-0 flex-col gap-4 border-e border-line bg-surface px-3 pt-4 pb-3;
+    @apply flex h-full w-60 shrink-0 flex-col gap-4 px-3 pt-4 pb-3;
   }
-
-  /* The sidebar's quiet text (the health line) and its rule, which the console's dark sidebar recolours. */
-  .sidebar-quiet {
-    @apply text-ink-muted;
-  }
-  .sidebar-rule {
-    @apply border-line;
-  }
-
-  /* The Compliance console's sidebar: dark with white text, so it never passes for the client app (spec: Compliance shell). */
-  .sidebar-console {
-    @apply border-e-black bg-compliance-sidebar text-white;
-  }
-  .sidebar-console .nav-item {
-    @apply text-white/72 hover:bg-white/6 hover:text-white;
-  }
-  .sidebar-console .sidebar-quiet {
-    @apply text-white/60;
-  }
-  .sidebar-console .sidebar-rule {
-    @apply border-white/12;
+  /* Collapsed on a large screen: a raised card floating on the start edge, centred down the window.
+     Above the top bar, and it scrolls on a window too short for it. */
+  .sidebar-rail {
+    @apply fixed inset-s-4 top-1/2 z-30 flex max-h-[calc(100dvh-2rem)] w-13 overflow-y-auto -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-line bg-raised px-1.5 py-2 shadow-sheet;
   }
 
   /* A group's small heading inside a menu: Theme, Demo, Your entities. */
@@ -395,9 +389,9 @@
     @apply h-6.5 flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
 
-  /* The brass "Compliance" tag beside the console's logo. */
+  /* The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast. */
   .compliance-tag {
-    @apply inline-flex h-5 items-center rounded-full border border-brass px-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-brass;
+    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
   }
 
   /* "Internal · Ledgerline staff only", before the console's breadcrumb. */
@@ -417,38 +411,28 @@
     @apply size-4.5 shrink-0;
   }
 
-  /* Expanded sidebar: the active item is an index tab in the page colour, running into the page like a ledger divider. */
+  /* Expanded sidebar: the active item is a raised pill on the frame. */
   .nav-item-tab:is([data-status='active'], [aria-current='page']) {
-    @apply z-1 -me-3.25 rounded-none rounded-s-lg border border-e-0 border-line bg-paper ps-2.25 pe-5.75 text-ink;
+    @apply border border-line bg-surface text-ink shadow-card;
   }
   .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
     @apply text-primary-text;
   }
 
-  /* Rail: icons only; the active item gets the primary tint and a 3px bar on the start edge. */
+  /* Floating rail: 38px icons; the active one takes the primary tint. */
   .nav-item-rail {
-    @apply justify-center;
+    @apply size-9.5 justify-center px-0;
   }
   .nav-item-rail:is([data-status='active'], [aria-current='page']) {
     @apply bg-primary-tint text-primary-text;
   }
-  .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
-    content: '';
-    @apply absolute inset-y-1.75 -inset-s-3 w-0.75 rounded-[3px] bg-primary-text;
-  }
 
-  /* The console's active item: the same index tab with no edge, or on the rail a light wash and a brass bar (canvas .sb.cmp). */
-  .sidebar-console .nav-item-tab:is([data-status='active'], [aria-current='page']) {
-    @apply border-transparent text-ink;
-  }
+  /* The console's active item: brass marks it as the staff tool (canvas .sb.inset.cmp). */
   .sidebar-console .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
-    @apply text-ink;
+    @apply text-warning;
   }
   .sidebar-console .nav-item-rail:is([data-status='active'], [aria-current='page']) {
-    @apply bg-white/10 text-white;
-  }
-  .sidebar-console .nav-item-rail:is([data-status='active'], [aria-current='page'])::before {
-    @apply bg-brass;
+    @apply bg-brass-tint text-warning;
   }
 
   .status-banner {

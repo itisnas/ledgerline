@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useParams, useRouter, useRouterState } from '@tanstack/react-router'
 import { createElement, type ReactNode } from 'react'
 import { TooltipProvider } from '@/web/components/tooltip'
+import { Sheet, SheetContent, SheetTitle } from '@/web/components/sheet'
 import { useRouteMeta, type Crumb } from './route-meta'
 import type { Entity } from '@/contract'
 import { entitiesQuery, isApplication } from '@/web/api/entities'
@@ -13,7 +14,8 @@ import { Sidebar, type Card } from './sidebar'
 import { breadcrumbFor, consoleBreadcrumb } from './breadcrumb'
 import type { Trail } from './nav-items'
 import { TopBar } from './top-bar'
-import { useSidebarRail } from './use-sidebar-rail'
+import { useSidebar } from './use-sidebar'
+import { cn } from '@/web/lib/utils'
 
 type ShellProps = {
   /** The Compliance console's shell: its own sidebar and an internal top bar. */
@@ -33,22 +35,35 @@ type ShellProps = {
 }
 
 function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, children }: ShellProps) {
-  const { rail, toggle } = useSidebarRail()
+  const sidebar = useSidebar()
+  const renderSidebar = (onNavigate?: () => void) => (
+    <Sidebar
+      inConsole={inConsole}
+      entityId={entityId}
+      card={card}
+      still={loading !== undefined}
+      rail={sidebar.mode === 'rail'}
+      trail={trail}
+      onNavigate={onNavigate}
+    />
+  )
 
   return (
     <TooltipProvider delay={300}>
-      <div className="flex min-h-screen">
-        <Sidebar
-          inConsole={inConsole}
-          entityId={entityId}
-          card={card}
-          still={loading !== undefined}
-          rail={rail}
-          onToggleRail={toggle}
-          trail={trail}
-        />
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          <TopBar inConsole={inConsole} crumbs={crumbs} entity={entity} still={loading} />
+      <div className="app-frame">
+        {sidebar.mode === 'sheet' ? (
+          <Sheet open={sidebar.expanded} onOpenChange={sidebar.setSheet}>
+            <SheetContent side="left" showCloseButton={false} className="bg-frame data-[side=left]:w-60">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              {renderSidebar(() => sidebar.setSheet(false))}
+            </SheetContent>
+          </Sheet>
+        ) : (
+          renderSidebar()
+        )}
+        {/* With the sidebar collapsed, the page keeps its full width and its content and footer clear the floating rail (it sits below the top bar). */}
+        <div id="page" className={cn('app-panel', sidebar.mode === 'rail' && '[&>:is(main,footer)]:ps-23')}>
+          <TopBar inConsole={inConsole} crumbs={crumbs} entity={entity} still={loading} sidebar={sidebar} />
           <ActionBarHost>
             <main
               aria-busy={loading ? true : undefined}

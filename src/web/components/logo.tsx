@@ -1,12 +1,11 @@
 import { cn } from '@/web/lib/utils'
 
-/** The mark: a brass note head on two short ledger lines. Lines take the current text colour. */
+/** The mark: one brass ledger line on a tile in the current text colour. One shape, so it reads at 16px and on the rail. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-6 shrink-0', className)}>
-      <rect x="1" y="5" width="22" height="3" rx="1.5" fill="currentColor" />
-      <ellipse cx="12" cy="14" rx="7" ry="5" fill="var(--brass)" transform="rotate(-22 12 14)" />
-      <rect x="1" y="15" width="22" height="3" rx="1.5" fill="currentColor" />
+      <rect width="24" height="24" rx="7" fill="currentColor" />
+      <rect x="6" y="13" width="12" height="3" rx="1.5" fill="var(--brass)" />
     </svg>
   )
 }
