@@ -1,12 +1,12 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useLocation, useParams, useRouter, useRouterState } from '@tanstack/react-router'
 import { createElement, type ReactNode } from 'react'
 import { TooltipProvider } from '@/web/components/tooltip'
 import { Sheet, SheetContent, SheetTitle } from '@/web/components/sheet'
 import { useRouteMeta, type Crumb } from './route-meta'
 import type { Entity } from '@/contract'
-import { entitiesQuery, isApplication } from '@/web/api/entities'
-import { HOME, meQuery } from '@/web/api/session'
+import { entitiesQuery, isApplication, useCachedEntities } from '@/web/api/entities'
+import { HOME, useCachedMe } from '@/web/api/session'
 import { plural } from '@/web/lib/format'
 import type { ShellEntity } from './static-shell'
 import { ActionBarHost } from '@/web/components/action-bar'
@@ -172,10 +172,9 @@ export function PageLoading() {
  */
 export function StartingShell() {
   const { entityId } = useParams({ strict: false })
-  const queryClient = useQueryClient()
   // Read, never watched: a watcher's unmount cancels a request in flight, and the loader waiting on it fails.
-  const me = queryClient.getQueryData(meQuery().queryKey)
-  const entities = queryClient.getQueryData(entitiesQuery().queryKey)
+  const me = useCachedMe()
+  const entities = useCachedEntities()
   const entity = entities?.find((e) => e.id === entityId)
   const page = usePage()
   const pathname = useLocation({ select: (location) => location.pathname })

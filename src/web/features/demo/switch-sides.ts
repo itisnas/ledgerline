@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import { endpoints, type UserKind } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { HOME, meQuery, startSession } from '@/web/api/session'
+import { HOME, meQuery, useStartSession } from '@/web/api/session'
+import { toastOnFailure } from '@/web/api/query-client'
 
 /** From each side, the other one and the words for going there (spec: avatar menu and Demo controls). */
 const OTHER_SIDE: Record<UserKind, { mode: UserKind; label: string }> = {
@@ -17,7 +17,7 @@ const OTHER_SIDE: Record<UserKind, { mode: UserKind; label: string }> = {
  * signed in (the backend is down as the app loads), so Demo controls still open to bring it back.
  */
 export function useSwitchSides() {
-  const queryClient = useQueryClient()
+  const startSession = useStartSession()
   const navigate = useNavigate()
   const { data: me } = useQuery(meQuery())
   const other = me && OTHER_SIDE[me.kind]
@@ -25,10 +25,10 @@ export function useSwitchSides() {
   const switching = useMutation({
     mutationFn: (mode: UserKind) => apiClient.send(endpoints.switchDemoMode, { mode }),
     onSuccess: (signedIn) => {
-      startSession(queryClient, signedIn)
+      startSession(signedIn)
       void navigate({ to: HOME[signedIn.kind] })
     },
-    onError: () => toast.error('We couldn’t switch sides. Try again.'),
+    meta: toastOnFailure('We couldn’t switch sides. Try again.'),
   })
 
   if (!other) return undefined

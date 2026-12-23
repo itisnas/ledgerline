@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -11,6 +11,7 @@ import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { PageAt } from './page-at'
 import { ActionBarHost } from '@/web/components/action-bar'
+import { createQueryClient } from '@/web/api/query-client'
 
 /**
  * Renders `ui` the way the app does: with TanStack Query and a router, starting on `/e/acme`.
@@ -18,7 +19,9 @@ import { ActionBarHost } from '@/web/components/action-bar'
  * any other path shows "Page at <path>".
  */
 export function renderApp(ui: ReactNode) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // The app's own client, so tests see what it adds (the failure toasts); retries off, so a failure shows at once.
+  const queryClient = createQueryClient()
+  queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } })
   const root = createRootRoute({
     component: () => (
       <>

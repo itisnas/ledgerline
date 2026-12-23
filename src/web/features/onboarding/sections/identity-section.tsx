@@ -1,6 +1,5 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
-import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { meQuery } from '@/web/api/session'
 import { endpoints, type Application, type IdentityAnswers, type IdentityCheck } from '@/contract'
@@ -23,8 +22,10 @@ import { DocumentChoice, SelfieCard, SubmittedCard, UploadCard } from './identit
 import { SectionFrame } from './section-frame'
 import { useLiveApplication } from './use-people'
 import { useSectionForm, type SectionRules } from './use-section-form'
-import { useStoreSavedApplication, type SectionSave } from './use-section-save'
+import { useStoreSavedApplication } from '../api'
+import type { SectionSave } from './use-section-save'
 import { WhyWeAsk } from './why-we-ask'
+import { toastOnFailure } from '@/web/api/query-client'
 
 /** How Verify your identity's answers are kept, checked and saved. */
 const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
@@ -83,7 +84,7 @@ function SubmitButton({ application, answers, save }: SubmitButtonProps) {
       return apiClient.send(endpoints.submitIdentity, undefined, { params: { id: application.id } })
     },
     onSuccess: storeSaved,
-    onError: () => toast.error('We couldn’t submit your identity check. Try again.'),
+    meta: toastOnFailure('We couldn’t submit your identity check. Try again.'),
   })
 
   const missing = identityProblems(applicableIdentity(answers))

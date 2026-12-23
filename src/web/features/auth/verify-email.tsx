@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { emailChallengeQuery, resendEmailCode, verifyEmail } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
-import { startSession } from '@/web/api/session'
+import { useStartSession } from '@/web/api/session'
 import type { Me } from '@/contract'
 import { Button } from '@/web/components/button'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
@@ -11,13 +11,13 @@ import { AuthLayout } from './auth-layout'
 import { useCodeForm } from './use-code-form'
 
 function useVerifyEmail() {
-  const queryClient = useQueryClient()
+  const startSession = useStartSession()
   const navigate = useNavigate()
 
   return useMutation({
     mutationFn: verifyEmail,
     onSuccess: (me: Me) => {
-      startSession(queryClient, me)
+      startSession(me)
       void navigate({ to: '/', search: { view: 'new-user' } })
     },
     // The sign-up has gone (for example after Reset demo data), so there is nothing to verify.

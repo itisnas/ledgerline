@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
 import { sectionsPercent } from '@/domain/applications'
@@ -24,9 +24,16 @@ export function onboardingPercent(entity: Entity) {
   return sectionsPercent(entity.sectionsComplete)
 }
 
+export const entityKeys = { all: ['entities'] }
+
 export function entitiesQuery() {
   return queryOptions({
-    queryKey: ['entities'],
+    queryKey: entityKeys.all,
     queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
   })
+}
+
+/** The signed-in user's entities, if already known; read, never watched. */
+export function useCachedEntities() {
+  return useQueryClient().getQueryData(entitiesQuery().queryKey)
 }
