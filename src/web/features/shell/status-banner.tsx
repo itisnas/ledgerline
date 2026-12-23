@@ -1,15 +1,14 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { CircleX, TriangleAlert, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { HEALTH_POLL_MS, useConnection, useNewestDataAt, type ConnectionStatus } from './connection-status'
-import { isDataQuery } from '@/web/api/session'
+import { HEALTH_POLL_MS, useConnection, type ConnectionStatus } from './connection-status'
+import { useNewestDataAt, useRefreshData, useRetryData } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { countdownText, dangerMessage, warningMessage } from './status-messages'
 
 /** A toast when the backend recovers, then fresh data for everything on screen. */
 function useRecoveryToast(status: ConnectionStatus) {
-  const queryClient = useQueryClient()
+  const refreshData = useRefreshData()
   const previous = useRef(status)
 
   useEffect(() => {
@@ -25,8 +24,8 @@ function useRecoveryToast(status: ConnectionStatus) {
       description: 'Everything is up to date.',
     })
 
-    void queryClient.invalidateQueries({ predicate: isDataQuery })
-  }, [status, queryClient])
+    void refreshData()
+  }, [status, refreshData])
 }
 
 /** Whole seconds until `at`, ticking once a second while `active`. */
@@ -96,13 +95,13 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
  * so it can come and go without moving anything.
  */
 export function StatusBanner() {
-  const queryClient = useQueryClient()
+  const retryData = useRetryData()
   const { status, online, downService, lastCheckedAt, isChecking, recheck } = useConnection()
   useRecoveryToast(status)
 
   const retryNow = () => {
     void recheck()
-    void queryClient.refetchQueries({ type: 'active', predicate: isDataQuery })
+    void retryData()
   }
 
   return (

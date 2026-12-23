@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Clock, ScanFace, Shield } from 'lucide-react'
 import { apiClient } from '@/web/api/client'
-import { demoSettingsQuery, sessionKeys } from '@/web/api/session'
+import { demoSettingsQuery, useStoreDemoSettings } from '@/web/api/session'
 import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
 import type { ShellEntity } from '@/web/features/shell'
@@ -18,11 +18,11 @@ const OUTCOMES: { value: IdCheckOutcome; label: string }[] = [
 ]
 
 function useDemoSettings() {
-  const queryClient = useQueryClient()
+  const storeSettings = useStoreDemoSettings()
   const query = useQuery(demoSettingsQuery())
   const mutation = useMutation({
     mutationFn: (update: DemoSettingsUpdate) => apiClient.send(endpoints.updateDemoSettings, update),
-    onSuccess: (next) => queryClient.setQueryData(sessionKeys.demoSettings, next),
+    onSuccess: storeSettings,
   })
 
   return { settings: query.data, update: mutation.mutate }

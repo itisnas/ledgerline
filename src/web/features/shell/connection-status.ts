@@ -1,6 +1,6 @@
-import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
+import { onlineManager, useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
-import { healthQuery, isDataQuery } from '@/web/api/session'
+import { healthQuery } from '@/web/api/session'
 import { SERVICES, type Health, type Service } from '@/contract'
 
 export type ConnectionStatus = 'unknown' | 'ok' | 'degraded' | 'down'
@@ -43,20 +43,5 @@ export function useConnection() {
     lastCheckedAt: Math.max(health.dataUpdatedAt, health.errorUpdatedAt),
     isChecking: health.isFetching,
     recheck: health.refetch,
-  }
-}
-
-/** When the newest data on screen arrived: the "Showing data from 14:32" time. 0 if none yet. */
-export function useNewestDataAt() {
-  const queryClient = useQueryClient()
-
-  return () => {
-    const times = queryClient
-      .getQueryCache()
-      .getAll()
-      .filter(isDataQuery)
-      .map((query) => query.state.dataUpdatedAt)
-
-    return Math.max(0, ...times)
   }
 }

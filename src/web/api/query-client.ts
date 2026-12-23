@@ -1,4 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { ApiError } from './client'
 import { isDataQuery, sessionKeys } from './session'
 
@@ -41,6 +42,19 @@ function outageWatcher(checkHealth: () => void) {
   }
 }
 
+/**
+ * What a mutation says if it fails, as its `meta`: `meta: toastOnFailure('We couldn’t…')`. Without it, the
+ * mutation handles its own errors (e.g. a wrong code shown under its field). A function, so the key can't be mistyped.
+ */
+export function toastOnFailure(message: string) {
+  return { failure: message }
+}
+
+function sayWhatFailed(meta: Record<string, unknown> | undefined) {
+  const failure = meta?.failure
+  if (typeof failure === 'string') toast.error(failure)
+}
+
 export function createQueryClient() {
   // The watcher and the client need each other; the watcher calls the client only after it exists.
   // oxlint-disable-next-line no-use-before-define
@@ -55,7 +69,12 @@ export function createQueryClient() {
         if (isDataQuery(query)) watcher.failed(error)
       },
     }),
-    mutationCache: new MutationCache({ onError: watcher.failed }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _context, mutation) => {
+        watcher.failed(error)
+        sayWhatFailed(mutation.meta)
+      },
+    }),
     defaultOptions: {
       queries: { staleTime: 30_000, gcTime: 10 * 60_000, retry: shouldRetry, retryDelay },
       mutations: { retry: false },

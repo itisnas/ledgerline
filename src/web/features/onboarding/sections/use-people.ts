@@ -1,8 +1,7 @@
 import { useIsMutating, useMutation, useQuery } from '@tanstack/react-query'
-import { applicationQuery } from '../api'
+import { applicationQuery, useStoreSavedApplication } from '../api'
 import type { Application } from '@/contract'
 import type { SectionSave } from './use-section-save'
-import { useStoreSavedApplication } from './use-section-save'
 
 /** How often the page asks again while a link is out, so a check that finishes shows within a few seconds. */
 const CHECK_POLL_MS = 3000

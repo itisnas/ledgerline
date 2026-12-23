@@ -1,24 +1,24 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import { signOut } from '@/web/api/auth'
-import { isDataQuery } from '@/web/api/session'
+import { useForgetSession } from '@/web/api/session'
+import { toastOnFailure } from '@/web/api/query-client'
 
 /**
  * Ends the session and opens the sign-in page. The user's data is forgotten only once that page shows, so the shell
  * never asks for it again on its way out. A failure says so and leaves them where they were.
  */
 export function useSignOut() {
-  const queryClient = useQueryClient()
+  const forgetSession = useForgetSession()
   const navigate = useNavigate()
 
   const signingOut = useMutation({
     mutationFn: signOut,
     onSuccess: async () => {
       await navigate({ to: '/sign-in' })
-      queryClient.removeQueries({ predicate: isDataQuery })
+      forgetSession()
     },
-    onError: () => toast.error('We couldn’t sign you out. Try again.'),
+    meta: toastOnFailure('We couldn’t sign you out. Try again.'),
   })
 
   return () => signingOut.mutate()

@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useId } from 'react'
-import { toast } from 'sonner'
 import { endpoints, type Application } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import {
@@ -11,8 +10,9 @@ import {
   AlertDialogTitle,
 } from '@/web/components/alert-dialog'
 import { Button } from '@/web/components/button'
-import { useStoreSavedApplication } from './sections/use-section-save'
+import { useStoreSavedApplication } from './api'
 import { useToggle } from '@/web/lib/use-toggle'
+import { toastOnFailure } from '@/web/api/query-client'
 
 /** Sending it to compliance the first time, or again once compliance's requests are answered. */
 export type Sending = 'submit' | 'resubmit'
@@ -65,7 +65,7 @@ function useSendApplication(id: string, action: SendAction) {
       storeSaved(sent)
       void navigate({ to: '/onboarding/$appId', params: { appId: sent.id } })
     },
-    onError: () => toast.error(action.failure),
+    meta: toastOnFailure(action.failure),
   })
 }
 

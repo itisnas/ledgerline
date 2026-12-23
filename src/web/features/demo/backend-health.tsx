@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Activity } from 'lucide-react'
 import { apiClient } from '@/web/api/client'
-import { demoHealthQuery, sessionKeys } from '@/web/api/session'
+import { demoHealthQuery, useStoreDemoHealth } from '@/web/api/session'
 import { endpoints, SERVICE_LABEL, SERVICES, type DemoHealthUpdate, type Service } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
 import { Button } from '@/web/components/button'
@@ -9,7 +9,7 @@ import { ControlCard } from './control-card'
 import { healthNote, MODES } from './health-note'
 
 function useDemoHealth() {
-  const queryClient = useQueryClient()
+  const storeHealth = useStoreDemoHealth()
   const query = useQuery({
     ...demoHealthQuery(),
     // A scheduled outage changes the mode on its own, so keep checking while one is set.
@@ -18,10 +18,7 @@ function useDemoHealth() {
 
   const mutation = useMutation({
     mutationFn: (update: DemoHealthUpdate) => apiClient.send(endpoints.updateDemoHealth, update),
-    onSuccess: (next) => {
-      queryClient.setQueryData(sessionKeys.demoHealth, next)
-      void queryClient.refetchQueries({ queryKey: sessionKeys.health })
-    },
+    onSuccess: storeHealth,
   })
 
   return { health: query.data, update: mutation.mutate }

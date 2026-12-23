@@ -1,21 +1,21 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { mfaChallengeQuery, verifyCode } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
-import { HOME, startSession } from '@/web/api/session'
+import { HOME, useStartSession } from '@/web/api/session'
 import type { Me } from '@/contract'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { AuthLayout } from './auth-layout'
 import { useCodeForm } from './use-code-form'
 
 function useVerifyCode() {
-  const queryClient = useQueryClient()
+  const startSession = useStartSession()
   const navigate = useNavigate()
 
   return useMutation({
     mutationFn: verifyCode,
     onSuccess: (me: Me) => {
-      startSession(queryClient, me)
+      startSession(me)
       void navigate({ to: HOME[me.kind] })
     },
     // The password step has gone (for example after Reset demo data), so there is nothing to verify.

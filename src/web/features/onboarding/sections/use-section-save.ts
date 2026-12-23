@@ -1,8 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { applicationQuery, applicationsQuery } from '../api'
+import { useStoreSavedApplication } from '../api'
 import type { Application } from '@/contract'
-import { entitiesQuery } from '@/web/api/entities'
 
 /** How long the answers sit still before they save on their own. */
 const AUTOSAVE_DELAY_MS = 800
@@ -27,17 +26,6 @@ export type SectionSave = {
   failed: boolean
   /** Saves now if anything is unsaved, and answers with the application as saved. Throws if it can't save. */
   flush: () => Promise<Application>
-}
-
-/** After a save: the application as saved, and the lists that show it (Applications, entities) fetched again. */
-export function useStoreSavedApplication() {
-  const queryClient = useQueryClient()
-
-  return (application: Application) => {
-    queryClient.setQueryData(applicationQuery(application.id).queryKey, application)
-    void queryClient.invalidateQueries({ queryKey: applicationsQuery().queryKey, exact: true })
-    void queryClient.invalidateQueries({ queryKey: entitiesQuery().queryKey })
-  }
 }
 
 function useSaveMutation<Answers>(
