@@ -795,6 +795,11 @@
     @apply flex h-8.5 items-center gap-2.25 rounded-lg px-2.5 text-table font-medium text-ink-muted outline-primary-text hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary-text aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted;
   }
 
+  /* A link in a popover's list: icon, two lines, then when (canvas CmpBell). */
+  .notification-row {
+    @apply flex items-center gap-2.5 px-4 py-2 outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2;
+  }
+
   /* A group's name in the workspace's nav, e.g. "Client’s sections" (canvas `.grp`). */
   .review-nav-group {
     @apply px-2.5 pt-3 pb-1 text-[11.5px] font-medium text-ink-muted;
@@ -821,6 +826,10 @@
   .field-row-flagged {
     @apply bg-danger-bg;
   }
+  /* A field the client changed when they resubmitted (canvas `.frow.changed`). */
+  .field-row-changed {
+    @apply bg-info-bg;
+  }
 
   /* What a flag asks of the client, under its field; tinted with the row's tone. */
   .field-message {
@@ -832,7 +841,7 @@
    * tone; the status shows in the icon and the row tint, never a solid fill.
    */
   .check-track {
-    @apply inline-flex shrink-0 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5 in-[.field-row-flagged]:bg-danger/12;
+    @apply inline-flex shrink-0 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5 in-[.field-row-changed]:bg-info/12 in-[.field-row-flagged]:bg-danger/12;
   }
   .check-option {
     @apply inline-flex h-6.5 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted outline-primary-text not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];

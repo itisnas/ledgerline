@@ -263,3 +263,16 @@ Decided 21/12/26:
 - **The note reaches the client.** The canvas's client card has no place for it. Because the preview promises it, the card shows it as one quoted line under its title (`Application.infoNote`). It clears on resubmit, with the requests.
 - **One request per round.** A case already waiting on the client refuses another (409) until the client resubmits; one with nothing flagged refuses it (422).
 - **While it waits, the decision bar says so** ("Waiting on Andrew Mensah: 2 requests sent…"). The canvas has no sent-back state for the bar. Blocking Approve while sent back waits for slice 3.8, where Approve arrives. Who sent the request is the case's reviewer; the audit log of slice 3.9 records it as an action.
+
+## Slice 3.7: resubmission diff
+
+- **What changed is worked out, not stored.** When a reviewer sends a case back, the review keeps the application as they saw it (`previous`). When the client resubmits, the changes are the fields whose answers differ from that copy, in the reviewer's order. The old value shows struck through beside the new one, and a screen reader hears it as "Previously: …". A field that wasn't there before, like a new person's, shows no old value.
+- **A changed field is checked again.** Resubmitting takes back the reviewer's check on each changed field, so the section reads Not reviewed. The decision bar says "Verify the changed field in Business profile to decide." until it is checked (canvas CmpWorkspace, Rho).
+- **Sending the case back again ends the resubmission.** The case stops counting as resubmitted, and the next comparison starts from what the reviewer sees then.
+- **A changed section's tag takes its state's place** in the review nav, as on the canvas. The state stays in the link's name for screen readers.
+- **The console's bell has two groups (canvas CmpBell),** each item linking to its case, and counts them both. Nadia sees 3, as on the canvas. "Resubmitted" lists every undecided resubmission, newest first, whoever reviews it. "Assigned to you" lists the reviewer's own cases: first those over the SLA, as a reminder each day at 08:00 until decided, then those someone else gave them, newest first. A case the reviewer claimed, or gave themselves, isn't news to them.
+- **Assigning now records who and when,** on compliance's own record of the case, which the client never sees. Lambda Pay's seed has Owen Price as its assigner, as the canvas shows, even though only leads assign through the console.
+- **The SLA reminder is dated by the last morning check** (08:00 UK on a working day). Before 08:00, or at a weekend, it shows the last check that has happened and the day count as of then. Its day and count follow the demo's clock, as the overview's stat cards do, so Kappa reads "5 working days in review" on the canvas's date and more later.
+- **A resubmission that changed nothing says "Nothing changed"** in the banner, the bell and the overview, rather than "0 fields changed".
+- **Mark all as read clears the count until the page reloads.** The client's bell keeps its static count until slice 6.4.
+- **Stored data changed shape** (`previous` replaced `changedFields`), so the database version is now 16 and an older one is seeded again.

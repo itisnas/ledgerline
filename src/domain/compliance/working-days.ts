@@ -4,6 +4,26 @@ const ukDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' })
 
 const isWeekday = (day: Date) => day.getUTCDay() !== 0 && day.getUTCDay() !== 6
 
+/** `now`'s date in the UK, e.g. "2026-12-15". */
+export const ukDay = (now: Date) => ukDate.format(now)
+
+const ukClock = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Europe/London',
+})
+
+/** A moment on the last working day whose `time` (UK, e.g. "08:00") has come by `now`. */
+export function lastWorkingMorning(now: Date, time: string) {
+  let day = new Date(now)
+  if (ukClock.format(day) < time) day = new Date(day.getTime() - DAY_MS)
+
+  while (!isWeekday(new Date(ukDay(day)))) day = new Date(day.getTime() - DAY_MS)
+
+  return day
+}
+
 /** Weekdays from `iso`'s UK date up to `now`'s, not counting the first day. Bank holidays are ignored. */
 export function workingDaysSince(iso: string, now = new Date()) {
   let count = 0

@@ -13,6 +13,11 @@ export type RiskRating = z.infer<typeof RiskRating>
 export const QueueStatus = ApplicationStatus.exclude(['Draft'])
 export type QueueStatus = z.infer<typeof QueueStatus>
 
+export const Assignment = z
+  .object({ by: z.string().describe('The lead who gave it.'), at: IsoDateTime })
+  .describe('A lead giving a case to its reviewer.')
+export type Assignment = z.infer<typeof Assignment>
+
 export const QueueItem = z
   .object({
     id: z.string(),
@@ -28,6 +33,9 @@ export const QueueItem = z
     openRequests: z.number().int().describe('Requests waiting on the client.'),
     decidedAt: IsoDateTime.optional(),
     resubmittedAt: IsoDateTime.optional(),
+    assignment: Assignment.optional().describe(
+      'The last time a lead gave the case to its reviewer; absent if they claimed it.',
+    ),
     changedFields: z
       .number()
       .int()
@@ -145,6 +153,11 @@ export const RiskAssessment = z
   .describe('The automatic risk rating and what went into it.')
 export type RiskAssessment = z.infer<typeof RiskAssessment>
 
+export const FieldRef = z
+  .object({ section: SectionName, field: z.string().describe('As `FieldCheck.field`.') })
+  .describe('One field of the client’s application.')
+export type FieldRef = z.infer<typeof FieldRef>
+
 export const CaseFile = z
   .object({
     item: QueueItem,
@@ -153,6 +166,10 @@ export const CaseFile = z
     register: RegisteredCompany.optional().describe('The company on the register, for the side-by-side comparison.'),
     screening: Screening.optional().describe('Absent until the case is first claimed or assigned.'),
     risk: RiskAssessment,
+    changes: z.array(FieldRef).describe('The fields the client changed when they last resubmitted.'),
+    previous: Application.optional().describe(
+      'The application as the reviewer last saw it, before the client resubmitted: where the old values come from.',
+    ),
   })
   .describe('Everything the review workspace shows about one case.')
 export type CaseFile = z.infer<typeof CaseFile>

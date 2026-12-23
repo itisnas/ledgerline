@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Lock } from 'lucide-react'
+import { useId } from 'react'
+import { Lock, RotateCw } from 'lucide-react'
 import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { approvalGaps, type ApprovalGaps } from '@/domain/compliance/approval'
@@ -9,9 +10,10 @@ import { clientName } from '@/domain/onboarding/people'
 import { meQuery } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { IconTip } from '@/web/components/icon-tip'
-import { formatDate, plural } from '@/web/lib/format'
+import { formatDate, formatDateTime, formatList, plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { caseQuery, useCheckFields, useClaim } from '../api'
+import { fieldsChanged } from '../changes-copy'
 import { CaseHeader } from './case-header'
 import { EvidenceSheet } from './evidence-sheet'
 import { RequestInfo } from './request-info'
@@ -19,7 +21,7 @@ import { RiskPanel } from './risk-panel'
 import { ScreeningPanel } from './screening-panel'
 import { SectionHeading } from './section-heading'
 import { VerifyOrFlag } from './verify-or-flag'
-import { sectionRows, type FieldRow } from './field-rows'
+import { changesIn, previousValue, sectionRows, type FieldRow } from './field-rows'
 import { clientSection, type ClientSection, type WorkspaceSection } from './review-sections'
 
 /** How much the section holds, e.g. "7 fields", "1 person" or "4 files" (canvas CmpWorkspace). */
@@ -31,23 +33,47 @@ function sectionSize(section: SectionName, file: CaseFile, rows: FieldRow[]) {
   return plural(rows.length, 'field')
 }
 
+/** "6 fields · 1 changed" on a resubmission; the size alone otherwise. */
+function sectionDetail(section: SectionName, file: CaseFile, rows: FieldRow[]) {
+  const size = sectionSize(section, file, rows)
+  const changed = changesIn(file, section).length
+
+  return changed ? `${size} · ${changed} changed` : size
+}
+
 type RowProps = {
   section: SectionName
   row: FieldRow
+  /** Changed when the client resubmitted; `old` is what it held before, if it was there then. */
+  changed: boolean
+  old: string | undefined
   check: FieldCheck | undefined
   locked: boolean
   onCheck: (check: FieldCheck) => void
 }
 
-function Row({ section, row, check, locked, onCheck }: RowProps) {
+function Row({ section, row, changed, old, check, locked, onCheck }: RowProps) {
   const flagged = check?.verdict === 'Flagged'
+  const labelId = useId()
 
   return (
-    <li className={cn('field-row', flagged && 'field-row-flagged')}>
-      <span className="pt-1 text-table text-ink-muted">{row.label}</span>
+    <li
+      aria-labelledby={labelId}
+      className={cn('field-row', changed && 'field-row-changed', flagged && 'field-row-flagged')}
+    >
+      <span id={labelId} className="pt-1 text-table text-ink-muted">
+        {row.label}
+      </span>
       <div className="flex min-w-0 flex-col gap-0.5 pt-1">
-        <span className={cn('text-table', row.mono && 'font-mono')}>{row.value}</span>
+        {old && (
+          <span className="text-table text-ink-muted line-through">
+            <span className="sr-only">Previously: </span>
+            {old}
+          </span>
+        )}
+        <span className={cn('text-table', row.mono && 'font-mono', changed && 'font-semibold')}>{row.value}</span>
         {row.note && <span className={cn('text-caption text-ink-muted', flagged && 'font-medium')}>{row.note}</span>}
+        {changed && <span className="text-caption text-ink-muted">Changed in the resubmission</span>}
       </div>
       <VerifyOrFlag section={section} row={row} check={check} locked={locked} onCheck={onCheck} />
       {flagged && (
@@ -66,6 +92,7 @@ type SectionFieldsProps = { file: CaseFile; section: ClientSection; locked: bool
 function SectionFields({ file, section: { name: section, label }, locked }: SectionFieldsProps) {
   const checkFields = useCheckFields(file.application.id)
   const rows = sectionRows(file, section)
+  const changed = changesIn(file, section)
   const unchecked = rows.filter((row) => !checkOf(file.checks, section, row.field))
   const check = (fieldCheck: FieldCheck) => checkFields.mutate([fieldCheck])
   const verifyAll = () =>
@@ -73,23 +100,29 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
 
   return (
     <>
-      <SectionHeading title={label} detail={sectionSize(section, file, rows)}>
+      <SectionHeading title={label} detail={sectionDetail(section, file, rows)}>
         <EvidenceSheet file={file} section={section} />
         <Button variant="tertiary" size="sm" disabled={locked || !unchecked.length} onClick={verifyAll}>
           Verify all unflagged
         </Button>
       </SectionHeading>
       <ul aria-label="Fields" className="card overflow-hidden">
-        {rows.map((row) => (
-          <Row
-            key={row.field}
-            section={section}
-            row={row}
-            check={checkOf(file.checks, section, row.field)}
-            locked={locked}
-            onCheck={check}
-          />
-        ))}
+        {rows.map((row) => {
+          const isChanged = changed.includes(row.field)
+
+          return (
+            <Row
+              key={row.field}
+              section={section}
+              row={row}
+              changed={isChanged}
+              old={isChanged ? previousValue(file, section, row.field) : undefined}
+              check={checkOf(file.checks, section, row.field)}
+              locked={locked}
+              onCheck={check}
+            />
+          )
+        })}
       </ul>
     </>
   )
@@ -100,6 +133,17 @@ function leftToDo({ sections, hits }: ApprovalGaps) {
   const parts = [...(sections ? [plural(sections, 'section')] : []), ...(hits ? [plural(hits, 'hit')] : [])]
 
   return parts.join(' and ')
+}
+
+/** "Verify the changed field in Business profile": the fields the client changed that nobody has checked again. */
+function changesToVerify({ changes, checks }: CaseFile) {
+  const unchecked = changes.filter((change) => !checkOf(checks, change.section, change.field))
+  if (!unchecked.length) return undefined
+
+  const fields = unchecked.length === 1 ? 'the changed field' : `the ${unchecked.length} changed fields`
+  const sections = formatList([...new Set(unchecked.map((change) => change.section))])
+
+  return `Verify ${fields} in ${sections}`
 }
 
 /** What still stands between the case and approval (canvas CmpWorkspace, the decision bar). */
@@ -115,6 +159,9 @@ function decisionHint(file: CaseFile) {
 
   const gaps = approvalGaps(file.application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
+
+  const changes = changesToVerify(file)
+  if (changes) return `${changes} to decide.`
 
   const left = leftToDo(gaps)
   if (!left) return 'Every section verified and every hit resolved.'
@@ -155,6 +202,24 @@ function SectionBody({ file, me, section, locked }: SectionBodyProps) {
   return <SectionFields file={file} section={client} locked={locked} />
 }
 
+/** Says the client sent the case back changed (canvas CmpWorkspace, Rho). */
+function ResubmittedBanner({ file }: { file: CaseFile }) {
+  const { resubmittedAt } = file.item
+  if (!resubmittedAt) return null
+
+  const when = `Resubmitted ${formatDateTime(resubmittedAt)}.`
+  const changed = file.changes.length
+  const struck = changed ? '; the old value is struck through' : ''
+  const what = `${fieldsChanged(changed)} since your last review${struck}.`
+
+  return (
+    <p className="info-banner">
+      <RotateCw aria-hidden="true" className="size-4 shrink-0 text-info" />
+      {`${when} ${what}`}
+    </p>
+  )
+}
+
 type WorkspacePageProps = { appId: string; section: WorkspaceSection }
 
 /** One case, its sections checked field by field (canvas CmpWorkspace). */
@@ -177,6 +242,7 @@ export function WorkspacePage({ appId, section }: WorkspacePageProps) {
               Unassigned. You can read it now; claim it to verify, flag and decide.
             </p>
           )}
+          <ResubmittedBanner file={file} />
           <SectionBody file={file} me={me} section={section} locked={locked} />
         </section>
       </div>

@@ -15,7 +15,7 @@ import {
   sentBack,
   type InfoRequestRefusal,
 } from '@/domain/compliance/info-request'
-import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
+import { bySubmission, changesSinceReview, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
 import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
 import { hitRefusal, screened, withResolution, type HitRefusal } from '@/domain/compliance/screening'
@@ -25,7 +25,15 @@ import { problem } from '../responses'
 import { allApplications, published, storeApplication } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { registeredCompany } from '../seeds/companies-house'
-import { reviewOf, reviewWithHit, storeChecks, storeRiskOverride, storeScreening } from '../store/reviews'
+import {
+  reviewOf,
+  reviewWithHit,
+  storeChecks,
+  storeRiskOverride,
+  storeScreening,
+  storeAssignment,
+  storeSentBack,
+} from '../store/reviews'
 import { currentUser, reviewers } from '../store/users'
 
 /** Runs `then` for compliance staff with a submitted application; otherwise answers why not. */
@@ -69,6 +77,8 @@ function caseFile(application: StoredApplication): CaseFile {
     register: registeredCompany(application.companyDetails.companyNumber),
     screening: review.screening,
     risk: riskAssessment(shown, review.screening, review.riskOverride),
+    changes: changesSinceReview(shown, review),
+    previous: review.previous,
   }
 }
 
@@ -145,6 +155,7 @@ function requestInfo(reviewer: Me, application: StoredApplication, { note }: Sen
 
   const changed = sentBack(application, flaggedRequests(checks), note, new Date().toISOString())
   storeApplication(application.id, () => changed)
+  storeSentBack(application.id, published(application))
 
   return caseFile(changed)
 }
@@ -155,8 +166,11 @@ function assign(lead: Me, application: StoredApplication, to: string) {
   if (!isLead(lead.title)) return problem(403, 'Only a compliance lead can assign cases')
   if (!isReviewer(to)) return problem(422, `${to} isn’t on the compliance team`)
 
-  const result = assigned(application, to, new Date().toISOString())
+  const at = new Date().toISOString()
+  const result = assigned(application, to, at)
   if (result === 'decided') return problem(409, 'This case is decided')
+
+  storeAssignment(application.id, { by: lead.name, at })
 
   return storeCase(result)
 }

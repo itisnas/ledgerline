@@ -1,14 +1,15 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeftRight, Bell, ChevronRight, Lock, LogOut, PanelLeft, Settings } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Lock, LogOut, PanelLeft, Settings } from 'lucide-react'
 import { Fragment } from 'react'
-import { CountBadge, RoleBadge } from '@/web/components/badges'
+import { RoleBadge } from '@/web/components/badges'
 import { useSignOut } from '@/web/features/auth'
+import { ConsoleBell } from '@/web/features/compliance'
 import { DemoControls, useSwitchSides } from '@/web/features/demo'
-import { IconTip } from '@/web/components/icon-tip'
 import { THEME_OPTIONS, useThemePreference } from '@/web/lib/preferences'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { Button } from '@/web/components/button'
+import { NotificationBell } from '@/web/components/notification-bell'
 import { Skeleton } from '@/web/components/panel'
 import {
   DropdownMenu,
@@ -23,7 +24,7 @@ import {
 } from '@/web/components/dropdown-menu'
 import type { Me } from '@/contract'
 import { meQuery } from '@/web/api/session'
-import { BELL_COUNT, CONSOLE_BELL_COUNT, type ShellEntity } from './static-shell'
+import { BELL_COUNT, type ShellEntity } from './static-shell'
 import type { Crumb } from './route-meta'
 import { StatusBanner } from './status-banner'
 
@@ -221,9 +222,18 @@ function SidebarButton({ expanded, toggle }: SidebarToggle) {
   )
 }
 
-export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: TopBarProps) {
-  const bellCount = inConsole ? CONSOLE_BELL_COUNT : BELL_COUNT
+/**
+ * The console's bell lists resubmissions once the session is in; the client's counts its approvals until its popover
+ * arrives (slice 6.4).
+ */
+function TopBarBell({ inConsole, still }: { inConsole: boolean; still: boolean }) {
+  if (!inConsole) return <NotificationBell count={BELL_COUNT} />
+  if (still) return <NotificationBell count={0} />
 
+  return <ConsoleBell />
+}
+
+export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: TopBarProps) {
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-paper px-6">
       <div className="flex min-w-0 items-center gap-3">
@@ -232,16 +242,7 @@ export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: To
         <Breadcrumb crumbs={crumbs} />
       </div>
       <div className="flex items-center gap-2">
-        {/* ponytail: the bell popover arrives in slice 6.4. */}
-        <IconTip label="Notifications">
-          <Button variant="ghost" size="icon" aria-label={`Notifications, ${bellCount} new`} className="relative">
-            <Bell className="size-4.5" />
-            <CountBadge
-              count={bellCount}
-              className="pointer-events-none absolute inset-e-0 top-0 h-3.25 min-w-3.25 px-0.75 text-[9px] ring-2 ring-surface"
-            />
-          </Button>
-        </IconTip>
+        <TopBarBell inConsole={inConsole} still={still !== undefined} />
         <ThemeToggle />
         {still ? <StillPlaces name={still.name} /> : <SessionControls entity={entity} />}
       </div>

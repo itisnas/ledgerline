@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { layoutShift, trackLayoutShift } from './support.ts'
+import { answerLambdasRequests, layoutShift, resubmitLambda, trackLayoutShift } from './support.ts'
 
 /** The presenter switches from Andrew's account to Nadia's, in the console. */
 async function openConsole(page: Page) {
@@ -220,4 +220,30 @@ test('the client sees compliance’s request on their overview straight away', a
   ).toBeVisible()
   await expect(requests.getByText(`“${KAPPA_NOTE}”`)).toBeVisible()
   await expect(page.getByRole('article', { name: 'Company details' }).getByText('Action required')).toBeVisible()
+})
+
+test('a client’s resubmission reaches the console: the bell lists it, and the old value is struck through', async ({
+  page,
+}) => {
+  // Arrange
+  await answerLambdasRequests(page)
+  await resubmitLambda(page)
+  await expect(page.getByText(/^We’re reviewing your application\./)).toBeVisible()
+  await openConsole(page)
+
+  // Act
+  await page.getByRole('button', { name: 'Notifications, 4 new' }).click()
+  await page
+    .getByRole('dialog', { name: 'Notifications' })
+    .getByRole('link', { name: /Lambda Pay resubmitted/ })
+    .click()
+  await page
+    .getByRole('navigation', { name: 'Review sections' })
+    .getByRole('link', { name: /Documents/ })
+    .click()
+
+  // Assert
+  await expect(page.getByText(/^Resubmitted .* changed since your last review/)).toBeVisible()
+  await expect(page.getByText('Previously: utility-bill.pdf')).toBeVisible()
+  await expect(page.getByText('new-utility-bill.pdf')).toBeVisible()
 })

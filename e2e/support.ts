@@ -123,3 +123,30 @@ export function expectRowsAligned(panelName: string, placeholders: Band[], lines
     expect(Math.abs(middle(line) - middle(placeholders[i])), `${panelName}, row ${i + 1}`).toBeLessThanOrEqual(1)
   }
 }
+
+/** Andrew answers compliance's two requests for Lambda Pay: a new proof of address, and Daniel Osei's details saved. */
+export async function answerLambdasRequests(page: Page) {
+  await page.goto('/onboarding/lambda')
+  const requests = page.getByRole('region', { name: 'Requests from compliance' })
+  await requests.getByRole('link', { name: 'Go to Documents' }).click()
+  await page.getByRole('button', { name: 'Remove utility-bill.pdf' }).click()
+  await page
+    .getByLabel('Upload proof of address')
+    .setInputFiles({ name: 'new-utility-bill.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a scan') })
+  await expect(page.getByRole('button', { name: 'Remove new-utility-bill.pdf' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save and exit' }).click()
+  await requests.getByRole('link', { name: 'Go to People' }).click()
+  await page.getByRole('button', { name: 'More for Daniel Osei' }).click()
+  await page.getByRole('menuitem', { name: 'Edit' }).click()
+  await page.getByRole('dialog', { name: 'Edit Daniel Osei' }).getByRole('button', { name: 'Save changes' }).click()
+  await page.getByRole('link', { name: 'Back to application overview' }).click()
+}
+
+/** Andrew sends Lambda Pay back to compliance from its overview. */
+export async function resubmitLambda(page: Page) {
+  await page.getByRole('button', { name: 'Resubmit application' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Resubmit Lambda Pay’s application?' })
+    .getByRole('button', { name: 'Resubmit application' })
+    .click()
+}

@@ -21,12 +21,13 @@ import { PageHeader } from '@/web/components/page-header'
 import { Panel, PanelEmpty } from '@/web/components/panel'
 import { SearchInput } from '@/web/components/search-input'
 import { SkeletonLine, StatCardSkeleton } from '@/web/components/skeletons'
-import { formatDate, formatDateTime, formatLongDate, plural } from '@/web/lib/format'
+import { formatDate, formatDateTime, formatLongDate } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { queueQuery } from './api'
 import { ageText, STATUS_LABEL } from './queue-copy'
 import { ReviewerAvatar } from './reviewer-avatar'
 import { ClientWait, SlaClock } from './sla-clock'
+import { fieldsChanged } from './changes-copy'
 
 const SEARCH_LABEL = 'Search applications by name or ID'
 
@@ -368,7 +369,7 @@ function ResubmittedList() {
             <CaseName item={item} />
             <span className="truncate text-table">{item.resubmittedAt && formatDateTime(item.resubmittedAt)}</span>
             <span>
-              <ToneBadge tone="info">{`${plural(item.changedFields, 'field')} changed`}</ToneBadge>
+              <ToneBadge tone="info">{fieldsChanged(item.changedFields)}</ToneBadge>
             </span>
             <span className="flex min-w-0 items-center gap-2">
               {item.reviewer && <ReviewerAvatar reviewer={item.reviewer} you={me.name} />}

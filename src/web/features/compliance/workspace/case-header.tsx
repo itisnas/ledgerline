@@ -13,6 +13,7 @@ import { formatDateTime, plural } from '@/web/lib/format'
 import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
+import { changesIn } from './field-rows'
 import { CLIENT_SECTIONS, COMING_TOOLS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from './review-sections'
 
 function InQueue({ days }: { days: number }) {
@@ -79,10 +80,11 @@ type SectionLinkProps = {
   sectionKey: WorkspaceSection
   label: string
   state: ReviewState
+  changed: boolean
   open: boolean
 }
 
-function SectionLink({ appId, sectionKey, label, state, open }: SectionLinkProps) {
+function SectionLink({ appId, sectionKey, label, state, changed, open }: SectionLinkProps) {
   const look = STATE_LOOK[state]
 
   return (
@@ -95,7 +97,13 @@ function SectionLink({ appId, sectionKey, label, state, open }: SectionLinkProps
     >
       <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', look.dot)} />
       {label}
-      <span className={cn('section-state', look.text)}>{state}</span>
+      {changed && (
+        <ToneBadge tone="info" className="ms-auto">
+          Changed
+        </ToneBadge>
+      )}
+      {/* A changed section's tag takes its words' place, so the row fits; a screen reader still hears them. */}
+      <span className={cn('section-state', look.text, changed && 'sr-only')}>{state}</span>
     </Link>
   )
 }
@@ -152,6 +160,7 @@ function ReviewNav({ file, section }: ReviewNavProps) {
           sectionKey={key}
           label={label}
           state={sectionReview(file.application, name, file.checks)}
+          changed={changesIn(file, name).length > 0}
           open={key === section}
         />
       ))}

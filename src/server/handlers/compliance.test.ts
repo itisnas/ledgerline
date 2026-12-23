@@ -11,6 +11,7 @@ import {
 } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { finishMuSections } from '@/test/finish-mu'
+import { answerLambdasRequests } from '@/test/answer-lambda'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { read, reset } from '../store/db'
@@ -234,6 +235,18 @@ describe('POST /compliance/applications/:id/assign', () => {
 
     // Assert
     expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'In review', reviewer: 'Owen Price' })
+  })
+
+  it('records who gave the case to its reviewer, and when', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const item = await assign('sigma', 'Owen Price')
+
+    // Assert
+    expect(item.assignment?.by).toBe('Nadia Karim')
+    expect(item.assignment?.at).toBeDefined()
   })
 
   it('refuses an analyst with 403: only leads assign', async () => {
@@ -595,5 +608,89 @@ describe('POST /compliance/applications/:id/info-requests', () => {
 
     // Assert
     expect(status).toBe(422)
+  })
+})
+
+describe('a resubmitted application', () => {
+  /** Andrew answers Lambda Pay's requests with a new proof of address, and sends it back. */
+  async function resubmitLambdaThroughApi() {
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequests()
+    await apiClient.send(endpoints.resubmitApplication, undefined, { params: { id: 'lambda' } })
+  }
+
+  it('shows its reviewer the fields the client changed, beside what they last saw', async () => {
+    // Arrange
+    await resubmitLambdaThroughApi()
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: 'lambda' })
+
+    // Assert
+    expect(lambda.changes).toContainEqual({ section: 'Documents', field: 'proofOfAddress' })
+    expect(lambda.previous?.documents.proofOfAddress?.name).not.toBe('new-utility-bill.pdf')
+    expect(lambda.application.documents.proofOfAddress?.name).toBe('new-utility-bill.pdf')
+  })
+
+  it('shows Rho’s monthly volume as changed, with the value Owen last saw', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const rho = await apiClient.get(endpoints.complianceCase, undefined, { id: 'rho' })
+
+    // Assert
+    expect(rho.changes).toEqual([{ section: 'Business profile', field: 'monthlyVolume' }])
+    expect(rho.previous?.businessProfile.monthlyVolume).toBe('100k–500k')
+    expect(rho.application.businessProfile.monthlyVolume).toBe('500k–2m')
+  })
+
+  it('is no longer a resubmission once its reviewer sends it back again', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+    const flag: FieldCheck = {
+      section: 'Business profile',
+      field: 'monthlyVolume',
+      verdict: 'Flagged',
+      message: 'Why?',
+    }
+    await apiClient.send(endpoints.checkFields, { checks: [flag] }, { params: { id: 'rho' } })
+
+    // Act
+    const rho = await requestInfo('rho', { note: '' })
+
+    // Assert
+    expect(rho.item.resubmittedAt).toBeUndefined()
+    expect(rho.changes).toEqual([])
+  })
+
+  it('lists it in the queue as resubmitted, with how many fields changed', async () => {
+    // Arrange
+    await resubmitLambdaThroughApi()
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const lambda = (await getQueue()).find((item) => item.entityName === 'Lambda Pay')
+
+    // Assert
+    expect(lambda?.status).toBe('In review')
+    expect(lambda?.resubmittedAt).toBeDefined()
+    expect(lambda?.changedFields).toBeGreaterThan(0)
+  })
+
+  it('takes back the reviewer’s check on a changed field, so it is reviewed again', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    const verifyProof: FieldCheck = { section: 'Documents', field: 'proofOfAddress', verdict: 'Verified' }
+    await apiClient.send(endpoints.checkFields, { checks: [verifyProof] }, { params: { id: 'lambda' } })
+    await resubmitLambdaThroughApi()
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: 'lambda' })
+
+    // Assert
+    expect(lambda.checks).not.toContainEqual(verifyProof)
   })
 })
