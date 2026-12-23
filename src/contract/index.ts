@@ -1,16 +1,18 @@
 // The API contract: every request and response the app and the mock backend exchange, as zod
 // schemas, and every endpoint that carries them. Types are inferred from the schemas, so this is
 // the one place a shape is written. The OpenAPI document is built from it too (./openapi.ts).
-// One file per area; everything is imported from '@/contract'.
-export * from './applications'
-export * from './compliance'
-export * from './declarations'
-export * from './demo'
-export * from './endpoints'
-export * from './entities'
-export * from './documents'
-export * from './identity'
-export * from './onboarding'
-export * from './people'
-export * from './session'
-export * from './shared'
+// One file per area; everything is imported from '@/contract'. Imports here name the file ('./shared.ts'):
+// vite.config.ts loads the contract to write openapi.json, and Vite's native config loader resolves imports
+// the way Node does, with no guessed extensions or folder indexes.
+export * from './applications.ts'
+export * from './compliance.ts'
+export * from './declarations.ts'
+export * from './demo.ts'
+export * from './endpoints.ts'
+export * from './entities.ts'
+export * from './documents.ts'
+export * from './identity.ts'
+export * from './onboarding.ts'
+export * from './people.ts'
+export * from './session.ts'
+export * from './shared.ts'

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { IsoDateTime, Service, ServiceStatus } from './shared'
+import { IsoDateTime, Service, ServiceStatus } from './shared.ts'
 
 /** Who a user is to Ledgerline: a client, or Ledgerline's own compliance staff. */
 export const UserKind = z.enum(['client', 'compliance'])

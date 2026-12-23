@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { UserKind } from './session'
-import { Role, Service, TimeSpeed } from './shared'
+import { UserKind } from './session.ts'
+import { Role, Service, TimeSpeed } from './shared.ts'
 
 export const HealthMode = z.enum(['healthy', 'degraded', 'flaky', 'partial', 'down'])
 export type HealthMode = z.infer<typeof HealthMode>

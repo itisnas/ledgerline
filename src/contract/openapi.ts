@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { API_PREFIX, endpoints, PATH_PARAM, Problem, type AnyEndpoint } from '.'
+import { API_PREFIX, endpoints, PATH_PARAM, Problem, type AnyEndpoint } from './index.ts'
 
 const PROBLEM_REF = { $ref: '#/components/schemas/Problem' }
 

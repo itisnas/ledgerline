@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { IsoDateTime, UploadedFile } from './shared'
+import { IsoDateTime, UploadedFile } from './shared.ts'
 
 export const DocumentField = z
   .enum(['incorporation', 'proofOfAddress', 'ownershipChart', 'bankStatement', 'regulatoryLicence'])
