@@ -1,8 +1,8 @@
 // Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
 // Shared here so each handler file stands alone.
 import type { Application } from '@/contract'
-import { CODE_PROBLEM, isVerificationCode } from '@/domain/accounts'
-import { isEditable } from '@/domain/applications'
+import { CODE_PROBLEM, isVerificationCode } from '@/domain/account/accounts'
+import { isEditable } from '@/domain/onboarding/applications'
 import { problem } from './responses'
 import { applicationsOf } from './store/applications'
 import type { StoredApplication } from './store/db'

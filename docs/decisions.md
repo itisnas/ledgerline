@@ -205,9 +205,9 @@ Decided 21/12/26:
 - **Changing the document clears the uploads**, so a licence's front is never kept as a passport's photo page.
 
 ## Slice 2.7: Documents
-- **The checklist follows the entity type:** every business uploads a certificate of incorporation, proof of address, ownership chart and business bank statement; a fintech also uploads its regulatory licence. Other types show the licence as "Not needed", as on the canvas (OnbS6Docs). The spec names no other difference, so none is made. One table in `domain/documents` lists every entity type, so a new type won't compile until it says what it needs.
+- **The checklist follows the entity type:** every business uploads a certificate of incorporation, proof of address, ownership chart and business bank statement; a fintech also uploads its regulatory licence. Other types show the licence as "Not needed", as on the canvas (OnbS6Docs). The spec names no other difference, so none is made. One table in `domain/onboarding/documents` lists every entity type, so a new type won't compile until it says what it needs.
 - **Changing the entity type saves Documents again against the new checklist:** becoming a fintech adds the licence, so a complete section is In progress again; a fintech that becomes a company keeps no licence.
-- **Files are kept as a name, size and upload date**, never their contents, with the same file rule as Verify your identity (`domain/uploads`). A document left off the checklist isn't kept.
+- **Files are kept as a name, size and upload date**, never their contents, with the same file rule as Verify your identity (`domain/onboarding/uploads`). A document left off the checklist isn't kept.
 - **The upload is simulated in the page:** it counts up for about a second, with a progress bar and Cancel, so the board's in-progress state can be shown; only then is the file saved.
 - **Mu Trading starts with no documents**, as on the overview board, which the first journey starts from. The Documents board shows a moment partway through it.
 
@@ -215,7 +215,7 @@ Decided 21/12/26:
 - **The declarations are saved like any section:** each tick autosaves, and Section 7 is Complete once all three are confirmed. Submitting needs all seven sections Complete, the overview's rule, so "Submit application" works the same from the overview and from Section 7.
 - **Section 7 shows its summary whatever is done:** the board's line "Shown here once every section is complete" is left out of the intro. Before then, each card's status says what's left and Submit says "Complete all sections to submit".
 - **`POST /applications/:id/submit` answers 422 naming the sections that aren't complete**, and 409 once the application is with compliance. It marks the application Submitted and records when; sections count as finished then, unless they already were.
-- **An entity's status follows its application's** whenever the application is saved, from one table in `domain/application-saves`. The contract's entity statuses gain Submitted, which the spec lists for entities in onboarding.
+- **An entity's status follows its application's** whenever the application is saved, from one table in `domain/onboarding/application-saves`. The contract's entity statuses gain Submitted, which the spec lists for entities in onboarding.
 - **The proof of address shows its upload date**, not "dated" as on the board: the app keeps a file's name, size and upload date, never what the document says.
 - **Section pages have no read-only view yet:** once submitted, the overview's cards say View, but a section page still shows its form. A change there is refused (409) and the save bar says it couldn't be saved. Closed in slice 2.9: section pages are read only once submitted.
 

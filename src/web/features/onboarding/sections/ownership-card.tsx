@@ -2,7 +2,7 @@ import { CircleAlert } from 'lucide-react'
 import { formatList } from '@/web/lib/format'
 import { useId, type Ref } from 'react'
 import type { ApplicationPerson } from '@/contract'
-import { ownershipTotal, personName } from '@/domain/people'
+import { ownershipTotal, personName } from '@/domain/onboarding/people'
 import { cn } from '@/web/lib/utils'
 
 /**

@@ -1,9 +1,9 @@
-import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/domain/applications'
+import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Application, type ApplicationPerson } from '@/contract'
-import { personName } from '@/domain/people'
+import { personName } from '@/domain/onboarding/people'
 import type { AvatarTone } from '@/web/components/avatar'
 import { formatDate, initialsOf, plural } from '@/web/lib/format'
-import { workingDaysSince } from '@/domain/working-days'
+import { workingDaysSince } from '@/domain/compliance/working-days'
 import { required } from '../required'
 
 /** How long compliance usually takes, from the spec's "usually within 2 working days". */

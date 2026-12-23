@@ -3,7 +3,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/component
 import { Flag } from '@/web/components/flag'
 import { Input } from '@/web/components/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
-import { DIALLING_CODES } from '@/domain/countries'
+import { DIALLING_CODES } from '@/domain/onboarding/countries'
 
 /** A flag and its code; the list adds the country, the closed box (104px on the boards) has room for the code only. */
 function DiallingCode({ code, withCountry = false }: { code: string; withCountry?: boolean }) {

@@ -1,5 +1,5 @@
 import { DocumentsAnswers, type DocumentField, type EntityKind, type SectionStatus } from '@/contract'
-import type { FieldProblem } from './field-problem'
+import type { FieldProblem } from '../field-problem'
 import { fileProblems } from './uploads'
 
 /** A new application's: nothing uploaded. */

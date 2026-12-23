@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Country, EntityKind, RiskRating, type QueueItem } from '@/contract'
-import { inTab, withinDays, type QueueTab } from '@/domain/compliance-queue'
+import { inTab, withinDays, type QueueTab } from '@/domain/compliance/queue'
 
 export const TABS: QueueTab[] = ['unassigned', 'mine', 'review', 'client', 'decided']
 

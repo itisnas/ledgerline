@@ -8,7 +8,7 @@ import {
   type Service,
   type ServiceStatus,
 } from '@/contract'
-import { healthAt } from '@/domain/demo-controls'
+import { healthAt } from '@/domain/account/demo-controls'
 import { saveHealth, storedHealth } from './store/demo'
 import { random } from './random'
 import { problem, unavailable } from './responses'

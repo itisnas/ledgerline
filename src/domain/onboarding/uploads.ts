@@ -1,5 +1,5 @@
 import { MAX_UPLOAD_BYTES, type UploadedFile } from '@/contract'
-import type { FieldProblem } from './field-problem'
+import type { FieldProblem } from '../field-problem'
 
 /** Checked by name, as the demo keeps no contents to sniff. */
 export const UPLOAD_TYPES = ['.jpg', '.jpeg', '.png', '.pdf']

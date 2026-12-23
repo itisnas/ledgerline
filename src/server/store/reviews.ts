@@ -1,4 +1,4 @@
-import { newReview } from '@/domain/compliance-queue'
+import { newReview } from '@/domain/compliance/queue'
 import { read, write } from './db'
 
 /**

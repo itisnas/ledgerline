@@ -1,7 +1,7 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
-import { sectionsPercent } from '@/domain/applications'
+import { sectionsPercent } from '@/domain/onboarding/applications'
 import { endpoints, type Entity } from '@/contract'
 
 /**

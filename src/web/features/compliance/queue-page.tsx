@@ -1,6 +1,6 @@
 import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import type { QueueItem } from '@/contract'
-import { inTab, SLA_DAYS, type QueueTab } from '@/domain/compliance-queue'
+import { inTab, SLA_DAYS, type QueueTab } from '@/domain/compliance/queue'
 import { meQuery } from '@/web/api/session'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'

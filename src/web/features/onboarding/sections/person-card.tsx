@@ -4,8 +4,8 @@ import { useId, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
-import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/id-checks'
-import { personName } from '@/domain/people'
+import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/onboarding/id-checks'
+import { personName } from '@/domain/onboarding/people'
 import {
   AlertDialog,
   AlertDialogContent,

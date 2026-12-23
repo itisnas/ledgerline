@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationsQuery } from '../api'
-import { isOpen, type OpenApplication, type OpenStatus } from '@/domain/applications'
+import { isOpen, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
 import { CountBadge } from '@/web/components/badges'
 import { NewEntityButton } from '../new-entity-button'
 import { PageHeader } from '@/web/components/page-header'

@@ -1,5 +1,5 @@
 import { useStore } from '@tanstack/react-form'
-import { CODE_PROBLEM, isVerificationCode } from '@/domain/accounts'
+import { CODE_PROBLEM, isVerificationCode } from '@/domain/account/accounts'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { errorsByField } from '@/web/components/form-context'
 

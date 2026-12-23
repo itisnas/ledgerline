@@ -1,6 +1,6 @@
 import { endpoints, type Me, type QueueItem } from '@/contract'
-import { assigned, claimed, isLead } from '@/domain/case-assignment'
-import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance-queue'
+import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
+import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { latency, route, routeWithBody } from '../http'
 import { staffOnly } from '../guards'
 import { problem } from '../responses'

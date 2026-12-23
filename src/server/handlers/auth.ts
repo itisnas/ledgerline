@@ -1,5 +1,5 @@
 import { endpoints, type MfaChallenge } from '@/contract'
-import { isRightPassword } from '@/domain/accounts'
+import { isRightPassword } from '@/domain/account/accounts'
 import { codeProblem } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'

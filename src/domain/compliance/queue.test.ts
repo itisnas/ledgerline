@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { QueueItem } from '@/contract'
-import { ageTone, inTab, overviewStats, timeInQueue, type QueueTab } from './compliance-queue'
+import { ageTone, inTab, overviewStats, timeInQueue, type QueueTab } from './queue'
 
 const NOW = new Date('2026-12-15T12:00:00Z')
 const NADIA = 'Nadia Karim'

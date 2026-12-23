@@ -4,7 +4,7 @@ import type { Application, ApplicationSection } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '../section-list'
-import { isEditable, openRequests } from '@/domain/applications'
+import { isEditable, openRequests } from '@/domain/onboarding/applications'
 import { SECTION_ACTION, VIEW_ACTION } from '../overview-copy'
 
 /** What compliance asked of the section, while it's still open. */

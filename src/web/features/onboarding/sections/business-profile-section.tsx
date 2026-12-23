@@ -16,7 +16,7 @@ import {
   businessProfileProblems,
   changedBusinessProfile,
   type BusinessProfileField,
-} from '@/domain/business-profile'
+} from '@/domain/onboarding/business-profile'
 import {
   Country,
   Currency,
@@ -29,7 +29,7 @@ import {
   type BusinessProfileAnswers,
 } from '@/contract'
 import type { PickOption } from '@/web/components/multi-pick'
-import { COUNTRIES } from '@/domain/countries'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { currencyFlag } from '@/web/lib/money'
 import { ChipsQuestion, DescriptionAnswer, PickQuestion, PurposeCards } from './business-profile-fields'
 import { ErrorSummary } from './error-summary'

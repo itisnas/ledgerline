@@ -10,9 +10,9 @@ import {
   type Industry,
   type SectionStatus,
 } from '@/contract'
-import { newDraft, ONBOARDING_CONTACT } from '@/domain/applications'
-import { ALL_DECLARED, NO_DECLARATIONS } from '@/domain/declarations'
-import { NO_DOCUMENTS } from '@/domain/documents'
+import { newDraft, ONBOARDING_CONTACT } from '@/domain/onboarding/applications'
+import { ALL_DECLARED, NO_DECLARATIONS } from '@/domain/onboarding/declarations'
+import { NO_DOCUMENTS } from '@/domain/onboarding/documents'
 import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
 import { DECIDED_ELSEWHERE, OTHER_CLIENTS_ID, type DecidedElsewhere } from './other-clients'

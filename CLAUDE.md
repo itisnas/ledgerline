@@ -22,8 +22,10 @@ cross layers.
 - `src/contract`: the API's shapes and endpoints (zod), one file per area. Imports nothing else.
 - `src/domain`: business rules, as pure functions over the contract: validation, statuses, what
   a change does. No HTTP, storage, React or framework. A rule changes here, and only here. One
-  module per area (`id-checks`, `company-details`…); `application-saves` puts a section's result
-  into its application.
+  folder per product area (`onboarding`, `compliance`, `account`), one module per concern
+  inside it (`onboarding/id-checks`, `compliance/queue`…), imported by path with no `index.ts`;
+  `field-problem`, which every area uses, stays at the root. `onboarding/application-saves` puts
+  a section's result into its application.
 - `src/server`: the mock backend (MSW). `handlers/` turn requests into domain calls and answers,
   one file per area, never importing each other; `guards.ts` holds the checks they share.
   `store/` holds the database and the only code that reads or writes it; `seeds/` the demo data.

@@ -6,7 +6,7 @@ import {
   type PersonDetails,
   type SectionStatus,
 } from '@/contract'
-import type { FieldProblem } from './field-problem'
+import type { FieldProblem } from '../field-problem'
 
 export type PersonField = keyof PersonDetails
 

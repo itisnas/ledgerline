@@ -7,7 +7,7 @@ import {
   type IdCheckStatus,
   type SectionStatus,
 } from '@/contract'
-import type { FieldProblem } from './field-problem'
+import type { FieldProblem } from '../field-problem'
 import { FAILURE, pendingCheckFrom, type CheckOptions, type PendingCheck } from './id-checks'
 import { fileProblems } from './uploads'
 

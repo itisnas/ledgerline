@@ -14,7 +14,12 @@ import {
 import { useId } from 'react'
 import { apiClient } from '@/web/api/client'
 import { BusinessKind, endpoints, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
-import { applicableAnswers, changedAnswers, entityTypeProblems, type EntityTypeField } from '@/domain/entity-type'
+import {
+  applicableAnswers,
+  changedAnswers,
+  entityTypeProblems,
+  type EntityTypeField,
+} from '@/domain/onboarding/entity-type'
 import { FieldError } from '@/web/components/field'
 import { withForm } from '@/web/components/form'
 import { useBoundField } from '@/web/components/form-context'

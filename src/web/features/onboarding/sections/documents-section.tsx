@@ -2,7 +2,12 @@ import { FileText } from 'lucide-react'
 import { useMemo } from 'react'
 import { apiClient } from '@/web/api/client'
 import { DocumentField, endpoints, type Application, type DocumentsAnswers, type EntityKind } from '@/contract'
-import { applicableDocuments, changedDocuments, documentChecklist, documentProblems } from '@/domain/documents'
+import {
+  applicableDocuments,
+  changedDocuments,
+  documentChecklist,
+  documentProblems,
+} from '@/domain/onboarding/documents'
 import { DocumentRow, NotNeededRow, type DocumentCopy } from './document-row'
 import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'

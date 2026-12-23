@@ -21,9 +21,9 @@ import {
   answersForCountry,
   registeredDetails,
   type CompanyField,
-} from '@/domain/company-details'
+} from '@/domain/onboarding/company-details'
 import { endpoints, type Application, type CompanyDetailsAnswers, type Country } from '@/contract'
-import { COUNTRIES } from '@/domain/countries'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { Checkbox } from '@/web/components/checkbox'
 import { withForm } from '@/web/components/form'
 import { fieldErrorOf, useBoundField } from '@/web/components/form-context'
