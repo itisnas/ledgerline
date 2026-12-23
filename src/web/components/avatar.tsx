@@ -3,11 +3,15 @@ import { cn } from '@/web/lib/utils'
 
 export type AvatarTone = 'primary' | 'neutral' | 'warning' | 'compliance'
 
+/**
+ * The initial's colour is important: a highlighted shadcn menu row recolours everything inside it, which would hide
+ * the initial in its circle.
+ */
 const TONE: Record<AvatarTone, string> = {
-  primary: 'bg-primary-fill text-on-primary',
-  neutral: 'bg-neutral-bg text-neutral',
-  warning: 'bg-warning-bg text-warning',
-  compliance: 'bg-primary-text text-on-primary',
+  primary: 'bg-primary-fill text-on-primary!',
+  neutral: 'bg-neutral-bg text-neutral!',
+  warning: 'bg-warning-bg text-warning!',
+  compliance: 'bg-primary-text text-on-primary!',
 }
 
 type AvatarProps = {

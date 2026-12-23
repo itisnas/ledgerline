@@ -6,7 +6,7 @@ import { ANDREW_ID, SAM_ID } from './user-ids'
 export const SEED_USERS: Me[] = [
   { id: ANDREW_ID, name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
   { id: 'u-nadia', name: 'Nadia Karim', email: DEMO_EMAIL.nadia, kind: 'compliance', title: 'Compliance lead' },
-  { id: 'u-owen', name: 'Owen Price', email: 'owen@ledgerline.io', kind: 'compliance', title: 'Compliance analyst' },
+  { id: 'u-owen', name: 'Owen Price', email: DEMO_EMAIL.owen, kind: 'compliance', title: 'Compliance analyst' },
   { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },
 ]
 

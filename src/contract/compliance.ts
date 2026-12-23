@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ApplicationStatus, EntityKind } from './applications'
 import { Country } from './onboarding'
+import { StaffTitle } from './session'
 import { IsoDateTime } from './shared'
 
 export const RiskRating = z
@@ -34,3 +35,11 @@ export const QueueItem = z
   })
   .describe('A submitted application as the compliance queue lists it.')
 export type QueueItem = z.infer<typeof QueueItem>
+
+export const Reviewer = z
+  .object({ name: z.string(), title: StaffTitle })
+  .describe('A member of the compliance team, who can be given a case.')
+export type Reviewer = z.infer<typeof Reviewer>
+
+export const AssignRequest = z.object({ reviewer: z.string().describe('The reviewer’s name, as `Reviewer.name`.') })
+export type AssignRequest = z.infer<typeof AssignRequest>

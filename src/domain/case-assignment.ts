@@ -1,0 +1,29 @@
+import type { Application, QueueItem, StaffTitle } from '@/contract'
+import { isOpen } from './applications'
+
+/** Only a lead hands work to others (spec: compliance console, roles). */
+export const isLead = (title: StaffTitle | undefined) => title === 'Compliance lead'
+
+/** Waiting for a reviewer to claim it. */
+export const isUnclaimed = (item: Application | QueueItem) => item.status === 'Submitted' && !item.reviewer
+
+/** In review with `reviewer` from `at`; 'decided' once it has a decision, 'taken' once someone else has it. */
+export function claimed<A extends Application>(application: A, reviewer: string, at: string): A | 'decided' | 'taken' {
+  if (!isOpen(application)) return 'decided'
+  if (!isUnclaimed(application)) return 'taken'
+
+  return { ...application, status: 'In review', reviewer, reviewStartedAt: at }
+}
+
+/**
+ * With `reviewer` now. An unclaimed case goes into review from `at`; one in review, or waiting on the client, keeps
+ * its status. 'decided' once it has a decision.
+ */
+export function assigned<A extends Application>(application: A, reviewer: string, at: string): A | 'decided' {
+  if (!isOpen(application)) return 'decided'
+
+  const assignedOne = { ...application, reviewer }
+  if (application.status !== 'Submitted') return assignedOne
+
+  return { ...assignedOne, status: 'In review', reviewStartedAt: at }
+}

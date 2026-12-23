@@ -20,6 +20,7 @@ export const DEMO_PASSWORD = 'demo1234'
 export const DEMO_EMAIL = {
   andrew: 'andrew@acmecorp.co.uk',
   nadia: 'nadia@ledgerline.io',
+  owen: 'owen@ledgerline.io',
   sam: 'sam@northlightstudio.co.uk',
 }
 

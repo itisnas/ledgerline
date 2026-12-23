@@ -1,9 +1,11 @@
 import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
+import { ALL_DECLARED } from '@/domain/declarations'
+import { finishMuSections } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
-import { reset } from '../store/db'
+import { read, reset } from '../store/db'
 import { handlers } from './index'
 
 const server = setupServer(...handlers)
@@ -13,6 +15,30 @@ afterAll(() => server.close())
 beforeEach(() => reset())
 
 const getQueue = () => apiClient.get(endpoints.complianceQueue)
+
+const claim = (id: string) => apiClient.send(endpoints.claimApplication, undefined, { params: { id } })
+
+const assign = (id: string, reviewer: string) =>
+  apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id } })
+
+/** The status an API call answers with when it fails, or undefined if it succeeds. */
+const failure = (call: Promise<unknown>) =>
+  call.then(
+    () => undefined,
+    (error: ApiError) => error.status,
+  )
+
+/** The application's entity, as its client's dashboard shows it. */
+const entityOf = (id: string) => read().entities.find((entity) => entity.id === id)
+
+/** Andrew sends Mu Trading to compliance, as in Journey 1. */
+async function submitMu() {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  await signInAs(DEMO_EMAIL.andrew)
+  await finishMuSections()
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
+  await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+}
 
 describe('GET /compliance/queue', () => {
   it('is for compliance staff: a client gets 403', async () => {
@@ -71,5 +97,167 @@ describe('GET /compliance/queue', () => {
     const monthAgo = Date.parse('2026-11-15T12:00:00Z')
     expect(queue.filter((item) => item.decidedAt && Date.parse(item.decidedAt) >= monthAgo)).toHaveLength(15)
     expect(queue.map((item) => item.status)).not.toContain('Draft')
+  })
+})
+
+describe('a newly submitted application', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('joins the queue as soon as its client submits it, unassigned', async () => {
+    // Arrange
+    await submitMu()
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const queue = await getQueue()
+
+    // Assert
+    const mu = queue.find((item) => item.id === 'mu')
+    expect(mu?.status).toBe('Submitted')
+    expect(mu?.reviewer).toBeUndefined()
+  })
+})
+
+describe('GET /compliance/reviewers', () => {
+  it('lists the compliance team with their roles', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const reviewers = await apiClient.get(endpoints.complianceReviewers)
+
+    // Assert
+    expect(reviewers).toEqual([
+      { name: 'Nadia Karim', title: 'Compliance lead' },
+      { name: 'Owen Price', title: 'Compliance analyst' },
+    ])
+  })
+
+  it('is for compliance staff: a client gets 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const status = await failure(apiClient.get(endpoints.complianceReviewers))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+})
+
+describe('POST /compliance/applications/:id/claim', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('puts an unassigned case in review with whoever claims it', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const item = await claim('omicron')
+
+    // Assert
+    expect(item).toMatchObject({ entityName: 'Omicron Freight', status: 'In review', reviewer: 'Owen Price' })
+  })
+
+  it('moves the client’s side too: their entity is In review', async () => {
+    // Arrange
+    await submitMu()
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    await claim('mu')
+
+    // Assert
+    expect(entityOf('mu')?.status).toBe('In review')
+  })
+
+  it('refuses a case someone has already claimed with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(claim('rho'))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
+  it('refuses a decided case with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(claim('nu'))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
+  it('answers 404 for an application compliance can’t see', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(claim('mu'))
+
+    // Assert
+    expect(status).toBe(404)
+  })
+
+  it('is for compliance staff: a client gets 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const status = await failure(claim('omicron'))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+})
+
+describe('POST /compliance/applications/:id/assign', () => {
+  it('lets a lead give an unassigned case to a reviewer: in review with them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const item = await assign('sigma', 'Owen Price')
+
+    // Assert
+    expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'In review', reviewer: 'Owen Price' })
+  })
+
+  it('refuses an analyst with 403: only leads assign', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(assign('sigma', 'Owen Price'))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+
+  it('refuses someone not on the compliance team with 422', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(assign('sigma', 'Andrew Mensah'))
+
+    // Assert
+    expect(status).toBe(422)
+  })
+
+  it('refuses a decided case with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(assign('nu', 'Owen Price'))
+
+    // Assert
+    expect(status).toBe(409)
   })
 })

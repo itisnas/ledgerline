@@ -5,16 +5,19 @@ import { IsoDateTime, Service, ServiceStatus } from './shared'
 export const UserKind = z.enum(['client', 'compliance'])
 export type UserKind = z.infer<typeof UserKind>
 
+/** Ledgerline's compliance roles: a lead can do all an analyst can, and also assign work (spec: compliance console). */
+export const StaffTitle = z.enum(['Compliance lead', 'Compliance analyst'])
+export type StaffTitle = z.infer<typeof StaffTitle>
+
 export const Me = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
   phone: z.string().optional(),
   kind: UserKind,
-  title: z
-    .string()
-    .optional()
-    .describe('Shown after the name in the avatar menu of the compliance console, e.g. "Compliance lead".'),
+  title: StaffTitle.optional().describe(
+    'Compliance staff only. Shown after the name in the avatar menu of the compliance console.',
+  ),
 })
 
 export type Me = z.infer<typeof Me>

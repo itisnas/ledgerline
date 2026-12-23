@@ -1,4 +1,4 @@
-import type { Me } from '@/contract'
+import type { Me, Reviewer } from '@/contract'
 import { sameEmail } from '@/domain/accounts'
 import { read, write } from './db'
 
@@ -18,6 +18,11 @@ export function addUser(user: Me) {
   write((db) => {
     db.users.push(user)
   })
+}
+
+/** The compliance team: everyone with a compliance title. */
+export function reviewers(): Reviewer[] {
+  return read().users.flatMap(({ name, title }) => (title ? [{ name, title }] : []))
 }
 
 export function currentUser(): Me | undefined {
