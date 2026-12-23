@@ -1,3 +1,4 @@
+import type { RiskRating } from '@/contract'
 // Every status uses exactly one colour, everywhere it appears (spec, "Status colours").
 export type Tone = 'success' | 'info' | 'warning' | 'danger' | 'neutral'
 
@@ -62,3 +63,6 @@ export function statusesWithTone(tone: Tone): Status[] {
 
   return all.filter((status) => STATUS_TONE[status] === tone)
 }
+
+/** A risk rating's tone, wherever it shows: its meter and its badge. */
+export const RISK_TONE: Record<RiskRating, Tone> = { Low: 'success', Medium: 'warning', High: 'danger' }

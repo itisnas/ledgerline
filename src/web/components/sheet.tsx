@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { SheetContent as ShadcnContent, SheetTitle as ShadcnTitle } from '@/web/components/ui/sheet'
 import { cn } from '@/web/lib/utils'
 
-export { Sheet, SheetTrigger } from '@/web/components/ui/sheet'
+export { Sheet, SheetClose, SheetTrigger } from '@/web/components/ui/sheet'
 
 /** shadcn's sheet as a raised panel; its close button sits plain in the corner. Set the width with data-[side=…]:w-…. */
 export function SheetContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {

@@ -10,11 +10,15 @@ function rootCrumb(entity: ShellEntity | undefined, trail?: Trail): Crumb {
   return { label: 'All entities', link: linkOptions({ to: '/' }) }
 }
 
-/** "Compliance", then the console page: the canvas's "Compliance / Overview". */
-export function consoleBreadcrumb(title: string | undefined): Crumb[] {
+/**
+ * "Compliance", then the page it sits under if any, then the console page: the canvas's "Compliance / Overview" or
+ * "Compliance / Applications / Kappa Logistics".
+ */
+export function consoleBreadcrumb(title: string | undefined, parent?: Crumb): Crumb[] {
   const root = { label: 'Compliance', link: linkOptions({ to: '/compliance' }) }
+  if (!title) return [root]
 
-  return title ? [root, { label: title }] : [root]
+  return parent ? [root, parent, { label: title }] : [root, { label: title }]
 }
 
 /**

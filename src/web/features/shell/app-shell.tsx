@@ -26,6 +26,7 @@ type ShellProps = {
   card?: Card
   crumbs: Crumb[]
   trail?: Trail
+  fillsPanel?: boolean
   /**
    * The loading shell, which the real one replaces: its main area is marked busy, and the card, Demo and
    * avatar only show (with the signed-in name, once known), as anything opened in them would close.
@@ -34,7 +35,7 @@ type ShellProps = {
   children?: ReactNode
 }
 
-function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, children }: ShellProps) {
+function Shell({ inConsole, entity, entityId, card, crumbs, trail, fillsPanel, loading, children }: ShellProps) {
   const sidebar = useSidebar()
   const renderSidebar = (onNavigate?: () => void) => (
     <Sidebar
@@ -62,20 +63,26 @@ function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, chil
           renderSidebar()
         )}
         {/* With the sidebar collapsed, the page keeps its full width and its content and footer clear the floating rail
-            (it sits below the top bar). */}
-        <div id="page" className={cn('app-panel', sidebar.mode === 'rail' && '[&>:is(main,footer)]:ps-23')}>
+            (it sits below the top bar). A page that fills the panel clears it itself, by the sidebar mode named here. */}
+        <div
+          id="page"
+          data-sidebar={sidebar.mode}
+          className={cn('app-panel', sidebar.mode === 'rail' && !fillsPanel && '[&>:is(main,footer)]:ps-23')}
+        >
           <TopBar inConsole={inConsole} crumbs={crumbs} entity={entity} still={loading} sidebar={sidebar} />
           <ActionBarHost>
             <main
               aria-busy={loading ? true : undefined}
               aria-label={loading ? 'Loading Ledgerline' : undefined}
-              className="mx-auto flex w-full max-w-360 flex-1 flex-col gap-6 p-6"
+              className={cn('flex w-full flex-1 flex-col', !fillsPanel && 'mx-auto max-w-360 gap-6 p-6')}
             >
               {children}
             </main>
-            <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">
-              Portfolio recreation. All data is fictional.
-            </footer>
+            {!fillsPanel && (
+              <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">
+                Portfolio recreation. All data is fictional.
+              </footer>
+            )}
           </ActionBarHost>
         </div>
       </div>
@@ -127,10 +134,10 @@ export function AppShell({ entity, children }: { entity?: ShellEntity; children:
 
 /** The Compliance console's shell, for Ledgerline staff (spec: Compliance shell). */
 export function ConsoleShell({ children }: { children: ReactNode }) {
-  const { title } = useRouteMeta()
+  const { title, parent, fillsPanel } = useRouteMeta()
 
   return (
-    <Shell inConsole crumbs={consoleBreadcrumb(title)}>
+    <Shell inConsole crumbs={consoleBreadcrumb(title, parent)} fillsPanel={fillsPanel}>
       {children}
     </Shell>
   )
@@ -191,6 +198,7 @@ export function StartingShell() {
       card={cardOf(entity, entityId, entities)}
       crumbs={[]}
       trail={page?.options.staticData?.trail}
+      fillsPanel={page?.options.staticData?.fillsPanel}
       loading={{ name: me?.name }}
     >
       <PageLoading />

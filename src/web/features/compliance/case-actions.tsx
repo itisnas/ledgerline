@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Ellipsis, Eye } from 'lucide-react'
 import type { Me, QueueItem, Reviewer, StaffTitle } from '@/contract'
 import { isLead, isUnclaimed } from '@/domain/compliance/assignment'
 import { reviewsOf } from '@/domain/compliance/queue'
 import { Button } from '@/web/components/button'
+import { buttonVariants } from '@/web/components/button-variants'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
-import { IconTip } from '@/web/components/icon-tip'
 import { queueQuery, reviewersQuery, useAssign, useClaim } from './api'
 import { ReviewerAvatar } from './reviewer-avatar'
 
@@ -66,8 +67,7 @@ function CaseMenu({ item, me }: { item: QueueItem; me: Me }) {
         <Ellipsis aria-hidden="true" className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-62" aria-label={`Actions for ${item.entityName}`}>
-        {/* The review workspace arrives in slice 3.4. */}
-        <DropdownMenuItem disabled>
+        <DropdownMenuItem render={<Link to="/compliance/applications/$appId" params={{ appId: item.id }} />}>
           <Eye aria-hidden="true" className="size-4 text-ink-muted" />
           Open without claiming
         </DropdownMenuItem>
@@ -96,11 +96,14 @@ export function CaseActions({ item, me }: { item: QueueItem; me: Me }) {
 
   return (
     <span className="flex justify-end">
-      <IconTip label="The review workspace arrives in slice 3.4.">
-        <Button variant="tertiary" size="sm" disabled focusableWhenDisabled>
-          Open
-        </Button>
-      </IconTip>
+      <Link
+        to="/compliance/applications/$appId"
+        params={{ appId: item.id }}
+        aria-label={`Open ${item.entityName}`}
+        className={buttonVariants({ variant: 'tertiary', size: 'sm' })}
+      >
+        Open
+      </Link>
     </span>
   )
 }

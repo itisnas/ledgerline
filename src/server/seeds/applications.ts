@@ -439,11 +439,15 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     entityName: 'Kappa Logistics',
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
-    companyDetails: seededCompanyDetails('11208456', {
-      tradingName: 'Kappa Logistics',
-      website: 'https://kappalogistics.co.uk',
-      phoneNumber: '161 496 0457',
-    }),
+    companyDetails: {
+      ...seededCompanyDetails('11208456', {
+        tradingName: 'Kappa Logistics',
+        website: 'https://kappalogistics.co.uk',
+        phoneNumber: '161 496 0457',
+      }),
+      // Not the register's Unit 3: the mismatch the reviewer finds (canvas CmpEvidence).
+      registeredAddress: 'Unit 5, Trafford Park, Manchester, M17 1SN, United Kingdom',
+    },
     businessProfile: ukProfile(
       'We run same-day freight between warehouses in the North West.',
       'Logistics and transport',

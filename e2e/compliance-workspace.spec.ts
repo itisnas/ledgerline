@@ -1,0 +1,103 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { layoutShift, trackLayoutShift } from './support.ts'
+
+/** The presenter switches from Andrew's account to Nadia's, in the console. */
+async function openConsole(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Switch to Compliance console' }).click()
+  await expect(page).toHaveURL(/\/compliance$/)
+}
+
+/** Where an element is drawn; fails loudly when it isn't, so a layout check can't pass on nothing. */
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`${locator} is not on the page`)
+
+  return box
+}
+
+/** The page clears the floating rail by 92px (spec: App shell). */
+const RAIL_CLEARANCE = 92
+
+test('a reviewer opens an unclaimed case, claims it, and flags a field with a message to the client', async ({
+  page,
+}) => {
+  // Arrange
+  await openConsole(page)
+  await page.goto('/compliance/applications?tab=unassigned')
+  await page.getByRole('button', { name: 'More actions for Omicron Freight' }).click()
+  await page.getByRole('menuitem', { name: 'Open without claiming' }).click()
+  await page
+    .getByRole('navigation', { name: 'Review sections' })
+    .getByRole('link', { name: /Company details/ })
+    .click()
+  await expect(page.getByText('Unassigned. You can read it now; claim it to verify, flag and decide.')).toBeVisible()
+  await page.getByRole('button', { name: 'Claim' }).click()
+  await expect(page.getByRole('region', { name: 'Decision' })).toBeVisible()
+  await page.getByRole('group', { name: 'Check Phone' }).getByRole('button', { name: 'Flag' }).click()
+
+  // Act
+  await page.getByRole('textbox', { name: 'Message to the client' }).fill('Please give a number we can call.')
+  await page.getByRole('dialog', { name: 'Flag Phone' }).getByRole('button', { name: 'Flag' }).click()
+
+  // Assert
+  await expect(page.getByText('Please give a number we can call.')).toBeVisible()
+  await expect(
+    page.getByRole('navigation', { name: 'Review sections' }).getByRole('link', { name: /Company details/ }),
+  ).toContainText('Needs information')
+})
+
+test('the workspace opens without shifting its layout', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await trackLayoutShift(page)
+
+  // Act
+  await page.goto('/compliance/applications/kappa?section=company')
+  await expect(page.getByRole('list', { name: 'Fields' })).toBeVisible()
+
+  // Assert
+  expect(await layoutShift(page)).toBe(0)
+})
+
+test('on a wide screen the workspace fills the panel edge to edge, as the canvas does', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 2000, height: 1200 })
+  await openConsole(page)
+
+  // Act
+  await page.goto('/compliance/applications/kappa?section=company')
+
+  // Assert
+  const panel = await boxOf(page.getByRole('main'))
+  const start = await boxOf(page.getByRole('complementary', { name: 'Application' }))
+  const section = await boxOf(page.getByRole('region', { name: 'Company details' }))
+  const decision = await boxOf(page.getByRole('region', { name: 'Decision' }))
+  expect(start.x).toBe(panel.x)
+  expect(section.x + section.width).toBe(panel.x + panel.width)
+  expect(decision.width).toBe(panel.width)
+  await expect(page.getByText('Portfolio recreation. All data is fictional.')).toBeHidden()
+})
+
+test('with the sidebar collapsed to the rail, the workspace columns clear the rail and the decision bar spans the panel', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 2000, height: 1200 })
+  await openConsole(page)
+  await page.goto('/compliance/applications/kappa?section=company')
+
+  // Act
+  await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()
+
+  // Assert
+  const panel = await boxOf(page.getByRole('main'))
+  const start = await boxOf(page.getByRole('complementary', { name: 'Application' }))
+  const section = await boxOf(page.getByRole('region', { name: 'Company details' }))
+  const decision = await boxOf(page.getByRole('region', { name: 'Decision' }))
+  expect(start.x).toBe(panel.x + RAIL_CLEARANCE)
+  expect(section.x + section.width).toBe(panel.x + panel.width)
+  expect(decision.x).toBe(panel.x)
+  expect(decision.width).toBe(panel.width)
+})

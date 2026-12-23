@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Application } from './applications'
-import { AssignRequest, QueueItem, Reviewer } from './compliance'
+import { AssignRequest, CaseFile, ChecksRequest, QueueItem, Reviewer } from './compliance'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
 import {
@@ -304,6 +304,21 @@ export const endpoints = {
     path: '/compliance/queue',
     summary: 'Every submitted application, for the compliance console’s overview and queue. 403 for clients.',
     response: z.array(QueueItem),
+  } satisfies AnyEndpoint,
+  complianceCase: {
+    method: 'GET',
+    path: '/compliance/applications/:id',
+    summary:
+      'One case for the review workspace: the application, the checks on its fields and its company on the register. 404 for no submitted application; 403 for clients.',
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  checkFields: {
+    method: 'POST',
+    path: '/compliance/applications/:id/checks',
+    summary:
+      'Verify or flag fields; a field’s new check replaces its old one. 403 unless the signed-in reviewer holds the case; 409 once it is decided; 400 for a flag with no message.',
+    body: ChecksRequest,
+    response: CaseFile,
   } satisfies AnyEndpoint,
   complianceReviewers: {
     method: 'GET',

@@ -38,6 +38,7 @@ import { Route as EEntityIdUsersRouteImport } from './routes/e.$entityId/users'
 import { Route as AppOnboardingAppIdIndexRouteImport } from './routes/_app/onboarding.$appId.index'
 import { Route as AppOnboardingAppIdStepRouteImport } from './routes/_app/onboarding.$appId.$step'
 import { Route as AppOnboardingAppIdLiveRouteImport } from './routes/_app/onboarding.$appId.live'
+import { Route as ConsoleComplianceApplicationsAppIdRouteImport } from './routes/_console/compliance.applications_.$appId'
 import { Route as EEntityIdAccountsIndexRouteImport } from './routes/e.$entityId/accounts.index'
 import { Route as EEntityIdAccountsAccountIdRouteImport } from './routes/e.$entityId/accounts.$accountId'
 import { Route as EEntityIdInvoicesIndexRouteImport } from './routes/e.$entityId/invoices.index'
@@ -194,6 +195,12 @@ const AppOnboardingAppIdLiveRoute = AppOnboardingAppIdLiveRouteImport.update({
   path: '/onboarding/$appId/live',
   getParentRoute: () => AppRoute,
 } as any)
+const ConsoleComplianceApplicationsAppIdRoute =
+  ConsoleComplianceApplicationsAppIdRouteImport.update({
+    id: '/compliance/applications_/$appId',
+    path: '/compliance/applications/$appId',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
 const EEntityIdAccountsIndexRoute = EEntityIdAccountsIndexRouteImport.update({
   id: '/accounts/',
   path: '/accounts/',
@@ -268,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/e/$entityId/': typeof EEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
+  '/compliance/applications/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
   '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
   '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
   '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
@@ -305,6 +313,7 @@ export interface FileRoutesByTo {
   '/e/$entityId': typeof EEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
+  '/compliance/applications/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
   '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
   '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
   '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
@@ -346,6 +355,7 @@ export interface FileRoutesById {
   '/e/$entityId/': typeof EEntityIdIndexRoute
   '/_app/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/_app/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
+  '/_console/compliance/applications_/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
   '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
   '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
   '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
@@ -386,6 +396,7 @@ export interface FileRouteTypes {
     | '/e/$entityId/'
     | '/onboarding/$appId/$step'
     | '/onboarding/$appId/live'
+    | '/compliance/applications/$appId'
     | '/e/$entityId/accounts/$accountId'
     | '/e/$entityId/invoices/new'
     | '/e/$entityId/payments/bulk'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/e/$entityId'
     | '/onboarding/$appId/$step'
     | '/onboarding/$appId/live'
+    | '/compliance/applications/$appId'
     | '/e/$entityId/accounts/$accountId'
     | '/e/$entityId/invoices/new'
     | '/e/$entityId/payments/bulk'
@@ -463,6 +475,7 @@ export interface FileRouteTypes {
     | '/e/$entityId/'
     | '/_app/onboarding/$appId/$step'
     | '/_app/onboarding/$appId/live'
+    | '/_console/compliance/applications_/$appId'
     | '/e/$entityId/accounts/$accountId'
     | '/e/$entityId/invoices/new'
     | '/e/$entityId/payments/bulk'
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOnboardingAppIdLiveRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_console/compliance/applications_/$appId': {
+      id: '/_console/compliance/applications_/$appId'
+      path: '/compliance/applications/$appId'
+      fullPath: '/compliance/applications/$appId'
+      preLoaderRoute: typeof ConsoleComplianceApplicationsAppIdRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/e/$entityId/accounts/': {
       id: '/e/$entityId/accounts/'
       path: '/accounts'
@@ -789,6 +809,7 @@ interface ConsoleRouteChildren {
   ConsoleComplianceRequestsRoute: typeof ConsoleComplianceRequestsRoute
   ConsoleComplianceScreeningRoute: typeof ConsoleComplianceScreeningRoute
   ConsoleComplianceIndexRoute: typeof ConsoleComplianceIndexRoute
+  ConsoleComplianceApplicationsAppIdRoute: typeof ConsoleComplianceApplicationsAppIdRoute
 }
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
@@ -798,6 +819,8 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleComplianceRequestsRoute: ConsoleComplianceRequestsRoute,
   ConsoleComplianceScreeningRoute: ConsoleComplianceScreeningRoute,
   ConsoleComplianceIndexRoute: ConsoleComplianceIndexRoute,
+  ConsoleComplianceApplicationsAppIdRoute:
+    ConsoleComplianceApplicationsAppIdRoute,
 }
 
 const ConsoleRouteWithChildren =

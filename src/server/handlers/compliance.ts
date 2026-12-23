@@ -1,16 +1,18 @@
-import { endpoints, type Me, type QueueItem } from '@/contract'
+import { endpoints, type CaseFile, type FieldCheck, type Me, type QueueItem } from '@/contract'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
+import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
 import { latency, route, routeWithBody } from '../http'
 import { staffOnly } from '../guards'
 import { problem } from '../responses'
 import { allApplications, published, storeApplication } from '../store/applications'
 import type { StoredApplication } from '../store/db'
-import { reviewOf } from '../store/reviews'
+import { registeredCompany } from '../seeds/companies-house'
+import { reviewOf, storeChecks } from '../store/reviews'
 import { currentUser, reviewers } from '../store/users'
 
 /** Runs `then` for compliance staff with a submitted application; otherwise answers why not. */
-function withCase(id: string, then: (reviewer: Me, application: StoredApplication) => Response | QueueItem) {
+function withCase(id: string, then: (reviewer: Me, application: StoredApplication) => Response | QueueItem | CaseFile) {
   const refused = staffOnly()
   if (refused) return refused
 
@@ -29,6 +31,38 @@ function storeCase(changed: StoredApplication) {
   if (!isSubmitted(stored)) throw new Error(`${changed.id} left the queue while being stored`)
 
   return queueItem(stored, reviewOf(changed.id))
+}
+
+/** Staff see the application without its owner's account, and its company as the register has it. */
+function caseFile(application: StoredApplication): CaseFile {
+  const shown = published(application)
+  if (!isSubmitted(shown)) throw new Error(`${application.id} is open in the workspace but was never submitted`)
+
+  const review = reviewOf(application.id)
+
+  return {
+    item: queueItem(shown, review),
+    application: shown,
+    checks: review.checks,
+    register: registeredCompany(application.companyDetails.companyNumber),
+  }
+}
+
+const CHECKS_REFUSED: Record<Refusal, { status: number; title: string }> = {
+  'not yours': { status: 403, title: 'Claim this case to verify and flag it' },
+  decided: { status: 409, title: 'This case is decided' },
+}
+
+function recordChecks(reviewer: Me, application: StoredApplication, checks: FieldCheck[]) {
+  const refusal = checksRefusal(application, reviewer.name)
+  if (refusal) return problem(CHECKS_REFUSED[refusal].status, CHECKS_REFUSED[refusal].title)
+
+  const unknown = unknownFields(application, checks)
+  if (unknown.length) return problem(400, `No such field: ${unknown.join(', ')}`)
+
+  storeChecks(application.id, withChecks(reviewOf(application.id).checks, checks))
+
+  return caseFile(application)
 }
 
 function claim(reviewer: Me, application: StoredApplication) {
@@ -64,6 +98,18 @@ export const complianceHandlers = [
       .filter(isSubmitted)
       .map((application) => queueItem(application, reviewOf(application.id)))
       .sort(bySubmission)
+  }),
+
+  route(endpoints.complianceCase, async ({ id }) => {
+    await latency('critical')
+
+    return withCase(id, (_reviewer, application) => caseFile(application))
+  }),
+
+  routeWithBody(endpoints.checkFields, async ({ checks }, { id }) => {
+    await latency()
+
+    return withCase(id, (reviewer, application) => recordChecks(reviewer, application, checks))
   }),
 
   route(endpoints.complianceReviewers, async () => {
