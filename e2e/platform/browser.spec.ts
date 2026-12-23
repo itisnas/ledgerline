@@ -23,3 +23,17 @@ test('the site publishes its API as an OpenAPI document', async ({ page }) => {
   expect(document.openapi).toBe('3.1.0')
   expect(Object.keys(document.paths)).toContain('/entities')
 })
+
+test('going offline shows the banner; coming back shows the toast', async ({ page, context }) => {
+  // Arrange
+  await page.goto('/e/acme/payments')
+  await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByRole('status', { name: 'Connection' })).toContainText('You’re offline.')
+
+  // Act
+  await context.setOffline(false)
+
+  // Assert
+  await expect(page.getByText('You’re back online')).toBeVisible()
+})

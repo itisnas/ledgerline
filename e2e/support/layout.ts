@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 declare global {
   interface Window {
@@ -24,6 +24,20 @@ export async function trackLayoutShift(page: Page) {
 }
 
 export const layoutShift = (page: Page) => page.evaluate(() => window.__layoutShift)
+
+/** No layout shift so far, once any late layout work has had its chance to move something. */
+export async function expectNoLayoutShift(page: Page) {
+  await page.waitForTimeout(500)
+  expect(await layoutShift(page)).toBe(0)
+}
+
+/** Where an element is drawn; fails loudly when it isn't, so a layout check can't pass on nothing. */
+export async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox()
+  if (!box) throw new Error(`${locator} is not on the page`)
+
+  return box
+}
 
 /** The colour on screen at one point, as `rgb(r, g, b)`: what the user sees there, read from a screenshot. */
 export async function colourAt(page: Page, x: number, y: number) {
@@ -122,31 +136,4 @@ export function expectRowsAligned(panelName: string, placeholders: Band[], lines
   for (const [i, line] of lines.entries()) {
     expect(Math.abs(middle(line) - middle(placeholders[i])), `${panelName}, row ${i + 1}`).toBeLessThanOrEqual(1)
   }
-}
-
-/** Andrew answers compliance's two requests for Lambda Pay: a new proof of address, and Daniel Osei's details saved. */
-export async function answerLambdasRequests(page: Page) {
-  await page.goto('/onboarding/lambda')
-  const requests = page.getByRole('region', { name: 'Requests from compliance' })
-  await requests.getByRole('link', { name: 'Go to Documents' }).click()
-  await page.getByRole('button', { name: 'Remove utility-bill.pdf' }).click()
-  await page
-    .getByLabel('Upload proof of address')
-    .setInputFiles({ name: 'new-utility-bill.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a scan') })
-  await expect(page.getByRole('button', { name: 'Remove new-utility-bill.pdf' })).toBeVisible()
-  await page.getByRole('button', { name: 'Save and exit' }).click()
-  await requests.getByRole('link', { name: 'Go to People' }).click()
-  await page.getByRole('button', { name: 'More for Daniel Osei' }).click()
-  await page.getByRole('menuitem', { name: 'Edit' }).click()
-  await page.getByRole('dialog', { name: 'Edit Daniel Osei' }).getByRole('button', { name: 'Save changes' }).click()
-  await page.getByRole('link', { name: 'Back to application overview' }).click()
-}
-
-/** Andrew sends Lambda Pay back to compliance from its overview. */
-export async function resubmitLambda(page: Page) {
-  await page.getByRole('button', { name: 'Resubmit application' }).click()
-  await page
-    .getByRole('alertdialog', { name: 'Resubmit Lambda Pay’s application?' })
-    .getByRole('button', { name: 'Resubmit application' })
-    .click()
 }

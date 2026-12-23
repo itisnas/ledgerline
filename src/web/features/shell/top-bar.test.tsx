@@ -1,12 +1,13 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { reset } from '@/server/store/db'
+import { saveHealth } from '@/server/store/demo'
 import { Toaster } from '@/web/components/toaster'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -87,5 +88,65 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
     // Assert
     expect(await screen.findByText('We couldn’t sign you out. Try again.')).toBeDefined()
     expect(screen.queryByText('Sign-in page')).toBeNull()
+  })
+})
+
+describe('Connection banner, as the presenter breaks the backend from Demo controls', () => {
+  const banner = () => screen.getByRole('status', { name: 'Connection' })
+
+  const WARNINGS: [string, DemoHealth][] = [
+    [
+      'Payments are temporarily unavailable. Everything else is working.',
+      { mode: 'partial', partialService: 'payments', schedule: null },
+    ],
+    ['Some services are running slowly.', { mode: 'degraded', partialService: 'fx', schedule: null }],
+  ]
+
+  it.each(WARNINGS)('warns “%s”', async (message, health) => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    saveHealth(health)
+
+    // Act
+    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+
+    // Assert
+    await waitFor(() => expect(banner().textContent).toBe(message))
+  })
+
+  it('says it can’t reach Ledgerline when the health check fails, and counts down to the next try', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    server.use(http.get(api(endpoints.health.path), () => HttpResponse.error()))
+
+    // Act
+    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+
+    // Assert
+    await waitFor(() => expect(banner().textContent).toMatch(/^We can’t reach Ledgerline right now\./))
+    await waitFor(() => expect(banner().textContent).toMatch(/Retrying in \d+s…/))
+  })
+
+  it('Retry now checks the backend again at once', async () => {
+    // Arrange: a backend that can't be reached, counting how often it is asked.
+    let checks = 0
+    server.use(
+      http.get(api(endpoints.health.path), () => {
+        checks += 1
+        return HttpResponse.error()
+      }),
+    )
+    await signInAs(DEMO_EMAIL.andrew)
+    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+    const retry = await within(await screen.findByRole('status', { name: 'Connection' })).findByRole('button', {
+      name: 'Retry now',
+    })
+    const before = checks
+
+    // Act
+    await userEvent.click(retry)
+
+    // Assert
+    await waitFor(() => expect(checks).toBeGreaterThan(before))
   })
 })
