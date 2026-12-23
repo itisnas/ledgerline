@@ -255,3 +255,11 @@ Decided 21/12/26:
 - **Imports, checked by lint:** shared code never imports a feature. A feature reaches another only through that feature's `index.ts`, which lists just what others use (onboarding's New entity button and start action, the shell's entity type, Demo controls); never by its files' paths or a relative path. A feature's own files import each other by relative path.
 - **Routes import a feature's files directly,** not its index, and lint doesn't limit which: an index's every export lands in the chunk of whoever imports it, so pages behind an index would load together (the first try put every onboarding section in the shell's chunk). With direct imports the build splits as before (101 chunks, the same total size).
 - **Pure move:** no behaviour changed; the full suite passed before and after.
+
+## Slice 3.6: request more information
+
+- **One request per flagged field,** each under its section, in the reviewer's words. A section with two flags gets two requests. The client's card and the console's preview key them by section and message, not by section alone.
+- **The preview follows the canvas** (CmpWorkspace, `open="request"`): a warning banner with "Compliance needs N things from you." and the note, then each request under its section badge. The client's overview keeps its own requests card (OnbOverview), so the two differ in layout, as on the canvas. The words the client reads are the same in both.
+- **The note reaches the client.** The canvas's client card has no place for it. Because the preview promises it, the card shows it as one quoted line under its title (`Application.infoNote`). It clears on resubmit, with the requests.
+- **One request per round.** A case already waiting on the client refuses another (409) until the client resubmits; one with nothing flagged refuses it (422).
+- **While it waits, the decision bar says so** ("Waiting on Andrew Mensah: 2 requests sent…"). The canvas has no sent-back state for the bar. Blocking Approve while sent back waits for slice 3.8, where Approve arrives. Who sent the request is the case's reviewer; the audit log of slice 3.9 records it as an action.

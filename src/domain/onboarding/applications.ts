@@ -56,9 +56,9 @@ export const isDraft = (application: Application) => application.status === 'Dra
 /** Waiting on the client to answer compliance's requests. */
 export const isSentBack = (application: Application) => application.status === 'More information needed'
 
-/** Back with its reviewer at `at`, who picks the review up again then; its requests are answered. */
+/** Back with its reviewer at `at`, who picks the review up again then; its requests and their note are answered. */
 export function resubmitted<A extends Application>(application: A, at: string): A {
-  return { ...application, status: 'In review', requests: [], reviewStartedAt: at }
+  return { ...application, status: 'In review', requests: [], infoNote: undefined, reviewStartedAt: at }
 }
 
 /** Sent to compliance at `at`. Its sections count as finished then too, unless they already were. */

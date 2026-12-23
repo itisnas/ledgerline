@@ -36,12 +36,13 @@ export type EntityKind = z.infer<typeof EntityKind>
 const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
 export type ApplicationSection = z.infer<typeof ApplicationSection>
 
-const InfoRequest = z
+export const InfoRequest = z
   .object({
     section: SectionName,
     message: z.string().describe('In the compliance team’s words, shown to the client.'),
   })
   .describe('Something compliance sent back. Open until the client resubmits.')
+export type InfoRequest = z.infer<typeof InfoRequest>
 
 const Contact = z.object({ name: z.string(), email: z.email(), phone: z.string() })
 export type Contact = z.infer<typeof Contact>
@@ -67,6 +68,7 @@ export const Application = z
     rejectionReason: z.string().optional(),
     sections: z.array(ApplicationSection).length(APPLICATION_SECTIONS),
     requests: z.array(InfoRequest),
+    infoNote: z.string().optional().describe('The reviewer’s own words above the requests, if they added any.'),
     people: z.array(ApplicationPerson),
     identity: Identity.describe('Section 5. The signed-in user’s card in People shows this check.'),
     documents: DocumentsAnswers,

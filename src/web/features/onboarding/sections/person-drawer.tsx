@@ -159,7 +159,7 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
             </p>
           )}
         </div>
-        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
+        <div className="sheet-footer">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

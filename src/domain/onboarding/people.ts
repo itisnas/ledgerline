@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   OWNER_MIN_PERCENT,
   PersonRole,
+  type Application,
   type ApplicationPerson,
   type PersonDetails,
   type SectionStatus,
@@ -70,6 +71,13 @@ export function applicablePerson(details: PersonDetails): PersonDetails {
 }
 
 export const personName = (person: { firstName: string; lastName: string }) => `${person.firstName} ${person.lastName}`
+
+/** The client who filled the application in, as compliance addresses them. */
+export function clientName(application: Application) {
+  const you = application.people.find((person) => person.isYou)
+
+  return you ? personName(you) : 'the client'
+}
 
 /** Everyone's declared shares added up. Only owners have one. */
 export function ownershipTotal(people: readonly PersonDetails[]) {

@@ -8,6 +8,7 @@ import {
   type OverrideRiskRequest,
   type QueueItem,
   type ResolveHitRequest,
+  type SendInfoRequest,
 } from '@/contract'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
@@ -134,6 +135,15 @@ export function useOverrideRisk(appId: string) {
     mutationFn: (override: OverrideRiskRequest) =>
       apiClient.send(endpoints.overrideRisk, override, { params: { id: appId } }),
     meta: toastOnFailure('We couldn’t save the override. Try again.'),
+    onSuccess: useCaseAnswer(appId),
+  })
+}
+
+/** Send every flagged field to the client as one request: the case then waits on them. */
+export function useRequestInfo(appId: string) {
+  return useMutation({
+    mutationFn: (request: SendInfoRequest) => apiClient.send(endpoints.requestInfo, request, { params: { id: appId } }),
+    meta: toastOnFailure('We couldn’t send the request. Try again.'),
     onSuccess: useCaseAnswer(appId),
   })
 }

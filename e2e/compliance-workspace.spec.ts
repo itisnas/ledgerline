@@ -172,3 +172,52 @@ test('with the sidebar collapsed to the rail, the workspace columns clear the ra
   expect(decision.x).toBe(panel.x)
   expect(decision.width).toBe(panel.width)
 })
+
+const KAPPA_NOTE = 'Thanks, Andrew. Two small things before we can finish.'
+
+/** Nadia opens Kappa's request: its two flags, and a note of her own. */
+async function draftKappasRequest(page: Page) {
+  await openConsole(page)
+  await page.goto('/compliance/applications/kappa')
+  await page.getByRole('button', { name: /Request more information/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Request more information' })
+  await dialog.getByRole('textbox', { name: /Note to the client/ }).fill(KAPPA_NOTE)
+
+  return dialog
+}
+
+test('a reviewer sends the flagged fields as one request, and the case waits on the client', async ({ page }) => {
+  // Arrange
+  const dialog = await draftKappasRequest(page)
+  await expect(dialog.getByText(`Compliance needs 2 things from you. ${KAPPA_NOTE}`)).toBeVisible()
+
+  // Act
+  await dialog.getByRole('button', { name: 'Send request' }).click()
+
+  // Assert
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('region', { name: 'Decision' })).toContainText(
+    'Waiting on Andrew Mensah: 2 requests sent',
+  )
+  await expect(page.getByRole('complementary', { name: 'Application' }).getByText('Waiting on client')).toBeVisible()
+})
+
+test('the client sees compliance’s request on their overview straight away', async ({ page }) => {
+  // Arrange
+  const dialog = await draftKappasRequest(page)
+  await dialog.getByRole('button', { name: 'Send request' }).click()
+  await expect(dialog).toBeHidden()
+
+  // Act
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
+  await page.goto('/onboarding/kappa')
+
+  // Assert
+  const requests = page.getByRole('region', { name: 'Requests from compliance' })
+  await expect(
+    requests.getByRole('heading', { name: 'We need 2 more things before we can finish our review' }),
+  ).toBeVisible()
+  await expect(requests.getByText(`“${KAPPA_NOTE}”`)).toBeVisible()
+  await expect(page.getByRole('article', { name: 'Company details' }).getByText('Action required')).toBeVisible()
+})

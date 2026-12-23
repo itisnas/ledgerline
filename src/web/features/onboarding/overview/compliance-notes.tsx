@@ -83,12 +83,14 @@ export function RequestsCard({ application }: { application: Application }) {
       caption={from}
       badge={<ToneBadge tone="warning">{open.length} open</ToneBadge>}
     >
+      {/* The reviewer's own words, lined up under the title; the console previews them in the client's banner. */}
+      {application.infoNote && <p className="-mt-2 ps-16 pe-4 pb-3 text-table">{`“${application.infoNote}”`}</p>}
       <ul>
         {application.requests.map((request) => {
           const { icon, step } = SECTIONS[request.section]
 
           return (
-            <li key={request.section} aria-label={request.section}>
+            <li key={`${request.section}: ${request.message}`} aria-label={request.section}>
               <NoteRow icon={icon} title={request.section} text={`“${request.message}”`}>
                 {!open.includes(request) && <ToneBadge tone="success">Answered</ToneBadge>}
                 <Link

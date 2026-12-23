@@ -7,6 +7,7 @@ import {
   OverrideRiskRequest,
   QueueItem,
   ResolveHitRequest,
+  SendInfoRequest,
   Reviewer,
 } from './compliance.ts'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo.ts'
@@ -342,6 +343,14 @@ export const endpoints = {
     summary:
       'Set the case’s risk rating in place of the automatic one, with a reason. 403 unless a compliance lead; 409 once the case is decided; 400 without a reason.',
     body: OverrideRiskRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  requestInfo: {
+    method: 'POST',
+    path: '/compliance/applications/:id/info-requests',
+    summary:
+      'Send every flagged field to the client as one request, with an optional note. The application becomes More information needed. 403 unless it is the reviewer’s case; 409 once sent back or decided; 422 with nothing flagged.',
+    body: SendInfoRequest,
     response: CaseFile,
   } satisfies AnyEndpoint,
   complianceReviewers: {
