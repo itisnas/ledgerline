@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest'
+import type { Application, ApplicationPerson, HitResolution, Screening, ScreeningHit } from '@/contract'
+import { newDraft, submitted } from '../onboarding/applications'
+import {
+  blocksApproval,
+  clearResults,
+  hitRefusal,
+  openHits,
+  screened,
+  screeningSummary,
+  withResolution,
+  type HitRefusal,
+} from './screening'
+
+const ANDREW: ApplicationPerson = {
+  id: 'andrew',
+  isYou: true,
+  roles: ['Director'],
+  firstName: 'Andrew',
+  lastName: 'Mensah',
+  dateOfBirth: '1979-03-22',
+  email: 'andrew@acmecorp.co.uk',
+  mobileCode: '+44',
+  mobileNumber: '7700 900482',
+  homeAddress: '1 High Street, Manchester',
+  idCheck: 'Verified',
+}
+
+const SUBMITTED = submitted(
+  newDraft({
+    id: 'kappa',
+    reference: 'APP-2026-0431',
+    entityName: 'Kappa Logistics',
+    startedAt: '2026-11-03T10:00:00Z',
+  }),
+  '2026-12-08T09:00:00Z',
+)
+
+const KAPPA: Application = {
+  ...SUBMITTED,
+  status: 'In review',
+  reviewer: 'Nadia Karim',
+  companyDetails: { legalName: 'Kappa Logistics Limited' },
+  people: [{ ...ANDREW, roles: ['Signatory'], id: 'sam', firstName: 'Sam', lastName: 'Okafor' }, ANDREW],
+}
+
+const RAN_AT = '2026-12-08T10:00:00Z'
+
+const PEP_HIT: ScreeningHit = {
+  id: 'kappa-pep',
+  list: 'PEP',
+  personId: 'andrew',
+  similarity: 82,
+  profile: {
+    name: 'Andrew K. Mensah',
+    born: '1961',
+    nationality: 'Ghanaian',
+    position: 'Former regional transport official',
+  },
+}
+
+const FALSE_POSITIVE: HitResolution = {
+  verdict: 'False positive',
+  note: 'Different date of birth (1961) and nationality. Not our applicant.',
+  by: 'Nadia Karim',
+  at: '2026-12-14T10:00:00Z',
+}
+
+const TRUE_MATCH: HitResolution = { ...FALSE_POSITIVE, verdict: 'True match', note: 'Same person.' }
+
+const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: RAN_AT, hits })
+
+describe('screened', () => {
+  it('finds one possible PEP match, on the first director (the mock lists)', () => {
+    // Act
+    const result = screened(KAPPA, RAN_AT)
+
+    // Assert
+    expect(result).toEqual(screening(PEP_HIT))
+  })
+
+  it('finds nothing for an application without a director', () => {
+    // Act
+    const result = screened({ ...KAPPA, people: [] }, RAN_AT)
+
+    // Assert
+    expect(result).toEqual(screening())
+  })
+})
+
+describe('clearResults', () => {
+  it('names who each list cleared: everyone it has no hit on, the company too', () => {
+    // Act
+    const results = clearResults(KAPPA, screening(PEP_HIT))
+
+    // Assert
+    expect(results).toEqual([
+      { list: 'Sanctions', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
+      { list: 'Adverse media', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
+      { list: 'PEP', subjects: ['Sam Okafor', 'Kappa Logistics Limited'] },
+    ])
+  })
+})
+
+describe('withResolution', () => {
+  it('closes the one hit', () => {
+    // Act
+    const result = withResolution(screening(PEP_HIT, { ...PEP_HIT, id: 'other' }), 'kappa-pep', FALSE_POSITIVE)
+
+    // Assert
+    expect(result.hits).toEqual([
+      { ...PEP_HIT, resolution: FALSE_POSITIVE },
+      { ...PEP_HIT, id: 'other' },
+    ])
+  })
+})
+
+describe('openHits and blocksApproval', () => {
+  it('counts the hits nobody has resolved', () => {
+    // Act, Assert
+    expect(openHits(screening(PEP_HIT, { ...PEP_HIT, id: 'done', resolution: FALSE_POSITIVE }))).toEqual([PEP_HIT])
+  })
+
+  const BLOCKERS: [string, ScreeningHit, boolean][] = [
+    ['an open sanctions hit', { ...PEP_HIT, list: 'Sanctions' }, false],
+    ['a true PEP match', { ...PEP_HIT, resolution: TRUE_MATCH }, false],
+    ['a true sanctions match', { ...PEP_HIT, list: 'Sanctions', resolution: TRUE_MATCH }, true],
+  ]
+
+  it.each(BLOCKERS)('blocks approval for %s: %s', (_hit, hit, blocks) => {
+    // Act, Assert
+    expect(blocksApproval(screening(hit))).toBe(blocks)
+  })
+})
+
+describe('screeningSummary', () => {
+  it.each([
+    ['not run', undefined, 'Not run'],
+    ['without hits', screening(), 'Clear'],
+    ['with an open hit', screening(PEP_HIT), '1 open'],
+    ['with its hits resolved', screening({ ...PEP_HIT, resolution: FALSE_POSITIVE }), 'Resolved'],
+    ['with a true match', screening({ ...PEP_HIT, resolution: TRUE_MATCH }), 'True match'],
+  ])('reads %s as %s', (_case, result, summary) => {
+    // Act, Assert
+    expect(screeningSummary(result)).toBe(summary)
+  })
+})
+
+describe('hitRefusal', () => {
+  const REFUSALS: [string, Application, string, ScreeningHit, HitRefusal | undefined][] = [
+    ['she holds the case', KAPPA, 'Nadia Karim', PEP_HIT, undefined],
+    ['someone else holds it', KAPPA, 'Owen Price', PEP_HIT, 'not yours'],
+    ['it is decided', { ...KAPPA, status: 'Approved' }, 'Nadia Karim', PEP_HIT, 'decided'],
+    ['the hit is resolved', KAPPA, 'Nadia Karim', { ...PEP_HIT, resolution: FALSE_POSITIVE }, 'resolved'],
+  ]
+
+  it.each(REFUSALS)('when %s, answers %s', (_case, application, reviewer, hit, refusal) => {
+    // Act, Assert
+    expect(hitRefusal(application, reviewer, hit)).toBe(refusal)
+  })
+})

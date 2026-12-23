@@ -435,6 +435,16 @@
     @apply rounded-card border border-line bg-surface shadow-card;
   }
 
+  /* A quiet box inside a card or sheet: a resolution, a demo control. */
+  .inset-box {
+    @apply rounded-[10px] border border-line bg-surface;
+  }
+
+  /* Where a workspace section stands, at the end of its nav row (canvas CmpWorkspace, the sections list). */
+  .section-state {
+    @apply ms-auto text-[11.5px] font-medium;
+  }
+
   /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
   .form-error {
     @apply min-h-4.5 text-caption text-danger;
@@ -540,6 +550,10 @@
   /* A radio card (canvas `.rcard`): the whole card is the label; chosen, it takes the primary tint. */
   .radio-card {
     @apply flex cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+  /* A radio card in a list of choices, without an icon (canvas `.rcard` in the hit sheet). */
+  .radio-card-compact {
+    @apply gap-2.5 px-3 py-2.5;
   }
   /* A checkbox card (canvas `.rcard` with `.cb`): smaller than a radio card, three to a row. */
   .check-card {
@@ -784,6 +798,10 @@
   /* A field the reviewer checks (canvas `.frow`): label, value, Verify or Flag, and a flag's message below. */
   .field-row {
     @apply grid grid-cols-[200px_minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2.5 border-b border-line px-5 py-3.5 last:border-b-0;
+  }
+  /* A screening result: what was found, then its badge (canvas `.frow` in CmpScreening). */
+  .screening-row {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 border-b border-line px-5 py-3.5 last:border-b-0;
   }
   .field-row-flagged {
     @apply bg-danger-bg;

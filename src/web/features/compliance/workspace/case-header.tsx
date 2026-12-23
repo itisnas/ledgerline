@@ -1,8 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import type { CaseFile, Me, ReviewState } from '@/contract'
+import type { LucideIcon } from 'lucide-react'
+import type { CaseFile, Me, ReviewState, Screening } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { ageTone, timeInQueue } from '@/domain/compliance/queue'
 import { sectionReview } from '@/domain/compliance/review'
+import { ratingOf } from '@/domain/compliance/risk'
+import { isTrueMatch, openHits, screeningSummary } from '@/domain/compliance/screening'
 import { Button } from '@/web/components/button'
 import { StatusBadge, ToneBadge } from '@/web/components/badges'
 import { IconTip } from '@/web/components/icon-tip'
@@ -10,7 +13,7 @@ import { formatDateTime, plural } from '@/web/lib/format'
 import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
-import { CLIENT_SECTIONS, REVIEW_TOOLS, type WorkspaceSection } from './review-sections'
+import { CLIENT_SECTIONS, COMING_TOOLS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from './review-sections'
 
 function InQueue({ days }: { days: number }) {
   const over = ageTone(days) === 'danger'
@@ -92,7 +95,46 @@ function SectionLink({ appId, sectionKey, label, state, open }: SectionLinkProps
     >
       <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', look.dot)} />
       {label}
-      <span className={cn('ms-auto text-[11.5px] font-medium', look.text)}>{state}</span>
+      <span className={cn('section-state', look.text)}>{state}</span>
+    </Link>
+  )
+}
+
+/** Screening's tone: plain until it has run, danger while a hit is open or matched, success otherwise. */
+function screeningTone(screening: Screening | undefined) {
+  if (!screening) return ''
+  if (openHits(screening).length || screening.hits.some(isTrueMatch)) return 'text-danger'
+
+  return 'text-success'
+}
+
+type ToolState = { state: string; stateClass: string }
+
+const TOOL_STATE: Record<ToolSection, (file: CaseFile) => ToolState> = {
+  screening: (file) => ({ state: screeningSummary(file.screening), stateClass: screeningTone(file.screening) }),
+  risk: (file) => ({ state: ratingOf(file.risk), stateClass: '' }),
+}
+
+type ToolLinkProps = ToolState & {
+  appId: string
+  sectionKey: ToolSection
+  label: string
+  icon: LucideIcon
+  open: boolean
+}
+
+function ToolLink({ appId, sectionKey, label, icon: Icon, state, stateClass, open }: ToolLinkProps) {
+  return (
+    <Link
+      to="/compliance/applications/$appId"
+      params={{ appId }}
+      search={{ section: sectionKey }}
+      aria-current={open ? 'page' : undefined}
+      className="review-nav-item"
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      {label}
+      <span className={cn('section-state', stateClass)}>{state}</span>
     </Link>
   )
 }
@@ -114,7 +156,18 @@ function ReviewNav({ file, section }: ReviewNavProps) {
         />
       ))}
       <span className="review-nav-group">Review</span>
-      {REVIEW_TOOLS.map(({ label, icon: Icon, slice }) => (
+      {REVIEW_TOOLS.map(({ key, label, icon }) => (
+        <ToolLink
+          key={key}
+          appId={file.application.id}
+          sectionKey={key}
+          label={label}
+          icon={icon}
+          {...TOOL_STATE[key](file)}
+          open={key === section}
+        />
+      ))}
+      {COMING_TOOLS.map(({ label, icon: Icon, slice }) => (
         <IconTip key={label} label={`${label} arrives in slice ${slice}.`}>
           {/* A link without an address, so it can be reached for its tip but goes nowhere yet. */}
           <a role="link" aria-disabled="true" tabIndex={0} className="review-nav-item">

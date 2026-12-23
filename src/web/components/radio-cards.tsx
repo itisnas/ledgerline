@@ -18,20 +18,28 @@ export function RadioCards({ className, disabled, ...props }: ComponentProps<typ
 const DOT =
   'mt-0.5 border-control bg-surface focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
 
-type RadioCardProps = { value: string; title: string; description: string; icon: LucideIcon }
+type RadioCardProps = {
+  value: string
+  title: string
+  description: string
+  /** Left out, the card is the compact one a list of choices uses (canvas `.rcard`, 13px). */
+  icon?: LucideIcon
+}
 
 /** One option: the whole card is its label, tinted while chosen (canvas `.rcard`). */
 export function RadioCard({ value, title, description, icon: Icon }: RadioCardProps) {
   return (
-    <label className="radio-card">
+    <label className={cn('radio-card', !Icon && 'radio-card-compact')}>
       <RadioGroupItem value={value} className={DOT} />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-[14px] leading-5 font-semibold">{title}</span>
-        <span className="text-table text-ink-muted">{description}</span>
+      <span className={cn('flex min-w-0 flex-1 flex-col', Icon && 'gap-1')}>
+        <span className={Icon ? 'text-[14px] leading-5 font-semibold' : 'text-table font-medium'}>{title}</span>
+        <span className={Icon ? 'text-table text-ink-muted' : 'text-caption text-ink-muted'}>{description}</span>
       </span>
-      <span aria-hidden="true" className="icon-tile bg-paper text-primary-text">
-        <Icon className="size-4.5" strokeWidth={1.75} />
-      </span>
+      {Icon && (
+        <span aria-hidden="true" className="icon-tile bg-paper text-primary-text">
+          <Icon className="size-4.5" strokeWidth={1.75} />
+        </span>
+      )}
     </label>
   )
 }

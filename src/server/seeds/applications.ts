@@ -307,10 +307,12 @@ const SIGMA: StoredApplication = {
     website: 'https://sigmaremit.com',
     phoneNumber: '20 7946 0444',
   }),
-  businessProfile: ukProfile(
-    'We send money home for workers in the UK, mostly to Nigeria, Ghana and India.',
-    'Financial services',
-  ),
+  // Remittances to the Gulf at volume: High risk on its factors alone (canvas CmpQueue).
+  businessProfile: {
+    ...ukProfile('We send money home for workers in the UK, mostly to the Gulf.', 'Financial services'),
+    countries: ['United Kingdom', 'United Arab Emirates'],
+    monthlyVolume: '500k–2m',
+  },
   status: 'Submitted',
   startedAt: '2026-11-27T09:00:00Z',
   savedAt: '2026-12-10T17:45:00Z',

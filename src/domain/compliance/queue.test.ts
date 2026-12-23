@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { QueueItem } from '@/contract'
-import { ageTone, inTab, overviewStats, timeInQueue, type QueueTab } from './queue'
+import type { RiskOverride, QueueItem, Screening } from '@/contract'
+import { newDraft } from '../onboarding/applications'
+import {
+  ageTone,
+  inTab,
+  newReview,
+  overviewStats,
+  queueItem,
+  timeInQueue,
+  type QueueTab,
+  type SubmittedApplication,
+} from './queue'
 
 const NOW = new Date('2026-12-15T12:00:00Z')
 const NADIA = 'Nadia Karim'
@@ -100,5 +110,64 @@ describe('overviewStats', () => {
       slaBreaches: 1,
       decidedThisWeek: { approved: 1, rejected: 1 },
     })
+  })
+})
+
+describe('queueItem', () => {
+  const OMICRON: SubmittedApplication = {
+    ...newDraft({
+      id: 'omicron',
+      reference: 'APP-2026-0449',
+      entityName: 'Omicron',
+      startedAt: '2026-12-01T09:00:00Z',
+    }),
+    status: 'Submitted',
+    submittedAt: '2026-12-14T11:00:00Z',
+    kind: 'Fintech (MSB)',
+    businessProfile: { industry: 'Financial services', monthlyVolume: 'Over 10m' },
+  }
+  const OPEN_HIT: Screening = {
+    ranAt: '2026-12-14T12:00:00Z',
+    hits: [
+      {
+        id: 'omicron-pep',
+        list: 'PEP',
+        personId: 'graham',
+        similarity: 82,
+        profile: { name: 'Graham K. Whitlock', born: '1962', nationality: 'Ghanaian', position: 'Official' },
+      },
+    ],
+  }
+
+  it('rates an open case by its risk assessment', () => {
+    // Act
+    const item = queueItem(OMICRON, { ...newReview(), screening: OPEN_HIT })
+
+    // Assert
+    expect(item.risk).toBe('High')
+  })
+
+  it('rates it as a lead overrode it', () => {
+    // Arrange
+    const override: RiskOverride = {
+      rating: 'Low',
+      reason: 'Known to us.',
+      by: 'Nadia Karim',
+      at: '2026-12-14T12:00:00Z',
+    }
+
+    // Act
+    const item = queueItem(OMICRON, { ...newReview(), riskOverride: override })
+
+    // Assert
+    expect(item.risk).toBe('Low')
+  })
+
+  it('keeps a decided case at the rating it was decided at', () => {
+    // Act
+    const item = queueItem({ ...OMICRON, status: 'Approved' }, { ...newReview(), decidedRisk: 'Medium' })
+
+    // Assert
+    expect(item.risk).toBe('Medium')
   })
 })

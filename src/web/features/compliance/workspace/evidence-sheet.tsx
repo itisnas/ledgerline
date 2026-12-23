@@ -36,6 +36,34 @@ function comparisons(file: CaseFile, register: RegisteredCompany): Comparison[] 
 const differencesOf = (file: CaseFile, register: RegisteredCompany) =>
   comparisons(file, register).filter((row) => row.application !== row.register)
 
+type DifferenceProps = { label: string; ours: [string, string]; theirs: [string, string] }
+
+/** One answer that doesn't match its evidence: ours, then theirs in danger (canvas `.diff`). */
+export function Difference({ label, ours: [oursLabel, ours], theirs: [theirsLabel, theirs] }: DifferenceProps) {
+  return (
+    <div role="group" aria-label={label} className="evidence-diff">
+      <span className="text-table font-semibold">{label}</span>
+      <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
+        <dt className="text-ink-muted">{oursLabel}</dt>
+        <dd>{ours}</dd>
+        <dt className="text-ink-muted">{theirsLabel}</dt>
+        <dd className="font-semibold text-danger">{theirs}</dd>
+      </dl>
+    </div>
+  )
+}
+
+/** One answer that matches its evidence (canvas `.same`). */
+export function Match({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <li className="evidence-match">
+      <Check aria-hidden="true" className="size-3.5 text-success" />
+      <span className="text-ink-muted">{label}</span>
+      <span className={mono ? 'font-mono' : undefined}>{value}</span>
+    </li>
+  )
+}
+
 function CompaniesHouse({ file, register }: { file: CaseFile; register: RegisteredCompany }) {
   const differences = differencesOf(file, register)
   const matches = comparisons(file, register).filter((row) => row.application === row.register)
@@ -46,15 +74,12 @@ function CompaniesHouse({ file, register }: { file: CaseFile; register: Register
         <>
           <p className="evidence-heading">{plural(differences.length, 'difference')}</p>
           {differences.map((row) => (
-            <div key={row.label} role="group" aria-label={row.label} className="evidence-diff">
-              <span className="text-table font-semibold">{row.label}</span>
-              <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
-                <dt className="text-ink-muted">Application</dt>
-                <dd>{row.application}</dd>
-                <dt className="text-ink-muted">Companies House</dt>
-                <dd className="font-semibold text-danger">{row.register}</dd>
-              </dl>
-            </div>
+            <Difference
+              key={row.label}
+              label={row.label}
+              ours={['Application', row.application]}
+              theirs={['Companies House', row.register]}
+            />
           ))}
         </>
       )}
@@ -62,11 +87,7 @@ function CompaniesHouse({ file, register }: { file: CaseFile; register: Register
       <p className="evidence-heading">{`${matches.length} match`}</p>
       <ul className="flex flex-col">
         {matches.map((row) => (
-          <li key={row.label} className="evidence-match">
-            <Check aria-hidden="true" className="size-3.5 text-success" />
-            <span className="text-ink-muted">{row.label}</span>
-            <span className={row.mono ? 'font-mono' : undefined}>{row.register}</span>
-          </li>
+          <Match key={row.label} label={row.label} value={row.register} mono={row.mono} />
         ))}
       </ul>
     </div>
@@ -178,6 +199,33 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
   return undefined
 }
 
+type EvidenceFrameProps = {
+  icon: LucideIcon
+  title: string
+  sub: string
+  children: ReactNode
+  /** Beside Close, e.g. "Resolve hit". */
+  action?: ReactNode
+}
+
+/** A side sheet's insides: what it shows and of what, the evidence, then Close and any action (canvas `.sheet`). */
+export function EvidenceFrame({ icon: Icon, title, sub, children, action }: EvidenceFrameProps) {
+  return (
+    <SheetContent className="gap-0 data-[side=right]:w-110">
+      <div className="flex items-center gap-2 border-b border-line py-4 ps-5 pe-14">
+        <Icon aria-hidden="true" className="size-4 text-ink-muted" />
+        <SheetTitle>{title}</SheetTitle>
+        <span className="text-caption text-ink-muted">{sub}</span>
+      </div>
+      <div className="flex-1 overflow-auto">{children}</div>
+      <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
+        <SheetClose render={<Button variant="tertiary" />}>Close</SheetClose>
+        {action}
+      </div>
+    </SheetContent>
+  )
+}
+
 /** The evidence beside the section's fields, in a side sheet over the page; none for a section without any. */
 export function EvidenceSheet({ file, section }: { file: CaseFile; section: SectionName }) {
   const evidence = evidenceFor(file, section)
@@ -191,17 +239,9 @@ export function EvidenceSheet({ file, section }: { file: CaseFile; section: Sect
         <Icon aria-hidden="true" className="size-4" />
         {evidence.button}
       </SheetTrigger>
-      <SheetContent className="gap-0 data-[side=right]:w-110">
-        <div className="flex items-center gap-2 border-b border-line py-4 ps-5 pe-14">
-          <Icon aria-hidden="true" className="size-4 text-ink-muted" />
-          <SheetTitle>{evidence.title}</SheetTitle>
-          <span className="text-caption text-ink-muted">{evidence.sub}</span>
-        </div>
-        <div className="flex-1 overflow-auto">{evidence.body}</div>
-        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
-          <SheetClose render={<Button variant="tertiary" />}>Close</SheetClose>
-        </div>
-      </SheetContent>
+      <EvidenceFrame icon={Icon} title={evidence.title} sub={evidence.sub}>
+        {evidence.body}
+      </EvidenceFrame>
     </Sheet>
   )
 }

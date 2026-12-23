@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Lock } from 'lucide-react'
-import type { CaseFile, FieldCheck, SectionName } from '@/contract'
+import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
-import { checkOf, checksRefusal, sectionReview } from '@/domain/compliance/review'
+import { approvalGaps, type ApprovalGaps } from '@/domain/compliance/approval'
+import { checkOf, checksRefusal } from '@/domain/compliance/review'
 import { meQuery } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { IconTip } from '@/web/components/icon-tip'
@@ -11,9 +12,12 @@ import { cn } from '@/web/lib/utils'
 import { caseQuery, useCheckFields, useClaim } from '../api'
 import { CaseHeader } from './case-header'
 import { EvidenceSheet } from './evidence-sheet'
+import { RiskPanel } from './risk-panel'
+import { ScreeningPanel } from './screening-panel'
+import { SectionHeading } from './section-heading'
 import { VerifyOrFlag } from './verify-or-flag'
 import { sectionRows, type FieldRow } from './field-rows'
-import { clientSection, CLIENT_SECTIONS, type ClientSection, type WorkspaceSection } from './review-sections'
+import { clientSection, type ClientSection, type WorkspaceSection } from './review-sections'
 
 /** How much the section holds, e.g. "7 fields", "1 person" or "4 files" (canvas CmpWorkspace). */
 function sectionSize(section: SectionName, file: CaseFile, rows: FieldRow[]) {
@@ -66,18 +70,12 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
 
   return (
     <>
-      {/* As tall as the evidence button, so a section without evidence keeps its title and fields where they were. */}
-      <div className="flex min-h-7 items-center gap-2.5">
-        <h2 id="section-heading" className="text-section font-semibold">
-          {label}
-        </h2>
-        <span className="text-table text-ink-muted">{sectionSize(section, file, rows)}</span>
-        <span className="flex-1" />
+      <SectionHeading title={label} detail={sectionSize(section, file, rows)}>
         <EvidenceSheet file={file} section={section} />
         <Button variant="tertiary" size="sm" disabled={locked || !unchecked.length} onClick={verifyAll}>
           Verify all unflagged
         </Button>
-      </div>
+      </SectionHeading>
       <ul aria-label="Fields" className="card overflow-hidden">
         {rows.map((row) => (
           <Row
@@ -94,14 +92,22 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
   )
 }
 
-/** How many sections still stand between the case and a decision. */
-function decisionHint(file: CaseFile) {
-  const left = CLIENT_SECTIONS.filter(
-    ({ name }) => sectionReview(file.application, name, file.checks) !== 'Verified',
-  ).length
-  if (!left) return 'Every section verified.'
+/** "3 sections and 1 hit", "1 hit": what's left, without what isn't. */
+function leftToDo({ sections, hits }: ApprovalGaps) {
+  const parts = [...(sections ? [plural(sections, 'section')] : []), ...(hits ? [plural(hits, 'hit')] : [])]
 
-  return `Approve needs every section verified: ${plural(left, 'section')} left.`
+  return parts.join(' and ')
+}
+
+/** What still stands between the case and approval (canvas CmpWorkspace, the decision bar). */
+function decisionHint(file: CaseFile) {
+  const gaps = approvalGaps(file.application, file.checks, file.screening)
+  if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
+
+  const left = leftToDo(gaps)
+  if (!left) return 'Every section verified and every hit resolved.'
+
+  return `Approve needs every section verified and every hit resolved: ${left} left.`
 }
 
 /** The decision bar (canvas `.dbar`): each decision arrives with its slice. */
@@ -131,6 +137,19 @@ function DecisionBar({ file }: { file: CaseFile }) {
   )
 }
 
+type SectionBodyProps = { file: CaseFile; me: Me; section: WorkspaceSection; locked: boolean }
+
+/** The open section: one of the client's, field by field, or one of the reviewer's own. */
+function SectionBody({ file, me, section, locked }: SectionBodyProps) {
+  if (section === 'screening') return <ScreeningPanel file={file} locked={locked} />
+  if (section === 'risk') return <RiskPanel file={file} me={me} />
+
+  const client = clientSection(section)
+  if (!client) throw new Error(`${section} is neither a client’s section nor a reviewer’s`)
+
+  return <SectionFields file={file} section={client} locked={locked} />
+}
+
 type WorkspacePageProps = { appId: string; section: WorkspaceSection }
 
 /** One case, its sections checked field by field (canvas CmpWorkspace). */
@@ -153,7 +172,7 @@ export function WorkspacePage({ appId, section }: WorkspacePageProps) {
               Unassigned. You can read it now; claim it to verify, flag and decide.
             </p>
           )}
-          <SectionFields file={file} section={clientSection(section)} locked={locked} />
+          <SectionBody file={file} me={me} section={section} locked={locked} />
         </section>
       </div>
       {!unclaimed && <DecisionBar file={file} />}

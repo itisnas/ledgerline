@@ -1,6 +1,6 @@
-import type { FieldCheck } from '@/contract'
+import type { FieldCheck, RiskOverride, Screening } from '@/contract'
 import { newReview } from '@/domain/compliance/queue'
-import { read, write } from './db'
+import { read, write, type StoredReview } from './db'
 
 /**
  * Compliance's record of an application. Every submitted application has one, so a missing one is a bug, and it throws.
@@ -19,12 +19,35 @@ export function openReview(applicationId: string) {
   })
 }
 
-/** The reviewer's checks on an application's fields, as they now stand. */
-export function storeChecks(applicationId: string, checks: FieldCheck[]) {
+function changeReview(applicationId: string, change: (review: StoredReview) => void) {
   write((db) => {
     const review = db.reviews.find((candidate) => candidate.applicationId === applicationId)
     if (!review) throw new Error(`No review for ${applicationId}`)
 
+    change(review)
+  })
+}
+
+/** The reviewer's checks on an application's fields, as they now stand. */
+export function storeChecks(applicationId: string, checks: FieldCheck[]) {
+  changeReview(applicationId, (review) => {
     review.checks = checks
   })
 }
+
+export function storeScreening(applicationId: string, screening: Screening) {
+  changeReview(applicationId, (review) => {
+    review.screening = screening
+  })
+}
+
+/** A lead's rating, in place of the automatic one. */
+export function storeRiskOverride(applicationId: string, override: RiskOverride) {
+  changeReview(applicationId, (review) => {
+    review.riskOverride = override
+  })
+}
+
+/** The case whose screening found `hitId`, if any. */
+export const reviewWithHit = (hitId: string) =>
+  read().reviews.find((review) => review.screening?.hits.some((hit) => hit.id === hitId))

@@ -1,37 +1,12 @@
 import { Check, Flag } from 'lucide-react'
-import { useId } from 'react'
 import { FieldCheck, type SectionName } from '@/contract'
 import { Button } from '@/web/components/button'
-import { describedBy } from '@/web/components/described-by'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
-import { useBoundField } from '@/web/components/form-context'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { Popover, PopoverContent, PopoverTrigger } from '@/web/components/popover'
-import { Textarea } from '@/web/components/textarea'
 import { useToggle } from '@/web/lib/use-toggle'
 import type { FieldRow } from './field-rows'
 
 const HELP = 'They see these words exactly, in their application.'
-
-function MessageField() {
-  const { value, onChange, error } = useBoundField<string>()
-  const id = useId()
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>Message to the client</FieldLabel>
-      <Textarea
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, HELP, error)}
-      />
-      <FieldDescription id={`${id}-help`}>{HELP}</FieldDescription>
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </Field>
-  )
-}
 
 type FlagFormProps = { label: string; flag: FieldCheck; onFlag: (flag: FieldCheck) => void; onCancel: () => void }
 
@@ -48,7 +23,9 @@ function FlagMessage({ label, flag, onFlag, onCancel }: FlagFormProps) {
     <form.AppForm>
       <form.Form className="flex flex-col gap-2.5">
         <span className="text-card-title font-semibold">Flag {label}</span>
-        <form.AppField name="message">{() => <MessageField />}</form.AppField>
+        <form.AppField name="message">
+          {(field) => <field.TextareaField label="Message to the client" help={HELP} />}
+        </form.AppField>
         <div className="flex justify-end gap-2">
           <Button variant="tertiary" size="sm" onClick={onCancel}>
             Cancel

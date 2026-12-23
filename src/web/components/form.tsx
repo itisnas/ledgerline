@@ -1,6 +1,6 @@
 import { createFormHook, revalidateLogic } from '@tanstack/react-form'
 import { fieldContext, formContext } from '@/web/components/form-context'
-import { Form, FormCodeField, FormTextField, SubmitButton } from '@/web/components/form-parts'
+import { Form, FormCodeField, FormTextareaField, FormTextField, SubmitButton } from '@/web/components/form-parts'
 
 /**
  * Every form is a TanStack Form (spec: stack), built with this hook so its fields and submit button come bound.
@@ -9,7 +9,7 @@ import { Form, FormCodeField, FormTextField, SubmitButton } from '@/web/componen
 export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: { TextField: FormTextField, CodeField: FormCodeField },
+  fieldComponents: { TextField: FormTextField, TextareaField: FormTextareaField, CodeField: FormCodeField },
   formComponents: { Form, SubmitButton },
 })
 

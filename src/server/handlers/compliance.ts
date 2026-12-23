@@ -1,14 +1,24 @@
-import { endpoints, type CaseFile, type FieldCheck, type Me, type QueueItem } from '@/contract'
+import {
+  endpoints,
+  type CaseFile,
+  type FieldCheck,
+  type Me,
+  type OverrideRiskRequest,
+  type QueueItem,
+  type ResolveHitRequest,
+} from '@/contract'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
+import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
+import { hitRefusal, screened, withResolution, type HitRefusal } from '@/domain/compliance/screening'
 import { latency, route, routeWithBody } from '../http'
 import { staffOnly } from '../guards'
 import { problem } from '../responses'
 import { allApplications, published, storeApplication } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { registeredCompany } from '../seeds/companies-house'
-import { reviewOf, storeChecks } from '../store/reviews'
+import { reviewOf, reviewWithHit, storeChecks, storeRiskOverride, storeScreening } from '../store/reviews'
 import { currentUser, reviewers } from '../store/users'
 
 /** Runs `then` for compliance staff with a submitted application; otherwise answers why not. */
@@ -25,10 +35,15 @@ function withCase(id: string, then: (reviewer: Me, application: StoredApplicatio
   return then(reviewer, application)
 }
 
-/** Stores the case as changed, on both sides, and answers with it as the queue lists it. */
+/**
+ * Stores the case as changed, on both sides, and answers with it as the queue lists it. A case going into review for
+ * the first time is screened then.
+ */
 function storeCase(changed: StoredApplication) {
   const stored = storeApplication(changed.id, () => changed)
   if (!isSubmitted(stored)) throw new Error(`${changed.id} left the queue while being stored`)
+
+  if (!reviewOf(changed.id).screening) storeScreening(changed.id, screened(stored, new Date().toISOString()))
 
   return queueItem(stored, reviewOf(changed.id))
 }
@@ -45,6 +60,8 @@ function caseFile(application: StoredApplication): CaseFile {
     application: shown,
     checks: review.checks,
     register: registeredCompany(application.companyDetails.companyNumber),
+    screening: review.screening,
+    risk: riskAssessment(shown, review.screening, review.riskOverride),
   }
 }
 
@@ -71,6 +88,41 @@ function claim(reviewer: Me, application: StoredApplication) {
   if (result === 'taken') return problem(409, 'Someone has already claimed this case')
 
   return storeCase(result)
+}
+
+const HIT_REFUSED: Record<HitRefusal, { status: number; title: string }> = {
+  ...CHECKS_REFUSED,
+  resolved: { status: 409, title: 'This hit is already resolved' },
+}
+
+function resolveHit(reviewer: Me, application: StoredApplication, hitId: string, resolution: ResolveHitRequest) {
+  const { screening } = reviewOf(application.id)
+  const hit = screening?.hits.find((candidate) => candidate.id === hitId)
+  if (!screening || !hit) throw new Error(`${hitId} was looked up in a case that doesn’t have it`)
+
+  const refusal = hitRefusal(application, reviewer.name, hit)
+  if (refusal) return problem(HIT_REFUSED[refusal].status, HIT_REFUSED[refusal].title)
+
+  const resolved = { ...resolution, by: reviewer.name, at: new Date().toISOString() }
+  storeScreening(application.id, withResolution(screening, hitId, resolved))
+
+  return caseFile(application)
+}
+
+const OVERRIDE_REFUSED: Record<OverrideRefusal, { status: number; title: string }> = {
+  'not a lead': { status: 403, title: 'Only a compliance lead can override the rating' },
+  decided: { status: 409, title: 'This case is decided' },
+}
+
+function overrideRisk(lead: Me, application: StoredApplication, override: OverrideRiskRequest) {
+  if (!lead.title) throw new Error('staffOnly let a user without a staff title through')
+
+  const refusal = overrideRefusal(lead.title, application)
+  if (refusal) return problem(OVERRIDE_REFUSED[refusal].status, OVERRIDE_REFUSED[refusal].title)
+
+  storeRiskOverride(application.id, { ...override, by: lead.name, at: new Date().toISOString() })
+
+  return caseFile(application)
 }
 
 const isReviewer = (name: string) => reviewers().some((reviewer) => reviewer.name === name)
@@ -110,6 +162,21 @@ export const complianceHandlers = [
     await latency()
 
     return withCase(id, (reviewer, application) => recordChecks(reviewer, application, checks))
+  }),
+
+  routeWithBody(endpoints.resolveHit, async (resolution, { id }) => {
+    await latency()
+
+    const review = reviewWithHit(id)
+    if (!review) return staffOnly() ?? problem(404, 'No such screening hit')
+
+    return withCase(review.applicationId, (reviewer, application) => resolveHit(reviewer, application, id, resolution))
+  }),
+
+  routeWithBody(endpoints.overrideRisk, async (override, { id }) => {
+    await latency()
+
+    return withCase(id, (lead, application) => overrideRisk(lead, application, override))
   }),
 
   route(endpoints.complianceReviewers, async () => {
