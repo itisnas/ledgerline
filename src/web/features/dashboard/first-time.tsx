@@ -10,7 +10,7 @@ import { Progress } from '@/web/components/progress'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
 import { formatDate } from '@/web/lib/format'
-import { firstName } from '@/domain/onboarding/names'
+import { firstName } from '@/domain/names'
 import { cn } from '@/web/lib/utils'
 
 const WELCOME_HEADING_ID = 'welcome'
