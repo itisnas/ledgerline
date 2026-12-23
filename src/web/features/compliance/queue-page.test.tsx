@@ -121,6 +121,19 @@ describe('Compliance queue', () => {
     expect((await names()).slice(0, 3)).toEqual(['Ashby Rowe Consulting', 'Brightwater Solar', 'Copperleaf Studios'])
   })
 
+  it('sorts by risk highest first on the first press', async () => {
+    // Arrange
+    renderQueue({ tab: 'decided' })
+    const queue = within(await table())
+
+    // Act
+    await userEvent.click(queue.getByRole('button', { name: 'Risk' }))
+
+    // Assert
+    expect(screen.getByRole('columnheader', { name: 'Risk' }).getAttribute('aria-sort')).toBe('descending')
+    expect((await names()).slice(0, 3).sort()).toEqual(['Nu Ventures', 'Redwood Freight', 'Tidewell Seafoods'])
+  })
+
   it('filters by risk, and says how many are left', async () => {
     // Arrange
     renderQueue({ tab: 'decided' })
