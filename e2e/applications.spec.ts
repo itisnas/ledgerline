@@ -19,7 +19,10 @@ test('closed applications open their entity', async ({ page }) => {
   await page.goto('/applications')
 
   // Act
-  await page.getByRole('row', { name: /^Theta Group/ }).getByRole('link', { name: 'Open dashboard' }).click()
+  await page
+    .getByRole('row', { name: /^Theta Group/ })
+    .getByRole('link', { name: 'Open dashboard' })
+    .click()
 
   // Assert
   await expect(page).toHaveURL(/\/e\/theta$/)

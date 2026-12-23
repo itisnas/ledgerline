@@ -64,10 +64,15 @@ export function ClientMoneyQuestion() {
 export function InvestorChoice() {
   const { value = [], onChange, error } = useBoundField<InvestorType[] | undefined>()
   // In the options' order, so unticking and ticking again leaves the answer as it was.
-  const toggle = (type: InvestorType, on: boolean) => onChange(InvestorType.options.filter((t) => (t === type ? on : value.includes(t))))
+  const toggle = (type: InvestorType, on: boolean) =>
+    onChange(InvestorType.options.filter((t) => (t === type ? on : value.includes(t))))
 
   return (
-    <fieldset id={fieldId('investorTypes')} aria-describedby={describedBy(fieldId('investorTypes'), undefined, error)} className="col-span-2 flex flex-col gap-2">
+    <fieldset
+      id={fieldId('investorTypes')}
+      aria-describedby={describedBy(fieldId('investorTypes'), undefined, error)}
+      className="col-span-2 flex flex-col gap-2"
+    >
       <legend className="mb-2 text-table font-medium">Who invests in it?</legend>
       <div className="grid grid-cols-2 gap-2">
         {InvestorType.options.map((type) => (
@@ -81,4 +86,3 @@ export function InvestorChoice() {
     </fieldset>
   )
 }
-

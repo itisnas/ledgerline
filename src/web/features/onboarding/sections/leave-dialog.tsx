@@ -1,7 +1,12 @@
 import { useBlocker } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import type { SectionName } from '@/contract'
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/web/components/alert-dialog'
 import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
 import { useToggle } from '@/web/lib/use-toggle'
@@ -38,7 +43,8 @@ export function LeaveDialog({ section, unsaved, save }: LeaveDialogProps) {
       <AlertDialogContent>
         <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
         <AlertDialogDescription>
-          You’ve changed {plural(unsaved, 'answer')} in {section} since it was last saved. If you leave now, those changes are lost.
+          You’ve changed {plural(unsaved, 'answer')} in {section} since it was last saved. If you leave now, those
+          changes are lost.
         </AlertDialogDescription>
         <div className="mt-2 flex justify-end gap-2">
           <Button variant="ghost" onClick={blocker.proceed}>

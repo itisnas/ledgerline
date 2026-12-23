@@ -236,10 +236,17 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
 
 /** Another client's decided application, for the console's Decided tab: submitted and reviewed in the days before. */
 function decidedElsewhere({ town, risk: _risk, reviewer, ...application }: DecidedElsewhere): StoredApplication {
-  const daysBefore = (days: number) => new Date(Date.parse(application.decidedAt) - days * 24 * 60 * 60 * 1000).toISOString()
+  const daysBefore = (days: number) =>
+    new Date(Date.parse(application.decidedAt) - days * 24 * 60 * 60 * 1000).toISOString()
 
   return {
-    ...closed({ ...application, website: `https://${application.id}.co.uk`, phoneNumber: '20 7946 0999', submittedAt: daysBefore(4), reviewStartedAt: daysBefore(3) }),
+    ...closed({
+      ...application,
+      website: `https://${application.id}.co.uk`,
+      phoneNumber: '20 7946 0999',
+      submittedAt: daysBefore(4),
+      reviewStartedAt: daysBefore(3),
+    }),
     ...OTHER_CLIENTS,
     reviewer,
     people: [clientDirector('Alex', 'Morgan', `alex@${application.id}.co.uk`)],
@@ -255,9 +262,16 @@ const RHO: StoredApplication = {
   entityName: 'Rho Analytics',
   kind: 'Private limited company',
   entityType: PRIVATE_LIMITED,
-  companyDetails: seededCompanyDetails('12480733', { tradingName: 'Rho Analytics', website: 'https://rhoanalytics.io', phoneNumber: '20 7946 0438' }),
+  companyDetails: seededCompanyDetails('12480733', {
+    tradingName: 'Rho Analytics',
+    website: 'https://rhoanalytics.io',
+    phoneNumber: '20 7946 0438',
+  }),
   // The one field Rho changed when it resubmitted: 100k–500k before.
-  businessProfile: { ...ukProfile('We build demand-forecasting software for retailers.', 'Technology and software'), monthlyVolume: '500k–2m' },
+  businessProfile: {
+    ...ukProfile('We build demand-forecasting software for retailers.', 'Technology and software'),
+    monthlyVolume: '500k–2m',
+  },
   status: 'In review',
   startedAt: '2026-11-24T10:00:00Z',
   savedAt: '2026-12-14T16:20:00Z',
@@ -288,8 +302,15 @@ const SIGMA: StoredApplication = {
     licenceNumber: '902118',
     holdsClientMoney: true,
   },
-  companyDetails: seededCompanyDetails('13894021', { tradingName: 'Sigma Remit', website: 'https://sigmaremit.com', phoneNumber: '20 7946 0444' }),
-  businessProfile: ukProfile('We send money home for workers in the UK, mostly to Nigeria, Ghana and India.', 'Financial services'),
+  companyDetails: seededCompanyDetails('13894021', {
+    tradingName: 'Sigma Remit',
+    website: 'https://sigmaremit.com',
+    phoneNumber: '20 7946 0444',
+  }),
+  businessProfile: ukProfile(
+    'We send money home for workers in the UK, mostly to Nigeria, Ghana and India.',
+    'Financial services',
+  ),
   status: 'Submitted',
   startedAt: '2026-11-27T09:00:00Z',
   savedAt: '2026-12-10T17:45:00Z',
@@ -311,8 +332,15 @@ const OMICRON: StoredApplication = {
   entityName: 'Omicron Freight',
   kind: 'Private limited company',
   entityType: PRIVATE_LIMITED,
-  companyDetails: seededCompanyDetails('12650318', { tradingName: 'Omicron Freight', website: 'https://omicronfreight.co.uk', phoneNumber: '1394 496 0449' }),
-  businessProfile: ukProfile('We move containers from Felixstowe to warehouses across the Midlands.', 'Logistics and transport'),
+  companyDetails: seededCompanyDetails('12650318', {
+    tradingName: 'Omicron Freight',
+    website: 'https://omicronfreight.co.uk',
+    phoneNumber: '1394 496 0449',
+  }),
+  businessProfile: ukProfile(
+    'We move containers from Felixstowe to warehouses across the Midlands.',
+    'Logistics and transport',
+  ),
   status: 'Submitted',
   startedAt: '2026-12-01T09:00:00Z',
   savedAt: '2026-12-14T11:00:00Z',
@@ -342,7 +370,11 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
       licenceNumber: '931452',
       holdsClientMoney: true,
     },
-    companyDetails: seededCompanyDetails('13377120', { tradingName: 'Lambda Pay', website: 'https://lambdapay.io', phoneNumber: '20 7946 0870' }),
+    companyDetails: seededCompanyDetails('13377120', {
+      tradingName: 'Lambda Pay',
+      website: 'https://lambdapay.io',
+      phoneNumber: '20 7946 0870',
+    }),
     businessProfile: ukProfile('We process card and bank payments for online shops.', 'Financial services'),
     status: 'More information needed',
     startedAt: '2026-10-20T10:00:00Z',
@@ -353,7 +385,15 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     infoRequestedAt: '2026-12-12T11:30:00Z',
     // The canvas's overview board (More information needed): Nadia Karim sent the requests.
     reviewer: 'Nadia Karim',
-    sections: sectionsWith(['Complete', 'Complete', 'Complete', 'Action required', 'Complete', 'Action required', 'Complete']),
+    sections: sectionsWith([
+      'Complete',
+      'Complete',
+      'Complete',
+      'Action required',
+      'Complete',
+      'Action required',
+      'Complete',
+    ]),
     requests: [
       { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },
       { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
@@ -376,7 +416,15 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     status: 'Draft',
     startedAt: '2026-11-21T14:00:00Z',
     savedAt: '2026-12-11T15:02:00Z',
-    sections: sectionsWith(['Complete', 'Not started', 'Complete', 'In progress', 'In progress', 'Not started', 'Not started']),
+    sections: sectionsWith([
+      'Complete',
+      'Not started',
+      'Complete',
+      'In progress',
+      'In progress',
+      'Not started',
+      'Not started',
+    ]),
     requests: [],
     people: MU_PEOPLE,
     identity: MU_IDENTITY,
@@ -391,8 +439,15 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     entityName: 'Kappa Logistics',
     kind: 'Private limited company',
     entityType: PRIVATE_LIMITED,
-    companyDetails: seededCompanyDetails('11208456', { tradingName: 'Kappa Logistics', website: 'https://kappalogistics.co.uk', phoneNumber: '161 496 0457' }),
-    businessProfile: ukProfile('We run same-day freight between warehouses in the North West.', 'Logistics and transport'),
+    companyDetails: seededCompanyDetails('11208456', {
+      tradingName: 'Kappa Logistics',
+      website: 'https://kappalogistics.co.uk',
+      phoneNumber: '161 496 0457',
+    }),
+    businessProfile: ukProfile(
+      'We run same-day freight between warehouses in the North West.',
+      'Logistics and transport',
+    ),
     status: 'In review',
     startedAt: '2026-11-03T10:00:00Z',
     savedAt: '2026-12-08T09:00:00Z',
@@ -453,7 +508,15 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     phoneNumber: '20 7946 0100',
   }),
   // Sam's first application, started when he signed up: nothing filled in yet.
-  { ...newDraft({ id: 'northlight', reference: 'APP-2026-0466', entityName: 'Northlight Studio', startedAt: '2026-12-14T10:30:00Z' }), userId: SAM_ID },
+  {
+    ...newDraft({
+      id: 'northlight',
+      reference: 'APP-2026-0466',
+      entityName: 'Northlight Studio',
+      startedAt: '2026-12-14T10:30:00Z',
+    }),
+    userId: SAM_ID,
+  },
   // Other clients': only compliance sees them.
   RHO,
   SIGMA,

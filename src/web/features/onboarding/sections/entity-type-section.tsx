@@ -1,4 +1,16 @@
-import { BadgeCheck, Briefcase, Building2, Hash, Info, Landmark, PieChart, User, Users, Wallet, type LucideIcon } from 'lucide-react'
+import {
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  Hash,
+  Info,
+  Landmark,
+  PieChart,
+  User,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react'
 import { useId } from 'react'
 import { apiClient } from '@/web/api/client'
 import { BusinessKind, endpoints, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
@@ -15,11 +27,19 @@ import { ChoiceField, TextAnswerField } from './section-fields'
 import { useSectionForm, type SectionRules } from './use-section-form'
 /** The radio cards, in the canvas's order and words. */
 const BUSINESSES: { value: BusinessKind; description: string; icon: LucideIcon }[] = [
-  { value: 'Private limited company', description: 'A company limited by shares and registered at Companies House.', icon: Building2 },
+  {
+    value: 'Private limited company',
+    description: 'A company limited by shares and registered at Companies House.',
+    icon: Building2,
+  },
   { value: 'Public limited company', description: 'A plc whose shares can be offered to the public.', icon: Landmark },
   { value: 'LLP or partnership', description: 'Two or more partners running the business together.', icon: Users },
   { value: 'Sole trader', description: 'You run the business on your own, in your own name.', icon: User },
-  { value: 'Fintech', description: 'You hold or move money for your own clients and need segregated accounts.', icon: Wallet },
+  {
+    value: 'Fintech',
+    description: 'You hold or move money for your own clients and need segregated accounts.',
+    icon: Wallet,
+  },
   { value: 'Fund or holding company', description: 'You hold investments or own other companies.', icon: PieChart },
 ]
 
@@ -68,7 +88,13 @@ function BusinessChoice({ entityName }: { entityName: string }) {
         onValueChange={(business) => onChange(BusinessKind.parse(business))}
       >
         {BUSINESSES.map((business) => (
-          <RadioCard key={business.value} value={business.value} title={business.value} description={business.description} icon={business.icon} />
+          <RadioCard
+            key={business.value}
+            value={business.value}
+            title={business.value}
+            description={business.description}
+            icon={business.icon}
+          />
         ))}
       </RadioCards>
     </div>
@@ -77,21 +103,35 @@ function BusinessChoice({ entityName }: { entityName: string }) {
 
 const NO_ANSWERS: EntityTypeAnswers = {}
 
-/** A fintech's regulatory details (canvas Entity type, Fintech): fields of the section's form (TanStack Form's withForm). */
+/**
+ * A fintech's regulatory details (canvas Entity type, Fintech): fields of the section's form (TanStack Form's
+ * withForm).
+ */
 const LicenceFields = withForm({
   defaultValues: NO_ANSWERS,
   props: { entityName: '' },
   render: function LicenceFields({ form, entityName }) {
     return (
-      <FollowUpCard title="Your licence" intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}>
-        <form.AppField name="licenceType">{() => <ChoiceField label="Licence type" options={LicenceType.options} />}</form.AppField>
-        <form.AppField name="regulator">{() => <ChoiceField label="Regulator" options={Regulator.options} />}</form.AppField>
+      <FollowUpCard
+        title="Your licence"
+        intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}
+      >
+        <form.AppField name="licenceType">
+          {() => <ChoiceField label="Licence type" options={LicenceType.options} />}
+        </form.AppField>
+        <form.AppField name="regulator">
+          {() => <ChoiceField label="Regulator" options={Regulator.options} />}
+        </form.AppField>
         <form.AppField name="licenceNumber">
-          {() => <TextAnswerField label="Licence or firm reference number" help="As shown on the regulator’s register." mono />}
+          {() => (
+            <TextAnswerField
+              label="Licence or firm reference number"
+              help="As shown on the regulator’s register."
+              mono
+            />
+          )}
         </form.AppField>
-        <form.AppField name="holdsClientMoney">
-          {() => <ClientMoneyQuestion />}
-        </form.AppField>
+        <form.AppField name="holdsClientMoney">{() => <ClientMoneyQuestion />}</form.AppField>
       </FollowUpCard>
     )
   },
@@ -103,13 +143,19 @@ const FundFields = withForm({
   props: { entityName: '' },
   render: function FundFields({ form, entityName }) {
     return (
-      <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
+      <FollowUpCard
+        title="Your fund"
+        intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}
+      >
         <form.AppField name="fundAdministrator">
-          {() => <TextAnswerField label="Fund administrator" help="The firm that keeps the fund’s books and investor records." />}
+          {() => (
+            <TextAnswerField
+              label="Fund administrator"
+              help="The firm that keeps the fund’s books and investor records."
+            />
+          )}
         </form.AppField>
-        <form.AppField name="investorTypes">
-          {() => <InvestorChoice />}
-        </form.AppField>
+        <form.AppField name="investorTypes">{() => <InvestorChoice />}</form.AppField>
       </FollowUpCard>
     )
   },
@@ -119,7 +165,11 @@ const FundFields = withForm({
 export function EntityTypeSection({ application }: { application: Application }) {
   const { form, section } = useSectionForm(application, ENTITY_TYPE_RULES)
   const { business } = section.answers
-  const summary = section.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+  const summary = section.problems.map(({ field, message }) => ({
+    fieldId: fieldId(field),
+    message,
+    ...QUESTIONS[field],
+  }))
 
   return (
     <SectionFrame form={section}>

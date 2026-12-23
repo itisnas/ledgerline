@@ -80,7 +80,9 @@ test('loading the app while the backend is down shows a recoverable page, never 
   await page.reload()
 
   // Assert
-  await expect(page.getByRole('heading', { name: 'We can’t reach Ledgerline right now' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('heading', { name: 'We can’t reach Ledgerline right now' })).toBeVisible({
+    timeout: 30_000,
+  })
   await setHealth(page, 'Healthy')
   await page.getByRole('button', { name: 'Retry now' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')

@@ -33,11 +33,17 @@ function MfaForm({ sentTo }: { sentTo?: string }) {
     <AuthLayout>
       <div className="flex flex-col gap-1.5">
         <h1 className="font-serif text-page font-semibold">Two-step verification</h1>
-        {sentTo ? <p className="text-ink-muted">We sent a code to {sentTo}</p> : <SkeletonLine size="body" className="w-56" />}
+        {sentTo ? (
+          <p className="text-ink-muted">We sent a code to {sentTo}</p>
+        ) : (
+          <SkeletonLine size="body" className="w-56" />
+        )}
       </div>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
-          <form.AppField name="code">{(field) => <field.CodeField label="Verification code" disabled={!sentTo} />}</form.AppField>
+          <form.AppField name="code">
+            {(field) => <field.CodeField label="Verification code" disabled={!sentTo} />}
+          </form.AppField>
           <p role="alert" className="form-error">
             {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
           </p>

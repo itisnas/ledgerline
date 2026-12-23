@@ -46,14 +46,21 @@ const AS_ID_CHECK: Record<IdentityCheck, IdCheckStatus> = {
 }
 
 /** The answers alone, without where the check is. */
-export const identityAnswersOf = ({ document, front, back, selfieAt }: Identity): IdentityAnswers => ({ document, front, back, selfieAt })
+export const identityAnswersOf = ({ document, front, back, selfieAt }: Identity): IdentityAnswers => ({
+  document,
+  front,
+  back,
+  selfieAt,
+})
 
 /** Nothing answered and nothing submitted: the check hasn't started. */
 const isUntouched = (identity: Identity) =>
-  identity.check === 'Not submitted' && Object.values(identityAnswersOf(identity)).every((answer) => answer === undefined)
+  identity.check === 'Not submitted' &&
+  Object.values(identityAnswersOf(identity)).every((answer) => answer === undefined)
 
 /** A passport has no back to upload. */
-export const needsBack = (document: IdentityDocument | undefined) => document !== undefined && SIDES[document].back !== undefined
+export const needsBack = (document: IdentityDocument | undefined) =>
+  document !== undefined && SIDES[document].back !== undefined
 
 /** The answers that are kept: a passport has no back. */
 export function applicableIdentity(answers: IdentityAnswers): IdentityAnswers {
@@ -114,7 +121,9 @@ export function withIdentityAnswers(identity: TrackedIdentity, answers: Identity
   return { ...applicableIdentity(answers), check, checkChangedAt, checkProblem }
 }
 
-/** Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared. */
+/**
+ * Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared.
+ */
 export function submittedIdentity(identity: TrackedIdentity, options: CheckOptions): TrackedIdentity {
   const { checkProblem: _lastFailure, ...rest } = identity
 
@@ -126,7 +135,8 @@ export function submittedIdentity(identity: TrackedIdentity, options: CheckOptio
   }
 }
 
-export const isIdentityDue = (identity: TrackedIdentity, now: number) => identity.pendingCheck !== undefined && identity.pendingCheck.endsAt <= now
+export const isIdentityDue = (identity: TrackedIdentity, now: number) =>
+  identity.pendingCheck !== undefined && identity.pendingCheck.endsAt <= now
 
 /** The check, finished if its time has come. */
 export function settledIdentity(identity: TrackedIdentity, now: number): TrackedIdentity {

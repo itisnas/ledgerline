@@ -179,7 +179,9 @@ function SessionControls({ entity }: { entity?: ShellEntity }) {
 function StillPlaces({ name }: { name?: string }) {
   return (
     <>
-      <span aria-hidden="true" className="demo-pill demo-trigger">Demo</span>
+      <span aria-hidden="true" className="demo-pill demo-trigger">
+        Demo
+      </span>
       {name ? (
         <span aria-hidden="true">
           <Avatar name={name} />
@@ -205,7 +207,13 @@ function InternalPill() {
 function SidebarButton({ expanded, toggle }: SidebarToggle) {
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={expanded} onClick={toggle}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+        aria-expanded={expanded}
+        onClick={toggle}
+      >
         <PanelLeft className="size-4.5" />
       </Button>
       <span aria-hidden="true" className="h-4 w-px shrink-0 bg-line" />

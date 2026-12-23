@@ -12,15 +12,9 @@ import { LABEL, Section } from './shared'
 function StatContent() {
   return (
     <div className="flex flex-col gap-1.5 p-4">
-      <span className="text-caption font-medium text-ink-muted">
-        Live entities
-      </span>
-      <span className="stat-value">
-        6
-      </span>
-      <span className="text-caption text-ink-muted">
-        Including 1 sub-account
-      </span>
+      <span className="text-caption font-medium text-ink-muted">Live entities</span>
+      <span className="stat-value">6</span>
+      <span className="text-caption text-ink-muted">Including 1 sub-account</span>
     </div>
   )
 }
@@ -124,10 +118,21 @@ function ParityPairs() {
       <div className="flex flex-col gap-2">
         <span className={LABEL}>List panel · loading | loaded</span>
         <div className="flex gap-4">
-          <Panel label="Recent payments, loading" className={`${RECENT_FRAME} w-105`} header={<RecentHeader />} skeleton={<RecentSkeleton />} loading>
+          <Panel
+            label="Recent payments, loading"
+            className={`${RECENT_FRAME} w-105`}
+            header={<RecentHeader />}
+            skeleton={<RecentSkeleton />}
+            loading
+          >
             <RecentContent />
           </Panel>
-          <Panel label="Recent payments, loaded" className={`${RECENT_FRAME} w-105`} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+          <Panel
+            label="Recent payments, loaded"
+            className={`${RECENT_FRAME} w-105`}
+            header={<RecentHeader />}
+            skeleton={<RecentSkeleton />}
+          >
             <RecentContent />
           </Panel>
         </div>
@@ -143,7 +148,12 @@ function ErrorAndEmpty() {
     <div className="grid grid-cols-[1fr_2fr] gap-4">
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Error, contained · Retry works</span>
-        <Panel className={STAT_FRAME} skeleton={<StatSkeleton />} what="live entities" onRetry={() => setAttempt(attempt + 1)}>
+        <Panel
+          className={STAT_FRAME}
+          skeleton={<StatSkeleton />}
+          what="live entities"
+          onRetry={() => setAttempt(attempt + 1)}
+        >
           <FailsUntilRetried attempt={attempt} />
         </Panel>
       </div>
@@ -165,7 +175,9 @@ function LiveStreaming() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
-        <span className={LABEL}>Live: data arrives at 150, 600 and 1,100ms. Skeletons hold at least 300ms, then fade in.</span>
+        <span className={LABEL}>
+          Live: data arrives at 150, 600 and 1,100ms. Skeletons hold at least 300ms, then fade in.
+        </span>
         <Button variant="secondary" size="sm" onClick={() => setRun(run + 1)}>
           Replay
         </Button>
@@ -181,7 +193,12 @@ function LiveStreaming() {
             <StatContent />
           </Delayed>
         </Panel>
-        <Panel label="Arrives at 1,100ms" className={RECENT_FRAME} header={<RecentHeader />} skeleton={<RecentSkeleton />}>
+        <Panel
+          label="Arrives at 1,100ms"
+          className={RECENT_FRAME}
+          header={<RecentHeader />}
+          skeleton={<RecentSkeleton />}
+        >
           <Delayed id={`${run}-c`} ms={1100}>
             <RecentContent />
           </Delayed>

@@ -1,4 +1,11 @@
-import { EntityTypeAnswers, type BusinessKind, type Entity, type EntityKind, type LicenceType, type SectionStatus } from '@/contract'
+import {
+  EntityTypeAnswers,
+  type BusinessKind,
+  type Entity,
+  type EntityKind,
+  type LicenceType,
+  type SectionStatus,
+} from '@/contract'
 import type { FieldProblem } from './field-problem'
 
 export type EntityTypeField = keyof EntityTypeAnswers

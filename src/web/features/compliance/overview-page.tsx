@@ -3,7 +3,15 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import type { QueueItem } from '@/contract'
-import { overviewStats, SLA_DAYS, type QueueTab, resubmitted, reviewsOf, timeInQueue, type OverviewStats } from '@/domain/compliance-queue'
+import {
+  overviewStats,
+  SLA_DAYS,
+  type QueueTab,
+  resubmitted,
+  reviewsOf,
+  timeInQueue,
+  type OverviewStats,
+} from '@/domain/compliance-queue'
 import { meQuery } from '@/web/api/session'
 import { RiskBadge, StatusBadge, Tag, ToneBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
@@ -81,7 +89,13 @@ function Header() {
     </div>
   )
 
-  return <PageHeader title="Overview" subtitle={`${formatLongDate(today)} · ${[me.name, me.title].filter(Boolean).join(', ')}`} actions={actions} />
+  return (
+    <PageHeader
+      title="Overview"
+      subtitle={`${formatLongDate(today)} · ${[me.name, me.title].filter(Boolean).join(', ')}`}
+      actions={actions}
+    />
+  )
 }
 
 type StatSpec = {
@@ -94,21 +108,32 @@ type StatSpec = {
 }
 
 const inReviewCaption = ({ inReview }: OverviewStats) =>
-  [`${inReview.yours} yours`, ...inReview.others.map(({ reviewer, count }) => `${count} ${reviewer.split(' ')[0]}’s`)].join(', ')
+  [
+    `${inReview.yours} yours`,
+    ...inReview.others.map(({ reviewer, count }) => `${count} ${reviewer.split(' ')[0]}’s`),
+  ].join(', ')
 
 const waitingCaption = ({ waitingOnClient: { oldest } }: OverviewStats) =>
-  oldest?.infoRequestedAt ? `${oldest.entityName}, since ${formatDate(oldest.infoRequestedAt)}` : 'Nobody is waiting on a client'
+  oldest?.infoRequestedAt
+    ? `${oldest.entityName}, since ${formatDate(oldest.infoRequestedAt)}`
+    : 'Nobody is waiting on a client'
 
 const STATS: StatSpec[] = [
   {
     label: 'Unassigned',
     value: (stats) => stats.unassigned.count,
-    caption: ({ unassigned }) => (unassigned.count ? `Oldest waiting ${ageText(unassigned.oldestDays)}` : 'Every case has a reviewer'),
+    caption: ({ unassigned }) =>
+      unassigned.count ? `Oldest waiting ${ageText(unassigned.oldestDays)}` : 'Every case has a reviewer',
     tab: 'unassigned',
   },
   { label: 'In review', value: (stats) => stats.inReview.count, caption: inReviewCaption, tab: 'review' },
   { label: 'Waiting on client', value: (stats) => stats.waitingOnClient.count, caption: waitingCaption },
-  { label: 'SLA breaches', value: (stats) => stats.slaBreaches, caption: () => `In review over ${SLA_DAYS} working days`, danger: true },
+  {
+    label: 'SLA breaches',
+    value: (stats) => stats.slaBreaches,
+    caption: () => `In review over ${SLA_DAYS} working days`,
+    danger: true,
+  },
   {
     label: 'Decided this week',
     value: ({ decidedThisWeek: { approved, rejected } }) => approved + rejected,
@@ -122,9 +147,18 @@ function StatBody({ spec }: { spec: StatSpec }) {
 
   return (
     <>
-      <span className={cn('flex h-5.5 items-center text-caption font-medium', spec.danger ? 'text-danger' : 'text-ink-muted')}>{spec.label}</span>
+      <span
+        className={cn(
+          'flex h-5.5 items-center text-caption font-medium',
+          spec.danger ? 'text-danger' : 'text-ink-muted',
+        )}
+      >
+        {spec.label}
+      </span>
       <span className={cn('stat-value', spec.danger && 'text-danger')}>{spec.value(stats)}</span>
-      <span className={cn('truncate text-table', spec.danger ? 'text-danger' : 'text-ink-muted')}>{spec.caption(stats)}</span>
+      <span className={cn('truncate text-table', spec.danger ? 'text-danger' : 'text-ink-muted')}>
+        {spec.caption(stats)}
+      </span>
     </>
   )
 }
@@ -169,7 +203,10 @@ function StatCards() {
 /** A case's first letter on a brass tile (canvas `.sw-tile`, 32px). */
 function CaseTile({ name }: { name: string }) {
   return (
-    <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-brass-tint text-table font-semibold text-warning">
+    <span
+      aria-hidden="true"
+      className="grid size-8 place-items-center rounded-lg bg-brass-tint text-table font-semibold text-warning"
+    >
       {name.charAt(0)}
     </span>
   )
@@ -214,7 +251,17 @@ function ListHead({ grid, columns }: { grid: string; columns: string[] }) {
 }
 
 /** A list card's header. The count arrives with the list, so it never holds the header back. */
-function CardHeader({ id, title, count, children }: { id: string; title: string; count?: number; children: ReactNode }) {
+function CardHeader({
+  id,
+  title,
+  count,
+  children,
+}: {
+  id: string
+  title: string
+  count?: number
+  children: ReactNode
+}) {
   return (
     <div className="card-header">
       <h2 id={id} className="flex items-center gap-2 text-section font-semibold">
@@ -263,9 +310,13 @@ function MyReviewsList() {
             <CaseTile name={item.entityName} />
             <CaseName item={item} />
             <span className="truncate text-table">{item.kind}</span>
-            <span><RiskBadge risk={item.risk} /></span>
+            <span>
+              <RiskBadge risk={item.risk} />
+            </span>
             <CaseTime item={item} />
-            <span><StatusBadge status={STATUS_LABEL[item.status]} /></span>
+            <span>
+              <StatusBadge status={STATUS_LABEL[item.status]} />
+            </span>
           </li>
         ))}
       </ul>
@@ -286,7 +337,13 @@ function MyReviews() {
   )
 
   return (
-    <Panel labelledBy={MY_HEADING} header={header} skeleton={<ListSkeleton grid={MY_GRID} />} what="your reviews" onRetry={reset}>
+    <Panel
+      labelledBy={MY_HEADING}
+      header={header}
+      skeleton={<ListSkeleton grid={MY_GRID} />}
+      what="your reviews"
+      onRetry={reset}
+    >
       <MyReviewsList />
     </Panel>
   )
@@ -310,7 +367,9 @@ function ResubmittedList() {
             <CaseTile name={item.entityName} />
             <CaseName item={item} />
             <span className="truncate text-table">{item.resubmittedAt && formatDateTime(item.resubmittedAt)}</span>
-            <span><ToneBadge tone="info">{`${plural(item.changedFields, 'field')} changed`}</ToneBadge></span>
+            <span>
+              <ToneBadge tone="info">{`${plural(item.changedFields, 'field')} changed`}</ToneBadge>
+            </span>
             <span className="flex min-w-0 items-center gap-2">
               {item.reviewer && <ReviewerAvatar reviewer={item.reviewer} you={me.name} />}
               <span className="truncate text-table">{item.reviewer}</span>
@@ -327,12 +386,20 @@ function Resubmitted() {
   const { data } = useQuery(queueQuery())
   const header = (
     <CardHeader id={RESUBMITTED_HEADING} title="Recently resubmitted" count={data && resubmitted(data).length}>
-      <span className="text-caption text-ink-muted">Resubmissions return to their reviewer, with the changed fields marked.</span>
+      <span className="text-caption text-ink-muted">
+        Resubmissions return to their reviewer, with the changed fields marked.
+      </span>
     </CardHeader>
   )
 
   return (
-    <Panel labelledBy={RESUBMITTED_HEADING} header={header} skeleton={<ListSkeleton grid={RESUBMITTED_GRID} />} what="resubmissions" onRetry={reset}>
+    <Panel
+      labelledBy={RESUBMITTED_HEADING}
+      header={header}
+      skeleton={<ListSkeleton grid={RESUBMITTED_GRID} />}
+      what="resubmissions"
+      onRetry={reset}
+    >
       <ResubmittedList />
     </Panel>
   )

@@ -40,7 +40,9 @@ export function DemoControls({ entity }: { entity?: ShellEntity }) {
           <SheetTitle>Demo controls</SheetTitle>
         </div>
         {open && <Controls entity={entity} onClose={sheet.off} />}
-        <p className="border-t border-line px-5 py-2.5 text-caption text-ink-muted">Internal tool. Not part of the product.</p>
+        <p className="border-t border-line px-5 py-2.5 text-caption text-ink-muted">
+          Internal tool. Not part of the product.
+        </p>
       </SheetContent>
     </Sheet>
   )

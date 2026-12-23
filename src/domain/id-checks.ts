@@ -1,4 +1,11 @@
-import { ID_CHECK_SECONDS, type ApplicationPerson, type IdCheckOutcome, type IdCheckStatus, type PersonDetails, type TimeSpeed } from '@/contract'
+import {
+  ID_CHECK_SECONDS,
+  type ApplicationPerson,
+  type IdCheckOutcome,
+  type IdCheckStatus,
+  type PersonDetails,
+  type TimeSpeed,
+} from '@/contract'
 import { applicablePerson, type PersonField } from './people'
 import { TIME_SCALE } from './time-speed'
 
@@ -16,7 +23,9 @@ export type SendableStatus = 'Not sent' | 'Link sent' | 'Failed'
 
 const SENDABLE: Record<SendableStatus, true> = { 'Not sent': true, 'Link sent': true, Failed: true }
 
-/** Each status, and whether a link can be sent from it. Every status must be listed, so a new one needs a decision here. */
+/**
+ * Each status, and whether a link can be sent from it. Every status must be listed, so a new one needs a decision here.
+ */
 const SEND_FROM: Record<IdCheckStatus, true | SendRefusal> = {
   ...SENDABLE,
   'In progress': 'under way',
@@ -29,7 +38,9 @@ const OUTCOME: Record<IdCheckOutcome, PendingCheck['outcome']> = { pass: 'Verifi
 /** Why a Failed check failed. The demo has one reason. */
 export const FAILURE = 'Photo didn’t match the ID'
 
-/** What an ID check checks, and where its link goes: changing any of these needs a new check. Roles and shares don't. */
+/**
+ * What an ID check checks, and where its link goes: changing any of these needs a new check. Roles and shares don't.
+ */
 const CHECKED_DETAILS: PersonField[] = ['firstName', 'lastName', 'dateOfBirth', 'nationality', 'email']
 
 /** When a check starts, how fast Demo controls run time, and how they say it ends. */
@@ -74,7 +85,10 @@ export function canSendIdCheck(person: ApplicationPerson): person is Application
   return sendRefusal(person) === undefined
 }
 
-/** The link sent: Link sent now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared. */
+/**
+ * The link sent: Link sent now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last
+ * failure is cleared.
+ */
 export function sendIdCheck(person: TrackedPerson, options: CheckOptions): TrackedPerson | SendRefusal {
   const refusal = sendRefusal(person)
   if (refusal) return refusal
@@ -89,7 +103,8 @@ export function sendIdCheck(person: TrackedPerson, options: CheckOptions): Track
   }
 }
 
-export const isCheckDue = (person: TrackedPerson, now: number) => person.pendingCheck !== undefined && person.pendingCheck.endsAt <= now
+export const isCheckDue = (person: TrackedPerson, now: number) =>
+  person.pendingCheck !== undefined && person.pendingCheck.endsAt <= now
 
 /** The person, with their check finished if its time has come. */
 export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson {
@@ -97,7 +112,11 @@ export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson
 
   if (!pendingCheck || pendingCheck.endsAt > now) return person
 
-  const finished = { ...rest, idCheck: pendingCheck.outcome, idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString() }
+  const finished = {
+    ...rest,
+    idCheck: pendingCheck.outcome,
+    idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString(),
+  }
   if (pendingCheck.outcome === 'Failed') return { ...finished, idCheckProblem: FAILURE }
 
   return finished

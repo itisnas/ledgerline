@@ -51,7 +51,11 @@ export function useNewestDataAt() {
   const queryClient = useQueryClient()
 
   return () => {
-    const times = queryClient.getQueryCache().getAll().filter(isDataQuery).map((query) => query.state.dataUpdatedAt)
+    const times = queryClient
+      .getQueryCache()
+      .getAll()
+      .filter(isDataQuery)
+      .map((query) => query.state.dataUpdatedAt)
 
     return Math.max(0, ...times)
   }

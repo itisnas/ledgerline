@@ -49,23 +49,28 @@ export type Db = {
   idempotency: Record<string, StoredResponse>
 }
 
-/** A fresh database, its dates moved to today. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
+/**
+ * A fresh database, its dates moved to today. A deep copy, so writes never reach the seed arrays and a reset really
+ * starts over.
+ */
 function seed(): Db {
-  return anchoredToToday(structuredClone({
-    version: DB_VERSION,
-    seededAt: new Date().toISOString(),
-    sessionUserId: null,
-    pendingSignInUserId: null,
-    pendingSignUp: null,
-    users: SEED_USERS,
-    entities: SEED_ENTITIES,
-    applications: SEED_APPLICATIONS,
-    reviews: SEED_REVIEWS,
-    activity: SEED_ACTIVITY,
-    health: { mode: 'healthy', partialService: 'fx', schedule: null },
-    demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
-    idempotency: {},
-  } satisfies Db))
+  return anchoredToToday(
+    structuredClone({
+      version: DB_VERSION,
+      seededAt: new Date().toISOString(),
+      sessionUserId: null,
+      pendingSignInUserId: null,
+      pendingSignUp: null,
+      users: SEED_USERS,
+      entities: SEED_ENTITIES,
+      applications: SEED_APPLICATIONS,
+      reviews: SEED_REVIEWS,
+      activity: SEED_ACTIVITY,
+      health: { mode: 'healthy', partialService: 'fx', schedule: null },
+      demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
+      idempotency: {},
+    } satisfies Db),
+  )
 }
 
 function save(db: Db) {
@@ -77,7 +82,11 @@ function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
 
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications, version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed seed dates.
+    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications,
+    // version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business
+    // profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no
+    // declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed
+    // seed dates.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

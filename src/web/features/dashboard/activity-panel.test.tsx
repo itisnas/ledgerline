@@ -32,7 +32,9 @@ describe('Recent activity', () => {
     // Assert
     const items = within(await list()).getAllByRole('listitem')
     expect(items).toHaveLength(8)
-    expect(items[0].textContent).toBe('Payment PAY-10477 failed · Beneficiary account closedAcme Corp · 14/12/26 at 09:41')
+    expect(items[0].textContent).toBe(
+      'Payment PAY-10477 failed · Beneficiary account closedAcme Corp · 14/12/26 at 09:41',
+    )
   })
 
   it('while loading, the panel is marked busy', async () => {

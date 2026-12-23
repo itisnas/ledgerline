@@ -12,7 +12,15 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 /** A dot and a few words in a tone, e.g. "2 to fix" in danger. */
-export function ToneBadge({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
+export function ToneBadge({
+  tone,
+  children,
+  className,
+}: {
+  tone: Tone
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <span
       className={cn(
@@ -119,13 +127,7 @@ export function RiskMeter({ risk, className }: { risk: RiskRating; className?: s
 /** The rating in its tone, its meter in place of the dot. */
 export function RiskBadge({ risk, className }: { risk: RiskRating; className?: string }) {
   return (
-    <span
-      className={cn(
-        'tone-badge',
-        TONE_CLASS[RISK[risk].tone],
-        className,
-      )}
-    >
+    <span className={cn('tone-badge', TONE_CLASS[RISK[risk].tone], className)}>
       <RiskMeter risk={risk} />
       {risk}
     </span>

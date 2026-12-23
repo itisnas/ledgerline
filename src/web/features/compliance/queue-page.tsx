@@ -76,7 +76,13 @@ export function QueuePage({ search, onSearch }: QueuePageProps) {
             </TabsTrigger>
           ))}
         </TabsList>
-        <QueueToolbar items={items ?? []} search={search} onSearch={onSearch} shown={items && shownOn(tab, items, search, me.name).length} you={me.name} />
+        <QueueToolbar
+          items={items ?? []}
+          search={search}
+          onSearch={onSearch}
+          shown={items && shownOn(tab, items, search, me.name).length}
+          you={me.name}
+        />
         {TABS.map((queueTab) => (
           <TabsContent key={queueTab} value={queueTab} className="flex flex-col gap-4">
             <Panel skeleton={<TableSkeleton />} what="the queue" onRetry={reset}>

@@ -2,7 +2,14 @@ import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { businessProfileStatus } from '@/domain/business-profile'
-import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/contract'
+import {
+  DEMO_EMAIL,
+  endpoints,
+  type Application,
+  type BusinessProfileAnswers,
+  type CompanyDetailsAnswers,
+  type EntityTypeAnswers,
+} from '@/contract'
 import { companyDetailsStatus } from '@/domain/company-details'
 import { completeKind } from '@/domain/entity-type'
 import { signInAs } from '@/test/session'
@@ -39,7 +46,10 @@ describe('GET /applications', () => {
 
   it('needs a signed-in user', async () => {
     // Act
-    const error = await getApplications().then(() => undefined, (e: ApiError) => e)
+    const error = await getApplications().then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(401)
@@ -98,7 +108,10 @@ describe('GET /applications', () => {
     // Assert
     for (const application of applications) {
       const section = application.sections.find((s) => s.name === 'Company details')
-      expect([application.id, section?.status]).toEqual([application.id, companyDetailsStatus(application.companyDetails)])
+      expect([application.id, section?.status]).toEqual([
+        application.id,
+        companyDetailsStatus(application.companyDetails),
+      ])
     }
   })
 
@@ -112,7 +125,10 @@ describe('GET /applications', () => {
     // Assert
     for (const application of applications) {
       const section = application.sections.find((s) => s.name === 'Business profile')
-      expect([application.id, section?.status]).toEqual([application.id, businessProfileStatus(application.businessProfile)])
+      expect([application.id, section?.status]).toEqual([
+        application.id,
+        businessProfileStatus(application.businessProfile),
+      ])
     }
   })
 
@@ -134,7 +150,10 @@ const getApplication = (id: string) => apiClient.get(endpoints.application, unde
 describe('GET /applications/:id', () => {
   it('needs a signed-in user', async () => {
     // Act
-    const error = await getApplication('mu').then(() => undefined, (e: ApiError) => e)
+    const error = await getApplication('mu').then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(401)
@@ -148,7 +167,12 @@ describe('GET /applications/:id', () => {
     const mu = await getApplication('mu')
 
     // Assert
-    expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual(['Mu Trading', 'APP-2026-0457', 'Draft', '2026-12-11T15:02:00Z'])
+    expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual([
+      'Mu Trading',
+      'APP-2026-0457',
+      'Draft',
+      '2026-12-11T15:02:00Z',
+    ])
   })
 
   it('Mu Trading’s Company details are left for the demo to fill in', async () => {
@@ -159,7 +183,10 @@ describe('GET /applications/:id', () => {
     const mu = await getApplication('mu')
 
     // Assert
-    expect([mu.companyDetails, mu.sections.find((s) => s.name === 'Company details')?.status]).toEqual([{}, 'Not started'])
+    expect([mu.companyDetails, mu.sections.find((s) => s.name === 'Company details')?.status]).toEqual([
+      {},
+      'Not started',
+    ])
   })
 
   it('treats someone else’s application as not found', async () => {
@@ -167,7 +194,10 @@ describe('GET /applications/:id', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await getApplication('northlight').then(() => undefined, (e: ApiError) => e)
+    const error = await getApplication('northlight').then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(404)
@@ -198,19 +228,28 @@ describe('POST /applications', () => {
     // Assert
     expect((await getApplications()).map((a) => a.id)).toContain(started.id)
     const entity = (await apiClient.get(endpoints.entities)).find((e) => e.id === started.id)
-    expect([entity?.name, entity?.status, entity?.sectionsComplete, entity?.type]).toEqual(['New entity', 'Draft', 0, undefined])
+    expect([entity?.name, entity?.status, entity?.sectionsComplete, entity?.type]).toEqual([
+      'New entity',
+      'Draft',
+      0,
+      undefined,
+    ])
   })
 })
 
 describe('PUT /applications/:id/sections/entity-type', () => {
-  const saveEntityType = (id: string, answers: EntityTypeAnswers) => apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
+  const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
+    apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
   const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Entity type')?.status
   const entityOf = async (id: string) => (await apiClient.get(endpoints.entities)).find((e) => e.id === id)
 
   it('needs a signed-in user', async () => {
     // Act
-    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(() => undefined, (e: ApiError) => e)
+    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(401)
@@ -225,7 +264,11 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const saved = await saveEntityType(draft.id, { business: 'Private limited company' })
 
     // Assert
-    expect([sectionStatus(saved), saved.kind, saved.entityType]).toEqual(['Complete', 'Private limited company', { business: 'Private limited company' }])
+    expect([sectionStatus(saved), saved.kind, saved.entityType]).toEqual([
+      'Complete',
+      'Private limited company',
+      { business: 'Private limited company' },
+    ])
     expect(saved.savedAt >= draft.savedAt).toBe(true)
     expect((await entityOf(draft.id))?.type).toBe('Company')
   })
@@ -290,7 +333,10 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(() => undefined, (e: ApiError) => e)
+    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(404)
@@ -301,7 +347,10 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await saveEntityType('kappa', { business: 'Sole trader' }).then(() => undefined, (e: ApiError) => e)
+    const error = await saveEntityType('kappa', { business: 'Sole trader' }).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect([error?.status, error?.problem?.title]).toEqual([409, 'This application can’t be changed now'])
@@ -321,7 +370,11 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
 describe('GET /companies-house/search', () => {
   const search = (q: string) => apiClient.get(endpoints.searchCompaniesHouse, undefined, { q })
-  const failure = (q: string) => search(q).then(() => undefined, (e: ApiError) => e)
+  const failure = (q: string) =>
+    search(q).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
   it('needs a signed-in user', async () => {
     // Act
@@ -370,10 +423,16 @@ describe('GET /companies-house/search', () => {
 })
 
 describe('PUT /applications/:id/sections/company-details', () => {
-  const saveCompanyDetails = (id: string, answers: CompanyDetailsAnswers) => apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
-  const failure = (id: string, answers: CompanyDetailsAnswers) => saveCompanyDetails(id, answers).then(() => undefined, (e: ApiError) => e)
+  const saveCompanyDetails = (id: string, answers: CompanyDetailsAnswers) =>
+    apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
+  const failure = (id: string, answers: CompanyDetailsAnswers) =>
+    saveCompanyDetails(id, answers).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
-  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Company details')?.status
+  const sectionStatus = (application: Application) =>
+    application.sections.find((s) => s.name === 'Company details')?.status
   const HOW_OMEGA_TRADES = { tradingName: 'Omega Foods', phoneCode: '+44', phoneNumber: '113 496 0000' }
 
   it('needs a signed-in user', async () => {
@@ -399,7 +458,10 @@ describe('PUT /applications/:id/sections/company-details', () => {
     })
 
     // Assert
-    expect(saved.companyDetails).toMatchObject({ legalName: 'MUTRADE SOLUTIONS LTD', registeredAddress: '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom' })
+    expect(saved.companyDetails).toMatchObject({
+      legalName: 'MUTRADE SOLUTIONS LTD',
+      registeredAddress: '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom',
+    })
     expect(sectionStatus(saved)).toBe('Complete')
   })
 
@@ -422,10 +484,17 @@ describe('PUT /applications/:id/sections/company-details', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failure('mu', { country: 'United Kingdom', source: 'Companies House', companyNumber: '00000000' })
+    const error = await failure('mu', {
+      country: 'United Kingdom',
+      source: 'Companies House',
+      companyNumber: '00000000',
+    })
 
     // Assert
-    expect([error?.status, error?.problem?.errors]).toEqual([422, { companyNumber: 'That company isn’t on the Companies House register' }])
+    expect([error?.status, error?.problem?.errors]).toEqual([
+      422,
+      { companyNumber: 'That company isn’t on the Companies House register' },
+    ])
   })
 
   it('keeps the name of an entity that already has one', async () => {
@@ -499,10 +568,16 @@ describe('PUT /applications/:id/sections/company-details', () => {
 })
 
 describe('PUT /applications/:id/sections/business-profile', () => {
-  const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) => apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } })
-  const failure = (id: string, answers: BusinessProfileAnswers) => saveBusinessProfile(id, answers).then(() => undefined, (e: ApiError) => e)
+  const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) =>
+    apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } })
+  const failure = (id: string, answers: BusinessProfileAnswers) =>
+    saveBusinessProfile(id, answers).then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
-  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Business profile')?.status
+  const sectionStatus = (application: Application) =>
+    application.sections.find((s) => s.name === 'Business profile')?.status
   const OMEGA_PROFILE: BusinessProfileAnswers = {
     description: 'We supply fresh produce to restaurants in London.',
     industry: 'Wholesale trade',

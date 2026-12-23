@@ -1,10 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "react",
-    "typescript",
-    "oxc"
-  ],
+  "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": [
@@ -22,26 +18,19 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/web/components/ui/**",
-        "src/web/routes/**"
-      ],
+      "files": ["src/web/components/ui/**", "src/web/routes/**"],
       "rules": {
         "react/only-export-components": "off"
       }
     },
     {
-      "files": [
-        "src/web/components/ui/**"
-      ],
+      "files": ["src/web/components/ui/**"],
       "rules": {
         "no-use-before-define": "off"
       }
     },
     {
-      "files": [
-        "src/contract/**"
-      ],
+      "files": ["src/contract/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -70,9 +59,7 @@
       }
     },
     {
-      "files": [
-        "src/domain/**"
-      ],
+      "files": ["src/domain/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -100,29 +87,18 @@
       }
     },
     {
-      "files": [
-        "src/server/**"
-      ],
+      "files": ["src/server/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/web/**",
-                  "react",
-                  "react-dom",
-                  "@tanstack/*",
-                  "@/components/ui/**",
-                  "cn"
-                ],
+                "group": ["**/web/**", "react", "react-dom", "@tanstack/*", "@/components/ui/**", "cn"],
                 "message": "The mock backend imports the contract and the domain, never the web app."
               },
               {
-                "group": [
-                  "**/store/db"
-                ],
+                "group": ["**/store/db"],
                 "allowTypeImports": true,
                 "message": "Only server/store reads or writes the database; everything else goes through its repositories."
               }
@@ -132,23 +108,14 @@
       }
     },
     {
-      "files": [
-        "src/server/store/**"
-      ],
+      "files": ["src/server/store/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/web/**",
-                  "react",
-                  "react-dom",
-                  "@tanstack/*",
-                  "@/components/ui/**",
-                  "cn"
-                ],
+                "group": ["**/web/**", "react", "react-dom", "@tanstack/*", "@/components/ui/**", "cn"],
                 "message": "The mock backend imports the contract and the domain, never the web app."
               }
             ]
@@ -157,20 +124,14 @@
       }
     },
     {
-      "files": [
-        "src/web/**"
-      ],
+      "files": ["src/web/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/server/**",
-                  "msw",
-                  "msw/*"
-                ],
+                "group": ["**/server/**", "msw", "msw/*"],
                 "message": "The web app reaches the backend only through the API client, never its code."
               }
             ]
@@ -179,20 +140,14 @@
       }
     },
     {
-      "files": [
-        "src/web/features/**"
-      ],
+      "files": ["src/web/features/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/server/**",
-                  "msw",
-                  "msw/*"
-                ],
+                "group": ["**/server/**", "msw", "msw/*"],
                 "message": "The web app reaches the backend only through the API client, never its code."
               },
               {
@@ -215,29 +170,18 @@
       }
     },
     {
-      "files": [
-        "src/web/api/**",
-        "src/web/components/**",
-        "src/web/lib/**"
-      ],
+      "files": ["src/web/api/**", "src/web/components/**", "src/web/lib/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/server/**",
-                  "msw",
-                  "msw/*"
-                ],
+                "group": ["**/server/**", "msw", "msw/*"],
                 "message": "The web app reaches the backend only through the API client, never its code."
               },
               {
-                "group": [
-                  "@/web/features/**",
-                  "**/features/**"
-                ],
+                "group": ["@/web/features/**", "**/features/**"],
                 "message": "Shared code never imports a feature: move what both need into shared code."
               }
             ]
@@ -246,37 +190,23 @@
       }
     },
     {
-      "files": [
-        "src/server/handlers/**"
-      ],
+      "files": ["src/server/handlers/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/web/**",
-                  "react",
-                  "react-dom",
-                  "@tanstack/*",
-                  "@/components/ui/**",
-                  "cn"
-                ],
+                "group": ["**/web/**", "react", "react-dom", "@tanstack/*", "@/components/ui/**", "cn"],
                 "message": "The mock backend imports the contract and the domain, never the web app."
               },
               {
-                "group": [
-                  "**/store/db"
-                ],
+                "group": ["**/store/db"],
                 "allowTypeImports": true,
                 "message": "Only server/store reads or writes the database; everything else goes through its repositories."
               },
               {
-                "group": [
-                  "./*",
-                  "**/handlers/*"
-                ],
+                "group": ["./*", "**/handlers/*"],
                 "message": "Each handler file stands alone: shared checks live in server/guards.ts."
               }
             ]
@@ -285,29 +215,18 @@
       }
     },
     {
-      "files": [
-        "src/server/handlers/index.ts"
-      ],
+      "files": ["src/server/handlers/index.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "**/web/**",
-                  "react",
-                  "react-dom",
-                  "@tanstack/*",
-                  "@/components/ui/**",
-                  "cn"
-                ],
+                "group": ["**/web/**", "react", "react-dom", "@tanstack/*", "@/components/ui/**", "cn"],
                 "message": "The mock backend imports the contract and the domain, never the web app."
               },
               {
-                "group": [
-                  "**/store/db"
-                ],
+                "group": ["**/store/db"],
                 "allowTypeImports": true,
                 "message": "Only server/store reads or writes the database; everything else goes through its repositories."
               }
@@ -317,12 +236,7 @@
       }
     },
     {
-      "files": [
-        "src/server/**/*.test.ts",
-        "src/web/**/*.test.ts",
-        "src/web/**/*.test.tsx",
-        "src/test/**"
-      ],
+      "files": ["src/server/**/*.test.ts", "src/web/**/*.test.ts", "src/web/**/*.test.tsx", "src/test/**"],
       "rules": {
         "no-restricted-imports": "off"
       }

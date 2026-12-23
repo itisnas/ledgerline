@@ -58,9 +58,11 @@ export type QueueTab = 'unassigned' | 'mine' | 'review' | 'client' | 'decided'
 const DECIDED_DAYS = 30
 
 /** Whether the moment fell in the last `days` days. */
-export const withinDays = (iso: string, days: number, now = new Date()) => Date.parse(iso) >= now.getTime() - days * DAY_MS
+export const withinDays = (iso: string, days: number, now = new Date()) =>
+  Date.parse(iso) >= now.getTime() - days * DAY_MS
 
-const decidedWithin = (item: QueueItem, days: number, now: Date) => item.decidedAt !== undefined && withinDays(item.decidedAt, days, now)
+const decidedWithin = (item: QueueItem, days: number, now: Date) =>
+  item.decidedAt !== undefined && withinDays(item.decidedAt, days, now)
 
 const isUnassigned = (item: QueueItem) => item.status === 'Submitted' && item.reviewer === undefined
 
@@ -81,7 +83,10 @@ export function inTab(tab: QueueTab, item: QueueItem, reviewer: string, now = ne
   return belongs[tab]()
 }
 
-/** The open cases `reviewer` holds, the overview's "My reviews": those waiting on them first, then those waiting on the client. */
+/**
+ * The open cases `reviewer` holds, the overview's "My reviews": those waiting on them first, then those waiting on the
+ * client.
+ */
 export function reviewsOf(items: QueueItem[], reviewer: string) {
   const theirs = items.filter((item) => item.reviewer === reviewer)
 
@@ -123,8 +128,15 @@ export function overviewStats(items: QueueItem[], reviewer: string, now = new Da
   const decided = items.filter((item) => decidedWithin(item, 7, now))
 
   return {
-    unassigned: { count: unassigned.length, oldestDays: Math.max(0, ...unassigned.map((item) => timeInQueue(item, now))) },
-    inReview: { count: inReview.length, yours: inReview.filter((item) => item.reviewer === reviewer).length, others: othersCounts(inReview, reviewer) },
+    unassigned: {
+      count: unassigned.length,
+      oldestDays: Math.max(0, ...unassigned.map((item) => timeInQueue(item, now))),
+    },
+    inReview: {
+      count: inReview.length,
+      yours: inReview.filter((item) => item.reviewer === reviewer).length,
+      others: othersCounts(inReview, reviewer),
+    },
     waitingOnClient: { count: waiting.length, oldest: waiting[0] },
     slaBreaches: inReview.filter((item) => ageTone(timeInQueue(item, now)) === 'danger').length,
     decidedThisWeek: {

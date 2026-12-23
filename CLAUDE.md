@@ -18,6 +18,7 @@ lives in localStorage under `ledgerline-db-v1`.
 
 **Layers:** imports go one way, and `pnpm lint` fails on any that don't. Server and web tests may
 cross layers.
+
 - `src/contract`: the API's shapes and endpoints (zod), one file per area. Imports nothing else.
 - `src/domain`: business rules, as pure functions over the contract: validation, statuses, what
   a change does. No HTTP, storage, React or framework. A rule changes here, and only here. One
@@ -34,7 +35,8 @@ cross layers.
 - `src/main.tsx` is the only file that brings `server` and `web` together.
 
 **Commands:** `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` (Vitest, runs once) ·
-`pnpm test:e2e` (Playwright on the production build).
+`pnpm test:e2e` (Playwright on the production build) · `pnpm format` (Prettier, `.prettierrc.json`). A
+pre-commit hook in `.githooks` formats the staged files; `pnpm install` turns it on, and CI checks the formatting.
 
 **Rules:** `.agent/rules/engineering.md`. Every piece of code gets `/ponytail:ponytail-review`,
 and every commit gets `/code-review` first.

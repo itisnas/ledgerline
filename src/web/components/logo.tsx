@@ -1,6 +1,8 @@
 import { cn } from '@/web/lib/utils'
 
-/** The mark: one brass ledger line on a tile in the current text colour. One shape, so it reads at 16px and on the rail. */
+/**
+ * The mark: one brass ledger line on a tile in the current text colour. One shape, so it reads at 16px and on the rail.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('size-6 shrink-0', className)}>

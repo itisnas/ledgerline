@@ -31,13 +31,21 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
     const section = sectionAt(params.step)
     if (!section) throw notFound()
 
-    const application = await context.queryClient.ensureQueryData(applicationQuery(params.appId)).catch((error: unknown) => {
-      if (error instanceof ApiError && error.status === 404) throw notFound()
+    const application = await context.queryClient
+      .ensureQueryData(applicationQuery(params.appId))
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 404) throw notFound()
 
-      throw error
-    })
+        throw error
+      })
 
-    return { title: section, parent: { label: application.entityName, link: linkOptions({ to: '/onboarding/$appId', params: { appId: application.id } }) } }
+    return {
+      title: section,
+      parent: {
+        label: application.entityName,
+        link: linkOptions({ to: '/onboarding/$appId', params: { appId: application.id } }),
+      },
+    }
   },
   // The section's title and save bar draw at once; its answers fill in.
   pendingComponent: SectionLoading,

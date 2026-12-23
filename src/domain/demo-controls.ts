@@ -1,4 +1,12 @@
-import { DEMO_EMAIL, type DemoHealth, type DemoHealthUpdate, type DemoSettings, type DemoSettingsUpdate, type TimeSpeed, type UserKind } from '@/contract'
+import {
+  DEMO_EMAIL,
+  type DemoHealth,
+  type DemoHealthUpdate,
+  type DemoSettings,
+  type DemoSettingsUpdate,
+  type TimeSpeed,
+  type UserKind,
+} from '@/contract'
 import { TIME_SCALE } from './time-speed'
 
 /** Who the presenter becomes on each side of the demo (spec: Demo controls, Mode). */

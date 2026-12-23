@@ -34,7 +34,11 @@ export function useSwitchSides() {
   if (!other) return undefined
 
   // A failure has said so in its toast; the promise only says whether the switch happened.
-  const switchSides = () => switching.mutateAsync(other.mode).then(() => true, () => false)
+  const switchSides = () =>
+    switching.mutateAsync(other.mode).then(
+      () => true,
+      () => false,
+    )
 
   return { label: other.label, switchSides, pending: switching.isPending }
 }

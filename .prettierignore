@@ -1,0 +1,13 @@
+# Generated, or installed as shipped: never reformatted. (Prettier also skips what .gitignore lists.)
+pnpm-lock.yaml
+public/mockServiceWorker.js
+src/web/routeTree.gen.ts
+
+# Stock shadcn components stay exactly as the CLI wrote them.
+src/web/components/ui
+
+# A symlink to .agent, which is formatted under its own name.
+.claude
+
+# Prose: kept as written; formatting pads tables and reflows lists.
+*.md

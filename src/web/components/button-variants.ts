@@ -11,14 +11,22 @@ type ShadcnVariant = 'default' | 'outline' | 'link' | 'destructive' | 'ghost'
 const BASE =
   'data-demo-focus:outline-2 data-demo-focus:outline-offset-2 data-demo-focus:outline-solid data-demo-focus:outline-primary-text rounded-lg transition-colors duration-180 ease-out active:not-aria-[haspopup]:translate-y-0 focus-visible:border-transparent disabled:pointer-events-auto disabled:opacity-100 disabled:not-aria-busy:opacity-45 aria-disabled:opacity-45'
 
-/** Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled. */
+/**
+ * Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled.
+ */
 const VARIANTS: Record<Variant, { shadcn: ShadcnVariant; look: string }> = {
-  primary: { shadcn: 'default', look: 'bg-primary-fill text-on-primary hover:bg-primary-fill enabled:hover:bg-primary-hover' },
+  primary: {
+    shadcn: 'default',
+    look: 'bg-primary-fill text-on-primary hover:bg-primary-fill enabled:hover:bg-primary-hover',
+  },
   secondary: {
     shadcn: 'outline',
     look: 'border-line bg-surface text-ink hover:bg-surface hover:text-ink dark:bg-surface dark:hover:bg-surface aria-expanded:bg-paper aria-expanded:text-ink enabled:hover:border-control enabled:hover:bg-paper',
   },
-  tertiary: { shadcn: 'link', look: 'h-auto! px-1! text-primary-text underline-offset-[3px] hover:no-underline enabled:hover:underline' },
+  tertiary: {
+    shadcn: 'link',
+    look: 'h-auto! px-1! text-primary-text underline-offset-[3px] hover:no-underline enabled:hover:underline',
+  },
   destructive: {
     shadcn: 'destructive',
     look: 'bg-destructive text-white hover:bg-destructive dark:bg-destructive dark:hover:bg-destructive enabled:hover:brightness-[.92]',

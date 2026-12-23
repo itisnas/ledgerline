@@ -30,7 +30,9 @@ function ClosedRow({ application }: { application: Application }) {
         <StatusBadge status={application.status} />
       </TableCell>
       <TableCell className="text-ink-muted tabular-nums">{decided}</TableCell>
-      <TableCell className="whitespace-normal text-ink-muted">{approved ? `Live since ${decided}` : application.rejectionReason}</TableCell>
+      <TableCell className="whitespace-normal text-ink-muted">
+        {approved ? `Live since ${decided}` : application.rejectionReason}
+      </TableCell>
       <TableCell className="text-end">
         {approved ? (
           <Link to="/e/$entityId" params={{ entityId: application.id }} className={ROW_ACTION}>
@@ -56,7 +58,9 @@ export function ClosedApplications({ applications }: { applications: Application
       </h2>
       {applications.length === 0 ? (
         <div className="card flex">
-          <PanelEmpty title="No closed applications yet">Approved and rejected applications move here once compliance decides.</PanelEmpty>
+          <PanelEmpty title="No closed applications yet">
+            Approved and rejected applications move here once compliance decides.
+          </PanelEmpty>
         </div>
       ) : (
         <div className="card overflow-hidden">
@@ -82,7 +86,9 @@ export function ClosedApplications({ applications }: { applications: Application
           </Table>
         </div>
       )}
-      <p className="text-caption text-ink-muted">Sub-account requests aren’t applications. They show on the dashboard as Pending under their parent.</p>
+      <p className="text-caption text-ink-muted">
+        Sub-account requests aren’t applications. They show on the dashboard as Pending under their parent.
+      </p>
     </section>
   )
 }

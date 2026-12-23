@@ -6,12 +6,22 @@ import { apiClient } from '@/web/api/client'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
 import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/id-checks'
 import { personName } from '@/domain/people'
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/web/components/alert-dialog'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/web/components/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/web/components/dropdown-menu'
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
 import { usePeopleChange } from './use-people'
@@ -37,14 +47,22 @@ const SEND_LABEL: Record<SendableStatus, string> = {
 
 const IDENTITY = 'Verify your identity'
 
-/** Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified. */
+/**
+ * Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified.
+ */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
-  const send = usePeopleChange(application.id, () => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }))
+  const send = usePeopleChange(application.id, () =>
+    apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }),
+  )
   if (person.isYou && person.idCheck === 'Verified') return null
 
   if (person.isYou) {
     return (
-      <Link to="/onboarding/$appId/$step" params={{ appId: application.id, step: SECTIONS[IDENTITY].step }} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+      <Link
+        to="/onboarding/$appId/$step"
+        params={{ appId: application.id, step: SECTIONS[IDENTITY].step }}
+        className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+      >
         Go to section {sectionNumber(IDENTITY)}
       </Link>
     )
@@ -60,7 +78,13 @@ function CheckAction({ application, person }: { application: Application; person
     })
 
   return (
-    <Button variant="secondary" size="sm" loading={send.isPending} onClick={sendLink} aria-label={`${label} to ${personName(person)}`}>
+    <Button
+      variant="secondary"
+      size="sm"
+      loading={send.isPending}
+      onClick={sendLink}
+      aria-label={`${label} to ${personName(person)}`}
+    >
       {label}
     </Button>
   )
@@ -69,9 +93,12 @@ function CheckAction({ application, person }: { application: Application; person
 type RemoveDialogProps = { application: Application; person: ApplicationPerson; onClose: () => void }
 
 function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
-  const remove = usePeopleChange(application.id, () => apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }))
+  const remove = usePeopleChange(application.id, () =>
+    apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }),
+  )
   const name = personName(person)
-  const confirm = () => remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+  const confirm = () =>
+    remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && onClose()}>
@@ -99,7 +126,10 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label={`More for ${name}`} className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}>
+        <DropdownMenuTrigger
+          aria-label={`More for ${name}`}
+          className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+        >
           <Ellipsis aria-hidden="true" className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40 p-1.5">
@@ -146,7 +176,9 @@ export function PersonCard({ application, person, onEdit }: PersonCardProps) {
         </div>
       </div>
       <Detail label="Date of birth">{formatFullDate(person.dateOfBirth)}</Detail>
-      <Detail label="Ownership">{person.ownership === undefined ? <span className="text-ink-muted">—</span> : `${person.ownership}%`}</Detail>
+      <Detail label="Ownership">
+        {person.ownership === undefined ? <span className="text-ink-muted">—</span> : `${person.ownership}%`}
+      </Detail>
       <div className="flex flex-col items-start gap-0.5">
         <span className="text-caption text-ink-muted">ID check</span>
         <StatusBadge status={person.idCheck} />

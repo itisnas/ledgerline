@@ -37,7 +37,11 @@ type QuestionProps = { label: string; help?: string }
 /** The ids a question gives the group of controls that answers it. */
 type QuestionIds = { id: string; labelId: string; describedBy: string | undefined }
 
-type QuestionFrameProps = QuestionProps & { field: string; error: string | undefined; children: (ids: QuestionIds) => ReactNode }
+type QuestionFrameProps = QuestionProps & {
+  field: string
+  error: string | undefined
+  children: (ids: QuestionIds) => ReactNode
+}
 
 /** A question answered with a group of controls: its label names the group, its help and error describe it. */
 function Question({ field, label, help, error, children }: QuestionFrameProps) {
@@ -96,13 +100,12 @@ export function PurposeCards() {
   const { value = [], onChange, error } = useBoundField<PaymentPurpose[] | undefined>()
   const id = fieldId('purposes')
   // In the options' order, so unticking and ticking again leaves the answer as it was.
-  const set = (purpose: PaymentPurpose, on: boolean) => onChange(PaymentPurpose.options.filter((p) => (p === purpose ? on : value.includes(p))))
+  const set = (purpose: PaymentPurpose, on: boolean) =>
+    onChange(PaymentPurpose.options.filter((p) => (p === purpose ? on : value.includes(p))))
 
   return (
     <fieldset id={id} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-table font-medium">
-        What will you use Ledgerline for?
-      </legend>
+      <legend className="mb-1.5 text-table font-medium">What will you use Ledgerline for?</legend>
       <div className="grid grid-cols-3 gap-2">
         {PaymentPurpose.options.map((purpose) => (
           <label key={purpose} className="check-card">

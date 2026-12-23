@@ -13,19 +13,29 @@ const saveDeclarations = (application: StoredApplication, answers: DeclarationsA
   saveSection(application.id, (stored) => withDeclarations(stored, answers))
 
 function submit(application: StoredApplication) {
-  if (!isDraft(application)) return problem(409, 'Already sent to compliance', { detail: 'An application compliance sent back is resubmitted instead.' })
+  if (!isDraft(application))
+    return problem(409, 'Already sent to compliance', {
+      detail: 'An application compliance sent back is resubmitted instead.',
+    })
 
   const left = sectionsLeft(application)
-  if (left.length > 0) return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
+  if (left.length > 0)
+    return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
 
   return saveSection(application.id, (stored) => submitted(stored, new Date().toISOString()))
 }
 
 function resubmit(application: StoredApplication) {
-  if (!isSentBack(application)) return problem(409, 'Not waiting on you', { detail: 'Only an application compliance sent back can be resubmitted.' })
+  if (!isSentBack(application))
+    return problem(409, 'Not waiting on you', {
+      detail: 'Only an application compliance sent back can be resubmitted.',
+    })
 
   const open = openRequests(application).map((request) => request.section)
-  if (open.length > 0) return problem(422, 'Answer every request first', { detail: `Resolve the requests in ${inEnglish.format(open)} first.` })
+  if (open.length > 0)
+    return problem(422, 'Answer every request first', {
+      detail: `Resolve the requests in ${inEnglish.format(open)} first.`,
+    })
 
   return saveSection(application.id, (stored) => resubmitted(stored, new Date().toISOString()))
 }

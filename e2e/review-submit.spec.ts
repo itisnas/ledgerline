@@ -28,8 +28,12 @@ async function people(page: Page) {
   await page.goto('/onboarding/mu/people')
   await page.getByRole('button', { name: 'Resend to Amara Kowalski' }).click()
   await page.getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }).click()
-  await expect(page.getByRole('article', { name: 'Ben Adeyemi' }).getByText('Verified')).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByRole('article', { name: 'Amara Kowalski' }).getByText('Verified')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('article', { name: 'Ben Adeyemi' }).getByText('Verified')).toBeVisible({
+    timeout: 10_000,
+  })
+  await expect(page.getByRole('article', { name: 'Amara Kowalski' }).getByText('Verified')).toBeVisible({
+    timeout: 10_000,
+  })
 }
 
 /** Section 5: the back of Andrew's licence and his selfie, then the check, until it's verified. */
@@ -61,7 +65,9 @@ async function documents(page: Page) {
   await page.getByRole('heading', { level: 1, name: 'Mu Trading' }).waitFor()
 }
 
-test('Andrew finishes Mu Trading’s application and submits it: it is with compliance everywhere he looks (Journey 1)', async ({ page }) => {
+test('Andrew finishes Mu Trading’s application and submits it: it is with compliance everywhere he looks (Journey 1)', async ({
+  page,
+}) => {
   // Arrange
   test.slow()
   await page.goto('/onboarding/mu')
@@ -77,7 +83,10 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
 
   // Act
   await page.getByRole('button', { name: 'Submit application' }).click()
-  await page.getByRole('alertdialog', { name: 'Submit Mu Trading’s application?' }).getByRole('button', { name: 'Submit application' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Submit Mu Trading’s application?' })
+    .getByRole('button', { name: 'Submit application' })
+    .click()
 
   // Assert
   await expect(page).toHaveURL(/\/onboarding\/mu$/)
@@ -85,7 +94,9 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
   const sidebar = page.getByRole('navigation', { name: 'Main' })
   await sidebar.getByRole('link', { name: 'Applications' }).click()
   // The badge beside its name comes first; its stage tracker says Submitted too.
-  await expect(page.getByRole('article', { name: 'Mu Trading' }).getByText('Submitted', { exact: true }).first()).toBeVisible()
+  await expect(
+    page.getByRole('article', { name: 'Mu Trading' }).getByText('Submitted', { exact: true }).first(),
+  ).toBeVisible()
   await sidebar.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByRole('row', { name: /Mu Trading/ }).getByText('Submitted', { exact: true })).toBeVisible()
 })

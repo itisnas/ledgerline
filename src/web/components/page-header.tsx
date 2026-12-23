@@ -8,7 +8,10 @@ type PageHeaderProps = {
   actions?: ReactNode
 }
 
-/** The page title row every shell page starts with (canvas `.ph`), with an optional line under the title and actions at the end. */
+/**
+ * The page title row every shell page starts with (canvas `.ph`), with an optional line under the title and actions at
+ * the end.
+ */
 export function PageHeader({ title, badge, subtitle, actions }: PageHeaderProps) {
   return (
     <div className="flex min-h-9 items-center justify-between gap-4">

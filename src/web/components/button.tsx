@@ -20,7 +20,12 @@ export function Button({ variant, size, className, loading = false, disabled, ch
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && <span aria-hidden="true" className="size-3.5 animate-spin rounded-full border-2 border-current border-e-transparent" />}
+      {loading && (
+        <span
+          aria-hidden="true"
+          className="size-3.5 animate-spin rounded-full border-2 border-current border-e-transparent"
+        />
+      )}
       {children}
     </ShadcnButton>
   )

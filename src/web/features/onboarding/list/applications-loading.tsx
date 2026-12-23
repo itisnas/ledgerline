@@ -47,7 +47,11 @@ function ApplicationCardSkeleton() {
 export function ApplicationsLoading() {
   return (
     <LoadingRegion what="applications">
-      <PageHeader title="Applications" subtitle={<SkeletonLine className="w-72" />} actions={<NewEntityButton variant="primary" />} />
+      <PageHeader
+        title="Applications"
+        subtitle={<SkeletonLine className="w-72" />}
+        actions={<NewEntityButton variant="primary" />}
+      />
       <section aria-labelledby="in-progress" className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-section font-semibold">
           <span id="in-progress">In progress</span>

@@ -22,7 +22,9 @@ type LinkSentProps = {
   onTryAnother: () => void
 }
 
-/** Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body. */
+/**
+ * Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body.
+ */
 const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
 function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {
@@ -42,13 +44,21 @@ function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {
     <>
       <div className="flex flex-col gap-1.5">
         <h1 className="font-serif text-page font-semibold">Reset your password</h1>
-        <p className="text-table text-ink-muted">Enter your work email and we’ll send you a link to choose a new password.</p>
+        <p className="text-table text-ink-muted">
+          Enter your work email and we’ll send you a link to choose a new password.
+        </p>
       </div>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
           <form.AppField name="email">
             {(field) => (
-              <field.TextField label="Work email" type="email" autoComplete="email" required ref={focusEmail ? focusOnMount : undefined} />
+              <field.TextField
+                label="Work email"
+                type="email"
+                autoComplete="email"
+                required
+                ref={focusEmail ? focusOnMount : undefined}
+              />
             )}
           </form.AppField>
           <p role="alert" className="form-error">
@@ -111,7 +121,11 @@ export function ForgotPasswordPage({ email: typedOnSignIn }: { email: string }) 
       {step === 'sent' ? (
         <LinkSent email={email} onTryAnother={() => tell({ type: 'try-another' })} />
       ) : (
-        <ResetForm email={email} focusEmail={step === 'another-email'} onSent={(sentTo) => tell({ type: 'sent', email: sentTo })} />
+        <ResetForm
+          email={email}
+          focusEmail={step === 'another-email'}
+          onSent={(sentTo) => tell({ type: 'sent', email: sentTo })}
+        />
       )}
     </AuthLayout>
   )

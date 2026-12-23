@@ -141,11 +141,19 @@ function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps)
 
   return (
     <span className="flex items-center gap-2.5">
-      {childCount > 0 ? <ExpandToggle name={entity.name} expanded={expanded} onToggle={onToggle} /> : <span className="w-3.5" />}
+      {childCount > 0 ? (
+        <ExpandToggle name={entity.name} expanded={expanded} onToggle={onToggle} />
+      ) : (
+        <span className="w-3.5" />
+      )}
       <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-muted" strokeWidth={1.75} />
       <span className="flex min-w-0 flex-col leading-4">
         <NameLink entity={entity} />
-        {childCount > 0 && <span className="truncate text-caption font-normal text-ink-muted">({plural(childCount, 'child account')})</span>}
+        {childCount > 0 && (
+          <span className="truncate text-caption font-normal text-ink-muted">
+            ({plural(childCount, 'child account')})
+          </span>
+        )}
       </span>
     </span>
   )

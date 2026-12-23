@@ -20,6 +20,8 @@ export type DecidedElsewhere = {
  * The console's decided applications from other clients (spec: 15 from the last 30 days, with Andrew's Nu Ventures).
  * The first four fall in the board's week: 3 approved, 1 rejected.
  */
+// One row per line, so the seed reads as a table.
+// prettier-ignore
 export const DECIDED_ELSEWHERE: DecidedElsewhere[] = [
   { id: 'kestrel', reference: 'APP-2026-0429', entityName: 'Kestrel Couriers', companyNumber: '13105522', town: 'Bristol', status: 'Approved', decidedAt: '2026-12-14T10:00:00Z', reviewer: 'Owen Price', risk: 'Low' },
   { id: 'brightwater', reference: 'APP-2026-0426', entityName: 'Brightwater Solar', companyNumber: '12730984', town: 'Cardiff', status: 'Approved', decidedAt: '2026-12-11T15:30:00Z', reviewer: 'Nadia Karim', risk: 'Medium' },

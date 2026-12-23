@@ -11,7 +11,10 @@ export const Me = z.object({
   email: z.string(),
   phone: z.string().optional(),
   kind: UserKind,
-  title: z.string().optional().describe('Shown after the name in the avatar menu of the compliance console, e.g. "Compliance lead".'),
+  title: z
+    .string()
+    .optional()
+    .describe('Shown after the name in the avatar menu of the compliance console, e.g. "Compliance lead".'),
 })
 
 export type Me = z.infer<typeof Me>
@@ -28,7 +31,11 @@ export const PASSWORD_MIN_LENGTH = 8
 export const SignUpRequest = z.object({
   name: z.string().trim().min(1, 'Enter your full name'),
   email: z.email('Enter an email address'),
-  phone: z.string().trim().min(1, 'Enter your mobile number').describe('With its country code, e.g. "+44 7700 900318".'),
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'Enter your mobile number')
+    .describe('With its country code, e.g. "+44 7700 900318".'),
   password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`),
   acceptedTerms: z.literal(true, 'Accept the terms to continue'),
 })
@@ -40,7 +47,9 @@ export const ResetLinkRequest = z.object({ email: z.email('Enter an email addres
 /** Says nothing about whether the email has an account, so the page can't reveal who does. */
 export const ResetLinkSent = z.object({})
 
-export const EmailChallenge = z.object({ codeSentTo: z.email().describe('The email address the sign-up code was sent to.') })
+export const EmailChallenge = z.object({
+  codeSentTo: z.email().describe('The email address the sign-up code was sent to.'),
+})
 export type EmailChallenge = z.infer<typeof EmailChallenge>
 
 export const MfaChallenge = z.object({

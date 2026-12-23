@@ -31,7 +31,11 @@ async function openSection(id = 'mu') {
 
 /** Saving fails until the test ends, as when the backend is down. */
 function failSaves() {
-  server.use(http.put(api('/applications/:id/sections/entity-type'), () => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })))
+  server.use(
+    http.put(api('/applications/:id/sections/entity-type'), () =>
+      HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
+    ),
+  )
 }
 
 const savedJustNow = /^Last saved \d\d:\d\d$/
@@ -51,7 +55,9 @@ describe('Entity type section', () => {
     await openSection()
 
     // Assert
-    expect(screen.getByRole('link', { name: 'Back to application overview' }).getAttribute('href')).toBe('/onboarding/mu')
+    expect(screen.getByRole('link', { name: 'Back to application overview' }).getAttribute('href')).toBe(
+      '/onboarding/mu',
+    )
     expect(screen.getByText('Section 1 of 7 · Mu Trading')).toBeDefined()
     expect(screen.getByRole('radiogroup', { name: 'What kind of business is Mu Trading?' })).toBeDefined()
     expect(business('Private limited company').getAttribute('aria-checked')).toBe('true')
@@ -64,9 +70,16 @@ describe('Entity type section', () => {
 
     // Assert
     const licence = screen.getByRole('region', { name: 'Your licence' })
-    expect(within(licence).getByRole('combobox', { name: 'Licence type' }).textContent).toContain('Payment institution (PSP)')
-    expect(within(licence).getByRole('combobox', { name: 'Regulator' }).textContent).toContain('Financial Conduct Authority (UK)')
-    expect(within(licence).getByRole('textbox', { name: 'Licence or firm reference number' })).toHaveProperty('value', '931452')
+    expect(within(licence).getByRole('combobox', { name: 'Licence type' }).textContent).toContain(
+      'Payment institution (PSP)',
+    )
+    expect(within(licence).getByRole('combobox', { name: 'Regulator' }).textContent).toContain(
+      'Financial Conduct Authority (UK)',
+    )
+    expect(within(licence).getByRole('textbox', { name: 'Licence or firm reference number' })).toHaveProperty(
+      'value',
+      '931452',
+    )
     expect(within(licence).getByRole('button', { name: 'Yes, safeguarded' }).getAttribute('aria-pressed')).toBe('true')
   })
 
@@ -179,7 +192,12 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    expect(await screen.findByRole('group', { name: 'Do you hold client money?', description: 'Say whether you hold client money' })).toBeDefined()
+    expect(
+      await screen.findByRole('group', {
+        name: 'Do you hold client money?',
+        description: 'Say whether you hold client money',
+      }),
+    ).toBeDefined()
   })
 
   it('a link in the error summary puts the cursor in its field', async () => {

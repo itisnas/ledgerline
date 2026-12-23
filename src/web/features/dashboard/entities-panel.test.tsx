@@ -25,7 +25,10 @@ beforeEach(async () => {
 
 const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
 /** The row's cells after the name: type, status, onboarding, role, updated. */
-const cells = (name: string) => within(row(name)).getAllByRole('cell').map((cell) => cell.textContent)
+const cells = (name: string) =>
+  within(row(name))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
 const table = () => screen.findByRole('table', { name: 'Your entities' })
 
 describe('Your entities', () => {
@@ -68,7 +71,9 @@ describe('Your entities', () => {
 
     // Assert
     const rows = screen.getAllByRole('row').map((r) => r.textContent ?? '')
-    expect(rows.findIndex((r) => r.includes('Gamma Services'))).toBe(rows.findIndex((r) => r.includes('Beta Industries')) + 1)
+    expect(rows.findIndex((r) => r.includes('Gamma Services'))).toBe(
+      rows.findIndex((r) => r.includes('Beta Industries')) + 1,
+    )
   })
 
   it('a parent can hide its child accounts', async () => {
@@ -81,9 +86,9 @@ describe('Your entities', () => {
 
     // Assert
     expect(within(row('Beta Industries')).getByText('(1 child account)')).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Child accounts of Beta Industries' }).getAttribute('aria-expanded')).toBe(
-      'false',
-    )
+    expect(
+      screen.getByRole('button', { name: 'Child accounts of Beta Industries' }).getAttribute('aria-expanded'),
+    ).toBe('false')
     expect(screen.queryByRole('row', { name: /^Gamma Services/ })).toBeNull()
   })
 
@@ -183,7 +188,11 @@ describe('Your entities', () => {
 
     // Assert
     await screen.findByText(/^Page at \/onboarding\//)
-    expect((await screen.findAllByRole('row', { name: /^New entity/ })).map((newRow) => within(newRow).getAllByRole('cell')[0].textContent)).toEqual(['—'])
+    expect(
+      (await screen.findAllByRole('row', { name: /^New entity/ })).map(
+        (newRow) => within(newRow).getAllByRole('cell')[0].textContent,
+      ),
+    ).toEqual(['—'])
   })
 
   it('“New sub-account” names the slice that turns it on', async () => {

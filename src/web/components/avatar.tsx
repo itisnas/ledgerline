@@ -10,14 +10,20 @@ const TONE: Record<AvatarTone, string> = {
   compliance: 'bg-primary-text text-on-primary',
 }
 
-type AvatarProps = { initials: string; tone?: AvatarTone; /** 24px, or the canvas's full 32px `.avatar`. */ size?: 'sm' | 'default'; className?: string }
+type AvatarProps = {
+  initials: string
+  tone?: AvatarTone
+  /** 24px, or the canvas's full 32px `.avatar`. */ size?: 'sm' | 'default'
+  className?: string
+}
 
 /** Initials in a circle (canvas `.avatar`). Decorative: the name always sits beside it. */
 export function Avatar({ initials, tone = 'neutral', size = 'sm', className }: AvatarProps) {
   return (
     <ShadcnAvatar aria-hidden="true" size={size} className={cn('after:border-line', className)}>
-      <AvatarFallback className={cn('font-semibold', size === 'sm' ? 'text-[10px]' : 'text-table', TONE[tone])}>{initials}</AvatarFallback>
+      <AvatarFallback className={cn('font-semibold', size === 'sm' ? 'text-[10px]' : 'text-table', TONE[tone])}>
+        {initials}
+      </AvatarFallback>
     </ShadcnAvatar>
   )
 }
-

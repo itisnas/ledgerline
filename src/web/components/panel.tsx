@@ -45,7 +45,10 @@ type PanelProps = {
   label?: string
 }
 
-/** Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root element. */
+/**
+ * Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root
+ * element.
+ */
 function useFrameState(state: 'loading' | 'ready' | 'error') {
   const rootRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -76,7 +79,13 @@ function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
   const rootRef = useFrameState('ready')
 
   return (
-    <div ref={rootRef} className={cn('flex min-h-0 flex-1 flex-col', fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-120')}>
+    <div
+      ref={rootRef}
+      className={cn(
+        'flex min-h-0 flex-1 flex-col',
+        fade && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-120',
+      )}
+    >
       {children}
     </div>
   )
@@ -108,18 +117,10 @@ function Reveal({
   }, [hold])
 
   if (hold) {
-    return (
-      <SkeletonShown shownAtRef={shownAtRef}>
-        {skeleton}
-      </SkeletonShown>
-    )
+    return <SkeletonShown shownAtRef={shownAtRef}>{skeleton}</SkeletonShown>
   }
 
-  return (
-    <Ready fade={wasLoading}>
-      {children}
-    </Ready>
-  )
+  return <Ready fade={wasLoading}>{children}</Ready>
 }
 
 function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
@@ -179,18 +180,10 @@ export function Panel({
       {header}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {loading || forcedLoading() ? (
-          <SkeletonShown shownAtRef={skeletonShownAt}>
-            {skeleton}
-          </SkeletonShown>
+          <SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>
         ) : (
           <PanelErrorBoundary what={what} onRetry={onRetry}>
-            <Suspense
-              fallback={
-                <SkeletonShown shownAtRef={skeletonShownAt}>
-                  {skeleton}
-                </SkeletonShown>
-              }
-            >
+            <Suspense fallback={<SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>}>
               <Reveal shownAtRef={skeletonShownAt} skeleton={skeleton}>
                 {children}
               </Reveal>
@@ -244,5 +237,7 @@ export function PanelEmpty({
 
 /** A soft bar in the line colour at 60% with a slow shimmer. Size it with className. */
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <span aria-hidden="true" style={style} className={cn('block rounded-md bg-skeleton skeleton-shimmer', className)} />
+  return (
+    <span aria-hidden="true" style={style} className={cn('block rounded-md bg-skeleton skeleton-shimmer', className)} />
+  )
 }

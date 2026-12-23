@@ -1,58 +1,64 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 /* hover also matches [data-demo-hover], so /design-system can show hover states side by side. */
 @custom-variant hover {
-  @media (hover: hover) { &:hover { @slot; } }
-  &[data-demo-hover] { @slot; }
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-demo-hover] {
+    @slot;
+  }
 }
 
 /* ---------- Fonts: self-hosted from ./fonts (Latin, with their OFL licences), preloaded in index.html ---------- */
 @font-face {
-  font-family: "Geist";
+  font-family: 'Geist';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("./fonts/geist.woff2") format("woff2-variations");
+  src: url('./fonts/geist.woff2') format('woff2-variations');
 }
 @font-face {
-  font-family: "Fraunces";
+  font-family: 'Fraunces';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("./fonts/fraunces.woff2") format("woff2-variations");
+  src: url('./fonts/fraunces.woff2') format('woff2-variations');
 }
 @font-face {
-  font-family: "Geist Mono";
+  font-family: 'Geist Mono';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("./fonts/geist-mono.woff2") format("woff2-variations");
+  src: url('./fonts/geist-mono.woff2') format('woff2-variations');
 }
 
 /* Metric-matched fallbacks: no reflow when the real fonts arrive.
    Values from each woff2's own metrics against the system font (capsize). */
 @font-face {
-  font-family: "Geist fallback";
-  src: local("Arial"), local("ArialMT");
+  font-family: 'Geist fallback';
+  src: local('Arial'), local('ArialMT');
   size-adjust: 104.76%;
   ascent-override: 95.94%;
   descent-override: 28.16%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Fraunces fallback";
-  src: local("Georgia");
+  font-family: 'Fraunces fallback';
+  src: local('Georgia');
   size-adjust: 115.75%;
   ascent-override: 84.49%;
   descent-override: 22.03%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Geist Mono fallback";
-  src: local("Courier New"), local("CourierNewPSMT");
+  font-family: 'Geist Mono fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
   size-adjust: 99.98%;
   ascent-override: 100.52%;
   descent-override: 29.5%;
@@ -167,10 +173,10 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", "Geist fallback", system-ui, sans-serif;
+  --font-sans: 'Geist', 'Geist fallback', system-ui, sans-serif;
   --font-heading: var(--font-serif);
-  --font-serif: "Fraunces", "Fraunces fallback", Georgia, serif;
-  --font-mono: "Geist Mono", "Geist Mono fallback", ui-monospace, monospace;
+  --font-serif: 'Fraunces', 'Fraunces fallback', Georgia, serif;
+  --font-mono: 'Geist Mono', 'Geist Mono fallback', ui-monospace, monospace;
 
   /* Type scale: name / size / line height */
   --text-display: 40px;
@@ -288,11 +294,11 @@
   }
   /* Tailwind's reset gives buttons the default cursor. */
   button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
   :disabled,
-  [aria-disabled="true"] {
+  [aria-disabled='true'] {
     cursor: not-allowed;
   }
   :focus-visible,
@@ -304,31 +310,102 @@
 
 /* ---------- Currency flags: drawn in CSS (canvas), so nothing loads late ---------- */
 @layer components {
-  .flag-gbp { background: linear-gradient(#c8102e, #c8102e) center/100% 16% no-repeat, linear-gradient(#c8102e, #c8102e) center/16% 100% no-repeat, linear-gradient(#fff, #fff) center/100% 34% no-repeat, linear-gradient(#fff, #fff) center/34% 100% no-repeat, #012169; }
-  .flag-eur { background: radial-gradient(circle, transparent 34%, #fc0 35% 43%, transparent 44%), #039; }
-  .flag-usd { background: linear-gradient(#3c3b6e, #3c3b6e) 0 0/50% 54% no-repeat, repeating-linear-gradient(#b22234 0 14.3%, #fff 14.3% 28.6%); }
-  .flag-chf { background: linear-gradient(#fff, #fff) center/58% 18% no-repeat, linear-gradient(#fff, #fff) center/18% 58% no-repeat, #da291c; }
-  .flag-sek { background: linear-gradient(90deg, transparent 30%, #fecc02 30% 46%, transparent 46%), linear-gradient(transparent 42%, #fecc02 42% 58%, transparent 58%), #006aa7; }
-  .flag-nok { background: linear-gradient(90deg, transparent 30%, #00205b 30% 42%, transparent 42%), linear-gradient(transparent 44%, #00205b 44% 56%, transparent 56%), linear-gradient(90deg, transparent 24%, #fff 24% 48%, transparent 48%), linear-gradient(transparent 38%, #fff 38% 62%, transparent 62%), #ba0c2f; }
-  .flag-dkk { background: linear-gradient(90deg, transparent 30%, #fff 30% 44%, transparent 44%), linear-gradient(transparent 43%, #fff 43% 57%, transparent 57%), #c8102e; }
-  .flag-aud { background: radial-gradient(circle at 70% 66%, #fff 9%, transparent 10%), radial-gradient(circle at 30% 74%, #fff 11%, transparent 12%), linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat, linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat, #012169; }
-  .flag-nzd { background: radial-gradient(circle at 70% 40%, #c8102e 8%, transparent 9%), radial-gradient(circle at 76% 70%, #c8102e 8%, transparent 9%), linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat, linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat, #012169; }
-  .flag-cad { background: radial-gradient(circle, #d52b1e 20%, transparent 21%), linear-gradient(90deg, #d52b1e 27%, #fff 27% 73%, #d52b1e 73%); }
-  .flag-jpy { background: radial-gradient(circle, #bc002d 30%, #fff 31%); }
-  .flag-sgd { background: radial-gradient(circle at 32% 26%, #fff 12%, transparent 13%), linear-gradient(#ef3340 50%, #fff 50%); }
-  .flag-hkd { background: radial-gradient(circle, #fff 22%, #de2910 23%); }
-  .flag-aed { background: linear-gradient(90deg, #ef3340 28%, transparent 28%), linear-gradient(#00732f 33.3%, #fff 33.3% 66.6%, #000 66.6%); }
-  .flag-cny { background: radial-gradient(circle at 30% 32%, #ffde00 14%, transparent 15%), #de2910; }
+  .flag-gbp {
+    background:
+      linear-gradient(#c8102e, #c8102e) center/100% 16% no-repeat,
+      linear-gradient(#c8102e, #c8102e) center/16% 100% no-repeat,
+      linear-gradient(#fff, #fff) center/100% 34% no-repeat,
+      linear-gradient(#fff, #fff) center/34% 100% no-repeat,
+      #012169;
+  }
+  .flag-eur {
+    background: radial-gradient(circle, transparent 34%, #fc0 35% 43%, transparent 44%), #039;
+  }
+  .flag-usd {
+    background:
+      linear-gradient(#3c3b6e, #3c3b6e) 0 0/50% 54% no-repeat,
+      repeating-linear-gradient(#b22234 0 14.3%, #fff 14.3% 28.6%);
+  }
+  .flag-chf {
+    background:
+      linear-gradient(#fff, #fff) center/58% 18% no-repeat,
+      linear-gradient(#fff, #fff) center/18% 58% no-repeat,
+      #da291c;
+  }
+  .flag-sek {
+    background:
+      linear-gradient(90deg, transparent 30%, #fecc02 30% 46%, transparent 46%),
+      linear-gradient(transparent 42%, #fecc02 42% 58%, transparent 58%), #006aa7;
+  }
+  .flag-nok {
+    background:
+      linear-gradient(90deg, transparent 30%, #00205b 30% 42%, transparent 42%),
+      linear-gradient(transparent 44%, #00205b 44% 56%, transparent 56%),
+      linear-gradient(90deg, transparent 24%, #fff 24% 48%, transparent 48%),
+      linear-gradient(transparent 38%, #fff 38% 62%, transparent 62%), #ba0c2f;
+  }
+  .flag-dkk {
+    background:
+      linear-gradient(90deg, transparent 30%, #fff 30% 44%, transparent 44%),
+      linear-gradient(transparent 43%, #fff 43% 57%, transparent 57%), #c8102e;
+  }
+  .flag-aud {
+    background:
+      radial-gradient(circle at 70% 66%, #fff 9%, transparent 10%),
+      radial-gradient(circle at 30% 74%, #fff 11%, transparent 12%),
+      linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat,
+      linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat,
+      #012169;
+  }
+  .flag-nzd {
+    background:
+      radial-gradient(circle at 70% 40%, #c8102e 8%, transparent 9%),
+      radial-gradient(circle at 76% 70%, #c8102e 8%, transparent 9%),
+      linear-gradient(#c8102e, #c8102e) 0 22%/50% 9% no-repeat,
+      linear-gradient(#c8102e, #c8102e) 22% 0/9% 50% no-repeat,
+      #012169;
+  }
+  .flag-cad {
+    background:
+      radial-gradient(circle, #d52b1e 20%, transparent 21%),
+      linear-gradient(90deg, #d52b1e 27%, #fff 27% 73%, #d52b1e 73%);
+  }
+  .flag-jpy {
+    background: radial-gradient(circle, #bc002d 30%, #fff 31%);
+  }
+  .flag-sgd {
+    background: radial-gradient(circle at 32% 26%, #fff 12%, transparent 13%), linear-gradient(#ef3340 50%, #fff 50%);
+  }
+  .flag-hkd {
+    background: radial-gradient(circle, #fff 22%, #de2910 23%);
+  }
+  .flag-aed {
+    background:
+      linear-gradient(90deg, #ef3340 28%, transparent 28%), linear-gradient(#00732f 33.3%, #fff 33.3% 66.6%, #000 66.6%);
+  }
+  .flag-cny {
+    background: radial-gradient(circle at 30% 32%, #ffde00 14%, transparent 15%), #de2910;
+  }
   /* Country flags for dialling codes, where no currency flag fits (euro countries). */
-  .flag-ie { background: linear-gradient(90deg, #169b62 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%); }
-  .flag-fr { background: linear-gradient(90deg, #002395 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%); }
-  .flag-de { background: linear-gradient(#000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%); }
+  .flag-ie {
+    background: linear-gradient(90deg, #169b62 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%);
+  }
+  .flag-fr {
+    background: linear-gradient(90deg, #002395 33.3%, #fff 33.3% 66.6%, #ed2939 66.6%);
+  }
+  .flag-de {
+    background: linear-gradient(#000 33.3%, #dd0000 33.3% 66.6%, #ffce00 66.6%);
+  }
 }
 
 /* ---------- Skeleton shimmer: slow, low contrast, still under reduced motion ---------- */
 @keyframes skeleton-shimmer {
-  from { background-position: 150% 0; }
-  to { background-position: -50% 0; }
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
 }
 @layer components {
   .skeleton-shimmer {
@@ -338,11 +415,18 @@
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .skeleton-shimmer { animation: none; background-image: none; }
+    .skeleton-shimmer {
+      animation: none;
+      background-image: none;
+    }
   }
 }
-:root { --shimmer: rgb(255 255 255 / 0.45); }
-.dark { --shimmer: rgb(255 255 255 / 0.04); }
+:root {
+  --shimmer: rgb(255 255 255 / 0.45);
+}
+.dark {
+  --shimmer: rgb(255 255 255 / 0.04);
+}
 
 /* Design rules with a name, so components read as what they are. */
 @layer components {
@@ -356,8 +440,10 @@
     @apply min-h-4.5 text-caption text-danger;
   }
 
-  /* The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its edges.
-     The panel scrolls, so its top bar and action bar stick inside its rounded edges. */
+  /*
+   * The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its
+   * edges. The panel scrolls, so its top bar and action bar stick inside its rounded edges.
+   */
   .app-frame {
     @apply flex h-dvh bg-frame p-2;
   }
@@ -389,7 +475,9 @@
     @apply h-6.5 flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
 
-  /* The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast. */
+  /*
+   * The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast.
+   */
   .compliance-tag {
     @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
   }
@@ -482,7 +570,10 @@
     @apply grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,1.1fr)_170px] items-center gap-4 px-4 py-3.5;
   }
 
-  /* A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding sections). */
+  /*
+   * A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding
+   * sections).
+   */
   .why-we-ask {
     @apply flex flex-col gap-2.5 rounded-card border border-line p-4;
   }
@@ -497,7 +588,10 @@
     @apply rounded-full bg-primary-tint px-1.75 py-px text-[11.5px] font-medium text-primary-text;
   }
 
-  /* One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company details, errors). */
+  /*
+   * One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company
+   * details, errors).
+   */
   .error-summary-row {
     @apply flex items-center gap-3.5 border-t border-line px-4 py-3 text-ink hover:bg-paper focus-visible:bg-paper [&:hover_.error-summary-field]:underline;
   }
@@ -631,7 +725,10 @@
     @apply font-medium text-primary-text hover:underline;
   }
 
-  /* The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end column's cards side by side. */
+  /*
+   * The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end
+   * column's cards side by side.
+   */
   .overview-grid {
     @apply grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1359px]:grid-cols-[minmax(0,1fr)_280px] max-[1100px]:grid-cols-[minmax(0,1fr)];
   }
@@ -663,10 +760,12 @@
   .switcher-item {
     @apply flex min-h-8 items-center gap-2.5 rounded-[7px] px-2.5 text-table text-ink outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-paper;
   }
-
 }
 
-/* shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay untouched. */
+/*
+ * shadcn's sheet backdrop in the board's scrim. Unlayered so it wins over the stock file's utilities, which stay
+ * untouched.
+ */
 [data-slot='sheet-overlay'] {
   background-color: var(--color-scrim);
   backdrop-filter: none;

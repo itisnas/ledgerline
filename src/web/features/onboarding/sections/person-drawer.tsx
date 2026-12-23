@@ -50,17 +50,27 @@ function focusFirst(problems: FieldProblem<PersonField>[]) {
   document.getElementById(fieldId(problems[0].field))?.focus()
 }
 
-const ROLE_LABEL: Record<PersonRole, string> = { Director: 'Director', Owner: 'Owner (25% or more)', Signatory: 'Signatory' }
+const ROLE_LABEL: Record<PersonRole, string> = {
+  Director: 'Director',
+  Owner: 'Owner (25% or more)',
+  Signatory: 'Signatory',
+}
 
 /** The person's roles. */
 function RoleChoice({ entityName }: { entityName: string }) {
   const { value, onChange, error } = useBoundField<PersonRole[]>()
   const id = fieldId('roles')
   // In the contract's order, so unticking and ticking again leaves the roles as they were.
-  const toggle = (role: PersonRole, on: boolean) => onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
+  const toggle = (role: PersonRole, on: boolean) =>
+    onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
 
   return (
-    <fieldset id={id} tabIndex={-1} aria-describedby={describedBy(id, undefined, error)} className="flex flex-col gap-1.5 outline-none">
+    <fieldset
+      id={id}
+      tabIndex={-1}
+      aria-describedby={describedBy(id, undefined, error)}
+      className="flex flex-col gap-1.5 outline-none"
+    >
       <legend className="mb-1.5 text-table font-medium">Their role at {entityName}</legend>
       <div className="flex flex-wrap gap-4">
         {PersonRole.options.map((role) => (
@@ -101,9 +111,7 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
           <SheetTitle>{person ? `Edit ${personName(person)}` : 'Add person'}</SheetTitle>
         </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-          <form.AppField name="roles">
-            {() => <RoleChoice entityName={application.entityName} />}
-          </form.AppField>
+          <form.AppField name="roles">{() => <RoleChoice entityName={application.entityName} />}</form.AppField>
           {isOwner && (
             <form.AppField name="ownership">
               {(field) => (
@@ -121,7 +129,9 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
           <div className="form-grid">
             <form.AppField name="firstName">{() => <TextAnswerField label="First name" />}</form.AppField>
             <form.AppField name="lastName">{() => <TextAnswerField label="Last name" />}</form.AppField>
-            <form.AppField name="dateOfBirth">{() => <TextAnswerField label="Date of birth" type="date" />}</form.AppField>
+            <form.AppField name="dateOfBirth">
+              {() => <TextAnswerField label="Date of birth" type="date" />}
+            </form.AppField>
             <form.AppField name="nationality">
               {() => <CountryField label="Nationality" nameOf={(country) => COUNTRIES[country].nationality} />}
             </form.AppField>
@@ -138,7 +148,9 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
                 autoComplete="off"
               />
             </div>
-            <form.AppField name="homeAddress">{() => <TextAnswerField label="Home address" className="col-span-2" />}</form.AppField>
+            <form.AppField name="homeAddress">
+              {() => <TextAnswerField label="Home address" className="col-span-2" />}
+            </form.AppField>
           </div>
           {!person && (
             <p className="info-banner">
@@ -165,7 +177,14 @@ export function PersonDrawer({ application, editing, onClose }: PersonDrawerProp
   return (
     <Sheet open={editing !== undefined} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="gap-0 data-[side=right]:w-120">
-        {editing && <PersonForm key={editing.person?.id ?? 'new'} application={application} person={editing.person} onClose={onClose} />}
+        {editing && (
+          <PersonForm
+            key={editing.person?.id ?? 'new'}
+            application={application}
+            person={editing.person}
+            onClose={onClose}
+          />
+        )}
       </SheetContent>
     </Sheet>
   )

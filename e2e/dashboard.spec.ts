@@ -1,7 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { drawnRows, expectRowsAligned, layoutShift, trackLayoutShift } from './support.ts'
 
-const PANELS = ['Live entities', 'Applications in progress', 'In compliance review', 'Action required', 'Your entities', 'Recent activity']
+const PANELS = [
+  'Live entities',
+  'Applications in progress',
+  'In compliance review',
+  'Action required',
+  'Your entities',
+  'Recent activity',
+]
 
 const panel = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const frames = (page: Page) => Promise.all(PANELS.map((name) => panel(page, name).boundingBox()))
@@ -17,7 +24,10 @@ test('clicking a live entity opens its dashboard', async ({ page }) => {
   await page.goto('/')
 
   // Act
-  await page.getByRole('row', { name: /Beta Industries/ }).getByText('Active').click()
+  await page
+    .getByRole('row', { name: /Beta Industries/ })
+    .getByText('Active')
+    .click()
 
   // Assert
   await expect(page).toHaveURL(/\/e\/beta$/)
@@ -90,7 +100,8 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/')
       const table = page.getByRole('table', { name: 'Your entities' })
       await expect(table.getByRole('row')).toHaveCount(14)
-      const columns = async () => Promise.all((await table.getByRole('columnheader').all()).map((column) => column.boundingBox()))
+      const columns = async () =>
+        Promise.all((await table.getByRole('columnheader').all()).map((column) => column.boundingBox()))
       const before = await columns()
 
       // Act

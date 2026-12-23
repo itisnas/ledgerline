@@ -87,7 +87,11 @@ function CardFace({ name, caption }: Card) {
 
 function SwitcherCard({ name, caption }: Card) {
   const card = (
-    <button type="button" aria-label={`Switch entity, current: ${name}, ${caption}`} className="entity-card text-start hover:bg-paper">
+    <button
+      type="button"
+      aria-label={`Switch entity, current: ${name}, ${caption}`}
+      className="entity-card text-start hover:bg-paper"
+    >
       <CardFace name={name} caption={caption} />
     </button>
   )
@@ -106,14 +110,24 @@ function LogoLink({ rail, inConsole, onNavigate }: LogoLinkProps) {
 
   if (rail) {
     return (
-      <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="grid h-8 place-items-center rounded-md">
+      <Link
+        to={home}
+        aria-label="Ledgerline home"
+        onClick={onNavigate}
+        className="grid h-8 place-items-center rounded-md"
+      >
         <LogoMark />
       </Link>
     )
   }
 
   return (
-    <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="flex h-8 items-center self-start rounded-md px-1.5">
+    <Link
+      to={home}
+      aria-label="Ledgerline home"
+      onClick={onNavigate}
+      className="flex h-8 items-center self-start rounded-md px-1.5"
+    >
       <Logo />
     </Link>
   )
@@ -144,7 +158,9 @@ function RailCard({ name }: { name: string }) {
   )
 }
 
-/** The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives. */
+/**
+ * The card's skeleton while the entity's name loads: the same box and line heights, so nothing moves when it arrives.
+ */
 function CardPlaceholder({ rail }: { rail: boolean }) {
   if (rail) return <Skeleton className="mt-1 size-9.5 rounded-lg" />
 
@@ -163,7 +179,9 @@ function CardPlaceholder({ rail }: { rail: boolean }) {
   )
 }
 
-/** The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it. */
+/**
+ * The card as it looks, with nothing to open: the shell it's in is about to be replaced, and an open switcher with it.
+ */
 function StillCard({ rail, card }: { rail: boolean; card: Card }) {
   if (rail) {
     return (
@@ -197,7 +215,10 @@ function HealthLine({ rail }: { rail: boolean }) {
       <div
         role="status"
         aria-label={rail ? label : undefined}
-        className={cn('flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted', rail && 'w-full justify-center px-0')}
+        className={cn(
+          'flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted',
+          rail && 'w-full justify-center px-0',
+        )}
       >
         <span className={cn('size-2 shrink-0 rounded-full', dot)} />
         {!rail && <span>{label}</span>}

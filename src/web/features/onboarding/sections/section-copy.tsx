@@ -23,7 +23,10 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
     intro: 'Search Companies House and we’ll fill in what it holds. Check the rest and add how you trade.',
     aside: (
       <WhyWeAsk>
-        <p>We match your details against the official register. Anything that came from Companies House can’t be edited here.</p>
+        <p>
+          We match your details against the official register. Anything that came from Companies House can’t be edited
+          here.
+        </p>
         <p>Your trading address is where the business actually operates, if that’s different.</p>
       </WhyWeAsk>
     ),
@@ -38,10 +41,14 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
     ),
   },
   People: {
-    intro: 'Add every director, everyone who owns 25% or more, and anyone who’ll sign for the business. Each person verifies their own identity.',
+    intro:
+      'Add every director, everyone who owns 25% or more, and anyone who’ll sign for the business. Each person verifies their own identity.',
     aside: (
       <WhyWeAsk title="Who counts">
-        <p>A person with significant control owns or controls 25% or more of the business, directly or through other companies.</p>
+        <p>
+          A person with significant control owns or controls 25% or more of the business, directly or through other
+          companies.
+        </p>
         <p>Each person gets their own link to verify their ID. You can’t do it for them.</p>
       </WhyWeAsk>
     ),
@@ -51,7 +58,10 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
     intro: 'Upload the documents below. We check each one is valid, readable and recent.',
     aside: (
       <WhyWeAsk title="What we accept">
-        <p>Proof of address can be a utility bill, council tax bill or bank statement for the business, dated in the last 3 months.</p>
+        <p>
+          Proof of address can be a utility bill, council tax bill or bank statement for the business, dated in the last
+          3 months.
+        </p>
         <p>Documents in another language need a certified English translation.</p>
       </WhyWeAsk>
     ),
@@ -60,7 +70,10 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
     intro: 'Check your answers, confirm the declarations, then submit.',
     aside: (
       <WhyWeAsk title="After you submit">
-        <p>We review your application, usually within 2 working days. You can explore a preview of banking while you wait.</p>
+        <p>
+          We review your application, usually within 2 working days. You can explore a preview of banking while you
+          wait.
+        </p>
         <p>If we need anything else, we’ll email you and list it on your application.</p>
       </WhyWeAsk>
     ),

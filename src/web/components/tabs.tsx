@@ -9,13 +9,19 @@ export function TabsList({ className, ...props }: ComponentProps<typeof ShadcnLi
   return (
     <ShadcnList
       variant="line"
-      className={cn('w-full justify-start gap-1 rounded-none border-b border-line p-0 group-data-horizontal/tabs:h-auto', className)}
+      className={cn(
+        'w-full justify-start gap-1 rounded-none border-b border-line p-0 group-data-horizontal/tabs:h-auto',
+        className,
+      )}
       {...props}
     />
   )
 }
 
-/** The board's 36px tab: muted, then ink with a primary underline on the hairline once it's the one shown (canvas `.tab`). */
+/**
+ * The board's 36px tab: muted, then ink with a primary underline on the hairline once it's the one shown (canvas
+ * `.tab`).
+ */
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof ShadcnTrigger>) {
   return (
     <ShadcnTrigger
@@ -31,9 +37,5 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof Shadc
 
 /** A tab's count, in the primary tint on the tab that's shown (canvas `.tab .n`). */
 export function TabCount({ count }: { count: number }) {
-  return (
-    <span className="tab-count">
-      {count}
-    </span>
-  )
+  return <span className="tab-count">{count}</span>
 }

@@ -101,7 +101,8 @@ export async function drawnRows(page: Page, first: Buffer, second: Buffer): Prom
       }
 
       const [first, second] = [await pixelsOf(firstPng), await pixelsOf(secondPng)]
-      if (first.width !== second.width || first.height !== second.height) throw new Error('The screenshots differ in size')
+      if (first.width !== second.width || first.height !== second.height)
+        throw new Error('The screenshots differ in size')
       const background = backgroundOf(first)
       return [bandsOf(first, second, background), bandsOf(second, first, background)]
     },

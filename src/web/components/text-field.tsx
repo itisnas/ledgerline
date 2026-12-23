@@ -11,7 +11,12 @@ export function TextField({ label, error, ...input }: TextFieldProps) {
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, undefined, error)} {...input} />
+      <Input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, undefined, error)}
+        {...input}
+      />
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )

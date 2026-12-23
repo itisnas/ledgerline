@@ -82,7 +82,10 @@ function SemanticCards() {
     <div className="grid grid-cols-5 gap-4">
       {SEMANTIC.map(({ name, fg, bg }) => (
         <div key={name} className={cn(CARD, 'overflow-hidden')}>
-          <div className="flex h-11 items-center px-3.5 text-table font-semibold" style={{ background: `var(${bg})`, color: `var(${fg})` }}>
+          <div
+            className="flex h-11 items-center px-3.5 text-table font-semibold"
+            style={{ background: `var(${bg})`, color: `var(${fg})` }}
+          >
             {name}
           </div>
           <span className="block px-3.5 py-2.5 font-mono text-[12.5px] text-ink-muted">
@@ -145,7 +148,11 @@ const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
   },
   {
     name: 'Body',
-    sample: <span className="text-body">Payments up to 10,000.00 GBP need one approval. Above that, two from different people.</span>,
+    sample: (
+      <span className="text-body">
+        Payments up to 10,000.00 GBP need one approval. Above that, two from different people.
+      </span>
+    ),
     spec: 'Geist 400 · 14/21',
   },
   {
@@ -170,11 +177,13 @@ const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
   },
   {
     name: 'Amounts',
-    sample: <span className="text-[24px] font-semibold tabular-nums">
-      1,245,987.50 <span className="text-body font-medium text-ink-muted">GBP</span>
-      <span className="ms-6 text-success">+4,200.00</span>
-      <span className="ms-6">{'\u2212'}1,111.11</span>
-    </span>,
+    sample: (
+      <span className="text-[24px] font-semibold tabular-nums">
+        1,245,987.50 <span className="text-body font-medium text-ink-muted">GBP</span>
+        <span className="ms-6 text-success">+4,200.00</span>
+        <span className="ms-6">{'\u2212'}1,111.11</span>
+      </span>
+    ),
     spec: 'tabular-nums · true minus U+2212',
   },
 ]
@@ -188,7 +197,10 @@ export function TypeSection() {
     >
       <div className={CARD}>
         {TYPE.map(({ name, sample, spec }) => (
-          <div key={name} className="grid grid-cols-[220px_1fr_260px] items-center gap-4 border-b border-line p-4 last:border-b-0">
+          <div
+            key={name}
+            className="grid grid-cols-[220px_1fr_260px] items-center gap-4 border-b border-line p-4 last:border-b-0"
+          >
             <span className={LABEL}>{name}</span>
             {sample}
             <span className="font-mono text-[12.5px] text-ink-muted">{spec}</span>

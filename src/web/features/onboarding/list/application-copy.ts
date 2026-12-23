@@ -15,15 +15,27 @@ export type WaitingOn = { initials: string; tone: AvatarTone; who: string; detai
 
 export const dateOf = (iso: string | undefined, what: string) => formatDate(required(iso, what))
 
-const draftDone = (a: Application): Stage => ({ label: 'Draft', caption: `Finished ${dateOf(a.sectionsFinishedAt, 'finish date')}`, state: 'done' })
-const submittedDone = (a: Application): Stage => ({ label: 'Submitted', caption: `On ${dateOf(a.submittedAt, 'submit date')}`, state: 'done' })
+const draftDone = (a: Application): Stage => ({
+  label: 'Draft',
+  caption: `Finished ${dateOf(a.sectionsFinishedAt, 'finish date')}`,
+  state: 'done',
+})
+const submittedDone = (a: Application): Stage => ({
+  label: 'Submitted',
+  caption: `On ${dateOf(a.submittedAt, 'submit date')}`,
+  state: 'done',
+})
 const REVIEW_NEXT: Stage = { label: 'In review', caption: `Usually ${USUAL_REVIEW_DAYS} working days`, state: 'next' }
 const APPROVED_NEXT: Stage = { label: 'Approved', caption: 'Accounts and IBANs issued', state: 'next' }
 
 /** The four steps of the tracker, Draft to Approved, for each open status. */
 const STAGES: Record<OpenStatus, (a: Application) => Stage[]> = {
   Draft: (a) => [
-    { label: 'Draft', caption: `${sectionsComplete(a)} of ${APPLICATION_SECTIONS} sections · started ${formatDate(a.startedAt)}`, state: 'current' },
+    {
+      label: 'Draft',
+      caption: `${sectionsComplete(a)} of ${APPLICATION_SECTIONS} sections · started ${formatDate(a.startedAt)}`,
+      state: 'current',
+    },
     { label: 'Submitted', caption: `When all ${APPLICATION_SECTIONS} are done`, state: 'next' },
     REVIEW_NEXT,
     APPROVED_NEXT,
@@ -38,7 +50,11 @@ const STAGES: Record<OpenStatus, (a: Application) => Stage[]> = {
   'More information needed': (a) => [
     draftDone(a),
     submittedDone(a),
-    { label: 'More information needed', caption: `Asked ${dateOf(a.infoRequestedAt, 'request date')}`, state: 'current' },
+    {
+      label: 'More information needed',
+      caption: `Asked ${dateOf(a.infoRequestedAt, 'request date')}`,
+      state: 'current',
+    },
     { label: 'Approved', caption: 'After you resubmit', state: 'next' },
   ],
 }
@@ -64,7 +80,12 @@ function waitingOnDraft(application: Application, you: string): WaitingOn {
       ? `${unopened[0].firstName} hasn’t opened the ID check link yet`
       : `${unopened.length} people haven’t opened their ID check links yet`
 
-  return { initials: String(unopened.length + 1), tone: 'neutral', who: `You and ${names}`, detail: `${left}, and ${notOpened}.` }
+  return {
+    initials: String(unopened.length + 1),
+    tone: 'neutral',
+    who: `You and ${names}`,
+    detail: `${left}, and ${notOpened}.`,
+  }
 }
 
 function waitingOnReview(application: Application): WaitingOn {
@@ -82,7 +103,12 @@ export function waitingOnOf(application: OpenApplication, you: string): WaitingO
   if (status === 'In review') return waitingOnReview(application)
 
   if (status === 'Submitted')
-    return { initials: 'LL', tone: 'compliance', who: 'Ledgerline compliance', detail: 'It’s waiting for a reviewer to pick it up.' }
+    return {
+      initials: 'LL',
+      tone: 'compliance',
+      who: 'Ledgerline compliance',
+      detail: 'It’s waiting for a reviewer to pick it up.',
+    }
   const detail = `The review is paused until you send ${theItems(application.requests.length)} and resubmit.`
 
   return { initials: you, tone: 'warning', who: 'You', detail }
@@ -103,7 +129,10 @@ function rolesLine(person: ApplicationPerson) {
   return person.roles.map((role) => (role === 'Owner' ? `${person.ownership}% owner` : role)).join(' · ')
 }
 
-/** The line under a person's name: their roles once verified, otherwise where their check is. You don't get a link: you check yourself in Section 5. */
+/**
+ * The line under a person's name: their roles once verified, otherwise where their check is. You don't get a link: you
+ * check yourself in Section 5.
+ */
 export function personCaption(person: ApplicationPerson) {
   if (person.isYou && person.idCheck === 'Failed') return 'Your check failed. Try again in Verify your identity.'
 

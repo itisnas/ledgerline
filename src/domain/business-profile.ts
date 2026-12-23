@@ -11,11 +11,19 @@ const isEmpty = (value: string | readonly string[] | undefined) => value === und
 const CHECKS: Check[] = [
   { field: 'description', message: 'Describe what the business does', fails: (a) => isEmpty(a.description?.trim()) },
   { field: 'industry', message: 'Choose the industry the business is in', fails: (a) => !a.industry },
-  { field: 'fundsSource', message: 'Choose where the business’s money mainly comes from', fails: (a) => !a.fundsSource },
+  {
+    field: 'fundsSource',
+    message: 'Choose where the business’s money mainly comes from',
+    fails: (a) => !a.fundsSource,
+  },
   { field: 'countries', message: 'Add the countries you’ll pay or get paid from', fails: (a) => isEmpty(a.countries) },
   { field: 'currencies', message: 'Add the currencies you’ll use', fails: (a) => isEmpty(a.currencies) },
   { field: 'monthlyVolume', message: 'Choose how much you expect to move each month', fails: (a) => !a.monthlyVolume },
-  { field: 'paymentsPerMonth', message: 'Choose how many payments you expect each month', fails: (a) => !a.paymentsPerMonth },
+  {
+    field: 'paymentsPerMonth',
+    message: 'Choose how many payments you expect each month',
+    fails: (a) => !a.paymentsPerMonth,
+  },
   { field: 'purposes', message: 'Choose what you’ll use Ledgerline for', fails: (a) => isEmpty(a.purposes) },
 ]
 
@@ -26,7 +34,9 @@ export function businessProfileProblems(answers: BusinessProfileAnswers): FieldP
 
 /** The answers as they are kept: questions left blank, or with nothing chosen, are dropped. */
 export function applicableBusinessProfile(answers: BusinessProfileAnswers): BusinessProfileAnswers {
-  const answered = Object.entries(answers).filter(([, value]) => !isEmpty(typeof value === 'string' ? value.trim() : value))
+  const answered = Object.entries(answers).filter(
+    ([, value]) => !isEmpty(typeof value === 'string' ? value.trim() : value),
+  )
 
   return BusinessProfileAnswers.parse(Object.fromEntries(answered))
 }
@@ -37,7 +47,15 @@ export function businessProfileStatus(answers: BusinessProfileAnswers): SectionS
   return businessProfileProblems(answers).length === 0 ? 'Complete' : 'In progress'
 }
 
-/** The questions whose answers differ from the saved ones. A list differs in its items or their order, since order is kept. */
-export function changedBusinessProfile(on: BusinessProfileAnswers, saved: BusinessProfileAnswers): BusinessProfileField[] {
-  return BusinessProfileAnswers.keyof().options.filter((field) => String(on[field] ?? '') !== String(saved[field] ?? ''))
+/**
+ * The questions whose answers differ from the saved ones. A list differs in its items or their order, since order is
+ * kept.
+ */
+export function changedBusinessProfile(
+  on: BusinessProfileAnswers,
+  saved: BusinessProfileAnswers,
+): BusinessProfileField[] {
+  return BusinessProfileAnswers.keyof().options.filter(
+    (field) => String(on[field] ?? '') !== String(saved[field] ?? ''),
+  )
 }

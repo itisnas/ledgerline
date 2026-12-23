@@ -28,7 +28,14 @@ export function FormCodeField({ label, disabled = false }: { label: string; disa
   const form = useFormContext()
   const submitting = useSubmitting()
 
-  return <CodeInput label={label} onChange={field.handleChange} onComplete={() => void form.handleSubmit()} disabled={disabled || submitting} />
+  return (
+    <CodeInput
+      label={label}
+      onChange={field.handleChange}
+      onComplete={() => void form.handleSubmit()}
+      disabled={disabled || submitting}
+    />
+  )
 }
 
 type SubmitButtonProps = {

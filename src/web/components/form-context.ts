@@ -7,7 +7,8 @@ export const { fieldContext, formContext, useFieldContext, useFormContext } = cr
 /** A validator's error as words: zod's issues carry a message, a hand-written validator returns the words. */
 function messageOf(error: unknown) {
   if (typeof error === 'string') return error
-  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') return error.message
+  if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string')
+    return error.message
 
   return undefined
 }

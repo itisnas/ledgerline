@@ -3,7 +3,9 @@ import { ApplicationStatus, EntityKind } from './applications'
 import { Country } from './onboarding'
 import { IsoDateTime } from './shared'
 
-export const RiskRating = z.enum(['Low', 'Medium', 'High']).describe('The compliance team’s rating. Clients never see it.')
+export const RiskRating = z
+  .enum(['Low', 'Medium', 'High'])
+  .describe('The compliance team’s rating. Clients never see it.')
 export type RiskRating = z.infer<typeof RiskRating>
 
 /** An application's status once submitted: the queue never holds a draft. */
@@ -25,7 +27,10 @@ export const QueueItem = z
     openRequests: z.number().int().describe('Requests waiting on the client.'),
     decidedAt: IsoDateTime.optional(),
     resubmittedAt: IsoDateTime.optional(),
-    changedFields: z.number().int().describe('Fields the client changed when they last resubmitted; 0 if they haven’t.'),
+    changedFields: z
+      .number()
+      .int()
+      .describe('Fields the client changed when they last resubmitted; 0 if they haven’t.'),
   })
   .describe('A submitted application as the compliance queue lists it.')
 export type QueueItem = z.infer<typeof QueueItem>

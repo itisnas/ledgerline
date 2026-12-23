@@ -18,7 +18,10 @@ const STEPS_HEADING_ID = 'how-it-works'
 const PREVIEW_HEADING_ID = 'preview-banking'
 
 const STEPS = [
-  { title: 'Tell us about your business', detail: 'Seven short sections: company details, people, identity checks and documents.' },
+  {
+    title: 'Tell us about your business',
+    detail: 'Seven short sections: company details, people, identity checks and documents.',
+  },
   { title: 'We review it', detail: 'Usually within 2 working days. We’ll tell you if we need anything else.' },
   { title: 'Banking unlocks', detail: 'Accounts, payments, FX and approvals for your business.' },
 ]
@@ -31,10 +34,10 @@ function ApplicationProgress({ application }: { application: Entity }) {
       <div className="flex items-center gap-3">
         <ClipboardList aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="truncate text-card-title font-semibold">
-            {application.name}
-          </h2>
-          <span className="text-caption text-ink-muted">Application · Last updated {formatDate(application.updatedAt)}</span>
+          <h2 className="truncate text-card-title font-semibold">{application.name}</h2>
+          <span className="text-caption text-ink-muted">
+            Application · Last updated {formatDate(application.updatedAt)}
+          </span>
         </div>
         <StatusBadge status={application.status} />
       </div>
@@ -44,7 +47,11 @@ function ApplicationProgress({ application }: { application: Entity }) {
           {done} of {APPLICATION_SECTIONS} sections complete
         </span>
       </div>
-      <Link to="/onboarding/$appId" params={{ appId: application.id }} className={buttonVariants({ className: 'self-start' })}>
+      <Link
+        to="/onboarding/$appId"
+        params={{ appId: application.id }}
+        className={buttonVariants({ className: 'self-start' })}
+      >
         Continue application
         <ArrowRight aria-hidden="true" className="size-4" />
       </Link>
@@ -150,7 +157,8 @@ function PreviewCard() {
         See what you’ll get
       </h2>
       <p className="text-table text-ink-muted">
-        Look around the real dashboard, accounts and payments, filled with sample data. Nothing can be sent from the preview.
+        Look around the real dashboard, accounts and payments, filled with sample data. Nothing can be sent from the
+        preview.
       </p>
       <p className="text-table">Banking unlocks when compliance approves your application.</p>
       {/* Preview mode arrives in slice 4.6; until then the button says why it does nothing. */}

@@ -41,7 +41,10 @@ const names = async () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[1].textContent?.replace('Changed since review', ''))
 const filters = () => within(screen.getByRole('group', { name: 'Filters' }))
-const cells = (name: string) => within(screen.getByRole('row', { name: new RegExp(name) })).getAllByRole('cell').map((cell) => cell.textContent)
+const cells = (name: string) =>
+  within(screen.getByRole('row', { name: new RegExp(name) }))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
 
 describe('Compliance queue', () => {
   it('has no accessibility violations', async () => {
@@ -59,7 +62,13 @@ describe('Compliance queue', () => {
 
     // Assert
     const tabs = await screen.findAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Unassigned2', 'My reviews1', 'All in review2', 'Waiting on client1', 'Decided15'])
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'Unassigned2',
+      'My reviews1',
+      'All in review2',
+      'Waiting on client1',
+      'Decided15',
+    ])
     expect(screen.getByRole('tab', { name: /All in review/ }).getAttribute('aria-selected')).toBe('true')
     expect(await names()).toEqual(['Kappa Logistics', 'Rho Analytics'])
     expect(screen.getByRole('columnheader', { name: /Time in queue/ }).getAttribute('aria-sort')).toBe('descending')
@@ -71,7 +80,15 @@ describe('Compliance queue', () => {
     await table()
 
     // Assert
-    expect(cells('Kappa Logistics').slice(0, 7)).toEqual(['APP-2026-0431', 'Kappa Logistics', 'Private limited company', 'UK', 'Medium', '08/12/26', '5 days · over SLA'])
+    expect(cells('Kappa Logistics').slice(0, 7)).toEqual([
+      'APP-2026-0431',
+      'Kappa Logistics',
+      'Private limited company',
+      'UK',
+      'Medium',
+      '08/12/26',
+      '5 days · over SLA',
+    ])
     expect(cells('Kappa Logistics')[7]).toContain('Nadia Karim')
     expect(cells('Kappa Logistics')[8]).toBe('In review')
     expect(cells('Rho Analytics')[1]).toBe('Rho AnalyticsChanged since review')

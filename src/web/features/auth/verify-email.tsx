@@ -34,7 +34,13 @@ function ResendCode({ disabled }: { disabled: boolean }) {
     <div className="flex flex-col gap-1.5">
       <p className="text-table text-ink-muted">
         Didn’t get it? Check your spam folder, or{' '}
-        <Button variant="tertiary" className="text-table" loading={isPending} disabled={disabled} onClick={() => mutate()}>
+        <Button
+          variant="tertiary"
+          className="text-table"
+          loading={isPending}
+          disabled={disabled}
+          onClick={() => mutate()}
+        >
           Resend code
         </Button>
       </p>
@@ -65,7 +71,9 @@ function VerifyEmailForm({ sentTo }: { sentTo?: string }) {
       </div>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
-          <form.AppField name="code">{(field) => <field.CodeField label="Email code" disabled={!sentTo} />}</form.AppField>
+          <form.AppField name="code">
+            {(field) => <field.CodeField label="Email code" disabled={!sentTo} />}
+          </form.AppField>
           <p role="alert" className="form-error">
             {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
           </p>

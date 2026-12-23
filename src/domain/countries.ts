@@ -2,7 +2,10 @@ import type { Country } from '@/contract'
 
 type CountryInfo = { short: string; diallingCode: string; flag: string; nationality: string }
 
-/** The countries the app offers, with their dialling codes and what their people are called. Flags are drawn in CSS (src/web/index.css). */
+/**
+ * The countries the app offers, with their dialling codes and what their people are called. Flags are drawn in CSS
+ * (src/web/index.css).
+ */
 export const COUNTRIES: Record<Country, CountryInfo> = {
   'United Kingdom': { short: 'UK', diallingCode: '+44', flag: 'flag-gbp', nationality: 'British' },
   Australia: { short: 'AU', diallingCode: '+61', flag: 'flag-aud', nationality: 'Australian' },
@@ -23,4 +26,8 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
 }
 
 /** The dialling codes, as a phone field lists them, e.g. "+44 UK". */
-export const DIALLING_CODES = Object.values(COUNTRIES).map(({ short, diallingCode, flag }) => ({ value: diallingCode, label: `${diallingCode} ${short}`, flag }))
+export const DIALLING_CODES = Object.values(COUNTRIES).map(({ short, diallingCode, flag }) => ({
+  value: diallingCode,
+  label: `${diallingCode} ${short}`,
+  flag,
+}))

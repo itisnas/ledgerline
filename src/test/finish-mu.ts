@@ -4,7 +4,8 @@ import { apiClient } from '@/web/api/client'
 
 /**
  * Mu Trading's first six sections finished the way Andrew finishes them in Journey 1, through the API.
- * Needs Andrew signed in, and Date faked (vi.useFakeTimers({ toFake: ['Date'] })): the ID checks finish when the clock passes them.
+ * Needs Andrew signed in, and Date faked (vi.useFakeTimers({ toFake: ['Date'] })): the ID checks finish when the clock
+ * passes them.
  */
 export async function finishMuSections() {
   const params = { params: { id: 'mu' } }
@@ -12,7 +13,14 @@ export async function finishMuSections() {
 
   await apiClient.send(
     endpoints.saveCompanyDetails,
-    { country: 'United Kingdom', source: 'Companies House', companyNumber: '14829377', tradingName: 'Mu Trading', phoneCode: '+44', phoneNumber: '113 496 0712' },
+    {
+      country: 'United Kingdom',
+      source: 'Companies House',
+      companyNumber: '14829377',
+      tradingName: 'Mu Trading',
+      phoneCode: '+44',
+      phoneNumber: '113 496 0712',
+    },
     params,
   )
 

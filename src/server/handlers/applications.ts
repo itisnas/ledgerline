@@ -1,4 +1,10 @@
-import { COMPANY_SEARCH_MIN, endpoints, type BusinessProfileAnswers, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/contract'
+import {
+  COMPANY_SEARCH_MIN,
+  endpoints,
+  type BusinessProfileAnswers,
+  type CompanyDetailsAnswers,
+  type EntityTypeAnswers,
+} from '@/contract'
 import { NEW_ENTITY } from '@/domain/applications'
 import { searchRegister } from '@/domain/company-details'
 import { withBusinessProfile, withCompanyDetails, withEntityType } from '@/domain/application-saves'
@@ -10,18 +16,21 @@ import type { StoredApplication } from '../store/db'
 import { currentUser } from '../store/users'
 import { signedOut, withEditable } from '../guards'
 
-const saveEntityType = (id: string, answers: EntityTypeAnswers) => saveSection(id, (application) => withEntityType(application, answers))
+const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
+  saveSection(id, (application) => withEntityType(application, answers))
 
 const NOT_REGISTERED = 'That company isn’t on the Companies House register'
 
 function saveCompanyDetails(id: string, application: StoredApplication, answers: CompanyDetailsAnswers) {
   const saved = withCompanyDetails(application, answers, registeredCompany(answers.companyNumber))
-  if (saved === 'not on the register') return problem(422, NOT_REGISTERED, { errors: { companyNumber: NOT_REGISTERED } })
+  if (saved === 'not on the register')
+    return problem(422, NOT_REGISTERED, { errors: { companyNumber: NOT_REGISTERED } })
 
   return saveSection(id, () => saved)
 }
 
-const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) => saveSection(id, (application) => withBusinessProfile(application, answers))
+const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) =>
+  saveSection(id, (application) => withBusinessProfile(application, answers))
 
 export const applicationHandlers = [
   // The Applications page's critical data, so it answers at critical speed.

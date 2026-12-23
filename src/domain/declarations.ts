@@ -7,7 +7,8 @@ export const NO_DECLARATIONS: DeclarationsAnswers = {}
 export const ALL_DECLARED: DeclarationsAnswers = { accurate: true, authorised: true, notPoliticallyExposed: true }
 
 /** Only what the contract knows, so nothing else is stored. */
-export const applicableDeclarations = (answers: DeclarationsAnswers): DeclarationsAnswers => DeclarationsAnswers.parse(answers)
+export const applicableDeclarations = (answers: DeclarationsAnswers): DeclarationsAnswers =>
+  DeclarationsAnswers.parse(answers)
 
 /** Complete once all three are confirmed. */
 export function declarationsStatus(answers: DeclarationsAnswers): SectionStatus {

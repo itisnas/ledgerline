@@ -31,7 +31,9 @@ export const ApplicationPerson = PersonDetails.extend({
   id: z.string(),
   isYou: z.boolean().describe('The signed-in user, who verifies their own identity in Section 5.'),
   idCheck: IdCheckStatus,
-  idCheckChangedAt: IsoDateTime.optional().describe('When the ID check last moved: the link sent, the check started or finished.'),
+  idCheckChangedAt: IsoDateTime.optional().describe(
+    'When the ID check last moved: the link sent, the check started or finished.',
+  ),
   idCheckProblem: z.string().optional().describe('Why a Failed check failed, e.g. "Photo didn’t match the ID".'),
 })
 

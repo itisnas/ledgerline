@@ -16,7 +16,11 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-    "paths": { "@/components/ui/*": ["./src/web/components/ui/*"], "@/*": ["./src/*"], "cn": ["./src/web/lib/utils.ts"] },
+    "paths": {
+      "@/components/ui/*": ["./src/web/components/ui/*"],
+      "@/*": ["./src/*"],
+      "cn": ["./src/web/lib/utils.ts"]
+    },
 
     /* Linting */
     "noUnusedLocals": true,

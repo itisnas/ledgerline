@@ -62,7 +62,10 @@ describe('Verify your identity', () => {
     expect(screen.getByText('· 1.8 MB')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Replace the front' })).toBeDefined()
     expect(screen.getByLabelText('Back')).toBeDefined()
-    const submit = screen.getByRole('button', { name: 'Submit identity check', description: 'Upload the back of your licence and take your selfie first' })
+    const submit = screen.getByRole('button', {
+      name: 'Submit identity check',
+      description: 'Upload the back of your licence and take your selfie first',
+    })
     expect(submit.getAttribute('aria-disabled')).toBe('true')
   })
 
@@ -115,7 +118,11 @@ describe('Verify your identity', () => {
 
   it('when the check can’t be submitted, it says so and stays ready to try again', async () => {
     // Arrange
-    server.use(http.post(api('/applications/:id/identity'), () => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })))
+    server.use(
+      http.post(api('/applications/:id/identity'), () =>
+        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
+      ),
+    )
     await openSection()
     await userEvent.upload(screen.getByLabelText('Back'), imageOf('licence-back.jpg'))
     await userEvent.click(screen.getByRole('button', { name: 'Capture' }))
@@ -145,7 +152,11 @@ describe('Verify your identity', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
-    const answers = { document: 'Passport', front: { name: 'passport.jpg', size: 2048 }, selfieAt: '2026-12-15T09:59:00Z' } as const
+    const answers = {
+      document: 'Passport',
+      front: { name: 'passport.jpg', size: 2048 },
+      selfieAt: '2026-12-15T09:59:00Z',
+    } as const
     await apiClient.send(endpoints.saveIdentity, answers, { params: { id: 'mu' } })
     await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: 'mu' } })
     vi.setSystemTime(Date.now() + 15_000)
@@ -154,7 +165,9 @@ describe('Verify your identity', () => {
     await openSection()
 
     // Assert
-    expect(screen.getByRole('alert').textContent).toBe('Your check failed. Photo didn’t match the ID. Check your photos, then submit again.')
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Your check failed. Photo didn’t match the ID. Check your photos, then submit again.',
+    )
     expect(submitButton().getAttribute('aria-disabled')).not.toBe('true')
   })
 })

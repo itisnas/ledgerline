@@ -1,5 +1,12 @@
 import { endpoints, type Application, type PersonDetails } from '@/contract'
-import { canRemove, newPerson, sendIdCheck, withNewDetails, type SendRefusal, type TrackedPerson } from '@/domain/id-checks'
+import {
+  canRemove,
+  newPerson,
+  sendIdCheck,
+  withNewDetails,
+  type SendRefusal,
+  type TrackedPerson,
+} from '@/domain/id-checks'
 import { personProblems } from '@/domain/people'
 import { withPeople } from '@/domain/application-saves'
 import type { StoredApplication } from '../store/db'
@@ -21,15 +28,20 @@ function savePeople(id: string, change: (people: TrackedPerson[]) => TrackedPers
   return saveSection(id, (application) => withPeople(application, change(application.people)))
 }
 
-const replacing = (updated: TrackedPerson) => (people: TrackedPerson[]) => people.map((person) => (person.id === updated.id ? updated : person))
+const replacing = (updated: TrackedPerson) => (people: TrackedPerson[]) =>
+  people.map((person) => (person.id === updated.id ? updated : person))
 
 function personOn(application: StoredApplication, personId: string): TrackedPerson | Response {
-  return application.people.find((person) => person.id === personId) ?? problem(404, 'No such person on this application')
+  return (
+    application.people.find((person) => person.id === personId) ?? problem(404, 'No such person on this application')
+  )
 }
 
-const addPerson = (id: string, details: PersonDetails) => savePeople(id, (people) => [...people, newPerson(crypto.randomUUID(), details)])
+const addPerson = (id: string, details: PersonDetails) =>
+  savePeople(id, (people) => [...people, newPerson(crypto.randomUUID(), details)])
 
-const updatePerson = (id: string, person: TrackedPerson, details: PersonDetails) => savePeople(id, replacing(withNewDetails(person, details)))
+const updatePerson = (id: string, person: TrackedPerson, details: PersonDetails) =>
+  savePeople(id, replacing(withNewDetails(person, details)))
 
 function removePerson(id: string, person: TrackedPerson) {
   if (!canRemove(person)) return problem(409, 'You can’t take yourself off the application')

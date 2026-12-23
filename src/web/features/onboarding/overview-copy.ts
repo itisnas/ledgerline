@@ -8,7 +8,9 @@ const LEGEND_ORDER: SectionStatus[] = ['Complete', 'In progress', 'Action requir
 
 /** "3 complete · 2 in progress · 2 not started": each status that has sections, in the board's order. */
 export function legendOf(application: Application) {
-  return LEGEND_ORDER.map((status) => [status, application.sections.filter((section) => section.status === status).length] as const)
+  return LEGEND_ORDER.map(
+    (status) => [status, application.sections.filter((section) => section.status === status).length] as const,
+  )
     .filter(([, count]) => count > 0)
     .map(([status, count]) => `${count} ${status.toLowerCase()}`)
     .join(' · ')
@@ -19,10 +21,19 @@ export type StageState = 'done' | 'current' | 'waiting' | 'later' | 'rejected'
 export type Stage = { label: string; caption: string; state: StageState }
 
 /** The working day of its review it's on: the day it started is day 1. */
-export const reviewDay = (application: Application) => workingDaysSince(required(application.reviewStartedAt, 'review date')) + 1
+export const reviewDay = (application: Application) =>
+  workingDaysSince(required(application.reviewStartedAt, 'review date')) + 1
 
-const finished = (application: Application): Stage => ({ label: 'Draft', caption: `Finished ${formatDate(required(application.sectionsFinishedAt, 'finish date'))}`, state: 'done' })
-const submittedOn = (application: Application): Stage => ({ label: 'Submitted', caption: `On ${formatDate(required(application.submittedAt, 'submit date'))}`, state: 'done' })
+const finished = (application: Application): Stage => ({
+  label: 'Draft',
+  caption: `Finished ${formatDate(required(application.sectionsFinishedAt, 'finish date'))}`,
+  state: 'done',
+})
+const submittedOn = (application: Application): Stage => ({
+  label: 'Submitted',
+  caption: `On ${formatDate(required(application.submittedAt, 'submit date'))}`,
+  state: 'done',
+})
 const IN_REVIEW_LATER: Stage = { label: 'In review', caption: 'Usually 2 working days', state: 'later' }
 const APPROVED_LATER: Stage = { label: 'Approved', caption: 'Accounts and IBANs issued', state: 'later' }
 
@@ -40,14 +51,24 @@ export function draftStages(application: Application): Stage[] {
 export function submittedStages(application: Application): Stage[] {
   const submittedAt = formatDayAndTime(required(application.submittedAt, 'submit date'))
 
-  return [finished(application), { label: 'Submitted', caption: `${upperFirst(submittedAt)} · waiting for a reviewer`, state: 'current' }, IN_REVIEW_LATER, APPROVED_LATER]
+  return [
+    finished(application),
+    { label: 'Submitted', caption: `${upperFirst(submittedAt)} · waiting for a reviewer`, state: 'current' },
+    IN_REVIEW_LATER,
+    APPROVED_LATER,
+  ]
 }
 
 /** With a reviewer, on day N of it (canvas OnbReview). */
 export function reviewStages(application: Application): Stage[] {
   const since = formatDate(required(application.reviewStartedAt, 'review date'))
 
-  return [finished(application), submittedOn(application), { label: 'In review', caption: `Since ${since} · day ${reviewDay(application)}`, state: 'current' }, APPROVED_LATER]
+  return [
+    finished(application),
+    submittedOn(application),
+    { label: 'In review', caption: `Since ${since} · day ${reviewDay(application)}`, state: 'current' },
+    APPROVED_LATER,
+  ]
 }
 
 /** The review paused on the client's answers (canvas OnbMoreInfo). */
@@ -55,7 +76,12 @@ export function sentBackStages(application: Application): Stage[] {
   const open = openRequests(application).length
   const caption = open > 0 ? `Waiting on ${plural(open, 'item')} from you` : 'Ready for you to resubmit'
 
-  return [finished(application), submittedOn(application), { label: 'In review', caption, state: 'waiting' }, { label: 'Approved', caption: 'After you resubmit', state: 'later' }]
+  return [
+    finished(application),
+    submittedOn(application),
+    { label: 'In review', caption, state: 'waiting' },
+    { label: 'Approved', caption: 'After you resubmit', state: 'later' },
+  ]
 }
 
 /** Every stage passed, ending in the decision (canvas OnbRejected). */
@@ -64,7 +90,11 @@ export function rejectedStages(application: Application): Stage[] {
     { label: 'Draft', caption: formatDate(required(application.sectionsFinishedAt, 'finish date')), state: 'done' },
     { label: 'Submitted', caption: formatDate(required(application.submittedAt, 'submit date')), state: 'done' },
     { label: 'In review', caption: formatDate(required(application.reviewStartedAt, 'review date')), state: 'done' },
-    { label: 'Rejected', caption: `Rejected ${formatDate(required(application.decidedAt, 'decision date'))}`, state: 'rejected' },
+    {
+      label: 'Rejected',
+      caption: `Rejected ${formatDate(required(application.decidedAt, 'decision date'))}`,
+      state: 'rejected',
+    },
   ]
 }
 

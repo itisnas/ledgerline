@@ -94,10 +94,14 @@ function GroupList({ group, count, children }: GroupListProps) {
 
 /** A sub-account's corner arrow, or the entity's initial in its group's tile. */
 function Lead({ entity, group }: { entity: Entity; group: Group }) {
-  if (entity.parentId) return <CornerDownRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />
+  if (entity.parentId)
+    return <CornerDownRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />
 
   return (
-    <span aria-hidden="true" className={cn('grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold', TILE[group])}>
+    <span
+      aria-hidden="true"
+      className={cn('grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold', TILE[group])}
+    >
       {entity.name.charAt(0)}
     </span>
   )
@@ -133,7 +137,10 @@ function Trailing({ entity, group }: { entity: Entity; group: Group }) {
     <>
       {approvals > 0 && <Approvals count={approvals} />}
       <RoleBadge role={entity.role} />
-      <Check aria-hidden="true" className="hidden size-3.5 shrink-0 text-primary-text group-aria-[current=page]:block" />
+      <Check
+        aria-hidden="true"
+        className="hidden size-3.5 shrink-0 text-primary-text group-aria-[current=page]:block"
+      />
     </>
   )
 }
@@ -150,7 +157,9 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
     >
       <Lead entity={entity} group={group} />
       <span className="flex flex-col">
-        <span className={cn(!entity.parentId && 'font-medium', group === 'Inactive' && 'text-ink-muted')}>{entity.name}</span>
+        <span className={cn(!entity.parentId && 'font-medium', group === 'Inactive' && 'text-ink-muted')}>
+          {entity.name}
+        </span>
         {childCount > 0 && <span className="text-caption text-ink-muted">({plural(childCount, 'child account')})</span>}
       </span>
       <span className="flex-1" />
@@ -206,7 +215,12 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
 function Entities({ query, onChoose }: ListProps) {
   const { data: entities, isError, refetch } = useQuery(entitiesQuery())
   if (isError) return <LoadError onRetry={() => void refetch()} />
-  if (!entities) return <p aria-busy="true" className="px-2.5 py-2 text-table text-ink-muted">Loading entities…</p>
+  if (!entities)
+    return (
+      <p aria-busy="true" className="px-2.5 py-2 text-table text-ink-muted">
+        Loading entities…
+      </p>
+    )
 
   return <Groups entities={entities} query={query} onChoose={onChoose} />
 }
@@ -236,12 +250,7 @@ export function EntitySwitcher({ children, side }: SwitcherProps) {
   return (
     <Popover open={open} onOpenChange={popover.set} onOpenChangeComplete={() => setQuery('')}>
       {children}
-      <PopoverContent
-        aria-label="Switch entity"
-        side={side}
-        align="start"
-        className="w-85"
-      >
+      <PopoverContent aria-label="Switch entity" side={side} align="start" className="w-85">
         <SearchBox value={query} onChange={setQuery} />
         <Entities query={query.trim()} onChoose={popover.off} />
         <hr className="my-1.5 border-line" />

@@ -7,7 +7,10 @@ import { cn } from '@/web/lib/utils'
 export function SearchInput({ className, ...props }: ComponentProps<typeof Input>) {
   return (
     <div className={cn('relative', className)}>
-      <Search aria-hidden="true" className="pointer-events-none absolute inset-s-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-s-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
+      />
       <Input type="search" className="ps-8" {...props} />
     </div>
   )

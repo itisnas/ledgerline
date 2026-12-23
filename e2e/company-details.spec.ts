@@ -37,7 +37,9 @@ test('“Save and continue” with a bad website lists it, and its link puts the
   await expect(page).toHaveURL(/\/onboarding\/mu\/company-details$/)
 })
 
-test('on a wide window the save bar spans the main area, under the disclaimer (canvas OnbS2Company)', async ({ page }) => {
+test('on a wide window the save bar spans the main area, under the disclaimer (canvas OnbS2Company)', async ({
+  page,
+}) => {
   // Arrange
   const shellPadding = 24
   await page.setViewportSize({ width: 2000, height: 900 })

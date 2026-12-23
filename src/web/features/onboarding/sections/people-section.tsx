@@ -30,9 +30,7 @@ export function PeopleSection({ application: loaded }: { application: Applicatio
   const leave = useLeaveAfterSaving(application, save, (saved) => (stopForOwnership() ? undefined : openNext(saved)))
 
   return (
-    <SectionFrame
-      form={{ application, section: 'People', save, leave }}
-    >
+    <SectionFrame form={{ application, section: 'People', save, leave }}>
       {application.people.map((person) => (
         <PersonCard key={person.id} application={application} person={person} onEdit={() => setEditing({ person })} />
       ))}

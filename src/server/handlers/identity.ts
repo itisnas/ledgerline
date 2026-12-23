@@ -1,6 +1,13 @@
 import { endpoints, type IdentityAnswers } from '@/contract'
 import { withIdentity } from '@/domain/application-saves'
-import { identityProblems, identityRefusal, submittedIdentity, uploadProblems, withIdentityAnswers, type IdentityRefusal } from '@/domain/identity'
+import {
+  identityProblems,
+  identityRefusal,
+  submittedIdentity,
+  uploadProblems,
+  withIdentityAnswers,
+  type IdentityRefusal,
+} from '@/domain/identity'
 import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { invalidFields, problem } from '../responses'
@@ -21,7 +28,9 @@ function saveAnswers(application: StoredApplication, answers: IdentityAnswers) {
   const badFiles = uploadProblems(answers)
   if (badFiles.length > 0) return invalidFields('A file can’t be uploaded', badFiles)
 
-  return saveSection(application.id, (stored) => withIdentity(stored, withIdentityAnswers(stored.identity, answers, Date.now())))
+  return saveSection(application.id, (stored) =>
+    withIdentity(stored, withIdentityAnswers(stored.identity, answers, Date.now())),
+  )
 }
 
 function submit(application: StoredApplication) {

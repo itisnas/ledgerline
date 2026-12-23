@@ -30,7 +30,10 @@ function expectCard(name: string, count: string, caption: string | RegExp) {
   expect(within(card(name)).getByText(caption)).toBeDefined()
 }
 
-const entityRows = () => within(screen.getByRole('table', { name: 'Your entities' })).getAllByRole('row').slice(1)
+const entityRows = () =>
+  within(screen.getByRole('table', { name: 'Your entities' }))
+    .getAllByRole('row')
+    .slice(1)
 const entityNames = () => entityRows().map((r) => within(r).getByRole('link').textContent)
 const loaded = () => screen.findByRole('table', { name: 'Your entities' })
 

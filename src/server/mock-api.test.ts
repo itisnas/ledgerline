@@ -22,7 +22,12 @@ const echo: Endpoint<{ n: number; key: string | null }, object> = {
   response: z.object({ n: z.number(), key: z.string().nullable() }),
 }
 
-const failsWithProblem: Endpoint<unknown> = { method: 'GET', path: '/__test/problem', summary: 'Always a 422.', response: z.unknown() }
+const failsWithProblem: Endpoint<unknown> = {
+  method: 'GET',
+  path: '/__test/problem',
+  summary: 'Always a 422.',
+  response: z.unknown(),
+}
 
 let writes = 0
 const server = setupServer(
@@ -73,7 +78,10 @@ describe('mock API', () => {
   })
 
   it('GET /health reports every service', async () => {
-    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'ok', services: { payments: 'ok', fx: 'ok', onboarding: 'ok' } })
+    expect(await apiClient.get(endpoints.health)).toMatchObject({
+      status: 'ok',
+      services: { payments: 'ok', fx: 'ok', onboarding: 'ok' },
+    })
   })
 
   it('every POST carries an Idempotency-Key, and a repeated key replays without writing twice', async () => {
@@ -180,7 +188,10 @@ describe('health modes', () => {
     await setHealth({ mode: 'partial', partialService: 'payments' })
     expect(await statusOf('/entities/acme/payments')).toBe(503)
     expect(await statusOf('/me')).toBe(200)
-    expect(await apiClient.get(endpoints.health)).toMatchObject({ status: 'degraded', services: { payments: 'down', fx: 'ok' } })
+    expect(await apiClient.get(endpoints.health)).toMatchObject({
+      status: 'degraded',
+      services: { payments: 'down', fx: 'ok' },
+    })
   })
 
   it('Degraded injects 500/502 for 10% of requests; Flaky 503 for 30%', async () => {
@@ -282,7 +293,10 @@ describe('demo settings', () => {
 
   it('Reset demo data reseeds the database and sets health to Healthy', async () => {
     // Arrange
-    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: 'acme', role: 'Viewer' }, timeSpeed: 'fast' })
+    await apiClient.send(endpoints.updateDemoSettings, {
+      role: { entityId: 'acme', role: 'Viewer' },
+      timeSpeed: 'fast',
+    })
     await apiClient.send(endpoints.updateDemoHealth, { mode: 'down' })
 
     // Act

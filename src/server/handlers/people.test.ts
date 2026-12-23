@@ -30,14 +30,23 @@ const DANIEL: PersonDetails = {
   homeAddress: '14 Wharf Road, London N1 7GR',
 }
 
-const addPerson = (details: PersonDetails, id = 'mu') => apiClient.send(endpoints.addPerson, details, { params: { id } })
-const updatePerson = (personId: string, details: PersonDetails) => apiClient.send(endpoints.updatePerson, details, { params: { id: 'mu', personId } })
-const removePerson = (personId: string) => apiClient.send(endpoints.removePerson, undefined, { params: { id: 'mu', personId } })
-const sendIdCheck = (personId: string) => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: 'mu', personId } })
+const addPerson = (details: PersonDetails, id = 'mu') =>
+  apiClient.send(endpoints.addPerson, details, { params: { id } })
+const updatePerson = (personId: string, details: PersonDetails) =>
+  apiClient.send(endpoints.updatePerson, details, { params: { id: 'mu', personId } })
+const removePerson = (personId: string) =>
+  apiClient.send(endpoints.removePerson, undefined, { params: { id: 'mu', personId } })
+const sendIdCheck = (personId: string) =>
+  apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: 'mu', personId } })
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: 'mu' })
-const failureOf = (call: Promise<unknown>) => call.then(() => undefined, (e: ApiError) => e)
+const failureOf = (call: Promise<unknown>) =>
+  call.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
-const peopleStatus = (application: Application) => application.sections.find((section) => section.name === 'People')?.status
+const peopleStatus = (application: Application) =>
+  application.sections.find((section) => section.name === 'People')?.status
 const personNamed = (application: Application, firstName: string) => {
   const person = application.people.find((candidate) => candidate.firstName === firstName)
   if (!person) throw new Error(`${firstName} isn’t on ${application.entityName}`)
@@ -88,7 +97,16 @@ describe('POST /applications/:id/people', () => {
   it('names each detail that is missing or wrong', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const blank: PersonDetails = { roles: [], firstName: ' ', lastName: '', dateOfBirth: '', email: 'daniel', mobileCode: '+44', mobileNumber: '', homeAddress: '' }
+    const blank: PersonDetails = {
+      roles: [],
+      firstName: ' ',
+      lastName: '',
+      dateOfBirth: '',
+      email: 'daniel',
+      mobileCode: '+44',
+      mobileNumber: '',
+      homeAddress: '',
+    }
 
     // Act
     const error = await failureOf(addPerson(blank))
@@ -124,10 +142,16 @@ describe('POST /applications/:id/people', () => {
     const owner: PersonDetails = { ...DANIEL, roles: ['Owner'] }
 
     // Act
-    const errors = await Promise.all([undefined, 24, 101].map((ownership) => failureOf(addPerson({ ...owner, ownership }))))
+    const errors = await Promise.all(
+      [undefined, 24, 101].map((ownership) => failureOf(addPerson({ ...owner, ownership }))),
+    )
 
     // Assert
-    expect(errors.map((error) => Object.keys(error?.problem?.errors ?? {}))).toEqual([['ownership'], ['ownership'], ['ownership']])
+    expect(errors.map((error) => Object.keys(error?.problem?.errors ?? {}))).toEqual([
+      ['ownership'],
+      ['ownership'],
+      ['ownership'],
+    ])
   })
 
   it('keeps no share for someone who isn’t an owner', async () => {
@@ -231,9 +255,15 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     const after = await getMu()
 
     // Assert
-    expect(personNamed(sent, 'Ben')).toMatchObject({ idCheck: 'Link sent', idCheckChangedAt: '2026-12-15T10:00:00.000Z' })
+    expect(personNamed(sent, 'Ben')).toMatchObject({
+      idCheck: 'Link sent',
+      idCheckChangedAt: '2026-12-15T10:00:00.000Z',
+    })
     expect(personNamed(before, 'Ben').idCheck).toBe('Link sent')
-    expect(personNamed(after, 'Ben')).toMatchObject({ idCheck: 'Verified', idCheckChangedAt: '2026-12-15T10:00:15.000Z' })
+    expect(personNamed(after, 'Ben')).toMatchObject({
+      idCheck: 'Verified',
+      idCheckChangedAt: '2026-12-15T10:00:15.000Z',
+    })
   })
 
   it('with Fast time speed, the check finishes after 3 seconds', async () => {

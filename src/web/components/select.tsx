@@ -1,5 +1,9 @@
 import { use, type ComponentProps } from 'react'
-import { SelectContent as ShadcnContent, SelectItem as ShadcnItem, SelectTrigger as ShadcnTrigger } from '@/web/components/ui/select'
+import {
+  SelectContent as ShadcnContent,
+  SelectItem as ShadcnItem,
+  SelectTrigger as ShadcnTrigger,
+} from '@/web/components/ui/select'
 import { cn } from '@/web/lib/utils'
 import { ReadOnly } from './read-only'
 
@@ -12,7 +16,10 @@ export function SelectTrigger({ className, disabled, ...props }: ComponentProps<
   return (
     <ShadcnTrigger
       disabled={disabled || readOnly}
-      className={cn('rounded-lg border-control bg-surface px-2.5 text-table focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0', className)}
+      className={cn(
+        'rounded-lg border-control bg-surface px-2.5 text-table focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0',
+        className,
+      )}
       {...props}
     />
   )

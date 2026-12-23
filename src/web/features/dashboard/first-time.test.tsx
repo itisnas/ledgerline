@@ -20,7 +20,13 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(async () => {
   reset()
-  await signUp({ name: 'Sam Patel', email: 'sam@northlightstudio.co.uk', phone: '+44 7700 900318', password: 'northlight-2026', acceptedTerms: true })
+  await signUp({
+    name: 'Sam Patel',
+    email: 'sam@northlightstudio.co.uk',
+    phone: '+44 7700 900318',
+    password: 'northlight-2026',
+    acceptedTerms: true,
+  })
   await verifyEmail('123456')
 })
 
@@ -54,7 +60,9 @@ describe('First-time dashboard', () => {
     expect(await within(card).findByRole('heading', { name: 'Northlight Studio' })).toBeDefined()
     expect(within(card).getByText('Draft')).toBeDefined()
     expect(within(card).getByText('0 of 7 sections complete')).toBeDefined()
-    expect(within(card).getByRole('progressbar', { name: 'Application progress' }).getAttribute('aria-valuenow')).toBe('0')
+    expect(within(card).getByRole('progressbar', { name: 'Application progress' }).getAttribute('aria-valuenow')).toBe(
+      '0',
+    )
   })
 
   it('Continue application opens the application', async () => {
@@ -82,7 +90,9 @@ describe('First-time dashboard', () => {
     renderApp(<FirstTimeDashboard />)
 
     // Assert
-    expect((await screen.findByRole('button', { name: 'Explore a preview of banking' })).getAttribute('aria-disabled')).toBe('true')
+    expect(
+      (await screen.findByRole('button', { name: 'Explore a preview of banking' })).getAttribute('aria-disabled'),
+    ).toBe('true')
   })
 
   it('with no application, says so', async () => {

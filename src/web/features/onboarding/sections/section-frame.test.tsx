@@ -47,7 +47,9 @@ describe('A section of an application with compliance', () => {
 
     // Assert
     expect(screen.getByDisplayValue('Kappa Logistics')).toBe(tradingName)
-    expect(screen.getByRole('checkbox', { name: 'Same as registered address' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByRole('checkbox', { name: 'Same as registered address' }).getAttribute('aria-disabled')).toBe(
+      'true',
+    )
   })
 
   it('opens no picker to change the country', async () => {

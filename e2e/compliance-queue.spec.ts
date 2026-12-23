@@ -19,7 +19,9 @@ test('the Unassigned card opens the queue on the cases nobody has claimed', asyn
   await expect(page).toHaveURL(/\/compliance\/applications\?tab=unassigned$/)
   await expect(page.getByRole('tab', { name: /Unassigned/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('table', { name: 'Unassigned' }).getByRole('row', { name: /Sigma Remit/ })).toBeVisible()
-  await expect(page.getByRole('table', { name: 'Unassigned' }).getByRole('row', { name: /Omicron Freight/ })).toBeVisible()
+  await expect(
+    page.getByRole('table', { name: 'Unassigned' }).getByRole('row', { name: /Omicron Freight/ }),
+  ).toBeVisible()
 })
 
 test('a filtered view lives in the address, so a reload keeps it', async ({ page }) => {

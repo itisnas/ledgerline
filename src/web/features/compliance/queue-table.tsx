@@ -47,7 +47,13 @@ function Actions({ item }: { item: QueueItem }) {
           </Button>
         </IconTip>
         <IconTip label="More actions arrive in slice 3.3.">
-          <Button variant="ghost" size="icon-sm" disabled focusableWhenDisabled aria-label={`More actions for ${item.entityName}`}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled
+            focusableWhenDisabled
+            aria-label={`More actions for ${item.entityName}`}
+          >
             <Ellipsis aria-hidden="true" className="size-4" />
           </Button>
         </IconTip>
@@ -104,52 +110,67 @@ function Name({ item }: { item: QueueItem }) {
  * The canvas's columns: each that must show whole is as wide as its longest content ("Fund or holding company",
  * "Waiting on client") at the board's 10px padding, and the entity name takes what's left.
  */
-const columnsFor = (you: string) => column.columns([
-  column.accessor('reference', {
-    header: 'Application ID',
-    size: 132,
-    cell: (info) => <span className="font-mono text-primary-text">{info.getValue()}</span>,
-  }),
-  column.accessor('entityName', { header: 'Entity name', sortFn: 'text', cell: (info) => <Name item={info.row.original} /> }),
-  column.accessor('kind', { header: 'Type', size: 172, enableSorting: false }),
-  column.accessor('country', { header: 'Country', size: 64, enableSorting: false, cell: (info) => <CountryCell country={info.getValue()} /> }),
-  column.accessor((item) => RiskRating.options.indexOf(item.risk), {
-    id: 'risk',
-    header: 'Risk',
-    size: 104,
-    sortFn: 'basic',
-    cell: (info) => <RiskBadge risk={info.row.original.risk} />,
-  }),
-  column.accessor('submittedAt', { header: 'Submitted', size: 96, sortFn: 'text', cell: (info) => formatDate(info.getValue()) }),
-  column.accessor((item) => timeInQueue(item), {
-    id: 'age',
-    header: 'Time in queue',
-    size: 116,
-    sortFn: 'basic',
-    sortDescFirst: true,
-    cell: (info) => <SlaClock days={info.getValue()} />,
-  }),
-  column.accessor((item) => item.reviewer ?? '', {
-    id: 'assignee',
-    header: 'Assignee',
-    size: 124,
-    sortFn: 'text',
-    cell: (info) => <Assignee reviewer={info.row.original.reviewer} you={you} />,
-  }),
-  column.accessor((item) => STATUS_LABEL[item.status], {
-    id: 'status',
-    header: 'Status',
-    size: 144,
-    sortFn: 'text',
-    cell: (info) => <StatusBadge status={info.getValue()} />,
-  }),
-  column.display({
-    id: 'actions',
-    header: () => <span className="sr-only">Actions</span>,
-    size: 108,
-    cell: (info) => <Actions item={info.row.original} />,
-  }),
-])
+const columnsFor = (you: string) =>
+  column.columns([
+    column.accessor('reference', {
+      header: 'Application ID',
+      size: 132,
+      cell: (info) => <span className="font-mono text-primary-text">{info.getValue()}</span>,
+    }),
+    column.accessor('entityName', {
+      header: 'Entity name',
+      sortFn: 'text',
+      cell: (info) => <Name item={info.row.original} />,
+    }),
+    column.accessor('kind', { header: 'Type', size: 172, enableSorting: false }),
+    column.accessor('country', {
+      header: 'Country',
+      size: 64,
+      enableSorting: false,
+      cell: (info) => <CountryCell country={info.getValue()} />,
+    }),
+    column.accessor((item) => RiskRating.options.indexOf(item.risk), {
+      id: 'risk',
+      header: 'Risk',
+      size: 104,
+      sortFn: 'basic',
+      cell: (info) => <RiskBadge risk={info.row.original.risk} />,
+    }),
+    column.accessor('submittedAt', {
+      header: 'Submitted',
+      size: 96,
+      sortFn: 'text',
+      cell: (info) => formatDate(info.getValue()),
+    }),
+    column.accessor((item) => timeInQueue(item), {
+      id: 'age',
+      header: 'Time in queue',
+      size: 116,
+      sortFn: 'basic',
+      sortDescFirst: true,
+      cell: (info) => <SlaClock days={info.getValue()} />,
+    }),
+    column.accessor((item) => item.reviewer ?? '', {
+      id: 'assignee',
+      header: 'Assignee',
+      size: 124,
+      sortFn: 'text',
+      cell: (info) => <Assignee reviewer={info.row.original.reviewer} you={you} />,
+    }),
+    column.accessor((item) => STATUS_LABEL[item.status], {
+      id: 'status',
+      header: 'Status',
+      size: 144,
+      sortFn: 'text',
+      cell: (info) => <StatusBadge status={info.getValue()} />,
+    }),
+    column.display({
+      id: 'actions',
+      header: () => <span className="sr-only">Actions</span>,
+      size: 108,
+      cell: (info) => <Actions item={info.row.original} />,
+    }),
+  ])
 
 /** The one column without a width: it takes what the others leave. The sizing feature would otherwise give it 150px. */
 const FLEXIBLE = 'entityName'
@@ -163,9 +184,17 @@ function HeadCell({ header }: { header: Header<typeof features, QueueItem, unkno
   const Icon = sorted ? SORT_ICON[sorted] : ChevronsUpDown
 
   return (
-    <TableHead style={{ width: header.column.id === FLEXIBLE ? undefined : header.column.columnDef.size }} className="px-2.5 first:ps-2.5" aria-sort={sorted ? ARIA_SORT[sorted] : undefined}>
+    <TableHead
+      style={{ width: header.column.id === FLEXIBLE ? undefined : header.column.columnDef.size }}
+      className="px-2.5 first:ps-2.5"
+      aria-sort={sorted ? ARIA_SORT[sorted] : undefined}
+    >
       {header.column.getCanSort() ? (
-        <button type="button" onClick={header.column.getToggleSortingHandler()} className={cn('sort-button', sorted && 'text-ink')}>
+        <button
+          type="button"
+          onClick={header.column.getToggleSortingHandler()}
+          className={cn('sort-button', sorted && 'text-ink')}
+        >
           <FlexRender header={header} />
           <Icon aria-hidden="true" className={cn('size-3', !sorted && 'opacity-45')} />
         </button>
@@ -199,7 +228,10 @@ export function QueueTable({ items, label, you }: { items: QueueItem[]; label: s
         {table.getRowModel().rows.map((row) => (
           <TableRow key={row.id}>
             {row.getAllCells().map((cell) => (
-              <TableCell key={cell.id} className={cn('h-9 overflow-hidden px-2.5 py-0 first:ps-2.5', cell.column.id === FLEXIBLE && 'py-2')}>
+              <TableCell
+                key={cell.id}
+                className={cn('h-9 overflow-hidden px-2.5 py-0 first:ps-2.5', cell.column.id === FLEXIBLE && 'py-2')}
+              >
                 <FlexRender cell={cell} />
               </TableCell>
             ))}

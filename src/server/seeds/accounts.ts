@@ -10,7 +10,11 @@ export const SEED_USERS: Me[] = [
   { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },
 ]
 
-/** Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive. */
+/**
+ * Andrew's entities: the spec's seed table, in the global dashboard's order: live, then applications, then inactive.
+ */
+// One row per line, so the seed reads as a table.
+// prettier-ignore
 const ANDREW_ENTITIES: Entity[] = [
   { id: 'acme', name: 'Acme Corp', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
   { id: 'beta', name: 'Beta Industries', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
@@ -40,6 +44,8 @@ export const SEED_ENTITIES: StoredEntity[] = [
 ]
 
 /** The canvas's Recent activity, plus one older event that the newest 8 leave out. */
+// One row per line, so the seed reads as a table.
+// prettier-ignore
 export const SEED_ACTIVITY: StoredActivity[] = [
   { id: 'ev-1', entityId: 'acme', message: 'Payment PAY-10477 failed · Beneficiary account closed', at: '2026-12-14T09:41:00Z', tone: 'danger' },
   { id: 'ev-2', entityId: 'acme', message: 'Sara Okafor submitted PAY-10482 for approval', at: '2026-12-14T08:22:00Z', tone: 'warning' },

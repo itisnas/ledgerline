@@ -14,14 +14,21 @@ type SummaryItem = {
 type ErrorSummaryProps = { items: SummaryItem[]; ref: RefObject<HTMLElement | null> }
 
 function headingFor(count: number) {
-  return count === 1 ? '1 thing needs fixing before you can continue' : `${plural(count, 'thing')} need fixing before you can continue`
+  return count === 1
+    ? '1 thing needs fixing before you can continue'
+    : `${plural(count, 'thing')} need fixing before you can continue`
 }
 
-/** Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take the click. */
+/**
+ * Puts the cursor in the field, which also scrolls to it: the link's own jump only scrolls, and the router would take
+ * the click.
+ */
 function goToField(event: React.MouseEvent, fieldId: string) {
   event.preventDefault()
   const field = document.getElementById(fieldId)
-  const control = field?.matches('input, button, textarea') ? field : field?.querySelector<HTMLElement>('input, button, textarea')
+  const control = field?.matches('input, button, textarea')
+    ? field
+    : field?.querySelector<HTMLElement>('input, button, textarea')
   control?.focus()
 }
 
@@ -51,7 +58,13 @@ export function ErrorSummary({ items, ref }: ErrorSummaryProps) {
   if (items.length === 0) return null
 
   return (
-    <section ref={ref} tabIndex={-1} role="alert" aria-labelledby={titleId} className="card overflow-hidden shadow-none outline-none">
+    <section
+      ref={ref}
+      tabIndex={-1}
+      role="alert"
+      aria-labelledby={titleId}
+      className="card overflow-hidden shadow-none outline-none"
+    >
       <div className="flex items-start gap-3 p-4">
         <span className="icon-tile bg-danger-bg text-danger">
           <CircleAlert aria-hidden="true" className="size-5" />

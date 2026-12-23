@@ -13,7 +13,12 @@ function requestBodyOf(body: z.ZodType) {
 export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
 
 function parametersOf(endpoint: AnyEndpoint) {
-  const parameter = (place: 'path' | 'query') => (name: string) => ({ name, in: place, required: true, schema: { type: 'string' } })
+  const parameter = (place: 'path' | 'query') => (name: string) => ({
+    name,
+    in: place,
+    required: true,
+    schema: { type: 'string' },
+  })
   const inPath = [...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name)
 
   return [...inPath.map(parameter('path')), ...(endpoint.query ?? []).map(parameter('query'))]
@@ -29,7 +34,10 @@ function operation(name: string, endpoint: AnyEndpoint) {
     ...(endpoint.body && { requestBody: requestBodyOf(endpoint.body) }),
     responses: {
       '200': { description: 'Success.', content: { 'application/json': json(endpoint.response, 'output') } },
-      default: { description: 'An error, as problem details.', content: { 'application/problem+json': { schema: PROBLEM_REF } } },
+      default: {
+        description: 'An error, as problem details.',
+        content: { 'application/problem+json': { schema: PROBLEM_REF } },
+      },
     },
   }
 }

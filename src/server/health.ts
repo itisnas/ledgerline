@@ -1,5 +1,13 @@
 import { delay } from 'msw'
-import { endpoints, SERVICE_LABEL, type DemoHealth, type Health, type HealthMode, type Service, type ServiceStatus } from '@/contract'
+import {
+  endpoints,
+  SERVICE_LABEL,
+  type DemoHealth,
+  type Health,
+  type HealthMode,
+  type Service,
+  type ServiceStatus,
+} from '@/contract'
 import { healthAt } from '@/domain/demo-controls'
 import { saveHealth, storedHealth } from './store/demo'
 import { random } from './random'
@@ -92,7 +100,11 @@ export function healthReport(): Health {
   const { mode, partialService } = currentHealth()
   // In a partial outage the other services are fine; otherwise all match the overall status.
   const serviceStatus = mode === 'partial' ? 'ok' : OVERALL[mode]
-  const services: Record<Service, ServiceStatus> = { fx: serviceStatus, payments: serviceStatus, onboarding: serviceStatus }
+  const services: Record<Service, ServiceStatus> = {
+    fx: serviceStatus,
+    payments: serviceStatus,
+    onboarding: serviceStatus,
+  }
   if (mode === 'partial') services[partialService] = 'down'
 
   return { status: OVERALL[mode], services, checkedAt: new Date().toISOString() }

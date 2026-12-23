@@ -76,7 +76,9 @@ export function sectionAt(step: string): SectionName | undefined {
   return SectionName.options.find((name) => SECTIONS[name].step === step)
 }
 
-/** "Save and continue" goes on to the next section that isn't complete, coming round to the start. None left: undefined. */
+/**
+ * "Save and continue" goes on to the next section that isn't complete, coming round to the start. None left: undefined.
+ */
 export function nextIncompleteStep(sections: ApplicationSection[], current: SectionName) {
   const from = SectionName.options.indexOf(current)
   const after = [...sections.slice(from + 1), ...sections.slice(0, from)]

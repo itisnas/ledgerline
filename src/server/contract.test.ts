@@ -83,7 +83,9 @@ describe('the API contract', () => {
     const read = openApiDocument().paths['/applications/{id}']
 
     // Assert
-    expect(read.get).toHaveProperty('parameters', [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }])
+    expect(read.get).toHaveProperty('parameters', [
+      { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+    ])
   })
 
   it('the client puts path parameters into the URL, encoded', async () => {

@@ -67,7 +67,9 @@ describe('Forgot password', () => {
 
     // Assert
     expect(await linkSent()).toBe(document.activeElement)
-    expect(screen.getByRole('status').textContent).toBe('If an account exists for nobody@example.com, we’ve sent a link.')
+    expect(screen.getByRole('status').textContent).toBe(
+      'If an account exists for nobody@example.com, we’ve sent a link.',
+    )
   })
 
   it('“Try another” goes back to the form with the email kept', async () => {

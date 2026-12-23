@@ -32,7 +32,8 @@ function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | un
 }
 
 function oneString(name: string, value: string | readonly string[] | undefined) {
-  if (typeof value !== 'string') throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
+  if (typeof value !== 'string')
+    throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
 
   return value
 }
@@ -49,13 +50,18 @@ function asStrings(params: Record<string, string | readonly string[] | undefined
 export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
   return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
     const query = queryOf(endpoint, request)
-    if (!query) return problem(400, 'The request doesn’t match the API', { errors: { query: `Needs ${endpoint.query?.join(', ')}` } })
+    if (!query)
+      return problem(400, 'The request doesn’t match the API', {
+        errors: { query: `Needs ${endpoint.query?.join(', ')}` },
+      })
 
     return reply(await resolve({ ...asStrings(params), ...query }))
   })
 }
 
-/** Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong. */
+/**
+ * Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong.
+ */
 function fieldErrors(error: z.ZodError) {
   return Object.fromEntries(error.issues.map((issue) => [issue.path.join('.') || 'body', issue.message]))
 }
@@ -65,7 +71,10 @@ function fieldErrors(error: z.ZodError) {
  * contract first: one that isn't JSON, or breaks the contract, gets a 400 naming each bad field.
  * `resolve` also gets the path's `:name` values.
  */
-export function routeWithBody<Result, Body>(endpoint: EndpointWithBody<Result, Body>, resolve: (body: Body, params: PathParams) => Answer<Result>) {
+export function routeWithBody<Result, Body>(
+  endpoint: EndpointWithBody<Result, Body>,
+  resolve: (body: Body, params: PathParams) => Answer<Result>,
+) {
   return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)

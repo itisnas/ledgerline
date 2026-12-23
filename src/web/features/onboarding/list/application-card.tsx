@@ -14,13 +14,7 @@ import { buttonVariants } from '@/web/components/button-variants'
 import { initialsOf, plural } from '@/web/lib/format'
 import { SECTIONS } from '../section-list'
 import { cn } from '@/web/lib/utils'
-import {
-  idChecksHeading,
-  personCaption,
-  stagesOf,
-  waitingOnOf,
-  type Stage,
-} from './application-copy'
+import { idChecksHeading, personCaption, stagesOf, waitingOnOf, type Stage } from './application-copy'
 import { IconTip } from '@/web/components/icon-tip'
 
 type CardProps = { application: OpenApplication }
@@ -48,7 +42,11 @@ function CardActions({ application }: CardProps) {
         </Link>
       )}
       {application.status === 'Draft' && (
-        <Link to="/onboarding/$appId/$step" params={{ appId: application.id, step: firstUnfinishedStep(application) }} className={small('secondary')}>
+        <Link
+          to="/onboarding/$appId/$step"
+          params={{ appId: application.id, step: firstUnfinishedStep(application) }}
+          className={small('secondary')}
+        >
           Continue
         </Link>
       )}
@@ -113,7 +111,14 @@ function StageStep({ stage, last, warning }: { stage: Stage; last: boolean; warn
           />
         )}
       </div>
-      <span className={cn('text-table', current ? 'font-semibold' : 'font-medium', stage.state === 'next' && 'text-ink-muted', current && warning && 'text-warning')}>
+      <span
+        className={cn(
+          'text-table',
+          current ? 'font-semibold' : 'font-medium',
+          stage.state === 'next' && 'text-ink-muted',
+          current && warning && 'text-warning',
+        )}
+      >
         {stage.label}
       </span>
       <span className="pe-2 text-caption text-ink-muted">{stage.caption}</span>
@@ -220,7 +225,12 @@ function SectionsLeft({ application }: CardProps) {
           <Row key={section.name} title={section.name} detail={sectionHint(application, section.name)}>
             <StatusBadge status={section.status} />
             {section.name !== 'Declarations and review' && (
-              <SectionLink application={application} section={section.name} label={action} ariaLabel={`${action} ${section.name}`} />
+              <SectionLink
+                application={application}
+                section={section.name}
+                label={action}
+                ariaLabel={`${action} ${section.name}`}
+              />
             )}
           </Row>
         )
@@ -238,7 +248,8 @@ function WhatsLeft({ application }: CardProps) {
       <div className="flex flex-col gap-2 border-t border-line py-2.5">
         <span className="text-table font-medium">Nothing for you to do</span>
         <span className="text-caption text-ink-muted">
-          All {APPLICATION_SECTIONS} sections are complete. If compliance needs anything, we’ll email you and it appears here.
+          All {APPLICATION_SECTIONS} sections are complete. If compliance needs anything, we’ll email you and it appears
+          here.
         </span>
       </div>
       <p className="flex items-start gap-2 rounded-lg bg-paper px-3 py-2.5 text-caption text-ink-muted">
@@ -252,7 +263,14 @@ function WhatsLeft({ application }: CardProps) {
 function ResendButton({ name }: { name: string }) {
   return (
     <IconTip label="Resending ID check links arrives in slice 2.5.">
-      <Button variant="tertiary" size="sm" className="h-6" aria-label={`Resend ID check link to ${name}`} disabled focusableWhenDisabled>
+      <Button
+        variant="tertiary"
+        size="sm"
+        className="h-6"
+        aria-label={`Resend ID check link to ${name}`}
+        disabled
+        focusableWhenDisabled
+      >
         Resend
       </Button>
     </IconTip>
@@ -283,8 +301,16 @@ function IdChecks({ people }: { people: ApplicationPerson[] }) {
       {people.map((person) => (
         <PersonRow key={person.id} person={person} />
       ))}
-      {allVerified && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Everyone named in the application has been verified.</p>}
-      {people.length === 0 && <p className="border-t border-line pt-1.5 text-caption text-ink-muted">Add your directors and owners in People.</p>}
+      {allVerified && (
+        <p className="border-t border-line pt-1.5 text-caption text-ink-muted">
+          Everyone named in the application has been verified.
+        </p>
+      )}
+      {people.length === 0 && (
+        <p className="border-t border-line pt-1.5 text-caption text-ink-muted">
+          Add your directors and owners in People.
+        </p>
+      )}
     </Column>
   )
 }
@@ -306,7 +332,9 @@ function ContactFooter({ contact }: { contact: Application['contact'] }) {
   )
 }
 
-/** One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks. */
+/**
+ * One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks.
+ */
 export function ApplicationCard({ application }: CardProps) {
   const needsYou = application.status === 'More information needed'
   const headingId = `application-${application.id}`

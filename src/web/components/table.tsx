@@ -21,7 +21,9 @@ export function TableRow({ className, ...props }: ComponentProps<typeof ShadcnRo
 }
 
 export function TableHead({ className, ...props }: ComponentProps<typeof ShadcnHead>) {
-  return <ShadcnHead className={cn('h-9 px-3 text-caption font-medium text-ink-muted first:ps-4', className)} {...props} />
+  return (
+    <ShadcnHead className={cn('h-9 px-3 text-caption font-medium text-ink-muted first:ps-4', className)} {...props} />
+  )
 }
 
 export function TableCell({ className, ...props }: ComponentProps<typeof ShadcnCell>) {

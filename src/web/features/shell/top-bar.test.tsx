@@ -70,7 +70,9 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
   it('if it fails, it says so and stays where it was', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    server.use(http.post(api(endpoints.signOut.path), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+    server.use(
+      http.post(api(endpoints.signOut.path), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })),
+    )
     renderApp(
       <>
         <TopBar crumbs={[]} sidebar={SIDEBAR} />
