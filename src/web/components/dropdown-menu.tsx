@@ -28,6 +28,11 @@ export function DropdownMenuCheckboxItem({ className, ...props }: ComponentProps
   return <ShadcnCheckboxItem className={cn(ROW, 'pr-8', className)} {...props} />
 }
 
+/** One of a group's choices, with room for shadcn's tick on the right. */
+export function DropdownMenuRadioItem({ className, ...props }: ComponentProps<typeof ShadcnRadioItem>) {
+  return <ShadcnRadioItem className={cn(ROW, 'pr-8', className)} {...props} />
+}
+
 export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof ShadcnSeparator>) {
   return <ShadcnSeparator className={cn('bg-line', className)} {...props} />
 }

@@ -10,6 +10,14 @@ import { currentUser } from './store/users'
 
 export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
 
+/** A 401 when signed out, a 403 for a client: the compliance console's endpoints are for Ledgerline staff. */
+export function staffOnly() {
+  const user = currentUser()
+  if (!user) return signedOut()
+
+  return user.kind === 'compliance' ? undefined : problem(403, 'This is for Ledgerline’s compliance team')
+}
+
 /** A 422 unless the code is six digits (spec: mocked authentication). */
 export function codeProblem(code: string) {
   return isVerificationCode(code) ? undefined : problem(422, CODE_PROBLEM)

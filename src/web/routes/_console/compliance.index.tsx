@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ComingSoon } from '@/web/features/shell/placeholders'
+import { OverviewPage } from '@/web/features/compliance/overview-page'
 
 export const Route = createFileRoute('/_console/compliance/')({
-  staticData: { title: 'Overview', slice: '3.2' },
-  component: ComingSoon,
+  staticData: { title: 'Overview' },
+  component: OverviewPage,
 })

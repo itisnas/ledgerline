@@ -34,3 +34,20 @@ export function LoadingRegion({ what, children }: { what: string; children: Reac
     </section>
   )
 }
+
+/** A stat card while its count loads: the label, the big number and the caption line under it. */
+export function StatCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-1.5 p-4">
+      <span className="flex h-5.5 items-center">
+        <Skeleton className="h-3 w-22.5" />
+      </span>
+      <span className="flex h-9 items-center">
+        <Skeleton className="h-7 w-10" />
+      </span>
+      <span className="flex h-4 items-center">
+        <Skeleton className="h-3 w-35" />
+      </span>
+    </div>
+  )
+}

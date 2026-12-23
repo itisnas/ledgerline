@@ -1,5 +1,5 @@
 import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { businessProfileStatus } from '@/domain/business-profile'
 import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers, type CompanyDetailsAnswers, type EntityTypeAnswers } from '@/contract'
@@ -18,6 +18,25 @@ beforeEach(() => reset())
 const getApplications = () => apiClient.get(endpoints.applications)
 
 describe('GET /applications', () => {
+  describe('seeded a week after the canvas’s day', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T08:00:00Z'), shouldAdvanceTime: true })
+      reset()
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('moves every seeded date a week on, so the demo’s ages read as on the boards', async () => {
+      // Arrange
+      await signInAs(DEMO_EMAIL.andrew)
+
+      // Act
+      const applications = await getApplications()
+
+      // Assert
+      expect(applications.find((a) => a.entityName === 'Kappa Logistics')?.submittedAt).toBe('2026-12-15T09:00:00.000Z')
+    })
+  })
+
   it('needs a signed-in user', async () => {
     // Act
     const error = await getApplications().then(() => undefined, (e: ApiError) => e)

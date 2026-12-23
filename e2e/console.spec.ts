@@ -136,6 +136,7 @@ for (const theme of ['light', 'dark'] as const) {
       // Act
       await page.reload()
       await page.getByRole('heading', { level: 1, name: 'Overview' }).waitFor()
+      await page.getByText('1 field changed').waitFor()
 
       // Assert
       await page.waitForTimeout(500)
