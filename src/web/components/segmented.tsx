@@ -18,14 +18,14 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="group" aria-label={label} aria-describedby={describedBy} className={cn('inline-flex gap-0.5 rounded-[9px] bg-neutral-bg p-0.5', className)}>
+    <div role="group" aria-label={label} aria-describedby={describedBy} className={cn('seg-track', className)}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className="h-6.5 flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)]"
+          className="seg-option"
         >
           {o.label}
         </button>
