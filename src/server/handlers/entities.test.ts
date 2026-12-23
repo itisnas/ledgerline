@@ -17,7 +17,10 @@ const getEntities = () => apiClient.get(endpoints.entities)
 describe('GET /entities', () => {
   it('needs a signed-in user', async () => {
     // Act
-    const error = await getEntities().then(() => undefined, (e: ApiError) => e)
+    const error = await getEntities().then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(401)

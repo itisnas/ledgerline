@@ -24,7 +24,8 @@ const DECLARATIONS_RULES: SectionRules<DeclarationsAnswers, Declaration> = {
 
 /** Each declaration in the client's words (canvas OnbS7Review). */
 const DECLARATION_TEXT: Record<Declaration, (entityName: string) => ReactNode> = {
-  accurate: () => 'The information in this application is true and complete, and I’ll tell Ledgerline if anything changes.',
+  accurate: () =>
+    'The information in this application is true and complete, and I’ll tell Ledgerline if anything changes.',
   authorised: (entityName) => (
     <>
       I’m authorised to open an account for {entityName} and to accept Ledgerline’s{' '}
@@ -52,7 +53,11 @@ const Declarations = withForm({
           <form.AppField key={declaration} name={declaration}>
             {(field) => (
               <label className="flex cursor-pointer items-start gap-2.5 text-table">
-                <Checkbox className="mt-0.5" checked={field.state.value ?? false} onCheckedChange={field.handleChange} />
+                <Checkbox
+                  className="mt-0.5"
+                  checked={field.state.value ?? false}
+                  onCheckedChange={field.handleChange}
+                />
                 <span>{DECLARATION_TEXT[declaration](entityName)}</span>
               </label>
             )}

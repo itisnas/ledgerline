@@ -27,7 +27,8 @@ for (const theme of ['light', 'dark'] as const) {
       await page.reload()
 
       // Assert
-      for (const name of STREAMING) await expect(page.getByRole('region', { name })).toHaveAttribute('aria-busy', 'false')
+      for (const name of STREAMING)
+        await expect(page.getByRole('region', { name })).toHaveAttribute('aria-busy', 'false')
       await page.waitForTimeout(200) // past the 120ms fade
       expect(await layoutShift(page)).toBe(0)
     })
@@ -42,7 +43,11 @@ for (const theme of ['light', 'dark'] as const) {
         const content = page.getByRole('region', { name: `${name}, loaded` })
         await expect(skeleton).toHaveAttribute('aria-busy', 'true')
         await expect(content).toHaveAttribute('aria-busy', 'false')
-        const [placeholders, lines] = await drawnRows(page, await skeleton.screenshot({ animations: 'disabled' }), await content.screenshot({ animations: 'disabled' }))
+        const [placeholders, lines] = await drawnRows(
+          page,
+          await skeleton.screenshot({ animations: 'disabled' }),
+          await content.screenshot({ animations: 'disabled' }),
+        )
 
         // Assert
         expectRowsAligned(name, placeholders, lines)

@@ -51,21 +51,23 @@ export type Db = {
 
 /** A fresh database, its dates moved to today. A deep copy, so writes never reach the seed arrays and a reset really starts over. */
 function seed(): Db {
-  return anchoredToToday(structuredClone({
-    version: DB_VERSION,
-    seededAt: new Date().toISOString(),
-    sessionUserId: null,
-    pendingSignInUserId: null,
-    pendingSignUp: null,
-    users: SEED_USERS,
-    entities: SEED_ENTITIES,
-    applications: SEED_APPLICATIONS,
-    reviews: SEED_REVIEWS,
-    activity: SEED_ACTIVITY,
-    health: { mode: 'healthy', partialService: 'fx', schedule: null },
-    demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
-    idempotency: {},
-  } satisfies Db))
+  return anchoredToToday(
+    structuredClone({
+      version: DB_VERSION,
+      seededAt: new Date().toISOString(),
+      sessionUserId: null,
+      pendingSignInUserId: null,
+      pendingSignUp: null,
+      users: SEED_USERS,
+      entities: SEED_ENTITIES,
+      applications: SEED_APPLICATIONS,
+      reviews: SEED_REVIEWS,
+      activity: SEED_ACTIVITY,
+      health: { mode: 'healthy', partialService: 'fx', schedule: null },
+      demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
+      idempotency: {},
+    } satisfies Db),
+  )
 }
 
 function save(db: Db) {

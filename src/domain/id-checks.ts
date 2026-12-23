@@ -1,4 +1,11 @@
-import { ID_CHECK_SECONDS, type ApplicationPerson, type IdCheckOutcome, type IdCheckStatus, type PersonDetails, type TimeSpeed } from '@/contract'
+import {
+  ID_CHECK_SECONDS,
+  type ApplicationPerson,
+  type IdCheckOutcome,
+  type IdCheckStatus,
+  type PersonDetails,
+  type TimeSpeed,
+} from '@/contract'
 import { applicablePerson, type PersonField } from './people'
 import { TIME_SCALE } from './time-speed'
 
@@ -89,7 +96,8 @@ export function sendIdCheck(person: TrackedPerson, options: CheckOptions): Track
   }
 }
 
-export const isCheckDue = (person: TrackedPerson, now: number) => person.pendingCheck !== undefined && person.pendingCheck.endsAt <= now
+export const isCheckDue = (person: TrackedPerson, now: number) =>
+  person.pendingCheck !== undefined && person.pendingCheck.endsAt <= now
 
 /** The person, with their check finished if its time has come. */
 export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson {
@@ -97,7 +105,11 @@ export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson
 
   if (!pendingCheck || pendingCheck.endsAt > now) return person
 
-  const finished = { ...rest, idCheck: pendingCheck.outcome, idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString() }
+  const finished = {
+    ...rest,
+    idCheck: pendingCheck.outcome,
+    idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString(),
+  }
   if (pendingCheck.outcome === 'Failed') return { ...finished, idCheckProblem: FAILURE }
 
   return finished

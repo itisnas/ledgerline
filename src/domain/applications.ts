@@ -1,4 +1,12 @@
-import { APPLICATION_SECTIONS, SectionName, type Application, type ApplicationSection, type ApplicationStatus, type Entity, type SectionStatus } from '@/contract'
+import {
+  APPLICATION_SECTIONS,
+  SectionName,
+  type Application,
+  type ApplicationSection,
+  type ApplicationStatus,
+  type Entity,
+  type SectionStatus,
+} from '@/contract'
 import { NO_DECLARATIONS } from './declarations'
 import { NO_DOCUMENTS } from './documents'
 import { NO_IDENTITY } from './identity'
@@ -35,7 +43,9 @@ export const sectionsLeft = (application: Application) =>
 
 /** The requests still to answer: their section is marked Action required until the client saves it again. */
 export const openRequests = (application: Application) =>
-  application.requests.filter((request) => application.sections.some(({ name, status }) => name === request.section && status === 'Action required'))
+  application.requests.filter((request) =>
+    application.sections.some(({ name, status }) => name === request.section && status === 'Action required'),
+  )
 
 /** Not yet sent to compliance: the only status that submits. */
 export const isDraft = (application: Application) => application.status === 'Draft'
@@ -50,7 +60,12 @@ export function resubmitted<A extends Application>(application: A, at: string): 
 
 /** Sent to compliance at `at`. Its sections count as finished then too, unless they already were. */
 export function submitted<A extends Application>(application: A, at: string): A {
-  return { ...application, status: 'Submitted', submittedAt: at, sectionsFinishedAt: application.sectionsFinishedAt ?? at }
+  return {
+    ...application,
+    status: 'Submitted',
+    submittedAt: at,
+    sectionsFinishedAt: application.sectionsFinishedAt ?? at,
+  }
 }
 
 /** The application with one section's status changed. */
@@ -79,7 +94,8 @@ export function progressOf(application: Application | undefined): Progress {
 export const ONBOARDING_CONTACT = { name: 'Elena Varga', email: 'onboarding@ledgerline.io', phone: '+44 20 7946 0321' }
 
 /** A reference for an application started in this year, e.g. "APP-2026-0466" for number 466. */
-export const referenceFor = (startedAt: string, serial: number) => `APP-${startedAt.slice(0, 4)}-${String(serial).padStart(4, '0')}`
+export const referenceFor = (startedAt: string, serial: number) =>
+  `APP-${startedAt.slice(0, 4)}-${String(serial).padStart(4, '0')}`
 
 type DraftStart = { id: string; reference: string; entityName: string; startedAt: string }
 
@@ -109,4 +125,3 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
 export function draftEntity(id: string, name: string, startedAt: string): Entity {
   return { id, name, status: 'Draft', role: 'Administrator', updatedAt: startedAt }
 }
-

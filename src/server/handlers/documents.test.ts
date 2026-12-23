@@ -1,7 +1,14 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type DocumentsAnswers, type UploadedDocument } from '@/contract'
+import {
+  DEMO_EMAIL,
+  endpoints,
+  MAX_UPLOAD_BYTES,
+  type Application,
+  type DocumentsAnswers,
+  type UploadedDocument,
+} from '@/contract'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
@@ -12,7 +19,11 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const uploaded = (name: string, size = 500_000): UploadedDocument => ({ name, size, uploadedAt: '2026-12-15T10:00:00Z' })
+const uploaded = (name: string, size = 500_000): UploadedDocument => ({
+  name,
+  size,
+  uploadedAt: '2026-12-15T10:00:00Z',
+})
 
 /** The certificate on the canvas's Documents board (OnbS6Docs). */
 const CERTIFICATE = { name: 'certificate-of-incorporation.pdf', size: 421_888, uploadedAt: '2026-12-11T10:00:00Z' }
@@ -25,11 +36,17 @@ const COMPANY_DOCUMENTS: DocumentsAnswers = {
   bankStatement: uploaded('bank-statement-nov-2026.pdf'),
 }
 
-const saveDocuments = (answers: DocumentsAnswers, id = 'mu') => apiClient.send(endpoints.saveDocuments, answers, { params: { id } })
+const saveDocuments = (answers: DocumentsAnswers, id = 'mu') =>
+  apiClient.send(endpoints.saveDocuments, answers, { params: { id } })
 const getApplication = (id = 'mu') => apiClient.get(endpoints.application, undefined, { id })
-const failureOf = (call: Promise<unknown>) => call.then(() => undefined, (e: ApiError) => e)
+const failureOf = (call: Promise<unknown>) =>
+  call.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
-const statusOf = (application: Application, section = 'Documents') => application.sections.find(({ name }) => name === section)?.status
+const statusOf = (application: Application, section = 'Documents') =>
+  application.sections.find(({ name }) => name === section)?.status
 
 describe('PUT /applications/:id/sections/documents', () => {
   it('needs a signed-in user', async () => {
@@ -96,8 +113,12 @@ describe('PUT /applications/:id/sections/documents', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const wrongType = await failureOf(saveDocuments({ ...COMPANY_DOCUMENTS, ownershipChart: uploaded('ownership.docx') }))
-    const tooBig = await failureOf(saveDocuments({ ...COMPANY_DOCUMENTS, bankStatement: uploaded('statement.pdf', MAX_UPLOAD_BYTES + 1) }))
+    const wrongType = await failureOf(
+      saveDocuments({ ...COMPANY_DOCUMENTS, ownershipChart: uploaded('ownership.docx') }),
+    )
+    const tooBig = await failureOf(
+      saveDocuments({ ...COMPANY_DOCUMENTS, bankStatement: uploaded('statement.pdf', MAX_UPLOAD_BYTES + 1) }),
+    )
 
     // Assert
     expect(wrongType?.status).toBe(422)
@@ -163,6 +184,12 @@ describe('Seeded documents', () => {
     const lambda = await getApplication('lambda')
 
     // Assert
-    expect(Object.keys(lambda.documents).sort()).toEqual(['bankStatement', 'incorporation', 'ownershipChart', 'proofOfAddress', 'regulatoryLicence'])
+    expect(Object.keys(lambda.documents).sort()).toEqual([
+      'bankStatement',
+      'incorporation',
+      'ownershipChart',
+      'proofOfAddress',
+      'regulatoryLicence',
+    ])
   })
 })

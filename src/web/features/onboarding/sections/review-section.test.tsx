@@ -189,7 +189,9 @@ describe('Declarations and review', () => {
     const user = userEvent.setup()
     await openSection({ finished: true })
     await confirmAllThree(user)
-    server.use(http.post(api('/applications/:id/submit'), () => HttpResponse.json({ title: 'Server error' }, { status: 500 })))
+    server.use(
+      http.post(api('/applications/:id/submit'), () => HttpResponse.json({ title: 'Server error' }, { status: 500 })),
+    )
     await user.click(screen.getByRole('button', { name: 'Submit application' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Submit Mu Trading’s application?' })
 

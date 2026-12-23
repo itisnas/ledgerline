@@ -1,5 +1,17 @@
 import { useStore } from '@tanstack/react-form'
-import { Building2, CalendarDays, Flag as FlagIcon, Globe, Hash, MapPin, Phone, Search, Store, Tag, type LucideIcon } from 'lucide-react'
+import {
+  Building2,
+  CalendarDays,
+  Flag as FlagIcon,
+  Globe,
+  Hash,
+  MapPin,
+  Phone,
+  Search,
+  Store,
+  Tag,
+  type LucideIcon,
+} from 'lucide-react'
 import { useId } from 'react'
 import { apiClient } from '@/web/api/client'
 import {
@@ -91,9 +103,13 @@ const EnteredByHand = withForm({
       <div className="form-grid">
         <form.AppField name="legalName">{() => <TextAnswerField label="Legal name" />}</form.AppField>
         <form.AppField name="companyNumber">{() => <TextAnswerField label="Company number" mono />}</form.AppField>
-        <form.AppField name="incorporatedOn">{() => <TextAnswerField label="Incorporation date" type="date" />}</form.AppField>
+        <form.AppField name="incorporatedOn">
+          {() => <TextAnswerField label="Incorporation date" type="date" />}
+        </form.AppField>
         <form.AppField name="sicCode">{() => <TextAnswerField label="SIC code" help="Optional." />}</form.AppField>
-        <form.AppField name="registeredAddress">{() => <TextAnswerField label="Registered address" className="col-span-2" />}</form.AppField>
+        <form.AppField name="registeredAddress">
+          {() => <TextAnswerField label="Registered address" className="col-span-2" />}
+        </form.AppField>
       </div>
     )
   },
@@ -141,7 +157,11 @@ const RegisteredDetails = withForm({
 export function CompanyDetailsSection({ application }: { application: Application }) {
   const { form, section } = useSectionForm(application, COMPANY_DETAILS_RULES)
   const { answers } = section
-  const summary = section.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+  const summary = section.problems.map(({ field, message }) => ({
+    fieldId: fieldId(field),
+    message,
+    ...QUESTIONS[field],
+  }))
   const searchable = answers.country === 'United Kingdom' && answers.source !== 'Entered'
 
   /** The registered details arrive together: picked from the register, typed in, or cleared to search again. */
@@ -192,17 +212,23 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
       />
       <div className="form-grid">
         <form.AppField name="tradingName">
-          {() => <TextAnswerField label="Trading name" help="The name your customers know you by." autoComplete="organization" />}
+          {() => (
+            <TextAnswerField
+              label="Trading name"
+              help="The name your customers know you by."
+              autoComplete="organization"
+            />
+          )}
         </form.AppField>
-        <form.AppField name="tradingAddressSame">
-          {() => <TradingAddressSame />}
-        </form.AppField>
+        <form.AppField name="tradingAddressSame">{() => <TradingAddressSame />}</form.AppField>
         {answers.tradingAddressSame === false && (
           <form.AppField name="tradingAddress">
             {() => <TextAnswerField label="Trading address" autoComplete="street-address" className="col-span-2" />}
           </form.AppField>
         )}
-        <form.AppField name="website">{() => <TextAnswerField label="Website" type="url" autoComplete="url" />}</form.AppField>
+        <form.AppField name="website">
+          {() => <TextAnswerField label="Website" type="url" autoComplete="url" />}
+        </form.AppField>
         <form.AppField name="phoneNumber">
           {(field) => (
             <PhoneField

@@ -25,12 +25,18 @@ const LICENCE: IdentityAnswers = {
   selfieAt: '2026-12-15T09:59:00Z',
 }
 
-const saveIdentity = (answers: IdentityAnswers, id = 'mu') => apiClient.send(endpoints.saveIdentity, answers, { params: { id } })
+const saveIdentity = (answers: IdentityAnswers, id = 'mu') =>
+  apiClient.send(endpoints.saveIdentity, answers, { params: { id } })
 const submitIdentity = (id = 'mu') => apiClient.send(endpoints.submitIdentity, undefined, { params: { id } })
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: 'mu' })
-const failureOf = (call: Promise<unknown>) => call.then(() => undefined, (e: ApiError) => e)
+const failureOf = (call: Promise<unknown>) =>
+  call.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
-const identityStatus = (application: Application) => application.sections.find((section) => section.name === 'Verify your identity')?.status
+const identityStatus = (application: Application) =>
+  application.sections.find((section) => section.name === 'Verify your identity')?.status
 const yourCard = (application: Application) => application.people.find((person) => person.isYou)
 
 describe('PUT /applications/:id/sections/identity', () => {
@@ -71,7 +77,9 @@ describe('PUT /applications/:id/sections/identity', () => {
 
     // Act
     const wrongType = await failureOf(saveIdentity({ ...LICENCE, front: { name: 'licence.heic', size: 1000 } }))
-    const tooBig = await failureOf(saveIdentity({ ...LICENCE, back: { name: 'licence-back.png', size: MAX_UPLOAD_BYTES + 1 } }))
+    const tooBig = await failureOf(
+      saveIdentity({ ...LICENCE, back: { name: 'licence-back.png', size: MAX_UPLOAD_BYTES + 1 } }),
+    )
 
     // Assert
     expect([wrongType?.status, wrongType?.problem?.errors]).toEqual([422, { front: 'Upload a JPG, PNG or PDF' }])
@@ -112,7 +120,10 @@ describe('POST /applications/:id/identity', () => {
     const error = await failureOf(submitIdentity())
 
     // Assert
-    expect([error?.status, error?.problem?.errors]).toEqual([422, { back: 'Upload the back of your licence', selfieAt: 'Take your selfie' }])
+    expect([error?.status, error?.problem?.errors]).toEqual([
+      422,
+      { back: 'Upload the back of your licence', selfieAt: 'Take your selfie' },
+    ])
   })
 
   it('submits the check, and it is verified 15 seconds later: the section is complete and your People card says so', async () => {
@@ -129,7 +140,11 @@ describe('POST /applications/:id/identity', () => {
 
     // Assert
     expect(submitted.identity).toMatchObject({ check: 'Submitted', checkChangedAt: '2026-12-15T10:00:00.000Z' })
-    expect([before.identity.check, identityStatus(before), yourCard(before)?.idCheck]).toEqual(['Submitted', 'In progress', 'In progress'])
+    expect([before.identity.check, identityStatus(before), yourCard(before)?.idCheck]).toEqual([
+      'Submitted',
+      'In progress',
+      'In progress',
+    ])
     expect(after.identity).toMatchObject({ check: 'Verified', checkChangedAt: '2026-12-15T10:00:15.000Z' })
     expect([identityStatus(after), yourCard(after)?.idCheck]).toEqual(['Complete', 'Verified'])
   })
@@ -179,7 +194,12 @@ describe('Verify your identity, as seeded', () => {
     const mu = await getMu()
 
     // Assert
-    expect(mu.identity).toEqual({ document: 'Driving licence', front: { name: 'licence-front.jpg', size: 1_887_437 }, check: 'Not submitted', checkChangedAt: '2026-12-14T08:30:00Z' })
+    expect(mu.identity).toEqual({
+      document: 'Driving licence',
+      front: { name: 'licence-front.jpg', size: 1_887_437 },
+      check: 'Not submitted',
+      checkChangedAt: '2026-12-14T08:30:00Z',
+    })
     expect([identityStatus(mu), yourCard(mu)?.idCheck]).toEqual(['In progress', 'In progress'])
   })
 

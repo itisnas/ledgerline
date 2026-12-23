@@ -16,7 +16,15 @@ type ChoiceChipsProps<Value extends string> = {
  * One choice from a short row of pills (the canvas's volume bands): shadcn's RadioGroup, each radio
  * stretched invisibly over the pill that labels it, so a click or arrow key lands on the radio itself.
  */
-export function ChoiceChips<Value extends string>({ id, labelId, options, value, onChange, describedBy, invalid }: ChoiceChipsProps<Value>) {
+export function ChoiceChips<Value extends string>({
+  id,
+  labelId,
+  options,
+  value,
+  onChange,
+  describedBy,
+  invalid,
+}: ChoiceChipsProps<Value>) {
   const choose = (chosen: unknown) => {
     const option = options.find((o) => o === chosen)
     if (!option) throw new Error(`${String(chosen)} isn't one of the choices`)

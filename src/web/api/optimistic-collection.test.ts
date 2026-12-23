@@ -13,8 +13,19 @@ import { createQueryClient } from './query-client'
 // A throwaway, test-only resource: notes on a server that remembers what it was sent.
 const Note = z.object({ id: z.string(), text: z.string() })
 type Note = z.infer<typeof Note>
-const listNotes: Endpoint<Note[]> = { method: 'GET', path: '/__test/notes', summary: 'Test notes.', response: z.array(Note) }
-const createNote: Endpoint<Note, Note> = { method: 'POST', path: '/__test/notes', summary: 'Add a test note.', body: Note, response: Note }
+const listNotes: Endpoint<Note[]> = {
+  method: 'GET',
+  path: '/__test/notes',
+  summary: 'Test notes.',
+  response: z.array(Note),
+}
+const createNote: Endpoint<Note, Note> = {
+  method: 'POST',
+  path: '/__test/notes',
+  summary: 'Add a test note.',
+  body: Note,
+  response: Note,
+}
 
 let stored: Note[] = []
 let keysSeen: string[] = []

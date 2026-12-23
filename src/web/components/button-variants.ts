@@ -13,12 +13,18 @@ const BASE =
 
 /** Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled. */
 const VARIANTS: Record<Variant, { shadcn: ShadcnVariant; look: string }> = {
-  primary: { shadcn: 'default', look: 'bg-primary-fill text-on-primary hover:bg-primary-fill enabled:hover:bg-primary-hover' },
+  primary: {
+    shadcn: 'default',
+    look: 'bg-primary-fill text-on-primary hover:bg-primary-fill enabled:hover:bg-primary-hover',
+  },
   secondary: {
     shadcn: 'outline',
     look: 'border-line bg-surface text-ink hover:bg-surface hover:text-ink dark:bg-surface dark:hover:bg-surface aria-expanded:bg-paper aria-expanded:text-ink enabled:hover:border-control enabled:hover:bg-paper',
   },
-  tertiary: { shadcn: 'link', look: 'h-auto! px-1! text-primary-text underline-offset-[3px] hover:no-underline enabled:hover:underline' },
+  tertiary: {
+    shadcn: 'link',
+    look: 'h-auto! px-1! text-primary-text underline-offset-[3px] hover:no-underline enabled:hover:underline',
+  },
   destructive: {
     shadcn: 'destructive',
     look: 'bg-destructive text-white hover:bg-destructive dark:bg-destructive dark:hover:bg-destructive enabled:hover:brightness-[.92]',

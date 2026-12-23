@@ -125,7 +125,10 @@ export function StatusSection() {
     >
       <div className={cn(CARD, 'px-4 py-2')}>
         {TONES.map((tone) => (
-          <div key={tone} className="grid grid-cols-[120px_1fr] items-center gap-3 border-b border-line py-3 last:border-b-0">
+          <div
+            key={tone}
+            className="grid grid-cols-[120px_1fr] items-center gap-3 border-b border-line py-3 last:border-b-0"
+          >
             <span className={cn(LABEL, 'capitalize')}>{tone}</span>
             <div className="flex flex-wrap items-center gap-2">
               {statusesWithTone(tone).map((status) => (
@@ -188,12 +191,22 @@ export function MoneySection() {
 function noop() {}
 
 const TOASTS: { label: string; show: () => void }[] = [
-  { label: 'Success toast', show: () => toast.success('Payment approved', { description: 'PAY-10481 will be sent today.' }) },
-  { label: 'Info toast', show: () => toast.info('Export started', { description: 'We’ll download it when it’s ready.' }) },
+  {
+    label: 'Success toast',
+    show: () => toast.success('Payment approved', { description: 'PAY-10481 will be sent today.' }),
+  },
+  {
+    label: 'Info toast',
+    show: () => toast.info('Export started', { description: 'We’ll download it when it’s ready.' }),
+  },
   { label: 'Warning toast', show: () => toast.warning('Some services are running slowly') },
   {
     label: 'Error toast',
-    show: () => toast.error('Payment not submitted', { description: 'Nothing was sent. Try again.', action: { label: 'Retry', onClick: noop } }),
+    show: () =>
+      toast.error('Payment not submitted', {
+        description: 'Nothing was sent. Try again.',
+        action: { label: 'Retry', onClick: noop },
+      }),
   },
   { label: 'Toast with Undo', show: () => toast('Payee deleted', { action: { label: 'Undo', onClick: noop } }) },
 ]

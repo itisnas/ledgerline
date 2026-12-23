@@ -3,13 +3,30 @@ import { Application } from './applications'
 import { QueueItem } from './compliance'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo'
 import { ActivityEvent, Entity } from './entities'
-import { BusinessProfileAnswers, COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, EntityTypeAnswers, RegisteredCompany } from './onboarding'
+import {
+  BusinessProfileAnswers,
+  COMPANY_SEARCH_LIMIT,
+  COMPANY_SEARCH_MIN,
+  CompanyDetailsAnswers,
+  EntityTypeAnswers,
+  RegisteredCompany,
+} from './onboarding'
 import { DeclarationsAnswers } from './declarations'
 import { DocumentsAnswers } from './documents'
 import { IdentityAnswers } from './identity'
 import { ID_CHECK_SECONDS, PersonDetails } from './people'
 import { RECENT_ACTIVITY } from './shared'
-import { CodeRequest, EmailChallenge, Health, Me, MfaChallenge, ResetLinkRequest, ResetLinkSent, SignInRequest, SignUpRequest } from './session'
+import {
+  CodeRequest,
+  EmailChallenge,
+  Health,
+  Me,
+  MfaChallenge,
+  ResetLinkRequest,
+  ResetLinkSent,
+  SignInRequest,
+  SignUpRequest,
+} from './session'
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
@@ -101,7 +118,12 @@ export const endpoints = {
     response: ResetLinkSent,
   } satisfies AnyEndpoint,
   me: { method: 'GET', path: '/me', summary: 'The signed-in user.', response: Me } satisfies AnyEndpoint,
-  health: { method: 'GET', path: '/health', summary: 'Backend health, per service.', response: Health } satisfies AnyEndpoint,
+  health: {
+    method: 'GET',
+    path: '/health',
+    summary: 'Backend health, per service.',
+    response: Health,
+  } satisfies AnyEndpoint,
   entities: {
     method: 'GET',
     path: '/entities',
@@ -151,7 +173,8 @@ export const endpoints = {
   addPerson: {
     method: 'POST',
     path: '/applications/:id/people',
-    summary: 'Add a director, owner or signatory to Section 4, People. Their ID check starts Not sent. 409 once the application is with compliance.',
+    summary:
+      'Add a director, owner or signatory to Section 4, People. Their ID check starts Not sent. 409 once the application is with compliance.',
     body: PersonDetails,
     response: Application,
   } satisfies AnyEndpoint,
@@ -177,7 +200,8 @@ export const endpoints = {
   saveDocuments: {
     method: 'PUT',
     path: '/applications/:id/sections/documents',
-    summary: 'Save Section 6, Documents, complete or not: upload or remove one. 422 for a file that isn’t a JPG, PNG or PDF, or is over 10 MB. 409 once the application is with compliance.',
+    summary:
+      'Save Section 6, Documents, complete or not: upload or remove one. 422 for a file that isn’t a JPG, PNG or PDF, or is over 10 MB. 409 once the application is with compliance.',
     body: DocumentsAnswers,
     response: Application,
   } satisfies AnyEndpoint,
@@ -198,14 +222,16 @@ export const endpoints = {
   saveDeclarations: {
     method: 'PUT',
     path: '/applications/:id/sections/declarations',
-    summary: 'Save Section 7’s declarations, confirmed or not. Complete once all three are confirmed. 409 once the application is with compliance.',
+    summary:
+      'Save Section 7’s declarations, confirmed or not. Complete once all three are confirmed. 409 once the application is with compliance.',
     body: DeclarationsAnswers,
     response: Application,
   } satisfies AnyEndpoint,
   submitApplication: {
     method: 'POST',
     path: '/applications/:id/submit',
-    summary: 'Send the application to compliance: it becomes Submitted, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
+    summary:
+      'Send the application to compliance: it becomes Submitted, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
     response: Application,
   } satisfies AnyEndpoint,
   resubmitApplication: {
@@ -257,7 +283,8 @@ export const endpoints = {
   switchDemoMode: {
     method: 'POST',
     path: '/__demo/mode',
-    summary: 'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
+    summary:
+      'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
     body: DemoModeSwitch,
     response: Me,
   } satisfies AnyEndpoint,

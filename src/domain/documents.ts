@@ -62,7 +62,10 @@ export function documentUploadProblems(answers: DocumentsAnswers): FieldProblem<
 }
 
 /** Each document on the checklist that is still to upload. */
-export function documentProblems(answers: DocumentsAnswers, kind: EntityKind | undefined): FieldProblem<DocumentField>[] {
+export function documentProblems(
+  answers: DocumentsAnswers,
+  kind: EntityKind | undefined,
+): FieldProblem<DocumentField>[] {
   const missing = documentChecklist(kind).filter((field) => !answers[field])
 
   return missing.map((field) => ({ field, message: MISSING[field] }))

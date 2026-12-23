@@ -29,7 +29,13 @@ function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
   )
 }
 
-type SectionCardProps = { appId: string; section: ApplicationSection; number: number; viewOnly: boolean; request: string | undefined }
+type SectionCardProps = {
+  appId: string
+  section: ApplicationSection
+  number: number
+  viewOnly: boolean
+  request: string | undefined
+}
 
 function SectionCard({ appId, section, number, viewOnly, request }: SectionCardProps) {
   const { icon: Icon, step, description } = SECTIONS[section.name]

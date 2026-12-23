@@ -31,7 +31,18 @@ type PhoneFieldProps = {
 }
 
 /** A dialling code and a number, under one label. */
-export function PhoneField({ id, label, help, error, code, onCode, number, onNumber, autoComplete, required }: PhoneFieldProps) {
+export function PhoneField({
+  id,
+  label,
+  help,
+  error,
+  code,
+  onCode,
+  number,
+  onNumber,
+  autoComplete,
+  required,
+}: PhoneFieldProps) {
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>

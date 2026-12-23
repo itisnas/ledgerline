@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { layoutShift, trackLayoutShift } from './support.ts'
 
-test('Mu Trading becomes a fintech: its licence saves on its own, and “Save and continue” moves on', async ({ page }) => {
+test('Mu Trading becomes a fintech: its licence saves on its own, and “Save and continue” moves on', async ({
+  page,
+}) => {
   // Arrange
   await page.goto('/onboarding/mu')
   await page.getByRole('link', { name: 'Review Entity type' }).click()
@@ -29,7 +31,9 @@ test('a section sits under its application: breadcrumb and sidebar', async ({ pa
   await page.goto('/onboarding/mu/entity-type')
 
   // Assert
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(/^Applications.*Mu Trading.*Entity type$/)
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(
+    /^Applications.*Mu Trading.*Entity type$/,
+  )
   const nav = page.getByRole('navigation', { name: 'Main' })
   await expect(nav.getByRole('link', { name: 'Applications' })).toHaveAttribute('aria-current', 'page')
 })

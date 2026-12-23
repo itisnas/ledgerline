@@ -20,7 +20,10 @@ describe('GET /compliance/queue', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await getQueue().then(() => undefined, (e: ApiError) => e)
+    const error = await getQueue().then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(403)
@@ -34,7 +37,9 @@ describe('GET /compliance/queue', () => {
     const queue = await getQueue()
 
     // Assert
-    const open = queue.filter((item) => !item.decidedAt).map((item) => [item.entityName, item.status, item.risk, item.reviewer])
+    const open = queue
+      .filter((item) => !item.decidedAt)
+      .map((item) => [item.entityName, item.status, item.risk, item.reviewer])
     expect(open).toEqual([
       ['Lambda Pay', 'More information needed', 'Low', 'Nadia Karim'],
       ['Kappa Logistics', 'In review', 'Medium', 'Nadia Karim'],

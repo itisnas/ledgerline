@@ -87,7 +87,11 @@ function CardFace({ name, caption }: Card) {
 
 function SwitcherCard({ name, caption }: Card) {
   const card = (
-    <button type="button" aria-label={`Switch entity, current: ${name}, ${caption}`} className="entity-card text-start hover:bg-paper">
+    <button
+      type="button"
+      aria-label={`Switch entity, current: ${name}, ${caption}`}
+      className="entity-card text-start hover:bg-paper"
+    >
       <CardFace name={name} caption={caption} />
     </button>
   )
@@ -106,14 +110,24 @@ function LogoLink({ rail, inConsole, onNavigate }: LogoLinkProps) {
 
   if (rail) {
     return (
-      <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="grid h-8 place-items-center rounded-md">
+      <Link
+        to={home}
+        aria-label="Ledgerline home"
+        onClick={onNavigate}
+        className="grid h-8 place-items-center rounded-md"
+      >
         <LogoMark />
       </Link>
     )
   }
 
   return (
-    <Link to={home} aria-label="Ledgerline home" onClick={onNavigate} className="flex h-8 items-center self-start rounded-md px-1.5">
+    <Link
+      to={home}
+      aria-label="Ledgerline home"
+      onClick={onNavigate}
+      className="flex h-8 items-center self-start rounded-md px-1.5"
+    >
       <Logo />
     </Link>
   )
@@ -197,7 +211,10 @@ function HealthLine({ rail }: { rail: boolean }) {
       <div
         role="status"
         aria-label={rail ? label : undefined}
-        className={cn('flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted', rail && 'w-full justify-center px-0')}
+        className={cn(
+          'flex h-7 items-center gap-2 px-2.5 text-caption text-ink-muted',
+          rail && 'w-full justify-center px-0',
+        )}
       >
         <span className={cn('size-2 shrink-0 rounded-full', dot)} />
         {!rail && <span>{label}</span>}

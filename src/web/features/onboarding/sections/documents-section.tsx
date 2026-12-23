@@ -83,7 +83,9 @@ export function DocumentsSection({ application }: { application: Application }) 
           ),
         )}
       </ul>
-      <p className="text-table text-ink-muted">PDF, JPG or PNG, up to 10 MB each. Scans and photos are fine if every corner is visible.</p>
+      <p className="text-table text-ink-muted">
+        PDF, JPG or PNG, up to 10 MB each. Scans and photos are fine if every corner is visible.
+      </p>
     </SectionFrame>
   )
 }

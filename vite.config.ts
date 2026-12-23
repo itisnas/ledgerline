@@ -20,7 +20,12 @@ export default defineConfig({
   // GitHub Pages serves project sites under /<repo>/; CI sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
   plugins: [
-    tanstackRouter({ target: 'react', autoCodeSplitting: true, routesDirectory: './src/web/routes', generatedRouteTree: './src/web/routeTree.gen.ts' }),
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true,
+      routesDirectory: './src/web/routes',
+      generatedRouteTree: './src/web/routeTree.gen.ts',
+    }),
     react(),
     tailwindcss(),
     openApi(),

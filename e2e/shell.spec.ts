@@ -64,7 +64,12 @@ test('the sidebar sits on the frame beside the inset page', async ({ page }) => 
   await page.goto('/e/acme/payments')
 
   // Assert
-  expect(await page.getByRole('navigation', { name: 'Main' }).boundingBox()).toEqual({ x: 8, y: 8, width: 240, height: 884 })
+  expect(await page.getByRole('navigation', { name: 'Main' }).boundingBox()).toEqual({
+    x: 8,
+    y: 8,
+    width: 240,
+    height: 884,
+  })
 })
 
 test('collapsed, the sidebar is a floating rail the page clears', async ({ page }) => {

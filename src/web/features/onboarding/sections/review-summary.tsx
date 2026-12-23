@@ -35,7 +35,10 @@ function documentFacts({ documents, kind }: Application): Fact[] {
 
   return [
     { label: 'Uploaded', value: `${uploaded} of ${checklist.length} required` },
-    { label: 'Proof of address', value: documents.proofOfAddress ? `uploaded ${formatDate(documents.proofOfAddress.uploadedAt)}` : 'Not uploaded' },
+    {
+      label: 'Proof of address',
+      value: documents.proofOfAddress ? `uploaded ${formatDate(documents.proofOfAddress.uploadedAt)}` : 'Not uploaded',
+    },
   ]
 }
 
@@ -44,15 +47,24 @@ const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> 
   'Entity type': ({ kind }) => [{ label: 'Type', value: kind ?? NOT_YET }],
   'Company details': ({ companyDetails }) => [
     { label: 'Legal name', value: companyDetails.legalName ?? NOT_YET },
-    { label: 'Company number', value: companyDetails.companyNumber ? <span className="font-mono">{companyDetails.companyNumber}</span> : NOT_YET },
+    {
+      label: 'Company number',
+      value: companyDetails.companyNumber ? <span className="font-mono">{companyDetails.companyNumber}</span> : NOT_YET,
+    },
   ],
   'Business profile': ({ businessProfile }) => [
     { label: 'Industry', value: businessProfile.industry ?? NOT_YET },
-    { label: 'Monthly volume', value: businessProfile.monthlyVolume ? `${businessProfile.monthlyVolume} GBP` : NOT_YET },
+    {
+      label: 'Monthly volume',
+      value: businessProfile.monthlyVolume ? `${businessProfile.monthlyVolume} GBP` : NOT_YET,
+    },
   ],
   People: ({ people }) => [
     { label: 'People', value: `${people.length} · ownership ${ownershipTotal(people)}%` },
-    { label: 'ID checks', value: `${people.filter((person) => person.idCheck === 'Verified').length} of ${people.length} verified` },
+    {
+      label: 'ID checks',
+      value: `${people.filter((person) => person.idCheck === 'Verified').length} of ${people.length} verified`,
+    },
   ],
   'Verify your identity': identityFacts,
   Documents: documentFacts,
@@ -73,7 +85,12 @@ function SummaryCard({ appId, section, facts, action }: SummaryCardProps) {
         </h2>
         <span className="flex-1" />
         <StatusBadge status={section.status} />
-        <Link to="/onboarding/$appId/$step" params={{ appId, step: SECTIONS[section.name].step }} aria-label={`${action} ${section.name}`} className="link ms-2 text-table font-medium">
+        <Link
+          to="/onboarding/$appId/$step"
+          params={{ appId, step: SECTIONS[section.name].step }}
+          aria-label={`${action} ${section.name}`}
+          className="link ms-2 text-table font-medium"
+        >
           {action}
         </Link>
       </div>
@@ -99,7 +116,15 @@ export function ReviewSummary({ application }: { application: Application }) {
         const facts = FACTS[section.name]
         if (!facts) return null
 
-        return <SummaryCard key={section.name} appId={application.id} section={section} facts={facts(application)} action={action} />
+        return (
+          <SummaryCard
+            key={section.name}
+            appId={application.id}
+            section={section}
+            facts={facts(application)}
+            action={action}
+          />
+        )
       })}
     </div>
   )

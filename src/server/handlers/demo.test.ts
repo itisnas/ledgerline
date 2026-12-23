@@ -12,7 +12,11 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const failure = (request: Promise<unknown>) => request.then(() => undefined, (e: ApiError) => e)
+const failure = (request: Promise<unknown>) =>
+  request.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
 describe('Demo controls: switch between the client app and the Compliance console', () => {
   it('switching to the Compliance console signs the presenter in as Nadia', async () => {

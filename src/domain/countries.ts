@@ -23,4 +23,8 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
 }
 
 /** The dialling codes, as a phone field lists them, e.g. "+44 UK". */
-export const DIALLING_CODES = Object.values(COUNTRIES).map(({ short, diallingCode, flag }) => ({ value: diallingCode, label: `${diallingCode} ${short}`, flag }))
+export const DIALLING_CODES = Object.values(COUNTRIES).map(({ short, diallingCode, flag }) => ({
+  value: diallingCode,
+  label: `${diallingCode} ${short}`,
+  flag,
+}))

@@ -73,14 +73,17 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
           <>
             {' '}
             {/* Changes every second: a fixed box, so nothing around it moves. */}
-            <span className="inline-block w-[16ch] text-left tabular-nums">
-              {countdownText(seconds, isChecking)}
-            </span>
+            <span className="inline-block w-[16ch] text-left tabular-nums">{countdownText(seconds, isChecking)}</span>
           </>
         )}
       </span>
       {online && (
-        <Button variant="secondary" size="sm" onClick={onRetry} className="border-danger/38 bg-danger/16 text-ink hover:border-danger/55 hover:bg-danger/26">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onRetry}
+          className="border-danger/38 bg-danger/16 text-ink hover:border-danger/55 hover:bg-danger/26"
+        >
           Retry now
         </Button>
       )}
@@ -104,7 +107,12 @@ export function StatusBanner() {
 
   return (
     // The live region is always there, so screen readers hear the banner arrive.
-    <div role="status" aria-label="Connection" aria-live={status === 'down' ? 'assertive' : 'polite'} className="absolute inset-x-0 top-full z-5">
+    <div
+      role="status"
+      aria-label="Connection"
+      aria-live={status === 'down' ? 'assertive' : 'polite'}
+      className="absolute inset-x-0 top-full z-5"
+    >
       {status === 'down' && (
         <DangerBanner online={online} lastCheckedAt={lastCheckedAt} isChecking={isChecking} onRetry={retryNow} />
       )}

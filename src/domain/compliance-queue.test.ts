@@ -16,9 +16,27 @@ const BASE: QueueItem = {
   changedFields: 0,
 }
 
-const KAPPA: QueueItem = { ...BASE, entityName: 'Kappa', status: 'In review', reviewer: NADIA, submittedAt: '2026-12-08T09:00:00Z' }
-const RHO: QueueItem = { ...BASE, entityName: 'Rho', status: 'In review', reviewer: 'Owen Price', submittedAt: '2026-12-10T10:00:00Z' }
-const LAMBDA: QueueItem = { ...BASE, entityName: 'Lambda Pay', status: 'More information needed', reviewer: NADIA, infoRequestedAt: '2026-12-12T11:30:00Z' }
+const KAPPA: QueueItem = {
+  ...BASE,
+  entityName: 'Kappa',
+  status: 'In review',
+  reviewer: NADIA,
+  submittedAt: '2026-12-08T09:00:00Z',
+}
+const RHO: QueueItem = {
+  ...BASE,
+  entityName: 'Rho',
+  status: 'In review',
+  reviewer: 'Owen Price',
+  submittedAt: '2026-12-10T10:00:00Z',
+}
+const LAMBDA: QueueItem = {
+  ...BASE,
+  entityName: 'Lambda Pay',
+  status: 'More information needed',
+  reviewer: NADIA,
+  infoRequestedAt: '2026-12-12T11:30:00Z',
+}
 const SIGMA: QueueItem = { ...BASE, entityName: 'Sigma', submittedAt: '2026-12-10T17:45:00Z' }
 const OMICRON: QueueItem = { ...BASE, entityName: 'Omicron', submittedAt: '2026-12-14T11:00:00Z' }
 const APPROVED: QueueItem = { ...BASE, status: 'Approved', reviewer: NADIA, decidedAt: '2026-12-14T10:00:00Z' }
@@ -57,7 +75,8 @@ describe('ageTone', () => {
 describe('inTab', () => {
   it('sorts the cases into the queue’s tabs, decided ones from the last 30 days only', () => {
     // Act
-    const names = (tab: QueueTab) => QUEUE.filter((candidate) => inTab(tab, candidate, NADIA, NOW)).map((c) => c.entityName)
+    const names = (tab: QueueTab) =>
+      QUEUE.filter((candidate) => inTab(tab, candidate, NADIA, NOW)).map((c) => c.entityName)
 
     // Assert
     expect(names('unassigned')).toEqual(['Sigma', 'Omicron'])

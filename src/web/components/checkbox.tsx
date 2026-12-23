@@ -7,5 +7,11 @@ import { ReadOnly } from './read-only'
 export function Checkbox({ className, disabled, ...props }: ComponentProps<typeof ShadcnCheckbox>) {
   const readOnly = use(ReadOnly)
 
-  return <ShadcnCheckbox className={cn('rounded-checkbox border-control bg-surface', className)} disabled={disabled || readOnly} {...props} />
+  return (
+    <ShadcnCheckbox
+      className={cn('rounded-checkbox border-control bg-surface', className)}
+      disabled={disabled || readOnly}
+      {...props}
+    />
+  )
 }

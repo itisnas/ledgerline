@@ -4,7 +4,15 @@ import { useState } from 'react'
 import { companySearchQuery } from '../api'
 import { COMPANY_SEARCH_MIN, type RegisteredCompany } from '@/contract'
 import { ToneBadge } from '@/web/components/badges'
-import { Combobox, ComboboxAddon, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/web/components/combobox'
+import {
+  Combobox,
+  ComboboxAddon,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/web/components/combobox'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { formatFullDate } from '@/web/lib/format'
@@ -39,7 +47,8 @@ function CompanyOption({ company }: { company: RegisteredCompany }) {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-table font-semibold">{company.legalName}</span>
         <span className="text-caption text-ink-muted">
-          <span className="font-mono">{company.companyNumber}</span> · Incorporated {formatFullDate(company.incorporatedOn)} · {company.town}
+          <span className="font-mono">{company.companyNumber}</span> · Incorporated{' '}
+          {formatFullDate(company.incorporatedOn)} · {company.town}
         </span>
       </span>
       <ToneBadge tone={company.status === 'Active' ? 'success' : 'neutral'}>{company.status}</ToneBadge>
@@ -66,7 +75,13 @@ export function CompanySearch({ error, onPick, onEnterYourself }: CompanySearchP
         isItemEqualToValue={(a: RegisteredCompany, b: RegisteredCompany) => a.companyNumber === b.companyNumber}
         onValueChange={(company: RegisteredCompany | null) => company && onPick(company)}
       >
-        <ComboboxInput id={id} showTrigger={false} placeholder="Company name or number" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, HELP, error)}>
+        <ComboboxInput
+          id={id}
+          showTrigger={false}
+          placeholder="Company name or number"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, HELP, error)}
+        >
           <ComboboxAddon align="inline-start">
             <Search aria-hidden="true" className="size-4 text-ink-muted" />
           </ComboboxAddon>

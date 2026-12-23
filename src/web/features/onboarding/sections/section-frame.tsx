@@ -87,7 +87,12 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
 
   return (
     <>
-      <SectionHeader appId={application.id} section={section} name={application.entityName} intro={intro ?? copy?.intro} />
+      <SectionHeader
+        appId={application.id}
+        section={section}
+        name={application.entityName}
+        intro={intro ?? copy?.intro}
+      />
       <div className="section-grid">
         {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly our Base UI ones. */}
         <ReadOnly value={!editable}>
@@ -99,7 +104,12 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
       </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
-          {position} · {editable ? <span role="status">{saveStateOf(save)}</span> : 'Read only: this application is with compliance.'}
+          {position} ·{' '}
+          {editable ? (
+            <span role="status">{saveStateOf(save)}</span>
+          ) : (
+            'Read only: this application is with compliance.'
+          )}
         </span>
         {editable && (
           <>

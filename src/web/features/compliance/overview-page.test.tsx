@@ -84,7 +84,9 @@ describe('Compliance overview', () => {
     while (!lambda.contains(document.activeElement)) await user.tab()
 
     // Assert
-    expect((await screen.findByRole('tooltip')).textContent).toBe('2 requests sent 12/12/26, with the client for 3 days')
+    expect((await screen.findByRole('tooltip')).textContent).toBe(
+      '2 requests sent 12/12/26, with the client for 3 days',
+    )
   })
 
   it('lists Rho’s resubmission with its one changed field', async () => {
@@ -104,7 +106,10 @@ describe('Compliance overview', () => {
     const { router } = renderApp(<OverviewPage />)
 
     // Act
-    await userEvent.type(await screen.findByRole('searchbox', { name: 'Search applications by name or ID' }), 'sigma{Enter}')
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Search applications by name or ID' }),
+      'sigma{Enter}',
+    )
 
     // Assert
     expect(router.state.location.href).toBe('/compliance/applications?q=sigma')

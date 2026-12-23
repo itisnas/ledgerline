@@ -1,4 +1,11 @@
-import { COMPANY_SEARCH_LIMIT, COMPANY_SEARCH_MIN, CompanyDetailsAnswers, type Country, type RegisteredCompany, type SectionStatus } from '@/contract'
+import {
+  COMPANY_SEARCH_LIMIT,
+  COMPANY_SEARCH_MIN,
+  CompanyDetailsAnswers,
+  type Country,
+  type RegisteredCompany,
+  type SectionStatus,
+} from '@/contract'
 import type { FieldProblem } from './field-problem'
 
 export type CompanyField = keyof CompanyDetailsAnswers
@@ -25,14 +32,42 @@ function isPhoneNumber(value: string | undefined) {
 /** Every rule the section's answers must meet, in the order the page asks them. */
 const CHECKS: Check[] = [
   { field: 'country', message: 'Choose the country the company is registered in', fails: (a) => !a.country },
-  { field: 'source', message: 'Find your company on Companies House, or enter its details yourself', fails: (a) => !a.source },
+  {
+    field: 'source',
+    message: 'Find your company on Companies House, or enter its details yourself',
+    fails: (a) => !a.source,
+  },
   { field: 'legalName', message: 'Enter the company’s legal name', fails: (a) => isEntered(a) && isBlank(a.legalName) },
-  { field: 'companyNumber', message: 'Enter the company number', fails: (a) => isEntered(a) && isBlank(a.companyNumber) },
-  { field: 'incorporatedOn', message: 'Enter the date the company was incorporated', fails: (a) => isEntered(a) && !a.incorporatedOn },
-  { field: 'registeredAddress', message: 'Enter the registered address', fails: (a) => isEntered(a) && isBlank(a.registeredAddress) },
-  { field: 'tradingAddress', message: 'Enter the address the business trades from', fails: (a) => a.tradingAddressSame === false && isBlank(a.tradingAddress) },
-  { field: 'website', message: 'Enter a full web address, like https://www.example.co.uk', fails: (a) => !isBlank(a.website) && !isWebAddress(a.website ?? '') },
-  { field: 'phoneNumber', message: 'Enter a phone number we can reach the business on', fails: (a) => !isPhoneNumber(a.phoneNumber) },
+  {
+    field: 'companyNumber',
+    message: 'Enter the company number',
+    fails: (a) => isEntered(a) && isBlank(a.companyNumber),
+  },
+  {
+    field: 'incorporatedOn',
+    message: 'Enter the date the company was incorporated',
+    fails: (a) => isEntered(a) && !a.incorporatedOn,
+  },
+  {
+    field: 'registeredAddress',
+    message: 'Enter the registered address',
+    fails: (a) => isEntered(a) && isBlank(a.registeredAddress),
+  },
+  {
+    field: 'tradingAddress',
+    message: 'Enter the address the business trades from',
+    fails: (a) => a.tradingAddressSame === false && isBlank(a.tradingAddress),
+  },
+  {
+    field: 'website',
+    message: 'Enter a full web address, like https://www.example.co.uk',
+    fails: (a) => !isBlank(a.website) && !isWebAddress(a.website ?? ''),
+  },
+  {
+    field: 'phoneNumber',
+    message: 'Enter a phone number we can reach the business on',
+    fails: (a) => !isPhoneNumber(a.phoneNumber),
+  },
 ]
 
 /** What the answers still need before the section is complete. */
@@ -54,7 +89,9 @@ export function applicableCompanyDetails(answers: CompanyDetailsAnswers): Compan
   if (kept.country) Object.assign(kept, answersForCountry(kept.country))
   if (kept.tradingAddressSame !== false) delete kept.tradingAddress
   if (isBlank(kept.phoneNumber)) delete kept.phoneCode
-  const answered = Object.entries(kept).filter(([, value]) => value !== undefined && (typeof value !== 'string' || value.trim() !== ''))
+  const answered = Object.entries(kept).filter(
+    ([, value]) => value !== undefined && (typeof value !== 'string' || value.trim() !== ''),
+  )
 
   return CompanyDetailsAnswers.parse(Object.fromEntries(answered))
 }
@@ -69,25 +106,39 @@ export function companyDetailsStatus(answers: CompanyDetailsAnswers): SectionSta
 export function changedCompanyDetails(on: CompanyDetailsAnswers, saved: CompanyDetailsAnswers): CompanyField[] {
   const shown = CompanyDetailsAnswers.keyof().options.filter((field) => field !== 'phoneCode' && field !== 'source')
 
-  return shown.filter((field) => on[field] !== saved[field] || (field === 'phoneNumber' && on.phoneCode !== saved.phoneCode))
+  return shown.filter(
+    (field) => on[field] !== saved[field] || (field === 'phoneNumber' && on.phoneCode !== saved.phoneCode),
+  )
 }
 
 /** The registered details a pick from Companies House fills in: the register's, never the client's. */
 export function registeredDetails(company: RegisteredCompany): CompanyDetailsAnswers {
   const { companyNumber, legalName, incorporatedOn, sicCode, registeredAddress } = company
 
-  return { country: 'United Kingdom', source: 'Companies House', companyNumber, legalName, incorporatedOn, sicCode, registeredAddress }
+  return {
+    country: 'United Kingdom',
+    source: 'Companies House',
+    companyNumber,
+    legalName,
+    incorporatedOn,
+    sicCode,
+    registeredAddress,
+  }
 }
 
 /**
  * Companies whose name contains the search, or whose number starts with it, at most COMPANY_SEARCH_LIMIT.
  * Fewer letters than COMPANY_SEARCH_MIN match too much, so are refused.
  */
-export function searchRegister(register: readonly RegisteredCompany[], search: string): RegisteredCompany[] | 'too short' {
+export function searchRegister(
+  register: readonly RegisteredCompany[],
+  search: string,
+): RegisteredCompany[] | 'too short' {
   const query = search.trim().toLowerCase()
   if (query.length < COMPANY_SEARCH_MIN) return 'too short'
 
-  const matches = (company: RegisteredCompany) => company.legalName.toLowerCase().includes(query) || company.companyNumber.startsWith(query)
+  const matches = (company: RegisteredCompany) =>
+    company.legalName.toLowerCase().includes(query) || company.companyNumber.startsWith(query)
 
   return register.filter(matches).slice(0, COMPANY_SEARCH_LIMIT)
 }

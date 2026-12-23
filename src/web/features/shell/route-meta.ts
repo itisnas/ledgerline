@@ -15,7 +15,8 @@ function isCrumb(value: unknown): value is Crumb {
 
 /** A loader that returns a PageMeta names its own page. */
 function pageMetaOf(data: unknown): PageMeta | undefined {
-  if (typeof data !== 'object' || data === null || !('title' in data) || typeof data.title !== 'string') return undefined
+  if (typeof data !== 'object' || data === null || !('title' in data) || typeof data.title !== 'string')
+    return undefined
 
   const parent = 'parent' in data ? data.parent : undefined
 

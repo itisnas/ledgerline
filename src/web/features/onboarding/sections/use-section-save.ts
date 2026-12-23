@@ -40,7 +40,11 @@ export function useStoreSavedApplication() {
   }
 }
 
-function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answers) => Promise<Application>, onSaved: (application: Application) => void) {
+function useSaveMutation<Answers>(
+  id: string,
+  send: (id: string, answers: Answers) => Promise<Application>,
+  onSaved: (application: Application) => void,
+) {
   const storeSaved = useStoreSavedApplication()
 
   return useMutation({
@@ -53,7 +57,11 @@ function useSaveMutation<Answers>(id: string, send: (id: string, answers: Answer
 }
 
 /** Saves a section's answers a moment after they change, and on demand. */
-export function useSectionSave<Answers>(application: Application, onScreen: Answers, section: SectionAnswers<Answers>): SectionSave {
+export function useSectionSave<Answers>(
+  application: Application,
+  onScreen: Answers,
+  section: SectionAnswers<Answers>,
+): SectionSave {
   const [saved, setSaved] = useState(application)
   const { applicable, changed, savedOf } = section
   const answers = useMemo(() => applicable(onScreen), [applicable, onScreen])

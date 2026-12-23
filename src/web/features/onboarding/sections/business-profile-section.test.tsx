@@ -46,7 +46,10 @@ describe('Business profile', () => {
     await openSection()
 
     // Assert
-    expect(screen.getByRole('textbox', { name: 'What does Mu Trading do?' })).toHaveProperty('value', expect.stringMatching(/^We import kitchenware/))
+    expect(screen.getByRole('textbox', { name: 'What does Mu Trading do?' })).toHaveProperty(
+      'value',
+      expect.stringMatching(/^We import kitchenware/),
+    )
     expect(within(screen.getByRole('combobox', { name: 'Industry' })).getByText('Wholesale trade')).toBeDefined()
     const inOrder = ['United Kingdom', 'Germany', 'China', 'United Arab Emirates', 'United States']
     expect(within(countries()).getAllByRole('button', { name: /^Remove/ })).toEqual(
@@ -82,7 +85,9 @@ describe('Business profile', () => {
   it('removing China and the UAE takes away the note about purpose codes', async () => {
     // Arrange
     await openSection()
-    expect(screen.getByText('Payments to China and the UAE need a purpose code. We’ll ask for it when you pay.')).toBeDefined()
+    expect(
+      screen.getByText('Payments to China and the UAE need a purpose code. We’ll ask for it when you pay.'),
+    ).toBeDefined()
 
     // Act
     await userEvent.click(within(countries()).getByRole('button', { name: 'Remove China' }))
@@ -125,7 +130,12 @@ describe('Business profile', () => {
     // Assert
     const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
     expect(within(summary).getByRole('heading').textContent).toBe('8 things need fixing before you can continue')
-    expect(screen.getByRole('group', { name: 'Countries you’ll pay or get paid from', description: 'Add the countries you’ll pay or get paid from' })).toBeDefined()
+    expect(
+      screen.getByRole('group', {
+        name: 'Countries you’ll pay or get paid from',
+        description: 'Add the countries you’ll pay or get paid from',
+      }),
+    ).toBeDefined()
     expect(screen.queryByText(/^Page at/)).toBeNull()
   })
 

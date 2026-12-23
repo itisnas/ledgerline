@@ -20,17 +20,24 @@ export type DemoHealth = z.infer<typeof DemoHealth>
 export const DemoHealthUpdate = z.object({
   mode: HealthMode.optional(),
   partialService: Service.optional(),
-  scheduleOutage: z.boolean().optional().describe('true: go down in 60s for 2 minutes. false: cancel a scheduled outage.'),
+  scheduleOutage: z
+    .boolean()
+    .optional()
+    .describe('true: go down in 60s for 2 minutes. false: cancel a scheduled outage.'),
 })
 
 export type DemoHealthUpdate = z.infer<typeof DemoHealthUpdate>
 
-export const IdCheckOutcome = z.enum(['pass', 'fail']).describe('How ID checks sent from now on end: Verified, or Failed.')
+export const IdCheckOutcome = z
+  .enum(['pass', 'fail'])
+  .describe('How ID checks sent from now on end: Verified, or Failed.')
 export type IdCheckOutcome = z.infer<typeof IdCheckOutcome>
 
 export const DemoSettings = z
   .object({
-    roles: z.record(z.string(), Role).describe('The signed-in user’s role in each entity, by entity id. Unset means the entity’s own role.'),
+    roles: z
+      .record(z.string(), Role)
+      .describe('The signed-in user’s role in each entity, by entity id. Unset means the entity’s own role.'),
     timeSpeed: TimeSpeed,
     idChecks: IdCheckOutcome,
   })
@@ -38,7 +45,11 @@ export const DemoSettings = z
 export type DemoSettings = z.infer<typeof DemoSettings>
 
 export const DemoSettingsUpdate = z
-  .object({ role: z.object({ entityId: z.string(), role: Role }).optional(), timeSpeed: TimeSpeed.optional(), idChecks: IdCheckOutcome.optional() })
+  .object({
+    role: z.object({ entityId: z.string(), role: Role }).optional(),
+    timeSpeed: TimeSpeed.optional(),
+    idChecks: IdCheckOutcome.optional(),
+  })
   .describe('Only the fields given change.')
 export type DemoSettingsUpdate = z.infer<typeof DemoSettingsUpdate>
 

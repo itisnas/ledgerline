@@ -31,7 +31,12 @@ export function DocumentChoice() {
       <h2 id={headingId} className="text-section font-semibold">
         1. Your ID document
       </h2>
-      <RadioCards aria-labelledby={headingId} className="grid-cols-3" value={value ?? ''} onValueChange={(chosen) => onChange(IdentityDocument.parse(chosen))}>
+      <RadioCards
+        aria-labelledby={headingId}
+        className="grid-cols-3"
+        value={value ?? ''}
+        onValueChange={(chosen) => onChange(IdentityDocument.parse(chosen))}
+      >
         {IdentityDocument.options.map((document) => (
           <RadioCard key={document} value={document} title={document} {...DOCUMENTS[document]} />
         ))}
@@ -76,7 +81,10 @@ function DropZone({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | n
 /** A drawing of an ID card: the demo keeps no file contents to show (canvas OnbS5Identity). */
 function Thumbnail() {
   return (
-    <div aria-hidden="true" className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper">
+    <div
+      aria-hidden="true"
+      className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper"
+    >
       <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
         <span className="h-17.5 w-13.5 rounded bg-[#B9D3C8]" />
         <span className="flex flex-1 flex-col gap-1.5">
@@ -115,7 +123,11 @@ export function UploadCard({ label }: { label: string }) {
   }
 
   return (
-    <div className="card flex flex-col gap-2.5 p-3 shadow-none" onDragOver={(event) => event.preventDefault()} onDrop={drop}>
+    <div
+      className="card flex flex-col gap-2.5 p-3 shadow-none"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={drop}
+    >
       <span id={labelId} className="text-table font-medium">
         {label}
       </span>
@@ -136,7 +148,12 @@ export function UploadCard({ label }: { label: string }) {
           <span className="min-w-0 flex-1 truncate">
             <span>{file.name}</span> <span className="text-ink-muted">· {formatFileSize(file.size)}</span>
           </span>
-          <Button variant="tertiary" size="sm" onClick={() => inputRef.current?.click()} aria-label={`Replace the ${label.toLowerCase()}`}>
+          <Button
+            variant="tertiary"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+            aria-label={`Replace the ${label.toLowerCase()}`}
+          >
             Replace
           </Button>
         </div>
@@ -159,7 +176,9 @@ function CameraView({ captured }: { captured: boolean }) {
           </svg>
         )}
       </div>
-      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">{captured ? 'Picture taken' : 'Fit your face inside the oval'}</span>
+      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">
+        {captured ? 'Picture taken' : 'Fit your face inside the oval'}
+      </span>
       <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
         <span className="size-1.5 rounded-full bg-[#F2776B]" />
         Camera on

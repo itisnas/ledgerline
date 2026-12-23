@@ -64,7 +64,11 @@ describe('Entity switcher', () => {
       expect.stringMatching(/^TTheta Group/),
     ])
     const onboarding = within(screen.getByRole('list', { name: 'In onboarding' })).getAllByRole('link')
-    expect(onboarding.map((link) => link.textContent)).toEqual(['KKappa LogisticsIn review', 'LLambda PayAction required', 'MMu TradingDraft · 29%'])
+    expect(onboarding.map((link) => link.textContent)).toEqual([
+      'KKappa LogisticsIn review',
+      'LLambda PayAction required',
+      'MMu TradingDraft · 29%',
+    ])
     const inactive = within(screen.getByRole('list', { name: 'Inactive' })).getAllByRole('link')
     expect(inactive.map((link) => link.textContent)).toEqual([
       'DDelta SolutionsInactive',
@@ -93,9 +97,14 @@ describe('Entity switcher', () => {
 
     // Assert
     const live = within(screen.getByRole('list', { name: 'Live' })).getAllByRole('link')
-    expect(live.map((link) => link.textContent)).toEqual([expect.stringMatching(/^BBeta Industries/), expect.stringMatching(/^Gamma Services/)])
+    expect(live.map((link) => link.textContent)).toEqual([
+      expect.stringMatching(/^BBeta Industries/),
+      expect.stringMatching(/^Gamma Services/),
+    ])
     expect(screen.queryByRole('list', { name: 'In onboarding' })).toBeNull()
-    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe('1 entity')
+    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe(
+      '1 entity',
+    )
   })
 
   it('says so when nothing matches', async () => {
@@ -106,7 +115,9 @@ describe('Entity switcher', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search entities' }), 'zzz')
 
     // Assert
-    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe('No entities match “zzz”')
+    expect(within(screen.getByRole('dialog', { name: 'Switch entity' })).getByRole('status').textContent).toBe(
+      'No entities match “zzz”',
+    )
     expect(screen.queryByRole('list', { name: 'Live' })).toBeNull()
   })
 
@@ -195,7 +206,11 @@ describe('Entity switcher', () => {
 
     // Assert
     const onboarding = await screen.findByRole('list', { name: 'In onboarding' })
-    expect(within(onboarding).getAllByRole('link').map((link) => link.textContent)).toEqual(['NNorthlight StudioDraft · 0%'])
+    expect(
+      within(onboarding)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['NNorthlight StudioDraft · 0%'])
     expect(screen.queryByRole('list', { name: 'Live' })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Inactive' })).toBeNull()
   })
@@ -217,7 +232,11 @@ describe('Entity switcher', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
     let down = true
-    server.use(http.get(api(endpoints.entities.path), () => (down ? HttpResponse.json({ message: 'down' }, { status: 503 }) : undefined)))
+    server.use(
+      http.get(api(endpoints.entities.path), () =>
+        down ? HttpResponse.json({ message: 'down' }, { status: 503 }) : undefined,
+      ),
+    )
     renderSidebar()
     await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
     const tryAgain = await screen.findByRole('button', { name: 'Try again' })

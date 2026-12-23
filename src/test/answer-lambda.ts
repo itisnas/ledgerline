@@ -18,5 +18,7 @@ export async function answerLambdasRequests() {
   const daniel = (await lambda()).people.find((person) => person.firstName === 'Daniel')
   if (!daniel) throw new Error('Lambda Pay has no Daniel Osei')
 
-  await apiClient.send(endpoints.updatePerson, PersonDetails.parse(daniel), { params: { id: 'lambda', personId: daniel.id } })
+  await apiClient.send(endpoints.updatePerson, PersonDetails.parse(daniel), {
+    params: { id: 'lambda', personId: daniel.id },
+  })
 }

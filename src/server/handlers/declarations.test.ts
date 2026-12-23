@@ -22,11 +22,17 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-const saveDeclarations = (answers: DeclarationsAnswers, id = 'mu') => apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
+const saveDeclarations = (answers: DeclarationsAnswers, id = 'mu') =>
+  apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
 const submit = (id = 'mu') => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
-const failureOf = (call: Promise<unknown>) => call.then(() => undefined, (e: ApiError) => e)
+const failureOf = (call: Promise<unknown>) =>
+  call.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
-const statusOf = (application: Application, section = 'Declarations and review') => application.sections.find(({ name }) => name === section)?.status
+const statusOf = (application: Application, section = 'Declarations and review') =>
+  application.sections.find(({ name }) => name === section)?.status
 
 describe('PUT /applications/:id/sections/declarations', () => {
   it('needs a signed-in user', async () => {
@@ -118,7 +124,11 @@ describe('POST /applications/:id/submit', () => {
     const entities = await apiClient.get(endpoints.entities)
 
     // Assert
-    expect([submitted.status, submitted.submittedAt, submitted.sectionsFinishedAt]).toEqual(['Submitted', '2026-12-15T10:00:15.000Z', '2026-12-15T10:00:15.000Z'])
+    expect([submitted.status, submitted.submittedAt, submitted.sectionsFinishedAt]).toEqual([
+      'Submitted',
+      '2026-12-15T10:00:15.000Z',
+      '2026-12-15T10:00:15.000Z',
+    ])
     expect(entities.find((entity) => entity.id === 'mu')?.status).toBe('Submitted')
   })
 

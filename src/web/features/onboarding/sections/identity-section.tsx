@@ -4,7 +4,15 @@ import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { meQuery } from '@/web/api/session'
 import { endpoints, type Application, type IdentityAnswers, type IdentityCheck } from '@/contract'
-import { applicableIdentity, changedIdentity, identityAnswersOf, identityProblems, identityRefusal, needsBack, type IdentityField } from '@/domain/identity'
+import {
+  applicableIdentity,
+  changedIdentity,
+  identityAnswersOf,
+  identityProblems,
+  identityRefusal,
+  needsBack,
+  type IdentityField,
+} from '@/domain/identity'
 import { firstName } from '@/domain/names'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
@@ -122,7 +130,10 @@ export function IdentitySection({ application: loaded }: { application: Applicat
       intro={`${yourFirstName}, this is your own check as the person applying. Upload one ID document and take a selfie. It takes about 3 minutes.`}
       aside={
         <WhyWeAsk title="Your privacy">
-          <p>Your ID is checked by our verification partner and stored encrypted. {application.entityName}’s other users can’t see it.</p>
+          <p>
+            Your ID is checked by our verification partner and stored encrypted. {application.entityName}’s other users
+            can’t see it.
+          </p>
           <p>Stuck? You can finish on your phone from the link in your email.</p>
         </WhyWeAsk>
       }
@@ -140,8 +151,12 @@ export function IdentitySection({ application: loaded }: { application: Applicat
             {() => <DocumentChoice />}
           </form.AppField>
           <div className="grid grid-cols-2 gap-3">
-            <form.AppField name="front">{() => <UploadCard label={answers.document === 'Passport' ? 'Photo page' : 'Front'} />}</form.AppField>
-            {needsBack(answers.document) && <form.AppField name="back">{() => <UploadCard label="Back" />}</form.AppField>}
+            <form.AppField name="front">
+              {() => <UploadCard label={answers.document === 'Passport' ? 'Photo page' : 'Front'} />}
+            </form.AppField>
+            {needsBack(answers.document) && (
+              <form.AppField name="back">{() => <UploadCard label="Back" />}</form.AppField>
+            )}
           </div>
           <form.AppField name="selfieAt">{() => <SelfieCard />}</form.AppField>
         </>

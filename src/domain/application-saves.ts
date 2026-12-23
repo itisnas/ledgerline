@@ -33,13 +33,20 @@ export function withDocuments<A extends Application>(application: A, answers: Do
 export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
   const entityType = applicableAnswers(answers)
 
-  const saved = withSectionStatus({ ...application, entityType, kind: completeKind(entityType) }, 'Entity type', entityTypeStatus(entityType))
+  const saved = withSectionStatus(
+    { ...application, entityType, kind: completeKind(entityType) },
+    'Entity type',
+    entityTypeStatus(entityType),
+  )
 
   return withDocuments(saved, saved.documents)
 }
 
 /** The answers with the register's details over them, when the company was picked from it. */
-function withRegister(answers: CompanyDetailsAnswers, registered: RegisteredCompany | undefined): CompanyDetailsAnswers {
+function withRegister(
+  answers: CompanyDetailsAnswers,
+  registered: RegisteredCompany | undefined,
+): CompanyDetailsAnswers {
   if (answers.source !== 'Companies House' || !registered) return answers
 
   return { ...answers, ...registeredDetails(registered) }
@@ -61,14 +68,22 @@ export function withCompanyDetails<A extends Application>(
   const name = companyDetails.tradingName ?? companyDetails.legalName
   const entityName = name && application.entityName === NEW_ENTITY ? name : application.entityName
 
-  return withSectionStatus({ ...application, companyDetails, entityName }, 'Company details', companyDetailsStatus(companyDetails))
+  return withSectionStatus(
+    { ...application, companyDetails, entityName },
+    'Company details',
+    companyDetailsStatus(companyDetails),
+  )
 }
 
 /** Saving Business profile: the answers that apply and the section's status. */
 export function withBusinessProfile<A extends Application>(application: A, answers: BusinessProfileAnswers): A {
   const businessProfile = applicableBusinessProfile(answers)
 
-  return withSectionStatus({ ...application, businessProfile }, 'Business profile', businessProfileStatus(businessProfile))
+  return withSectionStatus(
+    { ...application, businessProfile },
+    'Business profile',
+    businessProfileStatus(businessProfile),
+  )
 }
 
 /** The application with new people, and the People section's status that follows from them. */
@@ -85,7 +100,11 @@ export function withIdentity<A extends Application>(application: A, identity: Tr
 export function withDeclarations<A extends Application>(application: A, answers: DeclarationsAnswers): A {
   const declarations = applicableDeclarations(answers)
 
-  return withSectionStatus({ ...application, declarations }, 'Declarations and review', declarationsStatus(declarations))
+  return withSectionStatus(
+    { ...application, declarations },
+    'Declarations and review',
+    declarationsStatus(declarations),
+  )
 }
 
 /** The entity's status for each of its application's. An approved application's entity is live. */
@@ -100,5 +119,10 @@ const ENTITY_STATUS: Record<ApplicationStatus, EntityStatus> = {
 
 /** An entity takes its application's name, type and status whenever the application is saved, so the two never disagree. */
 export function matchingEntity<E extends Entity>(entity: E, application: Application): E {
-  return { ...entity, name: application.entityName, type: completeEntityType(application.entityType), status: ENTITY_STATUS[application.status] }
+  return {
+    ...entity,
+    name: application.entityName,
+    type: completeEntityType(application.entityType),
+    status: ENTITY_STATUS[application.status],
+  }
 }

@@ -76,7 +76,9 @@ describe('Application overview, Draft', () => {
     await openOverview()
 
     // Assert
-    const titles = screen.getAllByRole('article').map((card) => within(card).getByRole('heading', { level: 3 }).textContent)
+    const titles = screen
+      .getAllByRole('article')
+      .map((card) => within(card).getByRole('heading', { level: 3 }).textContent)
     expect(titles).toEqual([
       'Entity type',
       'Company details',
@@ -110,7 +112,10 @@ describe('Application overview, Draft', () => {
     await openOverview()
 
     // Assert
-    const submit = screen.getByRole('button', { name: 'Submit application', description: 'Complete all sections to submit' })
+    const submit = screen.getByRole('button', {
+      name: 'Submit application',
+      description: 'Complete all sections to submit',
+    })
     expect(submit.getAttribute('aria-disabled')).toBe('true')
   })
 
@@ -134,7 +139,9 @@ describe('Application overview, Draft', () => {
     // Assert
     const contact = screen.getByRole('region', { name: 'Your onboarding contact' })
     expect(within(contact).getByText('Elena Varga')).toBeDefined()
-    expect(within(contact).getByRole('link', { name: 'onboarding@ledgerline.io' }).getAttribute('href')).toBe('mailto:onboarding@ledgerline.io')
+    expect(within(contact).getByRole('link', { name: 'onboarding@ledgerline.io' }).getAttribute('href')).toBe(
+      'mailto:onboarding@ledgerline.io',
+    )
     const next = within(screen.getByRole('region', { name: 'What happens next' })).getAllByRole('listitem')
     expect(next[0].textContent).toBe('Finish the remaining 5 sections. Your progress is saved as you go.')
   })
@@ -217,7 +224,9 @@ describe('Application overview, Submitted', () => {
     // Assert
     expect(screen.getByRole('heading', { level: 1, name: 'Mu Trading' })).toBeDefined()
     expect(screen.getByText('Submitted today at 10:00')).toBeDefined()
-    expect(screen.getByText(/^We’ve received your application\. A compliance analyst will pick it up shortly/).textContent).toContain('Submitted today at 10:00.')
+    expect(
+      screen.getByText(/^We’ve received your application\. A compliance analyst will pick it up shortly/).textContent,
+    ).toContain('Submitted today at 10:00.')
   })
 
   it('shows Submitted as the current stage, after a finished Draft', async () => {
@@ -248,7 +257,9 @@ describe('Application overview, Submitted', () => {
 
     // Assert
     expect(within(sectionCard('People')).getByRole('link', { name: 'View People' })).toBeDefined()
-    expect(within(sectionCard('Declarations and review')).getByRole('link', { name: 'View Declarations and review' })).toBeDefined()
+    expect(
+      within(sectionCard('Declarations and review')).getByRole('link', { name: 'View Declarations and review' }),
+    ).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Submit application' })).toBeNull()
   })
 
@@ -280,7 +291,10 @@ function onTheBoardsDay() {
 }
 
 const stagesShown = () => within(screen.getByRole('list', { name: 'Application stages' })).getAllByRole('listitem')
-const nextSteps = () => within(screen.getByRole('region', { name: 'What happens next' })).getAllByRole('listitem').map((step) => step.textContent)
+const nextSteps = () =>
+  within(screen.getByRole('region', { name: 'What happens next' }))
+    .getAllByRole('listitem')
+    .map((step) => step.textContent)
 
 describe('Application overview, In review', () => {
   onTheBoardsDay()
@@ -299,7 +313,11 @@ describe('Application overview, In review', () => {
 
     // Assert
     expect(screen.getByText('Submitted 08/12/26')).toBeDefined()
-    expect(screen.getByText('We’re reviewing your application. We’ll email you when there’s news. Submitted 08/12/26 · in review for 4 working days.')).toBeDefined()
+    expect(
+      screen.getByText(
+        'We’re reviewing your application. We’ll email you when there’s news. Submitted 08/12/26 · in review for 4 working days.',
+      ),
+    ).toBeDefined()
     expect(stagesShown().map((stage) => stage.textContent)).toEqual([
       'DraftFinished 18/11/26',
       'SubmittedOn 08/12/26',
@@ -337,11 +355,15 @@ describe('Application overview, More information needed', () => {
 
     // Assert
     const requests = screen.getByRole('region', { name: 'Requests from compliance' })
-    expect(within(requests).getByRole('heading', { name: 'We need 2 more things before we can finish our review' })).toBeDefined()
+    expect(
+      within(requests).getByRole('heading', { name: 'We need 2 more things before we can finish our review' }),
+    ).toBeDefined()
     expect(within(requests).getByText('From Nadia Karim, Ledgerline compliance · 12/12/26 at 11:30')).toBeDefined()
     expect(within(requests).getByText('2 open')).toBeDefined()
     expect(within(requests).getByText('“Please confirm Daniel Osei’s date of birth.”')).toBeDefined()
-    expect(within(requests).getByRole('link', { name: 'Go to Documents' }).getAttribute('href')).toBe('/onboarding/lambda/documents')
+    expect(within(requests).getByRole('link', { name: 'Go to Documents' }).getAttribute('href')).toBe(
+      '/onboarding/lambda/documents',
+    )
   })
 
   it('with one request answered, counts only the one left, and marks the other answered', async () => {
@@ -354,7 +376,9 @@ describe('Application overview, More information needed', () => {
 
     // Assert
     const requests = screen.getByRole('region', { name: 'Requests from compliance' })
-    expect(within(requests).getByRole('heading', { name: 'We need 1 more thing before we can finish our review' })).toBeDefined()
+    expect(
+      within(requests).getByRole('heading', { name: 'We need 1 more thing before we can finish our review' }),
+    ).toBeDefined()
     expect(within(requests).getByText('1 open')).toBeDefined()
     expect(within(within(requests).getByRole('listitem', { name: 'Documents' })).getByText('Answered')).toBeDefined()
     expect(nextSteps()[0]).toBe('Resolve 1 request from compliance. Each one links to its section.')
@@ -425,7 +449,9 @@ describe('Application overview, Rejected', () => {
     expect(within(decision).getByText('Ledgerline compliance · Decided 28/11/26')).toBeDefined()
     expect(within(decision).getByText('Final')).toBeDefined()
     expect(within(decision).getByText('We couldn’t verify the source of funds. This decision is final.')).toBeDefined()
-    expect(within(decision).getByRole('link', { name: 'Contact your onboarding team' }).getAttribute('href')).toBe('mailto:onboarding@ledgerline.io')
+    expect(within(decision).getByRole('link', { name: 'Contact your onboarding team' }).getAttribute('href')).toBe(
+      'mailto:onboarding@ledgerline.io',
+    )
   })
 
   it('is closed: every stage passed, ending Rejected, and nothing to do but view', async () => {
@@ -434,7 +460,12 @@ describe('Application overview, Rejected', () => {
 
     // Assert
     expect(screen.getByText('Closed 28/11/26')).toBeDefined()
-    expect(stagesShown().map((stage) => stage.textContent)).toEqual(['Draft20/10/26', 'Submitted04/11/26', 'In review06/11/26', 'RejectedRejected 28/11/26'])
+    expect(stagesShown().map((stage) => stage.textContent)).toEqual([
+      'Draft20/10/26',
+      'Submitted04/11/26',
+      'In review06/11/26',
+      'RejectedRejected 28/11/26',
+    ])
     expect(within(sectionCard('People')).getByRole('link', { name: 'View People' })).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Explore what you’ll get' })).toBeNull()
     expect(nextSteps()[0]).toBe('Your application is closed and can’t be edited.')

@@ -4,7 +4,12 @@ import { useId } from 'react'
 import { toast } from 'sonner'
 import { endpoints, type Application } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/web/components/alert-dialog'
 import { Button } from '@/web/components/button'
 import { useStoreSavedApplication } from './sections/use-section-save'
 import { useToggle } from '@/web/lib/use-toggle'
@@ -12,21 +17,29 @@ import { useToggle } from '@/web/lib/use-toggle'
 /** Sending it to compliance the first time, or again once compliance's requests are answered. */
 export type Sending = 'submit' | 'resubmit'
 
-type SendAction = { button: string; question: string; description: string; failure: string; send: (id: string) => Promise<Application> }
+type SendAction = {
+  button: string
+  question: string
+  description: string
+  failure: string
+  send: (id: string) => Promise<Application>
+}
 
 /** What each way of sending says, and the call it makes (canvas OnbS7Confirm). */
 const SENDING: Record<Sending, SendAction> = {
   submit: {
     button: 'Submit application',
     question: 'Submit',
-    description: 'You won’t be able to edit it while we review it. We usually reply within 2 working days and we’ll email you when there’s news.',
+    description:
+      'You won’t be able to edit it while we review it. We usually reply within 2 working days and we’ll email you when there’s news.',
     failure: 'We couldn’t submit your application. Try again.',
     send: (id) => apiClient.send(endpoints.submitApplication, undefined, { params: { id } }),
   },
   resubmit: {
     button: 'Resubmit application',
     question: 'Resubmit',
-    description: 'It goes straight back to the same reviewer, and you won’t be able to edit it while they look again. We’ll email you once the review is finished.',
+    description:
+      'It goes straight back to the same reviewer, and you won’t be able to edit it while they look again. We’ll email you once the review is finished.',
     failure: 'We couldn’t resubmit your application. Try again.',
     send: (id) => apiClient.send(endpoints.resubmitApplication, undefined, { params: { id } }),
   },
@@ -56,7 +69,12 @@ function useSendApplication(id: string, action: SendAction) {
   })
 }
 
-type SubmitDialogProps = { application: Application; action: SendAction; open: boolean; onOpenChange: (open: boolean) => void }
+type SubmitDialogProps = {
+  application: Application
+  action: SendAction
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
 
 /** Asks before sending the application to compliance (canvas OnbS7Confirm). Submitted, it opens the overview. */
 function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogProps) {
@@ -105,7 +123,12 @@ export function SubmitApplication({ application, sending = 'submit', reason, sav
           {reason}
         </span>
       )}
-      <Button disabled={reason !== undefined} focusableWhenDisabled aria-describedby={reason && reasonId} onClick={() => void saveThenAsk()}>
+      <Button
+        disabled={reason !== undefined}
+        focusableWhenDisabled
+        aria-describedby={reason && reasonId}
+        onClick={() => void saveThenAsk()}
+      >
         {SENDING[sending].button}
       </Button>
       <SubmitDialog application={application} action={SENDING[sending]} open={asking} onOpenChange={question.set} />

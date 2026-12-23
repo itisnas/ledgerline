@@ -23,7 +23,10 @@ const hasCheckDue = (application: StoredApplication, now: number) =>
 function settled(application: StoredApplication, now: number) {
   if (!hasCheckDue(application, now)) return application
 
-  const withPeopleSettled = withPeople(application, application.people.map((person) => settleIdCheck(person, now)))
+  const withPeopleSettled = withPeople(
+    application,
+    application.people.map((person) => settleIdCheck(person, now)),
+  )
 
   return withIdentity(withPeopleSettled, settledIdentity(application.identity, now))
 }

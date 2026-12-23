@@ -50,7 +50,10 @@ function StrengthMeter({ strength }: { strength: PasswordStrength | null }) {
   return (
     <div aria-hidden="true" className="flex gap-1">
       {[0, 1, 2, 3].map((segment) => (
-        <span key={segment} className={cn('h-1 flex-1 rounded-full bg-neutral-bg', segment < meter.filled && meter.tone)} />
+        <span
+          key={segment}
+          className={cn('h-1 flex-1 rounded-full bg-neutral-bg', segment < meter.filled && meter.tone)}
+        />
       ))}
     </div>
   )
@@ -151,8 +154,12 @@ export function SignUpPage() {
       </div>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
-          <form.AppField name="name">{(field) => <field.TextField label="Full name" autoComplete="name" required />}</form.AppField>
-          <form.AppField name="email">{(field) => <field.TextField label="Work email" type="email" autoComplete="email" required />}</form.AppField>
+          <form.AppField name="name">
+            {(field) => <field.TextField label="Full name" autoComplete="name" required />}
+          </form.AppField>
+          <form.AppField name="email">
+            {(field) => <field.TextField label="Work email" type="email" autoComplete="email" required />}
+          </form.AppField>
           <PhoneNumberGroup
             form={form}
             fields={{ code: 'countryCode', number: 'mobile' }}
@@ -161,12 +168,8 @@ export function SignUpPage() {
             help="We text a code here when you sign in."
             autoComplete="tel-national"
           />
-          <form.AppField name="password">
-            {() => <PasswordField />}
-          </form.AppField>
-          <form.AppField name="acceptedTerms">
-            {() => <TermsField />}
-          </form.AppField>
+          <form.AppField name="password">{() => <PasswordField />}</form.AppField>
+          <form.AppField name="acceptedTerms">{() => <TermsField />}</form.AppField>
           <p role="alert" className="form-error">
             {error && errorMessage(error)}
           </p>

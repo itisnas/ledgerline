@@ -1,4 +1,12 @@
-import { API_PREFIX, PATH_PARAM, Problem, type AnyEndpoint, type Endpoint, type Method, type PathParams } from '@/contract'
+import {
+  API_PREFIX,
+  PATH_PARAM,
+  Problem,
+  type AnyEndpoint,
+  type Endpoint,
+  type Method,
+  type PathParams,
+} from '@/contract'
 
 export class ApiError extends Error {
   readonly status: number
@@ -79,7 +87,9 @@ function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unk
   const result = endpoint.response.safeParse(json)
   if (result.success) return result.data
 
-  throw new Error(`${endpoint.method} ${endpoint.path} answered with a body its contract doesn’t allow: ${result.error.message}`)
+  throw new Error(
+    `${endpoint.method} ${endpoint.path} answered with a body its contract doesn’t allow: ${result.error.message}`,
+  )
 }
 
 // The mock backend answers from a service worker that starts with the page. Until it's listening a
@@ -113,7 +123,11 @@ export const apiClient = {
     return request(endpoint, { signal, params })
   },
   /** For POST, PUT and DELETE. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
-  send<Result, Body>(endpoint: Endpoint<Result, Body>, body: Body, options: { idempotencyKey?: string; params?: PathParams } = {}) {
+  send<Result, Body>(
+    endpoint: Endpoint<Result, Body>,
+    body: Body,
+    options: { idempotencyKey?: string; params?: PathParams } = {},
+  ) {
     return request(endpoint, { body, ...options })
   },
 }

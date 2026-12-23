@@ -42,5 +42,8 @@ export function renderApp(ui: ReactNode) {
     history: createMemoryHistory({ initialEntries: ['/e/acme'] }),
   })
 
-  return { router, ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>) }
+  return {
+    router,
+    ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>),
+  }
 }

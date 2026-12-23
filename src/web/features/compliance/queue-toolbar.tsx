@@ -40,7 +40,8 @@ type ListMenuProps = {
 
 /** A filter that picks any of a list of values; the button counts how many are picked. */
 function ListMenu({ label, options, chosen, onChoose, mark }: ListMenuProps) {
-  const toggle = (option: string, on: boolean) => onChoose(on ? [...chosen, option] : chosen.filter((value) => value !== option))
+  const toggle = (option: string, on: boolean) =>
+    onChoose(on ? [...chosen, option] : chosen.filter((value) => value !== option))
 
   return (
     <DropdownMenu>
@@ -51,7 +52,11 @@ function ListMenu({ label, options, chosen, onChoose, mark }: ListMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-48">
         {options.map((option) => (
-          <DropdownMenuCheckboxItem key={option} checked={chosen.includes(option)} onCheckedChange={(on) => toggle(option, on)}>
+          <DropdownMenuCheckboxItem
+            key={option}
+            checked={chosen.includes(option)}
+            onCheckedChange={(on) => toggle(option, on)}
+          >
             {mark?.(option)}
             {option}
           </DropdownMenuCheckboxItem>
@@ -63,7 +68,11 @@ function ListMenu({ label, options, chosen, onChoose, mark }: ListMenuProps) {
 
 const ANY_DATE = 'any'
 
-const SUBMITTED_LABEL: Record<SubmittedWithin | 'any', string> = { any: 'any date', '7': 'last 7 days', '30': 'last 30 days' }
+const SUBMITTED_LABEL: Record<SubmittedWithin | 'any', string> = {
+  any: 'any date',
+  '7': 'last 7 days',
+  '30': 'last 30 days',
+}
 
 type SubmittedMenuProps = { value: SubmittedWithin | undefined; onChoose: (value: SubmittedWithin | undefined) => void }
 
@@ -92,7 +101,8 @@ function SubmittedMenu({ value, onChoose }: SubmittedMenuProps) {
 
 /** An assignee's avatar as the table draws it; nobody is an empty dashed circle. */
 function assigneeMark(option: string, you: string) {
-  if (option === NOBODY) return <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-dashed border-control" />
+  if (option === NOBODY)
+    return <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-dashed border-control" />
 
   return <ReviewerAvatar reviewer={option} you={you} />
 }
@@ -127,7 +137,12 @@ const LIST_FILTERS: ListFilterSpec[] = [
   { key: 'type', label: 'Entity type', options: (items) => valuesOf(items, (item) => item.kind) },
   { key: 'country', label: 'Country', options: (items) => valuesOf(items, (item) => item.country), mark: countryMark },
   { key: 'risk', label: 'Risk', options: () => RiskRating.options, mark: riskMark },
-  { key: 'assignee', label: 'Assignee', options: (items) => [...valuesOf(items, (item) => item.reviewer), NOBODY], mark: assigneeMark },
+  {
+    key: 'assignee',
+    label: 'Assignee',
+    options: (items) => [...valuesOf(items, (item) => item.reviewer), NOBODY],
+    mark: assigneeMark,
+  },
 ]
 
 /** The queue's search, filters and the count they leave (canvas CmpQueue). */

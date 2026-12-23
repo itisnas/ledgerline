@@ -59,7 +59,11 @@ export function useOpenNext(application: Application, section: SectionName) {
  * The footer buttons: save, then go to the overview, or on to what comes next. `next` decides whether the page may
  * move on (People checks its ownership; a form section submits its form) and opens the next page if so.
  */
-export function useLeaveAfterSaving(application: Application, save: SectionSave, next: (saved: Application) => Promise<void> | void): SectionLeave {
+export function useLeaveAfterSaving(
+  application: Application,
+  save: SectionSave,
+  next: (saved: Application) => Promise<void> | void,
+): SectionLeave {
   const navigate = useNavigate()
   const [busy, busyState] = useToggle()
 
@@ -75,7 +79,8 @@ export function useLeaveAfterSaving(application: Application, save: SectionSave,
   }
 
   // Just saved, so there is nothing for the leave dialog to ask about.
-  const openOverview = () => navigate({ to: '/onboarding/$appId', params: { appId: application.id }, ignoreBlocker: true })
+  const openOverview = () =>
+    navigate({ to: '/onboarding/$appId', params: { appId: application.id }, ignoreBlocker: true })
 
   return { busy, toOverview: () => saveThen(openOverview), toNextSection: () => saveThen(next) }
 }
@@ -85,7 +90,10 @@ export function useLeaveAfterSaving(application: Application, save: SectionSave,
  * the one the API runs. "Save and continue" submits it, so the page moves on only once the rule passes;
  * until then the form says what each field needs, and the summary lists it all.
  */
-export function useSectionForm<Answers, Field extends string>(application: Application, rules: SectionRules<Answers, Field>) {
+export function useSectionForm<Answers, Field extends string>(
+  application: Application,
+  rules: SectionRules<Answers, Field>,
+) {
   const openNext = useOpenNext(application, rules.section)
   const summaryRef = useRef<HTMLElement>(null)
   const form = useAppForm({

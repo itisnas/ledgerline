@@ -135,11 +135,17 @@ function InfoBanner({ children }: { children: ReactNode }) {
 /** With compliance, waiting for an analyst (canvas OnbSubmitted). */
 function SubmittedOverview({ application }: OverviewProps) {
   const submittedAt = formatDayAndTime(required(application.submittedAt, 'submit date'))
-  const view: OverviewView = { when: `Submitted ${submittedAt}`, stages: submittedStages(application), nextSteps: SUBMITTED_NEXT_STEPS, explore: true }
+  const view: OverviewView = {
+    when: `Submitted ${submittedAt}`,
+    stages: submittedStages(application),
+    nextSteps: SUBMITTED_NEXT_STEPS,
+    explore: true,
+  }
 
   const received = (
     <InfoBanner>
-      We’ve received your application. A compliance analyst will pick it up shortly, and we’ll email you when there’s news. Submitted {submittedAt}.
+      We’ve received your application. A compliance analyst will pick it up shortly, and we’ll email you when there’s
+      news. Submitted {submittedAt}.
     </InfoBanner>
   )
 
@@ -149,11 +155,17 @@ function SubmittedOverview({ application }: OverviewProps) {
 /** A reviewer is checking it (canvas OnbReview). */
 function InReviewOverview({ application }: OverviewProps) {
   const submittedOn = formatDate(required(application.submittedAt, 'submit date'))
-  const view: OverviewView = { when: `Submitted ${submittedOn}`, stages: reviewStages(application), nextSteps: reviewNextSteps(application), explore: true }
+  const view: OverviewView = {
+    when: `Submitted ${submittedOn}`,
+    stages: reviewStages(application),
+    nextSteps: reviewNextSteps(application),
+    explore: true,
+  }
 
   const reviewing = (
     <InfoBanner>
-      We’re reviewing your application. We’ll email you when there’s news. Submitted {submittedOn} · in review for {plural(reviewDay(application), 'working day')}.
+      We’re reviewing your application. We’ll email you when there’s news. Submitted {submittedOn} · in review for{' '}
+      {plural(reviewDay(application), 'working day')}.
     </InfoBanner>
   )
 

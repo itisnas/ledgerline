@@ -75,7 +75,9 @@ describe('People', () => {
     expect(kenji.getByText('Verified')).toBeDefined()
     expect(within(card('Ben Adeyemi')).getByText('—')).toBeDefined()
     expect(screen.getByText('100% of 100%')).toBeDefined()
-    expect(screen.getByText('Kenji Mori 60% · Amara Kowalski 40%. Add anyone who owns or controls 25% or more.')).toBeDefined()
+    expect(
+      screen.getByText('Kenji Mori 60% · Amara Kowalski 40%. Add anyone who owns or controls 25% or more.'),
+    ).toBeDefined()
   })
 
   it('sends Ben his ID check link; it is verified once he finishes', { timeout: 10_000 }, async () => {
@@ -84,7 +86,9 @@ describe('People', () => {
     await openSection()
 
     // Act
-    await userEvent.click(within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }))
+    await userEvent.click(
+      within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }),
+    )
     await within(card('Ben Adeyemi')).findByText('Link sent')
     vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
 
@@ -126,7 +130,9 @@ describe('People', () => {
 
     // Assert
     expect(screen.getByText('110% of 100%')).toBeDefined()
-    const warning = screen.getByText('Ownership adds up to 110%. Check Kenji Mori’s and Amara Kowalski’s shares, then save.')
+    const warning = screen.getByText(
+      'Ownership adds up to 110%. Check Kenji Mori’s and Amara Kowalski’s shares, then save.',
+    )
     expect(document.activeElement).toBe(warning)
     expect(screen.queryByText(/^Page at/)).toBeNull()
   })
@@ -190,7 +196,11 @@ describe('People', () => {
 
     // Act
     await openMenuItem('Ben Adeyemi', 'Remove')
-    await userEvent.click(within(await screen.findByRole('alertdialog', { name: 'Remove Ben Adeyemi?' })).getByRole('button', { name: 'Remove' }))
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog', { name: 'Remove Ben Adeyemi?' })).getByRole('button', {
+        name: 'Remove',
+      }),
+    )
 
     // Assert
     await vi.waitFor(() => expect(screen.queryByRole('article', { name: 'Ben Adeyemi' })).toBeNull())
@@ -229,11 +239,17 @@ describe('People', () => {
 
   it('a link that can’t be sent says so', async () => {
     // Arrange
-    server.use(http.post(api('/applications/:id/people/:personId/id-check'), () => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })))
+    server.use(
+      http.post(api('/applications/:id/people/:personId/id-check'), () =>
+        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
+      ),
+    )
     await openSection()
 
     // Act
-    await userEvent.click(within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }))
+    await userEvent.click(
+      within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }),
+    )
 
     // Assert
     expect(await screen.findByText('We couldn’t send the link. Try again.')).toBeDefined()

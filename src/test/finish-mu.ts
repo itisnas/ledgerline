@@ -12,7 +12,14 @@ export async function finishMuSections() {
 
   await apiClient.send(
     endpoints.saveCompanyDetails,
-    { country: 'United Kingdom', source: 'Companies House', companyNumber: '14829377', tradingName: 'Mu Trading', phoneCode: '+44', phoneNumber: '113 496 0712' },
+    {
+      country: 'United Kingdom',
+      source: 'Companies House',
+      companyNumber: '14829377',
+      tradingName: 'Mu Trading',
+      phoneCode: '+44',
+      phoneNumber: '113 496 0712',
+    },
     params,
   )
 

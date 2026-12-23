@@ -28,7 +28,12 @@ function startOn(path: string, backend: Promise<void>) {
   waitForBackend(backend)
 
   const queryClient = createQueryClient()
-  const router = createRouter({ routeTree, context: { queryClient }, ...PENDING_VIEWS, history: createMemoryHistory({ initialEntries: [path] }) })
+  const router = createRouter({
+    routeTree,
+    context: { queryClient },
+    ...PENDING_VIEWS,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  })
 
   render(
     <StrictMode>
@@ -166,7 +171,9 @@ describe('the first moments after a refresh, before the mock backend answers', (
     startOn('/e/acme/payments', Promise.resolve())
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Switch entity, current: Acme Corp, Administrator' })).toBeDefined()
+    expect(
+      await screen.findByRole('button', { name: 'Switch entity, current: Acme Corp, Administrator' }),
+    ).toBeDefined()
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
   })

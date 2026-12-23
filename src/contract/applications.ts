@@ -9,7 +9,14 @@ import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared'
 export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
 export type SectionStatus = z.infer<typeof SectionStatus>
 
-export const ApplicationStatus = z.enum(['Draft', 'Submitted', 'In review', 'More information needed', 'Approved', 'Rejected'])
+export const ApplicationStatus = z.enum([
+  'Draft',
+  'Submitted',
+  'In review',
+  'More information needed',
+  'Approved',
+  'Rejected',
+])
 export type ApplicationStatus = z.infer<typeof ApplicationStatus>
 
 export const EntityKind = z
@@ -30,7 +37,10 @@ const ApplicationSection = z.object({ name: SectionName, status: SectionStatus }
 export type ApplicationSection = z.infer<typeof ApplicationSection>
 
 const InfoRequest = z
-  .object({ section: SectionName, message: z.string().describe('In the compliance team’s words, shown to the client.') })
+  .object({
+    section: SectionName,
+    message: z.string().describe('In the compliance team’s words, shown to the client.'),
+  })
   .describe('Something compliance sent back. Open until the client resubmits.')
 
 const Contact = z.object({ name: z.string(), email: z.email(), phone: z.string() })

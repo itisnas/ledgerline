@@ -17,7 +17,10 @@ const getActivity = () => apiClient.get(endpoints.activity)
 describe('GET /activity', () => {
   it('needs a signed-in user', async () => {
     // Act
-    const error = await getActivity().then(() => undefined, (e: ApiError) => e)
+    const error = await getActivity().then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
 
     // Assert
     expect(error?.status).toBe(401)
@@ -32,7 +35,15 @@ describe('GET /activity', () => {
 
     // Assert
     expect(events).toHaveLength(8)
-    expect(events[0]).toMatchObject({ entityName: 'Acme Corp', message: 'Payment PAY-10477 failed · Beneficiary account closed' })
-    expect(events.map((e) => e.at)).toEqual(events.map((e) => e.at).toSorted().toReversed())
+    expect(events[0]).toMatchObject({
+      entityName: 'Acme Corp',
+      message: 'Payment PAY-10477 failed · Beneficiary account closed',
+    })
+    expect(events.map((e) => e.at)).toEqual(
+      events
+        .map((e) => e.at)
+        .toSorted()
+        .toReversed(),
+    )
   })
 })

@@ -15,7 +15,9 @@ export function uploadProblem(file: UploadedFile): string | undefined {
 }
 
 /** Each file that can't be kept, named by its field, and why. */
-export function fileProblems<Field extends string>(files: { field: Field; file?: UploadedFile }[]): FieldProblem<Field>[] {
+export function fileProblems<Field extends string>(
+  files: { field: Field; file?: UploadedFile }[],
+): FieldProblem<Field>[] {
   return files.flatMap(({ field, file }) => {
     const message = file && uploadProblem(file)
 

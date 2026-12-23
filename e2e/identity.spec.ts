@@ -15,7 +15,9 @@ async function chooseFile(page: Page, name: string) {
   await (await chooser).setFiles({ name, mimeType: 'image/jpeg', buffer: Buffer.from('a photo of a licence') })
 }
 
-test('Andrew uploads the back of his licence, takes his selfie and submits: his identity is verified moments later', async ({ page }) => {
+test('Andrew uploads the back of his licence, takes his selfie and submits: his identity is verified moments later', async ({
+  page,
+}) => {
   // Arrange
   await page.goto('/onboarding/mu/verify-identity')
   await demoSetting(page, 'Fast (5×)')

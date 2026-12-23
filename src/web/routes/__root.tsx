@@ -36,7 +36,8 @@ function RootLoading() {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Critical data: the session decides the shell, so it is in cache before the first frame.
   beforeLoad: async ({ context, location }) => {
-    if (!PUBLIC_PATHS.includes(location.pathname)) await redirectOn401(context.queryClient.ensureQueryData(meQuery()), '/sign-in')
+    if (!PUBLIC_PATHS.includes(location.pathname))
+      await redirectOn401(context.queryClient.ensureQueryData(meQuery()), '/sign-in')
   },
   pendingComponent: RootLoading,
   // No minimum: the starting shell is the shell itself, so going as soon as it's ready can't flicker.

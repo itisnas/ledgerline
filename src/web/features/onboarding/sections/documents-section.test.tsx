@@ -56,11 +56,17 @@ describe('Documents', () => {
     await openSection()
 
     // Assert
-    expect(within(row('Certificate of incorporation')).getByLabelText('Upload certificate of incorporation')).toBeDefined()
-    expect(within(row('Proof of address, dated in the last 3 months')).getByLabelText('Upload proof of address')).toBeDefined()
+    expect(
+      within(row('Certificate of incorporation')).getByLabelText('Upload certificate of incorporation'),
+    ).toBeDefined()
+    expect(
+      within(row('Proof of address, dated in the last 3 months')).getByLabelText('Upload proof of address'),
+    ).toBeDefined()
     expect(within(row('Ownership chart')).getByLabelText('Upload ownership chart')).toBeDefined()
     expect(within(row('Business bank statement')).getByLabelText('Upload business bank statement')).toBeDefined()
-    expect(within(row('Regulatory licence')).getByText('Only needed for fintechs. Not needed for Mu Trading.')).toBeDefined()
+    expect(
+      within(row('Regulatory licence')).getByText('Only needed for fintechs. Not needed for Mu Trading.'),
+    ).toBeDefined()
     expect(within(row('Regulatory licence')).getByText('Not needed')).toBeDefined()
   })
 
@@ -87,7 +93,10 @@ describe('Documents', () => {
     const proof = () => row('Proof of address, dated in the last 3 months')
 
     // Act
-    await userEvent.upload(within(proof()).getByLabelText('Upload proof of address'), fileOf('utility-bill-nov-2026.pdf'))
+    await userEvent.upload(
+      within(proof()).getByLabelText('Upload proof of address'),
+      fileOf('utility-bill-nov-2026.pdf'),
+    )
 
     // Assert
     expect(within(proof()).getByRole('progressbar', { name: 'Uploading utility-bill-nov-2026.pdf' })).toBeDefined()
@@ -95,7 +104,9 @@ describe('Documents', () => {
     expect(within(proof()).getByRole('button', { name: 'Cancel upload' })).toBe(document.activeElement)
     expect(await within(proof()).findByText('Uploaded', undefined, UPLOADED)).toBeDefined()
     expect(within(proof()).getByRole('status').textContent).toBe('utility-bill-nov-2026.pdf uploaded')
-    expect(within(proof()).getByRole('button', { name: 'Remove utility-bill-nov-2026.pdf' })).toBe(document.activeElement)
+    expect(within(proof()).getByRole('button', { name: 'Remove utility-bill-nov-2026.pdf' })).toBe(
+      document.activeElement,
+    )
     expect(within(proof()).getByText(/^utility-bill-nov-2026\.pdf · 2 KB · uploaded \d\d\/\d\d\/\d\d$/)).toBeDefined()
     expect(within(proof()).getByRole('button', { name: 'Remove utility-bill-nov-2026.pdf' })).toBeDefined()
   })
@@ -121,7 +132,10 @@ describe('Documents', () => {
     await openSection()
 
     // Act
-    await user.upload(screen.getByLabelText('Upload business bank statement'), fileOf('statement.docx', 'application/msword'))
+    await user.upload(
+      screen.getByLabelText('Upload business bank statement'),
+      fileOf('statement.docx', 'application/msword'),
+    )
 
     // Assert
     expect(within(row('Business bank statement')).getByText('Upload a JPG, PNG or PDF')).toBeDefined()
@@ -143,7 +157,11 @@ describe('Documents', () => {
 
   it('says when a change couldn’t be saved', async () => {
     // Arrange
-    server.use(http.put(api('/applications/:id/sections/documents'), () => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })))
+    server.use(
+      http.put(api('/applications/:id/sections/documents'), () =>
+        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
+      ),
+    )
     await openSection('lambda')
 
     // Act

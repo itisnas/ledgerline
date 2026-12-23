@@ -53,7 +53,9 @@ describe('Role in this entity', () => {
 
   it('if the settings fail to load, no role is shown as selected', async () => {
     // Arrange
-    server.use(http.get(api('/__demo/settings'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+    server.use(
+      http.get(api('/__demo/settings'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })),
+    )
 
     // Act
     renderApp(<RoleControl entity={acme} />)

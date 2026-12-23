@@ -34,9 +34,11 @@ export type ListFilter = 'type' | 'country' | 'risk' | 'assignee'
 const matchesText = (item: QueueItem, q: string | undefined) =>
   !q || `${item.entityName} ${item.reference}`.toLowerCase().includes(q.trim().toLowerCase())
 
-const allows = (chosen: string[] | undefined, value: string | undefined) => !chosen?.length || chosen.includes(value ?? '')
+const allows = (chosen: string[] | undefined, value: string | undefined) =>
+  !chosen?.length || chosen.includes(value ?? '')
 
-const submittedWithin = (item: QueueItem, days: SubmittedWithin | undefined, now: Date) => !days || withinDays(item.submittedAt, Number(days), now)
+const submittedWithin = (item: QueueItem, days: SubmittedWithin | undefined, now: Date) =>
+  !days || withinDays(item.submittedAt, Number(days), now)
 
 /** Whether the case passes the search and every filter; the tab is apart. */
 export function matchesSearch(item: QueueItem, search: QueueSearch, now = new Date()) {

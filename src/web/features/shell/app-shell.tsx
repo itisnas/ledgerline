@@ -72,7 +72,9 @@ function Shell({ inConsole, entity, entityId, card, crumbs, trail, loading, chil
             >
               {children}
             </main>
-            <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">Portfolio recreation. All data is fictional.</footer>
+            <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">
+              Portfolio recreation. All data is fictional.
+            </footer>
           </ActionBarHost>
         </div>
       </div>
@@ -89,7 +91,11 @@ function entitiesCaption(entities: Entity[]) {
 }
 
 /** The entity card from what's known: the entity's name and role, nothing while only its id is, or across all of them, how many. */
-function cardOf(entity: ShellEntity | undefined, entityId: string | undefined, entities: Entity[] | undefined): Card | undefined {
+function cardOf(
+  entity: ShellEntity | undefined,
+  entityId: string | undefined,
+  entities: Entity[] | undefined,
+): Card | undefined {
   if (entity) return { name: entity.name, caption: entity.role }
   if (entityId) return undefined
 
@@ -103,7 +109,13 @@ export function AppShell({ entity, children }: { entity?: ShellEntity; children:
   const card = cardOf(entity, entity?.id, entities)
 
   return (
-    <Shell entity={entity} entityId={entity?.id} card={card} crumbs={breadcrumbFor(entity, title, trail, parent)} trail={trail}>
+    <Shell
+      entity={entity}
+      entityId={entity?.id}
+      card={card}
+      crumbs={breadcrumbFor(entity, title, trail, parent)}
+      trail={trail}
+    >
       {children}
     </Shell>
   )

@@ -15,7 +15,9 @@ async function switchFromAvatarMenu(page: Page, to: 'Switch to Compliance consol
   await page.getByRole('menuitem', { name: to }).click()
 }
 
-test('Nadia’s sign-in opens the Compliance console: its own sidebar, and a top bar that says it is internal', async ({ page }) => {
+test('Nadia’s sign-in opens the Compliance console: its own sidebar, and a top bar that says it is internal', async ({
+  page,
+}) => {
   // Arrange
   await page.goto('/sign-in')
 
@@ -30,7 +32,8 @@ test('Nadia’s sign-in opens the Compliance console: its own sidebar, and a top
   await expect(page.getByText('Internal · Ledgerline staff only')).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Main' })
   await expect(nav.getByText('Compliance', { exact: true })).toBeVisible()
-  for (const [name, text] of CONSOLE_ITEMS) await expect(nav.getByRole('link', { name: new RegExp(`^${name}( \\d+)?$`) })).toHaveText(text)
+  for (const [name, text] of CONSOLE_ITEMS)
+    await expect(nav.getByRole('link', { name: new RegExp(`^${name}( \\d+)?$`) })).toHaveText(text)
   await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('button', { name: /Switch entity/ })).toHaveCount(0)
 })

@@ -9,7 +9,12 @@ import {
 } from '@/web/components/ui/dropdown-menu'
 import { cn } from '@/web/lib/utils'
 
-export { DropdownMenu, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuTrigger } from '@/web/components/ui/dropdown-menu'
+export {
+  DropdownMenu,
+  DropdownMenuGroup,
+  DropdownMenuRadioGroup,
+  DropdownMenuTrigger,
+} from '@/web/components/ui/dropdown-menu'
 
 /** shadcn's menu in the board's look: a bordered 12px card with 32px rows. */
 export function DropdownMenuContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {

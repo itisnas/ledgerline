@@ -23,7 +23,10 @@ afterEach(() => {
 })
 beforeEach(() => reset())
 
-const loaded = () => screen.findByRole('heading', { level: 1, name: 'Applications' }).then(() => screen.findByRole('table', { name: 'Closed' }))
+const loaded = () =>
+  screen
+    .findByRole('heading', { level: 1, name: 'Applications' })
+    .then(() => screen.findByRole('table', { name: 'Closed' }))
 const card = (name: string) => screen.getByRole('article', { name })
 const closedRow = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
 
@@ -50,7 +53,12 @@ describe('Applications', () => {
 
     // Assert
     const summary = within(screen.getByRole('list', { name: 'Summary' })).getAllByRole('listitem')
-    expect(summary.map((item) => item.textContent)).toEqual(['1 needs you', '1 in progress', '1 with compliance', '· 4 closed'])
+    expect(summary.map((item) => item.textContent)).toEqual([
+      '1 needs you',
+      '1 in progress',
+      '1 with compliance',
+      '· 4 closed',
+    ])
   })
 
   it('puts the application waiting on Andrew first, whatever order they arrive in', async () => {
@@ -112,7 +120,11 @@ describe('Applications', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
-    const answers = { document: 'Passport', front: { name: 'passport.jpg', size: 1000 }, selfieAt: '2026-12-15T09:59:00Z' } as const
+    const answers = {
+      document: 'Passport',
+      front: { name: 'passport.jpg', size: 1000 },
+      selfieAt: '2026-12-15T09:59:00Z',
+    } as const
     await apiClient.send(endpoints.saveIdentity, answers, { params: { id: 'mu' } })
     await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: 'mu' } })
     vi.setSystemTime(Date.now() + 15_000)
@@ -143,7 +155,9 @@ describe('Applications', () => {
     // Assert
     const kappa = card('Kappa Logistics')
     expect(within(kappa).getByText('Nothing for you to do')).toBeDefined()
-    expect(within(kappa).getByText('Nadia Karim is reviewing it. This is taking longer than the usual 2 working days.')).toBeDefined()
+    expect(
+      within(kappa).getByText('Nadia Karim is reviewing it. This is taking longer than the usual 2 working days.'),
+    ).toBeDefined()
     expect(within(kappa).getByText('ID checks · all verified')).toBeDefined()
   })
 
@@ -155,7 +169,9 @@ describe('Applications', () => {
     expect(within(closedRow('Theta Group')).getByText('Approved')).toBeDefined()
     expect(within(closedRow('Theta Group')).getByText('Live since 02/11/26')).toBeDefined()
     expect(within(closedRow('Nu Ventures')).getByText('Rejected')).toBeDefined()
-    expect(within(closedRow('Nu Ventures')).getByText('We couldn’t verify the source of funds. This decision is final.')).toBeDefined()
+    expect(
+      within(closedRow('Nu Ventures')).getByText('We couldn’t verify the source of funds. This decision is final.'),
+    ).toBeDefined()
   })
 
   it('an approved one opens its entity’s dashboard', async () => {
@@ -192,7 +208,9 @@ describe('Applications', () => {
   it('with nothing open, it says so and offers a new entity', async () => {
     // Arrange: only decided applications.
     await signInAs(DEMO_EMAIL.andrew)
-    const decided = (await apiClient.get(endpoints.applications)).filter((a) => a.status === 'Approved' || a.status === 'Rejected')
+    const decided = (await apiClient.get(endpoints.applications)).filter(
+      (a) => a.status === 'Approved' || a.status === 'Rejected',
+    )
     server.use(http.get(api(endpoints.applications.path), () => HttpResponse.json(decided)))
 
     // Act

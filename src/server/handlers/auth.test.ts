@@ -14,7 +14,11 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const failure = (request: Promise<unknown>) => request.then(() => undefined, (e: ApiError) => e)
+const failure = (request: Promise<unknown>) =>
+  request.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 const signIn = (email: string, password: string) => signInRequest({ email, password })
 
 describe('sign in', () => {

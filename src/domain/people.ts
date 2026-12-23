@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { OWNER_MIN_PERCENT, PersonRole, type ApplicationPerson, type PersonDetails, type SectionStatus } from '@/contract'
+import {
+  OWNER_MIN_PERCENT,
+  PersonRole,
+  type ApplicationPerson,
+  type PersonDetails,
+  type SectionStatus,
+} from '@/contract'
 import type { FieldProblem } from './field-problem'
 
 export type PersonField = keyof PersonDetails
@@ -24,10 +30,18 @@ function holdsOwnersShare({ ownership }: PersonDetails) {
 /** Every rule a person's details must meet, in the order the drawer asks them. */
 const CHECKS: Check[] = [
   { field: 'roles', message: 'Choose at least one role', fails: (d) => d.roles.length === 0 },
-  { field: 'ownership', message: `Enter the share they own, from ${OWNER_MIN_PERCENT}% to 100%`, fails: (d) => isOwner(d) && !holdsOwnersShare(d) },
+  {
+    field: 'ownership',
+    message: `Enter the share they own, from ${OWNER_MIN_PERCENT}% to 100%`,
+    fails: (d) => isOwner(d) && !holdsOwnersShare(d),
+  },
   { field: 'firstName', message: 'Enter their first name', fails: (d) => isBlank(d.firstName) },
   { field: 'lastName', message: 'Enter their last name', fails: (d) => isBlank(d.lastName) },
-  { field: 'dateOfBirth', message: 'Enter their date of birth, which must be in the past', fails: (d) => !isPastDate(d.dateOfBirth) },
+  {
+    field: 'dateOfBirth',
+    message: 'Enter their date of birth, which must be in the past',
+    fails: (d) => !isPastDate(d.dateOfBirth),
+  },
   { field: 'nationality', message: 'Choose their nationality', fails: (d) => !d.nationality },
   { field: 'email', message: 'Enter an email address, like name@example.com', fails: (d) => !isEmail(d.email) },
   { field: 'mobileNumber', message: 'Enter their mobile number', fails: (d) => isBlank(d.mobileNumber) },

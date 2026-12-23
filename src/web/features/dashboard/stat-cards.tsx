@@ -39,7 +39,8 @@ const CARDS: CardSpec[] = [
     filter: 'in-review',
     label: 'In compliance review',
     // An application in review is unchanged since it was submitted, so its last update is the submission.
-    caption: (counted) => counted.map((e) => `${e.name} · ${plural(workingDaysSince(e.updatedAt), 'working day')}`).join(', '),
+    caption: (counted) =>
+      counted.map((e) => `${e.name} · ${plural(workingDaysSince(e.updatedAt), 'working day')}`).join(', '),
   },
   {
     filter: 'action-required',
@@ -63,14 +64,14 @@ function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolea
       <span className="flex h-5.5 items-center justify-between text-caption font-medium text-ink-muted">
         {card.label}
         {/* The card's label already says this; the badge only draws the eye. */}
-        {card.badge && counted.length > 0 && <span aria-hidden="true"><StatusBadge status={card.badge} /></span>}
+        {card.badge && counted.length > 0 && (
+          <span aria-hidden="true">
+            <StatusBadge status={card.badge} />
+          </span>
+        )}
       </span>
-      <span className="stat-value">
-        {counted.length}
-      </span>
-      <span className="h-4 truncate text-caption text-ink-muted">
-        {card.caption(counted)}
-      </span>
+      <span className="stat-value">{counted.length}</span>
+      <span className="h-4 truncate text-caption text-ink-muted">{card.caption(counted)}</span>
     </button>
   )
 }
@@ -81,7 +82,14 @@ export function StatCards({ filter, onFilter }: StatCardsProps) {
   return (
     <div className="grid grid-cols-4 gap-4">
       {CARDS.map((card) => (
-        <Panel key={card.filter} label={card.label} className="h-30" skeleton={<StatCardSkeleton />} what="this count" onRetry={reset}>
+        <Panel
+          key={card.filter}
+          label={card.label}
+          className="h-30"
+          skeleton={<StatCardSkeleton />}
+          what="this count"
+          onRetry={reset}
+        >
           <StatCard
             card={card}
             pressed={filter === card.filter}

@@ -18,7 +18,12 @@ export function formatDate(iso: string) {
   return dateFormat.format(new Date(iso))
 }
 
-const fullDateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/London' })
+const fullDateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Europe/London',
+})
 
 /** A date with its full year, e.g. "03/03/2021", as the canvas writes a company's incorporation. */
 export function formatFullDate(iso: string) {
@@ -26,7 +31,12 @@ export function formatFullDate(iso: string) {
 }
 
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'Europe/London' })
-const longDateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })
+const longDateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/London',
+})
 
 /** The day written out, e.g. "Tuesday 15 December 2026", as the console's overview heads its page. */
 export function formatLongDate(when: Date) {

@@ -52,7 +52,11 @@ export function ApplicationsPage() {
 
   return (
     <>
-      <PageHeader title="Applications" subtitle={<Summary open={open} closedCount={closed.length} />} actions={<NewEntityButton variant="primary" />} />
+      <PageHeader
+        title="Applications"
+        subtitle={<Summary open={open} closedCount={closed.length} />}
+        actions={<NewEntityButton variant="primary" />}
+      />
       <section aria-labelledby="in-progress" className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-section font-semibold">
           <span id="in-progress">In progress</span>

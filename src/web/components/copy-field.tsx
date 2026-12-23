@@ -25,9 +25,7 @@ export function CopyField({ value, label, className }: { value: string; label: s
         onClick={() => navigator.clipboard.writeText(value).then(copiedMark.on)}
         className="group inline-flex items-center gap-1.5 rounded-sm"
       >
-        <span className="font-mono text-[12.5px] leading-4.5">
-          {value}
-        </span>
+        <span className="font-mono text-[12.5px] leading-4.5">{value}</span>
         <Icon
           aria-hidden="true"
           className={cn('size-3.5', copied ? 'text-success' : 'text-ink-muted group-hover:text-ink')}

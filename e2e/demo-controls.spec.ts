@@ -11,7 +11,10 @@ test('the role in this entity is stored and survives a refresh', async ({ page }
   await page.goto('/e/acme/payments')
   const sheet = await openDemoControls(page)
   const roles = sheet.getByRole('group', { name: 'Role in Acme Corp' })
-  await expect(roles.getByRole('button', { name: 'Administrator', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(roles.getByRole('button', { name: 'Administrator', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 
   // Act
   await roles.getByRole('button', { name: 'Viewer', exact: true }).click()

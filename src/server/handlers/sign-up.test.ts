@@ -13,7 +13,11 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-const failure = (request: Promise<unknown>) => request.then(() => undefined, (e: ApiError) => e)
+const failure = (request: Promise<unknown>) =>
+  request.then(
+    () => undefined,
+    (e: ApiError) => e,
+  )
 
 const SAM: SignUpRequest = {
   name: 'Sam Patel',
@@ -106,11 +110,18 @@ describe('verify email', () => {
     const me = await verifyEmail('123456')
 
     // Assert
-    expect(me).toMatchObject({ name: 'Priya Shah', email: 'priya@example.com', phone: '+44 7700 900318', kind: 'client' })
+    expect(me).toMatchObject({
+      name: 'Priya Shah',
+      email: 'priya@example.com',
+      phone: '+44 7700 900318',
+      kind: 'client',
+    })
     const entities = await apiClient.get(endpoints.entities)
     expect(entities.map((e) => [e.name, e.status, e.sectionsComplete])).toEqual([['Priya’s business', 'Draft', 0]])
     const applications = await apiClient.get(endpoints.applications)
-    expect(applications.map((a) => [a.id, a.entityName, a.status])).toEqual([[entities[0].id, 'Priya’s business', 'Draft']])
+    expect(applications.map((a) => [a.id, a.entityName, a.status])).toEqual([
+      [entities[0].id, 'Priya’s business', 'Draft'],
+    ])
   })
 
   it('their email then has an account', async () => {

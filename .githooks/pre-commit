@@ -1,0 +1,16 @@
+#!/bin/sh
+# Formats the files being committed with Prettier, then stages the result, so every commit is formatted.
+# Stops the commit if Prettier fails, or if a file has changes left unstaged, which staging it whole would sweep in.
+set -e
+
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+
+if ! git diff --quiet -- $files; then
+  echo "pre-commit: stage or stash the rest of these files' changes first, so formatting doesn't commit them:"
+  git diff --name-only -- $files
+  exit 1
+fi
+
+echo "$files" | xargs pnpm exec prettier --write --ignore-unknown --log-level warn
+echo "$files" | xargs git add

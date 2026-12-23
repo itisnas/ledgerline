@@ -91,7 +91,11 @@ export function RequestsCard({ application }: { application: Application }) {
             <li key={request.section} aria-label={request.section}>
               <NoteRow icon={icon} title={request.section} text={`“${request.message}”`}>
                 {!open.includes(request) && <ToneBadge tone="success">Answered</ToneBadge>}
-                <Link to="/onboarding/$appId/$step" params={{ appId: application.id, step }} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+                <Link
+                  to="/onboarding/$appId/$step"
+                  params={{ appId: application.id, step }}
+                  className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                >
                   Go to {request.section}
                 </Link>
               </NoteRow>
@@ -115,7 +119,10 @@ export function DecisionCard({ application }: { application: Application }) {
       badge={<ToneBadge tone="danger">Final</ToneBadge>}
     >
       <NoteRow icon={FileText} title="Reason" text={required(application.rejectionReason, 'rejection reason')}>
-        <a href={`mailto:${application.contact.email}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+        <a
+          href={`mailto:${application.contact.email}`}
+          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+        >
           Contact your onboarding team
         </a>
       </NoteRow>

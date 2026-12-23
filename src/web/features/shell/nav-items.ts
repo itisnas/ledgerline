@@ -49,7 +49,12 @@ export function entityItems(entityId: string): NavItem[] {
     { label: 'Dashboard', icon: LayoutDashboard, link: linkOptions({ to: '/e/$entityId', params }), exact: true },
     { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/e/$entityId/accounts', params }) },
     { label: 'Payments', icon: ArrowUpRight, link: linkOptions({ to: '/e/$entityId/payments', params }) },
-    { label: 'Approvals', icon: CheckCheck, link: linkOptions({ to: '/e/$entityId/approvals', params }), count: APPROVALS[entityId] },
+    {
+      label: 'Approvals',
+      icon: CheckCheck,
+      link: linkOptions({ to: '/e/$entityId/approvals', params }),
+      count: APPROVALS[entityId],
+    },
     { label: 'Trades', icon: ArrowLeftRight, link: linkOptions({ to: '/e/$entityId/trades', params }) },
     { label: 'Transactions', icon: List, link: linkOptions({ to: '/e/$entityId/transactions', params }) },
     { label: 'Bills', icon: Receipt, link: linkOptions({ to: '/e/$entityId/bills', params }) },
@@ -62,8 +67,18 @@ export function entityItems(entityId: string): NavItem[] {
 /** The Compliance console's sidebar (spec: Compliance shell; canvas Sidebar, compliance level). */
 export const CONSOLE_ITEMS: NavItem[] = [
   { label: 'Overview', icon: LayoutDashboard, link: linkOptions({ to: '/compliance' }), exact: true },
-  { label: 'Applications', icon: ClipboardList, link: linkOptions({ to: '/compliance/applications' }), count: UNASSIGNED_APPLICATIONS },
-  { label: 'Sub-account requests', icon: GitBranch, link: linkOptions({ to: '/compliance/requests' }), count: PENDING_REQUESTS },
+  {
+    label: 'Applications',
+    icon: ClipboardList,
+    link: linkOptions({ to: '/compliance/applications' }),
+    count: UNASSIGNED_APPLICATIONS,
+  },
+  {
+    label: 'Sub-account requests',
+    icon: GitBranch,
+    link: linkOptions({ to: '/compliance/requests' }),
+    count: PENDING_REQUESTS,
+  },
   { label: 'Screening', icon: SearchAlert, link: linkOptions({ to: '/compliance/screening' }) },
   { label: 'Audit log', icon: Clock, link: linkOptions({ to: '/compliance/audit' }) },
 ]

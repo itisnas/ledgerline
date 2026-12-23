@@ -38,7 +38,19 @@ type TextAnswerProps = TextAnswerLook & {
   onChange: (value: string) => void
 }
 
-export function TextAnswer({ field, label, help, error, value, onChange, mono, type = 'text', readOnly, autoComplete, className }: TextAnswerProps) {
+export function TextAnswer({
+  field,
+  label,
+  help,
+  error,
+  value,
+  onChange,
+  mono,
+  type = 'text',
+  readOnly,
+  autoComplete,
+  className,
+}: TextAnswerProps) {
   const id = fieldId(field)
 
   return (
@@ -75,8 +87,17 @@ export function ChoiceField({ label, options }: { label: string; options: readon
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select items={options.map((option) => ({ value: option, label: option }))} value={value ?? null} onValueChange={(v) => v && onChange(v)}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, undefined, error)}>
+      <Select
+        items={options.map((option) => ({ value: option, label: option }))}
+        value={value ?? null}
+        onValueChange={(v) => v && onChange(v)}
+      >
+        <SelectTrigger
+          id={id}
+          className="w-full"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, undefined, error)}
+        >
           <SelectValue placeholder="Choose one" />
         </SelectTrigger>
         <SelectContent>
@@ -114,9 +135,22 @@ export function CountryField({ label, nameOf = (country) => country }: CountryFi
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select items={COUNTRY_ITEMS} value={value ?? null} onValueChange={(country) => country && onChange(Country.parse(country))}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, undefined, error)}>
-          <SelectValue>{(country: Country | null) => (country ? named(country) : <span className="text-ink-muted">Choose one</span>)}</SelectValue>
+      <Select
+        items={COUNTRY_ITEMS}
+        value={value ?? null}
+        onValueChange={(country) => country && onChange(Country.parse(country))}
+      >
+        <SelectTrigger
+          id={id}
+          className="w-full"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, undefined, error)}
+        >
+          <SelectValue>
+            {(country: Country | null) =>
+              country ? named(country) : <span className="text-ink-muted">Choose one</span>
+            }
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {Country.options.map((country) => (

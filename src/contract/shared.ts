@@ -17,7 +17,11 @@ export type ServiceStatus = z.infer<typeof ServiceStatus>
 
 /** Every demo user shares this password (spec: seed data). */
 export const DEMO_PASSWORD = 'demo1234'
-export const DEMO_EMAIL = { andrew: 'andrew@acmecorp.co.uk', nadia: 'nadia@ledgerline.io', sam: 'sam@northlightstudio.co.uk' }
+export const DEMO_EMAIL = {
+  andrew: 'andrew@acmecorp.co.uk',
+  nadia: 'nadia@ledgerline.io',
+  sam: 'sam@northlightstudio.co.uk',
+}
 
 /** The seven onboarding sections, in the overview's order (spec: onboarding). */
 export const SectionName = z.enum([

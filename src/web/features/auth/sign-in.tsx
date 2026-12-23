@@ -42,7 +42,13 @@ function DemoSignIn({ onSignIn, disabled }: { onSignIn: (request: SignInRequest)
     <div className="flex flex-col items-start gap-1 border-t border-line pt-5">
       <span className="text-caption text-ink-muted">Demo</span>
       {DEMO_ACCOUNTS.map(({ label, email }) => (
-        <Button key={email} variant="tertiary" className="px-0!" disabled={disabled} onClick={() => onSignIn({ email, password: DEMO_PASSWORD })}>
+        <Button
+          key={email}
+          variant="tertiary"
+          className="px-0!"
+          disabled={disabled}
+          onClick={() => onSignIn({ email, password: DEMO_PASSWORD })}
+        >
           {label}
         </Button>
       ))}
@@ -66,7 +72,9 @@ export function SignInPage() {
       <h1 className="font-serif text-page font-semibold">Sign in</h1>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
-          <form.AppField name="email">{(field) => <field.TextField label="Email" type="email" autoComplete="email" required />}</form.AppField>
+          <form.AppField name="email">
+            {(field) => <field.TextField label="Email" type="email" autoComplete="email" required />}
+          </form.AppField>
           <form.AppField name="password">
             {(field) => <field.TextField label="Password" type="password" autoComplete="current-password" required />}
           </form.AppField>

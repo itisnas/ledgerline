@@ -59,7 +59,6 @@ function useMockUpload(onUploaded: (file: UploadedFile) => void) {
   }
 }
 
-
 type RowIconState = 'empty' | 'uploading' | 'uploaded'
 
 function rowState(uploaded: UploadedDocument | undefined, uploading: Uploading | undefined): RowIconState {
@@ -87,7 +86,13 @@ function RowIcon({ state }: { state: RowIconState }) {
   )
 }
 
-type UploadProgressProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploading: Uploading; onCancel: () => void }
+type UploadProgressProps = {
+  ref: Ref<HTMLButtonElement>
+  titleId: string
+  title: string
+  uploading: Uploading
+  onCancel: () => void
+}
 
 /** "64%", the bar, and how much of the file is in. */
 function UploadProgress({ ref, titleId, title, uploading, onCancel }: UploadProgressProps) {
@@ -115,7 +120,13 @@ function UploadProgress({ ref, titleId, title, uploading, onCancel }: UploadProg
   )
 }
 
-type UploadedFileLineProps = { ref: Ref<HTMLButtonElement>; titleId: string; title: string; uploaded: UploadedDocument; onRemove: () => void }
+type UploadedFileLineProps = {
+  ref: Ref<HTMLButtonElement>
+  titleId: string
+  title: string
+  uploaded: UploadedDocument
+  onRemove: () => void
+}
 
 /** The file that's in: its name, size and date, and Remove. */
 function UploadedFileLine({ ref, titleId, title, uploaded, onRemove }: UploadedFileLineProps) {
@@ -232,9 +243,23 @@ export function DocumentRow({ copy }: { copy: DocumentCopy }) {
       onDrop={drop}
     >
       <RowIcon state={rowState(uploaded, upload.uploading)} />
-      {upload.uploading && <UploadProgress ref={cancelRef} titleId={titleId} title={copy.title} uploading={upload.uploading} onCancel={cancel} />}
+      {upload.uploading && (
+        <UploadProgress
+          ref={cancelRef}
+          titleId={titleId}
+          title={copy.title}
+          uploading={upload.uploading}
+          onCancel={cancel}
+        />
+      )}
       {!upload.uploading && uploaded && (
-        <UploadedFileLine ref={removeRef} titleId={titleId} title={copy.title} uploaded={uploaded} onRemove={() => remove(uploaded)} />
+        <UploadedFileLine
+          ref={removeRef}
+          titleId={titleId}
+          title={copy.title}
+          uploaded={uploaded}
+          onRemove={() => remove(uploaded)}
+        />
       )}
       {!upload.uploading && !uploaded && (
         <>
@@ -246,7 +271,12 @@ export function DocumentRow({ copy }: { copy: DocumentCopy }) {
             <span className="text-caption text-danger">{notice.refused}</span>
           </div>
           <span className="text-table text-ink-muted">Drag a file here or</span>
-          <label className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'has-focus-visible:outline-2 has-focus-visible:outline-primary-text')}>
+          <label
+            className={cn(
+              buttonVariants({ variant: 'secondary', size: 'sm' }),
+              'has-focus-visible:outline-2 has-focus-visible:outline-primary-text',
+            )}
+          >
             <Upload aria-hidden="true" className="size-3.5" />
             Upload
             <input

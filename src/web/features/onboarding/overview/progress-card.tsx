@@ -42,7 +42,10 @@ function Ring({ percent }: { percent: number }) {
           />
         )}
       </svg>
-      <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-serif text-[22px] leading-7 font-semibold tabular-nums">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 grid place-items-center font-serif text-[22px] leading-7 font-semibold tabular-nums"
+      >
         {percent}%
       </span>
     </div>
@@ -92,7 +95,11 @@ function Stages({ stages }: { stages: Stage[] }) {
         const look = STAGE_LOOK[stage.state]
 
         return (
-          <li key={stage.label} aria-current={isAt(stage.state) ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
+          <li
+            key={stage.label}
+            aria-current={isAt(stage.state) ? 'step' : undefined}
+            className="flex min-w-0 flex-1 flex-col gap-1"
+          >
             <div className="mb-1 flex items-center gap-2">
               <span className={cn('stage-dot', look.dot)}>
                 <StageMark state={stage.state} number={i + 1} />

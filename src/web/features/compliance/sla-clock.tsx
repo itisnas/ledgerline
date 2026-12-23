@@ -82,8 +82,13 @@ export function ClientWait({ requests, since }: { requests: number; since: strin
   const days = daysBetween(since)
 
   return (
-    <IconTip label={`${plural(requests, 'request')} sent ${formatDate(since)}, with the client for ${plural(days, 'day')}`}>
-      <span tabIndex={0} className={cn('inline-flex w-fit items-center gap-2 rounded-sm text-table text-ink-muted', FOCUS_RING)}>
+    <IconTip
+      label={`${plural(requests, 'request')} sent ${formatDate(since)}, with the client for ${plural(days, 'day')}`}
+    >
+      <span
+        tabIndex={0}
+        className={cn('inline-flex w-fit items-center gap-2 rounded-sm text-table text-ink-muted', FOCUS_RING)}
+      >
         <Hourglass aria-hidden="true" className="size-4 shrink-0" />
         {ageText(days)}
         <span className="sr-only"> with the client</span>

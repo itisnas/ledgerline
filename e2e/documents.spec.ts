@@ -5,7 +5,9 @@ const row = (page: Page, name: string) => page.getByRole('listitem', { name })
 
 /** Chooses a file with a row's Upload control, named for its document, e.g. "Upload ownership chart". */
 async function uploadTo(page: Page, control: string, name: string) {
-  await page.getByLabel(control).setInputFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from('a scanned document') })
+  await page
+    .getByLabel(control)
+    .setInputFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from('a scanned document') })
 }
 
 test('Andrew uploads Mu Trading’s four documents and the section is complete', async ({ page }) => {

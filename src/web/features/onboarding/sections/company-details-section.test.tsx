@@ -22,7 +22,11 @@ afterEach(() => server.resetHandlers())
 beforeEach(() => reset())
 
 /** Mu Trading as the demo leaves it, picked from Companies House and saved. */
-const MU_ANSWERS = seededCompanyDetails('14829377', { tradingName: 'Mu Trading', website: 'https://mutrading.co.uk', phoneNumber: '113 496 0712' })
+const MU_ANSWERS = seededCompanyDetails('14829377', {
+  tradingName: 'Mu Trading',
+  website: 'https://mutrading.co.uk',
+  phoneNumber: '113 496 0712',
+})
 
 /** Mu Trading's Company details, answered, or a new entity's when `fresh`. */
 async function openSection({ fresh = false } = {}) {
@@ -61,8 +65,14 @@ describe('Company details', () => {
     // Assert
     const registered = screen.getByRole('region', { name: 'Registered details' })
     expect(within(registered).getByText('From Companies House')).toBeDefined()
-    expect(within(registered).getByRole('textbox', { name: 'Legal name' })).toMatchObject({ readOnly: true, value: 'MU TRADING LTD' })
-    expect(within(registered).getByRole('textbox', { name: 'Incorporation date' })).toHaveProperty('value', '03/03/2021')
+    expect(within(registered).getByRole('textbox', { name: 'Legal name' })).toMatchObject({
+      readOnly: true,
+      value: 'MU TRADING LTD',
+    })
+    expect(within(registered).getByRole('textbox', { name: 'Incorporation date' })).toHaveProperty(
+      'value',
+      '03/03/2021',
+    )
   })
 
   it('searching 3 or more letters lists Companies House’s matches; a dissolved one can’t be picked', async () => {
@@ -103,13 +113,19 @@ describe('Company details', () => {
   it('says when Companies House can’t be searched', async () => {
     // Arrange
     await openSearch()
-    server.use(http.get(api('/companies-house/search'), () => HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })))
+    server.use(
+      http.get(api('/companies-house/search'), () =>
+        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
+      ),
+    )
 
     // Act
     await userEvent.type(searchBox(), 'mu t')
 
     // Assert
-    expect(await screen.findByText('We couldn’t search Companies House. Try again, or enter your details yourself.')).toBeDefined()
+    expect(
+      await screen.findByText('We couldn’t search Companies House. Try again, or enter your details yourself.'),
+    ).toBeDefined()
   })
 
   it('picking a company fills in its registered details', async () => {
@@ -122,7 +138,10 @@ describe('Company details', () => {
 
     // Assert
     const registered = screen.getByRole('region', { name: 'Registered details' })
-    expect(within(registered).getByRole('textbox', { name: 'Registered address' })).toHaveProperty('value', '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom')
+    expect(within(registered).getByRole('textbox', { name: 'Registered address' })).toHaveProperty(
+      'value',
+      '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom',
+    )
   })
 
   it('“Enter your details yourself” makes the registered details the client’s to fill in', async () => {
@@ -134,7 +153,9 @@ describe('Company details', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Enter your details yourself' }))
 
     // Assert
-    const legalName = within(screen.getByRole('region', { name: 'Registered details' })).getByRole('textbox', { name: 'Legal name' })
+    const legalName = within(screen.getByRole('region', { name: 'Registered details' })).getByRole('textbox', {
+      name: 'Legal name',
+    })
     expect(legalName).toHaveProperty('readOnly', false)
     expect(screen.queryByRole('combobox', { name: 'Find your company' })).toBeNull()
   })
@@ -149,7 +170,10 @@ describe('Company details', () => {
 
     // Assert
     const registered = screen.getByRole('region', { name: 'Registered details' })
-    expect(within(registered).getByRole('textbox', { name: 'Company number' })).toMatchObject({ readOnly: false, value: '' })
+    expect(within(registered).getByRole('textbox', { name: 'Company number' })).toMatchObject({
+      readOnly: false,
+      value: '',
+    })
   })
 
   it('says it is searching while Companies House answers', async () => {
@@ -202,7 +226,11 @@ describe('Company details', () => {
     // Assert
     const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
     expect(within(summary).getByRole('heading').textContent).toBe('2 things need fixing before you can continue')
-    expect(within(summary).getAllByRole('link').map((link) => link.textContent)).toEqual([
+    expect(
+      within(summary)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
       'WebsiteEnter a full web address, like https://www.example.co.uk',
       'Business phoneEnter a phone number we can reach the business on',
     ])
