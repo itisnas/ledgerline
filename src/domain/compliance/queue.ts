@@ -1,20 +1,35 @@
-import type { Application, FieldCheck, QueueItem, QueueStatus, RiskRating } from '@/contract'
+import type { Application, FieldCheck, QueueItem, QueueStatus, RiskOverride, RiskRating, Screening } from '@/contract'
+import { isOpen } from '../onboarding/applications'
+import { ratingOf, riskAssessment } from './risk'
 import { DAY_MS, workingDaysSince } from './working-days'
 
 /** What compliance holds about an application apart from the application itself. */
-export type ReviewRecord = { risk: RiskRating; resubmittedAt?: string; changedFields: string[]; checks: FieldCheck[] }
+export type ReviewRecord = {
+  resubmittedAt?: string
+  changedFields: string[]
+  checks: FieldCheck[]
+  /** Absent until the case is first claimed. */
+  screening?: Screening
+  riskOverride?: RiskOverride
+  /** A decided case keeps the rating it was decided at, whatever the factors say later. */
+  decidedRisk?: RiskRating
+}
 
-/**
- * Compliance's record of a case it has just received.
- * ponytail: every new case is rated Low until the automatic risk rating arrives (slice 3.5).
- */
-export const newReview = (): ReviewRecord => ({ risk: 'Low', changedFields: [], checks: [] })
+/** Compliance's record of a case it has just received. */
+export const newReview = (): ReviewRecord => ({ changedFields: [], checks: [] })
 
 /** A submitted application: one compliance can see. */
 export type SubmittedApplication = Application & { status: QueueStatus; submittedAt: string }
 
 export function isSubmitted(application: Application): application is SubmittedApplication {
   return application.status !== 'Draft' && application.submittedAt !== undefined
+}
+
+/** The rating a case goes by: the automatic one or a lead's, until a decision fixes it. */
+function riskOf(application: Application, review: ReviewRecord) {
+  if (!isOpen(application) && review.decidedRisk) return review.decidedRisk
+
+  return ratingOf(riskAssessment(application, review.screening, review.riskOverride))
 }
 
 /** The application as the queue lists it, with compliance's own record of it. */
@@ -25,7 +40,7 @@ export function queueItem(application: SubmittedApplication, review: ReviewRecor
     entityName: application.entityName,
     kind: application.kind,
     country: application.companyDetails.country,
-    risk: review.risk,
+    risk: riskOf(application, review),
     status: application.status,
     submittedAt: application.submittedAt,
     reviewer: application.reviewer,

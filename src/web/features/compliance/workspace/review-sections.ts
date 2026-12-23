@@ -2,7 +2,7 @@ import { FileText, Search, Shield, type LucideIcon } from 'lucide-react'
 import { z } from 'zod'
 import type { SectionName } from '@/contract'
 
-/** The client's sections, as the workspace's address names them. */
+/** The client's sections, then the reviewer's own, as the workspace's address names them. */
 export const WorkspaceSection = z.enum([
   'type',
   'company',
@@ -11,6 +11,8 @@ export const WorkspaceSection = z.enum([
   'identity',
   'documents',
   'declarations',
+  'screening',
+  'risk',
 ])
 export type WorkspaceSection = z.infer<typeof WorkspaceSection>
 
@@ -29,16 +31,20 @@ export const CLIENT_SECTIONS: ClientSection[] = [
   { key: 'declarations', name: 'Declarations and review', label: 'Declarations' },
 ]
 
-export function clientSection(key: WorkspaceSection) {
-  const section = CLIENT_SECTIONS.find((candidate) => candidate.key === key)
-  if (!section) throw new Error(`No section ${key}`)
+/** The client's section the address names; none for the reviewer's own. */
+export const clientSection = (key: WorkspaceSection) => CLIENT_SECTIONS.find((candidate) => candidate.key === key)
 
-  return section
-}
+type ReviewTool = { label: string; icon: LucideIcon }
 
-/** The reviewer's own tools, each arriving with its slice of the console. */
-export const REVIEW_TOOLS: { label: string; icon: LucideIcon; slice: string }[] = [
-  { label: 'Screening', icon: Search, slice: '3.5' },
-  { label: 'Risk assessment', icon: Shield, slice: '3.5' },
+export type ToolSection = 'screening' | 'risk'
+
+/** The reviewer's own sections (canvas CmpWorkspace, "Review"). */
+export const REVIEW_TOOLS: (ReviewTool & { key: ToolSection })[] = [
+  { key: 'screening', label: 'Screening', icon: Search },
+  { key: 'risk', label: 'Risk assessment', icon: Shield },
+]
+
+/** The reviewer's tools still to come, each with its slice of the console. */
+export const COMING_TOOLS: (ReviewTool & { slice: string })[] = [
   { label: 'Notes and audit', icon: FileText, slice: '3.9' },
 ]

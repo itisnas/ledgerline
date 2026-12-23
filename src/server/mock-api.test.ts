@@ -122,7 +122,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 14, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 15, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 

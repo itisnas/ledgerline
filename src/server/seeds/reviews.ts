@@ -1,5 +1,6 @@
-import type { Application, FieldCheck, SectionName } from '@/contract'
+import type { Application, FieldCheck, Screening, SectionName } from '@/contract'
 import { reviewFields } from '@/domain/compliance/review'
+import { screened, withResolution } from '@/domain/compliance/screening'
 import type { StoredReview } from '../store/db'
 import { SEED_APPLICATIONS } from './applications'
 import { DECIDED_ELSEWHERE } from './other-clients'
@@ -63,22 +64,56 @@ const RHO_CHECKS: FieldCheck[] = [
     .map((field) => verified('Business profile', field)),
 ]
 
+const LAMBDA = seeded('lambda')
+
+/** A possible match the reviewer closed as someone else. */
+function falsePositive(application: Application, ranAt: string, by: string, at: string): Screening {
+  const screening = screened(application, ranAt)
+  const [hit] = screening.hits
+  if (!hit) throw new Error(`${application.id} was seeded without a director to screen`)
+
+  return withResolution(screening, hit.id, {
+    verdict: 'False positive',
+    note: 'Different date of birth and nationality. Not our applicant.',
+    by,
+    at,
+  })
+}
+
 /** Compliance's own record of each submitted application (spec: seed data for the console). */
 export const SEED_REVIEWS: StoredReview[] = [
-  { applicationId: 'lambda', risk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'kappa', risk: 'Medium', changedFields: [], checks: KAPPA_CHECKS },
+  {
+    applicationId: 'lambda',
+    changedFields: [],
+    checks: [],
+    screening: falsePositive(LAMBDA, '2026-12-03T10:00:00Z', 'Nadia Karim', '2026-12-03T11:00:00Z'),
+    // Its factors make it Medium; the canvas's queue has it Low.
+    riskOverride: {
+      rating: 'Low',
+      reason: 'Authorised by the FCA since 2019, with its safeguarding audited every year.',
+      by: 'Nadia Karim',
+      at: '2026-12-03T11:30:00Z',
+    },
+  },
+  // Checked on the day it came in (canvas CmpScreening); its PEP hit still open.
+  {
+    applicationId: 'kappa',
+    changedFields: [],
+    checks: KAPPA_CHECKS,
+    screening: screened(KAPPA, '2026-12-08T09:00:00Z'),
+  },
   {
     applicationId: 'rho',
-    risk: 'Low',
     resubmittedAt: '2026-12-14T16:20:00Z',
     changedFields: ['Monthly volume'],
     checks: RHO_CHECKS,
+    screening: falsePositive(RHO, '2026-12-11T09:00:00Z', 'Owen Price', '2026-12-11T09:40:00Z'),
   },
-  { applicationId: 'sigma', risk: 'High', changedFields: [], checks: [] },
-  { applicationId: 'omicron', risk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'theta', risk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'nu', risk: 'High', changedFields: [], checks: [] },
-  { applicationId: 'beta', risk: 'Low', changedFields: [], checks: [] },
-  { applicationId: 'acme', risk: 'Low', changedFields: [], checks: [] },
-  ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, risk, changedFields: [], checks: [] })),
+  { applicationId: 'sigma', changedFields: [], checks: [] },
+  { applicationId: 'omicron', changedFields: [], checks: [] },
+  { applicationId: 'theta', decidedRisk: 'Low', changedFields: [], checks: [] },
+  { applicationId: 'nu', decidedRisk: 'High', changedFields: [], checks: [] },
+  { applicationId: 'beta', decidedRisk: 'Low', changedFields: [], checks: [] },
+  { applicationId: 'acme', decidedRisk: 'Low', changedFields: [], checks: [] },
+  ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, changedFields: [], checks: [] })),
 ]

@@ -75,12 +75,76 @@ export type FieldCheck = z.infer<typeof FieldCheck>
 export const ChecksRequest = z.object({ checks: z.array(FieldCheck).min(1) })
 export type ChecksRequest = z.infer<typeof ChecksRequest>
 
+export const ScreeningList = z.enum(['Sanctions', 'Adverse media', 'PEP']).describe('PEP: politically exposed persons.')
+export type ScreeningList = z.infer<typeof ScreeningList>
+
+export const HitVerdict = z.enum(['False positive', 'True match'], { error: 'Choose false positive or true match.' })
+export type HitVerdict = z.infer<typeof HitVerdict>
+
+export const ResolveHitRequest = z.object({
+  verdict: HitVerdict,
+  note: z.string().trim().min(1, 'Say why you resolved it this way.').describe('Internal: the client never sees it.'),
+})
+export type ResolveHitRequest = z.infer<typeof ResolveHitRequest>
+
+export const HitResolution = ResolveHitRequest.extend({ by: z.string(), at: IsoDateTime })
+export type HitResolution = z.infer<typeof HitResolution>
+
+export const ScreeningHit = z
+  .object({
+    id: z.string(),
+    list: ScreeningList,
+    personId: z.string().describe('The person on the application the list entry may be.'),
+    similarity: z.number().int().min(0).max(100).describe('How alike the names are, in per cent.'),
+    profile: z
+      .object({ name: z.string(), born: z.string().describe('A year.'), nationality: z.string(), position: z.string() })
+      .describe('The list entry, as the (mock) list gives it.'),
+    resolution: HitResolution.optional().describe('Absent while the hit is open.'),
+  })
+  .describe('A possible match between someone on the application and an entry on a screening list.')
+export type ScreeningHit = z.infer<typeof ScreeningHit>
+
+export const Screening = z
+  .object({ ranAt: IsoDateTime, hits: z.array(ScreeningHit) })
+  .describe(
+    'Sanctions, PEP and adverse media checks on the company and its people, run when the case is first claimed or assigned.',
+  )
+export type Screening = z.infer<typeof Screening>
+
+export const RiskFactor = z.object({
+  name: z.enum(['Country risk', 'Industry', 'Expected volumes', 'Entity type', 'Screening']),
+  value: z.string().describe('What the application says, e.g. "United Kingdom".'),
+  adds: z.number().int().describe('Points it adds to the score.'),
+})
+export type RiskFactor = z.infer<typeof RiskFactor>
+
+export const OverrideRiskRequest = z.object({
+  rating: RiskRating,
+  reason: z.string().trim().min(1, 'Say why you’re changing the rating.'),
+})
+export type OverrideRiskRequest = z.infer<typeof OverrideRiskRequest>
+
+export const RiskOverride = OverrideRiskRequest.extend({ by: z.string(), at: IsoDateTime })
+export type RiskOverride = z.infer<typeof RiskOverride>
+
+export const RiskAssessment = z
+  .object({
+    score: z.number().int().min(0).max(100),
+    automatic: RiskRating.describe('From the score: Low 0–34, Medium 35–64, High 65 and over.'),
+    factors: z.array(RiskFactor),
+    override: RiskOverride.optional().describe('A lead’s rating, which stands in for the automatic one.'),
+  })
+  .describe('The automatic risk rating and what went into it.')
+export type RiskAssessment = z.infer<typeof RiskAssessment>
+
 export const CaseFile = z
   .object({
     item: QueueItem,
     application: Application,
     checks: z.array(FieldCheck).describe('Every field the reviewer has verified or flagged so far.'),
     register: RegisteredCompany.optional().describe('The company on the register, for the side-by-side comparison.'),
+    screening: Screening.optional().describe('Absent until the case is first claimed or assigned.'),
+    risk: RiskAssessment,
   })
   .describe('Everything the review workspace shows about one case.')
 export type CaseFile = z.infer<typeof CaseFile>

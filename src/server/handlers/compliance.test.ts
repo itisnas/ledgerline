@@ -1,7 +1,7 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type FieldCheck } from '@/contract'
+import { DEMO_EMAIL, endpoints, type FieldCheck, type OverrideRiskRequest, type ResolveHitRequest } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { finishMuSections } from '@/test/finish-mu'
 import { sendRaw } from '@/test/raw-request'
@@ -351,6 +351,171 @@ describe('POST /compliance/applications/:id/checks', () => {
 
     // Act
     const response = await sendRaw('POST', '/compliance/applications/kappa/checks', { checks: [badCheck] })
+
+    // Assert
+    expect(response.status).toBe(400)
+  })
+})
+
+const resolveHit = (id: string, body: ResolveHitRequest) =>
+  apiClient.send(endpoints.resolveHit, body, { params: { id } })
+
+const overrideRisk = (id: string, body: OverrideRiskRequest) =>
+  apiClient.send(endpoints.overrideRisk, body, { params: { id } })
+
+const FALSE_POSITIVE: ResolveHitRequest = {
+  verdict: 'False positive',
+  note: 'Different date of birth (1961) and nationality. Not our applicant.',
+}
+
+describe('screening', () => {
+  it('runs when a case is claimed: one possible PEP match on its director, open', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    await claim('omicron')
+    const omicron = await getCase('omicron')
+
+    // Assert
+    expect(omicron.screening?.hits).toMatchObject([{ list: 'PEP', profile: { name: 'Graham K. Whitlock' } }])
+    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: '1 open PEP hit', adds: 18 })
+  })
+
+  it('hasn’t run on a case nobody has claimed', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const omicron = await getCase('omicron')
+
+    // Assert
+    expect(omicron.screening).toBeUndefined()
+    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: 'Not run', adds: 0 })
+  })
+
+  it('has found Kappa’s possible PEP match, which makes it Medium risk (canvas CmpRisk)', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const kappa = await getCase('kappa')
+
+    // Assert
+    expect(kappa.screening?.hits.map(({ id, resolution }) => [id, resolution])).toEqual([['kappa-pep', undefined]])
+    expect(kappa.risk).toMatchObject({ score: 46, automatic: 'Medium' })
+  })
+})
+
+describe('POST /compliance/screening-hits/:id/resolve', () => {
+  it('closes the hit as the reviewer says, and the score drops with it', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const kappa = await resolveHit('kappa-pep', FALSE_POSITIVE)
+
+    // Assert
+    expect(kappa.screening?.hits[0].resolution).toMatchObject({ ...FALSE_POSITIVE, by: 'Nadia Karim' })
+    expect(kappa.risk).toMatchObject({ score: 28, automatic: 'Low' })
+    expect(kappa.item.risk).toBe('Low')
+  })
+
+  it('refuses a resolution without a note with 400', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const response = await sendRaw('POST', '/compliance/screening-hits/kappa-pep/resolve', {
+      verdict: 'False positive',
+      note: '  ',
+    })
+
+    // Assert
+    expect(response.status).toBe(400)
+  })
+
+  it('refuses a reviewer who doesn’t hold the case with 403', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(resolveHit('kappa-pep', FALSE_POSITIVE))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+
+  it('refuses a hit already resolved with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await resolveHit('kappa-pep', FALSE_POSITIVE)
+
+    // Act
+    const status = await failure(resolveHit('kappa-pep', { ...FALSE_POSITIVE, verdict: 'True match' }))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
+  it('answers 404 for a hit that doesn’t exist', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(resolveHit('nobody-pep', FALSE_POSITIVE))
+
+    // Assert
+    expect(status).toBe(404)
+  })
+})
+
+describe('POST /compliance/applications/:id/risk-override', () => {
+  const HIGH: OverrideRiskRequest = { rating: 'High', reason: 'Cash-heavy customers the factors don’t see.' }
+
+  it('lets a lead set the rating, kept beside the automatic one', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const kappa = await overrideRisk('kappa', HIGH)
+
+    // Assert
+    expect(kappa.risk).toMatchObject({ automatic: 'Medium', override: { ...HIGH, by: 'Nadia Karim' } })
+    expect(kappa.item.risk).toBe('High')
+  })
+
+  it('refuses an analyst with 403: only leads override', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    const status = await failure(overrideRisk('rho', HIGH))
+
+    // Assert
+    expect(status).toBe(403)
+  })
+
+  it('refuses a decided case with 409', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const status = await failure(overrideRisk('kestrel', HIGH))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
+  it('refuses an override without a reason with 400', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const response = await sendRaw('POST', '/compliance/applications/kappa/risk-override', {
+      rating: 'High',
+      reason: '',
+    })
 
     // Assert
     expect(response.status).toBe(400)

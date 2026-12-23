@@ -1,7 +1,7 @@
 import { Skeleton } from '@/web/components/panel'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { times } from '@/web/lib/utils'
-import { CLIENT_SECTIONS, REVIEW_TOOLS } from './review-sections'
+import { CLIENT_SECTIONS, COMING_TOOLS, REVIEW_TOOLS } from './review-sections'
 
 /** The case's name, reference, badges and its assignee, queue time and submission, at their sizes. */
 function CaseSummarySkeleton() {
@@ -43,6 +43,13 @@ function ReviewNavSkeleton() {
       ))}
       <span className="review-nav-group">Review</span>
       {REVIEW_TOOLS.map(({ label, icon: Icon }) => (
+        <span key={label} className="review-nav-item">
+          <Icon className="size-4" />
+          {label}
+          <Skeleton className="ms-auto h-2.5 w-12" />
+        </span>
+      ))}
+      {COMING_TOOLS.map(({ label, icon: Icon }) => (
         <span key={label} className="review-nav-item">
           <Icon className="size-4" />
           {label}

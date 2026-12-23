@@ -14,10 +14,7 @@ export function ControlCard({ icon: Icon, title, action, children }: ControlCard
   const headingId = useId()
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-2.5 rounded-[10px] border border-line bg-surface p-3"
-    >
+    <section aria-labelledby={headingId} className="inset-box flex flex-col gap-2.5 p-3">
       <div className="flex items-center gap-2.5">
         <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary-tint text-primary-text">
           <Icon aria-hidden="true" className="size-4" />

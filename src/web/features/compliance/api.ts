@@ -1,7 +1,14 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
-import { endpoints, type FieldCheck, type QueueItem } from '@/contract'
+import {
+  endpoints,
+  type CaseFile,
+  type FieldCheck,
+  type OverrideRiskRequest,
+  type QueueItem,
+  type ResolveHitRequest,
+} from '@/contract'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
 const complianceKeys = {
@@ -98,5 +105,35 @@ export function useAssign(item: QueueItem) {
       apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id: item.id } }),
     meta: toastOnFailure(`We couldn’t assign ${item.entityName}. Try again.`),
     onSettled: refreshQueue,
+  })
+}
+
+/** The server's answer is the case as it now stands; the queue's rating may have moved with it. */
+function useCaseAnswer(id: string) {
+  const queryClient = useQueryClient()
+
+  return (file: CaseFile) => {
+    queryClient.setQueryData(caseQuery(id).queryKey, file)
+    void queryClient.invalidateQueries({ queryKey: complianceKeys.queue })
+  }
+}
+
+/** Close a screening hit as a false positive or a true match. */
+export function useResolveHit(appId: string) {
+  return useMutation({
+    mutationFn: ({ hitId, resolution }: { hitId: string; resolution: ResolveHitRequest }) =>
+      apiClient.send(endpoints.resolveHit, resolution, { params: { id: hitId } }),
+    meta: toastOnFailure('We couldn’t resolve that hit. Try again.'),
+    onSuccess: useCaseAnswer(appId),
+  })
+}
+
+/** Set the case's rating in place of the automatic one (leads only). */
+export function useOverrideRisk(appId: string) {
+  return useMutation({
+    mutationFn: (override: OverrideRiskRequest) =>
+      apiClient.send(endpoints.overrideRisk, override, { params: { id: appId } }),
+    meta: toastOnFailure('We couldn’t save the override. Try again.'),
+    onSuccess: useCaseAnswer(appId),
   })
 }

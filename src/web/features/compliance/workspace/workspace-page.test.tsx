@@ -9,6 +9,7 @@ import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { reset } from '@/server/store/db'
+import { storeScreening } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -279,5 +280,213 @@ describe('Review workspace', () => {
     const sheet = within(await screen.findByRole('dialog', { name: 'Companies House' }))
     const difference = within(sheet.getByRole('group', { name: 'Registered address' }))
     expect(difference.getByText('Unit 3, Trafford Park, Manchester, M17 1SN, United Kingdom')).toBeTruthy()
+  })
+})
+
+describe('Screening', () => {
+  const nav = async () => within(await screen.findByRole('navigation', { name: 'Review sections' }))
+  const results = async () => within(await screen.findByRole('list', { name: 'Screening results' }))
+
+  /** Opens Kappa's PEP hit, as a reviewer would from Screening. */
+  async function openHit() {
+    renderCase('kappa', 'screening')
+    await userEvent.click(await screen.findByRole('button', { name: 'Review PEP hit' }))
+
+    return within(await screen.findByRole('dialog', { name: 'PEP hit' }))
+  }
+
+  it('sits after the client’s sections, with how many hits are open', async () => {
+    // Act
+    renderCase()
+
+    // Assert
+    expect((await nav()).getByRole('link', { name: /Screening/ }).textContent).toContain('1 open')
+  })
+
+  it('lists the open hit, then who each list cleared', async () => {
+    // Act
+    renderCase('kappa', 'screening')
+
+    // Assert
+    const list = await results()
+    expect(list.getByRole('listitem', { name: 'Possible PEP match: 82% name similarity' }).textContent).toContain(
+      'Open',
+    )
+    expect(list.getByRole('listitem', { name: 'Sanctions' }).textContent).toContain(
+      'Andrew Mensah and KAPPA LOGISTICS LIMITED · 4 lists',
+    )
+    expect(list.getByRole('listitem', { name: 'PEP' }).textContent).toContain('No matches')
+  })
+
+  it('says it hasn’t run on a case nobody has claimed', async () => {
+    // Act
+    renderCase('omicron', 'screening')
+
+    // Assert
+    expect(await screen.findByText('Screening runs when the case is claimed.')).toBeTruthy()
+    expect((await nav()).getByRole('link', { name: /Screening/ }).textContent).toContain('Not run')
+  })
+
+  it('opens the hit beside the applicant, differences first', async () => {
+    // Act
+    const sheet = await openHit()
+
+    // Assert
+    expect(sheet.getByText('3 differences')).toBeTruthy()
+    const birth = within(sheet.getByRole('group', { name: 'Date of birth' }))
+    expect(birth.getByText('22/03/1979')).toBeTruthy()
+    expect(birth.getByText('1961')).toBeTruthy()
+    expect(sheet.getByText('Andrew K. Mensah · 82%')).toBeTruthy()
+  })
+
+  it('has no accessibility violations, the hit open', async () => {
+    // Arrange
+    await openHit()
+
+    // Act, Assert
+    await expectNoAxeViolations(screen.getByRole('dialog', { name: 'PEP hit' }))
+  })
+
+  it('resolves the hit as a false positive with a note: it closes, and the risk drops', async () => {
+    // Arrange
+    const sheet = await openHit()
+
+    // Act
+    await userEvent.click(sheet.getByRole('radio', { name: /False positive/ }))
+    await userEvent.type(sheet.getByRole('textbox', { name: /Note/ }), 'Different date of birth. Not our applicant.')
+    await userEvent.click(sheet.getByRole('button', { name: 'Resolve hit' }))
+
+    // Assert
+    expect(await screen.findByText('Low risk')).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: 'PEP hit' })).toBeNull()
+    expect((await nav()).getByRole('link', { name: /Screening/ }).textContent).toContain('Resolved')
+  })
+
+  it('asks for a note before resolving', async () => {
+    // Arrange
+    const sheet = await openHit()
+
+    // Act
+    await userEvent.click(sheet.getByRole('radio', { name: /False positive/ }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Resolve hit' }))
+
+    // Assert
+    expect(await sheet.findByText('Say why you resolved it this way.')).toBeTruthy()
+  })
+
+  it('shows a resolved hit’s verdict and note, with no way to change it', async () => {
+    // Act
+    renderCase('rho', 'screening')
+    await userEvent.click(await screen.findByRole('button', { name: 'Review PEP hit' }))
+
+    // Assert
+    const sheet = within(await screen.findByRole('dialog', { name: 'PEP hit' }))
+    expect(sheet.getByText(/False positive · Owen Price/)).toBeTruthy()
+    expect(sheet.getByText('Different date of birth and nationality. Not our applicant.')).toBeTruthy()
+    expect(sheet.queryByRole('button', { name: 'Resolve hit' })).toBeNull()
+  })
+})
+
+describe('Risk assessment', () => {
+  it('shows the automatic rating, its score and the factors that made it', async () => {
+    // Act
+    renderCase('kappa', 'risk')
+
+    // Assert
+    const factors = within(await screen.findByRole('table', { name: 'Risk factors' }))
+    expect(factors.getByRole('row', { name: 'Screening 1 open PEP hit +18' })).toBeTruthy()
+    expect(screen.getByText('Score 46 of 100')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Medium because the open PEP hit adds 18. Resolving it as a false positive brings the score to 28, Low.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('has no accessibility violations', async () => {
+    // Arrange
+    const { container } = renderCase('kappa', 'risk')
+    await screen.findByRole('table', { name: 'Risk factors' })
+
+    // Act, Assert
+    await expectNoAxeViolations(container)
+  })
+
+  it('lets a lead override the rating with a reason', async () => {
+    // Arrange
+    renderCase('kappa', 'risk')
+    await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'High' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Reason' }), 'Cash-heavy customers.')
+    await userEvent.click(screen.getByRole('button', { name: 'Save override' }))
+
+    // Assert
+    expect(await screen.findByText('High risk')).toBeTruthy()
+    expect(await screen.findByText(/Nadia Karim set it to High: Cash-heavy customers\./)).toBeTruthy()
+  })
+
+  it('asks for a reason before overriding', async () => {
+    // Arrange
+    renderCase('kappa', 'risk')
+    await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Save override' }))
+
+    // Assert
+    expect(await screen.findByText('Say why you’re changing the rating.')).toBeTruthy()
+  })
+
+  it('offers an analyst no override: only leads change the rating', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+
+    // Act
+    renderCase('rho', 'risk')
+
+    // Assert
+    await screen.findByRole('table', { name: 'Risk factors' })
+    expect(screen.queryByRole('button', { name: 'Override rating…' })).toBeNull()
+  })
+})
+
+describe('Decision bar', () => {
+  const hint = async () => within(await screen.findByRole('region', { name: 'Decision' }))
+
+  it('says what stands between the case and approval: sections and hits (canvas CmpWorkspace)', async () => {
+    // Act
+    renderCase()
+
+    // Assert
+    expect(
+      (await hint()).getByText(
+        'Approve needs every section verified and every hit resolved: 3 sections and 1 hit left.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('says a true sanctions match blocks approval', async () => {
+    // Arrange
+    storeScreening('kappa', {
+      ranAt: '2026-12-08T09:00:00Z',
+      hits: [
+        {
+          id: 'kappa-sanctions',
+          list: 'Sanctions',
+          personId: 'andrew',
+          similarity: 97,
+          profile: { name: 'Andrew Mensah', born: '1979', nationality: 'British', position: 'Director' },
+          resolution: { verdict: 'True match', note: 'Same person.', by: 'Nadia Karim', at: '2026-12-14T10:00:00Z' },
+        },
+      ],
+    })
+
+    // Act
+    renderCase()
+
+    // Assert
+    expect((await hint()).getByText('A true sanctions match blocks approval.')).toBeTruthy()
   })
 })

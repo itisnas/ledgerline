@@ -49,6 +49,42 @@ test('a reviewer opens an unclaimed case, claims it, and flags a field with a me
   ).toContainText('Needs information')
 })
 
+test('a reviewer resolves a PEP hit as a false positive, and the case drops to Low risk', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.goto('/compliance/applications/kappa')
+  const sections = page.getByRole('navigation', { name: 'Review sections' })
+  await sections.getByRole('link', { name: /Screening/ }).click()
+  await page.getByRole('button', { name: 'Review PEP hit' }).click()
+  const sheet = page.getByRole('dialog', { name: 'PEP hit' })
+
+  // Act
+  await sheet.getByRole('radio', { name: /False positive/ }).check()
+  await sheet.getByRole('textbox', { name: /Note/ }).fill('Different date of birth and nationality. Not our applicant.')
+  await sheet.getByRole('button', { name: 'Resolve hit' }).click()
+
+  // Assert
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('complementary', { name: 'Application' }).getByText('Low risk')).toBeVisible()
+  await expect(sections.getByRole('link', { name: /Screening/ })).toContainText('Resolved')
+})
+
+test('a lead overrides the risk rating with a reason', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.goto('/compliance/applications/kappa?section=risk')
+  await page.getByRole('button', { name: 'Override rating…' }).click()
+
+  // Act
+  await page.getByRole('group', { name: 'Rating' }).getByRole('button', { name: 'High' }).click()
+  await page.getByRole('textbox', { name: 'Reason' }).fill('Cash-heavy customers the factors don’t see.')
+  await page.getByRole('button', { name: 'Save override' }).click()
+
+  // Assert
+  await expect(page.getByRole('complementary', { name: 'Application' }).getByText('High risk')).toBeVisible()
+  await expect(page.getByText('Nadia Karim set it to High: Cash-heavy customers the factors don’t see.')).toBeVisible()
+})
+
 test('the workspace opens without shifting its layout', async ({ page }) => {
   // Arrange
   await openConsole(page)

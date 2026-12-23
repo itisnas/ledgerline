@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { Application } from './applications.ts'
-import { AssignRequest, CaseFile, ChecksRequest, QueueItem, Reviewer } from './compliance.ts'
+import {
+  AssignRequest,
+  CaseFile,
+  ChecksRequest,
+  OverrideRiskRequest,
+  QueueItem,
+  ResolveHitRequest,
+  Reviewer,
+} from './compliance.ts'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo.ts'
 import { ActivityEvent, Entity } from './entities.ts'
 import {
@@ -318,6 +326,22 @@ export const endpoints = {
     summary:
       'Verify or flag fields; a field’s new check replaces its old one. 403 unless the signed-in reviewer holds the case; 409 once it is decided; 400 for a flag with no message.',
     body: ChecksRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  resolveHit: {
+    method: 'POST',
+    path: '/compliance/screening-hits/:id/resolve',
+    summary:
+      'Resolve a screening hit as a false positive or a true match, with a note. 403 unless the signed-in reviewer holds the case; 409 once the hit is resolved or the case decided; 400 without a note; 404 for no such hit.',
+    body: ResolveHitRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  overrideRisk: {
+    method: 'POST',
+    path: '/compliance/applications/:id/risk-override',
+    summary:
+      'Set the case’s risk rating in place of the automatic one, with a reason. 403 unless a compliance lead; 409 once the case is decided; 400 without a reason.',
+    body: OverrideRiskRequest,
     response: CaseFile,
   } satisfies AnyEndpoint,
   complianceReviewers: {
