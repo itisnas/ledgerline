@@ -1,10 +1,10 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Button } from '@/web/components/button'
 import { ControlCard } from './control-card'
 import { useSwitchSides } from './switch-sides'
 
-/** "Mode": jump to the other side of the demo (spec: Demo controls). The controls close once there, and stay open to try again if it fails. */
-export function ModeControl({ onSwitch }: { onSwitch: () => void }) {
+/** "Console": jump to the other side of the demo (spec and canvas: Demo controls). The controls close once there, and stay open to try again if it fails. */
+export function ConsoleControl({ onSwitch }: { onSwitch: () => void }) {
   const sides = useSwitchSides()
   if (!sides) return null
 
@@ -15,8 +15,8 @@ export function ModeControl({ onSwitch }: { onSwitch: () => void }) {
 
   return (
     <ControlCard
-      icon={ArrowLeftRight}
-      title="Mode"
+      icon={Lock}
+      title="Console"
       action={
         <Button variant="secondary" size="sm" loading={pending} onClick={() => void switchAndClose()}>
           {pending ? 'Switching…' : label}

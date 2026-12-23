@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { signIn as signInRequest, verifyCode as verify } from '@/web/api/auth'
+import { signIn as signInRequest, signOut, verifyCode as verify } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
 import { endpoints } from '@/contract'
 import { reloadFromStorage, reset } from '../store/db'
@@ -133,5 +133,20 @@ describe('two-step verification', () => {
     // Assert
     expect(challenge?.status).toBe(401)
     expect(verified?.status).toBe(401)
+  })
+})
+
+describe('sign out', () => {
+  it('ends the session, so the next request is signed out', async () => {
+    // Arrange
+    await signIn('andrew@acmecorp.co.uk', 'demo1234')
+    await verify('123456')
+
+    // Act
+    await signOut()
+
+    // Assert
+    const error = await failure(apiClient.get(endpoints.me))
+    expect(error?.status).toBe(401)
   })
 })
