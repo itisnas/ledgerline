@@ -1,4 +1,4 @@
-import type { ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
+import type { Account, ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
 import type { ReviewRecord } from '@/domain/compliance/queue'
 import type { SignUpDetails } from '@/domain/account/accounts'
 import type { TrackedPerson } from '@/domain/onboarding/id-checks'
@@ -11,7 +11,7 @@ import { anchoredToToday } from '../seeds/today'
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 16
+const DB_VERSION = 17
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -43,6 +43,7 @@ export type Db = {
   applications: StoredApplication[]
   reviews: StoredReview[]
   activity: StoredActivity[]
+  accounts: Account[]
   health: DemoHealth
   demo: DemoSettings
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
@@ -66,6 +67,7 @@ function seed(): Db {
       applications: SEED_APPLICATIONS,
       reviews: SEED_REVIEWS,
       activity: SEED_ACTIVITY,
+      accounts: [],
       health: { mode: 'healthy', partialService: 'fx', schedule: null },
       demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },
       idempotency: {},
@@ -86,7 +88,8 @@ function readStored(): Db | null {
     // version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business
     // profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no
     // declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed
-    // seed dates, version 14 a stored risk rating in place of screening and the automatic one.
+    // seed dates, version 14 a stored risk rating in place of screening and the automatic one, version 16 live
+    // applications with no time they went live.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

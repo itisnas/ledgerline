@@ -1,0 +1,127 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEMO_EMAIL, endpoints } from '@/contract'
+import { handlers } from '@/server/handlers'
+import { reset } from '@/server/store/db'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { finishReview } from '@/test/finish-review'
+import { signInAs } from '@/test/session'
+import { startApp } from '@/test/start-app'
+import { apiClient } from '@/web/api/client'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+beforeEach(() => reset())
+afterEach(() => vi.useRealTimers())
+
+const APPROVED_AT = new Date('2026-12-15T10:12:00Z')
+
+/** Nadia approves Kappa at 10:12; Andrew signs back in `later` ms after. */
+async function approveKappa(later: number) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(APPROVED_AT)
+  await signInAs(DEMO_EMAIL.nadia)
+  await finishReview('kappa')
+  await apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id: 'kappa' } })
+  vi.setSystemTime(APPROVED_AT.getTime() + later)
+  await signInAs(DEMO_EMAIL.andrew)
+}
+
+/** An account row: its name, a UK IBAN of Ledgerline's grouped in fours, and an empty balance. */
+const IBAN_ROW = (name: string) => new RegExp(`^${name}GB\\d{2} LDGR 4012 3456 \\d{4} \\d{2}.*0\\.00 GBP$`)
+
+const heading = () => screen.findByRole('heading', { level: 1, name: 'Kappa Logistics is live' })
+
+describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
+  it('says when compliance approved it, and that its accounts are open', async () => {
+    // Arrange
+    await approveKappa(5000)
+
+    // Act
+    startApp('/onboarding/kappa/live')
+
+    // Assert
+    await heading()
+    expect(
+      screen.getByText(
+        'Compliance approved your application on 15/12/26 at 10:12. Your accounts are open and ready to use.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('lists its three accounts, each with its own GBP IBAN, empty', async () => {
+    // Arrange
+    await approveKappa(5000)
+
+    // Act
+    startApp('/onboarding/kappa/live')
+
+    // Assert
+    const accounts = within(await screen.findByRole('list', { name: 'Accounts' }))
+    const rows = accounts.getAllByRole('listitem').map((row) => row.textContent)
+    expect(rows).toEqual([
+      expect.stringMatching(IBAN_ROW('Operating')),
+      expect.stringMatching(IBAN_ROW('Payroll')),
+      expect.stringMatching(IBAN_ROW('Client funds')),
+    ])
+    expect(accounts.getByRole('button', { name: 'Copy Operating IBAN' })).toBeTruthy()
+  })
+
+  it('makes the client its Administrator, at the entity’s level of the app', async () => {
+    // Arrange
+    await approveKappa(5000)
+
+    // Act
+    startApp('/onboarding/kappa/live')
+
+    // Assert
+    await heading()
+    expect(screen.getByText('You’re the Administrator')).toBeTruthy()
+    const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+    expect(crumbs.getByRole('link', { name: 'Kappa Logistics' })).toBeTruthy()
+    expect(crumbs.getByText('Welcome')).toBeTruthy()
+  })
+
+  it('has no accessibility violations', async () => {
+    // Arrange
+    await approveKappa(5000)
+
+    // Act
+    startApp('/onboarding/kappa/live')
+
+    // Assert
+    await heading()
+    await expectNoAxeViolations(document.body)
+  })
+
+  it('waits for the accounts to open when it’s opened straight after the approval', async () => {
+    // Arrange
+    await approveKappa(1000)
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
+
+    // Act
+    startApp('/onboarding/kappa/live')
+    await vi.advanceTimersByTimeAsync(4000)
+
+    // Assert
+    expect(await heading()).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /^Copy .* IBAN$/ })).toHaveLength(3)
+  })
+
+  it('goes to the entity’s dashboard', async () => {
+    // Arrange
+    await approveKappa(5000)
+    startApp('/onboarding/kappa/live')
+    await heading()
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
+  })
+})

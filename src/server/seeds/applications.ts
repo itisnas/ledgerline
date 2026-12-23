@@ -225,6 +225,8 @@ function closed({ companyNumber, website, phoneNumber, ...application }: Decided
     businessProfile: ukProfile(`${application.entityName} sells to businesses across the UK.`, 'Wholesale trade'),
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
+    // Approved before going live took 5 seconds, so live from the decision; without it the live screen would wait forever.
+    liveAt: application.status === 'Approved' ? application.decidedAt : undefined,
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],

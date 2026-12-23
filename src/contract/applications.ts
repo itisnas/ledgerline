@@ -64,6 +64,7 @@ export const Application = z
     reviewStartedAt: IsoDateTime.optional(),
     infoRequestedAt: IsoDateTime.optional(),
     decidedAt: IsoDateTime.optional(),
+    liveAt: IsoDateTime.optional().describe('Approved only: when its accounts open, 5 seconds after the approval.'),
     reviewer: z.string().optional().describe('The compliance reviewer, once one has claimed it.'),
     rejectionReason: z.string().optional(),
     sections: z.array(ApplicationSection).length(APPLICATION_SECTIONS),

@@ -4,6 +4,7 @@
 // One file per area; everything is imported from '@/contract'. Imports here name the file ('./shared.ts'):
 // vite.config.ts loads the contract to write openapi.json, and Vite's native config loader resolves imports
 // the way Node does, with no guessed extensions or folder indexes.
+export * from './accounts.ts'
 export * from './applications.ts'
 export * from './compliance.ts'
 export * from './declarations.ts'

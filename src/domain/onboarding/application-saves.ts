@@ -116,7 +116,8 @@ const ENTITY_STATUS: Record<ApplicationStatus, EntityStatus> = {
   Submitted: 'Submitted',
   'In review': 'In review',
   'More information needed': 'More information needed',
-  Approved: 'Active',
+  // Active once its accounts open (server: settleActivations).
+  Approved: 'Approved',
   Rejected: 'Rejected',
 }
 

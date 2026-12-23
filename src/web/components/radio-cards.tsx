@@ -43,3 +43,13 @@ export function RadioCard({ value, title, description, icon: Icon }: RadioCardPr
     </label>
   )
 }
+
+/** One option in a plain list of choices (canvas `label.row` with `.radio`): the dot, then its label. */
+export function RadioRow({ value, label }: { value: string; label: string }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-table">
+      <RadioGroupItem value={value} className={cn(DOT, 'mt-0')} />
+      {label}
+    </label>
+  )
+}

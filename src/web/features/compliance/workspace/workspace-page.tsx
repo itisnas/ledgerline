@@ -5,17 +5,18 @@ import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { approvalGaps, type ApprovalGaps } from '@/domain/compliance/approval'
 import { checkOf, checksRefusal } from '@/domain/compliance/review'
-import { isSentBack } from '@/domain/onboarding/applications'
+import { isOpen, isSentBack } from '@/domain/onboarding/applications'
 import { clientName } from '@/domain/onboarding/people'
 import { meQuery } from '@/web/api/session'
 import { Button } from '@/web/components/button'
-import { IconTip } from '@/web/components/icon-tip'
 import { formatDate, formatDateTime, formatList, plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { caseQuery, useCheckFields, useClaim } from '../api'
 import { fieldsChanged } from '../changes-copy'
+import { Approve } from './approve'
 import { CaseHeader } from './case-header'
 import { EvidenceSheet } from './evidence-sheet'
+import { Reject } from './reject'
 import { RequestInfo } from './request-info'
 import { RiskPanel } from './risk-panel'
 import { ScreeningPanel } from './screening-panel'
@@ -157,6 +158,9 @@ function decisionHint(file: CaseFile) {
     return `Waiting on ${clientName(application)}: ${requests} sent ${formatDate(application.infoRequestedAt)}.`
   }
 
+  const [first] = file.approvals
+  if (first) return `${first.by} approved. Waiting for a lead’s second approval.`
+
   const gaps = approvalGaps(file.application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
 
@@ -169,22 +173,14 @@ function decisionHint(file: CaseFile) {
   return `Approve needs every section verified and every hit resolved: ${left} left.`
 }
 
-/** The decision bar (canvas `.dbar`): each decision arrives with its slice. */
+/** The decision bar (canvas `.dbar`). */
 function DecisionBar({ file, me }: { file: CaseFile; me: Me }) {
   return (
     <div role="region" aria-label="Decision" className="decision-bar">
       <span className="flex-1 text-table text-ink-muted">{decisionHint(file)}</span>
       <RequestInfo file={file} me={me} />
-      <IconTip label="Rejecting arrives in slice 3.8.">
-        <Button variant="secondary" className="text-danger" disabled focusableWhenDisabled>
-          Reject…
-        </Button>
-      </IconTip>
-      <IconTip label="Approving arrives in slice 3.8.">
-        <Button disabled focusableWhenDisabled>
-          Approve
-        </Button>
-      </IconTip>
+      <Reject file={file} me={me} />
+      <Approve file={file} me={me} />
     </div>
   )
 }
@@ -246,7 +242,7 @@ export function WorkspacePage({ appId, section }: WorkspacePageProps) {
           <SectionBody file={file} me={me} section={section} locked={locked} />
         </section>
       </div>
-      {!unclaimed && <DecisionBar file={file} me={me} />}
+      {!unclaimed && isOpen(file.application) && <DecisionBar file={file} me={me} />}
     </div>
   )
 }

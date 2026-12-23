@@ -17,6 +17,7 @@ const CLIENT_PAGES: PageLoad[] = [
   { path: '/onboarding/kappa', lastToArrive: whatHappensNext },
   { path: '/onboarding/lambda', lastToArrive: whatHappensNext },
   { path: '/onboarding/nu', lastToArrive: whatHappensNext },
+  { path: '/onboarding/theta/live', lastToArrive: (page) => page.getByRole('link', { name: 'Go to dashboard' }) },
   {
     path: '/onboarding/lambda/entity-type',
     lastToArrive: (page) => page.getByRole('region', { name: 'Your licence' }),

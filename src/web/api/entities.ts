@@ -24,12 +24,19 @@ export function onboardingPercent(entity: Entity) {
   return sectionsPercent(entity.sectionsComplete)
 }
 
-export const entityKeys = { all: ['entities'] }
+export const entityKeys = { all: ['entities'], accounts: (id: string) => ['entities', id, 'accounts'] }
 
 export function entitiesQuery() {
   return queryOptions({
     queryKey: entityKeys.all,
     queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
+  })
+}
+
+export function entityAccountsQuery(id: string) {
+  return queryOptions({
+    queryKey: entityKeys.accounts(id),
+    queryFn: ({ signal }) => apiClient.get(endpoints.entityAccounts, signal, { id }),
   })
 }
 

@@ -1,13 +1,26 @@
 import {
   endpoints,
+  type ApproveRequest,
   type CaseFile,
   type FieldCheck,
   type Me,
   type OverrideRiskRequest,
   type QueueItem,
+  type RejectRequest,
   type ResolveHitRequest,
   type SendInfoRequest,
 } from '@/contract'
+import {
+  approvalGaps,
+  approverOf,
+  approvalRefusal,
+  approvalsNeeded,
+  approved,
+  rejected,
+  rejectionRefusal,
+  type ApprovalRefusal,
+  type RejectionRefusal,
+} from '@/domain/compliance/approval'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
 import {
   flaggedRequests,
@@ -15,7 +28,7 @@ import {
   sentBack,
   type InfoRequestRefusal,
 } from '@/domain/compliance/info-request'
-import { bySubmission, changesSinceReview, isSubmitted, queueItem } from '@/domain/compliance/queue'
+import { bySubmission, changesSinceReview, isSubmitted, queueItem, riskOf } from '@/domain/compliance/queue'
 import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
 import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
 import { hitRefusal, screened, withResolution, type HitRefusal } from '@/domain/compliance/screening'
@@ -31,7 +44,9 @@ import {
   storeChecks,
   storeRiskOverride,
   storeScreening,
+  storeApprovals,
   storeAssignment,
+  storeDecision,
   storeSentBack,
 } from '../store/reviews'
 import { currentUser, reviewers } from '../store/users'
@@ -79,6 +94,7 @@ function caseFile(application: StoredApplication): CaseFile {
     risk: riskAssessment(shown, review.screening, review.riskOverride),
     changes: changesSinceReview(shown, review),
     previous: review.previous,
+    approvals: review.approvals ?? [],
   }
 }
 
@@ -160,6 +176,57 @@ function requestInfo(reviewer: Me, application: StoredApplication, { note }: Sen
   return caseFile(changed)
 }
 
+const SENT_BACK = { status: 409, title: 'This case is waiting on the client' }
+
+const APPROVAL_REFUSED: Record<ApprovalRefusal, { status: number; title: string }> = {
+  ...CHECKS_REFUSED,
+  'sent back': SENT_BACK,
+  'not ready': { status: 422, title: 'Verify every section and resolve every hit first' },
+  'not a lead': { status: 403, title: 'Only a compliance lead can give the second approval' },
+  'approved already': { status: 403, title: 'Someone else must give the second approval' },
+}
+
+function approve(me: Me, application: StoredApplication, { note }: ApproveRequest) {
+  const approver = approverOf(me)
+  const review = reviewOf(application.id)
+  const approvals = review.approvals ?? []
+  const gaps = approvalGaps(application, review.checks, review.screening)
+
+  const refusal = approvalRefusal(application, approver, gaps, approvals)
+  if (refusal) return problem(APPROVAL_REFUSED[refusal].status, APPROVAL_REFUSED[refusal].title)
+
+  const at = new Date().toISOString()
+  const given = [...approvals, { note, by: approver.name, at }]
+  const risk = riskOf(application, review)
+
+  storeApprovals(application.id, given)
+  if (given.length < approvalsNeeded(risk)) return caseFile(application)
+
+  const changed = approved(application, at)
+  storeApplication(application.id, () => changed)
+  storeDecision(application.id, risk)
+
+  return caseFile(changed)
+}
+
+const REJECTION_REFUSED: Record<RejectionRefusal, { status: number; title: string }> = {
+  ...CHECKS_REFUSED,
+  'sent back': SENT_BACK,
+}
+
+// ponytail: the reason and internal note are checked but not kept until the audit log (slice 3.9) records them.
+function reject(reviewer: Me, application: StoredApplication, { message: explanation }: RejectRequest) {
+  const refusal = rejectionRefusal(application, reviewer.name)
+  if (refusal) return problem(REJECTION_REFUSED[refusal].status, REJECTION_REFUSED[refusal].title)
+
+  const review = reviewOf(application.id)
+  const changed = rejected(application, explanation, new Date().toISOString())
+  storeApplication(application.id, () => changed)
+  storeDecision(application.id, riskOf(application, review))
+
+  return caseFile(changed)
+}
+
 const isReviewer = (name: string) => reviewers().some((reviewer) => reviewer.name === name)
 
 function assign(lead: Me, application: StoredApplication, to: string) {
@@ -221,6 +288,18 @@ export const complianceHandlers = [
     await latency()
 
     return withCase(id, (reviewer, application) => requestInfo(reviewer, application, body))
+  }),
+
+  routeWithBody(endpoints.approveApplication, async (body, { id }) => {
+    await latency()
+
+    return withCase(id, (approver, application) => approve(approver, application, body))
+  }),
+
+  routeWithBody(endpoints.rejectApplication, async (body, { id }) => {
+    await latency()
+
+    return withCase(id, (reviewer, application) => reject(reviewer, application, body))
   }),
 
   route(endpoints.complianceReviewers, async () => {

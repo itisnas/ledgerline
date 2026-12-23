@@ -1,4 +1,6 @@
 import type { Application } from '@/contract'
+import { defaultAccounts, liveEntity } from '@/domain/account/going-live'
+import { isLive } from '@/domain/compliance/approval'
 import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/onboarding/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
@@ -47,15 +49,55 @@ function settleIdChecks() {
   })
 }
 
+const hasAccounts = (id: string) => read().accounts.some((account) => account.entityId === id)
+
+/** A live application whose entity hasn't caught up: still Approved, or (live before accounts existed) with none. */
+function isOpening(application: StoredApplication, now: number) {
+  const entity = read().entities.find((candidate) => candidate.id === application.id)
+  if (!entity || !isLive(application, now)) return false
+
+  return entity.status === 'Approved' || !hasAccounts(application.id)
+}
+
+/**
+ * An approved application goes live on the backend's clock too: its entity turns Active, with its accounts. Each
+ * entity opens its three once, however often this runs.
+ */
+function openDueAccounts() {
+  const now = Date.now()
+  const opening = read().applications.filter((application) => isOpening(application, now))
+  if (!opening.length) return
+
+  const needingAccounts = opening.filter((application) => !hasAccounts(application.id))
+
+  write((db) => {
+    for (const { id, liveAt } of opening) {
+      if (!liveAt) throw new Error(`${id} went live with no time to go live`)
+
+      db.entities = db.entities.map((entity) =>
+        entity.id === id && entity.status === 'Approved' ? liveEntity(entity, liveAt) : entity,
+      )
+    }
+
+    for (const { id } of needingAccounts) db.accounts.push(...defaultAccounts(id, db.accounts.length))
+  })
+}
+
+/** What the backend's clock has brought about since the last read. */
+export function settle() {
+  settleIdChecks()
+  openDueAccounts()
+}
+
 /** Every client's applications: compliance sees them all. */
 export function allApplications() {
-  settleIdChecks()
+  settle()
 
   return read().applications
 }
 
 export function applicationsOf(userId: string) {
-  settleIdChecks()
+  settle()
 
   return read().applications.filter((application) => application.userId === userId)
 }

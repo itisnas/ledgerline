@@ -23,12 +23,21 @@ const GROUP_OF: Record<EntityStatus, Group> = {
   Submitted: 'In onboarding',
   'In review': 'In onboarding',
   'More information needed': 'In onboarding',
+  Approved: 'In onboarding',
   Inactive: 'Inactive',
   Rejected: 'Inactive',
 }
 
 /** Rows go in this order, as on the board: closed entities before rejected applications. */
-const STATUS_ORDER: EntityStatus[] = ['Active', 'In review', 'More information needed', 'Draft', 'Inactive', 'Rejected']
+const STATUS_ORDER: EntityStatus[] = [
+  'Active',
+  'Approved',
+  'In review',
+  'More information needed',
+  'Draft',
+  'Inactive',
+  'Rejected',
+]
 
 const byStatus = (a: Entity, b: Entity) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
 

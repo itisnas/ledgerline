@@ -1,4 +1,4 @@
-import type { Application, Assignment, FieldCheck, RiskOverride, Screening } from '@/contract'
+import type { Application, Approval, Assignment, FieldCheck, RiskOverride, RiskRating, Screening } from '@/contract'
 import { newReview, withResubmission } from '@/domain/compliance/queue'
 import { read, write, type StoredReview } from './db'
 
@@ -54,11 +54,27 @@ export function storeAssignment(applicationId: string, assignment: Assignment) {
   })
 }
 
-/** Keeps the case as the reviewer saw it when they sent it back, to show what the client changes. */
+/** Keeps the case as the reviewer saw it when they sent it back, to show what the client changes; approvals start over. */
 export function storeSentBack(applicationId: string, seen: Application) {
   changeReview(applicationId, (review) => {
     review.previous = seen
     review.resubmittedAt = undefined
+    // What the client sends back is a new case to approve: an approval given before it doesn't stand.
+    review.approvals = undefined
+  })
+}
+
+/** Every approval so far: the decision records who agreed, and a High risk case waits on its second. */
+export function storeApprovals(applicationId: string, approvals: Approval[]) {
+  changeReview(applicationId, (review) => {
+    review.approvals = approvals
+  })
+}
+
+/** The rating the case was decided at, kept whatever the factors say later. */
+export function storeDecision(applicationId: string, risk: RiskRating) {
+  changeReview(applicationId, (review) => {
+    review.decidedRisk = risk
   })
 }
 
