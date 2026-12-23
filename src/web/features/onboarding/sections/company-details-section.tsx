@@ -1,3 +1,4 @@
+import { useStore } from '@tanstack/react-form'
 import { Building2, CalendarDays, Flag as FlagIcon, Globe, Hash, MapPin, Phone, Search, Store, Tag, type LucideIcon } from 'lucide-react'
 import { useId } from 'react'
 import { apiClient } from '@/web/api/client'
@@ -9,17 +10,21 @@ import {
   registeredDetails,
   type CompanyField,
 } from '@/domain/company-details'
-import { endpoints, type Application, type CompanyDetailsAnswers } from '@/contract'
+import { endpoints, type Application, type CompanyDetailsAnswers, type Country } from '@/contract'
 import { COUNTRIES } from '@/domain/countries'
 import { Checkbox } from '@/web/components/checkbox'
+import { withForm } from '@/web/components/form'
+import { fieldErrorOf, useBoundField } from '@/web/components/form-context'
 import { PhoneField } from '@/web/components/phone-field'
-import { RegisteredDetails } from './company-details-fields'
+import { FromRegister } from './company-details-fields'
 import { CompanySearch } from './company-search'
 import { ErrorSummary } from './error-summary'
 import { fieldId } from './field-id'
-import { CountryField, TextAnswer } from './section-fields'
+import { CountryField, TextAnswerField } from './section-fields'
 import { SectionFrame } from './section-frame'
 import { useSectionForm, type SectionRules } from './use-section-form'
+
+const UK_DIALLING_CODE = COUNTRIES['United Kingdom'].diallingCode
 
 /** How Company details' answers are kept, checked and saved. */
 const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> = {
@@ -48,8 +53,6 @@ const QUESTIONS: Record<CompanyField, { label: string; icon: LucideIcon }> = {
   phoneNumber: { label: 'Business phone', icon: Phone },
 }
 
-const UK_DIALLING_CODE = COUNTRIES['United Kingdom'].diallingCode
-
 /** Nothing picked or entered yet: what "Search Companies House instead" goes back to. */
 const NO_REGISTERED_DETAILS: CompanyDetailsAnswers = {
   source: undefined,
@@ -60,7 +63,9 @@ const NO_REGISTERED_DETAILS: CompanyDetailsAnswers = {
   registeredAddress: undefined,
 }
 
-function TradingAddressSame({ value, onChange }: { value: boolean; onChange: (same: boolean) => void }) {
+/** Whether it trades from its registered address: yes until said otherwise. */
+function TradingAddressSame() {
+  const { value = true, onChange } = useBoundField<boolean | undefined>()
   const labelId = useId()
 
   return (
@@ -76,74 +81,142 @@ function TradingAddressSame({ value, onChange }: { value: boolean; onChange: (sa
   )
 }
 
+const NO_ANSWERS: CompanyDetailsAnswers = {}
+
+/** The registered details, typed in: each a field of the section's form (TanStack Form's withForm). */
+const EnteredByHand = withForm({
+  defaultValues: NO_ANSWERS,
+  render: function EnteredByHand({ form }) {
+    return (
+      <div className="form-grid">
+        <form.AppField name="legalName">{() => <TextAnswerField label="Legal name" />}</form.AppField>
+        <form.AppField name="companyNumber">{() => <TextAnswerField label="Company number" mono />}</form.AppField>
+        <form.AppField name="incorporatedOn">{() => <TextAnswerField label="Incorporation date" type="date" />}</form.AppField>
+        <form.AppField name="sicCode">{() => <TextAnswerField label="SIC code" help="Optional." />}</form.AppField>
+        <form.AppField name="registeredAddress">{() => <TextAnswerField label="Registered address" className="col-span-2" />}</form.AppField>
+      </div>
+    )
+  },
+})
+
+/**
+ * The company as registered. Picked from Companies House, it is the register's and can't be changed
+ * here (canvas); entered by hand, each field is the client's to fill in.
+ */
+const RegisteredDetails = withForm({
+  defaultValues: NO_ANSWERS,
+  // Searching again is offered only where there is a register: the United Kingdom.
+  props: { canSearchInstead: false, onSearchInstead: () => {} },
+  render: function RegisteredDetails({ form, canSearchInstead, onSearchInstead }) {
+    const answers = useStore(form.store, (state) => state.values)
+    if (!answers.source) return null
+
+    const fromRegister = answers.source === 'Companies House'
+
+    return (
+      <section aria-labelledby="registered-details" className="card flex flex-col gap-3.5 p-4 shadow-none">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <h2 id="registered-details" className="text-card-title font-semibold">
+            Registered details
+          </h2>
+          {fromRegister && <span className="chip-primary">From Companies House</span>}
+          <span className="flex-1" />
+          {fromRegister ? (
+            <span className="text-caption text-ink-muted">Wrong? Update Companies House first.</span>
+          ) : (
+            canSearchInstead && (
+              <button type="button" className="link text-caption" onClick={onSearchInstead}>
+                Search Companies House instead
+              </button>
+            )
+          )}
+        </div>
+        {fromRegister ? <FromRegister answers={answers} /> : <EnteredByHand form={form} />}
+      </section>
+    )
+  },
+})
+
 /** Section 2: the company as Companies House holds it, then how it trades. */
 export function CompanyDetailsSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, COMPANY_DETAILS_RULES)
-  const { answers, update, problemOf } = form
-  const summary = form.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
+  const { form, section } = useSectionForm(application, COMPANY_DETAILS_RULES)
+  const { answers } = section
+  const summary = section.problems.map(({ field, message }) => ({ fieldId: fieldId(field), message, ...QUESTIONS[field] }))
   const searchable = answers.country === 'United Kingdom' && answers.source !== 'Entered'
 
+  /** The registered details arrive together: picked from the register, typed in, or cleared to search again. */
+  function fillRegistered(details: CompanyDetailsAnswers) {
+    form.setFieldValue('source', details.source)
+    form.setFieldValue('legalName', details.legalName)
+    form.setFieldValue('companyNumber', details.companyNumber)
+    form.setFieldValue('incorporatedOn', details.incorporatedOn)
+    form.setFieldValue('sicCode', details.sicCode)
+    form.setFieldValue('registeredAddress', details.registeredAddress)
+  }
+
+  /** The dialling code shown is the UK's until another is picked; it is kept once there is a number to go with it. */
+  function typePhoneNumber(phoneNumber: string) {
+    form.setFieldValue('phoneNumber', phoneNumber)
+    form.setFieldValue('phoneCode', answers.phoneCode ?? UK_DIALLING_CODE)
+  }
+
+  /** Outside the United Kingdom there is no register to search, so the details are entered by hand. */
+  function followCountry(country: Country | undefined) {
+    const source = country && answersForCountry(country).source
+    if (source) form.setFieldValue('source', source)
+  }
+
   return (
-    <SectionFrame
-      form={form}
-    >
-      <ErrorSummary items={summary} ref={form.summaryRef} />
+    <SectionFrame form={section}>
+      <ErrorSummary items={summary} ref={section.summaryRef} />
       <div className="form-grid">
-        <CountryField
-          field="country"
-          label="Country of incorporation"
-          value={answers.country}
-          onChange={(country) => update(answersForCountry(country))}
-          error={problemOf('country')}
-        />
-        {searchable && <CompanySearch error={problemOf('source')} onPick={(company) => update(registeredDetails(company))} onEnterYourself={() => update({ ...NO_REGISTERED_DETAILS, source: 'Entered' })} />}
+        <form.AppField name="country" listeners={{ onChange: ({ value }) => followCountry(value) }}>
+          {() => <CountryField label="Country of incorporation" />}
+        </form.AppField>
+        {searchable && (
+          <form.AppField name="source">
+            {(field) => (
+              <CompanySearch
+                error={fieldErrorOf(field.state.meta.errors)}
+                onPick={(company) => fillRegistered(registeredDetails(company))}
+                onEnterYourself={() => fillRegistered({ ...NO_REGISTERED_DETAILS, source: 'Entered' })}
+              />
+            )}
+          </form.AppField>
+        )}
       </div>
       <RegisteredDetails
-        answers={answers}
-        onChange={update}
-        problemOf={problemOf}
-        onSearchInstead={answers.country === 'United Kingdom' ? () => update(NO_REGISTERED_DETAILS) : undefined}
+        form={form}
+        canSearchInstead={answers.country === 'United Kingdom'}
+        onSearchInstead={() => fillRegistered(NO_REGISTERED_DETAILS)}
       />
       <div className="form-grid">
-        <TextAnswer
-          field="tradingName"
-          label="Trading name"
-          help="The name your customers know you by."
-          value={answers.tradingName}
-          onChange={(tradingName) => update({ tradingName })}
-          autoComplete="organization"
-        />
-        <TradingAddressSame value={answers.tradingAddressSame ?? true} onChange={(tradingAddressSame) => update({ tradingAddressSame })} />
+        <form.AppField name="tradingName">
+          {() => <TextAnswerField label="Trading name" help="The name your customers know you by." autoComplete="organization" />}
+        </form.AppField>
+        <form.AppField name="tradingAddressSame">
+          {() => <TradingAddressSame />}
+        </form.AppField>
         {answers.tradingAddressSame === false && (
-          <TextAnswer
-            field="tradingAddress"
-            label="Trading address"
-            value={answers.tradingAddress}
-            onChange={(tradingAddress) => update({ tradingAddress })}
-            error={problemOf('tradingAddress')}
-            autoComplete="street-address"
-            className="col-span-2"
-          />
+          <form.AppField name="tradingAddress">
+            {() => <TextAnswerField label="Trading address" autoComplete="street-address" className="col-span-2" />}
+          </form.AppField>
         )}
-        <TextAnswer
-          field="website"
-          label="Website"
-          type="url"
-          value={answers.website}
-          onChange={(website) => update({ website })}
-          error={problemOf('website')}
-          autoComplete="url"
-        />
-        <PhoneField
-          id={fieldId('phoneNumber')}
-          label="Business phone"
-          code={answers.phoneCode ?? UK_DIALLING_CODE}
-          onCode={(phoneCode) => update({ phoneCode })}
-          number={answers.phoneNumber ?? ''}
-          onNumber={(phoneNumber) => update({ phoneNumber, phoneCode: answers.phoneCode ?? UK_DIALLING_CODE })}
-          error={problemOf('phoneNumber')}
-          autoComplete="tel"
-        />
+        <form.AppField name="website">{() => <TextAnswerField label="Website" type="url" autoComplete="url" />}</form.AppField>
+        <form.AppField name="phoneNumber">
+          {(field) => (
+            <PhoneField
+              id={fieldId('phoneNumber')}
+              label="Business phone"
+              code={answers.phoneCode ?? UK_DIALLING_CODE}
+              onCode={(phoneCode) => form.setFieldValue('phoneCode', phoneCode)}
+              number={field.state.value ?? ''}
+              onNumber={typePhoneNumber}
+              error={fieldErrorOf(field.state.meta.errors)}
+              autoComplete="tel"
+            />
+          )}
+        </form.AppField>
       </div>
     </SectionFrame>
   )

@@ -8,7 +8,7 @@ import { PersonCard } from './person-card'
 import { PersonDrawer, type Editing } from './person-drawer'
 import { SectionFrame } from './section-frame'
 import { useLiveApplication, usePeopleSave } from './use-people'
-import { useLeaveAfterSaving } from './use-section-form'
+import { useLeaveAfterSaving, useOpenNext } from './use-section-form'
 
 /** Section 4: everyone the business must name, each with their own ID check. */
 export function PeopleSection({ application: loaded }: { application: Application }) {
@@ -26,7 +26,8 @@ export function PeopleSection({ application: loaded }: { application: Applicatio
     return true
   }
 
-  const leave = useLeaveAfterSaving(application, 'People', save, stopForOwnership)
+  const openNext = useOpenNext(application, 'People')
+  const leave = useLeaveAfterSaving(application, save, (saved) => (stopForOwnership() ? undefined : openNext(saved)))
 
   return (
     <SectionFrame

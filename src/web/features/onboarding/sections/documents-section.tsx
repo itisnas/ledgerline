@@ -60,10 +60,9 @@ function notNeededReason({ kind, entityName }: Application) {
 /** Section 6: the checklist of documents for this entity type. */
 export function DocumentsSection({ application }: { application: Application }) {
   const rules = useMemo(() => documentsRules(application.kind), [application.kind])
-  const form = useSectionForm(application, rules)
-  const { answers, update } = form
+  const { form, section } = useSectionForm(application, rules)
   const checklist = documentChecklist(application.kind)
-  const summary = form.problems.map(({ field, message }) => ({
+  const summary = section.problems.map(({ field, message }) => ({
     fieldId: fieldId(field),
     message,
     label: DOCUMENTS[field].title,
@@ -71,20 +70,14 @@ export function DocumentsSection({ application }: { application: Application }) 
   }))
 
   return (
-    <SectionFrame
-      form={form}
-    >
-      <ErrorSummary items={summary} ref={form.summaryRef} />
+    <SectionFrame form={section}>
+      <ErrorSummary items={summary} ref={section.summaryRef} />
       <ul aria-label="Documents to upload" className="card overflow-hidden shadow-none">
         {DocumentField.options.map((field) =>
           checklist.includes(field) ? (
-            <DocumentRow
-              key={field}
-              copy={DOCUMENTS[field]}
-              inputId={fieldId(field)}
-              uploaded={answers[field]}
-              onChange={(uploaded) => update({ ...answers, [field]: uploaded })}
-            />
+            <form.AppField key={field} name={field}>
+              {() => <DocumentRow copy={DOCUMENTS[field]} />}
+            </form.AppField>
           ) : (
             <NotNeededRow key={field} title={DOCUMENTS[field].title} reason={notNeededReason(application)} />
           ),

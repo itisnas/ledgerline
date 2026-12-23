@@ -104,15 +104,21 @@ function SubmitButton({ application, answers, save }: SubmitButtonProps) {
 /** Section 5: the signed-in user's own ID document and selfie. */
 export function IdentitySection({ application: loaded }: { application: Application }) {
   const application = useLiveApplication(loaded)
-  const form = useSectionForm(loaded, IDENTITY_RULES)
+  const { form, section } = useSectionForm(loaded, IDENTITY_RULES)
   const yourFirstName = firstName(useYou().name)
-  const { answers, update } = form
+  const { answers } = section
   const { identity } = application
   const open = identityRefusal(identity) === undefined
 
+  /** Another document needs its own photos, so the ones taken for the last are cleared. */
+  function clearPhotos() {
+    form.setFieldValue('front', undefined)
+    form.setFieldValue('back', undefined)
+  }
+
   return (
     <SectionFrame
-      form={form}
+      form={section}
       intro={`${yourFirstName}, this is your own check as the person applying. Upload one ID document and take a selfie. It takes about 3 minutes.`}
       aside={
         <WhyWeAsk title="Your privacy">
@@ -120,7 +126,7 @@ export function IdentitySection({ application: loaded }: { application: Applicat
           <p>Stuck? You can finish on your phone from the link in your email.</p>
         </WhyWeAsk>
       }
-      primary={open ? <SubmitButton application={application} answers={answers} save={form.save} /> : undefined}
+      primary={open ? <SubmitButton application={application} answers={answers} save={section.save} /> : undefined}
     >
       <YouRow application={application} />
       {open ? (
@@ -130,16 +136,14 @@ export function IdentitySection({ application: loaded }: { application: Applicat
               Your check failed. {identity.checkProblem}. Check your photos, then submit again.
             </p>
           )}
-          <DocumentChoice value={answers.document} onChange={(document) => update({ document, front: undefined, back: undefined })} />
+          <form.AppField name="document" listeners={{ onChange: clearPhotos }}>
+            {() => <DocumentChoice />}
+          </form.AppField>
           <div className="grid grid-cols-2 gap-3">
-            <UploadCard label={answers.document === 'Passport' ? 'Photo page' : 'Front'} file={answers.front} onChange={(front) => update({ front })} />
-            {needsBack(answers.document) && <UploadCard label="Back" file={answers.back} onChange={(back) => update({ back })} />}
+            <form.AppField name="front">{() => <UploadCard label={answers.document === 'Passport' ? 'Photo page' : 'Front'} />}</form.AppField>
+            {needsBack(answers.document) && <form.AppField name="back">{() => <UploadCard label="Back" />}</form.AppField>}
           </div>
-          <SelfieCard
-            selfieAt={answers.selfieAt}
-            onCapture={() => update({ selfieAt: new Date().toISOString() })}
-            onRetake={() => update({ selfieAt: undefined })}
-          />
+          <form.AppField name="selfieAt">{() => <SelfieCard />}</form.AppField>
         </>
       ) : (
         <SubmittedCard identity={identity} firstName={yourFirstName} />

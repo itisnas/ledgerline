@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
+import { useReducer } from 'react'
 import { sendResetLink } from '@/web/api/auth'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
-import { TextField } from '@/web/components/text-field'
+import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
+import { ResetLinkRequest } from '@/contract'
 import { AuthLayout } from './auth-layout'
 
 /** Back from "Try another", the form is shown again: focus goes to the email, where the change is made. */
@@ -13,8 +14,7 @@ type Step = 'form' | 'sent' | 'another-email'
 type ResetFormProps = {
   email: string
   focusEmail: boolean
-  onEmailChange: (email: string) => void
-  onSent: () => void
+  onSent: (email: string) => void
 }
 
 type LinkSentProps = {
@@ -25,13 +25,18 @@ type LinkSentProps = {
 /** Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body. */
 const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
-function ResetForm({ email, focusEmail, onEmailChange, onSent }: ResetFormProps) {
-  const { mutate, isPending, isError } = useMutation({ mutationFn: sendResetLink, onSuccess: onSent })
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    mutate(email)
-  }
+function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {
+  const { mutateAsync, isError } = useMutation({ mutationFn: sendResetLink })
+  const form = useAppForm({
+    defaultValues: { email },
+    validationLogic: VALIDATE_AFTER_SUBMIT,
+    validators: { onDynamic: ResetLinkRequest },
+    // A failed send says so above the button and keeps the email, so the form only waits for it to finish.
+    onSubmit: ({ value }) =>
+      mutateAsync(value.email)
+        .then(() => onSent(value.email))
+        .catch(() => undefined),
+  })
 
   return (
     <>
@@ -39,23 +44,19 @@ function ResetForm({ email, focusEmail, onEmailChange, onSent }: ResetFormProps)
         <h1 className="font-serif text-page font-semibold">Reset your password</h1>
         <p className="text-table text-ink-muted">Enter your work email and we’ll send you a link to choose a new password.</p>
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <TextField
-          label="Work email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => onEmailChange(e.target.value)}
-          ref={focusEmail ? focusOnMount : undefined}
-        />
-        <p role="alert" className="form-error">
-          {isError && 'We couldn’t send the link. Try again.'}
-        </p>
-        <Button type="submit" size="lg" loading={isPending}>
-          {isPending ? 'Sending…' : 'Send reset link'}
-        </Button>
-      </form>
+      <form.AppForm>
+        <form.Form className="flex flex-col gap-4">
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField label="Work email" type="email" autoComplete="email" required ref={focusEmail ? focusOnMount : undefined} />
+            )}
+          </form.AppField>
+          <p role="alert" className="form-error">
+            {isError && 'We couldn’t send the link. Try again.'}
+          </p>
+          <form.SubmitButton busy="Sending…">Send reset link</form.SubmitButton>
+        </form.Form>
+      </form.AppForm>
       <p className="text-table text-ink-muted">
         Remembered it?{' '}
         <Link to="/sign-in" className="link">
@@ -90,17 +91,27 @@ function LinkSent({ email, onTryAnother }: LinkSentProps) {
   )
 }
 
+type ResetState = { step: Step; email: string }
+
+type ResetEvent = { type: 'sent'; email: string } | { type: 'try-another' }
+
+/** Sending sets the email and the step at once, so they are one state. */
+function resetAfter(state: ResetState, event: ResetEvent): ResetState {
+  if (event.type === 'sent') return { step: 'sent', email: event.email }
+
+  return { ...state, step: 'another-email' }
+}
+
 /** `email` is whatever was typed on sign-in, so it needn't be typed twice. */
 export function ForgotPasswordPage({ email: typedOnSignIn }: { email: string }) {
-  const [email, setEmail] = useState(typedOnSignIn)
-  const [step, setStep] = useState<Step>('form')
+  const [{ step, email }, tell] = useReducer(resetAfter, { step: 'form', email: typedOnSignIn })
 
   return (
     <AuthLayout>
       {step === 'sent' ? (
-        <LinkSent email={email} onTryAnother={() => setStep('another-email')} />
+        <LinkSent email={email} onTryAnother={() => tell({ type: 'try-another' })} />
       ) : (
-        <ResetForm email={email} focusEmail={step === 'another-email'} onEmailChange={setEmail} onSent={() => setStep('sent')} />
+        <ResetForm email={email} focusEmail={step === 'another-email'} onSent={(sentTo) => tell({ type: 'sent', email: sentTo })} />
       )}
     </AuthLayout>
   )

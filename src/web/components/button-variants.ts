@@ -3,7 +3,7 @@ import { FOCUS_RING } from '@/web/components/focus-ring'
 import { cn } from '@/web/lib/utils'
 
 type Variant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost'
-type Size = 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm'
+export type Size = 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm'
 type ShadcnVariant = 'default' | 'outline' | 'link' | 'destructive' | 'ghost'
 
 // Canvas board 0: 8px radius, 45% when disabled but not while loading. The focus ring is FOCUS_RING;

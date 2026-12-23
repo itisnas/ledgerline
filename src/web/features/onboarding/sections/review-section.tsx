@@ -5,6 +5,7 @@ import { isSentBack, sectionsLeft } from '@/domain/applications'
 import { applicableDeclarations, changedDeclarations, declarationsStatus } from '@/domain/declarations'
 import { apiClient } from '@/web/api/client'
 import { Checkbox } from '@/web/components/checkbox'
+import { withForm } from '@/web/components/form'
 import { ReviewSummary } from './review-summary'
 import { SectionFrame } from './section-frame'
 import { COMPLETE_ALL_SECTIONS, resubmitReason } from '../overview-copy'
@@ -37,21 +38,30 @@ const DECLARATION_TEXT: Record<Declaration, (entityName: string) => ReactNode> =
     'Nobody named in this application is a politically exposed person (PEP) or subject to sanctions, except as I’ve told Ledgerline.',
 }
 
-type DeclarationsProps = { entityName: string; answers: DeclarationsAnswers; onChange: (change: DeclarationsAnswers) => void }
+const NONE_CONFIRMED: DeclarationsAnswers = {}
 
-function Declarations({ entityName, answers, onChange }: DeclarationsProps) {
-  return (
-    <fieldset className="card flex flex-col gap-3 p-4">
-      <legend className="px-1 text-section font-semibold">Declarations</legend>
-      {Declaration.options.map((declaration) => (
-        <label key={declaration} className="flex cursor-pointer items-start gap-2.5 text-table">
-          <Checkbox className="mt-0.5" checked={answers[declaration] ?? false} onCheckedChange={(on) => onChange({ [declaration]: on })} />
-          <span>{DECLARATION_TEXT[declaration](entityName)}</span>
-        </label>
-      ))}
-    </fieldset>
-  )
-}
+/** The three declarations, each a field of the section's form (TanStack Form's withForm). */
+const Declarations = withForm({
+  defaultValues: NONE_CONFIRMED,
+  props: { entityName: '' },
+  render: function Declarations({ form, entityName }) {
+    return (
+      <fieldset className="card flex flex-col gap-3 p-4">
+        <legend className="px-1 text-section font-semibold">Declarations</legend>
+        {Declaration.options.map((declaration) => (
+          <form.AppField key={declaration} name={declaration}>
+            {(field) => (
+              <label className="flex cursor-pointer items-start gap-2.5 text-table">
+                <Checkbox className="mt-0.5" checked={field.state.value ?? false} onCheckedChange={field.handleChange} />
+                <span>{DECLARATION_TEXT[declaration](entityName)}</span>
+              </label>
+            )}
+          </form.AppField>
+        ))}
+      </fieldset>
+    )
+  },
+})
 
 /** Why Submit can't be pressed yet, if it can't. Section 7's own status follows the declarations on screen. */
 function submitReason(application: Application, answers: DeclarationsAnswers) {
@@ -66,22 +76,22 @@ function submitReason(application: Application, answers: DeclarationsAnswers) {
 
 /** Section 7: every other section summed up, the three declarations, then Submit. */
 export function ReviewSection({ application }: { application: Application }) {
-  const form = useSectionForm(application, DECLARATIONS_RULES)
+  const { form, section } = useSectionForm(application, DECLARATIONS_RULES)
 
   return (
     <SectionFrame
-      form={form}
+      form={section}
       primary={
         <SubmitApplication
           application={application}
           sending={isSentBack(application) ? 'resubmit' : 'submit'}
-          reason={submitReason(application, form.answers)}
-          save={form.save.flush}
+          reason={submitReason(application, section.answers)}
+          save={section.save.flush}
         />
       }
     >
       <ReviewSummary application={application} />
-      <Declarations entityName={application.entityName} answers={form.answers} onChange={form.update} />
+      <Declarations form={form} entityName={application.entityName} />
     </SectionFrame>
   )
 }

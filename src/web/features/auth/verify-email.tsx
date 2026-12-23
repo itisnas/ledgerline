@@ -1,15 +1,14 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
 import { emailChallengeQuery, resendEmailCode, verifyEmail } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
 import { startSession } from '@/web/api/session'
 import type { Me } from '@/contract'
-import { CodeInput } from '@/web/components/code-input'
 import { Button } from '@/web/components/button'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { cn } from '@/web/lib/utils'
 import { AuthLayout } from './auth-layout'
+import { useCodeForm } from './use-code-form'
 
 function useVerifyEmail() {
   const queryClient = useQueryClient()
@@ -49,13 +48,8 @@ function ResendCode({ disabled }: { disabled: boolean }) {
 }
 
 function VerifyEmailForm({ sentTo }: { sentTo?: string }) {
-  const [code, setCode] = useState('')
-  const { mutate, isPending, error } = useVerifyEmail()
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    mutate(code)
-  }
+  const { mutateAsync, error } = useVerifyEmail()
+  const { form, incomplete } = useCodeForm(mutateAsync)
 
   return (
     <AuthLayout>
@@ -69,15 +63,17 @@ function VerifyEmailForm({ sentTo }: { sentTo?: string }) {
           <SkeletonLine className="w-64" />
         )}
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <CodeInput label="Email code" onChange={setCode} onComplete={mutate} disabled={isPending || !sentTo} />
-        <p role="alert" className="form-error">
-          {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
-        </p>
-        <Button type="submit" size="lg" loading={isPending} disabled={code.length < 6}>
-          {isPending ? 'Verifying…' : 'Verify email'}
-        </Button>
-      </form>
+      <form.AppForm>
+        <form.Form className="flex flex-col gap-4">
+          <form.AppField name="code">{(field) => <field.CodeField label="Email code" disabled={!sentTo} />}</form.AppField>
+          <p role="alert" className="form-error">
+            {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
+          </p>
+          <form.SubmitButton busy="Verifying…" disabled={incomplete}>
+            Verify email
+          </form.SubmitButton>
+        </form.Form>
+      </form.AppForm>
       <ResendCode disabled={!sentTo} />
     </AuthLayout>
   )

@@ -1,20 +1,11 @@
 import { useId, type ReactNode } from 'react'
-import { InvestorType, LicenceType, Regulator, type EntityTypeAnswers } from '@/contract'
-import type { EntityTypeField } from '@/domain/entity-type'
+import { InvestorType } from '@/contract'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
 import { FieldError } from '@/web/components/field'
+import { useBoundField } from '@/web/components/form-context'
 import { Segmented } from '@/web/components/segmented'
 import { fieldId } from './field-id'
-import { ChoiceField, TextAnswer } from './section-fields'
-
-type FieldsProps = {
-  entityName: string
-  answers: EntityTypeAnswers
-  onChange: (change: EntityTypeAnswers) => void
-  /** The message for a question while it needs fixing. */
-  problemOf: (field: EntityTypeField) => string | undefined
-}
 
 type ClientMoney = 'yes' | 'no'
 
@@ -29,7 +20,7 @@ function clientMoneyOf(holds: boolean | undefined): ClientMoney | undefined {
   return holds ? 'yes' : 'no'
 }
 
-function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   const titleId = useId()
 
   return (
@@ -45,57 +36,33 @@ function FollowUpCard({ title, intro, children }: { title: string; intro: string
   )
 }
 
-/** A fintech's regulatory details (canvas Entity type, Fintech). */
-export function LicenceFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
+/** Whether a fintech holds client money. */
+export function ClientMoneyQuestion() {
+  const { value, onChange, error } = useBoundField<boolean | undefined>()
+  const id = fieldId('holdsClientMoney')
+
   return (
-    <FollowUpCard title="Your licence" intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}>
-      <ChoiceField
-        field="licenceType"
-        label="Licence type"
-        options={LicenceType.options}
-        value={answers.licenceType}
-        onChange={(v) => onChange({ licenceType: LicenceType.parse(v) })}
-        error={problemOf('licenceType')}
+    <div id={id} className="flex flex-col gap-1.5">
+      {/* The buttons are a group named by this same question, so it is said once. */}
+      <span aria-hidden="true" className="text-table font-medium">
+        Do you hold client money?
+      </span>
+      <Segmented
+        label="Do you hold client money?"
+        options={CLIENT_MONEY}
+        value={clientMoneyOf(value)}
+        onChange={(v) => onChange(v === 'yes')}
+        describedBy={describedBy(id, undefined, error)}
+        className="h-8.5 self-start"
       />
-      <ChoiceField
-        field="regulator"
-        label="Regulator"
-        options={Regulator.options}
-        value={answers.regulator}
-        onChange={(v) => onChange({ regulator: Regulator.parse(v) })}
-        error={problemOf('regulator')}
-      />
-      <TextAnswer
-        field="licenceNumber"
-        label="Licence or firm reference number"
-        help="As shown on the regulator’s register."
-        value={answers.licenceNumber}
-        onChange={(licenceNumber) => onChange({ licenceNumber })}
-        error={problemOf('licenceNumber')}
-        mono
-      />
-      <div id={fieldId('holdsClientMoney')} className="flex flex-col gap-1.5">
-        {/* The buttons are a group named by this same question, so it is said once. */}
-        <span aria-hidden="true" className="text-table font-medium">
-          Do you hold client money?
-        </span>
-        <Segmented
-          label="Do you hold client money?"
-          options={CLIENT_MONEY}
-          value={clientMoneyOf(answers.holdsClientMoney)}
-          onChange={(v) => onChange({ holdsClientMoney: v === 'yes' })}
-          describedBy={describedBy(fieldId('holdsClientMoney'), undefined, problemOf('holdsClientMoney'))}
-          className="h-8.5 self-start"
-        />
-        {problemOf('holdsClientMoney') && <FieldError id={`${fieldId('holdsClientMoney')}-error`}>{problemOf('holdsClientMoney')}</FieldError>}
-      </div>
-    </FollowUpCard>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
   )
 }
 
-type InvestorChoiceProps = { value: InvestorType[]; onChange: (value: InvestorType[]) => void; error: string | undefined }
-
-function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
+/** Who invests in a fund. */
+export function InvestorChoice() {
+  const { value = [], onChange, error } = useBoundField<InvestorType[] | undefined>()
   // In the options' order, so unticking and ticking again leaves the answer as it was.
   const toggle = (type: InvestorType, on: boolean) => onChange(InvestorType.options.filter((t) => (t === type ? on : value.includes(t))))
 
@@ -115,19 +82,3 @@ function InvestorChoice({ value, onChange, error }: InvestorChoiceProps) {
   )
 }
 
-/** A fund's administrator and investors. The canvas has no board for it; it follows the fintech card. */
-export function FundFields({ entityName, answers, onChange, problemOf }: FieldsProps) {
-  return (
-    <FollowUpCard title="Your fund" intro={`Because ${entityName} is a fund or holding company, we also need to know who runs it and who invests in it.`}>
-      <TextAnswer
-        field="fundAdministrator"
-        label="Fund administrator"
-        help="The firm that keeps the fund’s books and investor records."
-        value={answers.fundAdministrator}
-        onChange={(fundAdministrator) => onChange({ fundAdministrator })}
-        error={problemOf('fundAdministrator')}
-      />
-      <InvestorChoice value={answers.investorTypes ?? []} onChange={(investorTypes) => onChange({ investorTypes })} error={problemOf('investorTypes')} />
-    </FollowUpCard>
-  )
-}

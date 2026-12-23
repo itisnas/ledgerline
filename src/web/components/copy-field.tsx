@@ -1,18 +1,19 @@
 import { Check, Copy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { cn } from '@/web/lib/utils'
+import { useToggle } from '@/web/lib/use-toggle'
 
 /** Mono value with a copy icon that turns into a check for 1.5s. */
 export function CopyField({ value, label, className }: { value: string; label: string; className?: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, copiedMark] = useToggle()
 
   useEffect(() => {
     if (!copied) return
 
-    const t = setTimeout(() => setCopied(false), 1500)
+    const t = setTimeout(copiedMark.off, 1500)
 
     return () => clearTimeout(t)
-  }, [copied])
+  }, [copied, copiedMark.off])
 
   const Icon = copied ? Check : Copy
 
@@ -21,7 +22,7 @@ export function CopyField({ value, label, className }: { value: string; label: s
       <button
         type="button"
         aria-label={`Copy ${label}`}
-        onClick={() => navigator.clipboard.writeText(value).then(() => setCopied(true))}
+        onClick={() => navigator.clipboard.writeText(value).then(copiedMark.on)}
         className="group inline-flex items-center gap-1.5 rounded-sm"
       >
         <span className="font-mono text-[12.5px] leading-4.5">

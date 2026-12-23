@@ -1,7 +1,7 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { entitiesQuery, entityLink, isApplication, onboardingPercent } from '@/web/api/entities'
 import type { Entity } from '@/contract'
 import { RoleBadge, StatusBadge } from '@/web/components/badges'
@@ -12,6 +12,7 @@ import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
 import { formatDate, plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { matches, type EntityFilter } from './filters'
+import { useToggle } from '@/web/lib/use-toggle'
 
 const HEADING_ID = 'your-entities'
 const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
@@ -167,9 +168,9 @@ type ParentRowsProps = {
 }
 
 function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, rows] = useToggle(true)
   const name = (
-    <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
+    <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={rows.toggle} />
   )
 
   return (

@@ -1,12 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { toast } from 'sonner'
 import { endpoints, type Application } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
 import { Button } from '@/web/components/button'
 import { useStoreSavedApplication } from './sections/use-section-save'
+import { useToggle } from '@/web/lib/use-toggle'
 
 /** Sending it to compliance the first time, or again once compliance's requests are answered. */
 export type Sending = 'submit' | 'resubmit'
@@ -83,7 +84,7 @@ function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogP
 
 /** "Submit application", with why it can't be pressed yet, and the question it asks before submitting. */
 export function SubmitApplication({ application, sending = 'submit', reason, save }: SubmitApplicationProps) {
-  const [asking, setAsking] = useState(false)
+  const [asking, question] = useToggle()
   const reasonId = useId()
 
   async function saveThenAsk() {
@@ -94,7 +95,7 @@ export function SubmitApplication({ application, sending = 'submit', reason, sav
       return
     }
 
-    setAsking(true)
+    question.on()
   }
 
   return (
@@ -107,7 +108,7 @@ export function SubmitApplication({ application, sending = 'submit', reason, sav
       <Button disabled={reason !== undefined} focusableWhenDisabled aria-describedby={reason && reasonId} onClick={() => void saveThenAsk()}>
         {SENDING[sending].button}
       </Button>
-      <SubmitDialog application={application} action={SENDING[sending]} open={asking} onOpenChange={setAsking} />
+      <SubmitDialog application={application} action={SENDING[sending]} open={asking} onOpenChange={question.set} />
     </>
   )
 }

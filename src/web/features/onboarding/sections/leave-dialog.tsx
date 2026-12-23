@@ -1,10 +1,10 @@
 import { useBlocker } from '@tanstack/react-router'
-import { useState } from 'react'
 import { toast } from 'sonner'
 import type { SectionName } from '@/contract'
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/web/components/alert-dialog'
 import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
+import { useToggle } from '@/web/lib/use-toggle'
 
 type LeaveDialogProps = {
   section: SectionName
@@ -16,20 +16,20 @@ type LeaveDialogProps = {
 /** Asks before leaving a section page with unsaved answers: leave anyway, stay, or save and leave. */
 export function LeaveDialog({ section, unsaved, save }: LeaveDialogProps) {
   const blocker = useBlocker({ shouldBlockFn: () => unsaved > 0, enableBeforeUnload: unsaved > 0, withResolver: true })
-  const [saving, setSaving] = useState(false)
+  const [saving, savingState] = useToggle()
   if (blocker.status !== 'blocked') return null
 
   async function saveAndLeave() {
     if (blocker.status !== 'blocked') return
 
-    setSaving(true)
+    savingState.on()
     try {
       await save()
       blocker.proceed()
     } catch {
       toast.error('We couldn’t save your answers. Try again, or leave without saving.')
     } finally {
-      setSaving(false)
+      savingState.off()
     }
   }
 
