@@ -8,6 +8,7 @@ export const EntityStatus = z.enum([
   'Submitted',
   'In review',
   'More information needed',
+  'Approved',
   'Rejected',
 ])
 export type EntityStatus = z.infer<typeof EntityStatus>

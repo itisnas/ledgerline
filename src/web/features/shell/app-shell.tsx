@@ -114,9 +114,10 @@ function cardOf(
   return { name: 'All entities', caption: entities ? entitiesCaption(entities) : '' }
 }
 
-export function AppShell({ entity, children }: { entity?: ShellEntity; children: ReactNode }) {
-  const { title, trail, parent } = useRouteMeta()
+export function AppShell({ entity: layoutEntity, children }: { entity?: ShellEntity; children: ReactNode }) {
+  const { title, trail, parent, entity: pageEntity } = useRouteMeta()
   const { data: entities } = useQuery(entitiesQuery())
+  const entity = layoutEntity ?? pageEntity
   const card = cardOf(entity, entity?.id, entities)
 
   return (

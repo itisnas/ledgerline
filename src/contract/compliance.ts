@@ -91,6 +91,33 @@ export const SendInfoRequest = z.object({
 })
 export type SendInfoRequest = z.infer<typeof SendInfoRequest>
 
+export const ApproveRequest = z.object({
+  note: z.string().trim().min(1, 'Write a decision note.').describe('Internal: kept in the audit log.'),
+})
+export type ApproveRequest = z.infer<typeof ApproveRequest>
+
+export const Approval = ApproveRequest.extend({ by: z.string(), at: IsoDateTime }).describe(
+  'One reviewer’s approval. High risk needs two, from different people, the second from a lead.',
+)
+export type Approval = z.infer<typeof Approval>
+
+export const RejectionCategory = z.enum(
+  ['Unable to verify identity', 'Source of funds', 'High-risk jurisdiction', 'Prohibited business', 'Other'],
+  { error: 'Choose a reason.' },
+)
+export type RejectionCategory = z.infer<typeof RejectionCategory>
+
+export const RejectRequest = z.object({
+  reason: RejectionCategory,
+  message: z
+    .string()
+    .trim()
+    .min(1, 'Explain the decision to the client.')
+    .describe('Shown on the client’s application, word for word.'),
+  note: z.string().trim().min(1, 'Write an internal note.').describe('Internal: the client never sees it.'),
+})
+export type RejectRequest = z.infer<typeof RejectRequest>
+
 export const ScreeningList = z.enum(['Sanctions', 'Adverse media', 'PEP']).describe('PEP: politically exposed persons.')
 export type ScreeningList = z.infer<typeof ScreeningList>
 
@@ -167,6 +194,7 @@ export const CaseFile = z
     screening: Screening.optional().describe('Absent until the case is first claimed or assigned.'),
     risk: RiskAssessment,
     changes: z.array(FieldRef).describe('The fields the client changed when they last resubmitted.'),
+    approvals: z.array(Approval).describe('Approvals given so far: one while a High risk case waits for its second.'),
     previous: Application.optional().describe(
       'The application as the reviewer last saw it, before the client resubmitted: where the old values come from.',
     ),

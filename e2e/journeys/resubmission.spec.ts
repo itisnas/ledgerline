@@ -19,6 +19,27 @@ async function answerLambdasRequests(page: Page) {
   await page.getByRole('link', { name: 'Back to application overview' }).click()
 }
 
+const REVIEW_SECTIONS = [
+  'Entity type',
+  'Company details',
+  'Business profile',
+  'People',
+  'Verify your identity',
+  'Documents',
+  'Declarations',
+]
+
+/** Nadia verifies every field of Lambda Pay, section by section. */
+async function verifyLambda(page: Page) {
+  await page.goto('/compliance/applications/lambda')
+
+  for (const section of REVIEW_SECTIONS) {
+    await page.getByRole('navigation', { name: 'Review sections' }).getByRole('link', { name: section }).click()
+    await page.getByRole('button', { name: 'Verify all unflagged' }).click()
+    await expect(page.getByRole('button', { name: 'Verify all unflagged' })).toBeDisabled()
+  }
+}
+
 /** Andrew sends Lambda Pay back to compliance from its overview. */
 async function resubmitLambda(page: Page) {
   await page.getByRole('button', { name: 'Resubmit application' }).click()
@@ -66,4 +87,31 @@ test('a client’s resubmission reaches the console: the bell lists it, and the 
   await expect(page.getByText(/^Resubmitted .* changed since your last review/)).toBeVisible()
   await expect(page.getByText('Previously: utility-bill.pdf')).toBeVisible()
   await expect(page.getByText('new-utility-bill.pdf')).toBeVisible()
+})
+
+test('the reviewer verifies the resubmitted case and approves it: the client sees Lambda Pay is live, with its accounts', async ({
+  page,
+}) => {
+  // Arrange
+  await answerLambdasRequests(page)
+  await resubmitLambda(page)
+  await expect(page.getByText(/^We’re reviewing your application\./)).toBeVisible()
+  await openConsole(page)
+  await verifyLambda(page)
+  await page.getByRole('region', { name: 'Decision' }).getByRole('button', { name: 'Approve' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Approve Lambda Pay?' })
+  await dialog.getByRole('textbox', { name: /Decision note/ }).fill('New proof of address checked. All verified.')
+  await dialog.getByRole('button', { name: 'Approve' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('region', { name: 'Decision' })).toBeHidden()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
+
+  // Act
+  await page.goto('/onboarding/lambda')
+
+  // Assert: the accounts open 5 seconds after the approval.
+  await expect(page.getByRole('heading', { level: 1, name: 'Lambda Pay is live' })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('list', { name: 'Accounts' }).getByRole('listitem')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: 'Go to dashboard' })).toBeVisible()
 })

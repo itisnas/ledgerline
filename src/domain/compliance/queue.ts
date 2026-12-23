@@ -1,5 +1,6 @@
 import type {
   Application,
+  Approval,
   Assignment,
   FieldCheck,
   FieldRef,
@@ -26,6 +27,8 @@ export type ReviewRecord = {
   /** Absent until the case is first claimed. */
   screening?: Screening
   riskOverride?: RiskOverride
+  /** Absent until someone approves; a High risk case holds one while it waits for the second. */
+  approvals?: Approval[]
   /** A decided case keeps the rating it was decided at, whatever the factors say later. */
   decidedRisk?: RiskRating
 }
@@ -58,7 +61,7 @@ export function isSubmitted(application: Application): application is SubmittedA
 }
 
 /** The rating a case goes by: the automatic one or a lead's, until a decision fixes it. */
-function riskOf(application: Application, review: ReviewRecord) {
+export function riskOf(application: Application, review: ReviewRecord) {
   if (!isOpen(application) && review.decidedRisk) return review.decidedRisk
 
   return ratingOf(riskAssessment(application, review.screening, review.riskOverride))

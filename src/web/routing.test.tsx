@@ -87,7 +87,6 @@ describe('as a client', () => {
     ['/applications', 'Applications'],
     ['/onboarding/mu', 'Mu Trading'],
     ['/onboarding/mu/entity-type', 'Entity type'],
-    ['/onboarding/mu/live', 'You’re live'],
     ['/settings', 'Settings'],
     ['/legal', 'Legal'],
     ['/help', 'Help & Support'],
@@ -169,6 +168,23 @@ describe('as a client', () => {
     expect(await breadcrumb()).toMatch(/^Applications.*Mu Trading$/)
     const nav = await mainNav()
     expect(nav.getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('an approved application’s overview is its live screen, at the entity’s level', async () => {
+    // Act
+    startApp('/onboarding/theta')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Theta Group is live' })).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/^Theta Group.*Welcome$/)
+  })
+
+  it('an application still in onboarding has no live screen: its address opens the overview', async () => {
+    // Act
+    startApp('/onboarding/mu/live')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
   })
 
   it('a section sits under its application', async () => {

@@ -1,3 +1,4 @@
+import { Navigate } from '@tanstack/react-router'
 import { Clock, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { sectionsComplete } from '@/domain/onboarding/applications'
@@ -7,7 +8,6 @@ import { Button } from '@/web/components/button'
 import { CopyField } from '@/web/components/copy-field'
 import { IconTip } from '@/web/components/icon-tip'
 import { PageHeader } from '@/web/components/page-header'
-import { Panel, PanelEmpty } from '@/web/components/panel'
 import { formatDate, formatDateTime, formatDayAndTime, plural } from '@/web/lib/format'
 import { required } from '../required'
 import { DecisionCard, RequestsCard } from './compliance-notes'
@@ -215,21 +215,10 @@ const OVERVIEW: Record<OverviewStatus, (props: OverviewProps) => ReactNode> = {
   Rejected: RejectedOverview,
 }
 
-function ApprovedLater({ application }: OverviewProps) {
-  return (
-    <>
-      <PageHeader title={application.entityName} badge={<StatusBadge status={application.status} />} />
-      <Panel className="min-h-90" skeleton={null}>
-        <PanelEmpty title="Coming soon">The overview for an approved application arrives in slice 3.8.</PanelEmpty>
-      </Panel>
-    </>
-  )
-}
-
-/** /onboarding/:appId, for each status. An approved application's screen arrives in slice 3.8. */
+/** /onboarding/:appId, for each status. An approved application has its own screen (spec: the approved screen). */
 export function ApplicationOverview({ application }: { application: Application }) {
   const status = application.status
-  if (status === 'Approved') return <ApprovedLater application={application} />
+  if (status === 'Approved') return <Navigate to="/onboarding/$appId/live" params={{ appId: application.id }} replace />
 
   const Overview = OVERVIEW[status]
 

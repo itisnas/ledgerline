@@ -1,12 +1,14 @@
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import {
   endpoints,
+  type ApproveRequest,
   type CaseFile,
   type FieldCheck,
   type OverrideRiskRequest,
   type QueueItem,
+  type RejectRequest,
   type ResolveHitRequest,
   type SendInfoRequest,
 } from '@/contract'
@@ -86,6 +88,9 @@ export function useCheckFields(id: string) {
   })
 }
 
+/** Whether any of the case's checks are still on their way to the server, though already shown. */
+export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: complianceKeys.checks(id) }) > 0
+
 /** Take the case: In review, yours. */
 export function useClaim(item: QueueItem) {
   const refreshQueue = useRefreshQueue()
@@ -144,6 +149,24 @@ export function useRequestInfo(appId: string) {
   return useMutation({
     mutationFn: (request: SendInfoRequest) => apiClient.send(endpoints.requestInfo, request, { params: { id: appId } }),
     meta: toastOnFailure('We couldn’t send the request. Try again.'),
+    onSuccess: useCaseAnswer(appId),
+  })
+}
+
+export function useApprove(appId: string) {
+  return useMutation({
+    mutationFn: (approval: ApproveRequest) =>
+      apiClient.send(endpoints.approveApplication, approval, { params: { id: appId } }),
+    meta: toastOnFailure('We couldn’t approve the application. Try again.'),
+    onSuccess: useCaseAnswer(appId),
+  })
+}
+
+export function useReject(appId: string) {
+  return useMutation({
+    mutationFn: (rejection: RejectRequest) =>
+      apiClient.send(endpoints.rejectApplication, rejection, { params: { id: appId } }),
+    meta: toastOnFailure('We couldn’t reject the application. Try again.'),
     onSuccess: useCaseAnswer(appId),
   })
 }

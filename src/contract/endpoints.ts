@@ -1,11 +1,14 @@
 import { z } from 'zod'
+import { Account } from './accounts.ts'
 import { Application } from './applications.ts'
 import {
+  ApproveRequest,
   AssignRequest,
   CaseFile,
   ChecksRequest,
   OverrideRiskRequest,
   QueueItem,
+  RejectRequest,
   ResolveHitRequest,
   SendInfoRequest,
   Reviewer,
@@ -143,6 +146,12 @@ export const endpoints = {
     path: '/entities',
     summary: 'Every entity the signed-in user can see, in the dashboard’s order.',
     response: z.array(Entity),
+  } satisfies AnyEndpoint,
+  entityAccounts: {
+    method: 'GET',
+    path: '/entities/:id/accounts',
+    summary: 'A live entity’s bank accounts; none until it goes live. 404 for an entity the user can’t see.',
+    response: z.array(Account),
   } satisfies AnyEndpoint,
   applications: {
     method: 'GET',
@@ -351,6 +360,22 @@ export const endpoints = {
     summary:
       'Send every flagged field to the client as one request, with an optional note. The application becomes More information needed. 403 unless it is the reviewer’s case; 409 once sent back or decided; 422 with nothing flagged.',
     body: SendInfoRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  approveApplication: {
+    method: 'POST',
+    path: '/compliance/applications/:id/approve',
+    summary:
+      'Approve with a decision note. A High risk case needs a second approval, from a lead who didn’t give the first; the last approval makes it Approved, then Active 5 seconds later with three GBP accounts. 403 unless the reviewer holds the case (or, for the second, is another lead); 422 while a section is unverified, a hit open or a sanctions match stands; 409 once sent back or decided.',
+    body: ApproveRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  rejectApplication: {
+    method: 'POST',
+    path: '/compliance/applications/:id/reject',
+    summary:
+      'Reject for good, with a reason, an explanation the client sees word for word and an internal note. 403 unless it is the reviewer’s case; 409 once sent back or decided.',
+    body: RejectRequest,
     response: CaseFile,
   } satisfies AnyEndpoint,
   complianceReviewers: {

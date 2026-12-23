@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { SectionName, type Application, type FieldCheck, type Screening, type ScreeningHit } from '@/contract'
+import { type Application, type Approval, type Screening, type ScreeningHit } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
-import { reviewFields } from './review'
-import { approvalGaps } from './approval'
+import { everyFieldVerified } from '@/test/finish-review'
+import {
+  approvalGaps,
+  approvalRefusal,
+  approvalsNeeded,
+  approved,
+  isLive,
+  rejected,
+  rejectionRefusal,
+  type Approver,
+} from './approval'
 
 const CASE: Application = {
   ...submitted(
@@ -50,11 +59,6 @@ const TRUE_SANCTIONS: ScreeningHit = {
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: '2026-12-08T10:00:00Z', hits })
 
-const everyFieldVerified = (application: Application): FieldCheck[] =>
-  SectionName.options.flatMap((section) =>
-    reviewFields(application, section).map((field) => ({ section, field, verdict: 'Verified' })),
-  )
-
 describe('approvalGaps', () => {
   it('counts the sections not yet verified and the hits still open', () => {
     // Act
@@ -78,5 +82,132 @@ describe('approvalGaps', () => {
 
     // Assert
     expect(gaps.sanctionsMatch).toBe(true)
+  })
+})
+
+const READY = { sections: 0, hits: 0, sanctionsMatch: false }
+const NADIA: Approver = { name: 'Nadia Karim', title: 'Compliance analyst' }
+const OWEN: Approver = { name: 'Owen Price', title: 'Compliance lead' }
+const FIRST: Approval = { by: 'Nadia Karim', note: 'All checked.', at: '2026-12-15T10:00:00Z' }
+
+describe('approvalRefusal', () => {
+  it('lets the case’s reviewer approve once nothing is left', () => {
+    // Act
+    const refusal = approvalRefusal(CASE, NADIA, READY, [])
+
+    // Assert
+    expect(refusal).toBeUndefined()
+  })
+
+  it.each([
+    ['a section is left', { ...READY, sections: 1 }],
+    ['a hit is open', { ...READY, hits: 1 }],
+    ['a true sanctions match stands', { ...READY, sanctionsMatch: true }],
+  ])('refuses while %s', (_case, gaps) => {
+    // Act
+    const refusal = approvalRefusal(CASE, NADIA, gaps, [])
+
+    // Assert
+    expect(refusal).toBe('not ready')
+  })
+
+  it('refuses another reviewer the first approval', () => {
+    // Act
+    const refusal = approvalRefusal(CASE, OWEN, READY, [])
+
+    // Assert
+    expect(refusal).toBe('not yours')
+  })
+
+  it('refuses a case waiting on the client, and one already decided', () => {
+    // Act
+    const sentBack = approvalRefusal({ ...CASE, status: 'More information needed' }, NADIA, READY, [])
+    const decided = approvalRefusal({ ...CASE, status: 'Rejected' }, NADIA, READY, [])
+
+    // Assert
+    expect(sentBack).toBe('sent back')
+    expect(decided).toBe('decided')
+  })
+
+  it('gives the second approval to a lead who didn’t give the first: the four-eyes rule', () => {
+    // Act
+    const lead = approvalRefusal(CASE, OWEN, READY, [FIRST])
+    const analyst = approvalRefusal(CASE, { name: 'Priya Shah', title: 'Compliance analyst' }, READY, [FIRST])
+    const same = approvalRefusal(CASE, { ...NADIA, title: 'Compliance lead' }, READY, [FIRST])
+
+    // Assert
+    expect(lead).toBeUndefined()
+    expect(analyst).toBe('not a lead')
+    expect(same).toBe('approved already')
+  })
+})
+
+describe('approvalsNeeded', () => {
+  it('needs two approvals for High risk and one otherwise', () => {
+    // Act
+    const needed = [approvalsNeeded('Low'), approvalsNeeded('Medium'), approvalsNeeded('High')]
+
+    // Assert
+    expect(needed).toEqual([1, 1, 2])
+  })
+})
+
+describe('approved and rejected', () => {
+  it('approves now, and opens the accounts five seconds later', () => {
+    // Act
+    const result = approved(CASE, '2026-12-15T10:12:00.000Z')
+
+    // Assert
+    expect(result).toMatchObject({
+      status: 'Approved',
+      decidedAt: '2026-12-15T10:12:00.000Z',
+      liveAt: '2026-12-15T10:12:05.000Z',
+    })
+  })
+
+  it('is live once its accounts have opened', () => {
+    // Arrange
+    const result = approved(CASE, '2026-12-15T10:12:00.000Z')
+
+    // Act
+    const before = isLive(result, Date.parse('2026-12-15T10:12:04.999Z'))
+    const after = isLive(result, Date.parse('2026-12-15T10:12:05.000Z'))
+
+    // Assert
+    expect([before, after]).toEqual([false, true])
+  })
+
+  it('rejects with the explanation the client sees', () => {
+    // Act
+    const result = rejected(CASE, 'We couldn’t verify the source of funds.', '2026-12-15T10:12:00.000Z')
+
+    // Assert
+    expect(result).toMatchObject({
+      status: 'Rejected',
+      decidedAt: '2026-12-15T10:12:00.000Z',
+      rejectionReason: 'We couldn’t verify the source of funds.',
+    })
+  })
+})
+
+describe('rejectionRefusal', () => {
+  it('lets the case’s reviewer reject while it is in review, whatever is left to check', () => {
+    // Act
+    const refusal = rejectionRefusal(CASE, 'Nadia Karim')
+
+    // Assert
+    expect(refusal).toBeUndefined()
+  })
+
+  it('refuses someone else’s case, one waiting on the client and one already decided', () => {
+    // Act
+    const refusals = [
+      rejectionRefusal(CASE, 'Owen Price'),
+      rejectionRefusal({ ...CASE, status: 'More information needed' }, 'Nadia Karim'),
+      rejectionRefusal({ ...CASE, status: 'Approved' }, 'Nadia Karim'),
+    ]
+
+    // Assert
+    expect(refusals).toEqual(['not yours', 'sent back', 'decided'])
   })
 })
