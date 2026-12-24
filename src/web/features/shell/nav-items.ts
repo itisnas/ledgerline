@@ -49,21 +49,26 @@ export function entityItems(entityId: string, approvals: number | undefined): Na
   const params = { entityId }
 
   return [
-    { label: 'Dashboard', icon: LayoutDashboard, link: linkOptions({ to: '/e/$entityId', params }), exact: true },
-    { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/e/$entityId/accounts', params }) },
-    { label: 'Payments', icon: ArrowUpRight, link: linkOptions({ to: '/e/$entityId/payments', params }) },
+    {
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      link: linkOptions({ to: '/entities/$entityId', params }),
+      exact: true,
+    },
+    { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/entities/$entityId/accounts', params }) },
+    { label: 'Payments', icon: ArrowUpRight, link: linkOptions({ to: '/entities/$entityId/payments', params }) },
     {
       label: 'Approvals',
       icon: CheckCheck,
-      link: linkOptions({ to: '/e/$entityId/approvals', params }),
+      link: linkOptions({ to: '/entities/$entityId/approvals', params }),
       count: approvals,
     },
-    { label: 'Trades', icon: ArrowLeftRight, link: linkOptions({ to: '/e/$entityId/trades', params }) },
-    { label: 'Transactions', icon: List, link: linkOptions({ to: '/e/$entityId/transactions', params }) },
-    { label: 'Bills', icon: Receipt, link: linkOptions({ to: '/e/$entityId/bills', params }) },
-    { label: 'Invoices', icon: FileText, link: linkOptions({ to: '/e/$entityId/invoices', params }) },
-    { label: 'User admin', icon: Users, link: linkOptions({ to: '/e/$entityId/users', params }) },
-    { label: 'Payees', icon: BookUser, link: linkOptions({ to: '/e/$entityId/payees', params }) },
+    { label: 'Trades', icon: ArrowLeftRight, link: linkOptions({ to: '/entities/$entityId/trades', params }) },
+    { label: 'Transactions', icon: List, link: linkOptions({ to: '/entities/$entityId/transactions', params }) },
+    { label: 'Bills', icon: Receipt, link: linkOptions({ to: '/entities/$entityId/bills', params }) },
+    { label: 'Invoices', icon: FileText, link: linkOptions({ to: '/entities/$entityId/invoices', params }) },
+    { label: 'User admin', icon: Users, link: linkOptions({ to: '/entities/$entityId/users', params }) },
+    { label: 'Payees', icon: BookUser, link: linkOptions({ to: '/entities/$entityId/payees', params }) },
   ]
 }
 

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { drawnRows, expectRowsAligned } from '../support/layout.ts'
+import { ACME } from '@/server/seeds/entity-ids'
 
 const PANELS = ['Recent payments', 'Recent trades']
 const REGIONS = ['Your accounts', ...PANELS]
@@ -23,13 +24,13 @@ async function screenshotRegions(page: Page, busy: 'true' | 'false') {
 // come from the page held in its skeleton instead. That nothing shifts as it loads is checked in no-shift.spec.ts.
 test('the accounts and every recent card keep their frames from skeleton to content', async ({ page }) => {
   // Arrange: every panel held in its skeleton.
-  await page.goto('/e/acme?state=loading')
+  await page.goto(`/entities/${ACME}?state=loading`)
   await thePage(page)
   for (const name of PANELS) await expect(region(page, name)).toHaveAttribute('aria-busy', 'true')
   const loading = await frames(page)
 
   // Act
-  await page.goto('/e/acme')
+  await page.goto(`/entities/${ACME}`)
 
   // Assert
   for (const name of PANELS) await expect(region(page, name)).toHaveAttribute('aria-busy', 'false')
@@ -39,11 +40,11 @@ test('the accounts and every recent card keep their frames from skeleton to cont
 
 test('each row of every skeleton on the entity dashboard is drawn where its content’s row is', async ({ page }) => {
   // Arrange: every panel held in its skeleton.
-  await page.goto('/e/acme?state=loading')
+  await page.goto(`/entities/${ACME}?state=loading`)
   const skeletons = await screenshotRegions(page, 'true')
 
   // Act
-  await page.goto('/e/acme')
+  await page.goto(`/entities/${ACME}`)
   const contents = await screenshotRegions(page, 'false')
 
   // Assert

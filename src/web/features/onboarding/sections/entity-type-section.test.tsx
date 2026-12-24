@@ -12,6 +12,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityTypeSection } from './entity-type-section'
+import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -20,7 +21,7 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(() => reset())
 
-async function openSection(id = 'mu') {
+async function openSection(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(<EntityTypeSection application={application} />)
@@ -56,7 +57,7 @@ describe('Entity type section', () => {
 
     // Assert
     expect(screen.getByRole('link', { name: 'Back to application overview' }).getAttribute('href')).toBe(
-      '/onboarding/mu',
+      `/onboarding/${MU}`,
     )
     expect(screen.getByText('Section 1 of 7 · Mu Trading')).toBeDefined()
     expect(screen.getByRole('radiogroup', { name: 'What kind of business is Mu Trading?' })).toBeDefined()
@@ -66,7 +67,7 @@ describe('Entity type section', () => {
 
   it('a fintech also gives its licence, as Lambda Pay has', async () => {
     // Act
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Assert
     const licence = screen.getByRole('region', { name: 'Your licence' })
@@ -85,7 +86,7 @@ describe('Entity type section', () => {
 
   it('choosing a fund asks for its administrator and investors, and drops the licence questions', async () => {
     // Arrange
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Act
     await userEvent.click(business('Fund or holding company'))
@@ -117,7 +118,7 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/company-details')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/company-details`)).toBeDefined()
   })
 
   it('“Save and exit” goes back to the overview', async () => {
@@ -128,7 +129,7 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and exit' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
   })
 
   it('says when a change couldn’t be saved', async () => {
@@ -232,9 +233,9 @@ describe('Entity type section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    await screen.findByText('Page at /onboarding/mu/company-details', undefined, { timeout: 3000 })
+    await screen.findByText(`Page at /onboarding/${MU}/company-details`, undefined, { timeout: 3000 })
     await new Promise((resolve) => setTimeout(resolve, 800))
-    const saved = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
     expect(saved.kind).toBe('LLP or partnership')
   })
 
@@ -254,7 +255,7 @@ describe('Entity type section', () => {
 
   it('switching a fintech to a company counts as one changed answer, not one per dropped licence detail', async () => {
     // Arrange
-    await openSection('lambda')
+    await openSection(LAMBDA)
     failSaves()
     await userEvent.click(business('Private limited company'))
 
@@ -292,7 +293,7 @@ describe('Entity type section', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
   })
 
   it('“Save and leave” saves, then leaves', async () => {
@@ -307,8 +308,8 @@ describe('Entity type section', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Save and leave' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
-    const saved = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
+    const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
     expect(saved.kind).toBe('Sole trader')
   })
 })

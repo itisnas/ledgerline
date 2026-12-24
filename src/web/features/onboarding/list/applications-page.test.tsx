@@ -12,6 +12,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { ApplicationsPage } from './applications-page'
+import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -99,7 +100,7 @@ describe('Applications', () => {
     await userEvent.click(within(card('Lambda Pay')).getByRole('link', { name: 'Go to Documents' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/lambda/documents')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${LAMBDA}/documents`)).toBeDefined()
   })
 
   it('Mu Trading shows the sections left and who hasn’t done their ID check', async () => {
@@ -125,8 +126,8 @@ describe('Applications', () => {
       front: { name: 'passport.jpg', size: 1000 },
       selfieAt: '2026-12-15T09:59:00Z',
     } as const
-    await apiClient.send(endpoints.saveIdentity, answers, { params: { id: 'mu' } })
-    await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.saveIdentity, answers, { params: { id: MU } })
+    await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: MU } })
     vi.setSystemTime(Date.now() + 15_000)
 
     // Act
@@ -145,7 +146,7 @@ describe('Applications', () => {
     await userEvent.click(within(card('Mu Trading')).getByRole('link', { name: 'Continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/company-details')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/company-details`)).toBeDefined()
   })
 
   it('Kappa Logistics is with compliance, and says the review is running late', async () => {
@@ -182,7 +183,7 @@ describe('Applications', () => {
     await userEvent.click(within(closedRow('Theta Group')).getByRole('link', { name: 'Open dashboard' }))
 
     // Assert
-    expect(await screen.findByText('Page at /e/theta')).toBeDefined()
+    expect(await screen.findByText(`Page at /entities/${THETA}`)).toBeDefined()
   })
 
   it('“Resend” waits for its slice', async () => {
@@ -202,7 +203,7 @@ describe('Applications', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
-    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+    expect(await screen.findByText(/^Page at \/onboarding\/ent_[a-z0-9]{8}$/)).toBeDefined()
   })
 
   it('with nothing open, it says so and offers a new entity', async () => {

@@ -18,6 +18,7 @@ import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { read, reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, LAMBDA, MU, NU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -47,8 +48,8 @@ async function submitMu() {
   vi.useFakeTimers({ toFake: ['Date'] })
   await signInAs(DEMO_EMAIL.andrew)
   await finishMuSections()
-  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
-  await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+  await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 }
 
 describe('GET /compliance/queue', () => {
@@ -123,7 +124,7 @@ describe('a newly submitted application', () => {
     const queue = await getQueue()
 
     // Assert
-    const mu = queue.find((item) => item.id === 'mu')
+    const mu = queue.find((item) => item.id === MU)
     expect(mu?.status).toBe('Submitted')
     expect(mu?.reviewer).toBeUndefined()
   })
@@ -176,10 +177,10 @@ describe('POST /compliance/applications/:id/claim', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await claim('mu')
+    await claim(MU)
 
     // Assert
-    expect(entityOf('mu')?.status).toBe('In review')
+    expect(entityOf(MU)?.status).toBe('In review')
   })
 
   it('refuses a case someone has already claimed with 409', async () => {
@@ -198,7 +199,7 @@ describe('POST /compliance/applications/:id/claim', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(claim('nu'))
+    const status = await failure(claim(NU))
 
     // Assert
     expect(status).toBe(409)
@@ -209,7 +210,7 @@ describe('POST /compliance/applications/:id/claim', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(claim('mu'))
+    const status = await failure(claim(MU))
 
     // Assert
     expect(status).toBe(404)
@@ -278,7 +279,7 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(assign('nu', 'Owen Price'))
+    const status = await failure(assign(NU, 'Owen Price'))
 
     // Assert
     expect(status).toBe(409)
@@ -298,7 +299,7 @@ describe('GET /compliance/applications/:id', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const kappa = await getCase('kappa')
+    const kappa = await getCase(KAPPA)
 
     // Assert
     expect(kappa.item).toMatchObject({ entityName: 'Kappa Logistics', reviewer: 'Nadia Karim' })
@@ -314,7 +315,7 @@ describe('GET /compliance/applications/:id', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(getCase('mu'))
+    const status = await failure(getCase(MU))
 
     // Assert
     expect(status).toBe(404)
@@ -325,7 +326,7 @@ describe('GET /compliance/applications/:id', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const status = await failure(getCase('kappa'))
+    const status = await failure(getCase(KAPPA))
 
     // Assert
     expect(status).toBe(403)
@@ -339,7 +340,7 @@ describe('POST /compliance/applications/:id/checks', () => {
     const verifyAddress: FieldCheck = { section: 'Company details', field: 'registeredAddress', verdict: 'Verified' }
 
     // Act
-    const kappa = await check('kappa', [VERIFY_WEBSITE, verifyAddress])
+    const kappa = await check(KAPPA, [VERIFY_WEBSITE, verifyAddress])
 
     // Assert
     const company = kappa.checks.filter((fieldCheck) => fieldCheck.section === 'Company details')
@@ -352,7 +353,7 @@ describe('POST /compliance/applications/:id/checks', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const status = await failure(check('kappa', [VERIFY_WEBSITE]))
+    const status = await failure(check(KAPPA, [VERIFY_WEBSITE]))
 
     // Assert
     expect(status).toBe(403)
@@ -372,7 +373,7 @@ describe('POST /compliance/applications/:id/checks', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const response = await sendRaw('POST', '/compliance/applications/kappa/checks', { checks: [badCheck] })
+    const response = await sendRaw('POST', `/compliance/applications/${KAPPA}/checks`, { checks: [badCheck] })
 
     // Assert
     expect(response.status).toBe(400)
@@ -421,10 +422,10 @@ describe('screening', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const kappa = await getCase('kappa')
+    const kappa = await getCase(KAPPA)
 
     // Assert
-    expect(kappa.screening?.hits.map(({ id, resolution }) => [id, resolution])).toEqual([['kappa-pep', undefined]])
+    expect(kappa.screening?.hits.map(({ id, resolution }) => [id, resolution])).toEqual([[`${KAPPA}-pep`, undefined]])
     expect(kappa.risk).toMatchObject({ score: 46, automatic: 'Medium' })
   })
 })
@@ -435,7 +436,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const kappa = await resolveHit('kappa-pep', FALSE_POSITIVE)
+    const kappa = await resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE)
 
     // Assert
     expect(kappa.screening?.hits[0].resolution).toMatchObject({ ...FALSE_POSITIVE, by: 'Nadia Karim' })
@@ -462,7 +463,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const status = await failure(resolveHit('kappa-pep', FALSE_POSITIVE))
+    const status = await failure(resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE))
 
     // Assert
     expect(status).toBe(403)
@@ -471,10 +472,10 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
   it('refuses a hit already resolved with 409', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await resolveHit('kappa-pep', FALSE_POSITIVE)
+    await resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE)
 
     // Act
-    const status = await failure(resolveHit('kappa-pep', { ...FALSE_POSITIVE, verdict: 'True match' }))
+    const status = await failure(resolveHit(`${KAPPA}-pep`, { ...FALSE_POSITIVE, verdict: 'True match' }))
 
     // Assert
     expect(status).toBe(409)
@@ -500,7 +501,7 @@ describe('POST /compliance/applications/:id/risk-override', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const kappa = await overrideRisk('kappa', HIGH)
+    const kappa = await overrideRisk(KAPPA, HIGH)
 
     // Assert
     expect(kappa.risk).toMatchObject({ automatic: 'Medium', override: { ...HIGH, by: 'Nadia Karim' } })
@@ -534,7 +535,7 @@ describe('POST /compliance/applications/:id/risk-override', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const response = await sendRaw('POST', '/compliance/applications/kappa/risk-override', {
+    const response = await sendRaw('POST', `/compliance/applications/${KAPPA}/risk-override`, {
       rating: 'High',
       reason: '',
     })
@@ -555,7 +556,7 @@ describe('POST /compliance/applications/:id/info-requests', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const kappa = await requestInfo('kappa', NOTE)
+    const kappa = await requestInfo(KAPPA, NOTE)
 
     // Assert
     expect(kappa.item).toMatchObject({ status: 'More information needed', openRequests: 2 })
@@ -564,11 +565,11 @@ describe('POST /compliance/applications/:id/info-requests', () => {
   it('shows the client the requests, the note and the sections to fix straight away', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await requestInfo('kappa', NOTE)
+    await requestInfo(KAPPA, NOTE)
 
     // Act
     await signInAs(DEMO_EMAIL.andrew)
-    const kappa = await apiClient.get(endpoints.application, undefined, { id: 'kappa' })
+    const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
 
     // Assert
     expect(kappa).toMatchObject({ status: 'More information needed', infoNote: NOTE.note })
@@ -583,7 +584,7 @@ describe('POST /compliance/applications/:id/info-requests', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const status = await failure(requestInfo('kappa', NOTE))
+    const status = await failure(requestInfo(KAPPA, NOTE))
 
     // Assert
     expect(status).toBe(403)
@@ -592,10 +593,10 @@ describe('POST /compliance/applications/:id/info-requests', () => {
   it('refuses a second request while the client has the first with 409', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await requestInfo('kappa', NOTE)
+    await requestInfo(KAPPA, NOTE)
 
     // Act
-    const status = await failure(requestInfo('kappa', NOTE))
+    const status = await failure(requestInfo(KAPPA, NOTE))
 
     // Assert
     expect(status).toBe(409)
@@ -618,7 +619,7 @@ describe('a resubmitted application', () => {
   async function resubmitLambdaThroughApi() {
     await signInAs(DEMO_EMAIL.andrew)
     await answerLambdasRequests()
-    await apiClient.send(endpoints.resubmitApplication, undefined, { params: { id: 'lambda' } })
+    await apiClient.send(endpoints.resubmitApplication, undefined, { params: { id: LAMBDA } })
   }
 
   it('shows its reviewer the fields the client changed, beside what they last saw', async () => {
@@ -627,7 +628,7 @@ describe('a resubmitted application', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: 'lambda' })
+    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: LAMBDA })
 
     // Assert
     expect(lambda.changes).toContainEqual({ section: 'Documents', field: 'proofOfAddress' })
@@ -685,12 +686,12 @@ describe('a resubmitted application', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
     const verifyProof: FieldCheck = { section: 'Documents', field: 'proofOfAddress', verdict: 'Verified' }
-    await apiClient.send(endpoints.checkFields, { checks: [verifyProof] }, { params: { id: 'lambda' } })
+    await apiClient.send(endpoints.checkFields, { checks: [verifyProof] }, { params: { id: LAMBDA } })
     await resubmitLambdaThroughApi()
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: 'lambda' })
+    const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: LAMBDA })
 
     // Assert
     expect(lambda.checks).not.toContainEqual(verifyProof)
@@ -707,15 +708,15 @@ describe('POST /compliance/applications/:id/approve', () => {
   it('approves a case with nothing left, on both sides', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await finishReview('kappa')
+    await finishReview(KAPPA)
 
     // Act
-    const kappa = await approve('kappa')
+    const kappa = await approve(KAPPA)
 
     // Assert
     expect(kappa.item.status).toBe('Approved')
-    expect(read().applications.find((application) => application.id === 'kappa')?.status).toBe('Approved')
-    expect(entityOf('kappa')?.status).toBe('Approved')
+    expect(read().applications.find((application) => application.id === KAPPA)?.status).toBe('Approved')
+    expect(entityOf(KAPPA)?.status).toBe('Approved')
   })
 
   it('refuses with 422 while a section is unverified or a hit open', async () => {
@@ -723,7 +724,7 @@ describe('POST /compliance/applications/:id/approve', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(approve('kappa'))
+    const status = await failure(approve(KAPPA))
 
     // Assert
     expect(status).toBe(422)
@@ -732,11 +733,11 @@ describe('POST /compliance/applications/:id/approve', () => {
   it('refuses with 403 someone else’s case', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await finishReview('kappa')
+    await finishReview(KAPPA)
 
     // Act
     await signInAs(DEMO_EMAIL.owen)
-    const status = await failure(approve('kappa'))
+    const status = await failure(approve(KAPPA))
 
     // Assert
     expect(status).toBe(403)
@@ -793,13 +794,13 @@ describe('POST /compliance/applications/:id/reject', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await reject('kappa', SOURCE_OF_FUNDS)
+    await reject(KAPPA, SOURCE_OF_FUNDS)
     await signInAs(DEMO_EMAIL.andrew)
-    const kappa = await apiClient.get(endpoints.application, undefined, { id: 'kappa' })
+    const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
 
     // Assert
     expect(kappa).toMatchObject({ status: 'Rejected', rejectionReason: SOURCE_OF_FUNDS.message })
-    expect(entityOf('kappa')?.status).toBe('Rejected')
+    expect(entityOf(KAPPA)?.status).toBe('Rejected')
   })
 
   it('refuses with 403 someone else’s case, and with 409 a decided one', async () => {
@@ -807,7 +808,7 @@ describe('POST /compliance/applications/:id/reject', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const notYours = await failure(reject('kappa', SOURCE_OF_FUNDS))
+    const notYours = await failure(reject(KAPPA, SOURCE_OF_FUNDS))
     const decided = await failure(reject('kestrel', SOURCE_OF_FUNDS))
 
     // Assert
@@ -823,8 +824,8 @@ describe('going live', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-15T10:12:00Z'))
     await signInAs(DEMO_EMAIL.nadia)
-    await finishReview('kappa')
-    await approve('kappa')
+    await finishReview(KAPPA)
+    await approve(KAPPA)
     await signInAs(DEMO_EMAIL.andrew)
   }
 
@@ -837,10 +838,10 @@ describe('going live', () => {
 
     // Act
     const entities = await apiClient.get(endpoints.entities)
-    const accounts = await accountsOf('kappa')
+    const accounts = await accountsOf(KAPPA)
 
     // Assert
-    expect(entities.find((entity) => entity.id === 'kappa')?.status).toBe('Approved')
+    expect(entities.find((entity) => entity.id === KAPPA)?.status).toBe('Approved')
     expect(accounts).toEqual([])
   })
 
@@ -851,10 +852,13 @@ describe('going live', () => {
 
     // Act
     const entities = await apiClient.get(endpoints.entities)
-    const accounts = await accountsOf('kappa')
+    const accounts = await accountsOf(KAPPA)
 
     // Assert
-    expect(entities.find((entity) => entity.id === 'kappa')).toMatchObject({ status: 'Active', role: 'Administrator' })
+    expect(entities.find((entity) => entity.id === KAPPA)).toMatchObject({
+      status: 'Active',
+      role: 'Administrator',
+    })
     expect(accounts.map(({ name, iban, balances }) => [name, iban, balances])).toEqual([
       ['Operating', expect.stringMatching(/^GB\d\d LDGR 4012 3456 79\d\d \d\d$/), [{ currency: 'GBP', amount: 0 }]],
       ['Payroll', expect.stringMatching(/^GB\d\d LDGR/), [{ currency: 'GBP', amount: 0 }]],
@@ -867,7 +871,7 @@ describe('going live', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const status = await failure(accountsOf('kappa'))
+    const status = await failure(accountsOf(KAPPA))
 
     // Assert
     expect(status).toBe(404)
@@ -921,10 +925,10 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await check('kappa', [{ section: 'Company details', field: 'website', verdict: 'Verified' }])
+    await check(KAPPA, [{ section: 'Company details', field: 'website', verdict: 'Verified' }])
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Field verified',
       detail: 'Company details · Website',
       summary: 'Verified Website',
@@ -936,10 +940,10 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await resolveHit('kappa-pep', FALSE_POSITIVE)
+    await resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE)
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Hit resolved',
       detail: `PEP · false positive · “${FALSE_POSITIVE.note}”`,
     })
@@ -948,13 +952,13 @@ describe('the audit log', () => {
   it('records a lead’s rating with the one it replaced and why', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const { risk } = await getCase('kappa')
+    const { risk } = await getCase(KAPPA)
 
     // Act
-    await overrideRisk('kappa', { rating: 'High', reason: 'New director, no history.' })
+    await overrideRisk(KAPPA, { rating: 'High', reason: 'New director, no history.' })
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Risk overridden',
       detail: `${risk.override?.rating ?? risk.automatic} to High · “New director, no history.”`,
     })
@@ -965,10 +969,10 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await requestInfo('kappa', { note: '' })
+    await requestInfo(KAPPA, { note: '' })
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Information requested',
       detail: '2 items · registered address, proof of address',
     })
@@ -977,13 +981,13 @@ describe('the audit log', () => {
   it('records an approval with its decision note', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await finishReview('kappa')
+    await finishReview(KAPPA)
 
     // Act
-    await approve('kappa', 'Address confirmed by the client.')
+    await approve(KAPPA, 'Address confirmed by the client.')
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Approved',
       summary: 'Approved the application',
       detail: expect.stringMatching(/ · “Address confirmed by the client\.”$/),
@@ -995,14 +999,14 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await reject('kappa', {
+    await reject(KAPPA, {
       reason: 'Source of funds',
       message: 'We can’t offer you an account.',
       note: 'Funds unclear.',
     })
 
     // Assert
-    expect(await latestEntry('kappa')).toMatchObject({
+    expect(await latestEntry(KAPPA)).toMatchObject({
       action: 'Rejected',
       detail: 'Source of funds · “Funds unclear.”',
     })
@@ -1013,13 +1017,13 @@ describe('the audit log', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await signInAs(DEMO_EMAIL.andrew)
     await finishMuSections()
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
 
     // Act
-    await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 
     // Assert
-    expect(await latestEntry('mu')).toMatchObject({
+    expect(await latestEntry(MU)).toMatchObject({
       action: 'Submitted',
       by: 'Andrew Mensah',
       detail: '7 of 7 sections',
@@ -1032,10 +1036,10 @@ describe('the audit log', () => {
     await answerLambdasRequests()
 
     // Act
-    await apiClient.send(endpoints.resubmitApplication, undefined, { params: { id: 'lambda' } })
+    await apiClient.send(endpoints.resubmitApplication, undefined, { params: { id: LAMBDA } })
 
     // Assert
-    expect(await latestEntry('lambda')).toMatchObject({
+    expect(await latestEntry(LAMBDA)).toMatchObject({
       action: 'Client resubmitted',
       by: 'Andrew Mensah',
       detail: expect.stringMatching(/^1 field changed · Documents · Proof of address/),
@@ -1053,7 +1057,7 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const { audit } = await getCase('kappa')
+    const { audit } = await getCase(KAPPA)
 
     // Assert
     const shown = audit.map((entry) => entry.summary).filter((summary) => CANVAS_ROWS.includes(summary))
@@ -1099,7 +1103,7 @@ describe('POST /compliance/applications/:id/notes', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const kappa = await addNote('kappa', 'Spoke to the director: the move was in October.')
+    const kappa = await addNote(KAPPA, 'Spoke to the director: the move was in October.')
 
     // Assert
     expect(kappa.notes.map((note) => [note.by, note.text])).toEqual([
@@ -1114,7 +1118,7 @@ describe('POST /compliance/applications/:id/notes', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const status = await failure(addNote('kappa', 'Hello'))
+    const status = await failure(addNote(KAPPA, 'Hello'))
 
     // Assert
     expect(status).toBe(403)
@@ -1123,11 +1127,11 @@ describe('POST /compliance/applications/:id/notes', () => {
   it('never reaches the client’s application', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    await addNote('lambda', 'Internal only.')
+    await addNote(LAMBDA, 'Internal only.')
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const lambda = await apiClient.get(endpoints.application, undefined, { id: 'lambda' })
+    const lambda = await apiClient.get(endpoints.application, undefined, { id: LAMBDA })
 
     // Assert
     expect(JSON.stringify(lambda)).not.toContain('Internal only.')

@@ -24,7 +24,7 @@ import { anchoredToToday } from '../seeds/today'
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 20
+const DB_VERSION = 21
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -111,7 +111,7 @@ function readStored(): Db | null {
     // seed dates, version 14 a stored risk rating in place of screening and the automatic one, version 16 live
     // applications with no time they went live, version 17 seeded cases with no history in the audit log, version 18
     // an account balance in one currency and no payments or trades, version 19 no accounts, payments or trades for
-    // the entities other than Acme.
+    // the entities other than Acme, version 20 names as entity ids.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { DocumentsSection } from './documents-section'
+import { LAMBDA, MU, NORTHLIGHT } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -22,7 +23,7 @@ afterEach(() => server.resetHandlers())
 beforeEach(() => reset())
 
 /** An application's Documents section, as seeded: Mu Trading's, with nothing uploaded, unless another is named. */
-async function openSection(id = 'mu', email = DEMO_EMAIL.andrew) {
+async function openSection(id = MU, email = DEMO_EMAIL.andrew) {
   await signInAs(email)
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(
@@ -72,7 +73,7 @@ describe('Documents', () => {
 
   it('until the entity type is chosen, the licence is only said to be for fintechs', async () => {
     // Act
-    await openSection('northlight', DEMO_EMAIL.sam)
+    await openSection(NORTHLIGHT, DEMO_EMAIL.sam)
 
     // Assert
     expect(within(row('Regulatory licence')).getByText('Only needed for fintechs.')).toBeDefined()
@@ -80,7 +81,7 @@ describe('Documents', () => {
 
   it('a fintech uploads its regulatory licence too', async () => {
     // Act
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Assert
     expect(within(row('Regulatory licence')).getByText(/^fca-licence\.pdf · /)).toBeDefined()
@@ -144,7 +145,7 @@ describe('Documents', () => {
 
   it('a removed document can be uploaded again', async () => {
     // Arrange
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Remove fca-licence.pdf' }))
@@ -162,7 +163,7 @@ describe('Documents', () => {
         HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
       ),
     )
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Remove fca-licence.pdf' }))

@@ -12,6 +12,7 @@ import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { FirstTimeDashboard } from './first-time'
+import { NORTHLIGHT } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -73,7 +74,7 @@ describe('First-time dashboard', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Continue application' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/northlight')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${NORTHLIGHT}`)).toBeDefined()
   })
 
   it('explains the three steps, in order', async () => {

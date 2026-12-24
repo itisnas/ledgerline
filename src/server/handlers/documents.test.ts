@@ -12,6 +12,7 @@ import {
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -36,9 +37,9 @@ const COMPANY_DOCUMENTS: DocumentsAnswers = {
   bankStatement: uploaded('bank-statement-nov-2026.pdf'),
 }
 
-const saveDocuments = (answers: DocumentsAnswers, id = 'mu') =>
+const saveDocuments = (answers: DocumentsAnswers, id = MU) =>
   apiClient.send(endpoints.saveDocuments, answers, { params: { id } })
-const getApplication = (id = 'mu') => apiClient.get(endpoints.application, undefined, { id })
+const getApplication = (id = MU) => apiClient.get(endpoints.application, undefined, { id })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
     () => undefined,
@@ -83,11 +84,11 @@ describe('PUT /applications/:id/sections/documents', () => {
   it('a fintech also needs its regulatory licence', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const lambda = await getApplication('lambda')
+    const lambda = await getApplication(LAMBDA)
     const { regulatoryLicence: _removed, ...withoutLicence } = lambda.documents
 
     // Act
-    const saved = await saveDocuments(withoutLicence, 'lambda')
+    const saved = await saveDocuments(withoutLicence, LAMBDA)
 
     // Assert
     expect(statusOf(saved)).toBe('In progress')
@@ -131,7 +132,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(saveDocuments(COMPANY_DOCUMENTS, 'kappa'))
+    const error = await failureOf(saveDocuments(COMPANY_DOCUMENTS, KAPPA))
 
     // Assert
     expect(error?.status).toBe(409)
@@ -141,10 +142,10 @@ describe('PUT /applications/:id/sections/documents', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
     await saveDocuments(COMPANY_DOCUMENTS)
-    const { entityType: fintech } = await getApplication('lambda')
+    const { entityType: fintech } = await getApplication(LAMBDA)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, fintech, { params: { id: 'mu' } })
+    const saved = await apiClient.send(endpoints.saveEntityType, fintech, { params: { id: MU } })
 
     // Assert
     expect(statusOf(saved)).toBe('In progress')
@@ -152,10 +153,10 @@ describe('PUT /applications/:id/sections/documents', () => {
   it('a fintech that becomes a company keeps no licence', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const { entityType: company } = await getApplication('mu')
+    const { entityType: company } = await getApplication(MU)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, company, { params: { id: 'lambda' } })
+    const saved = await apiClient.send(endpoints.saveEntityType, company, { params: { id: LAMBDA } })
 
     // Assert
     expect(saved.documents.regulatoryLicence).toBeUndefined()
@@ -181,7 +182,7 @@ describe('Seeded documents', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const lambda = await getApplication('lambda')
+    const lambda = await getApplication(LAMBDA)
 
     // Assert
     expect(Object.keys(lambda.documents).sort()).toEqual([

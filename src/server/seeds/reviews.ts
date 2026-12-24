@@ -4,6 +4,7 @@ import { screened, withResolution } from '@/domain/compliance/screening'
 import type { StoredReview } from '../store/db'
 import { SEED_APPLICATIONS } from './applications'
 import { DECIDED_ELSEWHERE } from './other-clients'
+import { ACME, BETA, KAPPA, LAMBDA, NU, THETA } from './entity-ids'
 
 function seeded(id: string) {
   const application = SEED_APPLICATIONS.find((candidate) => candidate.id === id)
@@ -17,11 +18,11 @@ const verified = (section: SectionName, field: string): FieldCheck => ({ section
 const verifiedSection = (application: Application, section: SectionName) =>
   reviewFields(application, section).map((field) => verified(section, field))
 
-const KAPPA = seeded('kappa')
+const KAPPA_APPLICATION = seeded(KAPPA)
 
 /** Nadia's review so far (canvas CmpWorkspace): two flags, Declarations not reached yet. */
 const KAPPA_CHECKS: FieldCheck[] = [
-  ...verifiedSection(KAPPA, 'Entity type'),
+  ...verifiedSection(KAPPA_APPLICATION, 'Entity type'),
   verified('Company details', 'legalName'),
   verified('Company details', 'companyNumber'),
   verified('Company details', 'incorporatedOn'),
@@ -33,9 +34,9 @@ const KAPPA_CHECKS: FieldCheck[] = [
       'The registered address you gave (Unit 5) doesn’t match Companies House (Unit 3). Please confirm your registered address, or update it with Companies House.',
   },
   verified('Company details', 'tradingName'),
-  ...verifiedSection(KAPPA, 'Business profile'),
-  ...verifiedSection(KAPPA, 'People'),
-  ...verifiedSection(KAPPA, 'Verify your identity'),
+  ...verifiedSection(KAPPA_APPLICATION, 'Business profile'),
+  ...verifiedSection(KAPPA_APPLICATION, 'People'),
+  ...verifiedSection(KAPPA_APPLICATION, 'Verify your identity'),
   verified('Documents', 'incorporation'),
   {
     section: 'Documents',
@@ -67,7 +68,7 @@ const RHO_CHECKS: FieldCheck[] = [
 /** Rho as Owen sent it back on 11 December, before Priya raised its monthly volume (canvas CmpResubmitted). */
 const RHO_BEFORE: Application = { ...RHO, businessProfile: { ...RHO.businessProfile, monthlyVolume: '100k–500k' } }
 
-const LAMBDA = seeded('lambda')
+const LAMBDA_APPLICATION = seeded(LAMBDA)
 
 /** A possible match the reviewer closed as someone else. */
 function falsePositive(application: Application, ranAt: string, by: string, at: string): Screening {
@@ -86,12 +87,12 @@ function falsePositive(application: Application, ranAt: string, by: string, at: 
 /** Compliance's own record of each submitted application (spec: seed data for the console). */
 export const SEED_REVIEWS: StoredReview[] = [
   {
-    applicationId: 'lambda',
+    applicationId: LAMBDA,
     // The canvas's bell: "Lambda Pay assigned to you · By Owen Price", when its review started.
     assignment: { by: 'Owen Price', at: '2026-12-03T10:00:00Z' },
-    previous: LAMBDA,
+    previous: LAMBDA_APPLICATION,
     checks: [],
-    screening: falsePositive(LAMBDA, '2026-12-03T10:00:00Z', 'Nadia Karim', '2026-12-03T11:00:00Z'),
+    screening: falsePositive(LAMBDA_APPLICATION, '2026-12-03T10:00:00Z', 'Nadia Karim', '2026-12-03T11:00:00Z'),
     // Its factors make it Medium; the canvas's queue has it Low.
     riskOverride: {
       rating: 'Low',
@@ -102,7 +103,7 @@ export const SEED_REVIEWS: StoredReview[] = [
   },
   // Checked on the day it came in (canvas CmpScreening); its PEP hit still open.
   {
-    applicationId: 'kappa',
+    applicationId: KAPPA,
     checks: KAPPA_CHECKS,
     // The canvas's Notes and audit section.
     notes: [
@@ -119,7 +120,7 @@ export const SEED_REVIEWS: StoredReview[] = [
         text: 'Agreed. Flagging the registered address and holding the PEP hit until the DOB is checked.',
       },
     ],
-    screening: screened(KAPPA, '2026-12-08T09:00:00Z'),
+    screening: screened(KAPPA_APPLICATION, '2026-12-08T09:00:00Z'),
   },
   {
     applicationId: 'rho',
@@ -130,9 +131,9 @@ export const SEED_REVIEWS: StoredReview[] = [
   },
   { applicationId: 'sigma', checks: [] },
   { applicationId: 'omicron', checks: [] },
-  { applicationId: 'theta', decidedRisk: 'Low', checks: [] },
-  { applicationId: 'nu', decidedRisk: 'High', checks: [] },
-  { applicationId: 'beta', decidedRisk: 'Low', checks: [] },
-  { applicationId: 'acme', decidedRisk: 'Low', checks: [] },
+  { applicationId: THETA, decidedRisk: 'Low', checks: [] },
+  { applicationId: NU, decidedRisk: 'High', checks: [] },
+  { applicationId: BETA, decidedRisk: 'Low', checks: [] },
+  { applicationId: ACME, decidedRisk: 'Low', checks: [] },
   ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, checks: [] })),
 ]

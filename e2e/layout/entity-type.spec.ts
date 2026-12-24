@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { boxOf } from '../support/layout.ts'
+import { LAMBDA } from '@/server/seeds/entity-ids'
 
 test('the client-money choice lines up with the licence field beside it, its options inset 2px (canvas OnbS1Type)', async ({
   page,
 }) => {
   // Act
-  await page.goto('/onboarding/lambda/entity-type')
+  await page.goto(`/onboarding/${LAMBDA}/entity-type`)
 
   // Assert
   const choice = page.getByRole('group', { name: 'Do you hold client money?' })

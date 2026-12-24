@@ -11,7 +11,9 @@ import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { ACME, BETA, LAMBDA } from '@/server/seeds/entity-ids'
 import { Sidebar } from './sidebar'
+import type { ShellEntity } from './static-shell'
 
 const server = setupServer(...handlers)
 
@@ -20,12 +22,12 @@ afterAll(() => server.close())
 afterEach(() => server.resetHandlers())
 beforeEach(() => reset())
 
-const ACME = { id: 'acme', name: 'Acme Corp', role: 'Administrator' } as const
+const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
 
 function renderSidebar(rail = false) {
   return renderApp(
     <TooltipProvider>
-      <Sidebar entityId={ACME.id} card={{ name: ACME.name, caption: ACME.role }} rail={rail} />
+      <Sidebar entityId={acme.id} card={{ name: acme.name, caption: acme.role }} rail={rail} />
     </TooltipProvider>,
   )
 }
@@ -129,7 +131,7 @@ describe('Entity switcher', () => {
     await userEvent.click(screen.getByRole('link', { name: /^Beta Industries/ }))
 
     // Assert
-    expect(await screen.findByText('Page at /e/beta')).toBeDefined()
+    expect(await screen.findByText(`Page at /entities/${BETA}`)).toBeDefined()
     expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
   })
 
@@ -141,7 +143,7 @@ describe('Entity switcher', () => {
     await userEvent.click(screen.getByRole('link', { name: /^Lambda Pay/ }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/lambda')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${LAMBDA}`)).toBeDefined()
   })
 
   it('goes back to all entities', async () => {
@@ -163,7 +165,7 @@ describe('Entity switcher', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
-    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+    expect(await screen.findByText(/^Page at \/onboarding\/ent_[a-z0-9]{8}$/)).toBeDefined()
     expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
   })
 

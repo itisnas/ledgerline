@@ -10,6 +10,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { SectionPage } from './section-page'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -20,7 +21,7 @@ beforeEach(() => reset())
 /** One of Kappa Logistics' sections: it is in review, so it can only be looked at. */
 async function openKappas(step: string, title: string) {
   await signInAs(DEMO_EMAIL.andrew)
-  const application = await apiClient.get(endpoints.application, undefined, { id: 'kappa' })
+  const application = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
   const view = renderApp(<SectionPage application={application} step={step} />)
   await screen.findByRole('heading', { level: 1, name: title })
 

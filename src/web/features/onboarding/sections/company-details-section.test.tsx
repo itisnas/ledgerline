@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { CompanyDetailsSection } from './company-details-section'
+import { MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -33,7 +34,7 @@ async function openSection({ fresh = false } = {}) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = fresh
     ? await apiClient.send(endpoints.startApplication, undefined)
-    : await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, { params: { id: 'mu' } })
+    : await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, { params: { id: MU } })
   const view = renderApp(<CompanyDetailsSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Company details' })
 
@@ -260,6 +261,6 @@ describe('Company details', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/people')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/people`)).toBeDefined()
   })
 })

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { colourAt, PAPER } from '../support/layout.ts'
+import { ACME } from '@/server/seeds/entity-ids'
 
 const THEMES: ('light' | 'dark')[] = ['light', 'dark']
 
@@ -25,7 +26,7 @@ test.describe('light system theme', () => {
 
   test('the theme toggle switches to dark, and it stays dark after a reload', async ({ page }) => {
     // Arrange
-    await page.goto('/e/acme')
+    await page.goto(`/entities/${ACME}`)
     // A point of bare page under the content.
     const paper = () => colourAt(page, 1255, 695)
     expect(await paper()).toBe(PAPER.light)

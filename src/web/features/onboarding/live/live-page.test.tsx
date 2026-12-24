@@ -10,6 +10,7 @@ import { finishReview } from '@/test/finish-review'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { apiClient } from '@/web/api/client'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -25,8 +26,8 @@ async function approveKappa(later: number) {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(APPROVED_AT)
   await signInAs(DEMO_EMAIL.nadia)
-  await finishReview('kappa')
-  await apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id: 'kappa' } })
+  await finishReview(KAPPA)
+  await apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id: KAPPA } })
   vi.setSystemTime(APPROVED_AT.getTime() + later)
   await signInAs(DEMO_EMAIL.andrew)
 }
@@ -42,7 +43,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
 
     // Assert
     await heading()
@@ -58,7 +59,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
 
     // Assert
     const accounts = within(await screen.findByRole('list', { name: 'Accounts' }))
@@ -76,7 +77,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
 
     // Assert
     await heading()
@@ -91,7 +92,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
 
     // Assert
     await heading()
@@ -104,7 +105,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
 
     // Act
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
     await vi.advanceTimersByTimeAsync(4000)
 
     // Assert
@@ -115,7 +116,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
   it('goes to the entity’s dashboard', async () => {
     // Arrange
     await approveKappa(5000)
-    startApp('/onboarding/kappa/live')
+    startApp(`/onboarding/${KAPPA}/live`)
     await heading()
 
     // Act

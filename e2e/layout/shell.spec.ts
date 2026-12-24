@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { boxOf } from '../support/layout.ts'
+import { ACME, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 test('the sidebar sits on the frame beside the inset page', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })
 
   // Act
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
 
   // Assert
   expect(await page.getByRole('navigation', { name: 'Main' }).boundingBox()).toEqual({
@@ -20,7 +21,7 @@ test('the sidebar sits on the frame beside the inset page', async ({ page }) => 
 test('collapsed, the sidebar is a floating rail the page clears', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
 
   // Act
   await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()
@@ -37,7 +38,7 @@ test('collapsed, the sidebar is a floating rail the page clears', async ({ page 
 test('the rail is remembered, labels its icons with tooltips, and expands again', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
   await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await page.reload()
   const nav = page.getByRole('navigation', { name: 'Main' })
@@ -74,7 +75,7 @@ test('a new page opens at its top, though the last one was scrolled', async ({ p
 test('below 1024px the sidebar opens as a sheet from the top bar', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 900, height: 800 })
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
   // The page, not the shell drawn while it starts: that one is replaced, sheet and all, when the page arrives.
   await page.getByRole('heading', { level: 1, name: 'Payments' }).waitFor()
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
@@ -84,7 +85,7 @@ test('below 1024px the sidebar opens as a sheet from the top bar', async ({ page
   await page.getByRole('dialog').getByRole('link', { name: 'Trades' }).click()
 
   // Assert: the link goes there, and the sheet closes behind it
-  await expect(page).toHaveURL(/\/e\/acme\/trades$/)
+  await expect(page).toHaveURL(new RegExp(`/entities/${ACME}/trades$`))
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
@@ -94,7 +95,7 @@ test('on a wide window the save bar spans the main area, under the disclaimer (c
   // Arrange
   const shellPadding = 24
   await page.setViewportSize({ width: 2000, height: 900 })
-  await page.goto('/onboarding/mu/company-details')
+  await page.goto(`/onboarding/${MU}/company-details`)
   const saveState = page.getByText(/^Section 2 of 7 · (Last saved|Saving)/)
   const disclaimer = page.getByText('Portfolio recreation. All data is fictional.')
   // The disclaimer draws with the shell, before the page that pushes it down.
@@ -115,7 +116,7 @@ test('on a wide window the save bar spans the main area, under the disclaimer (c
 test('on a page taller than the window, the save bar stays at the bottom of the window', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 700 })
-  await page.goto('/onboarding/mu/people')
+  await page.goto(`/onboarding/${MU}/people`)
   const next = page.getByRole('button', { name: 'Save and continue' })
 
   // Act
@@ -131,7 +132,7 @@ test('the save buttons stay in view at the bottom of the window', async ({ page 
   await page.setViewportSize({ width: 1280, height: 720 })
 
   // Act
-  await page.goto('/onboarding/lambda/entity-type')
+  await page.goto(`/onboarding/${LAMBDA}/entity-type`)
 
   // Assert
   await expect(page.getByRole('button', { name: 'Save and continue' })).toBeInViewport()

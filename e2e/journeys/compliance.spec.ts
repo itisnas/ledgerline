@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openConsole } from '../support/steps.ts'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 test('a reviewer opens an unclaimed case, claims it, and flags a field with a message to the client', async ({
   page,
@@ -37,7 +38,7 @@ test('a reviewer sends the flagged fields as one request, and the client sees it
 }) => {
   // Arrange
   await openConsole(page)
-  await page.goto('/compliance/applications/kappa')
+  await page.goto(`/compliance/applications/${KAPPA}`)
   await page.getByRole('button', { name: /Request more information/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Request more information' })
   await dialog.getByRole('textbox', { name: /Note to the client/ }).fill(KAPPA_NOTE)
@@ -50,7 +51,7 @@ test('a reviewer sends the flagged fields as one request, and the client sees it
   // Act
   await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
-  await page.goto('/onboarding/kappa')
+  await page.goto(`/onboarding/${KAPPA}`)
 
   // Assert
   const requests = page.getByRole('region', { name: 'Requests from compliance' })

@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 import { endpoints, ID_CHECK_SECONDS } from '@/contract'
 import { apiClient } from '@/web/api/client'
+import { MU } from '@/server/seeds/entity-ids'
 
 /**
  * Mu Trading's first six sections finished the way Andrew finishes them in Journey 1, through the API.
@@ -8,7 +9,7 @@ import { apiClient } from '@/web/api/client'
  * passes them.
  */
 export async function finishMuSections() {
-  const params = { params: { id: 'mu' } }
+  const params = { params: { id: MU } }
   const uploadedAt = '2026-12-15T10:00:00Z'
 
   await apiClient.send(
@@ -48,7 +49,7 @@ export async function finishMuSections() {
   await apiClient.send(endpoints.submitIdentity, undefined, params)
 
   for (const personId of ['amara', 'ben']) {
-    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: 'mu', personId } })
+    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId } })
   }
 
   vi.setSystemTime(new Date(Date.now() + ID_CHECK_SECONDS * 1000))

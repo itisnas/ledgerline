@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { ACME } from '@/server/seeds/entity-ids'
 
 // The preview server has no API behind it, so a working page proves the service worker answers.
 test('the production build runs on the mock API in the browser', async ({ page }) => {
   // Act
-  await page.goto('/e/acme')
+  await page.goto(`/entities/${ACME}`)
   await page.getByRole('button', { name: 'Account menu' }).click()
 
   // Assert
@@ -26,7 +27,7 @@ test('the site publishes its API as an OpenAPI document', async ({ page }) => {
 
 test('going offline shows the banner; coming back shows the toast', async ({ page, context }) => {
   // Arrange
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
   await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
   await context.setOffline(true)
   await expect(page.getByRole('status', { name: 'Connection' })).toContainText('You’re offline.')

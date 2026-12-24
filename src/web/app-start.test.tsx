@@ -8,6 +8,7 @@ import { reset } from '@/server/store/db'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { apiClient, waitForBackend } from '@/web/api/client'
+import { ACME, KAPPA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -24,7 +25,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('draws the shell with everything that needs no data: the entity’s nav, the bell, the theme toggle', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/e/acme/payments', neverListening())
+    startApp(`/entities/${ACME}/payments`, neverListening())
 
     // Assert
     const nav = await screen.findByRole('navigation', { name: 'Main' })
@@ -38,7 +39,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('on a section page, draws its title and save bar too, with nothing to save yet', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/onboarding/mu/company-details', neverListening())
+    startApp(`/onboarding/${MU}/company-details`, neverListening())
 
     // Assert
     expect(await screen.findByRole('heading', { name: 'Company details' })).toBeDefined()
@@ -53,7 +54,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('on Verify your identity, which names the applicant, holds the place of its intro and end column', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/onboarding/mu/verify-identity', neverListening())
+    startApp(`/onboarding/${MU}/verify-identity`, neverListening())
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Loading Verify your identity', busy: true })).toBeDefined()
@@ -64,7 +65,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('on an application’s overview, keeps a heading while the application loads', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/onboarding/mu', neverListening())
+    startApp(`/onboarding/${MU}`, neverListening())
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
@@ -74,7 +75,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('on a case in the review workspace, holds the place of the case column, the fields and the decision bar', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/compliance/applications/kappa', neverListening())
+    startApp(`/compliance/applications/${KAPPA}`, neverListening())
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Loading case', busy: true })).toBeDefined()
@@ -84,7 +85,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
   it('on a section page, draws what it says around the form, which needs no answers', async () => {
     // Arrange: none, the app starts from nothing
     // Act
-    startApp('/onboarding/mu/company-details', neverListening())
+    startApp(`/onboarding/${MU}/company-details`, neverListening())
 
     // Assert
     expect(await screen.findByText(/^Search Companies House and we’ll fill in what it holds/)).toBeDefined()
@@ -152,7 +153,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    startApp('/e/acme/payments')
+    startApp(`/entities/${ACME}/payments`)
 
     // Assert
     expect(

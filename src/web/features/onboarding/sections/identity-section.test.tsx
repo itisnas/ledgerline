@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { IdentitySection } from './identity-section'
+import { MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -28,7 +29,7 @@ beforeEach(() => reset())
 /** Mu Trading's Verify your identity section, as seeded: his licence chosen, its front uploaded. */
 async function openSection() {
   await signInAs(DEMO_EMAIL.andrew)
-  const application = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+  const application = await apiClient.get(endpoints.application, undefined, { id: MU })
   const view = renderApp(
     <>
       <IdentitySection application={application} />
@@ -157,8 +158,8 @@ describe('Verify your identity', () => {
       front: { name: 'passport.jpg', size: 2048 },
       selfieAt: '2026-12-15T09:59:00Z',
     } as const
-    await apiClient.send(endpoints.saveIdentity, answers, { params: { id: 'mu' } })
-    await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.saveIdentity, answers, { params: { id: MU } })
+    await apiClient.send(endpoints.submitIdentity, undefined, { params: { id: MU } })
     vi.setSystemTime(Date.now() + 15_000)
 
     // Act

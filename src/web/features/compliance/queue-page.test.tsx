@@ -16,6 +16,7 @@ import { apiClient } from '@/web/api/client'
 import { Toaster } from '@/web/components/toaster'
 import { QueuePage } from './queue-page'
 import type { QueueSearch } from './queue-search'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -307,7 +308,7 @@ describe('Compliance queue', () => {
     await userEvent.click(kappa.getByRole('link', { name: 'Open Kappa Logistics' }))
 
     // Assert
-    expect(await screen.findByText('Page at /compliance/applications/kappa')).toBeTruthy()
+    expect(await screen.findByText(`Page at /compliance/applications/${KAPPA}`)).toBeTruthy()
   })
 
   it('opens an unclaimed case without claiming it', async () => {

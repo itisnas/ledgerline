@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openConsole } from '../support/steps.ts'
+import { LAMBDA } from '@/server/seeds/entity-ids'
 
 /** Andrew answers compliance's two requests for Lambda Pay: a new proof of address, and Daniel Osei's details saved. */
 async function answerLambdasRequests(page: Page) {
-  await page.goto('/onboarding/lambda')
+  await page.goto(`/onboarding/${LAMBDA}`)
   const requests = page.getByRole('region', { name: 'Requests from compliance' })
   await requests.getByRole('link', { name: 'Go to Documents' }).click()
   await page.getByRole('button', { name: 'Remove utility-bill.pdf' }).click()
@@ -31,7 +32,7 @@ const REVIEW_SECTIONS = [
 
 /** Nadia verifies every field of Lambda Pay, section by section. */
 async function verifyLambda(page: Page) {
-  await page.goto('/compliance/applications/lambda')
+  await page.goto(`/compliance/applications/${LAMBDA}`)
 
   for (const section of REVIEW_SECTIONS) {
     await page.getByRole('navigation', { name: 'Review sections' }).getByRole('link', { name: section }).click()
@@ -107,7 +108,7 @@ test('the reviewer verifies the resubmitted case and approves it: Lambda Pay is 
   await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
 
-  await page.goto('/onboarding/lambda')
+  await page.goto(`/onboarding/${LAMBDA}`)
   // The accounts open 5 seconds after the approval, and the link to the dashboard with them.
   await page.getByRole('link', { name: 'Go to dashboard' }).waitFor({ timeout: 10_000 })
 

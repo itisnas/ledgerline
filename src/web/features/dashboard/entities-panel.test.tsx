@@ -12,6 +12,7 @@ import { renderApp } from '@/test/render-app'
 import { EntitiesPanel } from './entities-panel'
 import { DEMO_EMAIL } from '@/contract'
 import { signInAs } from '@/test/session'
+import { BETA, KAPPA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -101,7 +102,7 @@ describe('Your entities', () => {
     await userEvent.click(within(row('Beta Industries')).getByText('Active'))
 
     // Assert
-    expect(await screen.findByText('Page at /e/beta')).toBeDefined()
+    expect(await screen.findByText(`Page at /entities/${BETA}`)).toBeDefined()
   })
 
   it('clicking an application’s row opens its overview', async () => {
@@ -113,7 +114,7 @@ describe('Your entities', () => {
     await userEvent.click(within(row('Mu Trading')).getByText('Draft'))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
   })
 
   it('each name is a link, so a keyboard can open it too', async () => {
@@ -126,7 +127,7 @@ describe('Your entities', () => {
     await userEvent.keyboard('{Enter}')
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/kappa')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${KAPPA}`)).toBeDefined()
   })
 
   it('while loading, the panel is marked busy', async () => {
@@ -175,7 +176,7 @@ describe('Your entities', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
-    expect(await screen.findByText(/^Page at \/onboarding\/[0-9a-f-]{36}$/)).toBeDefined()
+    expect(await screen.findByText(/^Page at \/onboarding\/ent_[a-z0-9]{8}$/)).toBeDefined()
   })
 
   it('a new draft shows no type until its Entity type section is done', async () => {

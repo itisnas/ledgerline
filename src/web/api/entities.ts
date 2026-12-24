@@ -8,7 +8,7 @@ import { endpoints, type Entity } from '@/contract'
 export function entityLink(entity: Entity) {
   if (isApplication(entity)) return linkOptions({ to: '/onboarding/$appId', params: { appId: entity.id } })
 
-  return linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } })
+  return linkOptions({ to: '/entities/$entityId', params: { entityId: entity.id } })
 }
 
 /** How far through onboarding an application is, as a whole percentage of its sections. */

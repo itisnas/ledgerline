@@ -6,6 +6,7 @@ import { balanceEstimate } from '@/domain/banking/balances'
 import { reset } from '../store/db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
+import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -61,17 +62,17 @@ describe('GET /entities', () => {
 
     // Assert
     const byId = new Map(entities.map((e) => [e.id, e]))
-    expect(byId.get('gamma')).toMatchObject({ type: 'Sub-account', parentId: 'beta' })
-    expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
+    expect(byId.get(GAMMA)).toMatchObject({ type: 'Sub-account', parentId: BETA })
+    expect(byId.get(MU)).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
   })
 
   it('answers with the role Demo controls chose for Andrew, and what waits for that role', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: 'acme', role: 'Viewer' } })
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Viewer' } })
 
     // Act
-    const acme = (await getEntities()).find((entity) => entity.id === 'acme')
+    const acme = (await getEntities()).find((entity) => entity.id === ACME)
 
     // Assert
     expect([acme?.role, acme?.awaitingApproval]).toEqual(['Viewer', { payments: 0, batches: 0 }])
@@ -86,9 +87,9 @@ describe('GET /entities', () => {
 
     // Assert
     const waiting = new Map(entities.map((e) => [e.id, e.awaitingApproval]))
-    expect(waiting.get('acme')).toEqual({ payments: 3, batches: 1 })
-    expect(waiting.get('theta')).toEqual({ payments: 0, batches: 0 })
-    expect(waiting.get('mu')).toBeUndefined()
+    expect(waiting.get(ACME)).toEqual({ payments: 3, batches: 1 })
+    expect(waiting.get(THETA)).toEqual({ payments: 0, batches: 0 })
+    expect(waiting.get(MU)).toBeUndefined()
   })
 })
 
@@ -98,7 +99,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   it('opens every other live and inactive entity with the canvas’s accounts, each worth its balance estimate', async () => {
     // Act
     const estimates = await Promise.all(
-      ['beta', 'epsilon', 'theta', 'delta'].map(async (id) => {
+      [BETA, EPSILON, THETA, DELTA].map(async (id) => {
         const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id })
 
         return accounts.map((account) => [
@@ -128,9 +129,9 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   it('gives Theta no payments or trades, and Delta its history', async () => {
     // Act
     const [thetaPayments, thetaTrades, deltaPayments] = await Promise.all([
-      apiClient.get(endpoints.entityPayments, undefined, { id: 'theta' }),
-      apiClient.get(endpoints.entityTrades, undefined, { id: 'theta' }),
-      apiClient.get(endpoints.entityPayments, undefined, { id: 'delta' }),
+      apiClient.get(endpoints.entityPayments, undefined, { id: THETA }),
+      apiClient.get(endpoints.entityTrades, undefined, { id: THETA }),
+      apiClient.get(endpoints.entityPayments, undefined, { id: DELTA }),
     ])
 
     // Assert
@@ -146,7 +147,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Beta’s sub-accounts with their accounts’ balances (canvas EntityDash, Beta)', async () => {
     // Act
-    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: 'beta' })
+    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: BETA })
 
     // Assert
     expect(
@@ -161,7 +162,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists no sub-accounts for an entity that holds none', async () => {
     // Act
-    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: 'acme' })
+    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: ACME })
 
     // Assert
     expect(subAccounts).toEqual([])
@@ -169,7 +170,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('sums up Acme: its 3 accounts', async () => {
     // Act
-    const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: 'acme' })
+    const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
 
     // Assert
     expect(summary).toEqual({ accounts: 3 })
@@ -177,7 +178,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Acme’s accounts, each worth the canvas’s balance estimate in pounds', async () => {
     // Act
-    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: 'acme' })
+    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
 
     // Assert
     expect(
@@ -191,7 +192,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Acme’s payments, the last updated first', async () => {
     // Act
-    const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: 'acme' })
+    const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: ACME })
 
     // Assert
     expect(payments.slice(0, 5).map((payment) => payment.payee)).toEqual([
@@ -205,7 +206,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Acme’s trades, the last booked first', async () => {
     // Act
-    const trades = await apiClient.get(endpoints.entityTrades, undefined, { id: 'acme' })
+    const trades = await apiClient.get(endpoints.entityTrades, undefined, { id: ACME })
 
     // Assert
     expect(trades.map((trade) => `${trade.sell}→${trade.buy}`)).toEqual([
@@ -218,10 +219,10 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   })
 
   const ACME_PANELS: [string, () => Promise<unknown>][] = [
-    ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: 'acme' })],
-    ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: 'acme' })],
-    ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: 'acme' })],
-    ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: 'acme' })],
+    ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: ACME })],
+    ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })],
+    ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: ACME })],
+    ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: ACME })],
   ]
 
   it.each(ACME_PANELS)('the %s are 404 for an entity that isn’t the user’s', async (_panel, get) => {

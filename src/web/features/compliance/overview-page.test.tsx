@@ -14,6 +14,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { OverviewPage } from './overview-page'
+import { LAMBDA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -105,7 +106,7 @@ describe('Compliance overview', () => {
 
   it('says when a resubmission changed nothing', async () => {
     // Arrange
-    const seeded = allApplications().find((application) => application.id === 'lambda')
+    const seeded = allApplications().find((application) => application.id === LAMBDA)
     if (!seeded) throw new Error('No Lambda Pay seeded')
     storeResubmission(seeded, '2026-12-15T10:00:00Z')
 

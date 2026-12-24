@@ -13,6 +13,7 @@ import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { ApplicationOverview } from './application-overview'
+import { KAPPA, LAMBDA, MU, NU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -20,7 +21,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
-async function openOverview(id = 'mu') {
+async function openOverview(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(<ApplicationOverview application={application} />)
@@ -104,7 +105,7 @@ describe('Application overview, Draft', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Continue People' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/people')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/people`)).toBeDefined()
   })
 
   it('keeps Submit disabled, and says why', async () => {
@@ -166,8 +167,8 @@ describe('Application overview, Draft', () => {
 async function finishMu({ submit = true } = {}) {
   await signInAs(DEMO_EMAIL.andrew)
   await finishMuSections()
-  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
-  if (submit) await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+  if (submit) await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 }
 
 describe('Application overview, every section done', () => {
@@ -190,8 +191,8 @@ describe('Application overview, every section done', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Submit application' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: 'mu' })).status).toBe('Submitted')
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Submitted')
   })
 })
 
@@ -301,7 +302,7 @@ describe('Application overview, In review', () => {
 
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = await openOverview('kappa')
+    const { container } = await openOverview(KAPPA)
 
     // Assert
     await expectNoAxeViolations(container)
@@ -309,7 +310,7 @@ describe('Application overview, In review', () => {
 
   it('says it is being reviewed, since when, and for how long', async () => {
     // Act
-    await openOverview('kappa')
+    await openOverview(KAPPA)
 
     // Assert
     expect(screen.getByText('Submitted 08/12/26')).toBeDefined()
@@ -329,7 +330,7 @@ describe('Application overview, In review', () => {
 
   it('can only be viewed, and names who is reviewing it', async () => {
     // Act
-    await openOverview('kappa')
+    await openOverview(KAPPA)
 
     // Assert
     expect(within(sectionCard('Documents')).getByRole('link', { name: 'View Documents' })).toBeDefined()
@@ -343,7 +344,7 @@ describe('Application overview, More information needed', () => {
 
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = await openOverview('lambda')
+    const { container } = await openOverview(LAMBDA)
 
     // Assert
     await expectNoAxeViolations(container)
@@ -351,7 +352,7 @@ describe('Application overview, More information needed', () => {
 
   it('lists compliance’s requests in their words, each linking to its section', async () => {
     // Act
-    await openOverview('lambda')
+    await openOverview(LAMBDA)
 
     // Assert
     const requests = screen.getByRole('region', { name: 'Requests from compliance' })
@@ -362,7 +363,7 @@ describe('Application overview, More information needed', () => {
     expect(within(requests).getByText('2 open')).toBeDefined()
     expect(within(requests).getByText('“Please confirm Daniel Osei’s date of birth.”')).toBeDefined()
     expect(within(requests).getByRole('link', { name: 'Go to Documents' }).getAttribute('href')).toBe(
-      '/onboarding/lambda/documents',
+      `/onboarding/${LAMBDA}/documents`,
     )
   })
 
@@ -370,10 +371,10 @@ describe('Application overview, More information needed', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
     const note = 'Thanks, Andrew. Two small things before we can finish.'
-    await apiClient.send(endpoints.requestInfo, { note }, { params: { id: 'kappa' } })
+    await apiClient.send(endpoints.requestInfo, { note }, { params: { id: KAPPA } })
 
     // Act
-    await openOverview('kappa')
+    await openOverview(KAPPA)
 
     // Assert
     const requests = screen.getByRole('region', { name: 'Requests from compliance' })
@@ -387,7 +388,7 @@ describe('Application overview, More information needed', () => {
     await answerLambdasDocumentsRequest()
 
     // Act
-    await openOverview('lambda')
+    await openOverview(LAMBDA)
 
     // Assert
     const requests = screen.getByRole('region', { name: 'Requests from compliance' })
@@ -401,7 +402,7 @@ describe('Application overview, More information needed', () => {
 
   it('marks the sections to fix, and waits on the client', async () => {
     // Act
-    await openOverview('lambda')
+    await openOverview(LAMBDA)
 
     // Assert
     const people = sectionCard('People')
@@ -418,7 +419,7 @@ describe('Application overview, More information needed', () => {
 
   it('keeps Resubmit disabled until every request is answered, and says why', async () => {
     // Act
-    await openOverview('lambda')
+    await openOverview(LAMBDA)
 
     // Assert
     expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
@@ -430,7 +431,7 @@ describe('Application overview, More information needed', () => {
     const user = userEvent.setup()
     await signInAs(DEMO_EMAIL.andrew)
     await answerLambdasRequests()
-    await openOverview('lambda')
+    await openOverview(LAMBDA)
     await user.click(screen.getByRole('button', { name: 'Resubmit application' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Resubmit Lambda Pay’s application?' })
 
@@ -438,8 +439,8 @@ describe('Application overview, More information needed', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Resubmit application' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/lambda')).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: 'lambda' })).status).toBe('In review')
+    expect(await screen.findByText(`Page at /onboarding/${LAMBDA}`)).toBeDefined()
+    expect((await apiClient.get(endpoints.application, undefined, { id: LAMBDA })).status).toBe('In review')
   })
 })
 
@@ -448,7 +449,7 @@ describe('Application overview, Rejected', () => {
 
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = await openOverview('nu')
+    const { container } = await openOverview(NU)
 
     // Assert
     await expectNoAxeViolations(container)
@@ -456,7 +457,7 @@ describe('Application overview, Rejected', () => {
 
   it('gives the decision and its reason, with a way to ask about it', async () => {
     // Act
-    await openOverview('nu')
+    await openOverview(NU)
 
     // Assert
     const decision = screen.getByRole('region', { name: 'Decision from compliance' })
@@ -471,7 +472,7 @@ describe('Application overview, Rejected', () => {
 
   it('is closed: every stage passed, ending Rejected, and nothing to do but view', async () => {
     // Act
-    await openOverview('nu')
+    await openOverview(NU)
 
     // Assert
     expect(screen.getByText('Closed 28/11/26')).toBeDefined()

@@ -8,6 +8,7 @@ import { finishMuSections } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -22,9 +23,9 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-const saveDeclarations = (answers: DeclarationsAnswers, id = 'mu') =>
+const saveDeclarations = (answers: DeclarationsAnswers, id = MU) =>
   apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
-const submit = (id = 'mu') => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
+const submit = (id = MU) => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
     () => undefined,
@@ -62,7 +63,7 @@ describe('PUT /applications/:id/sections/declarations', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(saveDeclarations({ accurate: false }, 'kappa'))
+    const error = await failureOf(saveDeclarations({ accurate: false }, KAPPA))
 
     // Assert
     expect(error?.status).toBe(409)
@@ -73,7 +74,7 @@ describe('PUT /applications/:id/sections/declarations', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const mu = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    const mu = await apiClient.get(endpoints.application, undefined, { id: MU })
 
     // Assert
     expect([mu.declarations, statusOf(mu)]).toEqual([{}, 'Not started'])
@@ -94,7 +95,7 @@ describe('POST /applications/:id/submit', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const error = await failureOf(submit('mu'))
+    const error = await failureOf(submit(MU))
 
     // Assert
     expect(error?.status).toBe(404)
@@ -129,7 +130,7 @@ describe('POST /applications/:id/submit', () => {
       '2026-12-15T10:00:15.000Z',
       '2026-12-15T10:00:15.000Z',
     ])
-    expect(entities.find((entity) => entity.id === 'mu')?.status).toBe('Submitted')
+    expect(entities.find((entity) => entity.id === MU)?.status).toBe('Submitted')
   })
 
   it('isn’t how a sent-back application goes back: that is resubmitting', async () => {
@@ -138,7 +139,7 @@ describe('POST /applications/:id/submit', () => {
     await answerLambdasRequests()
 
     // Act
-    const error = await failureOf(submit('lambda'))
+    const error = await failureOf(submit(LAMBDA))
 
     // Assert
     expect(error?.status).toBe(409)
@@ -160,7 +161,7 @@ describe('POST /applications/:id/submit', () => {
 })
 
 describe('POST /applications/:id/resubmit', () => {
-  const resubmit = (id = 'lambda') => apiClient.send(endpoints.resubmitApplication, undefined, { params: { id } })
+  const resubmit = (id = LAMBDA) => apiClient.send(endpoints.resubmitApplication, undefined, { params: { id } })
 
   it('needs a signed-in user', async () => {
     // Act
@@ -175,7 +176,7 @@ describe('POST /applications/:id/resubmit', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(resubmit('mu'))
+    const error = await failureOf(resubmit(MU))
 
     // Assert
     expect(error?.status).toBe(409)
@@ -205,6 +206,6 @@ describe('POST /applications/:id/resubmit', () => {
     // Assert
     expect([resubmitted.status, resubmitted.reviewer, resubmitted.requests]).toEqual(['In review', 'Nadia Karim', []])
     expect(resubmitted.reviewStartedAt).toBe('2026-12-15T10:00:00.000Z')
-    expect(entities.find((entity) => entity.id === 'lambda')?.status).toBe('In review')
+    expect(entities.find((entity) => entity.id === LAMBDA)?.status).toBe('In review')
   })
 })

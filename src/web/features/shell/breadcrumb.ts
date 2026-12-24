@@ -4,7 +4,8 @@ import type { ShellEntity } from './static-shell'
 import type { Trail } from './nav-items'
 
 function rootCrumb(entity: ShellEntity | undefined, trail?: Trail): Crumb {
-  if (entity) return { label: entity.name, link: linkOptions({ to: '/e/$entityId', params: { entityId: entity.id } }) }
+  if (entity)
+    return { label: entity.name, link: linkOptions({ to: '/entities/$entityId', params: { entityId: entity.id } }) }
   if (trail === 'applications') return { label: 'Applications', link: linkOptions({ to: '/applications' }) }
 
   return { label: 'All entities', link: linkOptions({ to: '/' }) }

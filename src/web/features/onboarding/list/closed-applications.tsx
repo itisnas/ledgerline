@@ -35,7 +35,7 @@ function ClosedRow({ application }: { application: Application }) {
       </TableCell>
       <TableCell className="text-end">
         {approved ? (
-          <Link to="/e/$entityId" params={{ entityId: application.id }} className={ROW_ACTION}>
+          <Link to="/entities/$entityId" params={{ entityId: application.id }} className={ROW_ACTION}>
             Open dashboard
           </Link>
         ) : (

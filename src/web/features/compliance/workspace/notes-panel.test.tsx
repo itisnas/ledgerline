@@ -9,6 +9,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { WorkspacePage } from './workspace-page'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -19,7 +20,7 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-const renderNotes = (appId = 'kappa') => renderApp(<WorkspacePage appId={appId} section="notes" />)
+const renderNotes = (appId = KAPPA) => renderApp(<WorkspacePage appId={appId} section="notes" />)
 
 const notes = async () => within(await screen.findByRole('list', { name: 'Internal notes' }))
 

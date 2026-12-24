@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { PeopleSection } from './people-section'
+import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -26,7 +27,7 @@ afterEach(() => {
 beforeEach(() => reset())
 
 /** An application's People section, as seeded: Mu Trading's unless another is named. */
-async function openSection(id = 'mu') {
+async function openSection(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(
@@ -102,7 +103,7 @@ describe('People', () => {
     await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
-    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: 'mu', personId: 'amara' } })
+    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId: 'amara' } })
     vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
 
     // Act
@@ -214,12 +215,12 @@ describe('People', () => {
     await userEvent.click(within(card('Andrew Mensah')).getByRole('link', { name: 'Go to section 5' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/verify-identity')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/verify-identity`)).toBeDefined()
   })
 
   it('once you’re verified, your card has nothing left to do', async () => {
     // Act
-    await openSection('lambda')
+    await openSection(LAMBDA)
 
     // Assert
     expect(within(card('Andrew Mensah')).queryByRole('link', { name: 'Go to section 5' })).toBeNull()

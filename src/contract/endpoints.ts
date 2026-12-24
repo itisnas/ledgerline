@@ -56,7 +56,7 @@ export const API_PREFIX = 'api/v1'
 export const PATH_PARAM = /:(\w+)/g
 
 /**
- * Values for a path's `:name` parts, e.g. { id: 'mu' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }.
+ * Values for a path's `:name` parts, e.g. { id: 'ent_qj6jqcqr' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }.
  */
 export type PathParams = Record<string, string>
 

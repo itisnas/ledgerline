@@ -12,9 +12,10 @@ import type { ReactNode } from 'react'
 import { PageAt } from './page-at'
 import { ActionBarHost } from '@/web/components/action-bar'
 import { createQueryClient } from '@/web/api/query-client'
+import { ACME } from '@/server/seeds/entity-ids'
 
 /**
- * Renders `ui` the way the app does: with TanStack Query and a router, starting on `/e/acme`.
+ * Renders `ui` the way the app does: with TanStack Query and a router, starting on Acme’s dashboard.
  * `/`, `/sign-in`, `/mfa` and `/compliance` show a line of text, so tests can see navigation happen;
  * any other path shows "Page at <path>".
  */
@@ -36,13 +37,13 @@ export function renderApp(ui: ReactNode) {
     createRoute({ getParentRoute: () => root, path: '/sign-in', component: () => <p>Sign-in page</p> }),
     createRoute({ getParentRoute: () => root, path: '/mfa', component: () => <p>Two-step verification page</p> }),
     createRoute({ getParentRoute: () => root, path: '/compliance', component: () => <p>Compliance console</p> }),
-    createRoute({ getParentRoute: () => root, path: '/e/acme', component: () => null }),
+    createRoute({ getParentRoute: () => root, path: `/entities/${ACME}`, component: () => null }),
     createRoute({ getParentRoute: () => root, path: '/design-system', component: () => null }),
     createRoute({ getParentRoute: () => root, path: '$', component: PageAt }),
   ]
   const router = createRouter({
     routeTree: root.addChildren(routes),
-    history: createMemoryHistory({ initialEntries: ['/e/acme'] }),
+    history: createMemoryHistory({ initialEntries: [`/entities/${ACME}`] }),
   })
 
   return {

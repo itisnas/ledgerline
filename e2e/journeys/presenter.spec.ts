@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectNoLayoutShift, trackLayoutShift } from '../support/layout.ts'
 import { demoSetting, openConsole } from '../support/steps.ts'
+import { ACME } from '@/server/seeds/entity-ids'
 
 const connection = (page: Page) => page.getByRole('status', { name: 'Connection' })
 
@@ -24,7 +25,7 @@ test('the presenter takes the backend down: the danger banner moves nothing, and
 }) => {
   // Arrange
   await trackLayoutShift(page)
-  await page.goto('/e/acme/payments')
+  await page.goto(`/entities/${ACME}/payments`)
   const heading = await page.getByRole('heading', { level: 1, name: 'Payments' }).boundingBox()
   await demoSetting(page, 'Down')
   await expect(connection(page)).toContainText(/We can’t reach Ledgerline right now\. Showing data from \d\d:\d\d\./)
@@ -47,7 +48,7 @@ test('loading the app while the backend is down shows a recoverable page, and Re
   test.setTimeout(60_000)
 
   // Arrange
-  await page.goto('/e/acme')
+  await page.goto(`/entities/${ACME}`)
   await demoSetting(page, 'Down')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'We can’t reach Ledgerline right now' })).toBeVisible({
