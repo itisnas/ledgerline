@@ -1,6 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, ScanFace, Shield } from 'lucide-react'
+import { roleIn } from '@/domain/demo/demo-controls'
 import { apiClient } from '@/web/api/client'
+import { entityKeys } from '@/web/api/entities'
 import { demoSettingsQuery, useStoreDemoSettings } from '@/web/api/session'
 import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
@@ -19,19 +21,23 @@ const OUTCOMES: { value: IdCheckOutcome; label: string }[] = [
 
 function useDemoSettings() {
   const storeSettings = useStoreDemoSettings()
+  const queryClient = useQueryClient()
   const query = useQuery(demoSettingsQuery())
   const mutation = useMutation({
     mutationFn: (update: DemoSettingsUpdate) => apiClient.send(endpoints.updateDemoSettings, update),
-    onSuccess: storeSettings,
+    onSuccess: (settings, update) => {
+      storeSettings(settings)
+      // A role changes what the user's entities say: their actions, banners and badges.
+      if (update.role) void queryClient.invalidateQueries({ queryKey: entityKeys.all })
+    },
   })
 
   return { settings: query.data, update: mutation.mutate }
 }
 
-// ponytail: the role is stored but nothing reads it yet; permissions arrive with the features that need them.
 export function RoleControl({ entity }: { entity: ShellEntity }) {
   const { settings, update } = useDemoSettings()
-  const role = settings ? (settings.roles[entity.id] ?? entity.role) : undefined
+  const role = settings && roleIn(entity, settings)
 
   return (
     <ControlCard icon={Shield} title={`Role in ${entity.name}`}>

@@ -5,7 +5,7 @@ import { Suspense } from 'react'
 import { delay, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Entity } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
@@ -17,7 +17,9 @@ import { renderApp } from '@/test/render-app'
 import { entitiesQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
 import { formatAmount } from '@/web/lib/money'
+import { RoleControl } from '@/web/features/demo/demo-settings'
 import { DashboardLoading, EntityDashboard } from './entity-dashboard'
+import { SubAccountsCard } from './sub-accounts-card'
 
 const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -83,9 +85,10 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('shows the estimates in another currency when asked', async () => {
     // Arrange
-    const vendorsInEuros = formatAmount(balanceEstimate(SEED_ACCOUNTS[0].balances, 'EUR'), 'EUR')
+    const acmes = SEED_ACCOUNTS.filter((account) => account.entityId === 'acme')
+    const vendorsInEuros = formatAmount(balanceEstimate(acmes[0].balances, 'EUR'), 'EUR')
     const allInEuros = balanceEstimate(
-      SEED_ACCOUNTS.flatMap((account) => account.balances),
+      acmes.flatMap((account) => account.balances),
       'EUR',
     )
     renderDashboard()
@@ -150,6 +153,119 @@ describe('Entity dashboard with nothing yet', () => {
   })
 })
 
+describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
+  it('keeps New trade and New payment in view, disabled, each saying why', async () => {
+    // Act
+    renderDashboard('epsilon')
+
+    // Assert
+    const trade = await screen.findByRole('button', {
+      name: 'New trade',
+      description: 'Your role (Viewer) can’t start trades.',
+    })
+    const payment = screen.getByRole('button', {
+      name: 'New payment',
+      description: 'Your role (Viewer) can’t make payments.',
+    })
+    expect([trade.getAttribute('aria-disabled'), payment.getAttribute('aria-disabled')]).toEqual(['true', 'true'])
+    expect(screen.getByText('Fintech · You’re a Viewer')).toBeTruthy()
+  })
+
+  it('follows the role Demo controls picks: as a Viewer, Acme has nothing to approve or pay', async () => {
+    // Arrange
+    renderApp(
+      <>
+        <RoleControl entity={{ id: 'acme', name: 'Acme Corp', role: 'Administrator' }} />
+        <EntityDashboard entityId="acme" />
+      </>,
+    )
+    await screen.findByText(/waiting for your approval/)
+
+    // Act
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Role in Acme Corp' })).getByRole('button', { name: 'Viewer' }),
+    )
+
+    // Assert
+    expect(await screen.findByText('Private limited company · You’re a Viewer')).toBeTruthy()
+    expect(screen.queryByText(/waiting for your approval/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'New payment' }).getAttribute('aria-disabled')).toBe('true')
+  })
+})
+
+describe('Entity dashboard for an inactive entity (canvas EntityDash, Delta)', () => {
+  it('says it is no longer active, and since when, with every action hidden', async () => {
+    // Act
+    const { container } = renderDashboard('delta')
+
+    // Assert
+    expect(await screen.findByText('This entity is no longer active. You can view its history.')).toBeTruthy()
+    expect(screen.getByText('Deactivated by Ledgerline on 30/10/26')).toBeTruthy()
+    expect(screen.getByText('Inactive')).toBeTruthy()
+    expect(screen.getByText('Private limited company · You were an Approver')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'New payment' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'New trade' })).toBeNull()
+    await rowsOf('Recent trades')
+    await expectNoAxeViolations(container)
+  })
+
+  it('still shows its history', async () => {
+    // Act
+    renderDashboard('delta')
+
+    // Assert
+    const rows = await rowsOf('Recent payments')
+    expect(rows[1]).toBe('Final balance transferLast updated 27/10/26 at 12:00Completed81,955.40GBP')
+  })
+})
+
+describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () => {
+  it('lists its sub-accounts, each opening its own dashboard', async () => {
+    // Act
+    renderDashboard('beta')
+
+    // Assert
+    const card = within(await screen.findByRole('region', { name: 'Sub-accounts' }))
+    expect(card.getByText('Child entities Beta Industries holds money for')).toBeTruthy()
+    const gamma = await card.findByRole('link', { name: /Gamma Services/ })
+    expect(gamma.getAttribute('href')).toBe('/e/gamma')
+    expect(gamma.textContent).toMatch(
+      /^Gamma ServicesSub-account · Client funds · 2 accounts · GB\d\d LDGR…7930 02ActiveBalance estimate612,480.35 GBP$/,
+    )
+    expect(screen.getByText('Private limited company · You’re an Administrator · (1 child account)')).toBeTruthy()
+  })
+
+  it('offers no new sub-account once the parent is inactive', async () => {
+    // Arrange
+    const inactiveBeta = {
+      id: 'beta',
+      name: 'Beta Industries',
+      type: 'Company',
+      status: 'Inactive',
+      role: 'Administrator',
+      updatedAt: '2026-10-30T12:00:00Z',
+    } satisfies Entity
+
+    // Act
+    renderApp(<SubAccountsCard entity={inactiveBeta} count={1} />)
+
+    // Assert
+    await screen.findByRole('link', { name: /Gamma Services/ })
+    expect(screen.queryByRole('button', { name: 'New sub-account' })).toBeNull()
+  })
+
+  it('has no Sub-accounts card for an entity without any', async () => {
+    // Arrange
+    renderDashboard()
+
+    // Act
+    await accountCard('Vendors')
+
+    // Assert
+    expect(screen.queryByRole('region', { name: 'Sub-accounts' })).toBeNull()
+  })
+})
+
 describe('Entity dashboard while loading, or failing', () => {
   it('marks a panel busy until its data arrives', async () => {
     // Arrange: the trades never arrive.
@@ -178,7 +294,7 @@ describe('Entity dashboard while loading, or failing', () => {
 })
 
 describe('Entity dashboard while the entity itself loads, on a refresh', () => {
-  it('draws the header’s actions, the accounts row and both recent cards, each panel in its skeleton', async () => {
+  it('draws the accounts row and both recent cards in their skeletons, and no actions until the role is known', async () => {
     // Arrange: nothing in the cache, as on a cold refresh.
 
     // Act
@@ -187,8 +303,7 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
     // Assert
     const page = await screen.findByRole('region', { name: 'Loading the dashboard' })
     expect(page.getAttribute('aria-busy')).toBe('true')
-    expect(screen.getByRole('link', { name: 'New trade' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'New payment' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'New payment' })).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Your accounts' })).toBeTruthy()
     for (const name of ['Recent payments', 'Recent trades']) {
       expect(screen.getByRole('region', { name }).getAttribute('aria-busy')).toBe('true')

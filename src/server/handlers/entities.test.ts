@@ -65,6 +65,18 @@ describe('GET /entities', () => {
     expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
   })
 
+  it('answers with the role Demo controls chose for Andrew, and what waits for that role', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: 'acme', role: 'Viewer' } })
+
+    // Act
+    const acme = (await getEntities()).find((entity) => entity.id === 'acme')
+
+    // Assert
+    expect([acme?.role, acme?.awaitingApproval]).toEqual(['Viewer', { payments: 0, batches: 0 }])
+  })
+
   it('says what waits for Andrew’s approval in each live entity, and nothing for an application', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -82,6 +94,78 @@ describe('GET /entities', () => {
 
 describe('an entity dashboard’s data (canvas EntityDash)', () => {
   beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+  it('opens every other live and inactive entity with the canvas’s accounts, each worth its balance estimate', async () => {
+    // Act
+    const estimates = await Promise.all(
+      ['beta', 'epsilon', 'theta', 'delta'].map(async (id) => {
+        const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id })
+
+        return accounts.map((account) => [
+          account.name,
+          account.balances.length,
+          balanceEstimate(account.balances, 'GBP'),
+        ])
+      }),
+    )
+
+    // Assert
+    expect(estimates).toEqual([
+      [
+        ['Operations', 4, 903_120_40],
+        ['Payroll', 2, 585_795_20],
+      ],
+      [
+        ['Client money', 3, 6_980_410_00],
+        ['Operating', 2, 1_134_192_18],
+        ['Safeguarding', 1, 100_000_00],
+      ],
+      [['Main account', 3, 0]],
+      [['Main account', 2, 0]],
+    ])
+  })
+
+  it('gives Theta no payments or trades, and Delta its history', async () => {
+    // Act
+    const [thetaPayments, thetaTrades, deltaPayments] = await Promise.all([
+      apiClient.get(endpoints.entityPayments, undefined, { id: 'theta' }),
+      apiClient.get(endpoints.entityTrades, undefined, { id: 'theta' }),
+      apiClient.get(endpoints.entityPayments, undefined, { id: 'delta' }),
+    ])
+
+    // Assert
+    expect([thetaPayments.length, thetaTrades.length]).toEqual([0, 0])
+    expect(deltaPayments.map((payment) => payment.payee)).toEqual([
+      'Arden Supplies Ltd',
+      'Final balance transfer',
+      'Rhine Tools GmbH',
+      'Arden Supplies Ltd',
+      'Halcyon Office Ltd',
+    ])
+  })
+
+  it('lists Beta’s sub-accounts with their accounts’ balances (canvas EntityDash, Beta)', async () => {
+    // Act
+    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: 'beta' })
+
+    // Assert
+    expect(
+      subAccounts.map(({ name, purpose, accounts, balances }) => [
+        name,
+        purpose,
+        accounts,
+        balanceEstimate(balances, 'GBP'),
+      ]),
+    ).toEqual([['Gamma Services', 'Client funds', 2, 612_480_35]])
+  })
+
+  it('lists no sub-accounts for an entity that holds none', async () => {
+    // Act
+    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: 'acme' })
+
+    // Assert
+    expect(subAccounts).toEqual([])
+  })
 
   it('sums up Acme: its 3 accounts', async () => {
     // Act

@@ -1,31 +1,27 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowLeftRight,
-  ArrowUpDown,
-  ArrowUpRight,
-  CheckCheck,
-  ChevronDown,
-  Layers,
-  Plus,
-  type LucideIcon,
-} from 'lucide-react'
+import { Archive, ArrowLeftRight, CheckCheck } from 'lucide-react'
 import type { AwaitingApproval, Entity, EntityType, Role } from '@/contract'
 import { itemsAwaiting } from '@/domain/banking/approvals'
+import { actionsHidden } from '@/domain/banking/permissions'
 import { isApplication } from '@/domain/onboarding/applications'
-import { awaitingOf, entitiesQuery, summaryQuery, useCachedEntity, useCachedSummary } from '@/web/api/entities'
-import { buttonVariants } from '@/web/components/button-variants'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/web/components/dropdown-menu'
+  awaitingOf,
+  childrenOf,
+  entitiesQuery,
+  summaryQuery,
+  useCachedEntities,
+  useCachedSummary,
+} from '@/web/api/entities'
+import { StatusBadge } from '@/web/components/badges'
+import { buttonVariants } from '@/web/components/button-variants'
 import { PageHeader } from '@/web/components/page-header'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
-import { plural } from '@/web/lib/format'
+import { formatDate, plural } from '@/web/lib/format'
 import { AccountsSection } from './accounts-section'
+import { ActionLink, NewPaymentMenu } from './actions'
 import { RecentPanels } from './recent-panels'
+import { SubAccountsCard } from './sub-accounts-card'
 
 /** How an entity's type reads under its name (canvas EntityDash: "Private limited company"). */
 const TYPE_LABEL: Record<EntityType, string> = {
@@ -38,10 +34,14 @@ const TYPE_LABEL: Record<EntityType, string> = {
 
 const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
 
-function subtitleOf(entity: Entity) {
-  const you = `You’re ${withArticle(entity.role)}`
+/** "Private limited company · You're an Administrator · (1 child account)"; an inactive entity's role is past. */
+function subtitleOf(entity: Entity, subAccounts: number) {
+  const parts: string[] = []
+  if (entity.type) parts.push(TYPE_LABEL[entity.type])
+  parts.push(`${actionsHidden(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`)
+  if (subAccounts > 0) parts.push(`(${plural(subAccounts, 'child account')})`)
 
-  return entity.type ? `${TYPE_LABEL[entity.type]} · ${you}` : you
+  return parts.join(' · ')
 }
 
 const batchesOf = (count: number) => `${count} bulk ${count === 1 ? 'batch' : 'batches'}`
@@ -73,61 +73,85 @@ function ApprovalsBanner({ entityId, awaiting }: { entityId: string; awaiting: A
   )
 }
 
-type PaymentKindItem = { title: string; caption: string; icon: LucideIcon }
-
-function MenuEntry({ title, caption, icon: Icon }: PaymentKindItem) {
+/** An inactive entity's notice (spec: inactive entities). Nothing changes once it's inactive, so its last update is when. */
+function InactiveBanner({ entity }: { entity: Entity }) {
   return (
-    <>
-      <Icon aria-hidden="true" className="size-4" />
-      <span className="flex flex-col">
-        <span className="font-medium">{title}</span>
-        <span className="text-caption text-ink-muted">{caption}</span>
+    <div className="neutral-banner">
+      <Archive aria-hidden="true" className="size-4.5 shrink-0 text-ink-muted" />
+      <span>This entity is no longer active. You can view its history.</span>
+      <span className="ms-auto text-caption font-medium text-ink-muted">
+        Deactivated by Ledgerline on {formatDate(entity.updatedAt)}
       </span>
-    </>
-  )
-}
-
-function NewPaymentMenu({ entityId }: { entityId: string }) {
-  const params = { entityId }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={buttonVariants({ variant: 'primary' })}>
-        <Plus aria-hidden="true" className="size-4" />
-        New payment
-        <ChevronDown aria-hidden="true" className="size-3.5" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-65 p-1.5">
-        <DropdownMenuItem className="min-h-12" render={<Link to="/e/$entityId/payments/new" params={params} />}>
-          <MenuEntry title="Single payment" caption="One payee, any currency" icon={ArrowUpRight} />
-        </DropdownMenuItem>
-        <DropdownMenuItem className="min-h-12" render={<Link to="/e/$entityId/payments/bulk" params={params} />}>
-          <MenuEntry title="Bulk payment" caption="Upload a CSV of many payments" icon={Layers} />
-        </DropdownMenuItem>
-        {/* ponytail: disabled until internal transfers arrive in slice 4.5. */}
-        <DropdownMenuItem className="min-h-12" disabled>
-          <MenuEntry title="Internal transfer" caption="Between your own accounts, instant" icon={ArrowUpDown} />
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-function Actions({ entityId }: { entityId: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <Link to="/e/$entityId/trades/new" params={{ entityId }} className={buttonVariants({ variant: 'secondary' })}>
-        <ArrowLeftRight aria-hidden="true" className="size-4" />
-        New trade
-      </Link>
-      <NewPaymentMenu entityId={entityId} />
     </div>
   )
 }
 
+function Actions({ entity }: { entity: Entity }) {
+  return (
+    <div className="flex items-center gap-2">
+      <ActionLink action="start trades" entity={entity} look={{ variant: 'secondary' }}>
+        <ArrowLeftRight aria-hidden="true" className="size-4" />
+        New trade
+      </ActionLink>
+      <NewPaymentMenu entity={entity} />
+    </div>
+  )
+}
+
+/** The header before the entity is known: its title and line as bars. Its actions wait for its role. */
+function HeaderSkeleton() {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-4">
+      <div className="flex flex-col gap-0.5">
+        <SkeletonLine size="page" className="w-52" />
+        <SkeletonLine className="w-72" />
+      </div>
+    </div>
+  )
+}
+
+function DashboardHeader({ entity, subAccounts }: { entity: Entity; subAccounts: number }) {
+  const hidden = actionsHidden(entity)
+  const awaiting = awaitingOf(entity)
+
+  return (
+    <>
+      {hidden && <InactiveBanner entity={entity} />}
+      <PageHeader
+        title={entity.name}
+        badge={hidden && <StatusBadge status={entity.status} />}
+        subtitle={subtitleOf(entity, subAccounts)}
+        actions={!hidden && <Actions entity={entity} />}
+      />
+      {!hidden && itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entity.id} awaiting={awaiting} />}
+    </>
+  )
+}
+
+type DashboardBodyProps = {
+  entityId: string
+  /** Unknown only while the page loads with nothing cached. */
+  entity?: Entity
+  subAccounts: number
+  accounts: number
+  loading?: boolean
+}
+
+/** Everything under the header, in its skeletons while the page itself is loading. */
+function DashboardBody({ entityId, entity, subAccounts, accounts, loading = false }: DashboardBodyProps) {
+  return (
+    <>
+      <AccountsSection entityId={entityId} count={accounts} loading={loading} />
+      {entity && subAccounts > 0 && <SubAccountsCard entity={entity} count={subAccounts} loading={loading} />}
+      <RecentPanels entityId={entityId} entity={entity} loading={loading} />
+    </>
+  )
+}
+
 /**
- * A live entity at a glance: what waits for you, its accounts, and its latest payments and trades (canvas EntityDash).
- * The entity and its summary are critical data, already loaded by the route; the panels stream in on their own.
+ * A live or inactive entity at a glance: what waits for you, its accounts, any sub-accounts, and its latest payments
+ * and trades (canvas EntityDash). The entity and its summary are critical data, already loaded by the route; the
+ * panels stream in on their own.
  */
 export function EntityDashboard({ entityId }: { entityId: string }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
@@ -136,14 +160,12 @@ export function EntityDashboard({ entityId }: { entityId: string }) {
 
   if (!entity) throw new Error(`${entityId} isn't one of the user's entities`)
 
-  const awaiting = awaitingOf(entity)
+  const subAccounts = childrenOf(entities, entityId).length
 
   return (
     <>
-      <PageHeader title={entity.name} subtitle={subtitleOf(entity)} actions={<Actions entityId={entityId} />} />
-      {itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entityId} awaiting={awaiting} />}
-      <AccountsSection entityId={entityId} count={summary.accounts} />
-      <RecentPanels entityId={entityId} entityName={entity.name} />
+      <DashboardHeader entity={entity} subAccounts={subAccounts} />
+      <DashboardBody entityId={entityId} entity={entity} subAccounts={subAccounts} accounts={summary.accounts} />
     </>
   )
 }
@@ -151,41 +173,28 @@ export function EntityDashboard({ entityId }: { entityId: string }) {
 /** Accounts a newly live entity opens with, the most a skeleton can guess before the summary says. */
 const USUAL_ACCOUNTS = 3
 
-/** The header before the entity is known: its title and line as bars, its actions as they will be. */
-function HeaderSkeleton({ entityId }: { entityId: string }) {
-  return (
-    <div className="flex min-h-9 items-center justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
-        <SkeletonLine size="page" className="w-52" />
-        <SkeletonLine className="w-72" />
-      </div>
-      <Actions entityId={entityId} />
-    </div>
-  )
-}
-
 /**
- * The dashboard while its entity and summary load, on a refresh or a first visit: the header, the accounts row and
- * both recent cards, each panel in its skeleton. Whatever is already known draws as it will be: the entity's name,
- * the approvals banner and the number of accounts.
+ * The dashboard while its entity and summary load, on a refresh or a first visit, each panel in its skeleton.
+ * Whatever is already known draws as it will be: the header and its banners, the number of accounts, the sub-accounts.
  */
 export function DashboardLoading({ entityId }: { entityId: string }) {
-  const cached = useCachedEntity(entityId)
+  const entities = useCachedEntities() ?? []
+  const cached = entities.find((candidate) => candidate.id === entityId)
   // An application has no dashboard; the loader is about to say so, so draw it as not yet known.
   const entity = cached && !isApplication(cached) ? cached : undefined
   const summary = useCachedSummary(entityId)
-  const awaiting = entity && awaitingOf(entity)
+  const subAccounts = childrenOf(entities, entityId).length
 
   return (
     <LoadingRegion what="the dashboard">
-      {entity ? (
-        <PageHeader title={entity.name} subtitle={subtitleOf(entity)} actions={<Actions entityId={entityId} />} />
-      ) : (
-        <HeaderSkeleton entityId={entityId} />
-      )}
-      {awaiting && itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entityId} awaiting={awaiting} />}
-      <AccountsSection entityId={entityId} count={summary?.accounts ?? USUAL_ACCOUNTS} loading />
-      <RecentPanels entityId={entityId} entityName={entity?.name ?? ''} loading />
+      {entity ? <DashboardHeader entity={entity} subAccounts={subAccounts} /> : <HeaderSkeleton />}
+      <DashboardBody
+        entityId={entityId}
+        entity={entity}
+        subAccounts={subAccounts}
+        accounts={summary?.accounts ?? USUAL_ACCOUNTS}
+        loading
+      />
     </LoadingRegion>
   )
 }

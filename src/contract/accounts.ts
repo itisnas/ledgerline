@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EntityStatus } from './entities.ts'
 import { Currency } from './onboarding.ts'
 
 export const Balance = z
@@ -17,3 +18,16 @@ export const Account = z
   })
   .describe('A bank account a live entity holds money in.')
 export type Account = z.infer<typeof Account>
+
+export const SubAccount = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    status: EntityStatus,
+    purpose: z.string().optional(),
+    iban: z.string().describe('Its first account’s.'),
+    accounts: z.number().int().describe('How many accounts it holds.'),
+    balances: z.array(Balance).describe('Every balance across its accounts, for the parent’s balance estimate.'),
+  })
+  .describe('A child entity, as its parent’s dashboard lists it.')
+export type SubAccount = z.infer<typeof SubAccount>

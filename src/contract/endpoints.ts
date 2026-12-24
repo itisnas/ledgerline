@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Account } from './accounts.ts'
+import { Account, SubAccount } from './accounts.ts'
 import { Payment } from './payments.ts'
 import { Trade } from './trades.ts'
 import { Application } from './applications.ts'
@@ -161,7 +161,7 @@ export const endpoints = {
     method: 'GET',
     path: '/entities/:id/summary',
     summary:
-      'The counts that decide a live entity’s banners and badges, e.g. what waits for your approval. Critical data: fast. 404 for an entity the user can’t see.',
+      'How many accounts a live entity has, so its account frames are drawn from the first frame. Critical data: fast. 404 for an entity the user can’t see.',
     response: EntitySummary,
   } satisfies AnyEndpoint,
   entityPayments: {
@@ -176,6 +176,13 @@ export const endpoints = {
     path: '/entities/:id/trades',
     summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
     response: z.array(Trade),
+  } satisfies AnyEndpoint,
+  entitySubAccounts: {
+    method: 'GET',
+    path: '/entities/:id/sub-accounts',
+    summary:
+      'A parent entity’s sub-accounts, in the order they opened; none for any other. 404 for an entity the user can’t see.',
+    response: z.array(SubAccount),
   } satisfies AnyEndpoint,
   applications: {
     method: 'GET',

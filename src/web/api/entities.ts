@@ -25,12 +25,17 @@ export function awaitingOf(entity: Entity) {
   return entity.awaitingApproval
 }
 
+/** The sub-accounts a parent holds money for, in the list's order. */
+export const childrenOf = (entities: Entity[], parentId: string) =>
+  entities.filter((entity) => entity.parentId === parentId)
+
 export const entityKeys = {
   all: ['entities'],
   summary: (id: string) => ['entities', id, 'summary'],
   accounts: (id: string) => ['entities', id, 'accounts'],
   payments: (id: string) => ['entities', id, 'payments'],
   trades: (id: string) => ['entities', id, 'trades'],
+  subAccounts: (id: string) => ['entities', id, 'sub-accounts'],
 }
 
 export function entitiesQuery() {

@@ -862,18 +862,6 @@ describe('going live', () => {
     ])
   })
 
-  it('gives an entity live since before the accounts existed its three, once, however often they are read', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    await accountsOf('theta')
-    const accounts = await accountsOf('theta')
-
-    // Assert
-    expect(accounts.map((account) => account.name)).toEqual(['Operating', 'Payroll', 'Client funds'])
-  })
-
   it('answers 404 for an entity the user can’t see', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.sam)

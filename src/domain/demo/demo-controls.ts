@@ -4,6 +4,7 @@ import {
   type DemoHealthUpdate,
   type DemoSettings,
   type DemoSettingsUpdate,
+  type Role,
   type TimeSpeed,
   type UserKind,
 } from '@/contract'
@@ -37,6 +38,11 @@ export function withHealthUpdate(health: DemoHealth, update: DemoHealthUpdate, c
 
   return changed
 }
+
+type WithRole = { id: string; role: Role }
+
+/** The user's role in an entity: the one Demo controls chose, else the entity's own (spec: Demo controls). */
+export const roleIn = (entity: WithRole, settings: DemoSettings): Role => settings.roles[entity.id] ?? entity.role
 
 /** The fields given change; a role is set for its one entity. */
 export function withSettingsUpdate(settings: DemoSettings, update: DemoSettingsUpdate): DemoSettings {

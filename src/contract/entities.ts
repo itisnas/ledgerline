@@ -30,6 +30,7 @@ export const Entity = z
     role: Role.describe('The signed-in user’s role in it.'),
     updatedAt: IsoDateTime,
     parentId: z.string().optional().describe('Sub-accounts only: the parent entity’s id.'),
+    purpose: z.string().optional().describe('Sub-accounts only: what it holds money for, e.g. Client funds.'),
     sectionsComplete: z
       .number()
       .int()

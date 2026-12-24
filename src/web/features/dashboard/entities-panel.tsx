@@ -2,7 +2,7 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
+import { childrenOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
 import { isApplication } from '@/domain/onboarding/applications'
 import type { Entity } from '@/contract'
 import { RoleBadge, StatusBadge } from '@/web/components/badges'
@@ -202,7 +202,7 @@ function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
   const isShown = (entity: Entity) => !filter || matches(entity, filter)
   const shownCount = entities.filter(isShown).length
   const topLevel = entities.filter((entity) => !entity.parentId)
-  const childrenOf = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id)
+  const childrenOfParent = (parent: Entity) => childrenOf(entities, parent.id)
 
   return (
     <>
@@ -214,7 +214,7 @@ function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
           <TableHead />
           <tbody>
             {topLevel.map((entity) => (
-              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOf(entity)} isShown={isShown} />
+              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOfParent(entity)} isShown={isShown} />
             ))}
           </tbody>
         </table>

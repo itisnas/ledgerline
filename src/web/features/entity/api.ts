@@ -16,3 +16,10 @@ export function tradesQuery(id: string) {
     queryFn: ({ signal }) => apiClient.get(endpoints.entityTrades, signal, { id }),
   })
 }
+
+export function subAccountsQuery(id: string) {
+  return queryOptions({
+    queryKey: entityKeys.subAccounts(id),
+    queryFn: ({ signal }) => apiClient.get(endpoints.entitySubAccounts, signal, { id }),
+  })
+}
