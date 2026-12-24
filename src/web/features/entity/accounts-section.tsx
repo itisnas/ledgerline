@@ -11,6 +11,7 @@ import { CurrencyFlag } from '@/web/components/money'
 import { Panel, Skeleton } from '@/web/components/panel'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
 import { formatAmount } from '@/web/lib/money'
+import { times } from '@/web/lib/utils'
 
 /** Each account's colour, in the order they opened (canvas `.acct.b1`…`.b4`). */
 const BANDS = ['bg-band-1', 'bg-band-2', 'bg-band-3', 'bg-band-4']
@@ -90,7 +91,7 @@ function AccountCardSkeleton() {
       </div>
       <hr className="border-line" />
       <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-        {Array.from({ length: 4 }, (_, detail) => (
+        {times(4).map((detail) => (
           <div key={detail} className="flex flex-col gap-0.5">
             <span className="flex h-4 items-center">
               <Skeleton className="h-2 w-14" />
@@ -105,10 +106,12 @@ function AccountCardSkeleton() {
   )
 }
 
+const TotalSkeleton = () => <Skeleton className="inline-block h-2.5 w-24 align-middle" />
+
 /** The total across accounts, in the chosen currency; a bar of its width while the accounts load. */
 function TotalEstimate({ entityId, display }: { entityId: string; display: Currency }) {
   const { data: accounts } = useQuery(entityAccountsQuery(entityId))
-  if (!accounts) return <Skeleton className="inline-block h-2.5 w-24 align-middle" />
+  if (!accounts) return <TotalSkeleton />
 
   const total = balanceEstimate(
     accounts.flatMap((account) => account.balances),
@@ -151,8 +154,16 @@ function DisplayCurrency({ value, onChange }: { value: Currency; onChange: (curr
   )
 }
 
+type AccountsSectionProps = {
+  entityId: string
+  /** How many accounts there are, so a card frame stands for each before they arrive. */
+  count: number
+  /** Every card in its skeleton, with nothing asked for: the page itself is still loading. */
+  loading?: boolean
+}
+
 /** "Your accounts": a card per account, its balances estimated in one currency at mid rates (canvas EntityDash). */
-export function AccountsSection({ entityId, count }: { entityId: string; count: number }) {
+export function AccountsSection({ entityId, count, loading = false }: AccountsSectionProps) {
   const { reset } = useQueryErrorResetBoundary()
   const [display, setDisplay] = useState<Currency>('GBP')
 
@@ -164,7 +175,8 @@ export function AccountsSection({ entityId, count }: { entityId: string; count: 
             Your accounts
           </h2>
           <span className="text-caption text-ink-muted">
-            Total balance estimate <TotalEstimate entityId={entityId} display={display} />
+            Total balance estimate{' '}
+            {loading ? <TotalSkeleton /> : <TotalEstimate entityId={entityId} display={display} />}
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -176,10 +188,11 @@ export function AccountsSection({ entityId, count }: { entityId: string; count: 
       </div>
       <div className="grid grid-cols-3 gap-4">
         {/* One card per account the summary counts, so the row stands at its size before the accounts arrive. */}
-        {Array.from({ length: count }, (_, index) => (
+        {times(count).map((index) => (
           <Panel
             key={index}
             className="transition-transform duration-150 hover:-translate-y-px"
+            loading={loading}
             skeleton={<AccountCardSkeleton />}
             what="this account"
             onRetry={reset}

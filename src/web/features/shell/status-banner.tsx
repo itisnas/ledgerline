@@ -44,7 +44,7 @@ function useSecondsUntil(at: number, active: boolean) {
 
 function WarningBanner({ message }: { message: string }) {
   return (
-    <div className="status-banner bg-warning-bg">
+    <div className="status-banner status-banner-warning">
       <TriangleAlert aria-hidden="true" className="size-4.5 shrink-0 text-warning" />
       <span className="min-w-0 flex-1">{message}</span>
     </div>
@@ -64,7 +64,7 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
   const Icon = online ? CircleX : WifiOff
 
   return (
-    <div className="status-banner bg-danger-bg">
+    <div className="status-banner status-banner-danger">
       <Icon aria-hidden="true" className="size-4.5 shrink-0 text-danger" />
       <span className="min-w-0 flex-1">
         {dangerMessage(online, newestDataAt())}
@@ -77,12 +77,7 @@ function DangerBanner({ online, lastCheckedAt, isChecking, onRetry }: DangerBann
         )}
       </span>
       {online && (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onRetry}
-          className="border-danger/38 bg-danger/16 text-ink hover:border-danger/55 hover:bg-danger/26"
-        >
+        <Button variant="banner" size="sm" onClick={onRetry}>
           Retry now
         </Button>
       )}

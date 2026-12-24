@@ -437,12 +437,8 @@
 
   /* What waits for the user, in brass, with its action at the end (canvas `.banner.bn-brass`). */
   .brass-banner {
+    --banner-tone: var(--brass);
     @apply flex items-center gap-3 rounded-[10px] border border-brass/35 bg-brass-tint px-3.5 py-2.5 text-table text-ink;
-  }
-
-  /* A secondary button on a brass banner takes the banner's tone (canvas `.banner .btn-sec`). */
-  .brass-banner-button {
-    @apply border-brass/38 bg-brass/16 text-ink hover:border-brass/55 hover:bg-brass/26;
   }
 
   /* An account's balance, the card's largest figure (canvas `.acct-bal`). */
@@ -579,7 +575,17 @@
   }
 
   .status-banner {
+    --banner-tone: var(--neutral);
     @apply flex min-h-11 items-center gap-3 px-6 py-2 text-table text-ink shadow-[0_6px_16px_rgb(21_23_28/0.08)];
+  }
+  .status-banner-warning {
+    --banner-tone: var(--warning);
+    @apply bg-warning-bg;
+  }
+
+  .status-banner-danger {
+    --banner-tone: var(--danger);
+    @apply bg-danger-bg;
   }
 
   /* One row of the Documents checklist (canvas OnbS6Docs). */
@@ -589,6 +595,7 @@
 
   /* Something went wrong that the user can fix, e.g. an identity check that failed. */
   .danger-banner {
+    --banner-tone: var(--danger);
     @apply rounded-[10px] bg-danger-bg px-3.5 py-2.5 text-table text-ink;
   }
 
@@ -617,6 +624,7 @@
   }
   /* A banner that waits on someone: the client's, when compliance needs something (canvas `.banner.bn-warn`). */
   .warning-banner {
+    --banner-tone: var(--warning);
     @apply flex items-center gap-3 rounded-[10px] bg-warning-bg px-3.5 py-2.5 text-table text-ink;
   }
 
@@ -627,6 +635,7 @@
 
   /* A calm note in a form (canvas `.banner.bn-info`). */
   .info-banner {
+    --banner-tone: var(--info);
     @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;
   }
 
@@ -847,6 +856,7 @@
 
   /* Something to know before acting, in the neutral tone (canvas `.banner.bn-neu`). */
   .neutral-banner {
+    --banner-tone: var(--neutral);
     @apply flex items-center gap-3 rounded-[10px] bg-neutral-bg px-3.5 py-2.5 text-table text-ink;
   }
 

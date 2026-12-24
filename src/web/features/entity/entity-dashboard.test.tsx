@@ -1,5 +1,7 @@
 import { screen, within } from '@testing-library/react'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
+import { Suspense } from 'react'
 import { delay, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -12,9 +14,10 @@ import { reset } from '@/server/store/db'
 import { SEED_ACCOUNTS } from '@/server/seeds/banking'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
+import { entitiesQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
 import { formatAmount } from '@/web/lib/money'
-import { EntityDashboard } from './entity-dashboard'
+import { DashboardLoading, EntityDashboard } from './entity-dashboard'
 
 const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -171,5 +174,65 @@ describe('Entity dashboard while loading, or failing', () => {
     const payments = within(await screen.findByRole('region', { name: 'Recent payments' }))
     expect((await payments.findByRole('alert')).textContent).toMatch(/^We couldn’t load recent payments\.Retry$/)
     expect(await rowsOf('Recent trades')).toHaveLength(5)
+  })
+})
+
+describe('Entity dashboard while the entity itself loads, on a refresh', () => {
+  it('draws the header’s actions, the accounts row and both recent cards, each panel in its skeleton', async () => {
+    // Arrange: nothing in the cache, as on a cold refresh.
+
+    // Act
+    const { container } = renderApp(<DashboardLoading entityId="acme" />)
+
+    // Assert
+    const page = await screen.findByRole('region', { name: 'Loading the dashboard' })
+    expect(page.getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByRole('link', { name: 'New trade' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'New payment' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your accounts' })).toBeTruthy()
+    for (const name of ['Recent payments', 'Recent trades']) {
+      expect(screen.getByRole('region', { name }).getAttribute('aria-busy')).toBe('true')
+    }
+    await expectNoAxeViolations(container)
+  })
+
+  it('draws the entity’s name and its approvals banner as they will be, once the entity list is known', async () => {
+    // Arrange: the entity list in the cache, as after the global dashboard; this entity's own data still to come.
+    function AfterEntityList() {
+      useSuspenseQuery(entitiesQuery())
+
+      return <DashboardLoading entityId="acme" />
+    }
+
+    // Act
+    renderApp(
+      <Suspense>
+        <AfterEntityList />
+      </Suspense>,
+    )
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
+    expect(screen.getByText('3 payments and 1 bulk batch are waiting for your approval')).toBeTruthy()
+  })
+
+  it('draws an application’s address as unknown, since only the loader can say it has no dashboard', async () => {
+    // Arrange: the entity list in the cache, Mu Trading still an application.
+    function AfterEntityList() {
+      useSuspenseQuery(entitiesQuery())
+
+      return <DashboardLoading entityId="mu" />
+    }
+
+    // Act
+    renderApp(
+      <Suspense>
+        <AfterEntityList />
+      </Suspense>,
+    )
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading the dashboard' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
   })
 })

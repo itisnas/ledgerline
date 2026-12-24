@@ -8,6 +8,7 @@ import { Money } from '@/web/components/money'
 import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
 import { formatDateTime } from '@/web/lib/format'
 import { formatRate } from '@/web/lib/money'
+import { times } from '@/web/lib/utils'
 import { paymentsQuery, tradesQuery } from './api'
 
 /** The dashboard shows the latest few; "View all" has the rest. */
@@ -17,7 +18,7 @@ const RECENT = 5
 function RecentSkeleton() {
   return (
     <div aria-hidden="true">
-      {Array.from({ length: RECENT }, (_, row) => (
+      {times(RECENT).map((row) => (
         <div key={row} className="recent-row">
           <Skeleton className="size-8 rounded-full" />
           <div className="flex flex-1 flex-col gap-1.5">
@@ -38,10 +39,11 @@ type RecentCardProps = {
   id: string
   viewAll: '/e/$entityId/payments' | '/e/$entityId/trades'
   entityId: string
+  loading: boolean
   children: React.ReactNode
 }
 
-function RecentCard({ title, id, viewAll, entityId, children }: RecentCardProps) {
+function RecentCard({ title, id, viewAll, entityId, loading, children }: RecentCardProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (
@@ -57,6 +59,7 @@ function RecentCard({ title, id, viewAll, entityId, children }: RecentCardProps)
           </Link>
         </div>
       }
+      loading={loading}
       skeleton={<RecentSkeleton />}
       what={title.toLowerCase()}
       onRetry={reset}
@@ -164,15 +167,34 @@ function RecentTradesList({ entityId }: { entityId: string }) {
   )
 }
 
+type RecentPanelsProps = {
+  entityId: string
+  entityName: string
+  /** Both cards in their skeletons, with nothing asked for: the page itself is still loading. */
+  loading?: boolean
+}
+
 // ponytail: rows are read-only; a payment row opens its side sheet from slice 5.3.
 /** Recent payments and recent trades, side by side, each streaming in on its own (canvas EntityDash). */
-export function RecentPanels({ entityId, entityName }: { entityId: string; entityName: string }) {
+export function RecentPanels({ entityId, entityName, loading = false }: RecentPanelsProps) {
   return (
     <div className="grid grid-cols-2 gap-4">
-      <RecentCard title="Recent payments" id="recent-payments" viewAll="/e/$entityId/payments" entityId={entityId}>
+      <RecentCard
+        title="Recent payments"
+        id="recent-payments"
+        viewAll="/e/$entityId/payments"
+        entityId={entityId}
+        loading={loading}
+      >
         <RecentPaymentsList entityId={entityId} entityName={entityName} />
       </RecentCard>
-      <RecentCard title="Recent trades" id="recent-trades" viewAll="/e/$entityId/trades" entityId={entityId}>
+      <RecentCard
+        title="Recent trades"
+        id="recent-trades"
+        viewAll="/e/$entityId/trades"
+        entityId={entityId}
+        loading={loading}
+      >
         <RecentTradesList entityId={entityId} />
       </RecentCard>
     </div>

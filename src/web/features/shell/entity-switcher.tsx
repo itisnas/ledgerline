@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, CornerDownRight, LayoutGrid, Plus, Search } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import type { Entity, EntityStatus } from '@/contract'
-import { entitiesQuery, entityLink, onboardingPercent, summaryQuery } from '@/web/api/entities'
+import { awaitingOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { Input } from '@/web/components/input'
@@ -137,8 +137,7 @@ function Approvals({ count }: { count: number }) {
 
 /** A live entity's row end: what waits for the user's approval there, their role, and a check on the current one. */
 function LiveTrailing({ entity }: { entity: Entity }) {
-  const { data: summary } = useQuery(summaryQuery(entity.id))
-  const approvals = summary ? itemsAwaiting(summary.awaitingApproval) : 0
+  const approvals = itemsAwaiting(awaitingOf(entity))
 
   return (
     <>

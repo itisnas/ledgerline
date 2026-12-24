@@ -64,17 +64,31 @@ describe('GET /entities', () => {
     expect(byId.get('gamma')).toMatchObject({ type: 'Sub-account', parentId: 'beta' })
     expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
   })
+
+  it('says what waits for Andrew’s approval in each live entity, and nothing for an application', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const entities = await getEntities()
+
+    // Assert
+    const waiting = new Map(entities.map((e) => [e.id, e.awaitingApproval]))
+    expect(waiting.get('acme')).toEqual({ payments: 3, batches: 1 })
+    expect(waiting.get('theta')).toEqual({ payments: 0, batches: 0 })
+    expect(waiting.get('mu')).toBeUndefined()
+  })
 })
 
 describe('an entity dashboard’s data (canvas EntityDash)', () => {
   beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-  it('sums up Acme: its 3 accounts, and 3 payments and 1 bulk batch waiting for its Administrator', async () => {
+  it('sums up Acme: its 3 accounts', async () => {
     // Act
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: 'acme' })
 
     // Assert
-    expect(summary).toEqual({ accounts: 3, awaitingApproval: { payments: 3, batches: 1 } })
+    expect(summary).toEqual({ accounts: 3 })
   })
 
   it('lists Acme’s accounts, each worth the canvas’s balance estimate in pounds', async () => {

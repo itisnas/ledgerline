@@ -1,14 +1,8 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
-import { sectionsPercent } from '@/domain/onboarding/applications'
+import { isApplication, sectionsPercent } from '@/domain/onboarding/applications'
 import { endpoints, type Entity } from '@/contract'
-
-/**
- * Not yet banking with us: Draft, Submitted, In review, More information needed or Rejected. Inactive entities still
- * have their history.
- */
-export const isApplication = (entity: Entity) => entity.status !== 'Active' && entity.status !== 'Inactive'
 
 /** An application opens its overview; any other entity opens its dashboard. */
 export function entityLink(entity: Entity) {
@@ -22,6 +16,13 @@ export function onboardingPercent(entity: Entity) {
   if (entity.sectionsComplete === undefined) throw new Error(`${entity.name} is in onboarding but has no section count`)
 
   return sectionsPercent(entity.sectionsComplete)
+}
+
+/** What waits for the user's approval in a live entity; the API always says, so a missing count is a bug. */
+export function awaitingOf(entity: Entity) {
+  if (!entity.awaitingApproval) throw new Error(`${entity.name} is live but has no approvals count`)
+
+  return entity.awaitingApproval
 }
 
 export const entityKeys = {
@@ -57,7 +58,17 @@ export function entityAccountsQuery(id: string) {
   })
 }
 
+/** An entity's summary, if already known; read, never watched. */
+export function useCachedSummary(id: string) {
+  return useQueryClient().getQueryData(summaryQuery(id).queryKey)
+}
+
 /** The signed-in user's entities, if already known; read, never watched. */
 export function useCachedEntities() {
   return useQueryClient().getQueryData(entitiesQuery().queryKey)
+}
+
+/** One of the user's entities, if the list is already known; read, never watched. */
+export function useCachedEntity(id: string | undefined) {
+  return useCachedEntities()?.find((entity) => entity.id === id)
 }

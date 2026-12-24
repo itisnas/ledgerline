@@ -12,7 +12,8 @@ import {
 } from 'lucide-react'
 import type { AwaitingApproval, Entity, EntityType, Role } from '@/contract'
 import { itemsAwaiting } from '@/domain/banking/approvals'
-import { entitiesQuery, summaryQuery } from '@/web/api/entities'
+import { isApplication } from '@/domain/onboarding/applications'
+import { awaitingOf, entitiesQuery, summaryQuery, useCachedEntity, useCachedSummary } from '@/web/api/entities'
 import { buttonVariants } from '@/web/components/button-variants'
 import {
   DropdownMenu,
@@ -21,8 +22,8 @@ import {
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
 import { PageHeader } from '@/web/components/page-header'
+import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { plural } from '@/web/lib/format'
-import { cn } from '@/web/lib/utils'
 import { AccountsSection } from './accounts-section'
 import { RecentPanels } from './recent-panels'
 
@@ -64,7 +65,7 @@ function ApprovalsBanner({ entityId, awaiting }: { entityId: string; awaiting: A
       <Link
         to="/e/$entityId/approvals"
         params={{ entityId }}
-        className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'brass-banner-button ms-auto')}
+        className={buttonVariants({ variant: 'banner', size: 'sm', className: 'ms-auto' })}
       >
         Review
       </Link>
@@ -135,14 +136,56 @@ export function EntityDashboard({ entityId }: { entityId: string }) {
 
   if (!entity) throw new Error(`${entityId} isn't one of the user's entities`)
 
+  const awaiting = awaitingOf(entity)
+
   return (
     <>
       <PageHeader title={entity.name} subtitle={subtitleOf(entity)} actions={<Actions entityId={entityId} />} />
-      {itemsAwaiting(summary.awaitingApproval) > 0 && (
-        <ApprovalsBanner entityId={entityId} awaiting={summary.awaitingApproval} />
-      )}
+      {itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entityId} awaiting={awaiting} />}
       <AccountsSection entityId={entityId} count={summary.accounts} />
       <RecentPanels entityId={entityId} entityName={entity.name} />
     </>
+  )
+}
+
+/** Accounts a newly live entity opens with, the most a skeleton can guess before the summary says. */
+const USUAL_ACCOUNTS = 3
+
+/** The header before the entity is known: its title and line as bars, its actions as they will be. */
+function HeaderSkeleton({ entityId }: { entityId: string }) {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-4">
+      <div className="flex flex-col gap-0.5">
+        <SkeletonLine size="page" className="w-52" />
+        <SkeletonLine className="w-72" />
+      </div>
+      <Actions entityId={entityId} />
+    </div>
+  )
+}
+
+/**
+ * The dashboard while its entity and summary load, on a refresh or a first visit: the header, the accounts row and
+ * both recent cards, each panel in its skeleton. Whatever is already known draws as it will be: the entity's name,
+ * the approvals banner and the number of accounts.
+ */
+export function DashboardLoading({ entityId }: { entityId: string }) {
+  const cached = useCachedEntity(entityId)
+  // An application has no dashboard; the loader is about to say so, so draw it as not yet known.
+  const entity = cached && !isApplication(cached) ? cached : undefined
+  const summary = useCachedSummary(entityId)
+  const awaiting = entity && awaitingOf(entity)
+
+  return (
+    <LoadingRegion what="the dashboard">
+      {entity ? (
+        <PageHeader title={entity.name} subtitle={subtitleOf(entity)} actions={<Actions entityId={entityId} />} />
+      ) : (
+        <HeaderSkeleton entityId={entityId} />
+      )}
+      {awaiting && itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entityId} awaiting={awaiting} />}
+      <AccountsSection entityId={entityId} count={summary?.accounts ?? USUAL_ACCOUNTS} loading />
+      <RecentPanels entityId={entityId} entityName={entity?.name ?? ''} loading />
+    </LoadingRegion>
   )
 }

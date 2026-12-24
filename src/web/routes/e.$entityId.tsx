@@ -1,7 +1,8 @@
 import { createFileRoute, getRouteApi, notFound, Outlet } from '@tanstack/react-router'
 import { AppShell, StartingShell } from '@/web/features/shell/app-shell'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
-import { entitiesQuery, isApplication, summaryQuery } from '@/web/api/entities'
+import { entitiesQuery, summaryQuery } from '@/web/api/entities'
+import { isApplication } from '@/domain/onboarding/applications'
 
 const routeApi = getRouteApi('/e/$entityId')
 

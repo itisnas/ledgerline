@@ -1,6 +1,6 @@
 import { endpoints, type Entity } from '@/contract'
 import { awaitingApproval } from '@/domain/banking/approvals'
-import { progressOf } from '@/domain/onboarding/applications'
+import { isApplication, progressOf } from '@/domain/onboarding/applications'
 import { latency, route } from '../http'
 import { applicationsOf, settle } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'
@@ -9,9 +9,16 @@ import { currentUser } from '../store/users'
 import { signedOut } from '../guards'
 import { problem } from '../responses'
 
-/** An entity's onboarding progress comes from its application, so the two never disagree. */
+/**
+ * An entity's onboarding progress comes from its application, and what waits for approval from its payments, so
+ * neither can disagree with what it counts.
+ */
 function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: StoredApplication[]): Entity {
-  return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
+  if (isApplication(entity)) {
+    return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
+  }
+
+  return { ...entity, awaitingApproval: awaitingApproval(paymentsOf(entity.id), entity.role) }
 }
 
 /** Runs `then` on one of the signed-in user's entities: 401 when signed out, 404 for one that isn't theirs. */
@@ -41,10 +48,7 @@ export const entityHandlers = [
   route(endpoints.entitySummary, async ({ id }) => {
     await latency('critical')
 
-    return withEntity(id, (entity) => ({
-      accounts: accountsOf(id).length,
-      awaitingApproval: awaitingApproval(paymentsOf(id), entity.role),
-    }))
+    return withEntity(id, () => ({ accounts: accountsOf(id).length }))
   }),
 
   route(endpoints.entityAccounts, async ({ id }) => {
