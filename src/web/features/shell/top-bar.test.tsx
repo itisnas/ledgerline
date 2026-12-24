@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
+import { setRandom } from '@/server/random'
 import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
 import { Toaster } from '@/web/components/toaster'
@@ -22,6 +23,7 @@ afterAll(() => server.close())
 beforeEach(() => reset())
 afterEach(() => {
   server.resetHandlers()
+  setRandom(Math.random)
   // The theme test picks Dark: back to the light page and no saved choice, as every test starts.
   setThemePreference('light')
   localStorage.clear()
@@ -106,6 +108,8 @@ describe('Connection banner, as the presenter breaks the backend from Demo contr
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
     saveHealth(health)
+    // A degraded backend fails 1 request in 10 at random; pin the roll so none do and the bar has what it needs to show.
+    setRandom(() => 0.5)
 
     // Act
     renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
