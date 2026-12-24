@@ -18,6 +18,8 @@ function EntityLayout() {
 // Entity-level pages: the shell with one entity's banking items.
 export const Route = createFileRoute('/e/$entityId')({
   loader: async ({ context, params }): Promise<ShellEntity> => {
+    // Asked for alongside the entities, so the critical data takes one round trip; awaited once the entity is known.
+    void context.queryClient.prefetchQuery(summaryQuery(params.entityId))
     const entities = await context.queryClient.ensureQueryData(entitiesQuery())
     const entity = entities.find((e) => e.id === params.entityId)
     // Applications have no banking pages until they go live (their preview arrives in slice 4.6).

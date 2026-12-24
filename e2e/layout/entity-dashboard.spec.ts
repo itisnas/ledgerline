@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { drawnRows, expectNoLayoutShift, expectRowsAligned, trackLayoutShift } from '../support/layout.ts'
+import { drawnRows, expectRowsAligned } from '../support/layout.ts'
 
 const PANELS = ['Recent payments', 'Recent trades']
 const REGIONS = ['Your accounts', ...PANELS]
@@ -15,22 +15,21 @@ async function screenshotRegions(page: Page, busy: 'true' | 'false') {
   return Promise.all(REGIONS.map((name) => region(page, name).screenshot({ animations: 'disabled' })))
 }
 
-test('the accounts and every recent card keep their frames from skeleton to content, and nothing shifts', async ({
-  page,
-}) => {
-  // Arrange
-  await trackLayoutShift(page)
+// Its panels' requests start in the loader, so on a fast run a panel may never show its skeleton: the loading frames
+// come from the page held in its skeleton instead. That nothing shifts as it loads is checked in no-shift.spec.ts.
+test('the accounts and every recent card keep their frames from skeleton to content', async ({ page }) => {
+  // Arrange: every panel held in its skeleton.
+  await page.goto('/e/acme?state=loading')
+  for (const name of PANELS) await expect(region(page, name)).toHaveAttribute('aria-busy', 'true')
+  const loading = await frames(page)
 
   // Act
   await page.goto('/e/acme')
 
-  // Assert: a skeleton, once shown, stays at least 300ms, long enough to measure.
-  for (const name of PANELS) await expect(region(page, name)).toHaveAttribute('aria-busy', 'true')
-  const loading = await frames(page)
+  // Assert
   for (const name of PANELS) await expect(region(page, name)).toHaveAttribute('aria-busy', 'false')
   await page.getByRole('article', { name: 'Clients' }).waitFor()
   expect(await frames(page)).toEqual(loading)
-  await expectNoLayoutShift(page)
 })
 
 test('each row of every skeleton on the entity dashboard is drawn where its content’s row is', async ({ page }) => {
