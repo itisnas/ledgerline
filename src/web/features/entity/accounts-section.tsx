@@ -38,7 +38,8 @@ const currencies = (count: number) => `${count} ${count === 1 ? 'currency' : 'cu
 
 type CardProps = { index: number; entityId: string; display: Currency }
 
-function AccountCard({ index, entityId, display }: CardProps) {
+/** One of the entity's accounts, by its place in the list, so its frame can stand before the accounts arrive. */
+export function AccountCard({ index, entityId, display }: CardProps) {
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
   const account: Account | undefined = accounts[index]
   if (!account) throw new Error(`The summary counts more accounts than ${entityId} has`)
@@ -72,7 +73,7 @@ function AccountCard({ index, entityId, display }: CardProps) {
   )
 }
 
-function AccountCardSkeleton() {
+export function AccountCardSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-3 p-4">
       <div className="flex h-6 items-center justify-between">
@@ -107,7 +108,7 @@ function AccountCardSkeleton() {
 const TotalSkeleton = () => <Skeleton className="inline-block h-2.5 w-24 align-middle" />
 
 /** The total across accounts, in the chosen currency; a bar of its width while the accounts load. */
-function TotalEstimate({ entityId, display }: { entityId: string; display: Currency }) {
+export function TotalEstimate({ entityId, display }: { entityId: string; display: Currency }) {
   const { data: accounts } = useQuery(entityAccountsQuery(entityId))
   if (!accounts) return <TotalSkeleton />
 

@@ -22,3 +22,22 @@ export function formatAmount(minor: number, currency: Currency, { signed = false
 
 /** A rate as markets quote it: to 4 decimal places, or 2 when buying yen (canvas EntityDash: "1.2716", "152.38"). */
 export const formatRate = (rate: number, buy: Currency) => rate.toFixed(buy === 'JPY' ? 2 : 4)
+
+/** Each currency's name, as a picker shows it beside the code: "GBP · Pound sterling". */
+export const CURRENCY_NAMES: Record<Currency, string> = {
+  GBP: 'Pound sterling',
+  EUR: 'Euro',
+  USD: 'US dollar',
+  CHF: 'Swiss franc',
+  AUD: 'Australian dollar',
+  CAD: 'Canadian dollar',
+  JPY: 'Japanese yen',
+  NZD: 'New Zealand dollar',
+  SGD: 'Singapore dollar',
+  HKD: 'Hong Kong dollar',
+  NOK: 'Norwegian krone',
+  SEK: 'Swedish krona',
+  DKK: 'Danish krone',
+  AED: 'UAE dirham',
+  CNY: 'Chinese yuan',
+}

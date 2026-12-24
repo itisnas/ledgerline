@@ -435,6 +435,11 @@
     @apply rounded-card border border-line bg-surface shadow-card;
   }
 
+  /* What's asked for but not there yet, e.g. an account in review: a dashed outline, no fill (canvas Accounts). */
+  .pending-card {
+    @apply border-[1.5px] border-dashed border-control bg-transparent shadow-none;
+  }
+
   /* What waits for the user, in brass, with its action at the end (canvas `.banner.bn-brass`). */
   .brass-banner {
     --banner-tone: var(--brass);

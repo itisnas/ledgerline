@@ -61,6 +61,10 @@ export type ActivityEvent = z.infer<typeof ActivityEvent>
 export const EntitySummary = z
   .object({
     accounts: z.number().int().describe('How many accounts it holds, so its dashboard draws a card for each at once.'),
+    ibanRequests: z
+      .number()
+      .int()
+      .describe('How many virtual IBAN requests are in review, so the Accounts page draws a card for each.'),
   })
   .describe('Every count that decides one of an entity’s banners, badges or tab labels, fetched before its pages draw.')
 export type EntitySummary = z.infer<typeof EntitySummary>

@@ -1,0 +1,190 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { delay, http } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_EMAIL, endpoints } from '@/contract'
+import { apiClient } from '@/web/api/client'
+import { handlers } from '@/server/handlers'
+import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
+import { reset } from '@/server/store/db'
+import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { renderApp } from '@/test/render-app'
+import { signInAs } from '@/test/session'
+import { EntityAccess } from '@/web/components/access'
+import { AccountsPage } from './accounts-page'
+
+const server = setupServer(...handlers)
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
+beforeEach(async () => {
+  reset()
+  await signInAs(DEMO_EMAIL.andrew)
+})
+
+// As the entity layout draws it: inside the entity's access.
+const renderPage = (entityId = ACME) =>
+  renderApp(
+    <EntityAccess entityId={entityId}>
+      <AccountsPage entityId={entityId} />
+    </EntityAccess>,
+  )
+
+const cardNames = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
+
+const accountCard = (name: string) => screen.findByRole('article', { name })
+
+const search = () => screen.getByRole('searchbox', { name: 'Search accounts or IBANs' })
+
+describe('Accounts page (canvas Accounts)', () => {
+  it('shows each account and the request still in review, with the counts and total', async () => {
+    // Act
+    const { container } = renderPage()
+
+    // Assert
+    await accountCard('Clients')
+    expect(screen.getByText('3 accounts · 1 request in review')).toBeDefined()
+    expect(await screen.findByText('4,103,571.70 GBP')).toBeDefined()
+    const treasury = within(await screen.findByRole('article', { name: 'Treasury, pending' }))
+    expect(treasury.getByText('Pending')).toBeDefined()
+    expect(treasury.getByText(/^Virtual IBAN requested by Andrew Mensah on \d\d\/\d\d\/\d\d\./)).toBeDefined()
+    await expectNoAxeViolations(container)
+  })
+
+  it('finds an account by its name', async () => {
+    // Arrange
+    renderPage()
+    await accountCard('Clients')
+
+    // Act
+    await userEvent.type(search(), 'contr')
+
+    // Assert
+    expect(cardNames()).toEqual(['Contractors'])
+  })
+
+  it('finds an account by a piece of its IBAN, spaces and all', async () => {
+    // Arrange
+    renderPage()
+    await accountCard('Clients')
+
+    // Act
+    await userEvent.type(search(), '7892 56')
+
+    // Assert
+    expect(cardNames()).toEqual(['Clients'])
+  })
+
+  it('is disabled for an Approver too: Administrators only', async () => {
+    // Arrange
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Approver' } })
+
+    // Act
+    renderPage()
+
+    // Assert
+    const button = await screen.findByRole('button', {
+      name: 'Request virtual IBAN',
+      description: 'Your role (Approver) can’t request virtual IBANs.',
+    })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('says when nothing matches', async () => {
+    // Arrange
+    renderPage()
+    await accountCard('Clients')
+
+    // Act
+    await userEvent.type(search(), 'zzz')
+
+    // Assert
+    expect(screen.queryAllByRole('article')).toEqual([])
+    expect(screen.getByText('No accounts match “zzz”.')).toBeDefined()
+  })
+
+  it('keeps a failing card to itself, with a way to try again', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.entityAccounts.path), () => unavailable('Down')))
+
+    // Act
+    renderPage()
+
+    // Assert
+    expect((await screen.findAllByRole('alert'))[0].textContent).toMatch(/^We couldn’t load this account\.Retry$/)
+    expect(await screen.findByRole('article', { name: 'Treasury, pending' })).toBeDefined()
+  })
+
+  it('shows the counts at once, while the accounts are still on their way', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.entityAccounts.path), () => delay('infinite')))
+
+    // Act
+    renderPage()
+
+    // Assert
+    expect(await screen.findByText('3 accounts · 1 request in review')).toBeDefined()
+    expect(screen.queryByRole('article', { name: 'Vendors' })).toBeNull()
+  })
+})
+
+describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
+  it('sends the request, and the new account waits as Pending', async () => {
+    // Arrange
+    renderPage()
+    await accountCard('Clients')
+    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+
+    // Act
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Account name' }), 'Payroll')
+    await userEvent.click(dialog.getByRole('combobox', { name: 'What it’s for' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Paying staff salaries' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+
+    // Assert
+    expect(await screen.findByRole('article', { name: 'Payroll, pending' })).toBeDefined()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await screen.findByText('3 accounts · 2 requests in review')).toBeDefined()
+  })
+
+  it('asks for what’s missing before sending', async () => {
+    // Arrange
+    renderPage()
+    await accountCard('Clients')
+    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+
+    // Act
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+
+    // Assert
+    expect(await dialog.findByText('Enter a name for the account')).toBeDefined()
+    expect(dialog.getByText('Choose what it’s for')).toBeDefined()
+    expect(dialog.getByRole('combobox', { name: 'Default currency' }).textContent).toMatch(/^GBP · Pound sterling/)
+  })
+
+  it('is disabled for a role that can’t request one, saying why', async () => {
+    // Act
+    renderPage(EPSILON)
+
+    // Assert
+    const button = await screen.findByRole('button', {
+      name: 'Request virtual IBAN',
+      description: 'Your role (Viewer) can’t request virtual IBANs.',
+    })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('isn’t offered on an inactive entity', async () => {
+    // Act
+    renderPage(DELTA)
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Accounts' })
+    expect(screen.queryByRole('button', { name: 'Request virtual IBAN' })).toBeNull()
+  })
+})

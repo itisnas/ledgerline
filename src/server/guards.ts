@@ -1,6 +1,7 @@
 // Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
 // Shared here so each handler file stands alone.
 import type { Application } from '@/contract'
+import { access, type Membership, type Permission } from '@/domain/banking/access'
 import { CODE_PROBLEM, isVerificationCode } from '@/domain/account/accounts'
 import { isEditable } from '@/domain/onboarding/applications'
 import { problem } from './responses'
@@ -16,6 +17,13 @@ export function staffOnly() {
   if (!user) return signedOut()
 
   return user.kind === 'compliance' ? undefined : problem(403, 'This is for Ledgerline’s compliance team')
+}
+
+/** A 403 saying why, unless the user's role in this entity allows it and the entity is still active. */
+export function refused(entity: Membership, permission: Permission) {
+  const answer = access(entity, permission)
+
+  return answer.kind === 'allowed' ? undefined : problem(403, answer.reason)
 }
 
 /** A 422 unless the code is six digits (spec: mocked authentication). */

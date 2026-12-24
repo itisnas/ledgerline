@@ -31,3 +31,29 @@ export const SubAccount = z
   })
   .describe('A child entity, as its parent’s dashboard lists it.')
 export type SubAccount = z.infer<typeof SubAccount>
+
+export const AccountPurpose = z
+  .enum(
+    ['Paying suppliers', 'Paying staff salaries', 'Holding client money', 'Treasury and reserves', 'Something else'],
+    { error: 'Choose what it’s for' },
+  )
+  .describe('What a requested account is for (canvas Accounts: “What it’s for”).')
+export type AccountPurpose = z.infer<typeof AccountPurpose>
+
+export const RequestVirtualIban = z
+  .object({
+    name: z.string().trim().min(1, 'Enter a name for the account').max(40, 'Keep the name to 40 characters'),
+    purpose: AccountPurpose,
+    currency: Currency.describe('The currency it opens in; it can hold any of them.'),
+  })
+  .describe('A new account with its own IBAN, as an Administrator asks for it.')
+export type RequestVirtualIban = z.infer<typeof RequestVirtualIban>
+
+export const VirtualIbanRequest = RequestVirtualIban.extend({
+  id: z.string(),
+  entityId: z.string(),
+  status: z.enum(['Pending', 'Active', 'Rejected']).describe('Compliance decides (spec: lifecycles).'),
+  requestedBy: z.string().describe('The requester’s name.'),
+  requestedAt: z.string().describe('ISO 8601.'),
+}).describe('A virtual IBAN request and where compliance has got to with it.')
+export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>

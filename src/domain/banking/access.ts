@@ -1,4 +1,5 @@
-import type { Entity, Role } from '@/contract'
+import type { EntityStatus, Role } from '@/contract'
+import { isApplication } from '@/domain/onboarding/applications'
 
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
 export const VIEW_BANKING = 'banking:read'
@@ -8,6 +9,7 @@ export const BOOK_TRADES = 'trades:book'
 export const EXPORT = 'exports:create'
 export const MANAGE_USERS = 'users:manage'
 export const REQUEST_SUB_ACCOUNTS = 'sub-accounts:request'
+export const REQUEST_IBANS = 'ibans:request'
 
 /** What someone may do in an entity: one of the constants above. */
 export type Permission =
@@ -18,6 +20,10 @@ export type Permission =
   | typeof EXPORT
   | typeof MANAGE_USERS
   | typeof REQUEST_SUB_ACCOUNTS
+  | typeof REQUEST_IBANS
+
+/** What access asks of an entity: the user's role in it, and whether it's still active. */
+export type Membership = { role: Role; status: EntityStatus }
 
 /** Allowed; or still in view but disabled, saying why; or not shown at all. */
 export type Access = { kind: 'allowed' } | { kind: 'disabled'; reason: string } | { kind: 'hidden'; reason: string }
@@ -37,20 +43,24 @@ const RULES: Record<Permission, Rule> = {
   [EXPORT]: { roles: EVERYONE, doing: 'export', changes: false },
   [MANAGE_USERS]: { roles: ['Administrator'], doing: 'manage users', changes: true },
   [REQUEST_SUB_ACCOUNTS]: { roles: ['Administrator'], doing: 'request sub-accounts', changes: true },
+  // The same spec row as sub-accounts, named apart so each button says what it asks for.
+  [REQUEST_IBANS]: { roles: ['Administrator'], doing: 'request virtual IBANs', changes: true },
 }
 
 /** An inactive entity keeps its history, read-only, with every action hidden (spec: inactive entities). */
-export const isInactive = (entity: Entity) => entity.status === 'Inactive'
+export const isInactive = (membership: Membership) => membership.status === 'Inactive'
 
 /** Whether the role may, inactive or not: for rules that ask about a role, not an entity. */
 export const roleMay = (role: Role, permission: Permission) => RULES[permission].roles.includes(role)
 
 /** Whether this entity's user may. Hidden still says why, for a form that shows read-only rather than not at all. */
-export function access(entity: Entity, permission: Permission): Access {
+export function access(membership: Membership, permission: Permission): Access {
   const { doing, changes } = RULES[permission]
-  if (changes && isInactive(entity)) return { kind: 'hidden', reason: 'This entity is no longer active.' }
+  if (changes && isInactive(membership)) return { kind: 'hidden', reason: 'This entity is no longer active.' }
+  // Before it goes live, an application's banking is a preview: nothing in it can change (spec: preview mode).
+  if (changes && isApplication(membership)) return { kind: 'hidden', reason: 'This entity isn’t live yet.' }
 
-  if (roleMay(entity.role, permission)) return { kind: 'allowed' }
+  if (roleMay(membership.role, permission)) return { kind: 'allowed' }
 
-  return { kind: 'disabled', reason: `Your role (${entity.role}) can’t ${doing}.` }
+  return { kind: 'disabled', reason: `Your role (${membership.role}) can’t ${doing}.` }
 }

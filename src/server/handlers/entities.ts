@@ -1,12 +1,22 @@
-import { endpoints, type Entity, type SubAccount } from '@/contract'
+import { endpoints, type Entity, type Me, type RequestVirtualIban, type SubAccount } from '@/contract'
+import { REQUEST_IBANS } from '@/domain/banking/access'
+import { newIbanRequest } from '@/domain/banking/iban-requests'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { isApplication, progressOf } from '@/domain/onboarding/applications'
-import { latency, route } from '../http'
+import { latency, route, routeWithBody } from '../http'
 import { applicationsOf, settle } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'
-import { accountsOf, childrenOf, entitiesOf, paymentsOf, tradesOf } from '../store/entities'
+import {
+  accountsOf,
+  childrenOf,
+  entitiesOf,
+  paymentsOf,
+  pendingIbanRequestsOf,
+  storeIbanRequest,
+  tradesOf,
+} from '../store/entities'
 import { currentUser } from '../store/users'
-import { signedOut } from '../guards'
+import { refused, signedOut } from '../guards'
 import { problem } from '../responses'
 
 /**
@@ -37,8 +47,22 @@ function toSubAccount({ id, name, status, purpose }: StoredEntity): SubAccount {
   }
 }
 
+/** Records the request, made now by the signed-in user. */
+function requestIban(entity: StoredEntity, asked: RequestVirtualIban, user: Me) {
+  const made = {
+    id: crypto.randomUUID(),
+    entityId: entity.id,
+    requestedBy: user.name,
+    requestedAt: new Date().toISOString(),
+  }
+  const request = newIbanRequest(asked, made)
+  storeIbanRequest(request)
+
+  return request
+}
+
 /** Runs `then` on one of the signed-in user's entities: 401 when signed out, 404 for one that isn't theirs. */
-function withEntity<Result>(id: string, then: (entity: StoredEntity) => Result) {
+function withEntity<Result>(id: string, then: (entity: StoredEntity, user: Me) => Result) {
   const user = currentUser()
   if (!user) return signedOut()
 
@@ -46,7 +70,7 @@ function withEntity<Result>(id: string, then: (entity: StoredEntity) => Result) 
   const entity = entitiesOf(user.id).find((candidate) => candidate.id === id)
   if (!entity) return problem(404, 'No such entity')
 
-  return then(entity)
+  return then(entity, user)
 }
 
 export const entityHandlers = [
@@ -64,7 +88,7 @@ export const entityHandlers = [
   route(endpoints.entitySummary, async ({ id }) => {
     await latency('critical')
 
-    return withEntity(id, () => ({ accounts: accountsOf(id).length }))
+    return withEntity(id, () => ({ accounts: accountsOf(id).length, ibanRequests: pendingIbanRequestsOf(id).length }))
   }),
 
   route(endpoints.entityAccounts, async ({ id }) => {
@@ -83,6 +107,18 @@ export const entityHandlers = [
     await latency('subAccounts')
 
     return withEntity(id, () => childrenOf(id).map(toSubAccount))
+  }),
+
+  route(endpoints.virtualIbanRequests, async ({ id }) => {
+    await latency('accounts')
+
+    return withEntity(id, () => pendingIbanRequestsOf(id))
+  }),
+
+  routeWithBody(endpoints.requestVirtualIban, async (asked, { id }) => {
+    await latency()
+
+    return withEntity(id, (entity, user) => refused(entity, REQUEST_IBANS) ?? requestIban(entity, asked, user))
   }),
 
   route(endpoints.entityTrades, async ({ id }) => {

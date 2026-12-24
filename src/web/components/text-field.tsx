@@ -1,11 +1,11 @@
 import { useId, type ComponentProps } from 'react'
 import { describedBy } from '@/web/components/described-by'
-import { Field, FieldError, FieldLabel } from '@/web/components/field'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { Input } from '@/web/components/input'
 
-type TextFieldProps = ComponentProps<typeof Input> & { label: string; error?: string }
+type TextFieldProps = ComponentProps<typeof Input> & { label: string; help?: string; error?: string }
 
-export function TextField({ label, error, ...input }: TextFieldProps) {
+export function TextField({ label, help, error, ...input }: TextFieldProps) {
   const id = useId()
 
   return (
@@ -14,9 +14,10 @@ export function TextField({ label, error, ...input }: TextFieldProps) {
       <Input
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, undefined, error)}
+        aria-describedby={describedBy(id, help, error)}
         {...input}
       />
+      {help && <FieldDescription id={`${id}-help`}>{help}</FieldDescription>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   )
