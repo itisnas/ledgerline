@@ -20,6 +20,10 @@ export function ukIban(accountNumber: number) {
 /** Ledgerline's (fictional) SWIFT/BIC, the same for every account (canvas EntityDash). */
 export const BIC = 'LDGRGB2L'
 
+/** Where every Ledgerline account is held, as payers' banks ask for it (canvas AccountDetail). */
+export const BANK_NAME = 'Ledgerline Payments Ltd'
+export const BANK_ADDRESS = '1 Ledger Yard, London EC2A 4NE, United Kingdom'
+
 /** A UK IBAN without its spaces: country, check digits, bank code, then the sort code and account number. */
 const compact = (iban: string) => iban.replaceAll(' ', '')
 

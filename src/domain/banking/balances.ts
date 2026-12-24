@@ -32,3 +32,6 @@ export function balanceEstimate(balances: Balance[], into: Currency) {
 
   return Math.round(pounds * MID_RATES[into] * 10 ** decimalsOf(into))
 }
+
+/** What a balance comes to once its pending payments go: the Balances table's Total. */
+export const leftAfterPending = (balance: Balance) => balance.amount - (balance.pending ?? 0)

@@ -1,9 +1,19 @@
 import { z } from 'zod'
 import { EntityStatus } from './entities.ts'
 import { Currency } from './onboarding.ts'
+import { IsoDateTime } from './shared.ts'
 
 export const Balance = z
-  .object({ currency: Currency, amount: z.number().int().describe('In minor units.') })
+  .object({
+    currency: Currency,
+    amount: z.number().int().describe('Available, in minor units.'),
+    pending: z
+      .number()
+      .int()
+      .nonnegative()
+      .optional()
+      .describe('Payments approved but not yet sent, in minor units; absent when there are none.'),
+  })
   .describe('What an account holds in one currency.')
 export type Balance = z.infer<typeof Balance>
 
@@ -13,6 +23,7 @@ export const Account = z
     entityId: z.string(),
     name: z.string().describe('E.g. "Operating".'),
     iban: z.string().describe('Grouped in fours, e.g. "GB82 LDGR 4012 3456 7911 08".'),
+    beneficiary: z.string().describe('The name payers send to, as the bank holds it, e.g. "ACME CORP LTD".'),
     currency: Currency.describe('The currency it opened in; others appear as they arrive.'),
     balances: z.array(Balance).min(1).describe('One per currency it holds, the one it opened in first.'),
   })
@@ -57,3 +68,23 @@ export const VirtualIbanRequest = RequestVirtualIban.extend({
   requestedAt: z.string().describe('ISO 8601.'),
 }).describe('A virtual IBAN request and where compliance has got to with it.')
 export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
+
+export const TransactionType = z
+  .enum(['Payment out', 'Payment in', 'FX sell', 'FX buy', 'Internal transfer', 'Fee'])
+  .describe('What moved the money (spec: glossary).')
+export type TransactionType = z.infer<typeof TransactionType>
+
+export const Transaction = z
+  .object({
+    id: z.string(),
+    entityId: z.string(),
+    accountId: z.string(),
+    at: IsoDateTime,
+    description: z.string().describe('Who or what, e.g. "Corvo Logistics GmbH" or "Transfer to Contractors".'),
+    type: TransactionType,
+    reference: z.string(),
+    amount: z.number().int().describe('In minor units of `currency`: positive in, negative out.'),
+    currency: Currency,
+  })
+  .describe('One line of the ledger, from a movement of money.')
+export type Transaction = z.infer<typeof Transaction>

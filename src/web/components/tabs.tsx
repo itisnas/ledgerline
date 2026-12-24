@@ -1,3 +1,4 @@
+import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import type { ComponentProps } from 'react'
 import { Tabs, TabsContent, TabsList as ShadcnList, TabsTrigger as ShadcnTrigger } from '@/web/components/ui/tabs'
 import { cn } from '@/web/lib/utils'
@@ -33,6 +34,16 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof Shadc
       {...props}
     />
   )
+}
+
+/** The same tabs as a segmented control, for a few views of one thing (canvas `.seg`). */
+export function SegmentTabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
+  return <TabsPrimitive.List className={cn('seg-track', className)} {...props} />
+}
+
+/** One view of a segmented control, raised once it's the one shown. */
+export function SegmentTabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Tab>) {
+  return <TabsPrimitive.Tab className={cn('seg-option', className)} {...props} />
 }
 
 /** A tab's count, in the primary tint on the tab that's shown (canvas `.tab .n`). */

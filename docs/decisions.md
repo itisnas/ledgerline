@@ -375,3 +375,42 @@ Decided 21/12/26:
   The summary counts requests in review, so the page draws a frame for each card in its first paint.
 - **Search** runs in the browser, over names and IBANs, ignoring spaces and case, so "7892 56" finds Clients.
 - **A hidden h2** ("Your accounts") sits over the grid: the board has no heading there, and the cards' h3s need one.
+
+## Slice 4.4: account detail
+
+- **Header actions on one row:** Send payment, Transfer, Convert, then Download statement as an icon button named for
+  assistive technology; the board's four labelled buttons wrapped onto two lines. Below 1280px the actions sit under the
+  balance, and on a phone Send payment takes its own row.
+- **Narrow pages stack, tables scroll:** Balances and Account details sit side by side only when the page has room for
+  the balances' columns; each table has a minimum width and scrolls sideways below it, so no row clips. The account
+  cards go three, two, then one across by the grid's own width, so an IBAN never runs into the account number.
+- **Account ids follow entity ids:** `acc_` and eight random characters (`shortId` in `server/store/short-ids`, which makes
+  both), so an address shows no account number. Seeded ones are constants in `seeds/account-ids.ts`.
+- **Pending is stored per balance** (`pending`, in minor units, absent when none), not worked out from payments: a
+  payment doesn't yet say which account it leaves. The Balances table's Total is available less pending, as the board
+  shows it. Vendors' pending figures are the board's (−12,500.00 GBP, −2,100.00 EUR); tying them to approved payments
+  waits for payments to name their account (slice 5.x).
+- **The seed's balances, not the board's.** AccountDetail's per-currency figures don't add up to EntityDash's estimate
+  (1,245,987.50 GBP); the seed keeps the balances that do, so every page agrees. Vendors holds the board's currencies (GBP, EUR,
+  USD, CHF, SEK); its SEK is what its old SGD was worth, so the estimate stayed the same.
+- **The beneficiary is on the account** ("ACME CORP LTD", as the board has it). Accounts opened when an entity goes live
+  take its name in capitals: an application holds no legal name.
+- **One ledger** (`Transaction`, the spec's six types) behind `GET /entities/:id/transactions`; the account page shows its
+  own lines. Slice 4.7 builds the Transactions page on the same endpoint and brings Acme's other lines.
+- **The account names the page.** The route waits for the accounts (usually cached from the dashboard or Accounts), so
+  the breadcrumb reads "Acme Corp / Accounts / Vendors" and an unknown account is a 404; the ledger streams in.
+- **No `GET /accounts/:id`.** The page reads the account from the entity's accounts, which the dashboard and Accounts
+  page have usually fetched already, so it opens with no wait; one account's own endpoint can come when something
+  needs it alone.
+- **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
+  Slice 4.5 confirms it.
+- **What later slices build** shows disabled with the slice it arrives in: Transfer (4.5), Download statement (4.8),
+  Filters and Export CSV (4.7). Send payment and Convert link to their pages.
+- **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
+  account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
+  quote, which slice 7.4 decides along with the trade form.
+- **Bank and Bank address aren't copy buttons**, as on the board, though the spec says every value is a CopyField.
+- **The account's badge is its entity's status**, so an inactive entity's accounts say Inactive.
+- **Share details** copies every detail, Local and International, one per line, and says so in a toast.
+- **Local and International** are tabs drawn as the board's segmented control (`SegmentTabsList`), International first
+  as on the board.

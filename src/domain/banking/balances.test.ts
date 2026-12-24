@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MID_RATES, balanceEstimate, decimalsOf } from './balances'
+import { MID_RATES, balanceEstimate, decimalsOf, leftAfterPending } from './balances'
 
 describe('balanceEstimate (spec: the estimate converts each balance at mid rates)', () => {
   it('adds what each currency is worth in the one asked for, at mid rates, to the minor unit', () => {
@@ -40,5 +40,18 @@ describe('decimalsOf', () => {
 
     // Assert
     expect(places).toEqual([0, 2, 2])
+  })
+})
+
+describe('leftAfterPending', () => {
+  it('takes what is pending from what is available (canvas AccountDetail: Total)', () => {
+    // Act
+    const totals = [
+      leftAfterPending({ currency: 'GBP', amount: 973_698_16, pending: 12_500_00 }),
+      leftAfterPending({ currency: 'USD', amount: 96_400_00 }),
+    ]
+
+    // Assert
+    expect(totals).toEqual([961_198_16, 96_400_00])
   })
 })

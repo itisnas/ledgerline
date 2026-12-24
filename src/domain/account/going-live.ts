@@ -7,19 +7,24 @@ const DEFAULT_NAMES = ['Operating', 'Payroll', 'Client funds']
 const FIRST_NUMBER = 56791108
 const NUMBER_STEP = 122
 
+/** The entity whose accounts open: its id, and the name payers send to. */
+type Opening = { id: string; name: string }
+
 /**
  * The three empty GBP accounts every entity opens with when it goes live (spec: when an application becomes Active),
- * numbered on from the accounts Ledgerline has opened so far.
+ * numbered on from the accounts Ledgerline has opened so far. The store names them, so the rule stays pure.
  */
-export function defaultAccounts(entityId: string, openedSoFar: number): Account[] {
+export function defaultAccounts(entity: Opening, openedSoFar: number, newId: () => string): Account[] {
   return DEFAULT_NAMES.map((name, i) => {
     const accountNumber = FIRST_NUMBER + (openedSoFar + i) * NUMBER_STEP
 
     return {
-      id: `acc-${accountNumber}`,
-      entityId,
+      id: newId(),
+      entityId: entity.id,
       name,
       iban: ukIban(accountNumber),
+      // An application holds no legal name, so payers send to its name as the bank writes it.
+      beneficiary: entity.name.toUpperCase(),
       currency: 'GBP',
       balances: [{ currency: 'GBP', amount: 0 }],
     }

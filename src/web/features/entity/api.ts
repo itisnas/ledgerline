@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import { endpoints, type RequestVirtualIban } from '@/contract'
+import { notFound } from '@tanstack/react-router'
+import { endpoints, type Account, type RequestVirtualIban } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
@@ -25,6 +26,13 @@ export function subAccountsQuery(id: string) {
   })
 }
 
+export function transactionsQuery(id: string) {
+  return queryOptions({
+    queryKey: entityKeys.transactions(id),
+    queryFn: ({ signal }) => apiClient.get(endpoints.entityTransactions, signal, { id }),
+  })
+}
+
 export function ibanRequestsQuery(id: string) {
   return queryOptions({
     queryKey: entityKeys.ibanRequests(id),
@@ -45,4 +53,12 @@ export function useRequestIban(id: string) {
         queryClient.invalidateQueries({ queryKey: entityKeys.summary(id) }),
       ]),
   })
+}
+
+/** The account the address names, or the page isn't there. */
+export function accountOf(accounts: Account[], accountId: string) {
+  const account = accounts.find((candidate) => candidate.id === accountId)
+  if (!account) throw notFound()
+
+  return account
 }

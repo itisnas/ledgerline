@@ -6,6 +6,7 @@ import { balanceEstimate } from '@/domain/banking/balances'
 import { reset } from '../store/db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
+import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
@@ -218,10 +219,48 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ])
   })
 
+  it('lists Acme’s ledger, the latest first, with Vendors’ lines as the canvas has them', async () => {
+    // Act
+    const transactions = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })
+
+    // Assert
+    const dates = transactions.map((transaction) => transaction.at)
+    expect(dates).toEqual(dates.toSorted().toReversed())
+    expect(
+      transactions
+        .filter((transaction) => transaction.accountId === VENDORS)
+        .map(({ description, type, reference, amount, currency }) => [description, type, reference, amount, currency]),
+    ).toEqual([
+      ['Trade TRD-5521 · Sell GBP', 'FX sell', 'TRD-5521', -50_000_00, 'GBP'],
+      ['Corvo Logistics GmbH', 'Payment in', 'INV-0039', 18_000_00, 'EUR'],
+      ['Straits Marine Pte Ltd', 'Payment out', 'SM-0912', -3_201_12, 'GBP'],
+      ['Transfer to Contractors', 'Internal transfer', 'Q4 float', -25_000_00, 'GBP'],
+      ['Hollis Retail plc', 'Payment in', 'HR-PO-5521', 62_400_00, 'GBP'],
+      ['Harbourline Ltd', 'Payment out', 'HL-DEC-01', -9_800_00, 'GBP'],
+    ])
+  })
+
+  it('holds Vendors’ approved payments as pending, and pays them to ACME CORP LTD', async () => {
+    // Act
+    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
+
+    // Assert
+    const vendors = accounts.find((account) => account.name === 'Vendors')
+    expect(vendors?.beneficiary).toBe('ACME CORP LTD')
+    expect(vendors?.balances.map((balance) => [balance.currency, balance.pending ?? 0])).toEqual([
+      ['GBP', 12_500_00],
+      ['EUR', 2_100_00],
+      ['USD', 0],
+      ['CHF', 0],
+      ['SEK', 0],
+    ])
+  })
+
   const ACME_PANELS: [string, () => Promise<unknown>][] = [
     ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: ACME })],
     ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })],
     ['IBAN requests', () => apiClient.get(endpoints.virtualIbanRequests, undefined, { id: ACME })],
+    ['transactions', () => apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })],
     ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: ACME })],
     ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: ACME })],
   ]

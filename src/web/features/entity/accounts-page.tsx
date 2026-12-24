@@ -112,29 +112,31 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
       <SearchResult typed={typed} found={accountPlaces.length + requestPlaces.length} />
       {/* The board has no heading over the grid; the cards' h3s need one above them. */}
       <h2 className="sr-only">Your accounts</h2>
-      <div className="grid grid-cols-3 gap-4">
-        {accountPlaces.map((index) => (
-          <Panel
-            key={`account-${index}`}
-            className="transition-transform duration-150 hover:-translate-y-px"
-            skeleton={<AccountCardSkeleton />}
-            what="this account"
-            onRetry={reset}
-          >
-            <AccountCard index={index} entityId={entityId} display="GBP" />
-          </Panel>
-        ))}
-        {requestPlaces.map((index) => (
-          <Panel
-            key={`request-${index}`}
-            className="pending-card"
-            skeleton={<PendingCardSkeleton />}
-            what="this request"
-            onRetry={reset}
-          >
-            <PendingCard entityId={entityId} index={index} />
-          </Panel>
-        ))}
+      <div className="@container">
+        <div className="account-grid">
+          {accountPlaces.map((index) => (
+            <Panel
+              key={`account-${index}`}
+              className="transition-transform duration-150 hover:-translate-y-px"
+              skeleton={<AccountCardSkeleton />}
+              what="this account"
+              onRetry={reset}
+            >
+              <AccountCard index={index} entityId={entityId} display="GBP" />
+            </Panel>
+          ))}
+          {requestPlaces.map((index) => (
+            <Panel
+              key={`request-${index}`}
+              className="pending-card"
+              skeleton={<PendingCardSkeleton />}
+              what="this request"
+              onRetry={reset}
+            >
+              <PendingCard entityId={entityId} index={index} />
+            </Panel>
+          ))}
+        </div>
       </div>
     </>
   )

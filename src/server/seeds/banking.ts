@@ -1,5 +1,23 @@
-import type { Account, Payment, Trade, VirtualIbanRequest } from '@/contract'
+import type { Account, Payment, Trade, Transaction, VirtualIbanRequest } from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
+import {
+  BETA_OPERATIONS,
+  BETA_PAYROLL,
+  CLIENTS,
+  CONTRACTORS,
+  DELTA_MAIN,
+  EPSILON_CLIENT_MONEY,
+  EPSILON_OPERATING,
+  EPSILON_SAFEGUARDING,
+  ETA_MAIN,
+  GAMMA_CLIENT_FUNDS,
+  GAMMA_OPERATING,
+  IOTA_MAIN,
+  THETA_MAIN,
+  VENDORS,
+  ZETA_DISTRIBUTIONS,
+  ZETA_HOLDINGS,
+} from './account-ids'
 import { ACME, BETA, DELTA, EPSILON, ETA, GAMMA, IOTA, THETA, ZETA } from './entity-ids'
 
 /**
@@ -9,19 +27,19 @@ import { ACME, BETA, DELTA, EPSILON, ETA, GAMMA, IOTA, THETA, ZETA } from './ent
 // One row per line, so the seed reads as a table.
 // prettier-ignore
 const OTHER_ACCOUNTS: Account[] = [
-  { id: 'acc-56790144', entityId: BETA, name: 'Operations', iban: ukIban(56790144), currency: 'GBP', balances: [{ currency: 'GBP', amount: 602_510_86 }, { currency: 'EUR', amount: 210_000_00 }, { currency: 'USD', amount: 96_500_00 }, { currency: 'SEK', amount: 640_000_00 }] },
-  { id: 'acc-56790266', entityId: BETA, name: 'Payroll', iban: ukIban(56790266), currency: 'GBP', balances: [{ currency: 'GBP', amount: 545_233_05 }, { currency: 'EUR', amount: 48_200_00 }] },
-  { id: 'acc-56793002', entityId: GAMMA, name: 'Operating', iban: ukIban(56793002), currency: 'GBP', balances: [{ currency: 'GBP', amount: 346_109_90 }, { currency: 'EUR', amount: 126_400_00 }] },
-  { id: 'acc-56793124', entityId: GAMMA, name: 'Client funds', iban: ukIban(56793124), currency: 'GBP', balances: [{ currency: 'GBP', amount: 160_000_00 }] },
-  { id: 'acc-56795010', entityId: EPSILON, name: 'Client money', iban: ukIban(56795010), currency: 'GBP', balances: [{ currency: 'GBP', amount: 5_258_820_81 }, { currency: 'EUR', amount: 1_240_000_00 }, { currency: 'USD', amount: 865_300_00 }] },
-  { id: 'acc-56795121', entityId: EPSILON, name: 'Operating', iban: ukIban(56795121), currency: 'GBP', balances: [{ currency: 'GBP', amount: 1_006_278_35 }, { currency: 'EUR', amount: 152_000_00 }] },
-  { id: 'acc-56795232', entityId: EPSILON, name: 'Safeguarding', iban: ukIban(56795232), currency: 'GBP', balances: [{ currency: 'GBP', amount: 100_000_00 }] },
-  { id: 'acc-56798011', entityId: ZETA, name: 'Holdings', iban: ukIban(56798011), currency: 'GBP', balances: [{ currency: 'GBP', amount: 1_852_685_05 }, { currency: 'USD', amount: 410_000_00 }, { currency: 'CHF', amount: 185_000_00 }] },
-  { id: 'acc-56798133', entityId: ZETA, name: 'Distributions', iban: ukIban(56798133), currency: 'GBP', balances: [{ currency: 'GBP', amount: 415_250_00 }] },
-  { id: 'acc-56796007', entityId: THETA, name: 'Main account', iban: ukIban(56796007), currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }, { currency: 'EUR', amount: 0 }, { currency: 'USD', amount: 0 }] },
-  { id: 'acc-56797015', entityId: DELTA, name: 'Main account', iban: ukIban(56797015), currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }, { currency: 'EUR', amount: 0 }] },
-  { id: 'acc-56799018', entityId: ETA, name: 'Main account', iban: ukIban(56799018), currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }] },
-  { id: 'acc-56799140', entityId: IOTA, name: 'Main account', iban: ukIban(56799140), currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }] },
+  { id: BETA_OPERATIONS, entityId: BETA, name: 'Operations', iban: ukIban(56790144), beneficiary: 'BETA INDUSTRIES LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 602_510_86 }, { currency: 'EUR', amount: 210_000_00 }, { currency: 'USD', amount: 96_500_00 }, { currency: 'SEK', amount: 640_000_00 }] },
+  { id: BETA_PAYROLL, entityId: BETA, name: 'Payroll', iban: ukIban(56790266), beneficiary: 'BETA INDUSTRIES LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 545_233_05 }, { currency: 'EUR', amount: 48_200_00 }] },
+  { id: GAMMA_OPERATING, entityId: GAMMA, name: 'Operating', iban: ukIban(56793002), beneficiary: 'GAMMA SERVICES LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 346_109_90 }, { currency: 'EUR', amount: 126_400_00 }] },
+  { id: GAMMA_CLIENT_FUNDS, entityId: GAMMA, name: 'Client funds', iban: ukIban(56793124), beneficiary: 'GAMMA SERVICES LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 160_000_00 }] },
+  { id: EPSILON_CLIENT_MONEY, entityId: EPSILON, name: 'Client money', iban: ukIban(56795010), beneficiary: 'EPSILON SYSTEMS LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 5_258_820_81 }, { currency: 'EUR', amount: 1_240_000_00 }, { currency: 'USD', amount: 865_300_00 }] },
+  { id: EPSILON_OPERATING, entityId: EPSILON, name: 'Operating', iban: ukIban(56795121), beneficiary: 'EPSILON SYSTEMS LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 1_006_278_35 }, { currency: 'EUR', amount: 152_000_00 }] },
+  { id: EPSILON_SAFEGUARDING, entityId: EPSILON, name: 'Safeguarding', iban: ukIban(56795232), beneficiary: 'EPSILON SYSTEMS LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 100_000_00 }] },
+  { id: ZETA_HOLDINGS, entityId: ZETA, name: 'Holdings', iban: ukIban(56798011), beneficiary: 'ZETA HOLDINGS LP', currency: 'GBP', balances: [{ currency: 'GBP', amount: 1_852_685_05 }, { currency: 'USD', amount: 410_000_00 }, { currency: 'CHF', amount: 185_000_00 }] },
+  { id: ZETA_DISTRIBUTIONS, entityId: ZETA, name: 'Distributions', iban: ukIban(56798133), beneficiary: 'ZETA HOLDINGS LP', currency: 'GBP', balances: [{ currency: 'GBP', amount: 415_250_00 }] },
+  { id: THETA_MAIN, entityId: THETA, name: 'Main account', iban: ukIban(56796007), beneficiary: 'THETA GROUP LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }, { currency: 'EUR', amount: 0 }, { currency: 'USD', amount: 0 }] },
+  { id: DELTA_MAIN, entityId: DELTA, name: 'Main account', iban: ukIban(56797015), beneficiary: 'DELTA SOLUTIONS LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }, { currency: 'EUR', amount: 0 }] },
+  { id: ETA_MAIN, entityId: ETA, name: 'Main account', iban: ukIban(56799018), beneficiary: 'ETA ENTERPRISES LLP', currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }] },
+  { id: IOTA_MAIN, entityId: IOTA, name: 'Main account', iban: ukIban(56799140), beneficiary: 'IOTA INVESTMENTS LP', currency: 'GBP', balances: [{ currency: 'GBP', amount: 0 }] },
 ]
 
 /**
@@ -30,24 +48,26 @@ const OTHER_ACCOUNTS: Account[] = [
  */
 export const SEED_ACCOUNTS: Account[] = [
   {
-    id: 'acc-56789012',
+    id: VENDORS,
     entityId: ACME,
     name: 'Vendors',
     iban: ukIban(56789012),
+    beneficiary: 'ACME CORP LTD',
     currency: 'GBP',
     balances: [
-      { currency: 'GBP', amount: 973_698_16 },
-      { currency: 'EUR', amount: 184_250_00 },
+      { currency: 'GBP', amount: 973_698_16, pending: 12_500_00 },
+      { currency: 'EUR', amount: 184_250_00, pending: 2_100_00 },
       { currency: 'USD', amount: 96_400_00 },
-      { currency: 'SGD', amount: 42_800_00 },
       { currency: 'CHF', amount: 18_650_00 },
+      { currency: 'SEK', amount: 330_920_12 },
     ],
   },
   {
-    id: 'acc-56789134',
+    id: CONTRACTORS,
     entityId: ACME,
     name: 'Contractors',
     iban: ukIban(56789134),
+    beneficiary: 'ACME CORP LTD',
     currency: 'GBP',
     balances: [
       { currency: 'GBP', amount: 615_248_26 },
@@ -59,10 +79,11 @@ export const SEED_ACCOUNTS: Account[] = [
     ],
   },
   {
-    id: 'acc-56789256',
+    id: CLIENTS,
     entityId: ACME,
     name: 'Clients',
     iban: ukIban(56789256),
+    beneficiary: 'ACME CORP LTD',
     currency: 'GBP',
     balances: [
       { currency: 'GBP', amount: 1_363_515_69 },
@@ -162,4 +183,23 @@ export const SEED_VIRTUAL_IBAN_REQUESTS: VirtualIbanRequest[] = [
     requestedBy: 'Andrew Mensah',
     requestedAt: '2026-12-12T10:40:00Z',
   },
+]
+
+/**
+ * Acme's ledger: Vendors' lines as the canvas's AccountDetail has them, and a few for each other account, so none is
+ * empty. Slice 4.7 brings the rest of the spec's 30.
+ */
+// One row per line, so the seed reads as a table.
+// prettier-ignore
+export const SEED_TRANSACTIONS: Transaction[] = [
+  { id: 'TXN-90121', entityId: ACME, accountId: VENDORS, at: '2026-12-14T08:05:00Z', description: 'Trade TRD-5521 · Sell GBP', type: 'FX sell', reference: 'TRD-5521', amount: -50_000_00, currency: 'GBP' },
+  { id: 'TXN-90118', entityId: ACME, accountId: VENDORS, at: '2026-12-13T16:10:00Z', description: 'Corvo Logistics GmbH', type: 'Payment in', reference: 'INV-0039', amount: 18_000_00, currency: 'EUR' },
+  { id: 'TXN-90117', entityId: ACME, accountId: VENDORS, at: '2026-12-13T15:05:00Z', description: 'Straits Marine Pte Ltd', type: 'Payment out', reference: 'SM-0912', amount: -3_201_12, currency: 'GBP' },
+  { id: 'TXN-90112', entityId: ACME, accountId: VENDORS, at: '2026-12-12T09:12:00Z', description: 'Transfer to Contractors', type: 'Internal transfer', reference: 'Q4 float', amount: -25_000_00, currency: 'GBP' },
+  { id: 'TXN-90113', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-12T09:12:00Z', description: 'Transfer from Vendors', type: 'Internal transfer', reference: 'Q4 float', amount: 25_000_00, currency: 'GBP' },
+  { id: 'TXN-90109', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:44:00Z', description: 'Hollis Retail plc', type: 'Payment in', reference: 'HR-PO-5521', amount: 62_400_00, currency: 'GBP' },
+  { id: 'TXN-90106', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-11T10:30:00Z', description: 'Fernhill Design Studio', type: 'Payment out', reference: 'FDS-1124', amount: -4_250_00, currency: 'GBP' },
+  { id: 'TXN-90104', entityId: ACME, accountId: CLIENTS, at: '2026-12-10T15:20:00Z', description: 'Aldgate Partners LLP', type: 'Payment in', reference: 'AP-Q4-07', amount: 120_000_00, currency: 'GBP' },
+  { id: 'TXN-90101', entityId: ACME, accountId: VENDORS, at: '2026-12-10T10:44:00Z', description: 'Harbourline Ltd', type: 'Payment out', reference: 'HL-DEC-01', amount: -9_800_00, currency: 'GBP' },
+  { id: 'TXN-90098', entityId: ACME, accountId: CLIENTS, at: '2026-12-09T09:00:00Z', description: 'Monthly account fee', type: 'Fee', reference: 'FEE-2026-11', amount: -25_00, currency: 'GBP' },
 ]

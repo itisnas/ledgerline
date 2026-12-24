@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Account, RequestVirtualIban, SubAccount, VirtualIbanRequest } from './accounts.ts'
+import { Account, RequestVirtualIban, SubAccount, Transaction, VirtualIbanRequest } from './accounts.ts'
 import { Payment } from './payments.ts'
 import { Trade } from './trades.ts'
 import { Application } from './applications.ts'
@@ -176,6 +176,12 @@ export const endpoints = {
     path: '/entities/:id/trades',
     summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
     response: z.array(Trade),
+  } satisfies AnyEndpoint,
+  entityTransactions: {
+    method: 'GET',
+    path: '/entities/:id/transactions',
+    summary: 'Every ledger line across the entity’s accounts, the latest first.',
+    response: z.array(Transaction),
   } satisfies AnyEndpoint,
   virtualIbanRequests: {
     method: 'GET',

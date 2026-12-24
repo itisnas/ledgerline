@@ -7,6 +7,7 @@ import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/ap
 import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/onboarding/identity'
 import { SEED_ACCOUNTS } from '../seeds/banking'
 import { read, write, type StoredApplication } from './db'
+import { shortId } from './short-ids'
 
 /**
  * The application as the API answers with it: without who owns it, or when a pending check will end. Your card in
@@ -82,7 +83,9 @@ function openDueAccounts() {
 
     // Numbered on from the accounts opened since the seed, so the first entity to go live gets the canvas's numbers.
     const opened = () => db.accounts.length - SEED_ACCOUNTS.length
-    for (const { id } of needingAccounts) db.accounts.push(...defaultAccounts(id, opened()))
+    for (const { id, entityName } of needingAccounts) {
+      db.accounts.push(...defaultAccounts({ id, name: entityName }, opened(), () => shortId('acc')))
+    }
   })
 }
 
@@ -137,17 +140,9 @@ export function saveSection(id: string, change: (application: StoredApplication)
   return storeApplication(id, (application) => ({ ...change(application), savedAt: new Date().toISOString() }))
 }
 
-const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
-
-// ponytail: 36^8 ids and a slight modulo bias; fine for one browser's demo data, a real backend would use a UUID.
-/** Short enough to read in an address, and names no business. */
-const newEntityId = () =>
-  'ent_' +
-  Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => ID_ALPHABET[byte % ID_ALPHABET.length]).join('')
-
 /** A new Draft for a new entity of this user's, sharing one id, stored together. */
 export function startDraft(userId: string, name: string): StoredApplication {
-  const id = newEntityId()
+  const id = shortId('ent')
   const startedAt = new Date().toISOString()
   const reference = referenceFor(startedAt, Math.floor(Math.random() * 10000))
 
