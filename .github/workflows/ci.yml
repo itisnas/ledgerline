@@ -21,6 +21,9 @@ jobs:
       BASE_PATH: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history, so a pull request can be compared with its base branch.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -30,9 +33,20 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
+      # Pull requests run only the tests their changes reach; main runs everything.
+      - run: pnpm test --changed origin/${{ github.base_ref }} --passWithNoTests
+        if: github.event_name == 'pull_request'
       - run: pnpm test
+        if: github.event_name != 'pull_request'
       - run: pnpm exec playwright install --with-deps chromium
+      # E2E specs reach the app through a browser, not its imports, so a pull request runs only the specs it changes
+      # (and what they import); the journeys an app change breaks show up on main.
+      - run: pnpm test:e2e --only-changed=origin/${{ github.base_ref }} --pass-with-no-tests
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_PATH: /
       - run: pnpm test:e2e
+        if: github.event_name != 'pull_request'
         env:
           BASE_PATH: /
       - run: pnpm build
