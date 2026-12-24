@@ -3,15 +3,15 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, CornerDownRight, Plus } from 'lucide-react'
 import type { Entity, SubAccount } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { actionsHidden, whyNot } from '@/domain/banking/permissions'
+import { Can, Refused } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { Panel, Skeleton } from '@/web/components/panel'
-import { WhyDisabled } from '@/web/components/why-disabled'
 import { maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 import { subAccountsQuery } from './api'
+import { REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 
 /** A sub-account's row while it loads, at the row's own height. */
 function SubAccountsSkeleton({ count }: { count: number }) {
@@ -73,19 +73,17 @@ function SubAccountsList({ entityId }: { entityId: string }) {
   )
 }
 
-function NewSubAccount({ entity }: { entity: Entity }) {
-  if (actionsHidden(entity)) return null
-
-  // ponytail: the request dialog arrives in slice 4.9; until then it says so, as Explore banking did before 4.6.
-  const reason = whyNot(entity.role, 'request sub-accounts') ?? 'New sub-accounts arrive in slice 4.9.'
-
+function NewSubAccount() {
   return (
-    <WhyDisabled reason={reason}>
-      <Button variant="secondary" size="sm" disabled focusableWhenDisabled>
-        <Plus aria-hidden="true" className="size-4" />
-        New sub-account
-      </Button>
-    </WhyDisabled>
+    <Can do={REQUEST_SUB_ACCOUNTS}>
+      {/* ponytail: the request dialog arrives in slice 4.9; until then it says so, as Explore banking did before 4.6. */}
+      <Refused reason="New sub-accounts arrive in slice 4.9.">
+        <Button variant="secondary" size="sm">
+          <Plus aria-hidden="true" className="size-4" />
+          New sub-account
+        </Button>
+      </Refused>
+    </Can>
   )
 }
 
@@ -111,7 +109,7 @@ export function SubAccountsCard({ entity, count, loading = false }: SubAccountsC
             </h2>
             <span className="text-caption text-ink-muted">Child entities {entity.name} holds money for</span>
           </div>
-          <NewSubAccount entity={entity} />
+          <NewSubAccount />
         </div>
       }
       loading={loading}

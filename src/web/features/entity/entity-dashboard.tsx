@@ -2,8 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Archive, ArrowLeftRight, CheckCheck } from 'lucide-react'
 import type { AwaitingApproval, Entity, EntityType, Role } from '@/contract'
+import { APPROVE_PAYMENTS, BOOK_TRADES, MAKE_PAYMENTS, isInactive } from '@/domain/banking/access'
 import { itemsAwaiting } from '@/domain/banking/approvals'
-import { actionsHidden } from '@/domain/banking/permissions'
 import { isApplication } from '@/domain/onboarding/applications'
 import {
   awaitingOf,
@@ -13,13 +13,15 @@ import {
   useCachedEntities,
   useCachedSummary,
 } from '@/web/api/entities'
+import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
+import { ButtonLink } from '@/web/components/button-link'
 import { buttonVariants } from '@/web/components/button-variants'
 import { PageHeader } from '@/web/components/page-header'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { formatDate, plural } from '@/web/lib/format'
 import { AccountsSection } from './accounts-section'
-import { ActionLink, NewPaymentMenu } from './actions'
+import { NewPaymentMenu } from './actions'
 import { RecentPanels } from './recent-panels'
 import { SubAccountsCard } from './sub-accounts-card'
 
@@ -38,7 +40,7 @@ const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${rol
 function subtitleOf(entity: Entity, subAccounts: number) {
   const parts: string[] = []
   if (entity.type) parts.push(TYPE_LABEL[entity.type])
-  parts.push(`${actionsHidden(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`)
+  parts.push(`${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`)
   if (subAccounts > 0) parts.push(`(${plural(subAccounts, 'child account')})`)
 
   return parts.join(' · ')
@@ -86,14 +88,18 @@ function InactiveBanner({ entity }: { entity: Entity }) {
   )
 }
 
-function Actions({ entity }: { entity: Entity }) {
+function Actions({ entityId }: { entityId: string }) {
   return (
     <div className="flex items-center gap-2">
-      <ActionLink action="start trades" entity={entity} look={{ variant: 'secondary' }}>
-        <ArrowLeftRight aria-hidden="true" className="size-4" />
-        New trade
-      </ActionLink>
-      <NewPaymentMenu entity={entity} />
+      <Can do={BOOK_TRADES}>
+        <ButtonLink to="/entities/$entityId/trades/new" params={{ entityId }} variant="secondary">
+          <ArrowLeftRight aria-hidden="true" className="size-4" />
+          New trade
+        </ButtonLink>
+      </Can>
+      <Can do={MAKE_PAYMENTS}>
+        <NewPaymentMenu entityId={entityId} />
+      </Can>
     </div>
   )
 }
@@ -111,19 +117,23 @@ function HeaderSkeleton() {
 }
 
 function DashboardHeader({ entity, subAccounts }: { entity: Entity; subAccounts: number }) {
-  const hidden = actionsHidden(entity)
+  const inactive = isInactive(entity)
   const awaiting = awaitingOf(entity)
 
   return (
     <>
-      {hidden && <InactiveBanner entity={entity} />}
+      {inactive && <InactiveBanner entity={entity} />}
       <PageHeader
         title={entity.name}
-        badge={hidden && <StatusBadge status={entity.status} />}
+        badge={inactive && <StatusBadge status={entity.status} />}
         subtitle={subtitleOf(entity, subAccounts)}
-        actions={!hidden && <Actions entity={entity} />}
+        actions={<Actions entityId={entity.id} />}
       />
-      {!hidden && itemsAwaiting(awaiting) > 0 && <ApprovalsBanner entityId={entity.id} awaiting={awaiting} />}
+      {itemsAwaiting(awaiting) > 0 && (
+        <Can do={APPROVE_PAYMENTS} otherwise="hide">
+          <ApprovalsBanner entityId={entity.id} awaiting={awaiting} />
+        </Can>
+      )}
     </>
   )
 }

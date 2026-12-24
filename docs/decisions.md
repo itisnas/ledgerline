@@ -315,9 +315,9 @@ Decided 21/12/26:
 ## Slice 4.2: role, inactive and empty variants
 
 - **The role Demo controls picks is the role the API answers with.** `GET /entities` gives each entity the chosen role (`roleIn`, in the domain), so every screen and count follows it; a role change refetches the entity list and everything under it.
-- **Disabled actions name the action they'd take:** "Your role (Viewer) can't make payments." on New payment and "…can't start trades." on New trade. The canvas shows the payments line on both, which reads wrong on a trade button. The rule (`whyNot`) lives in `domain/banking/permissions`, and a Reviewer may start a trade, since they can ask for a quote.
+- **Disabled actions name the action they'd take:** "Your role (Viewer) can't make payments." on New payment and "…can't book trades." on New trade. The canvas shows the payments line on both, which reads wrong on a trade button. (Superseded in part by "Access control" below: the rule moved, and Reviewers no longer trade.)
 - **An inactive entity's deactivation date is its last update.** Nothing changes once it is inactive, so no separate field is stored. Its actions, including the empty states' buttons, are hidden; its role reads "You were an Approver".
-- **Every action, the approvals banner's Review included, is hidden on an inactive entity.** The action components take the entity and hide themselves, so no caller can forget.
+- **Every action, the approvals banner's Review included, is hidden on an inactive entity.** `access()` hides whatever changes something there, so no caller can forget.
 - **The loading view draws no actions until the entity is known.** They depend on its role and status, and they leave the header's height unchanged, so nothing moves when they appear.
 - **Sub-accounts have their own panel endpoint** (`GET /entities/:id/sub-accounts`, spec: one endpoint per panel), asked for only when the entity list says the entity has children, so the card and its skeleton rows are known from the first frame. Its balance estimate is in pounds, as the canvas shows. "New sub-account" is disabled until its dialog arrives in slice 4.9, and its tooltip says so, as "Explore what you'll get" did before 4.6.
 - **Gamma has two accounts** (Operating, Client funds), as the canvas's Sub-accounts row says, not the spec's one. Every other live and inactive entity now has its canvas accounts; Gamma's and Zeta's payments and trades follow the spec's seed notes, since the canvas doesn't draw them.
@@ -333,3 +333,27 @@ Decided 21/12/26:
 - **Seeds, server, web and e2e tests name a seeded entity by its constant** (`ACME`, `KAPPA` in `src/server/seeds/entity-ids.ts`), the one
   place its id is written. Domain tests keep made-up ids: they test pure rules, and the domain imports no seeds.
 - **This overrides the spec's route table** (`/e/:entityId` and the pages under it), at the user's request.
+
+## Access control
+
+- **Permissions are `thing:action`, one per row of the spec's roles table** (`payments:create`, `trades:book`,
+  `sub-accounts:request`…), in `src/domain/banking/access.ts`. Code names each by a constant for what it lets someone
+  do (`<Can do={BOOK_TRADES}>`), short enough to read as a sentence. `access(entity, permission)` answers allowed,
+  disabled with its reason, or hidden; the approvals count asks the same table (`roleMay`).
+- **Reviewers can't book trades**, as the spec's table says, so New trade is disabled for them. A quote-only flow, if
+  wanted, comes with the trades slice.
+- **An inactive entity hides what changes something and keeps what only reads** (`banking:read`,
+  `exports:create`), so its history stays viewable and exportable.
+- **Screens ask through `<Can do={…}>`** (`src/web/components/access.tsx`). It disables by default, as the spec's
+  "stay visible but disabled" says; `otherwise="read"` makes a form read-only and `otherwise="hide"` removes it. Our
+  `Button` and `ButtonLink` read its refusal and disable themselves with the reason, so a wrapped tree needs no
+  props; anything else asks `useAccess`. Nested, the stricter answer wins.
+- **`<Refused reason>` disables what a role may do but isn't built yet** (New sub-account until slice 4.9), through
+  the same path, and a role's own reason comes first.
+- **`EntityAccess` sits on the entity layout and reads the live entity list**, so a role picked in Demo controls
+  shows at once.
+- **`otherwise="read"` makes fields read-only, not disabled**, so they stay readable and in the tab order, and a
+  Save button can still say why. On an inactive entity a read form still shows, read-only, as its history does.
+- **`payments:approve` checks the role only.** Approval limits ("within limit") come with Approvals (6.x).
+- **The API's 403 guard comes with the first write endpoint** (slice 4.3's virtual IBAN request), using the same
+  `access()`. Today no endpoint writes on an entity's behalf, so a guard would have no caller.

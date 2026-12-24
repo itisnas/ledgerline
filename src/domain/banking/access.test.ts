@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import type { Entity, EntityStatus, Role } from '@/contract'
+import {
+  APPROVE_PAYMENTS,
+  BOOK_TRADES,
+  EXPORT,
+  MAKE_PAYMENTS,
+  MANAGE_USERS,
+  REQUEST_SUB_ACCOUNTS,
+  VIEW_BANKING,
+  access,
+  type Permission,
+} from './access'
+
+const entityAs = (role: Role, status: EntityStatus = 'Active'): Entity => ({
+  id: 'ent_test0001',
+  name: 'Test Ltd',
+  type: 'Company',
+  status,
+  role,
+  updatedAt: '2026-12-01T09:00:00Z',
+})
+
+const ROLES: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
+
+/** Who may, as the spec's roles and permissions table reads: Administrator, Approver, Reviewer, Viewer. */
+const TABLE: [Permission, boolean[]][] = [
+  [VIEW_BANKING, [true, true, true, true]],
+  [MAKE_PAYMENTS, [true, true, true, false]],
+  [APPROVE_PAYMENTS, [true, true, false, false]],
+  [BOOK_TRADES, [true, true, false, false]],
+  [EXPORT, [true, true, true, true]],
+  [MANAGE_USERS, [true, false, false, false]],
+  [REQUEST_SUB_ACCOUNTS, [true, false, false, false]],
+]
+
+describe('access', () => {
+  it.each(TABLE)('%s follows the spec’s permissions table', (permission, allowed) => {
+    // Act
+    const answers = ROLES.map((role) => access(entityAs(role), permission).kind)
+
+    // Assert
+    expect(answers).toEqual(allowed.map((yes) => (yes ? 'allowed' : 'disabled')))
+  })
+
+  it('says why, in the one line a disabled action shows', () => {
+    // Act
+    const answer = access(entityAs('Viewer'), MAKE_PAYMENTS)
+
+    // Assert
+    expect(answer).toEqual({ kind: 'disabled', reason: 'Your role (Viewer) can’t make payments.' })
+  })
+
+  it('hides everything on an inactive entity, whatever the role', () => {
+    // Act
+    const answer = access(entityAs('Administrator', 'Inactive'), MAKE_PAYMENTS)
+
+    // Assert
+    expect(answer).toEqual({ kind: 'hidden', reason: 'This entity is no longer active.' })
+  })
+
+  it('keeps an inactive entity’s history readable and exportable', () => {
+    // Act
+    const answers = ([VIEW_BANKING, EXPORT] satisfies Permission[]).map(
+      (permission) => access(entityAs('Viewer', 'Inactive'), permission).kind,
+    )
+
+    // Assert
+    expect(answers).toEqual(['allowed', 'allowed'])
+  })
+})
