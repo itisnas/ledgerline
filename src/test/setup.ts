@@ -18,3 +18,8 @@ axe.configure({ rules: [{ id: 'color-contrast', enabled: false }] })
 // jsdom has no layout, so it lacks elementFromPoint; input-otp (shadcn's InputOTP) calls it to spot password-manager
 // badges.
 document.elementFromPoint ??= () => null
+
+// jsdom has no layout or canvas, so these only log "not implemented": the router scrolls on every navigation, and
+// with no canvas a page gets null, as a browser without one would give it.
+window.scrollTo = () => {}
+HTMLCanvasElement.prototype.getContext = () => null
