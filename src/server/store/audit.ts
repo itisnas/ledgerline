@@ -1,0 +1,30 @@
+import type { AuditEntry } from '@/contract'
+import type { AuditEvent } from '@/domain/compliance/audit'
+import { read, write } from './db'
+
+/** What happened to an application, and who did it when. */
+export type AuditTarget = { application: { id: string; entityName: string }; by: string; at: string }
+
+/** Appends to the log; nothing changes or removes an entry once it is there. */
+export function recordAudit({ application, by, at }: AuditTarget, events: AuditEvent[]) {
+  write((db) => {
+    db.audit.push(
+      ...events.map((event) => ({
+        id: crypto.randomUUID(),
+        at,
+        by,
+        applicationId: application.id,
+        entityName: application.entityName,
+        ...event,
+      })),
+    )
+  })
+}
+
+/** Newest first; entries made together keep the order they happened in, the last on top. */
+const newestFirst = (entries: readonly AuditEntry[]) => [...entries].reverse().sort((a, b) => b.at.localeCompare(a.at))
+
+export const allAudit = () => newestFirst(read().audit)
+
+export const auditOf = (applicationId: string) =>
+  newestFirst(read().audit.filter((entry) => entry.applicationId === applicationId))

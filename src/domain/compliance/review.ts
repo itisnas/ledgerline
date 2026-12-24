@@ -1,6 +1,10 @@
-import type { Application, FieldCheck, FieldRef, ReviewState, SectionName } from '@/contract'
+import type { Application, CheckVerdict, FieldCheck, FieldRef, ReviewState, SectionName } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { documentChecklist } from '../onboarding/documents'
+
+/** The checks that gave `verdict`, e.g. the flags a request for information asks about. */
+export const withVerdict = (checks: FieldCheck[], verdict: CheckVerdict) =>
+  checks.filter((check) => check.verdict === verdict)
 
 const ENTITY_TYPE_ANSWERS = [
   'licenceType',

@@ -2,8 +2,10 @@ import { z } from 'zod'
 import { Account } from './accounts.ts'
 import { Application } from './applications.ts'
 import {
+  AddNoteRequest,
   ApproveRequest,
   AssignRequest,
+  AuditEntry,
   CaseFile,
   ChecksRequest,
   OverrideRiskRequest,
@@ -377,6 +379,19 @@ export const endpoints = {
       'Reject for good, with a reason, an explanation the client sees word for word and an internal note. 403 unless it is the reviewer’s case; 409 once sent back or decided.',
     body: RejectRequest,
     response: CaseFile,
+  } satisfies AnyEndpoint,
+  addNote: {
+    method: 'POST',
+    path: '/compliance/applications/:id/notes',
+    summary: 'Add an internal note to a case. The client never sees it. Any of the compliance team may add one.',
+    body: AddNoteRequest,
+    response: CaseFile,
+  } satisfies AnyEndpoint,
+  complianceAudit: {
+    method: 'GET',
+    path: '/compliance/audit',
+    summary: 'Every action on every case, newest first, for the Audit log page. 403 for clients.',
+    response: z.array(AuditEntry),
   } satisfies AnyEndpoint,
   complianceReviewers: {
     method: 'GET',

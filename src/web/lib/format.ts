@@ -57,6 +57,13 @@ export function formatDayTime(when: string) {
   return `${formatDayMonth(when)} ${ukTime.format(new Date(when))}`
 }
 
+/** Date and UK time for a log's column, e.g. "14/12/26 09:42" (canvas CmpAudit). */
+export function formatLogTime(when: string) {
+  const date = new Date(when)
+
+  return `${dateFormat.format(date)} ${ukTime.format(date)}`
+}
+
 /** Date and UK time, e.g. "14/12/26 at 08:22" (spec: dates). */
 export function formatDateTime(when: string | number) {
   const date = new Date(when)
@@ -82,10 +89,7 @@ export function formatDayAndTime(iso: string) {
   return `today at ${ukTime.format(date)}`
 }
 
-/** A count and its word, e.g. "1 sub-account", "2 items". */
-export function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
-}
+export { plural } from '@/domain/names'
 
 /** Up to two initials: "AM" from "Andrew Mensah". */
 export function initialsOf(name: string) {

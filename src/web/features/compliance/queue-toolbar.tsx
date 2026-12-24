@@ -10,12 +10,11 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
 import { SearchInput } from '@/web/components/search-input'
 import { plural } from '@/web/lib/format'
+import { ChoiceMenu } from './choice-menu'
 import { ReviewerAvatar } from './reviewer-avatar'
 import { NOBODY, SubmittedWithin, type ListFilter, type QueueSearch } from './queue-search'
 
@@ -68,36 +67,11 @@ function ListMenu({ label, options, chosen, onChoose, mark }: ListMenuProps) {
 
 const ANY_DATE = 'any'
 
-const SUBMITTED_LABEL: Record<SubmittedWithin | 'any', string> = {
-  any: 'any date',
-  '7': 'last 7 days',
-  '30': 'last 30 days',
-}
-
-type SubmittedMenuProps = { value: SubmittedWithin | undefined; onChoose: (value: SubmittedWithin | undefined) => void }
-
-function SubmittedMenu({ value, onChoose }: SubmittedMenuProps) {
-  // "Any date" is no window at all.
-  const choose = (chosen: string) => onChoose(SubmittedWithin.safeParse(chosen).data)
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="secondary" />}>
-        <CalendarDays aria-hidden="true" className="size-3.5 text-ink-muted" />
-        Submitted: {SUBMITTED_LABEL[value ?? ANY_DATE]}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-48">
-        <DropdownMenuRadioGroup value={value ?? ANY_DATE} onValueChange={choose}>
-          {Object.entries(SUBMITTED_LABEL).map(([key, label]) => (
-            <DropdownMenuRadioItem key={key} value={key}>
-              {label.charAt(0).toUpperCase() + label.slice(1)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
+const SUBMITTED_CHOICES = [
+  { value: ANY_DATE, label: 'any date' },
+  { value: '7', label: 'last 7 days' },
+  { value: '30', label: 'last 30 days' },
+]
 
 /** An assignee's avatar as the table draws it; nobody is an empty dashed circle. */
 function assigneeMark(option: string, you: string) {
@@ -166,7 +140,14 @@ export function QueueToolbar({ items, search, onSearch, shown, you }: ToolbarPro
           mark={mark && ((option) => mark(option, you))}
         />
       ))}
-      <SubmittedMenu value={search.submitted} onChoose={(submitted) => onSearch({ ...search, submitted })} />
+      <ChoiceMenu
+        name="Submitted"
+        icon={CalendarDays}
+        value={search.submitted ?? ANY_DATE}
+        choices={SUBMITTED_CHOICES}
+        // "Any date" is no window at all.
+        onChoose={(chosen) => onSearch({ ...search, submitted: SubmittedWithin.safeParse(chosen).data })}
+      />
       {/* A fixed size, so the row wraps and stands the same way before the count arrives as after. */}
       <span role="status" className="ms-auto h-5 w-32 text-end text-table text-ink-muted">
         {shown !== undefined && plural(shown, 'application')}

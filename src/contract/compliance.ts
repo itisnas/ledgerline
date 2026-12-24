@@ -57,11 +57,15 @@ export const ReviewState = z
   .describe('Where a reviewer is with one of the client’s sections: Verified once every field is.')
 export type ReviewState = z.infer<typeof ReviewState>
 
+/** A reviewer's verdict on one field. */
+export const CheckVerdict = z.enum(['Verified', 'Flagged'])
+export type CheckVerdict = z.infer<typeof CheckVerdict>
+
 export const FieldCheck = z
   .object({
     section: SectionName,
     field: z.string().describe('The field’s key within its section, e.g. "registeredAddress".'),
-    verdict: z.enum(['Verified', 'Flagged']),
+    verdict: CheckVerdict,
     message: z
       .string()
       .trim()
@@ -180,6 +184,43 @@ export const RiskAssessment = z
   .describe('The automatic risk rating and what went into it.')
 export type RiskAssessment = z.infer<typeof RiskAssessment>
 
+export const AuditAction = z.enum([
+  'Submitted',
+  'Claimed',
+  'Assigned',
+  'Field verified',
+  'Field flagged',
+  'Hit resolved',
+  'Risk overridden',
+  'Information requested',
+  'Client resubmitted',
+  'Approved',
+  'Rejected',
+])
+export type AuditAction = z.infer<typeof AuditAction>
+
+export const AuditEntry = z
+  .object({
+    id: z.string(),
+    at: IsoDateTime,
+    by: z.string().describe('Who did it: a member of the compliance team, or the client.'),
+    action: AuditAction,
+    applicationId: z.string(),
+    entityName: z.string().describe('As it was named then.'),
+    detail: z.string().describe('What it touched, for the Audit log page, e.g. "Company details · Legal name".'),
+    summary: z.string().describe('The same as a sentence, for the case’s own log, e.g. "Verified Legal name".'),
+  })
+  .describe('One action on a case. The log is append-only: an entry is never changed or removed.')
+export type AuditEntry = z.infer<typeof AuditEntry>
+
+export const AddNoteRequest = z.object({ text: z.string().trim().min(1, 'Write a note.') })
+export type AddNoteRequest = z.infer<typeof AddNoteRequest>
+
+export const Note = AddNoteRequest.extend({ id: z.string(), by: z.string(), at: IsoDateTime }).describe(
+  'An internal note on a case. The client never sees it.',
+)
+export type Note = z.infer<typeof Note>
+
 export const FieldRef = z
   .object({ section: SectionName, field: z.string().describe('As `FieldCheck.field`.') })
   .describe('One field of the client’s application.')
@@ -195,6 +236,8 @@ export const CaseFile = z
     risk: RiskAssessment,
     changes: z.array(FieldRef).describe('The fields the client changed when they last resubmitted.'),
     approvals: z.array(Approval).describe('Approvals given so far: one while a High risk case waits for its second.'),
+    notes: z.array(Note).describe('Oldest first.'),
+    audit: z.array(AuditEntry).describe('Everything done on the case, newest first.'),
     previous: Application.optional().describe(
       'The application as the reviewer last saw it, before the client resubmitted: where the old values come from.',
     ),

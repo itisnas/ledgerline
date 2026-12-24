@@ -7,26 +7,19 @@ import {
   type SectionName,
   type UploadedDocument,
 } from '@/contract'
+import { fieldLabel, personField } from '@/domain/compliance/field-names'
 import { reviewFields } from '@/domain/compliance/review'
-import { personName } from '@/domain/onboarding/people'
 import { formatDate, formatFileSize, formatFullDate, formatList } from '@/web/lib/format'
 
 /** One field as the reviewer reads it (canvas CmpWorkspace `.frow`). */
 export type FieldRow = { field: string; label: string; value: string; note?: string; mono?: boolean }
 
-type RowOf = (file: CaseFile, field: string) => FieldRow
+/** A row's value and what is said under it; its label is the field's name. */
+type RowValue = { value: string; note?: string; mono?: boolean }
+
+type RowOf = (file: CaseFile, field: string) => RowValue
 
 const NOT_GIVEN = 'Not given'
-
-const ENTITY_TYPE_LABELS: Record<string, string> = {
-  kind: 'Entity type',
-  licenceType: 'Licence type',
-  regulator: 'Regulator',
-  licenceNumber: 'Licence number',
-  holdsClientMoney: 'Client money',
-  fundAdministrator: 'Fund administrator',
-  investorTypes: 'Who invests in it',
-}
 
 /** An answer as words: a list joined, a yes or no spelled out. */
 function answerText(answer: string | boolean | string[] | undefined) {
@@ -41,7 +34,7 @@ const entityTypeRow: RowOf = ({ application }, field) => {
   const { entityType, kind } = application
   const answers: Record<string, string | boolean | string[] | undefined> = { ...entityType, kind }
 
-  return { field, label: ENTITY_TYPE_LABELS[field], value: answerText(answers[field]) }
+  return { value: answerText(answers[field]) }
 }
 
 /** The first line of an address, e.g. "Unit 3", which is where two addresses usually differ. */
@@ -52,48 +45,25 @@ const withoutScheme = (website: string) => website.replace(/^https?:\/\//, '')
 const companyRow: RowOf = ({ application, register }, field) => {
   const details = application.companyDetails
   const fromRegister = details.source === 'Companies House' ? 'From Companies House' : undefined
-  const rows: Record<string, FieldRow> = {
-    legalName: { field, label: 'Legal name', value: details.legalName ?? NOT_GIVEN, note: fromRegister },
-    companyNumber: {
-      field,
-      label: 'Company number',
-      value: details.companyNumber ?? NOT_GIVEN,
-      note: fromRegister,
-      mono: true,
-    },
-    incorporatedOn: {
-      field,
-      label: 'Incorporated',
-      value: details.incorporatedOn ? formatFullDate(details.incorporatedOn) : NOT_GIVEN,
-    },
+  const rows: Record<string, RowValue> = {
+    legalName: { value: details.legalName ?? NOT_GIVEN, note: fromRegister },
+    companyNumber: { value: details.companyNumber ?? NOT_GIVEN, note: fromRegister, mono: true },
+    incorporatedOn: { value: details.incorporatedOn ? formatFullDate(details.incorporatedOn) : NOT_GIVEN },
     registeredAddress: {
-      field,
-      label: 'Registered address',
       value: details.registeredAddress ?? NOT_GIVEN,
       note:
         register && details.registeredAddress !== register.registeredAddress
           ? `Doesn’t match Companies House: ${firstLine(register.registeredAddress)}`
           : undefined,
     },
-    tradingName: { field, label: 'Trading name', value: details.tradingName ?? NOT_GIVEN },
-    website: { field, label: 'Website', value: details.website ? withoutScheme(details.website) : NOT_GIVEN },
+    tradingName: { value: details.tradingName ?? NOT_GIVEN },
+    website: { value: details.website ? withoutScheme(details.website) : NOT_GIVEN },
     phone: {
-      field,
-      label: 'Phone',
       value: details.phoneNumber ? `${details.phoneCode ?? ''} ${details.phoneNumber}`.trim() : NOT_GIVEN,
     },
   }
 
   return rows[field]
-}
-
-const PROFILE_LABELS: Record<string, string> = {
-  description: 'What the business does',
-  industry: 'Industry',
-  fundsSource: 'Source of funds',
-  monthlyVolume: 'Expected monthly volume',
-  paymentsPerMonth: 'Payments a month',
-  countries: 'Countries',
 }
 
 const profileRow: RowOf = ({ application }, field) => {
@@ -103,7 +73,7 @@ const profileRow: RowOf = ({ application }, field) => {
     monthlyVolume: monthlyVolume && `£${monthlyVolume}`,
   }
 
-  return { field, label: PROFILE_LABELS[field], value: answerText(answers[field]) }
+  return { value: answerText(answers[field]) }
 }
 
 /** An ID check as compliance words it: a verified check passed. */
@@ -133,32 +103,24 @@ function idCheckText(person: ApplicationPerson, document: string | undefined) {
   return [ID_CHECK[person.idCheck], ...shown].join(' · ')
 }
 
-function personRow(person: ApplicationPerson, field: string, detail: string, document?: string): FieldRow {
-  const rows: Record<string, FieldRow> = {
+function personRow(person: ApplicationPerson, detail: string, document?: string): RowValue {
+  const rows: Record<string, RowValue> = {
     details: {
-      field,
-      label: personName(person),
       value: rolesOf(person),
       note: `${person.email} · ${person.mobileCode} ${person.mobileNumber}`,
     },
-    dateOfBirth: {
-      field,
-      label: 'Date of birth',
-      value: person.dateOfBirth ? formatFullDate(person.dateOfBirth) : NOT_GIVEN,
-    },
-    nationality: { field, label: 'Nationality', value: person.nationality ?? NOT_GIVEN },
-    idCheck: { field, label: 'ID check', value: idCheckText(person, document), note: person.idCheckProblem },
+    dateOfBirth: { value: person.dateOfBirth ? formatFullDate(person.dateOfBirth) : NOT_GIVEN },
+    nationality: { value: person.nationality ?? NOT_GIVEN },
+    idCheck: { value: idCheckText(person, document), note: person.idCheckProblem },
   }
 
   return rows[detail]
 }
 
 const peopleRow: RowOf = ({ application }, field) => {
-  const [personId, detail] = field.split('.')
-  const person = application.people.find((candidate) => candidate.id === personId)
-  if (!person) throw new Error(`No person ${personId} in ${application.id}`)
+  const { person, detail } = personField(application, field)
 
-  return personRow(person, field, detail, application.identity.document)
+  return personRow(person, detail, application.identity.document)
 }
 
 const IDENTITY_CHECK: Record<IdentityCheck, string> = {
@@ -170,25 +132,15 @@ const IDENTITY_CHECK: Record<IdentityCheck, string> = {
 
 const identityRow: RowOf = ({ application }, field) => {
   const { identity } = application
-  const rows: Record<string, FieldRow> = {
+  const rows: Record<string, RowValue> = {
     document: {
-      field,
-      label: 'ID document',
       value: identity.document ?? NOT_GIVEN,
       note: identity.selfieAt ? `Selfie taken ${formatDate(identity.selfieAt)}` : undefined,
     },
-    check: { field, label: 'Identity check', value: IDENTITY_CHECK[identity.check], note: identity.checkProblem },
+    check: { value: IDENTITY_CHECK[identity.check], note: identity.checkProblem },
   }
 
   return rows[field]
-}
-
-const DOCUMENT_LABELS: Record<DocumentField, string> = {
-  incorporation: 'Certificate of incorporation',
-  proofOfAddress: 'Proof of address',
-  ownershipChart: 'Ownership chart',
-  bankStatement: 'Bank statement',
-  regulatoryLicence: 'Regulatory licence',
 }
 
 /** "389 KB · uploaded 18/11/26" */
@@ -200,23 +152,15 @@ const documentRow: RowOf = ({ application }, field) => {
   const document = application.documents[key]
 
   return {
-    field,
-    label: DOCUMENT_LABELS[key],
     value: document?.name ?? 'Not uploaded',
     note: document && uploadNote(document),
   }
 }
 
-const DECLARATION_LABELS: Record<string, string> = {
-  accurate: 'The information is accurate',
-  authorised: 'Authorised to apply',
-  notPoliticallyExposed: 'No one is politically exposed',
-}
-
 const declarationRow: RowOf = ({ application }, field) => {
   const confirmed: Record<string, boolean | undefined> = { ...application.declarations }
 
-  return { field, label: DECLARATION_LABELS[field], value: confirmed[field] ? 'Confirmed' : 'Not confirmed' }
+  return { value: confirmed[field] ? 'Confirmed' : 'Not confirmed' }
 }
 
 const ROW_OF: Record<SectionName, RowOf> = {
@@ -230,8 +174,12 @@ const ROW_OF: Record<SectionName, RowOf> = {
 }
 
 /** The section's fields, in the order the reviewer checks them. */
-export const sectionRows = (file: CaseFile, section: SectionName) =>
-  reviewFields(file.application, section).map((field) => ROW_OF[section](file, field))
+export const sectionRows = (file: CaseFile, section: SectionName): FieldRow[] =>
+  reviewFields(file.application, section).map((field) => ({
+    field,
+    label: fieldLabel(file.application, { section, field }),
+    ...ROW_OF[section](file, field),
+  }))
 
 /** The fields of `section` the client changed when they last resubmitted. */
 export const changesIn = (file: CaseFile, section: SectionName) =>

@@ -18,6 +18,7 @@ import { CaseHeader } from './case-header'
 import { EvidenceSheet } from './evidence-sheet'
 import { Reject } from './reject'
 import { RequestInfo } from './request-info'
+import { NotesPanel } from './notes-panel'
 import { RiskPanel } from './risk-panel'
 import { ScreeningPanel } from './screening-panel'
 import { SectionHeading } from './section-heading'
@@ -191,6 +192,7 @@ type SectionBodyProps = { file: CaseFile; me: Me; section: WorkspaceSection; loc
 function SectionBody({ file, me, section, locked }: SectionBodyProps) {
   if (section === 'screening') return <ScreeningPanel file={file} locked={locked} />
   if (section === 'risk') return <RiskPanel file={file} me={me} />
+  if (section === 'notes') return <NotesPanel file={file} you={me.name} />
 
   const client = clientSection(section)
   if (!client) throw new Error(`${section} is neither a client’s section nor a reviewer’s`)

@@ -21,6 +21,16 @@ import {
   type ApprovalRefusal,
   type RejectionRefusal,
 } from '@/domain/compliance/approval'
+import {
+  approvedEvent,
+  assignedEvent,
+  checkEvents,
+  claimedEvent,
+  hitResolvedEvent,
+  infoRequestedEvent,
+  rejectedEvent,
+  riskOverriddenEvent,
+} from '@/domain/compliance/audit'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
 import {
   flaggedRequests,
@@ -29,13 +39,14 @@ import {
   type InfoRequestRefusal,
 } from '@/domain/compliance/info-request'
 import { bySubmission, changesSinceReview, isSubmitted, queueItem, riskOf } from '@/domain/compliance/queue'
-import { checksRefusal, unknownFields, withChecks, type Refusal } from '@/domain/compliance/review'
+import { checksRefusal, unknownFields, withChecks, withVerdict, type Refusal } from '@/domain/compliance/review'
 import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
 import { hitRefusal, screened, withResolution, type HitRefusal } from '@/domain/compliance/screening'
 import { latency, route, routeWithBody } from '../http'
 import { staffOnly } from '../guards'
 import { problem } from '../responses'
 import { allApplications, published, storeApplication } from '../store/applications'
+import { allAudit, auditOf, recordAudit } from '../store/audit'
 import type { StoredApplication } from '../store/db'
 import { registeredCompany } from '../seeds/companies-house'
 import {
@@ -47,6 +58,7 @@ import {
   storeApprovals,
   storeAssignment,
   storeDecision,
+  storeNote,
   storeSentBack,
 } from '../store/reviews'
 import { currentUser, reviewers } from '../store/users'
@@ -95,9 +107,12 @@ function caseFile(application: StoredApplication): CaseFile {
     changes: changesSinceReview(shown, review),
     previous: review.previous,
     approvals: review.approvals ?? [],
+    notes: review.notes ?? [],
+    audit: auditOf(application.id),
   }
 }
 
+/** Logs what `by` did to the case at `at`, which is when the change itself was stored. */
 const CHECKS_REFUSED: Record<Refusal, { status: number; title: string }> = {
   'not yours': { status: 403, title: 'Claim this case to verify and flag it' },
   decided: { status: 409, title: 'This case is decided' },
@@ -111,14 +126,18 @@ function recordChecks(reviewer: Me, application: StoredApplication, checks: Fiel
   if (unknown.length) return problem(400, `No such field: ${unknown.join(', ')}`)
 
   storeChecks(application.id, withChecks(reviewOf(application.id).checks, checks))
+  recordAudit({ application, by: reviewer.name, at: new Date().toISOString() }, checkEvents(application, checks))
 
   return caseFile(application)
 }
 
 function claim(reviewer: Me, application: StoredApplication) {
-  const result = claimed(application, reviewer.name, new Date().toISOString())
+  const at = new Date().toISOString()
+  const result = claimed(application, reviewer.name, at)
   if (result === 'decided') return problem(409, 'This case is decided')
   if (result === 'taken') return problem(409, 'Someone has already claimed this case')
+
+  recordAudit({ application, by: reviewer.name, at: at }, [claimedEvent()])
 
   return storeCase(result)
 }
@@ -138,6 +157,7 @@ function resolveHit(reviewer: Me, application: StoredApplication, hitId: string,
 
   const resolved = { ...resolution, by: reviewer.name, at: new Date().toISOString() }
   storeScreening(application.id, withResolution(screening, hitId, resolved))
+  recordAudit({ application, by: reviewer.name, at: resolved.at }, [hitResolvedEvent(hit, resolution)])
 
   return caseFile(application)
 }
@@ -153,7 +173,10 @@ function overrideRisk(lead: Me, application: StoredApplication, override: Overri
   const refusal = overrideRefusal(lead.title, application)
   if (refusal) return problem(OVERRIDE_REFUSED[refusal].status, OVERRIDE_REFUSED[refusal].title)
 
-  storeRiskOverride(application.id, { ...override, by: lead.name, at: new Date().toISOString() })
+  const at = new Date().toISOString()
+  const replaced = riskOf(application, reviewOf(application.id))
+  storeRiskOverride(application.id, { ...override, by: lead.name, at })
+  recordAudit({ application, by: lead.name, at: at }, [riskOverriddenEvent(replaced, override)])
 
   return caseFile(application)
 }
@@ -169,9 +192,12 @@ function requestInfo(reviewer: Me, application: StoredApplication, { note }: Sen
   const refusal = infoRequestRefusal(application, reviewer.name, checks)
   if (refusal) return problem(INFO_REQUEST_REFUSED[refusal].status, INFO_REQUEST_REFUSED[refusal].title)
 
-  const changed = sentBack(application, flaggedRequests(checks), note, new Date().toISOString())
+  const at = new Date().toISOString()
+  const changed = sentBack(application, flaggedRequests(checks), note, at)
   storeApplication(application.id, () => changed)
   storeSentBack(application.id, published(application))
+
+  recordAudit({ application, by: reviewer.name, at }, [infoRequestedEvent(application, withVerdict(checks, 'Flagged'))])
 
   return caseFile(changed)
 }
@@ -199,8 +225,10 @@ function approve(me: Me, application: StoredApplication, { note }: ApproveReques
   const given = [...approvals, { note, by: approver.name, at }]
   const risk = riskOf(application, review)
 
+  const needed = approvalsNeeded(risk)
   storeApprovals(application.id, given)
-  if (given.length < approvalsNeeded(risk)) return caseFile(application)
+  recordAudit({ application, by: me.name, at: at }, [approvedEvent({ risk, given, needed })])
+  if (given.length < needed) return caseFile(application)
 
   const changed = approved(application, at)
   storeApplication(application.id, () => changed)
@@ -214,17 +242,25 @@ const REJECTION_REFUSED: Record<RejectionRefusal, { status: number; title: strin
   'sent back': SENT_BACK,
 }
 
-// ponytail: the reason and internal note are checked but not kept until the audit log (slice 3.9) records them.
-function reject(reviewer: Me, application: StoredApplication, { message: explanation }: RejectRequest) {
+function reject(reviewer: Me, application: StoredApplication, { reason, message: explanation, note }: RejectRequest) {
   const refusal = rejectionRefusal(application, reviewer.name)
   if (refusal) return problem(REJECTION_REFUSED[refusal].status, REJECTION_REFUSED[refusal].title)
 
+  const at = new Date().toISOString()
   const review = reviewOf(application.id)
-  const changed = rejected(application, explanation, new Date().toISOString())
+  const changed = rejected(application, explanation, at)
   storeApplication(application.id, () => changed)
   storeDecision(application.id, riskOf(application, review))
+  recordAudit({ application, by: reviewer.name, at: at }, [rejectedEvent(reason, note)])
 
   return caseFile(changed)
+}
+
+/** Any of the team may write on any case, decided or not: notes are for the team, never the client. */
+function addNote(writer: Me, application: StoredApplication, text: string) {
+  storeNote(application.id, { id: crypto.randomUUID(), by: writer.name, at: new Date().toISOString(), text })
+
+  return caseFile(application)
 }
 
 const isReviewer = (name: string) => reviewers().some((reviewer) => reviewer.name === name)
@@ -238,6 +274,7 @@ function assign(lead: Me, application: StoredApplication, to: string) {
   if (result === 'decided') return problem(409, 'This case is decided')
 
   storeAssignment(application.id, { by: lead.name, at })
+  recordAudit({ application, by: lead.name, at: at }, [assignedEvent(to)])
 
   return storeCase(result)
 }
@@ -300,6 +337,18 @@ export const complianceHandlers = [
     await latency()
 
     return withCase(id, (reviewer, application) => reject(reviewer, application, body))
+  }),
+
+  routeWithBody(endpoints.addNote, async ({ text }, { id }) => {
+    await latency()
+
+    return withCase(id, (writer, application) => addNote(writer, application, text))
+  }),
+
+  route(endpoints.complianceAudit, async () => {
+    await latency('critical')
+
+    return staffOnly() ?? allAudit()
   }),
 
   route(endpoints.complianceReviewers, async () => {
