@@ -13,6 +13,7 @@ export const WorkspaceSection = z.enum([
   'declarations',
   'screening',
   'risk',
+  'notes',
 ])
 export type WorkspaceSection = z.infer<typeof WorkspaceSection>
 
@@ -36,15 +37,11 @@ export const clientSection = (key: WorkspaceSection) => CLIENT_SECTIONS.find((ca
 
 type ReviewTool = { label: string; icon: LucideIcon }
 
-export type ToolSection = 'screening' | 'risk'
+export type ToolSection = 'screening' | 'risk' | 'notes'
 
 /** The reviewer's own sections (canvas CmpWorkspace, "Review"). */
 export const REVIEW_TOOLS: (ReviewTool & { key: ToolSection })[] = [
   { key: 'screening', label: 'Screening', icon: Search },
   { key: 'risk', label: 'Risk assessment', icon: Shield },
-]
-
-/** The reviewer's tools still to come, each with its slice of the console. */
-export const COMING_TOOLS: (ReviewTool & { slice: string })[] = [
-  { label: 'Notes and audit', icon: FileText, slice: '3.9' },
+  { key: 'notes', label: 'Notes and audit', icon: FileText },
 ]

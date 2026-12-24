@@ -3,6 +3,7 @@ import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import {
   endpoints,
+  type AddNoteRequest,
   type ApproveRequest,
   type CaseFile,
   type FieldCheck,
@@ -18,6 +19,7 @@ const complianceKeys = {
   all: ['compliance'],
   queue: ['compliance', 'queue'],
   reviewers: ['compliance', 'reviewers'],
+  audit: ['compliance', 'audit'],
   case: (id: string) => ['compliance', 'case', id],
   checks: (id: string) => ['compliance', 'case', id, 'checks'],
 }
@@ -26,6 +28,16 @@ export function queueQuery() {
   return queryOptions({
     queryKey: complianceKeys.queue,
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceQueue, signal),
+  })
+}
+
+/** Every action in the console, newest first (canvas CmpAudit). */
+export function auditQuery() {
+  return queryOptions({
+    queryKey: complianceKeys.audit,
+    queryFn: ({ signal }) => apiClient.get(endpoints.complianceAudit, signal),
+    // Every action anywhere adds to it, a client's included, so it's fetched afresh each time it opens.
+    staleTime: 0,
   })
 }
 
@@ -158,6 +170,14 @@ export function useApprove(appId: string) {
     mutationFn: (approval: ApproveRequest) =>
       apiClient.send(endpoints.approveApplication, approval, { params: { id: appId } }),
     meta: toastOnFailure('We couldn’t approve the application. Try again.'),
+    onSuccess: useCaseAnswer(appId),
+  })
+}
+
+export function useAddNote(appId: string) {
+  return useMutation({
+    mutationFn: (note: AddNoteRequest) => apiClient.send(endpoints.addNote, note, { params: { id: appId } }),
+    meta: toastOnFailure('We couldn’t add your note. Try again.'),
     onSuccess: useCaseAnswer(appId),
   })
 }

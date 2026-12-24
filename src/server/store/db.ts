@@ -1,17 +1,18 @@
-import type { Account, ActivityTone, Application, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
+import type { Account, ActivityTone, Application, AuditEntry, DemoHealth, DemoSettings, Entity, Me } from '@/contract'
 import type { ReviewRecord } from '@/domain/compliance/queue'
 import type { SignUpDetails } from '@/domain/account/accounts'
 import type { TrackedPerson } from '@/domain/onboarding/id-checks'
 import type { TrackedIdentity } from '@/domain/onboarding/identity'
 import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
 import { SEED_APPLICATIONS } from '../seeds/applications'
+import { SEED_AUDIT } from '../seeds/audit'
 import { SEED_REVIEWS } from '../seeds/reviews'
 import { anchoredToToday } from '../seeds/today'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 17
+const DB_VERSION = 18
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -42,6 +43,8 @@ export type Db = {
   entities: StoredEntity[]
   applications: StoredApplication[]
   reviews: StoredReview[]
+  /** Append-only: every action on every case. */
+  audit: AuditEntry[]
   activity: StoredActivity[]
   accounts: Account[]
   health: DemoHealth
@@ -66,6 +69,7 @@ function seed(): Db {
       entities: SEED_ENTITIES,
       applications: SEED_APPLICATIONS,
       reviews: SEED_REVIEWS,
+      audit: SEED_AUDIT,
       activity: SEED_ACTIVITY,
       accounts: [],
       health: { mode: 'healthy', partialService: 'fx', schedule: null },
@@ -89,7 +93,7 @@ function readStored(): Db | null {
     // profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no
     // declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed
     // seed dates, version 14 a stored risk rating in place of screening and the automatic one, version 16 live
-    // applications with no time they went live.
+    // applications with no time they went live, version 17 seeded cases with no history in the audit log.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

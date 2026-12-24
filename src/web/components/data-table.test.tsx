@@ -137,4 +137,21 @@ describe('DataTable', () => {
     // Assert
     await expectNoAxeViolations(container)
   })
+
+  it('shows only the page asked for, of the rows in sort order', () => {
+    // Act
+    render(
+      <DataTable
+        label="Payments"
+        rows={PAYMENTS}
+        columns={COLUMNS}
+        initialSort={{ column: 'amount', descending: true }}
+        minWidth={600}
+        page={{ index: 1, size: 2 }}
+      />,
+    )
+
+    // Assert
+    expect(payees()).toEqual(['Cobalt Co'])
+  })
 })

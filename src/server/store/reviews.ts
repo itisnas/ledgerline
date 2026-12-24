@@ -1,4 +1,13 @@
-import type { Application, Approval, Assignment, FieldCheck, RiskOverride, RiskRating, Screening } from '@/contract'
+import type {
+  Application,
+  Approval,
+  Assignment,
+  FieldCheck,
+  Note,
+  RiskOverride,
+  RiskRating,
+  Screening,
+} from '@/contract'
 import { newReview, withResubmission } from '@/domain/compliance/queue'
 import { read, write, type StoredReview } from './db'
 
@@ -82,6 +91,13 @@ export function storeDecision(applicationId: string, risk: RiskRating) {
 export function storeResubmission(application: Application, at: string) {
   changeReview(application.id, (review) => {
     Object.assign(review, withResubmission(review, application, at))
+  })
+}
+
+/** An internal note, after the case's earlier ones. */
+export function storeNote(applicationId: string, note: Note) {
+  changeReview(applicationId, (review) => {
+    review.notes = [...(review.notes ?? []), note]
   })
 }
 

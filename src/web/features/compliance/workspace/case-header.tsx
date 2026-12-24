@@ -8,13 +8,12 @@ import { ratingOf } from '@/domain/compliance/risk'
 import { isTrueMatch, openHits, screeningSummary } from '@/domain/compliance/screening'
 import { Button } from '@/web/components/button'
 import { StatusBadge, ToneBadge } from '@/web/components/badges'
-import { IconTip } from '@/web/components/icon-tip'
 import { formatDateTime, plural } from '@/web/lib/format'
 import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
 import { changesIn } from './field-rows'
-import { CLIENT_SECTIONS, COMING_TOOLS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from './review-sections'
+import { CLIENT_SECTIONS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from './review-sections'
 
 function InQueue({ days }: { days: number }) {
   const over = ageTone(days) === 'danger'
@@ -121,6 +120,7 @@ type ToolState = { state: string; stateClass: string }
 const TOOL_STATE: Record<ToolSection, (file: CaseFile) => ToolState> = {
   screening: (file) => ({ state: screeningSummary(file.screening), stateClass: screeningTone(file.screening) }),
   risk: (file) => ({ state: ratingOf(file.risk), stateClass: '' }),
+  notes: ({ notes }) => ({ state: notes.length ? plural(notes.length, 'note') : '', stateClass: '' }),
 }
 
 type ToolLinkProps = ToolState & {
@@ -175,15 +175,6 @@ function ReviewNav({ file, section }: ReviewNavProps) {
           {...TOOL_STATE[key](file)}
           open={key === section}
         />
-      ))}
-      {COMING_TOOLS.map(({ label, icon: Icon, slice }) => (
-        <IconTip key={label} label={`${label} arrives in slice ${slice}.`}>
-          {/* A link without an address, so it can be reached for its tip but goes nowhere yet. */}
-          <a role="link" aria-disabled="true" tabIndex={0} className="review-nav-item">
-            <Icon aria-hidden="true" className="size-4" />
-            {label}
-          </a>
-        </IconTip>
       ))}
     </nav>
   )

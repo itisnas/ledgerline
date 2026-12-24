@@ -104,6 +104,21 @@ export const SEED_REVIEWS: StoredReview[] = [
   {
     applicationId: 'kappa',
     checks: KAPPA_CHECKS,
+    // The canvas's Notes and audit section.
+    notes: [
+      {
+        id: 'note-kappa-1',
+        by: 'Owen Price',
+        at: '2026-12-10T14:05:00Z',
+        text: 'Address on the utility bill matches the application, not Companies House. Probably a recent move; worth asking.',
+      },
+      {
+        id: 'note-kappa-2',
+        by: 'Nadia Karim',
+        at: '2026-12-14T09:40:00Z',
+        text: 'Agreed. Flagging the registered address and holding the PEP hit until the DOB is checked.',
+      },
+    ],
     screening: screened(KAPPA, '2026-12-08T09:00:00Z'),
   },
   {

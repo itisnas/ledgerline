@@ -46,6 +46,11 @@ const CONSOLE_PAGES: PageLoad[] = [
     path: '/compliance/applications/kappa?section=company',
     lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
   },
+  {
+    path: '/compliance/applications/kappa?section=notes',
+    lastToArrive: (page) => page.getByRole('table', { name: 'Audit' }),
+  },
+  { path: '/compliance/audit', lastToArrive: (page) => page.getByRole('table', { name: 'Audit log' }) },
 ]
 
 /** One test per page: opened once, then reloaded with layout shift counted, so the data is as a return visit has it. */

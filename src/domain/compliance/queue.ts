@@ -4,6 +4,7 @@ import type {
   Assignment,
   FieldCheck,
   FieldRef,
+  Note,
   QueueItem,
   QueueStatus,
   RiskOverride,
@@ -31,6 +32,8 @@ export type ReviewRecord = {
   approvals?: Approval[]
   /** A decided case keeps the rating it was decided at, whatever the factors say later. */
   decidedRisk?: RiskRating
+  /** Internal, oldest first; absent until someone writes one. */
+  notes?: Note[]
 }
 
 /** Compliance's record of a case it has just received. */

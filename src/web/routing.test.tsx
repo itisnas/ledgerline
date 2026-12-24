@@ -234,12 +234,12 @@ describe('in the Compliance console', () => {
 
   it('a page that isn’t built yet says which slice brings it', async () => {
     // Act
-    startApp('/compliance/audit')
+    startApp('/compliance/screening')
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Audit log' })).toBeTruthy()
-    expect(screen.getByText('Audit log arrives in slice 3.9.')).toBeTruthy()
-    expect(await breadcrumb()).toMatch(/Compliance.*Audit log/)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Screening' })).toBeTruthy()
+    expect(screen.getByText('Screening arrives in slice 3.5.')).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/Compliance.*Screening/)
   })
 
   it('opens the queue on the view its address holds, as after a reload', async () => {
@@ -251,6 +251,17 @@ describe('in the Compliance console', () => {
     expect(await decided.findByRole('row', { name: /Nu Ventures/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: /Decided/ }).getAttribute('aria-selected')).toBe('true')
     expect(screen.getByText('3 applications')).toBeTruthy()
+  })
+
+  it('opens the audit log on the view its address holds, and drops what it can’t read', async () => {
+    // Act
+    startApp('/compliance/audit?action=%22Rejected%22&within=%22all%22&page=%22two%22')
+
+    // Assert
+    const log = within(await screen.findByRole('table', { name: 'Audit log' }))
+    expect(await log.findByRole('row', { name: /Tidewell Seafoods/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Action: Rejected' })).toBeTruthy()
+    expect(screen.getByText('1–3 of 3 entries')).toBeTruthy()
   })
 
   it('resetting the demo keeps the presenter in the console', async () => {

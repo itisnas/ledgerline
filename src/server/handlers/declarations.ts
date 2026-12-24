@@ -8,17 +8,29 @@ import {
   sectionsLeft,
   submitted,
 } from '@/domain/onboarding/applications'
+import { resubmittedEvent, submittedEvent } from '@/domain/compliance/audit'
+import { changesSinceReview } from '@/domain/compliance/queue'
 import { withEditable } from '../guards'
 import { latency, route, routeWithBody } from '../http'
 import { problem } from '../responses'
 import { saveSection } from '../store/applications'
-import { openReview, storeResubmission } from '../store/reviews'
+import { recordAudit } from '../store/audit'
+import { openReview, reviewOf, storeResubmission } from '../store/reviews'
+import { currentUser } from '../store/users'
 import type { StoredApplication } from '../store/db'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 const saveDeclarations = (application: StoredApplication, answers: DeclarationsAnswers) =>
   saveSection(application.id, (stored) => withDeclarations(stored, answers))
+
+/** The client sending the case to compliance: withEditable only lets its signed-in owner through. */
+function clientName() {
+  const client = currentUser()
+  if (!client) throw new Error('withEditable let a signed-out user through')
+
+  return client.name
+}
 
 function submit(application: StoredApplication) {
   if (!isDraft(application))
@@ -30,8 +42,10 @@ function submit(application: StoredApplication) {
   if (left.length > 0)
     return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
 
-  const sent = saveSection(application.id, (stored) => submitted(stored, new Date().toISOString()))
+  const at = new Date().toISOString()
+  const sent = saveSection(application.id, (stored) => submitted(stored, at))
   openReview(application.id)
+  recordAudit({ application, by: clientName(), at }, [submittedEvent()])
 
   return sent
 }
@@ -51,6 +65,9 @@ function resubmit(application: StoredApplication) {
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => resubmitted(stored, at))
   storeResubmission(sent, at)
+  recordAudit({ application, by: clientName(), at }, [
+    resubmittedEvent(sent, changesSinceReview(sent, reviewOf(sent.id))),
+  ])
 
   return sent
 }

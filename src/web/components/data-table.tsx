@@ -30,6 +30,9 @@ export type DataColumn<Row> = {
 
 export type DataTableSort = { column: string; descending: boolean }
 
+/** Which page of the sorted rows to show, counted from 0, and how many rows a page holds. */
+export type DataTablePage = { index: number; size: number }
+
 type DataTableProps<Row> = {
   label: string
   rows: Row[]
@@ -37,6 +40,8 @@ type DataTableProps<Row> = {
   initialSort: DataTableSort
   /** Below this the table scrolls sideways, so no cell is clipped. */
   minWidth: number
+  /** Left out, every row shows. */
+  page?: DataTablePage
 }
 
 // Natural order for every column: numbers as numbers, text without regard to case.
@@ -101,7 +106,14 @@ function HeadCell<Row extends object>({ column, sort }: { column: DataColumn<Row
 }
 
 /** A table of `rows`, one column per DataColumn; any column with a sort value sorts by it from its header. */
-export function DataTable<Row extends object>({ label, rows, columns, initialSort, minWidth }: DataTableProps<Row>) {
+export function DataTable<Row extends object>({
+  label,
+  rows,
+  columns,
+  initialSort,
+  minWidth,
+  page,
+}: DataTableProps<Row>) {
   const sortDefs = useMemo(() => sortDefsOf(columns), [columns])
 
   const table = useTable({
@@ -110,6 +122,9 @@ export function DataTable<Row extends object>({ label, rows, columns, initialSor
     data: rows,
     initialState: { sorting: [{ id: initialSort.column, desc: initialSort.descending }] },
   })
+
+  const sorted = table.getRowModel().rows
+  const shown = page ? sorted.slice(page.index * page.size, (page.index + 1) * page.size) : sorted
 
   return (
     <Table aria-label={label} className="table-fixed" style={{ minWidth }}>
@@ -122,7 +137,7 @@ export function DataTable<Row extends object>({ label, rows, columns, initialSor
         </TableRow>
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => (
+        {shown.map((row) => (
           <TableRow key={row.id}>
             {columns.map((column) => (
               <TableCell

@@ -281,3 +281,13 @@ Decided 21/12/26:
 
 - **A segmented control beside a text field is as tall as the field.** On the canvas `.seg` is 30px and `.input` 32px, so where they share a row (Entity type's "Do you hold client money?" beside the licence number) their bottoms sit 2px apart. The user asked for them aligned, so that control is 32px, its options 28px with the same 2px inset. Every other segmented control stays the canvas's 30px.
 - **Options fill their track** (`h-full`), so a track's height alone sets the control's.
+
+## Slice 3.9: notes and audit
+
+- **Every action writes to one append-only audit log,** with no way to edit or delete an entry. Each entry carries two texts: a detail for the console's Audit log ("PEP · false positive · “note”"), and a sentence for the case's own log in the workspace ("Resolved the PEP hit as a false positive"), as the canvas writes them in each place.
+- **A decision's or resolution's note is quoted in its detail,** as the canvas does for hits and risk overrides, so approvals and rejections read the same way.
+- **The seeded log is rebuilt from our own seeded cases** (their submission, claim or assignment, checks, hits, overrides, requests, resubmissions and decisions), not copied from the canvas. The canvas's rows name clients we don't seed (Pi Consulting, Chi Imports) and count 214 entries; ours count what our cases did. A case with no seeded decider (Nu Ventures) has no decision entry. Kappa's own log shows the canvas's rows, with its two flags (Proof of address and Registered address), as the seed flags both.
+- **Field names moved into the domain** (`compliance/field-names`), so the server's audit details and the workspace's rows name fields from one table.
+- **Notes are internal:** any compliance staff member can add one to any case, and the client's API never returns them.
+- **The Audit log filters live in the address,** like the queue's, so a view is linkable and survives a reload. It opens on the last 30 days, ten entries a page. Export CSV saves every entry the filters leave, not only the page, with times in full ISO form so a spreadsheet sorts them.
+- **Stored data changed shape** (notes and the audit log), so the database version is now 18 and an older one is seeded again.
