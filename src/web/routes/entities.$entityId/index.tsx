@@ -3,7 +3,7 @@ import { childrenOf, entitiesQuery, entityAccountsQuery } from '@/web/api/entiti
 import { paymentsQuery, subAccountsQuery, tradesQuery } from '@/web/features/entity/api'
 import { DashboardLoading, EntityDashboard } from '@/web/features/entity/entity-dashboard'
 
-const routeApi = getRouteApi('/e/$entityId/')
+const routeApi = getRouteApi('/entities/$entityId/')
 
 function DashboardRoute() {
   const { entityId } = routeApi.useParams()
@@ -17,7 +17,7 @@ function DashboardPending() {
   return <DashboardLoading entityId={entityId} />
 }
 
-export const Route = createFileRoute('/e/$entityId/')({
+export const Route = createFileRoute('/entities/$entityId/')({
   staticData: { title: 'Dashboard' },
   // Every panel's request starts now, not when the panel mounts; none is awaited, so the page draws at once (spec).
   loader: ({ context, params }) => {

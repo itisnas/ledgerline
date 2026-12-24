@@ -12,6 +12,7 @@ import { api, idempotent } from './http'
 import { setRandom } from './random'
 import { sendRaw, statusOf } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
+import { ACME } from '@/server/seeds/entity-ids'
 
 // Test-only endpoints to exercise the shared plumbing.
 const echo: Endpoint<{ n: number; key: string | null }, object> = {
@@ -122,7 +123,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 20, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: 21, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 
@@ -186,7 +187,7 @@ describe('health modes', () => {
 
   it('Partial outage fails only the chosen service', async () => {
     await setHealth({ mode: 'partial', partialService: 'payments' })
-    expect(await statusOf('/entities/acme/payments')).toBe(503)
+    expect(await statusOf(`/entities/${ACME}/payments`)).toBe(503)
     expect(await statusOf('/me')).toBe(200)
     expect(await apiClient.get(endpoints.health)).toMatchObject({
       status: 'degraded',
@@ -235,10 +236,10 @@ describe('health modes', () => {
   it('maps paths to services', () => {
     expect(serviceOf('/fx/quotes')).toBe('fx')
     expect(serviceOf('/payments/PAY-1/approve')).toBe('payments')
-    expect(serviceOf('/entities/acme/approvals')).toBe('payments')
+    expect(serviceOf(`/entities/${ACME}/approvals`)).toBe('payments')
     expect(serviceOf('/applications/app-1/submit')).toBe('onboarding')
     expect(serviceOf('/entities')).toBe('onboarding')
-    expect(serviceOf('/entities/acme/accounts')).toBeNull()
+    expect(serviceOf(`/entities/${ACME}/accounts`)).toBeNull()
   })
 
   it('persists the mode', async () => {
@@ -251,15 +252,15 @@ describe('health modes', () => {
 describe('demo settings', () => {
   it('stores the role in each entity, and it survives a refresh', async () => {
     // Arrange
-    const update: DemoSettingsUpdate = { role: { entityId: 'acme', role: 'Viewer' } }
+    const update: DemoSettingsUpdate = { role: { entityId: ACME, role: 'Viewer' } }
 
     // Act
     const settings = await apiClient.send(endpoints.updateDemoSettings, update)
     reloadFromStorage()
 
     // Assert
-    expect(settings.roles.acme).toBe('Viewer')
-    expect(read().demo.roles.acme).toBe('Viewer')
+    expect(settings.roles[ACME]).toBe('Viewer')
+    expect(read().demo.roles[ACME]).toBe('Viewer')
   })
 
   it('Fast time speed runs backend timers 5× faster: a scheduled outage starts after 12s and lasts 24s', async () => {
@@ -282,7 +283,7 @@ describe('demo settings', () => {
 
   it('rejects a role or time speed it doesn’t know', async () => {
     // Act
-    const badRole = await sendRaw('PUT', '/__demo/settings', { role: { entityId: 'acme', role: 'Owner' } })
+    const badRole = await sendRaw('PUT', '/__demo/settings', { role: { entityId: ACME, role: 'Owner' } })
     const badSpeed = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp' })
 
     // Assert
@@ -294,7 +295,7 @@ describe('demo settings', () => {
   it('Reset demo data reseeds the database and sets health to Healthy', async () => {
     // Arrange
     await apiClient.send(endpoints.updateDemoSettings, {
-      role: { entityId: 'acme', role: 'Viewer' },
+      role: { entityId: ACME, role: 'Viewer' },
       timeSpeed: 'fast',
     })
     await apiClient.send(endpoints.updateDemoHealth, { mode: 'down' })

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { expectNoLayoutShift, trackLayoutShift } from '../support/layout.ts'
 import { openConsole, signUpAsSam, SIGNED_OUT } from '../support/steps.ts'
+import { ACME, BETA, DELTA, KAPPA, LAMBDA, MU, NU, THETA } from '@/server/seeds/entity-ids'
 
 // Layout is the same in both themes, so these run in light only; theme paint is checked in platform/.
 
@@ -15,7 +16,7 @@ const whatHappensNext = (page: Page) => page.getByRole('region', { name: 'What h
 
 const CLIENT_PAGES: PageLoad[] = [
   {
-    path: '/e/acme',
+    path: `/entities/${ACME}`,
     lastToArrive: (page) => [
       page.getByRole('article', { name: 'Clients' }),
       page.getByRole('list', { name: 'Recent payments' }),
@@ -23,53 +24,71 @@ const CLIENT_PAGES: PageLoad[] = [
     ],
   },
   {
-    path: '/e/beta',
+    path: `/entities/${BETA}`,
     lastToArrive: (page) => [
       page.getByRole('list', { name: 'Sub-accounts' }),
       page.getByRole('list', { name: 'Recent payments' }),
       page.getByRole('list', { name: 'Recent trades' }),
     ],
   },
-  { path: '/e/theta', lastToArrive: (page) => [page.getByText('No payments yet'), page.getByText('No trades yet')] },
-  { path: '/e/delta', lastToArrive: (page) => page.getByRole('list', { name: 'Recent trades' }) },
-  { path: '/e/acme/payments', lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }) },
+  {
+    path: `/entities/${THETA}`,
+    lastToArrive: (page) => [page.getByText('No payments yet'), page.getByText('No trades yet')],
+  },
+  { path: `/entities/${DELTA}`, lastToArrive: (page) => page.getByRole('list', { name: 'Recent trades' }) },
+  {
+    path: `/entities/${ACME}/payments`,
+    lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }),
+  },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },
   { path: '/applications', lastToArrive: (page) => page.getByRole('table', { name: 'Closed' }) },
-  { path: '/onboarding/mu', lastToArrive: whatHappensNext },
-  { path: '/onboarding/kappa', lastToArrive: whatHappensNext },
-  { path: '/onboarding/lambda', lastToArrive: whatHappensNext },
-  { path: '/onboarding/nu', lastToArrive: whatHappensNext },
-  { path: '/onboarding/theta/live', lastToArrive: (page) => page.getByRole('link', { name: 'Go to dashboard' }) },
+  { path: `/onboarding/${MU}`, lastToArrive: whatHappensNext },
+  { path: `/onboarding/${KAPPA}`, lastToArrive: whatHappensNext },
+  { path: `/onboarding/${LAMBDA}`, lastToArrive: whatHappensNext },
+  { path: `/onboarding/${NU}`, lastToArrive: whatHappensNext },
   {
-    path: '/onboarding/lambda/entity-type',
+    path: `/onboarding/${THETA}/live`,
+    lastToArrive: (page) => page.getByRole('link', { name: 'Go to dashboard' }),
+  },
+  {
+    path: `/onboarding/${LAMBDA}/entity-type`,
     lastToArrive: (page) => page.getByRole('region', { name: 'Your licence' }),
   },
   {
-    path: '/onboarding/mu/company-details',
+    path: `/onboarding/${MU}/company-details`,
     lastToArrive: (page) => page.getByRole('combobox', { name: 'Country of incorporation' }),
   },
   {
-    path: '/onboarding/mu/business-profile',
+    path: `/onboarding/${MU}/business-profile`,
     lastToArrive: (page) => page.getByRole('group', { name: 'Countries you’ll pay or get paid from' }),
   },
-  { path: '/onboarding/mu/people', lastToArrive: (page) => page.getByRole('article', { name: 'Ben Adeyemi' }) },
-  { path: '/onboarding/mu/verify-identity', lastToArrive: (page) => page.getByRole('button', { name: 'Capture' }) },
   {
-    path: '/onboarding/mu/documents',
+    path: `/onboarding/${MU}/people`,
+    lastToArrive: (page) => page.getByRole('article', { name: 'Ben Adeyemi' }),
+  },
+  {
+    path: `/onboarding/${MU}/verify-identity`,
+    lastToArrive: (page) => page.getByRole('button', { name: 'Capture' }),
+  },
+  {
+    path: `/onboarding/${MU}/documents`,
     lastToArrive: (page) => page.getByRole('listitem', { name: 'Ownership chart' }),
   },
-  { path: '/onboarding/mu/review', lastToArrive: (page) => page.getByRole('article', { name: 'Documents' }) },
+  {
+    path: `/onboarding/${MU}/review`,
+    lastToArrive: (page) => page.getByRole('article', { name: 'Documents' }),
+  },
 ]
 
 const CONSOLE_PAGES: PageLoad[] = [
   { path: '/compliance', lastToArrive: (page) => page.getByText('1 field changed') },
   { path: '/compliance/applications', lastToArrive: (page) => page.getByRole('table', { name: 'All in review' }) },
   {
-    path: '/compliance/applications/kappa?section=company',
+    path: `/compliance/applications/${KAPPA}?section=company`,
     lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
   },
   {
-    path: '/compliance/applications/kappa?section=notes',
+    path: `/compliance/applications/${KAPPA}?section=notes`,
     lastToArrive: (page) => page.getByRole('table', { name: 'Audit' }),
   },
   { path: '/compliance/audit', lastToArrive: (page) => page.getByRole('table', { name: 'Audit log' }) },

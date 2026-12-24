@@ -8,6 +8,7 @@ import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
+import { ACME, KAPPA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -22,7 +23,7 @@ const breadcrumb = async () => (await screen.findByRole('navigation', { name: 'B
 describe('signed out', () => {
   it('a visitor is sent to sign in', async () => {
     // Act
-    startApp('/e/acme/payments')
+    startApp(`/entities/${ACME}/payments`)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeTruthy()
@@ -70,7 +71,7 @@ describe('as a client', () => {
     saveHealth({ mode: 'partial', partialService: 'fx', schedule: null })
 
     // Act
-    startApp('/e/acme')
+    startApp(`/entities/${ACME}`)
 
     // Assert
     // The whole app starts first, then its first health check: slower than one wait allows on CI.
@@ -85,26 +86,26 @@ describe('as a client', () => {
   it.each([
     ['/', 'Hello, Andrew.'],
     ['/applications', 'Applications'],
-    ['/onboarding/mu', 'Mu Trading'],
-    ['/onboarding/mu/entity-type', 'Entity type'],
+    [`/onboarding/${MU}`, 'Mu Trading'],
+    [`/onboarding/${MU}/entity-type`, 'Entity type'],
     ['/settings', 'Settings'],
     ['/legal', 'Legal'],
     ['/help', 'Help & Support'],
-    ['/e/acme', 'Acme Corp'],
-    ['/e/acme/accounts', 'Accounts'],
-    ['/e/acme/accounts/acc-vendors', 'Account'],
-    ['/e/acme/payments', 'Payments'],
-    ['/e/acme/payments/new', 'New payment'],
-    ['/e/acme/payments/bulk', 'Bulk payment'],
-    ['/e/acme/approvals', 'Approvals'],
-    ['/e/acme/trades', 'Trades'],
-    ['/e/acme/trades/new', 'New trade'],
-    ['/e/acme/transactions', 'Transactions'],
-    ['/e/acme/bills', 'Bills'],
-    ['/e/acme/invoices', 'Invoices'],
-    ['/e/acme/invoices/new', 'New invoice'],
-    ['/e/acme/users', 'User admin'],
-    ['/e/acme/payees', 'Payees'],
+    [`/entities/${ACME}`, 'Acme Corp'],
+    [`/entities/${ACME}/accounts`, 'Accounts'],
+    [`/entities/${ACME}/accounts/acc-vendors`, 'Account'],
+    [`/entities/${ACME}/payments`, 'Payments'],
+    [`/entities/${ACME}/payments/new`, 'New payment'],
+    [`/entities/${ACME}/payments/bulk`, 'Bulk payment'],
+    [`/entities/${ACME}/approvals`, 'Approvals'],
+    [`/entities/${ACME}/trades`, 'Trades'],
+    [`/entities/${ACME}/trades/new`, 'New trade'],
+    [`/entities/${ACME}/transactions`, 'Transactions'],
+    [`/entities/${ACME}/bills`, 'Bills'],
+    [`/entities/${ACME}/invoices`, 'Invoices'],
+    [`/entities/${ACME}/invoices/new`, 'New invoice'],
+    [`/entities/${ACME}/users`, 'User admin'],
+    [`/entities/${ACME}/payees`, 'Payees'],
   ])('%s opens inside the shell, titled %s', async (path, title) => {
     // Arrange: nothing, the address alone
 
@@ -116,7 +117,7 @@ describe('as a client', () => {
     expect(await mainNav()).toBeTruthy()
   })
 
-  it.each(['/compliance', '/compliance/applications/kappa', '/compliance/audit'])(
+  it.each(['/compliance', `/compliance/applications/${KAPPA}`, '/compliance/audit'])(
     'gets no access to the console’s %s',
     async (path) => {
       // Arrange: nothing, the address alone
@@ -129,7 +130,7 @@ describe('as a client', () => {
     },
   )
 
-  it.each(['/nope', '/e/unknown-entity/payments', '/e/mu'])(
+  it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${MU}`])(
     'finds nothing at %s, inside the shell (an application has no banking pages yet)',
     async (path) => {
       // Arrange: nothing, the address alone
@@ -145,7 +146,7 @@ describe('as a client', () => {
 
   it('the sidebar moves between pages and marks where you are', async () => {
     // Arrange
-    startApp('/e/acme')
+    startApp(`/entities/${ACME}`)
     const nav = await mainNav()
 
     // Act
@@ -161,7 +162,7 @@ describe('as a client', () => {
 
   it('an application’s overview sits under Applications', async () => {
     // Act
-    startApp('/onboarding/mu')
+    startApp(`/onboarding/${MU}`)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
@@ -172,7 +173,7 @@ describe('as a client', () => {
 
   it('an approved application’s overview is its live screen, at the entity’s level', async () => {
     // Act
-    startApp('/onboarding/theta')
+    startApp(`/onboarding/${THETA}`)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Theta Group is live' })).toBeTruthy()
@@ -181,7 +182,7 @@ describe('as a client', () => {
 
   it('an application still in onboarding has no live screen: its address opens the overview', async () => {
     // Act
-    startApp('/onboarding/mu/live')
+    startApp(`/onboarding/${MU}/live`)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
@@ -189,7 +190,7 @@ describe('as a client', () => {
 
   it('a section sits under its application', async () => {
     // Act
-    startApp('/onboarding/mu/entity-type')
+    startApp(`/onboarding/${MU}/entity-type`)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Entity type' })).toBeTruthy()

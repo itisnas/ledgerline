@@ -22,32 +22,32 @@ import { Route as AppApplicationsRouteImport } from './routes/_app/applications'
 import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppLegalRouteImport } from './routes/_app/legal'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as EEntityIdRouteImport } from './routes/e.$entityId'
+import { Route as EntitiesEntityIdRouteImport } from './routes/entities.$entityId'
 import { Route as ConsoleComplianceIndexRouteImport } from './routes/_console/compliance.index'
 import { Route as ConsoleComplianceSplatRouteImport } from './routes/_console/compliance.$'
 import { Route as ConsoleComplianceApplicationsRouteImport } from './routes/_console/compliance.applications'
 import { Route as ConsoleComplianceAuditRouteImport } from './routes/_console/compliance.audit'
 import { Route as ConsoleComplianceRequestsRouteImport } from './routes/_console/compliance.requests'
 import { Route as ConsoleComplianceScreeningRouteImport } from './routes/_console/compliance.screening'
-import { Route as EEntityIdIndexRouteImport } from './routes/e.$entityId/index'
-import { Route as EEntityIdApprovalsRouteImport } from './routes/e.$entityId/approvals'
-import { Route as EEntityIdBillsRouteImport } from './routes/e.$entityId/bills'
-import { Route as EEntityIdPayeesRouteImport } from './routes/e.$entityId/payees'
-import { Route as EEntityIdTransactionsRouteImport } from './routes/e.$entityId/transactions'
-import { Route as EEntityIdUsersRouteImport } from './routes/e.$entityId/users'
+import { Route as EntitiesEntityIdIndexRouteImport } from './routes/entities.$entityId/index'
+import { Route as EntitiesEntityIdApprovalsRouteImport } from './routes/entities.$entityId/approvals'
+import { Route as EntitiesEntityIdBillsRouteImport } from './routes/entities.$entityId/bills'
+import { Route as EntitiesEntityIdPayeesRouteImport } from './routes/entities.$entityId/payees'
+import { Route as EntitiesEntityIdTransactionsRouteImport } from './routes/entities.$entityId/transactions'
+import { Route as EntitiesEntityIdUsersRouteImport } from './routes/entities.$entityId/users'
 import { Route as AppOnboardingAppIdIndexRouteImport } from './routes/_app/onboarding.$appId.index'
 import { Route as AppOnboardingAppIdStepRouteImport } from './routes/_app/onboarding.$appId.$step'
 import { Route as AppOnboardingAppIdLiveRouteImport } from './routes/_app/onboarding.$appId.live'
 import { Route as ConsoleComplianceApplicationsAppIdRouteImport } from './routes/_console/compliance.applications_.$appId'
-import { Route as EEntityIdAccountsIndexRouteImport } from './routes/e.$entityId/accounts.index'
-import { Route as EEntityIdAccountsAccountIdRouteImport } from './routes/e.$entityId/accounts.$accountId'
-import { Route as EEntityIdInvoicesIndexRouteImport } from './routes/e.$entityId/invoices.index'
-import { Route as EEntityIdInvoicesNewRouteImport } from './routes/e.$entityId/invoices.new'
-import { Route as EEntityIdPaymentsIndexRouteImport } from './routes/e.$entityId/payments.index'
-import { Route as EEntityIdPaymentsBulkRouteImport } from './routes/e.$entityId/payments.bulk'
-import { Route as EEntityIdPaymentsNewRouteImport } from './routes/e.$entityId/payments.new'
-import { Route as EEntityIdTradesIndexRouteImport } from './routes/e.$entityId/trades.index'
-import { Route as EEntityIdTradesNewRouteImport } from './routes/e.$entityId/trades.new'
+import { Route as EntitiesEntityIdAccountsIndexRouteImport } from './routes/entities.$entityId/accounts.index'
+import { Route as EntitiesEntityIdAccountsAccountIdRouteImport } from './routes/entities.$entityId/accounts.$accountId'
+import { Route as EntitiesEntityIdInvoicesIndexRouteImport } from './routes/entities.$entityId/invoices.index'
+import { Route as EntitiesEntityIdInvoicesNewRouteImport } from './routes/entities.$entityId/invoices.new'
+import { Route as EntitiesEntityIdPaymentsIndexRouteImport } from './routes/entities.$entityId/payments.index'
+import { Route as EntitiesEntityIdPaymentsBulkRouteImport } from './routes/entities.$entityId/payments.bulk'
+import { Route as EntitiesEntityIdPaymentsNewRouteImport } from './routes/entities.$entityId/payments.new'
+import { Route as EntitiesEntityIdTradesIndexRouteImport } from './routes/entities.$entityId/trades.index'
+import { Route as EntitiesEntityIdTradesNewRouteImport } from './routes/entities.$entityId/trades.new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -112,9 +112,9 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
-const EEntityIdRoute = EEntityIdRouteImport.update({
-  id: '/e/$entityId',
-  path: '/e/$entityId',
+const EntitiesEntityIdRoute = EntitiesEntityIdRouteImport.update({
+  id: '/entities/$entityId',
+  path: '/entities/$entityId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConsoleComplianceIndexRoute = ConsoleComplianceIndexRouteImport.update({
@@ -150,35 +150,37 @@ const ConsoleComplianceScreeningRoute =
     path: '/compliance/screening',
     getParentRoute: () => ConsoleRoute,
   } as any)
-const EEntityIdIndexRoute = EEntityIdIndexRouteImport.update({
+const EntitiesEntityIdIndexRoute = EntitiesEntityIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => EEntityIdRoute,
+  getParentRoute: () => EntitiesEntityIdRoute,
 } as any)
-const EEntityIdApprovalsRoute = EEntityIdApprovalsRouteImport.update({
-  id: '/approvals',
-  path: '/approvals',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdBillsRoute = EEntityIdBillsRouteImport.update({
+const EntitiesEntityIdApprovalsRoute =
+  EntitiesEntityIdApprovalsRouteImport.update({
+    id: '/approvals',
+    path: '/approvals',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdBillsRoute = EntitiesEntityIdBillsRouteImport.update({
   id: '/bills',
   path: '/bills',
-  getParentRoute: () => EEntityIdRoute,
+  getParentRoute: () => EntitiesEntityIdRoute,
 } as any)
-const EEntityIdPayeesRoute = EEntityIdPayeesRouteImport.update({
+const EntitiesEntityIdPayeesRoute = EntitiesEntityIdPayeesRouteImport.update({
   id: '/payees',
   path: '/payees',
-  getParentRoute: () => EEntityIdRoute,
+  getParentRoute: () => EntitiesEntityIdRoute,
 } as any)
-const EEntityIdTransactionsRoute = EEntityIdTransactionsRouteImport.update({
-  id: '/transactions',
-  path: '/transactions',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdUsersRoute = EEntityIdUsersRouteImport.update({
+const EntitiesEntityIdTransactionsRoute =
+  EntitiesEntityIdTransactionsRouteImport.update({
+    id: '/transactions',
+    path: '/transactions',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdUsersRoute = EntitiesEntityIdUsersRouteImport.update({
   id: '/users',
   path: '/users',
-  getParentRoute: () => EEntityIdRoute,
+  getParentRoute: () => EntitiesEntityIdRoute,
 } as any)
 const AppOnboardingAppIdIndexRoute = AppOnboardingAppIdIndexRouteImport.update({
   id: '/onboarding/$appId/',
@@ -201,52 +203,60 @@ const ConsoleComplianceApplicationsAppIdRoute =
     path: '/compliance/applications/$appId',
     getParentRoute: () => ConsoleRoute,
   } as any)
-const EEntityIdAccountsIndexRoute = EEntityIdAccountsIndexRouteImport.update({
-  id: '/accounts/',
-  path: '/accounts/',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdAccountsAccountIdRoute =
-  EEntityIdAccountsAccountIdRouteImport.update({
+const EntitiesEntityIdAccountsIndexRoute =
+  EntitiesEntityIdAccountsIndexRouteImport.update({
+    id: '/accounts/',
+    path: '/accounts/',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdAccountsAccountIdRoute =
+  EntitiesEntityIdAccountsAccountIdRouteImport.update({
     id: '/accounts/$accountId',
     path: '/accounts/$accountId',
-    getParentRoute: () => EEntityIdRoute,
+    getParentRoute: () => EntitiesEntityIdRoute,
   } as any)
-const EEntityIdInvoicesIndexRoute = EEntityIdInvoicesIndexRouteImport.update({
-  id: '/invoices/',
-  path: '/invoices/',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdInvoicesNewRoute = EEntityIdInvoicesNewRouteImport.update({
-  id: '/invoices/new',
-  path: '/invoices/new',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdPaymentsIndexRoute = EEntityIdPaymentsIndexRouteImport.update({
-  id: '/payments/',
-  path: '/payments/',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdPaymentsBulkRoute = EEntityIdPaymentsBulkRouteImport.update({
-  id: '/payments/bulk',
-  path: '/payments/bulk',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdPaymentsNewRoute = EEntityIdPaymentsNewRouteImport.update({
-  id: '/payments/new',
-  path: '/payments/new',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdTradesIndexRoute = EEntityIdTradesIndexRouteImport.update({
-  id: '/trades/',
-  path: '/trades/',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
-const EEntityIdTradesNewRoute = EEntityIdTradesNewRouteImport.update({
-  id: '/trades/new',
-  path: '/trades/new',
-  getParentRoute: () => EEntityIdRoute,
-} as any)
+const EntitiesEntityIdInvoicesIndexRoute =
+  EntitiesEntityIdInvoicesIndexRouteImport.update({
+    id: '/invoices/',
+    path: '/invoices/',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdInvoicesNewRoute =
+  EntitiesEntityIdInvoicesNewRouteImport.update({
+    id: '/invoices/new',
+    path: '/invoices/new',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdPaymentsIndexRoute =
+  EntitiesEntityIdPaymentsIndexRouteImport.update({
+    id: '/payments/',
+    path: '/payments/',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdPaymentsBulkRoute =
+  EntitiesEntityIdPaymentsBulkRouteImport.update({
+    id: '/payments/bulk',
+    path: '/payments/bulk',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdPaymentsNewRoute =
+  EntitiesEntityIdPaymentsNewRouteImport.update({
+    id: '/payments/new',
+    path: '/payments/new',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdTradesIndexRoute =
+  EntitiesEntityIdTradesIndexRouteImport.update({
+    id: '/trades/',
+    path: '/trades/',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
+const EntitiesEntityIdTradesNewRoute =
+  EntitiesEntityIdTradesNewRouteImport.update({
+    id: '/trades/new',
+    path: '/trades/new',
+    getParentRoute: () => EntitiesEntityIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -260,32 +270,32 @@ export interface FileRoutesByFullPath {
   '/help': typeof AppHelpRoute
   '/legal': typeof AppLegalRoute
   '/settings': typeof AppSettingsRoute
-  '/e/$entityId': typeof EEntityIdRouteWithChildren
+  '/entities/$entityId': typeof EntitiesEntityIdRouteWithChildren
   '/compliance/$': typeof ConsoleComplianceSplatRoute
   '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/compliance/requests': typeof ConsoleComplianceRequestsRoute
   '/compliance/screening': typeof ConsoleComplianceScreeningRoute
-  '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
-  '/e/$entityId/bills': typeof EEntityIdBillsRoute
-  '/e/$entityId/payees': typeof EEntityIdPayeesRoute
-  '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
-  '/e/$entityId/users': typeof EEntityIdUsersRoute
+  '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
+  '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
+  '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
+  '/entities/$entityId/transactions': typeof EntitiesEntityIdTransactionsRoute
+  '/entities/$entityId/users': typeof EntitiesEntityIdUsersRoute
   '/compliance/': typeof ConsoleComplianceIndexRoute
-  '/e/$entityId/': typeof EEntityIdIndexRoute
+  '/entities/$entityId/': typeof EntitiesEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
   '/compliance/applications/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
-  '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
-  '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
-  '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
-  '/e/$entityId/payments/new': typeof EEntityIdPaymentsNewRoute
-  '/e/$entityId/trades/new': typeof EEntityIdTradesNewRoute
+  '/entities/$entityId/accounts/$accountId': typeof EntitiesEntityIdAccountsAccountIdRoute
+  '/entities/$entityId/invoices/new': typeof EntitiesEntityIdInvoicesNewRoute
+  '/entities/$entityId/payments/bulk': typeof EntitiesEntityIdPaymentsBulkRoute
+  '/entities/$entityId/payments/new': typeof EntitiesEntityIdPaymentsNewRoute
+  '/entities/$entityId/trades/new': typeof EntitiesEntityIdTradesNewRoute
   '/onboarding/$appId/': typeof AppOnboardingAppIdIndexRoute
-  '/e/$entityId/accounts/': typeof EEntityIdAccountsIndexRoute
-  '/e/$entityId/invoices/': typeof EEntityIdInvoicesIndexRoute
-  '/e/$entityId/payments/': typeof EEntityIdPaymentsIndexRoute
-  '/e/$entityId/trades/': typeof EEntityIdTradesIndexRoute
+  '/entities/$entityId/accounts/': typeof EntitiesEntityIdAccountsIndexRoute
+  '/entities/$entityId/invoices/': typeof EntitiesEntityIdInvoicesIndexRoute
+  '/entities/$entityId/payments/': typeof EntitiesEntityIdPaymentsIndexRoute
+  '/entities/$entityId/trades/': typeof EntitiesEntityIdTradesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -304,26 +314,26 @@ export interface FileRoutesByTo {
   '/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/compliance/requests': typeof ConsoleComplianceRequestsRoute
   '/compliance/screening': typeof ConsoleComplianceScreeningRoute
-  '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
-  '/e/$entityId/bills': typeof EEntityIdBillsRoute
-  '/e/$entityId/payees': typeof EEntityIdPayeesRoute
-  '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
-  '/e/$entityId/users': typeof EEntityIdUsersRoute
+  '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
+  '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
+  '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
+  '/entities/$entityId/transactions': typeof EntitiesEntityIdTransactionsRoute
+  '/entities/$entityId/users': typeof EntitiesEntityIdUsersRoute
   '/compliance': typeof ConsoleComplianceIndexRoute
-  '/e/$entityId': typeof EEntityIdIndexRoute
+  '/entities/$entityId': typeof EntitiesEntityIdIndexRoute
   '/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
   '/compliance/applications/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
-  '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
-  '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
-  '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
-  '/e/$entityId/payments/new': typeof EEntityIdPaymentsNewRoute
-  '/e/$entityId/trades/new': typeof EEntityIdTradesNewRoute
+  '/entities/$entityId/accounts/$accountId': typeof EntitiesEntityIdAccountsAccountIdRoute
+  '/entities/$entityId/invoices/new': typeof EntitiesEntityIdInvoicesNewRoute
+  '/entities/$entityId/payments/bulk': typeof EntitiesEntityIdPaymentsBulkRoute
+  '/entities/$entityId/payments/new': typeof EntitiesEntityIdPaymentsNewRoute
+  '/entities/$entityId/trades/new': typeof EntitiesEntityIdTradesNewRoute
   '/onboarding/$appId': typeof AppOnboardingAppIdIndexRoute
-  '/e/$entityId/accounts': typeof EEntityIdAccountsIndexRoute
-  '/e/$entityId/invoices': typeof EEntityIdInvoicesIndexRoute
-  '/e/$entityId/payments': typeof EEntityIdPaymentsIndexRoute
-  '/e/$entityId/trades': typeof EEntityIdTradesIndexRoute
+  '/entities/$entityId/accounts': typeof EntitiesEntityIdAccountsIndexRoute
+  '/entities/$entityId/invoices': typeof EntitiesEntityIdInvoicesIndexRoute
+  '/entities/$entityId/payments': typeof EntitiesEntityIdPaymentsIndexRoute
+  '/entities/$entityId/trades': typeof EntitiesEntityIdTradesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -339,33 +349,33 @@ export interface FileRoutesById {
   '/_app/help': typeof AppHelpRoute
   '/_app/legal': typeof AppLegalRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/e/$entityId': typeof EEntityIdRouteWithChildren
+  '/entities/$entityId': typeof EntitiesEntityIdRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_console/compliance/$': typeof ConsoleComplianceSplatRoute
   '/_console/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/_console/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/_console/compliance/requests': typeof ConsoleComplianceRequestsRoute
   '/_console/compliance/screening': typeof ConsoleComplianceScreeningRoute
-  '/e/$entityId/approvals': typeof EEntityIdApprovalsRoute
-  '/e/$entityId/bills': typeof EEntityIdBillsRoute
-  '/e/$entityId/payees': typeof EEntityIdPayeesRoute
-  '/e/$entityId/transactions': typeof EEntityIdTransactionsRoute
-  '/e/$entityId/users': typeof EEntityIdUsersRoute
+  '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
+  '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
+  '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
+  '/entities/$entityId/transactions': typeof EntitiesEntityIdTransactionsRoute
+  '/entities/$entityId/users': typeof EntitiesEntityIdUsersRoute
   '/_console/compliance/': typeof ConsoleComplianceIndexRoute
-  '/e/$entityId/': typeof EEntityIdIndexRoute
+  '/entities/$entityId/': typeof EntitiesEntityIdIndexRoute
   '/_app/onboarding/$appId/$step': typeof AppOnboardingAppIdStepRoute
   '/_app/onboarding/$appId/live': typeof AppOnboardingAppIdLiveRoute
   '/_console/compliance/applications_/$appId': typeof ConsoleComplianceApplicationsAppIdRoute
-  '/e/$entityId/accounts/$accountId': typeof EEntityIdAccountsAccountIdRoute
-  '/e/$entityId/invoices/new': typeof EEntityIdInvoicesNewRoute
-  '/e/$entityId/payments/bulk': typeof EEntityIdPaymentsBulkRoute
-  '/e/$entityId/payments/new': typeof EEntityIdPaymentsNewRoute
-  '/e/$entityId/trades/new': typeof EEntityIdTradesNewRoute
+  '/entities/$entityId/accounts/$accountId': typeof EntitiesEntityIdAccountsAccountIdRoute
+  '/entities/$entityId/invoices/new': typeof EntitiesEntityIdInvoicesNewRoute
+  '/entities/$entityId/payments/bulk': typeof EntitiesEntityIdPaymentsBulkRoute
+  '/entities/$entityId/payments/new': typeof EntitiesEntityIdPaymentsNewRoute
+  '/entities/$entityId/trades/new': typeof EntitiesEntityIdTradesNewRoute
   '/_app/onboarding/$appId/': typeof AppOnboardingAppIdIndexRoute
-  '/e/$entityId/accounts/': typeof EEntityIdAccountsIndexRoute
-  '/e/$entityId/invoices/': typeof EEntityIdInvoicesIndexRoute
-  '/e/$entityId/payments/': typeof EEntityIdPaymentsIndexRoute
-  '/e/$entityId/trades/': typeof EEntityIdTradesIndexRoute
+  '/entities/$entityId/accounts/': typeof EntitiesEntityIdAccountsIndexRoute
+  '/entities/$entityId/invoices/': typeof EntitiesEntityIdInvoicesIndexRoute
+  '/entities/$entityId/payments/': typeof EntitiesEntityIdPaymentsIndexRoute
+  '/entities/$entityId/trades/': typeof EntitiesEntityIdTradesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -381,32 +391,32 @@ export interface FileRouteTypes {
     | '/help'
     | '/legal'
     | '/settings'
-    | '/e/$entityId'
+    | '/entities/$entityId'
     | '/compliance/$'
     | '/compliance/applications'
     | '/compliance/audit'
     | '/compliance/requests'
     | '/compliance/screening'
-    | '/e/$entityId/approvals'
-    | '/e/$entityId/bills'
-    | '/e/$entityId/payees'
-    | '/e/$entityId/transactions'
-    | '/e/$entityId/users'
+    | '/entities/$entityId/approvals'
+    | '/entities/$entityId/bills'
+    | '/entities/$entityId/payees'
+    | '/entities/$entityId/transactions'
+    | '/entities/$entityId/users'
     | '/compliance/'
-    | '/e/$entityId/'
+    | '/entities/$entityId/'
     | '/onboarding/$appId/$step'
     | '/onboarding/$appId/live'
     | '/compliance/applications/$appId'
-    | '/e/$entityId/accounts/$accountId'
-    | '/e/$entityId/invoices/new'
-    | '/e/$entityId/payments/bulk'
-    | '/e/$entityId/payments/new'
-    | '/e/$entityId/trades/new'
+    | '/entities/$entityId/accounts/$accountId'
+    | '/entities/$entityId/invoices/new'
+    | '/entities/$entityId/payments/bulk'
+    | '/entities/$entityId/payments/new'
+    | '/entities/$entityId/trades/new'
     | '/onboarding/$appId/'
-    | '/e/$entityId/accounts/'
-    | '/e/$entityId/invoices/'
-    | '/e/$entityId/payments/'
-    | '/e/$entityId/trades/'
+    | '/entities/$entityId/accounts/'
+    | '/entities/$entityId/invoices/'
+    | '/entities/$entityId/payments/'
+    | '/entities/$entityId/trades/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -425,26 +435,26 @@ export interface FileRouteTypes {
     | '/compliance/audit'
     | '/compliance/requests'
     | '/compliance/screening'
-    | '/e/$entityId/approvals'
-    | '/e/$entityId/bills'
-    | '/e/$entityId/payees'
-    | '/e/$entityId/transactions'
-    | '/e/$entityId/users'
+    | '/entities/$entityId/approvals'
+    | '/entities/$entityId/bills'
+    | '/entities/$entityId/payees'
+    | '/entities/$entityId/transactions'
+    | '/entities/$entityId/users'
     | '/compliance'
-    | '/e/$entityId'
+    | '/entities/$entityId'
     | '/onboarding/$appId/$step'
     | '/onboarding/$appId/live'
     | '/compliance/applications/$appId'
-    | '/e/$entityId/accounts/$accountId'
-    | '/e/$entityId/invoices/new'
-    | '/e/$entityId/payments/bulk'
-    | '/e/$entityId/payments/new'
-    | '/e/$entityId/trades/new'
+    | '/entities/$entityId/accounts/$accountId'
+    | '/entities/$entityId/invoices/new'
+    | '/entities/$entityId/payments/bulk'
+    | '/entities/$entityId/payments/new'
+    | '/entities/$entityId/trades/new'
     | '/onboarding/$appId'
-    | '/e/$entityId/accounts'
-    | '/e/$entityId/invoices'
-    | '/e/$entityId/payments'
-    | '/e/$entityId/trades'
+    | '/entities/$entityId/accounts'
+    | '/entities/$entityId/invoices'
+    | '/entities/$entityId/payments'
+    | '/entities/$entityId/trades'
   id:
     | '__root__'
     | '/_app'
@@ -459,33 +469,33 @@ export interface FileRouteTypes {
     | '/_app/help'
     | '/_app/legal'
     | '/_app/settings'
-    | '/e/$entityId'
+    | '/entities/$entityId'
     | '/_app/'
     | '/_console/compliance/$'
     | '/_console/compliance/applications'
     | '/_console/compliance/audit'
     | '/_console/compliance/requests'
     | '/_console/compliance/screening'
-    | '/e/$entityId/approvals'
-    | '/e/$entityId/bills'
-    | '/e/$entityId/payees'
-    | '/e/$entityId/transactions'
-    | '/e/$entityId/users'
+    | '/entities/$entityId/approvals'
+    | '/entities/$entityId/bills'
+    | '/entities/$entityId/payees'
+    | '/entities/$entityId/transactions'
+    | '/entities/$entityId/users'
     | '/_console/compliance/'
-    | '/e/$entityId/'
+    | '/entities/$entityId/'
     | '/_app/onboarding/$appId/$step'
     | '/_app/onboarding/$appId/live'
     | '/_console/compliance/applications_/$appId'
-    | '/e/$entityId/accounts/$accountId'
-    | '/e/$entityId/invoices/new'
-    | '/e/$entityId/payments/bulk'
-    | '/e/$entityId/payments/new'
-    | '/e/$entityId/trades/new'
+    | '/entities/$entityId/accounts/$accountId'
+    | '/entities/$entityId/invoices/new'
+    | '/entities/$entityId/payments/bulk'
+    | '/entities/$entityId/payments/new'
+    | '/entities/$entityId/trades/new'
     | '/_app/onboarding/$appId/'
-    | '/e/$entityId/accounts/'
-    | '/e/$entityId/invoices/'
-    | '/e/$entityId/payments/'
-    | '/e/$entityId/trades/'
+    | '/entities/$entityId/accounts/'
+    | '/entities/$entityId/invoices/'
+    | '/entities/$entityId/payments/'
+    | '/entities/$entityId/trades/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -497,7 +507,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
-  EEntityIdRoute: typeof EEntityIdRouteWithChildren
+  EntitiesEntityIdRoute: typeof EntitiesEntityIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -593,11 +603,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/e/$entityId': {
-      id: '/e/$entityId'
-      path: '/e/$entityId'
-      fullPath: '/e/$entityId'
-      preLoaderRoute: typeof EEntityIdRouteImport
+    '/entities/$entityId': {
+      id: '/entities/$entityId'
+      path: '/entities/$entityId'
+      fullPath: '/entities/$entityId'
+      preLoaderRoute: typeof EntitiesEntityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_console/compliance/': {
@@ -642,47 +652,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleComplianceScreeningRouteImport
       parentRoute: typeof ConsoleRoute
     }
-    '/e/$entityId/': {
-      id: '/e/$entityId/'
+    '/entities/$entityId/': {
+      id: '/entities/$entityId/'
       path: '/'
-      fullPath: '/e/$entityId/'
-      preLoaderRoute: typeof EEntityIdIndexRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/'
+      preLoaderRoute: typeof EntitiesEntityIdIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/approvals': {
-      id: '/e/$entityId/approvals'
+    '/entities/$entityId/approvals': {
+      id: '/entities/$entityId/approvals'
       path: '/approvals'
-      fullPath: '/e/$entityId/approvals'
-      preLoaderRoute: typeof EEntityIdApprovalsRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/approvals'
+      preLoaderRoute: typeof EntitiesEntityIdApprovalsRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/bills': {
-      id: '/e/$entityId/bills'
+    '/entities/$entityId/bills': {
+      id: '/entities/$entityId/bills'
       path: '/bills'
-      fullPath: '/e/$entityId/bills'
-      preLoaderRoute: typeof EEntityIdBillsRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/bills'
+      preLoaderRoute: typeof EntitiesEntityIdBillsRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/payees': {
-      id: '/e/$entityId/payees'
+    '/entities/$entityId/payees': {
+      id: '/entities/$entityId/payees'
       path: '/payees'
-      fullPath: '/e/$entityId/payees'
-      preLoaderRoute: typeof EEntityIdPayeesRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/payees'
+      preLoaderRoute: typeof EntitiesEntityIdPayeesRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/transactions': {
-      id: '/e/$entityId/transactions'
+    '/entities/$entityId/transactions': {
+      id: '/entities/$entityId/transactions'
       path: '/transactions'
-      fullPath: '/e/$entityId/transactions'
-      preLoaderRoute: typeof EEntityIdTransactionsRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/transactions'
+      preLoaderRoute: typeof EntitiesEntityIdTransactionsRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/users': {
-      id: '/e/$entityId/users'
+    '/entities/$entityId/users': {
+      id: '/entities/$entityId/users'
       path: '/users'
-      fullPath: '/e/$entityId/users'
-      preLoaderRoute: typeof EEntityIdUsersRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/users'
+      preLoaderRoute: typeof EntitiesEntityIdUsersRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
     '/_app/onboarding/$appId/': {
       id: '/_app/onboarding/$appId/'
@@ -712,68 +722,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleComplianceApplicationsAppIdRouteImport
       parentRoute: typeof ConsoleRoute
     }
-    '/e/$entityId/accounts/': {
-      id: '/e/$entityId/accounts/'
+    '/entities/$entityId/accounts/': {
+      id: '/entities/$entityId/accounts/'
       path: '/accounts'
-      fullPath: '/e/$entityId/accounts/'
-      preLoaderRoute: typeof EEntityIdAccountsIndexRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/accounts/'
+      preLoaderRoute: typeof EntitiesEntityIdAccountsIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/accounts/$accountId': {
-      id: '/e/$entityId/accounts/$accountId'
+    '/entities/$entityId/accounts/$accountId': {
+      id: '/entities/$entityId/accounts/$accountId'
       path: '/accounts/$accountId'
-      fullPath: '/e/$entityId/accounts/$accountId'
-      preLoaderRoute: typeof EEntityIdAccountsAccountIdRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/accounts/$accountId'
+      preLoaderRoute: typeof EntitiesEntityIdAccountsAccountIdRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/invoices/': {
-      id: '/e/$entityId/invoices/'
+    '/entities/$entityId/invoices/': {
+      id: '/entities/$entityId/invoices/'
       path: '/invoices'
-      fullPath: '/e/$entityId/invoices/'
-      preLoaderRoute: typeof EEntityIdInvoicesIndexRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/invoices/'
+      preLoaderRoute: typeof EntitiesEntityIdInvoicesIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/invoices/new': {
-      id: '/e/$entityId/invoices/new'
+    '/entities/$entityId/invoices/new': {
+      id: '/entities/$entityId/invoices/new'
       path: '/invoices/new'
-      fullPath: '/e/$entityId/invoices/new'
-      preLoaderRoute: typeof EEntityIdInvoicesNewRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/invoices/new'
+      preLoaderRoute: typeof EntitiesEntityIdInvoicesNewRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/payments/': {
-      id: '/e/$entityId/payments/'
+    '/entities/$entityId/payments/': {
+      id: '/entities/$entityId/payments/'
       path: '/payments'
-      fullPath: '/e/$entityId/payments/'
-      preLoaderRoute: typeof EEntityIdPaymentsIndexRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/payments/'
+      preLoaderRoute: typeof EntitiesEntityIdPaymentsIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/payments/bulk': {
-      id: '/e/$entityId/payments/bulk'
+    '/entities/$entityId/payments/bulk': {
+      id: '/entities/$entityId/payments/bulk'
       path: '/payments/bulk'
-      fullPath: '/e/$entityId/payments/bulk'
-      preLoaderRoute: typeof EEntityIdPaymentsBulkRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/payments/bulk'
+      preLoaderRoute: typeof EntitiesEntityIdPaymentsBulkRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/payments/new': {
-      id: '/e/$entityId/payments/new'
+    '/entities/$entityId/payments/new': {
+      id: '/entities/$entityId/payments/new'
       path: '/payments/new'
-      fullPath: '/e/$entityId/payments/new'
-      preLoaderRoute: typeof EEntityIdPaymentsNewRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/payments/new'
+      preLoaderRoute: typeof EntitiesEntityIdPaymentsNewRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/trades/': {
-      id: '/e/$entityId/trades/'
+    '/entities/$entityId/trades/': {
+      id: '/entities/$entityId/trades/'
       path: '/trades'
-      fullPath: '/e/$entityId/trades/'
-      preLoaderRoute: typeof EEntityIdTradesIndexRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/trades/'
+      preLoaderRoute: typeof EntitiesEntityIdTradesIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
-    '/e/$entityId/trades/new': {
-      id: '/e/$entityId/trades/new'
+    '/entities/$entityId/trades/new': {
+      id: '/entities/$entityId/trades/new'
       path: '/trades/new'
-      fullPath: '/e/$entityId/trades/new'
-      preLoaderRoute: typeof EEntityIdTradesNewRouteImport
-      parentRoute: typeof EEntityIdRoute
+      fullPath: '/entities/$entityId/trades/new'
+      preLoaderRoute: typeof EntitiesEntityIdTradesNewRouteImport
+      parentRoute: typeof EntitiesEntityIdRoute
     }
   }
 }
@@ -826,45 +836,45 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
 const ConsoleRouteWithChildren =
   ConsoleRoute._addFileChildren(ConsoleRouteChildren)
 
-interface EEntityIdRouteChildren {
-  EEntityIdApprovalsRoute: typeof EEntityIdApprovalsRoute
-  EEntityIdBillsRoute: typeof EEntityIdBillsRoute
-  EEntityIdPayeesRoute: typeof EEntityIdPayeesRoute
-  EEntityIdTransactionsRoute: typeof EEntityIdTransactionsRoute
-  EEntityIdUsersRoute: typeof EEntityIdUsersRoute
-  EEntityIdIndexRoute: typeof EEntityIdIndexRoute
-  EEntityIdAccountsAccountIdRoute: typeof EEntityIdAccountsAccountIdRoute
-  EEntityIdInvoicesNewRoute: typeof EEntityIdInvoicesNewRoute
-  EEntityIdPaymentsBulkRoute: typeof EEntityIdPaymentsBulkRoute
-  EEntityIdPaymentsNewRoute: typeof EEntityIdPaymentsNewRoute
-  EEntityIdTradesNewRoute: typeof EEntityIdTradesNewRoute
-  EEntityIdAccountsIndexRoute: typeof EEntityIdAccountsIndexRoute
-  EEntityIdInvoicesIndexRoute: typeof EEntityIdInvoicesIndexRoute
-  EEntityIdPaymentsIndexRoute: typeof EEntityIdPaymentsIndexRoute
-  EEntityIdTradesIndexRoute: typeof EEntityIdTradesIndexRoute
+interface EntitiesEntityIdRouteChildren {
+  EntitiesEntityIdApprovalsRoute: typeof EntitiesEntityIdApprovalsRoute
+  EntitiesEntityIdBillsRoute: typeof EntitiesEntityIdBillsRoute
+  EntitiesEntityIdPayeesRoute: typeof EntitiesEntityIdPayeesRoute
+  EntitiesEntityIdTransactionsRoute: typeof EntitiesEntityIdTransactionsRoute
+  EntitiesEntityIdUsersRoute: typeof EntitiesEntityIdUsersRoute
+  EntitiesEntityIdIndexRoute: typeof EntitiesEntityIdIndexRoute
+  EntitiesEntityIdAccountsAccountIdRoute: typeof EntitiesEntityIdAccountsAccountIdRoute
+  EntitiesEntityIdInvoicesNewRoute: typeof EntitiesEntityIdInvoicesNewRoute
+  EntitiesEntityIdPaymentsBulkRoute: typeof EntitiesEntityIdPaymentsBulkRoute
+  EntitiesEntityIdPaymentsNewRoute: typeof EntitiesEntityIdPaymentsNewRoute
+  EntitiesEntityIdTradesNewRoute: typeof EntitiesEntityIdTradesNewRoute
+  EntitiesEntityIdAccountsIndexRoute: typeof EntitiesEntityIdAccountsIndexRoute
+  EntitiesEntityIdInvoicesIndexRoute: typeof EntitiesEntityIdInvoicesIndexRoute
+  EntitiesEntityIdPaymentsIndexRoute: typeof EntitiesEntityIdPaymentsIndexRoute
+  EntitiesEntityIdTradesIndexRoute: typeof EntitiesEntityIdTradesIndexRoute
 }
 
-const EEntityIdRouteChildren: EEntityIdRouteChildren = {
-  EEntityIdApprovalsRoute: EEntityIdApprovalsRoute,
-  EEntityIdBillsRoute: EEntityIdBillsRoute,
-  EEntityIdPayeesRoute: EEntityIdPayeesRoute,
-  EEntityIdTransactionsRoute: EEntityIdTransactionsRoute,
-  EEntityIdUsersRoute: EEntityIdUsersRoute,
-  EEntityIdIndexRoute: EEntityIdIndexRoute,
-  EEntityIdAccountsAccountIdRoute: EEntityIdAccountsAccountIdRoute,
-  EEntityIdInvoicesNewRoute: EEntityIdInvoicesNewRoute,
-  EEntityIdPaymentsBulkRoute: EEntityIdPaymentsBulkRoute,
-  EEntityIdPaymentsNewRoute: EEntityIdPaymentsNewRoute,
-  EEntityIdTradesNewRoute: EEntityIdTradesNewRoute,
-  EEntityIdAccountsIndexRoute: EEntityIdAccountsIndexRoute,
-  EEntityIdInvoicesIndexRoute: EEntityIdInvoicesIndexRoute,
-  EEntityIdPaymentsIndexRoute: EEntityIdPaymentsIndexRoute,
-  EEntityIdTradesIndexRoute: EEntityIdTradesIndexRoute,
+const EntitiesEntityIdRouteChildren: EntitiesEntityIdRouteChildren = {
+  EntitiesEntityIdApprovalsRoute: EntitiesEntityIdApprovalsRoute,
+  EntitiesEntityIdBillsRoute: EntitiesEntityIdBillsRoute,
+  EntitiesEntityIdPayeesRoute: EntitiesEntityIdPayeesRoute,
+  EntitiesEntityIdTransactionsRoute: EntitiesEntityIdTransactionsRoute,
+  EntitiesEntityIdUsersRoute: EntitiesEntityIdUsersRoute,
+  EntitiesEntityIdIndexRoute: EntitiesEntityIdIndexRoute,
+  EntitiesEntityIdAccountsAccountIdRoute:
+    EntitiesEntityIdAccountsAccountIdRoute,
+  EntitiesEntityIdInvoicesNewRoute: EntitiesEntityIdInvoicesNewRoute,
+  EntitiesEntityIdPaymentsBulkRoute: EntitiesEntityIdPaymentsBulkRoute,
+  EntitiesEntityIdPaymentsNewRoute: EntitiesEntityIdPaymentsNewRoute,
+  EntitiesEntityIdTradesNewRoute: EntitiesEntityIdTradesNewRoute,
+  EntitiesEntityIdAccountsIndexRoute: EntitiesEntityIdAccountsIndexRoute,
+  EntitiesEntityIdInvoicesIndexRoute: EntitiesEntityIdInvoicesIndexRoute,
+  EntitiesEntityIdPaymentsIndexRoute: EntitiesEntityIdPaymentsIndexRoute,
+  EntitiesEntityIdTradesIndexRoute: EntitiesEntityIdTradesIndexRoute,
 }
 
-const EEntityIdRouteWithChildren = EEntityIdRoute._addFileChildren(
-  EEntityIdRouteChildren,
-)
+const EntitiesEntityIdRouteWithChildren =
+  EntitiesEntityIdRoute._addFileChildren(EntitiesEntityIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
@@ -875,7 +885,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   VerifyEmailRoute: VerifyEmailRoute,
-  EEntityIdRoute: EEntityIdRouteWithChildren,
+  EntitiesEntityIdRoute: EntitiesEntityIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

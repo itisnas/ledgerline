@@ -19,6 +19,7 @@ import { apiClient } from '@/web/api/client'
 import { Toaster } from '@/web/components/toaster'
 import { WorkspacePage } from './workspace-page'
 import type { WorkspaceSection } from './review-sections'
+import { KAPPA, LAMBDA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -34,7 +35,7 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-const renderCase = (appId = 'kappa', section: WorkspaceSection = 'company') =>
+const renderCase = (appId = KAPPA, section: WorkspaceSection = 'company') =>
   renderApp(<WorkspacePage appId={appId} section={section} />)
 
 const fields = async () => within(await screen.findByRole('list', { name: 'Fields' }))
@@ -151,7 +152,7 @@ describe('Review workspace', () => {
     )
     renderApp(
       <>
-        <WorkspacePage appId="kappa" section="company" />
+        <WorkspacePage appId={KAPPA} section="company" />
         <Toaster />
       </>,
     )
@@ -202,7 +203,7 @@ describe('Review workspace', () => {
     server.use(http.post(api('/compliance/applications/:id/checks'), () => unavailable('Service unavailable')))
     renderApp(
       <>
-        <WorkspacePage appId="kappa" section="company" />
+        <WorkspacePage appId={KAPPA} section="company" />
         <Toaster />
       </>,
     )
@@ -292,7 +293,7 @@ describe('Screening', () => {
 
   /** Opens Kappa's PEP hit, as a reviewer would from Screening. */
   async function openHit() {
-    renderCase('kappa', 'screening')
+    renderCase(KAPPA, 'screening')
     await userEvent.click(await screen.findByRole('button', { name: 'Review PEP hit' }))
 
     return within(await screen.findByRole('dialog', { name: 'PEP hit' }))
@@ -308,7 +309,7 @@ describe('Screening', () => {
 
   it('lists the open hit, then who each list cleared', async () => {
     // Act
-    renderCase('kappa', 'screening')
+    renderCase(KAPPA, 'screening')
 
     // Assert
     const list = await results()
@@ -393,7 +394,7 @@ describe('Screening', () => {
 describe('Risk assessment', () => {
   it('shows the automatic rating, its score and the factors that made it', async () => {
     // Act
-    renderCase('kappa', 'risk')
+    renderCase(KAPPA, 'risk')
 
     // Assert
     const factors = within(await screen.findByRole('table', { name: 'Risk factors' }))
@@ -408,7 +409,7 @@ describe('Risk assessment', () => {
 
   it('has no accessibility violations', async () => {
     // Arrange
-    const { container } = renderCase('kappa', 'risk')
+    const { container } = renderCase(KAPPA, 'risk')
     await screen.findByRole('table', { name: 'Risk factors' })
 
     // Act, Assert
@@ -417,7 +418,7 @@ describe('Risk assessment', () => {
 
   it('lets a lead override the rating with a reason', async () => {
     // Arrange
-    renderCase('kappa', 'risk')
+    renderCase(KAPPA, 'risk')
     await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
 
     // Act
@@ -432,7 +433,7 @@ describe('Risk assessment', () => {
 
   it('asks for a reason before overriding', async () => {
     // Arrange
-    renderCase('kappa', 'risk')
+    renderCase(KAPPA, 'risk')
     await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
 
     // Act
@@ -472,11 +473,11 @@ describe('Decision bar', () => {
 
   it('says a true sanctions match blocks approval', async () => {
     // Arrange
-    storeScreening('kappa', {
+    storeScreening(KAPPA, {
       ranAt: '2026-12-08T09:00:00Z',
       hits: [
         {
-          id: 'kappa-sanctions',
+          id: `${KAPPA}-sanctions`,
           list: 'Sanctions',
           personId: 'andrew',
           similarity: 97,
@@ -571,7 +572,7 @@ describe('Approve', () => {
 
   /** Opens the Approve dialog on Kappa with nothing left, as Nadia would from the decision bar. */
   async function openApprove() {
-    await finishReview('kappa')
+    await finishReview(KAPPA)
     renderCase()
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }))
 
@@ -633,10 +634,10 @@ describe('Approve', () => {
 
   /** Kappa with nothing left but Website, whose save waits until released, as Nadia sees it. */
   async function holdLastCheck() {
-    const { application } = await apiClient.get(endpoints.complianceCase, undefined, { id: 'kappa' })
+    const { application } = await apiClient.get(endpoints.complianceCase, undefined, { id: KAPPA })
     const allButWebsite = everyFieldVerified(application).filter((check) => check.field !== 'website')
-    await apiClient.send(endpoints.checkFields, { checks: allButWebsite }, { params: { id: 'kappa' } })
-    await apiClient.send(endpoints.resolveHit, FALSE_POSITIVE, { params: { id: 'kappa-pep' } })
+    await apiClient.send(endpoints.checkFields, { checks: allButWebsite }, { params: { id: KAPPA } })
+    await apiClient.send(endpoints.resolveHit, FALSE_POSITIVE, { params: { id: `${KAPPA}-pep` } })
     const release = signal()
     server.use(
       http.post(api('/compliance/applications/:id/checks'), async () => {
@@ -776,12 +777,12 @@ describe('A resubmitted case', () => {
   it('says so when the client resubmitted without changing anything', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const lambda = allApplications().find((application) => application.id === 'lambda')
+    const lambda = allApplications().find((application) => application.id === LAMBDA)
     if (!lambda) throw new Error('No Lambda Pay seeded')
     storeResubmission(lambda, '2026-12-15T10:00:00Z')
 
     // Act
-    renderCase('lambda', 'documents')
+    renderCase(LAMBDA, 'documents')
 
     // Assert
     expect(

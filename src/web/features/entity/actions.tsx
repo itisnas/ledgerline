@@ -29,9 +29,9 @@ function Disallowed({ reason, look, children }: { reason: string; look: Look; ch
   )
 }
 
-const STARTS_AT: Record<StartedAction, '/e/$entityId/trades/new' | '/e/$entityId/payments/new'> = {
-  'start trades': '/e/$entityId/trades/new',
-  'make payments': '/e/$entityId/payments/new',
+const STARTS_AT: Record<StartedAction, '/entities/$entityId/trades/new' | '/entities/$entityId/payments/new'> = {
+  'start trades': '/entities/$entityId/trades/new',
+  'make payments': '/entities/$entityId/payments/new',
 }
 
 /**
@@ -100,10 +100,10 @@ export function NewPaymentMenu({ entity }: { entity: Entity }) {
         <NewPaymentLabel />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-65 p-1.5">
-        <DropdownMenuItem className="min-h-12" render={<Link to="/e/$entityId/payments/new" params={params} />}>
+        <DropdownMenuItem className="min-h-12" render={<Link to="/entities/$entityId/payments/new" params={params} />}>
           <MenuEntry title="Single payment" caption="One payee, any currency" icon={ArrowUpRight} />
         </DropdownMenuItem>
-        <DropdownMenuItem className="min-h-12" render={<Link to="/e/$entityId/payments/bulk" params={params} />}>
+        <DropdownMenuItem className="min-h-12" render={<Link to="/entities/$entityId/payments/bulk" params={params} />}>
           <MenuEntry title="Bulk payment" caption="Upload a CSV of many payments" icon={Layers} />
         </DropdownMenuItem>
         {/* ponytail: disabled until internal transfers arrive in slice 4.5. */}

@@ -4,7 +4,7 @@ import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, summaryQuery } from '@/web/api/entities'
 import { isApplication } from '@/domain/onboarding/applications'
 
-const routeApi = getRouteApi('/e/$entityId')
+const routeApi = getRouteApi('/entities/$entityId')
 
 function EntityLayout() {
   const entity = routeApi.useLoaderData()
@@ -17,7 +17,7 @@ function EntityLayout() {
 }
 
 // Entity-level pages: the shell with one entity's banking items.
-export const Route = createFileRoute('/e/$entityId')({
+export const Route = createFileRoute('/entities/$entityId')({
   loader: async ({ context, params }): Promise<ShellEntity> => {
     // Asked for alongside the entities, so the critical data takes one round trip; awaited once the entity is known.
     void context.queryClient.prefetchQuery(summaryQuery(params.entityId))

@@ -5,6 +5,7 @@ import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type Identit
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -25,10 +26,10 @@ const LICENCE: IdentityAnswers = {
   selfieAt: '2026-12-15T09:59:00Z',
 }
 
-const saveIdentity = (answers: IdentityAnswers, id = 'mu') =>
+const saveIdentity = (answers: IdentityAnswers, id = MU) =>
   apiClient.send(endpoints.saveIdentity, answers, { params: { id } })
-const submitIdentity = (id = 'mu') => apiClient.send(endpoints.submitIdentity, undefined, { params: { id } })
-const getMu = () => apiClient.get(endpoints.application, undefined, { id: 'mu' })
+const submitIdentity = (id = MU) => apiClient.send(endpoints.submitIdentity, undefined, { params: { id } })
+const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
     () => undefined,
@@ -104,7 +105,7 @@ describe('PUT /applications/:id/sections/identity', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(saveIdentity(LICENCE, 'kappa'))
+    const error = await failureOf(saveIdentity(LICENCE, KAPPA))
 
     // Assert
     expect(error?.status).toBe(409)

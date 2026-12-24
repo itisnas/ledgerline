@@ -92,7 +92,7 @@ Decided 21/12/26:
 ## Slice 1.7: Entity switcher popover
 
 - **Onboarding rows show their status, not a Preview badge** (canvas wins): the board's "In onboarding" rows read "In review", "Action required" and "Draft · 43%", and the board adds an "Inactive" group (closed entities, then rejected applications) that the spec doesn't list.
-- **Onboarding rows open the application's overview** for now: the banking preview they lead to in the spec arrives in slice 4.6, and `/e/$entityId` turns applications away until then. The dashboard's table uses the same link (`entityLink`).
+- **Onboarding rows open the application's overview** for now: the banking preview they lead to in the spec arrives in slice 4.6, and `/entities/$entityId` turns applications away until then. The dashboard's table uses the same link (`entityLink`).
 - **Live rows show the role, not a status badge** (canvas wins over the spec's "each with status badge and the user’s role"): every live entity is Active, so the badge would say nothing.
 - **Role pills keep their icon**, as in the dashboard's entities table, although the board's popover draws text only: one role badge everywhere.
 - **No layout-shift test for opening it:** the popover is an overlay in a portal, and the metric ignores shifts within 500ms of a click, so the test could never fail.
@@ -322,3 +322,14 @@ Decided 21/12/26:
 - **Sub-accounts have their own panel endpoint** (`GET /entities/:id/sub-accounts`, spec: one endpoint per panel), asked for only when the entity list says the entity has children, so the card and its skeleton rows are known from the first frame. Its balance estimate is in pounds, as the canvas shows. "New sub-account" is disabled until its dialog arrives in slice 4.9, and its tooltip says so, as "Explore what you'll get" did before 4.6.
 - **Gamma has two accounts** (Operating, Client funds), as the canvas's Sub-accounts row says, not the spec's one. Every other live and inactive entity now has its canvas accounts; Gamma's and Zeta's payments and trades follow the spec's seed notes, since the canvas doesn't draw them.
 - **An empty recent card keeps its skeleton's height** (`min-h-75`): `h-75` gave way to `flex-1`, so Theta's cards shrank by 28px when they arrived.
+
+## Entity ids and addresses
+
+- **An entity's id is `ent_` and eight random letters and digits** (`ent_f4jmqet8`), seeded ones included. A name
+  as an id put the business in every address and let one entity's id be guessed from another's; a full UUID is
+  unreadable in an address. The prefix says what the id names, as Stripe's do.
+- **Entity pages live under `/entities/<id>`**, not `/e/<id>`, so an address reads as what it opens. Old `/e/`
+  links aren't redirected: the demo has no saved links to keep.
+- **Seeds, server, web and e2e tests name a seeded entity by its constant** (`ACME`, `KAPPA` in `src/server/seeds/entity-ids.ts`), the one
+  place its id is written. Domain tests keep made-up ids: they test pure rules, and the domain imports no seeds.
+- **This overrides the spec's route table** (`/e/:entityId` and the pages under it), at the user's request.

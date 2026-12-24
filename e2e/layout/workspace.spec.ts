@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { boxOf } from '../support/layout.ts'
 import { openConsole } from '../support/steps.ts'
+import { KAPPA } from '@/server/seeds/entity-ids'
 
 /** The page clears the floating rail by 92px (spec: App shell). */
 const RAIL_CLEARANCE = 92
@@ -8,7 +9,7 @@ const RAIL_CLEARANCE = 92
 test('moving between sections keeps the title and the fields where they were', async ({ page }) => {
   // Arrange
   await openConsole(page)
-  await page.goto('/compliance/applications/kappa?section=type')
+  await page.goto(`/compliance/applications/${KAPPA}?section=type`)
   const title = await boxOf(page.getByRole('heading', { name: 'Entity type', level: 2 }))
   const fields = await boxOf(page.getByRole('list', { name: 'Fields' }))
 
@@ -45,7 +46,7 @@ test('on a wide screen the workspace fills the panel edge to edge, as the canvas
   await openConsole(page)
 
   // Act
-  await page.goto('/compliance/applications/kappa?section=company')
+  await page.goto(`/compliance/applications/${KAPPA}?section=company`)
 
   // Assert
   const panel = await boxOf(page.getByRole('main'))
@@ -64,7 +65,7 @@ test('with the sidebar collapsed to the rail, the workspace columns clear the ra
   // Arrange
   await page.setViewportSize({ width: 2000, height: 1200 })
   await openConsole(page)
-  await page.goto('/compliance/applications/kappa?section=company')
+  await page.goto(`/compliance/applications/${KAPPA}?section=company`)
 
   // Act
   await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()

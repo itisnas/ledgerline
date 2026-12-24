@@ -179,7 +179,11 @@ export function AccountsSection({ entityId, count, loading = false }: AccountsSe
         </div>
         <div className="flex items-center gap-3">
           <DisplayCurrency value={display} onChange={setDisplay} />
-          <Link to="/e/$entityId/accounts" params={{ entityId }} className={buttonVariants({ variant: 'tertiary' })}>
+          <Link
+            to="/entities/$entityId/accounts"
+            params={{ entityId }}
+            className={buttonVariants({ variant: 'tertiary' })}
+          >
             View all
           </Link>
         </div>

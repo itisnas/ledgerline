@@ -5,6 +5,7 @@ import { DEMO_EMAIL, endpoints, type Application, type PersonDetails } from '@/c
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -30,15 +31,14 @@ const DANIEL: PersonDetails = {
   homeAddress: '14 Wharf Road, London N1 7GR',
 }
 
-const addPerson = (details: PersonDetails, id = 'mu') =>
-  apiClient.send(endpoints.addPerson, details, { params: { id } })
+const addPerson = (details: PersonDetails, id = MU) => apiClient.send(endpoints.addPerson, details, { params: { id } })
 const updatePerson = (personId: string, details: PersonDetails) =>
-  apiClient.send(endpoints.updatePerson, details, { params: { id: 'mu', personId } })
+  apiClient.send(endpoints.updatePerson, details, { params: { id: MU, personId } })
 const removePerson = (personId: string) =>
-  apiClient.send(endpoints.removePerson, undefined, { params: { id: 'mu', personId } })
+  apiClient.send(endpoints.removePerson, undefined, { params: { id: MU, personId } })
 const sendIdCheck = (personId: string) =>
-  apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: 'mu', personId } })
-const getMu = () => apiClient.get(endpoints.application, undefined, { id: 'mu' })
+  apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId } })
+const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
     () => undefined,
@@ -170,7 +170,7 @@ describe('POST /applications/:id/people', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(addPerson(DANIEL, 'kappa'))
+    const error = await failureOf(addPerson(DANIEL, KAPPA))
 
     // Assert
     expect(error?.status).toBe(409)

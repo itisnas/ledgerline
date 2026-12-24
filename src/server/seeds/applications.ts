@@ -17,6 +17,7 @@ import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
 import { DECIDED_ELSEWHERE, OTHER_CLIENTS_ID, type DecidedElsewhere } from './other-clients'
 import { ANDREW_ID, SAM_ID } from './user-ids'
+import { ACME, BETA, KAPPA, LAMBDA, MU, NORTHLIGHT, NU, THETA } from './entity-ids'
 
 /** The seven sections, in order, with these statuses. */
 function sectionsWith(statuses: SectionStatus[]): Application['sections'] {
@@ -362,7 +363,7 @@ const OMICRON: StoredApplication = {
 export const SEED_APPLICATIONS: StoredApplication[] = [
   {
     ...ANDREWS,
-    id: 'lambda',
+    id: LAMBDA,
     reference: 'APP-2026-0422',
     entityName: 'Lambda Pay',
     kind: 'Fintech (PSP)',
@@ -409,7 +410,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
   },
   {
     ...ANDREWS,
-    id: 'mu',
+    id: MU,
     reference: 'APP-2026-0457',
     entityName: 'Mu Trading',
     kind: 'Private limited company',
@@ -438,7 +439,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
   },
   {
     ...ANDREWS,
-    id: 'kappa',
+    id: KAPPA,
     reference: 'APP-2026-0431',
     entityName: 'Kappa Logistics',
     kind: 'Private limited company',
@@ -471,7 +472,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     declarations: ALL_DECLARED,
   },
   closed({
-    id: 'theta',
+    id: THETA,
     reference: 'APP-2026-0388',
     entityName: 'Theta Group',
     status: 'Approved',
@@ -481,7 +482,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     phoneNumber: '161 496 0381',
   }),
   closed({
-    id: 'nu',
+    id: NU,
     reference: 'APP-2026-0409',
     entityName: 'Nu Ventures',
     status: 'Rejected',
@@ -496,7 +497,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     phoneNumber: '20 7946 0544',
   }),
   closed({
-    id: 'beta',
+    id: BETA,
     reference: 'APP-2025-0214',
     entityName: 'Beta Industries',
     status: 'Approved',
@@ -506,7 +507,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     phoneNumber: '121 496 0219',
   }),
   closed({
-    id: 'acme',
+    id: ACME,
     reference: 'APP-2024-0087',
     entityName: 'Acme Corp',
     status: 'Approved',
@@ -518,7 +519,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
   // Sam's first application, started when he signed up: nothing filled in yet.
   {
     ...newDraft({
-      id: 'northlight',
+      id: NORTHLIGHT,
       reference: 'APP-2026-0466',
       entityName: 'Northlight Studio',
       startedAt: '2026-12-14T10:30:00Z',

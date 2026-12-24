@@ -10,6 +10,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { BusinessProfileSection } from './business-profile-section'
+import { MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -23,7 +24,7 @@ async function openSection({ fresh = false } = {}) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = fresh
     ? await apiClient.send(endpoints.startApplication, undefined)
-    : await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    : await apiClient.get(endpoints.application, undefined, { id: MU })
   const view = renderApp(<BusinessProfileSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Business profile' })
 
@@ -160,6 +161,6 @@ describe('Business profile', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu/people')).toBeDefined()
+    expect(await screen.findByText(`Page at /onboarding/${MU}/people`)).toBeDefined()
   })
 })

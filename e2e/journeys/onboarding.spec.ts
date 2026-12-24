@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { demoSetting } from '../support/steps.ts'
+import { MU } from '@/server/seeds/entity-ids'
 
 const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('a scan') })
 
 /** Section 2: Mu Trading found on Companies House, with how it trades. */
 async function companyDetails(page: Page) {
-  await page.goto('/onboarding/mu/company-details')
+  await page.goto(`/onboarding/${MU}/company-details`)
   await page.getByRole('combobox', { name: 'Country of incorporation' }).click()
   await page.getByRole('option', { name: 'United Kingdom' }).click()
   await page.getByRole('combobox', { name: 'Find your company' }).fill('Mu Trading')
@@ -18,7 +19,7 @@ async function companyDetails(page: Page) {
 
 /** Section 4: Amara's link sent again and Ben's sent, until both are verified. */
 async function people(page: Page) {
-  await page.goto('/onboarding/mu/people')
+  await page.goto(`/onboarding/${MU}/people`)
   await page.getByRole('button', { name: 'Resend to Amara Kowalski' }).click()
   await page.getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }).click()
   await expect(page.getByRole('article', { name: 'Ben Adeyemi' }).getByText('Verified')).toBeVisible({
@@ -31,7 +32,7 @@ async function people(page: Page) {
 
 /** Section 5: the back of Andrew's licence and his selfie, then the check, until it's verified. */
 async function identity(page: Page) {
-  await page.goto('/onboarding/mu/verify-identity')
+  await page.goto(`/onboarding/${MU}/verify-identity`)
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Choose a file' }).click()
   await (await chooser).setFiles({ name: 'licence-back.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('a photo') })
@@ -42,7 +43,7 @@ async function identity(page: Page) {
 
 /** Section 6: a private limited company's four documents. */
 async function documents(page: Page) {
-  await page.goto('/onboarding/mu/documents')
+  await page.goto(`/onboarding/${MU}/documents`)
 
   for (const [label, file] of [
     ['Upload certificate of incorporation', 'certificate.pdf'],
@@ -71,7 +72,7 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
   await people(page)
   await identity(page)
   await documents(page)
-  await page.goto('/onboarding/mu/review')
+  await page.goto(`/onboarding/${MU}/review`)
   await page.getByRole('checkbox', { name: /is true and complete/ }).check()
   await page.getByRole('checkbox', { name: /I’m authorised to open an account/ }).check()
   await page.getByRole('checkbox', { name: /politically exposed person/ }).check()
@@ -84,7 +85,7 @@ test('Andrew finishes Mu Trading’s application and submits it: it is with comp
     .click()
 
   // Assert
-  await expect(page).toHaveURL(/\/onboarding\/mu$/)
+  await expect(page).toHaveURL(new RegExp(`/onboarding/${MU}$`))
   await expect(page.getByText(/^We’ve received your application/)).toBeVisible()
   const sidebar = page.getByRole('navigation', { name: 'Main' })
   await sidebar.getByRole('link', { name: 'Applications' }).click()

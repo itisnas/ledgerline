@@ -38,7 +38,7 @@ type RecentCardProps = {
   title: string
   /** The heading's id, which names the card. */
   id: string
-  viewAll: '/e/$entityId/payments' | '/e/$entityId/trades'
+  viewAll: '/entities/$entityId/payments' | '/entities/$entityId/trades'
   entityId: string
   loading: boolean
   children: React.ReactNode
@@ -176,7 +176,7 @@ export function RecentPanels({ entityId, entity, loading = false }: RecentPanels
       <RecentCard
         title="Recent payments"
         id="recent-payments"
-        viewAll="/e/$entityId/payments"
+        viewAll="/entities/$entityId/payments"
         entityId={entityId}
         loading={loading}
       >
@@ -185,7 +185,7 @@ export function RecentPanels({ entityId, entity, loading = false }: RecentPanels
       <RecentCard
         title="Recent trades"
         id="recent-trades"
-        viewAll="/e/$entityId/trades"
+        viewAll="/entities/$entityId/trades"
         entityId={entityId}
         loading={loading}
       >

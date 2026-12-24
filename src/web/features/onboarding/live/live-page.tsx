@@ -100,7 +100,7 @@ export function LivePage({ application, accounts }: LivePageProps) {
           </Unlocked>
         </ul>
         <Link
-          to="/e/$entityId"
+          to="/entities/$entityId"
           params={{ entityId: application.id }}
           className={buttonVariants({ size: 'lg', className: 'mt-3' })}
         >

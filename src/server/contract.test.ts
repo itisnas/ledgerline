@@ -10,6 +10,7 @@ import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, DEMO_PASSWORD, endpoints, type Endpoint } from '@/contract'
 import { openApiDocument, openApiPath } from '@/contract/openapi'
+import { ACME } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -24,7 +25,7 @@ beforeEach(async () => {
 describe('the API contract', () => {
   it('the app refuses a response its contract doesn’t allow, so a backend that drifts fails loudly', async () => {
     // Arrange: an entity without its name, status or role.
-    server.use(http.get(api('/entities'), () => HttpResponse.json([{ id: 'acme' }])))
+    server.use(http.get(api('/entities'), () => HttpResponse.json([{ id: ACME }])))
 
     // Act
     const result = apiClient.get(endpoints.entities)
@@ -35,7 +36,7 @@ describe('the API contract', () => {
 
   it('a request body its contract doesn’t allow gets a 400 that names each bad field', async () => {
     // Act: an unknown speed, and a role change that names no role.
-    const response = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp', role: { entityId: 'acme' } })
+    const response = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp', role: { entityId: ACME } })
 
     // Assert
     expect(response.status).toBe(400)

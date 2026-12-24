@@ -63,7 +63,7 @@ function ApprovalsBanner({ entityId, awaiting }: { entityId: string; awaiting: A
       <CheckCheck aria-hidden="true" className="size-4.5 shrink-0 text-warning" />
       <span className="font-semibold">{waitingLine(awaiting)}</span>
       <Link
-        to="/e/$entityId/approvals"
+        to="/entities/$entityId/approvals"
         params={{ entityId }}
         className={buttonVariants({ variant: 'banner', size: 'sm', className: 'ms-auto' })}
       >

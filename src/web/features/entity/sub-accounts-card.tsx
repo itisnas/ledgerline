@@ -38,7 +38,7 @@ function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
 
   return (
     <li>
-      <Link to="/e/$entityId" params={{ entityId: id }} className="recent-row h-16">
+      <Link to="/entities/$entityId" params={{ entityId: id }} className="recent-row h-16">
         <span className="recent-icon rounded-lg bg-primary-tint text-primary-text">
           <CornerDownRight aria-hidden="true" className="size-4" />
         </span>

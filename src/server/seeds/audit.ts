@@ -20,16 +20,17 @@ import type { StoredApplication, StoredReview } from '../store/db'
 import { SEED_USERS } from './accounts'
 import { SEED_APPLICATIONS } from './applications'
 import { SEED_REVIEWS } from './reviews'
+import { KAPPA, LAMBDA, NU } from './entity-ids'
 
 /** When a reviewer checked a seeded case's fields: Kappa's verified, then flagged (canvas CmpWorkspace's Audit). */
 const CHECKED_AT: Record<string, { verified: string; flagged: string }> = {
-  kappa: { verified: '2026-12-14T09:31:00Z', flagged: '2026-12-14T09:42:00Z' },
+  [KAPPA]: { verified: '2026-12-14T09:31:00Z', flagged: '2026-12-14T09:42:00Z' },
   rho: { verified: '2026-12-11T11:00:00Z', flagged: '2026-12-11T11:00:00Z' },
 }
 
 /** What a seeded request for more information asked for, as the client's requests now read (canvas CmpAudit). */
 const REQUESTED: Record<string, FieldRef[]> = {
-  lambda: [
+  [LAMBDA]: [
     { section: 'Documents', field: 'proofOfAddress' },
     { section: 'People', field: 'daniel.dateOfBirth' },
   ],
@@ -38,7 +39,7 @@ const REQUESTED: Record<string, FieldRef[]> = {
 
 /** Why each seeded rejection was made; Nu Ventures's explanation to Andrew names its source of funds. */
 const REJECTED_BECAUSE: Record<string, RejectionCategory> = {
-  nu: 'Source of funds',
+  [NU]: 'Source of funds',
   tidewell: 'High-risk jurisdiction',
   northgate: 'Unable to verify identity',
   redwood: 'Prohibited business',

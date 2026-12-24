@@ -15,6 +15,7 @@ import { completeKind } from '@/domain/onboarding/entity-type'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { KAPPA, LAMBDA, MU, NORTHLIGHT } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -79,7 +80,7 @@ describe('GET /applications', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const lambda = (await getApplications()).find((a) => a.id === 'lambda')
+    const lambda = (await getApplications()).find((a) => a.id === LAMBDA)
 
     // Assert
     expect(lambda?.requests.map((r) => r.section)).toEqual(['Documents', 'People'])
@@ -150,7 +151,7 @@ const getApplication = (id: string) => apiClient.get(endpoints.application, unde
 describe('GET /applications/:id', () => {
   it('needs a signed-in user', async () => {
     // Act
-    const error = await getApplication('mu').then(
+    const error = await getApplication(MU).then(
       () => undefined,
       (e: ApiError) => e,
     )
@@ -164,7 +165,7 @@ describe('GET /applications/:id', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const mu = await getApplication('mu')
+    const mu = await getApplication(MU)
 
     // Assert
     expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual([
@@ -180,7 +181,7 @@ describe('GET /applications/:id', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const mu = await getApplication('mu')
+    const mu = await getApplication(MU)
 
     // Assert
     expect([mu.companyDetails, mu.sections.find((s) => s.name === 'Company details')?.status]).toEqual([
@@ -194,7 +195,7 @@ describe('GET /applications/:id', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await getApplication('northlight').then(
+    const error = await getApplication(NORTHLIGHT).then(
       () => undefined,
       (e: ApiError) => e,
     )
@@ -246,13 +247,25 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
   it('needs a signed-in user', async () => {
     // Act
-    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(
+    const error = await saveEntityType(MU, { business: 'Sole trader' }).then(
       () => undefined,
       (e: ApiError) => e,
     )
 
     // Assert
     expect(error?.status).toBe(401)
+  })
+
+  it('gives a new application and its entity one short id (ent_ and eight random characters), so its address names no business', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const draft = await startDraft()
+
+    // Assert
+    expect(draft.id).toMatch(/^ent_[a-z0-9]{8}$/)
+    expect((await entityOf(draft.id))?.id).toBe(draft.id)
   })
 
   it('a full answer completes the section, names the kind and types the entity', async () => {
@@ -333,7 +346,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const error = await saveEntityType('mu', { business: 'Sole trader' }).then(
+    const error = await saveEntityType(MU, { business: 'Sole trader' }).then(
       () => undefined,
       (e: ApiError) => e,
     )
@@ -347,7 +360,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await saveEntityType('kappa', { business: 'Sole trader' }).then(
+    const error = await saveEntityType(KAPPA, { business: 'Sole trader' }).then(
       () => undefined,
       (e: ApiError) => e,
     )
@@ -361,7 +374,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const saved = await saveEntityType('lambda', { business: 'Sole trader' })
+    const saved = await saveEntityType(LAMBDA, { business: 'Sole trader' })
 
     // Assert
     expect([saved.status, saved.entityType.business]).toEqual(['More information needed', 'Sole trader'])
@@ -437,7 +450,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
   it('needs a signed-in user', async () => {
     // Act
-    const error = await failure('mu', { country: 'United Kingdom' })
+    const error = await failure(MU, { country: 'United Kingdom' })
 
     // Assert
     expect(error?.status).toBe(401)
@@ -484,7 +497,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failure('mu', {
+    const error = await failure(MU, {
       country: 'United Kingdom',
       source: 'Companies House',
       companyNumber: '00000000',
@@ -500,10 +513,10 @@ describe('PUT /applications/:id/sections/company-details', () => {
   it('keeps the name of an entity that already has one', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: MU })
 
     // Act
-    const saved = await saveCompanyDetails('mu', { ...companyDetails, tradingName: undefined })
+    const saved = await saveCompanyDetails(MU, { ...companyDetails, tradingName: undefined })
 
     // Assert
     expect(saved.entityName).toBe('Mu Trading')
@@ -535,10 +548,10 @@ describe('PUT /applications/:id/sections/company-details', () => {
   it('a website that isn’t a full web address leaves the section in progress', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: 'mu' })
+    const { companyDetails } = await apiClient.get(endpoints.application, undefined, { id: MU })
 
     // Act
-    const saved = await saveCompanyDetails('mu', { ...companyDetails, website: 'mutrading' })
+    const saved = await saveCompanyDetails(MU, { ...companyDetails, website: 'mutrading' })
 
     // Assert
     expect(sectionStatus(saved)).toBe('In progress')
@@ -549,7 +562,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failure('kappa', { country: 'United Kingdom' })
+    const error = await failure(KAPPA, { country: 'United Kingdom' })
 
     // Assert
     expect(error?.status).toBe(409)
@@ -560,7 +573,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const error = await failure('mu', { country: 'United Kingdom' })
+    const error = await failure(MU, { country: 'United Kingdom' })
 
     // Assert
     expect(error?.status).toBe(404)
@@ -591,7 +604,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
 
   it('needs a signed-in user', async () => {
     // Act
-    const error = await failure('mu', { industry: 'Retail' })
+    const error = await failure(MU, { industry: 'Retail' })
 
     // Assert
     expect(error?.status).toBe(401)
@@ -626,7 +639,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failure('mu', { description: 'x'.repeat(501) })
+    const error = await failure(MU, { description: 'x'.repeat(501) })
 
     // Assert
     expect(error?.status).toBe(400)
@@ -637,7 +650,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failure('kappa', OMEGA_PROFILE)
+    const error = await failure(KAPPA, OMEGA_PROFILE)
 
     // Assert
     expect(error?.status).toBe(409)
@@ -648,7 +661,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     await signInAs(DEMO_EMAIL.sam)
 
     // Act
-    const error = await failure('mu', OMEGA_PROFILE)
+    const error = await failure(MU, OMEGA_PROFILE)
 
     // Assert
     expect(error?.status).toBe(404)

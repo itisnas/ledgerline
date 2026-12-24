@@ -34,7 +34,7 @@ type RequestOptions = {
   idempotencyKey?: string
 }
 
-/** "/applications/:id" with { id: 'mu' } is "/applications/mu". A missing value is a bug, so it throws. */
+/** "/applications/:id" with { id: 'ent_qj6jqcqr' } is "/applications/ent_qj6jqcqr". A missing value is a bug, so it throws. */
 function fillPath(path: string, params: PathParams = {}) {
   return path.replace(PATH_PARAM, (_, name: string) => {
     const value = params[name]

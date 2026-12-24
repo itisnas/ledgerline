@@ -15,6 +15,7 @@ import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { ReviewSection } from './review-section'
+import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -31,13 +32,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 /** Mu Trading's Declarations and review: as seeded, with its other six sections finished first, or submitted. */
-async function openSection({ finished = false, submitted = false, id = 'mu' } = {}) {
+async function openSection({ finished = false, submitted = false, id = MU } = {}) {
   await signInAs(DEMO_EMAIL.andrew)
   if (finished || submitted) await finishMuSections()
 
   if (submitted) {
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: 'mu' } })
-    await apiClient.send(endpoints.submitApplication, undefined, { params: { id: 'mu' } })
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+    await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
   }
 
   const application = await apiClient.get(endpoints.application, undefined, { id })
@@ -78,7 +79,9 @@ describe('Declarations and review', () => {
     expect(within(people).getByText('In progress')).toBeDefined()
     expect(within(people).getByText('4 · ownership 100%')).toBeDefined()
     expect(within(people).getByText('1 of 4 verified')).toBeDefined()
-    expect(within(people).getByRole('link', { name: 'Edit People' }).getAttribute('href')).toBe('/onboarding/mu/people')
+    expect(within(people).getByRole('link', { name: 'Edit People' }).getAttribute('href')).toBe(
+      `/onboarding/${MU}/people`,
+    )
     expect(within(summaryOf('Entity type')).getByText('Private limited company')).toBeDefined()
     expect(within(summaryOf('Business profile')).getByText('Wholesale trade')).toBeDefined()
     expect(within(summaryOf('Verify your identity')).getByText('Driving licence')).toBeDefined()
@@ -107,7 +110,7 @@ describe('Declarations and review', () => {
 
   it('sent back by compliance, resubmits instead, once every request is answered', async () => {
     // Act
-    await openSection({ id: 'lambda' })
+    await openSection({ id: LAMBDA })
 
     // Assert
     expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
@@ -165,7 +168,7 @@ describe('Declarations and review', () => {
 
     // Assert
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect((await apiClient.get(endpoints.application, undefined, { id: 'mu' })).status).toBe('Draft')
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Draft')
   })
 
   it('submitting sends it to compliance and goes to the overview', async () => {
@@ -180,8 +183,8 @@ describe('Declarations and review', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Submit application' }))
 
     // Assert
-    expect(await screen.findByText('Page at /onboarding/mu')).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: 'mu' })).status).toBe('Submitted')
+    expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Submitted')
   })
 
   it('says when it couldn’t be submitted', async () => {

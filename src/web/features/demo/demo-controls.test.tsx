@@ -15,9 +15,10 @@ import { renderApp } from '@/test/render-app'
 import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { DemoControls } from './demo-controls'
 import { ResetDemo } from './reset-demo'
+import { ACME } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
-const acme: ShellEntity = { id: 'acme', name: 'Acme Corp', role: 'Administrator' }
+const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
@@ -75,7 +76,7 @@ describe('Role in this entity', () => {
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Viewer', pressed: true })).toBeDefined()
-    expect(read().demo.roles.acme).toBe('Viewer')
+    expect(read().demo.roles[ACME]).toBe('Viewer')
     await expectNoAxeViolations(container)
   })
 })
