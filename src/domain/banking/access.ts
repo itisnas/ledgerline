@@ -1,0 +1,56 @@
+import type { Entity, Role } from '@/contract'
+
+// Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
+export const VIEW_BANKING = 'banking:read'
+export const MAKE_PAYMENTS = 'payments:create'
+export const APPROVE_PAYMENTS = 'payments:approve'
+export const BOOK_TRADES = 'trades:book'
+export const EXPORT = 'exports:create'
+export const MANAGE_USERS = 'users:manage'
+export const REQUEST_SUB_ACCOUNTS = 'sub-accounts:request'
+
+/** What someone may do in an entity: one of the constants above. */
+export type Permission =
+  | typeof VIEW_BANKING
+  | typeof MAKE_PAYMENTS
+  | typeof APPROVE_PAYMENTS
+  | typeof BOOK_TRADES
+  | typeof EXPORT
+  | typeof MANAGE_USERS
+  | typeof REQUEST_SUB_ACCOUNTS
+
+/** Allowed; or still in view but disabled, saying why; or not shown at all. */
+export type Access = { kind: 'allowed' } | { kind: 'disabled'; reason: string } | { kind: 'hidden'; reason: string }
+
+/** `changes` is false for what only reads, which an inactive entity still allows. */
+type Rule = { roles: Role[]; doing: string; changes: boolean }
+
+const EVERYONE: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
+
+/** The spec's permissions table, one row each; `doing` finishes its disabled reason. */
+const RULES: Record<Permission, Rule> = {
+  [VIEW_BANKING]: { roles: EVERYONE, doing: 'see balances', changes: false },
+  // The spec's row also covers bulk uploads, payees, bills and invoices.
+  [MAKE_PAYMENTS]: { roles: ['Administrator', 'Approver', 'Reviewer'], doing: 'make payments', changes: true },
+  [APPROVE_PAYMENTS]: { roles: ['Administrator', 'Approver'], doing: 'approve payments', changes: true },
+  [BOOK_TRADES]: { roles: ['Administrator', 'Approver'], doing: 'book trades', changes: true },
+  [EXPORT]: { roles: EVERYONE, doing: 'export', changes: false },
+  [MANAGE_USERS]: { roles: ['Administrator'], doing: 'manage users', changes: true },
+  [REQUEST_SUB_ACCOUNTS]: { roles: ['Administrator'], doing: 'request sub-accounts', changes: true },
+}
+
+/** An inactive entity keeps its history, read-only, with every action hidden (spec: inactive entities). */
+export const isInactive = (entity: Entity) => entity.status === 'Inactive'
+
+/** Whether the role may, inactive or not: for rules that ask about a role, not an entity. */
+export const roleMay = (role: Role, permission: Permission) => RULES[permission].roles.includes(role)
+
+/** Whether this entity's user may. Hidden still says why, for a form that shows read-only rather than not at all. */
+export function access(entity: Entity, permission: Permission): Access {
+  const { doing, changes } = RULES[permission]
+  if (changes && isInactive(entity)) return { kind: 'hidden', reason: 'This entity is no longer active.' }
+
+  if (roleMay(entity.role, permission)) return { kind: 'allowed' }
+
+  return { kind: 'disabled', reason: `Your role (${entity.role}) can’t ${doing}.` }
+}

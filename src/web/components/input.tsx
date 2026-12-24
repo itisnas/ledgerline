@@ -1,7 +1,8 @@
-import type { ComponentProps } from 'react'
+import { use, type ComponentProps } from 'react'
 import { FOCUS_RING } from '@/web/components/focus-ring'
 import { Input as ShadcnInput } from '@/web/components/ui/input'
 import { cn } from '@/web/lib/utils'
+import { ReadOnly } from './read-only'
 
 /** shadcn's Input as the boards draw a text field: 32px, 8px radius, control border, table text. */
 export function Input({ className, ...props }: ComponentProps<typeof ShadcnInput>) {
@@ -13,6 +14,7 @@ export function Input({ className, ...props }: ComponentProps<typeof ShadcnInput
         className,
       )}
       {...props}
+      readOnly={use(ReadOnly) || props.readOnly}
     />
   )
 }

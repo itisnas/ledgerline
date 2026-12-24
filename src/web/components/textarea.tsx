@@ -1,7 +1,8 @@
-import type { ComponentProps } from 'react'
+import { use, type ComponentProps } from 'react'
 import { FOCUS_RING } from '@/web/components/focus-ring'
 import { Textarea as ShadcnTextarea } from '@/web/components/ui/textarea'
 import { cn } from '@/web/lib/utils'
+import { ReadOnly } from './read-only'
 
 /** shadcn's Textarea as the boards draw one: the text field's border and type, at least 84px tall. */
 export function Textarea({ className, ...props }: ComponentProps<typeof ShadcnTextarea>) {
@@ -13,6 +14,7 @@ export function Textarea({ className, ...props }: ComponentProps<typeof ShadcnTe
         className,
       )}
       {...props}
+      readOnly={use(ReadOnly) || props.readOnly}
     />
   )
 }

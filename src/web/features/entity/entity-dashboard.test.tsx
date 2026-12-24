@@ -5,21 +5,21 @@ import { Suspense } from 'react'
 import { delay, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints, type Entity } from '@/contract'
+import { DEMO_EMAIL, endpoints } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset } from '@/server/store/db'
+import { reset, write } from '@/server/store/db'
 import { SEED_ACCOUNTS } from '@/server/seeds/banking'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { entitiesQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
 import { formatAmount } from '@/web/lib/money'
+import { EntityAccess } from '@/web/components/access'
 import { RoleControl } from '@/web/features/demo/demo-settings'
 import { DashboardLoading, EntityDashboard } from './entity-dashboard'
-import { SubAccountsCard } from './sub-accounts-card'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
@@ -31,7 +31,13 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-const renderDashboard = (entityId = ACME) => renderApp(<EntityDashboard entityId={entityId} />)
+// As the entity layout draws it: inside the entity's access.
+const renderDashboard = (entityId = ACME) =>
+  renderApp(
+    <EntityAccess entityId={entityId}>
+      <EntityDashboard entityId={entityId} />
+    </EntityAccess>,
+  )
 
 const accountCard = async (name: string) => within(await screen.findByRole('article', { name }))
 
@@ -162,7 +168,7 @@ describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
     // Assert
     const trade = await screen.findByRole('button', {
       name: 'New trade',
-      description: 'Your role (Viewer) can’t start trades.',
+      description: 'Your role (Viewer) can’t book trades.',
     })
     const payment = screen.getByRole('button', {
       name: 'New payment',
@@ -177,7 +183,9 @@ describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
     renderApp(
       <>
         <RoleControl entity={{ id: ACME, name: 'Acme Corp', role: 'Administrator' }} />
-        <EntityDashboard entityId={ACME} />
+        <EntityAccess entityId={ACME}>
+          <EntityDashboard entityId={ACME} />
+        </EntityAccess>
       </>,
     )
     await screen.findByText(/waiting for your approval/)
@@ -238,17 +246,13 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
   it('offers no new sub-account once the parent is inactive', async () => {
     // Arrange
-    const inactiveBeta = {
-      id: BETA,
-      name: 'Beta Industries',
-      type: 'Company',
-      status: 'Inactive',
-      role: 'Administrator',
-      updatedAt: '2026-10-30T12:00:00Z',
-    } satisfies Entity
+    write((db) => {
+      const beta = db.entities.find((entity) => entity.id === BETA)
+      if (beta) beta.status = 'Inactive'
+    })
 
     // Act
-    renderApp(<SubAccountsCard entity={inactiveBeta} count={1} />)
+    renderDashboard(BETA)
 
     // Assert
     await screen.findByRole('link', { name: /Gamma Services/ })
@@ -317,7 +321,11 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
     function AfterEntityList() {
       useSuspenseQuery(entitiesQuery())
 
-      return <DashboardLoading entityId={ACME} />
+      return (
+        <EntityAccess entityId={ACME}>
+          <DashboardLoading entityId={ACME} />
+        </EntityAccess>
+      )
     }
 
     // Act

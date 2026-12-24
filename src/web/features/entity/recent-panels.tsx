@@ -2,15 +2,17 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, ArrowUpRight } from 'lucide-react'
 import type { Entity, Payment, Trade } from '@/contract'
+import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
+import { ButtonLink } from '@/web/components/button-link'
 import { buttonVariants } from '@/web/components/button-variants'
 import { Money } from '@/web/components/money'
 import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
 import { formatDateTime } from '@/web/lib/format'
 import { formatRate } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
-import { ActionLink } from './actions'
 import { paymentsQuery, tradesQuery } from './api'
+import { BOOK_TRADES, MAKE_PAYMENTS } from '@/domain/banking/access'
 
 /** The dashboard shows the latest few; "View all" has the rest. */
 const RECENT = 5
@@ -95,9 +97,16 @@ function RecentPaymentsList({ entity }: { entity: Entity }) {
         title="No payments yet"
         className="min-h-75"
         action={
-          <ActionLink action="make payments" entity={entity} look={{ variant: 'primary', size: 'sm' }}>
-            New payment
-          </ActionLink>
+          <Can do={MAKE_PAYMENTS}>
+            <ButtonLink
+              to="/entities/$entityId/payments/new"
+              params={{ entityId: entity.id }}
+              variant="primary"
+              size="sm"
+            >
+              New payment
+            </ButtonLink>
+          </Can>
         }
       >
         Payments you send from {entity.name} will appear here.
@@ -141,9 +150,16 @@ function RecentTradesList({ entity }: { entity: Entity }) {
         title="No trades yet"
         className="min-h-75"
         action={
-          <ActionLink action="start trades" entity={entity} look={{ variant: 'secondary', size: 'sm' }}>
-            New trade
-          </ActionLink>
+          <Can do={BOOK_TRADES}>
+            <ButtonLink
+              to="/entities/$entityId/trades/new"
+              params={{ entityId: entity.id }}
+              variant="secondary"
+              size="sm"
+            >
+              New trade
+            </ButtonLink>
+          </Can>
         }
       >
         Convert between currencies at a fixed rate. Quotes last 2 minutes.

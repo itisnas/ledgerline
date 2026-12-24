@@ -2,6 +2,8 @@ import type { ComponentProps } from 'react'
 import { Button as ShadcnButton } from '@/web/components/ui/button'
 import { buttonVariants, shadcnVariantOf, type Look } from '@/web/components/button-variants'
 import { cn } from '@/web/lib/utils'
+import { useRefusal } from './access'
+import { WhyDisabled } from './why-disabled'
 
 type ButtonProps = Omit<ComponentProps<typeof ShadcnButton>, 'variant' | 'size'> &
   Look & {
@@ -9,16 +11,19 @@ type ButtonProps = Omit<ComponentProps<typeof ShadcnButton>, 'variant' | 'size'>
     loading?: boolean
   }
 
-/** shadcn's Button in Ledgerline's variants, with a loading state. */
+/** shadcn's Button in Ledgerline's variants, with a loading state; disabled, saying why, under a Can that says no. */
 export function Button({ variant, size, className, loading = false, disabled, children, ...props }: ButtonProps) {
-  return (
+  const refusal = useRefusal()
+
+  const button = (
     <ShadcnButton
       variant={shadcnVariantOf(variant)}
       size={size}
       className={cn(buttonVariants({ variant, size }), loading && 'cursor-progress!', className)}
-      disabled={disabled || loading}
+      disabled={Boolean(refusal) || disabled || loading}
       aria-busy={loading || undefined}
       {...props}
+      focusableWhenDisabled={Boolean(refusal) || props.focusableWhenDisabled}
     >
       {loading && (
         <span
@@ -29,4 +34,6 @@ export function Button({ variant, size, className, loading = false, disabled, ch
       {children}
     </ShadcnButton>
   )
+
+  return refusal ? <WhyDisabled reason={refusal}>{button}</WhyDisabled> : button
 }
