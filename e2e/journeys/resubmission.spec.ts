@@ -89,7 +89,7 @@ test('a client’s resubmission reaches the console: the bell lists it, and the 
   await expect(page.getByText('new-utility-bill.pdf')).toBeVisible()
 })
 
-test('the reviewer verifies the resubmitted case and approves it: the client sees Lambda Pay is live, with its accounts', async ({
+test('the reviewer verifies the resubmitted case and approves it: Lambda Pay is live, and its dashboard has its accounts', async ({
   page,
 }) => {
   // Arrange
@@ -107,11 +107,14 @@ test('the reviewer verifies the resubmitted case and approves it: the client see
   await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
 
-  // Act
   await page.goto('/onboarding/lambda')
+  // The accounts open 5 seconds after the approval, and the link to the dashboard with them.
+  await page.getByRole('link', { name: 'Go to dashboard' }).waitFor({ timeout: 10_000 })
 
-  // Assert: the accounts open 5 seconds after the approval.
-  await expect(page.getByRole('heading', { level: 1, name: 'Lambda Pay is live' })).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByRole('list', { name: 'Accounts' }).getByRole('listitem')).toHaveCount(3)
-  await expect(page.getByRole('link', { name: 'Go to dashboard' })).toBeVisible()
+  // Act
+  await page.getByRole('link', { name: 'Go to dashboard' }).click()
+
+  // Assert
+  await expect(page.getByRole('heading', { level: 1, name: 'Lambda Pay' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Your accounts' }).getByRole('article')).toHaveCount(3)
 })

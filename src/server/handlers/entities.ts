@@ -1,16 +1,36 @@
 import { endpoints, type Entity } from '@/contract'
-import { progressOf } from '@/domain/onboarding/applications'
+import { awaitingApproval } from '@/domain/banking/approvals'
+import { isApplication, progressOf } from '@/domain/onboarding/applications'
 import { latency, route } from '../http'
 import { applicationsOf, settle } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'
-import { accountsOf, entitiesOf } from '../store/entities'
+import { accountsOf, entitiesOf, paymentsOf, tradesOf } from '../store/entities'
 import { currentUser } from '../store/users'
 import { signedOut } from '../guards'
 import { problem } from '../responses'
 
-/** An entity's onboarding progress comes from its application, so the two never disagree. */
+/**
+ * An entity's onboarding progress comes from its application, and what waits for approval from its payments, so
+ * neither can disagree with what it counts.
+ */
 function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: StoredApplication[]): Entity {
-  return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
+  if (isApplication(entity)) {
+    return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
+  }
+
+  return { ...entity, awaitingApproval: awaitingApproval(paymentsOf(entity.id), entity.role) }
+}
+
+/** Runs `then` on one of the signed-in user's entities: 401 when signed out, 404 for one that isn't theirs. */
+function withEntity<Result>(id: string, then: (entity: StoredEntity) => Result) {
+  const user = currentUser()
+  if (!user) return signedOut()
+
+  settle()
+  const entity = entitiesOf(user.id).find((candidate) => candidate.id === id)
+  if (!entity) return problem(404, 'No such entity')
+
+  return then(entity)
 }
 
 export const entityHandlers = [
@@ -25,15 +45,27 @@ export const entityHandlers = [
     return entitiesOf(user.id).map((entity) => toEntity(entity, applications))
   }),
 
+  route(endpoints.entitySummary, async ({ id }) => {
+    await latency('critical')
+
+    return withEntity(id, () => ({ accounts: accountsOf(id).length }))
+  }),
+
   route(endpoints.entityAccounts, async ({ id }) => {
-    await latency()
+    await latency('accounts')
 
-    const user = currentUser()
-    if (!user) return signedOut()
+    return withEntity(id, () => accountsOf(id))
+  }),
 
-    settle()
-    if (!entitiesOf(user.id).some((entity) => entity.id === id)) return problem(404, 'No such entity')
+  route(endpoints.entityPayments, async ({ id }) => {
+    await latency('payments')
 
-    return accountsOf(id)
+    return withEntity(id, () => paymentsOf(id))
+  }),
+
+  route(endpoints.entityTrades, async ({ id }) => {
+    await latency('trades')
+
+    return withEntity(id, () => tradesOf(id))
   }),
 ]

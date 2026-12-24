@@ -7,7 +7,9 @@ import { Logo, LogoMark } from '@/web/components/logo'
 import { Skeleton } from '@/web/components/panel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/web/components/tooltip'
 import { PopoverTrigger } from '@/web/components/popover'
+import { useCachedEntity } from '@/web/api/entities'
 import { HOME } from '@/web/api/session'
+import { itemsAwaiting } from '@/domain/banking/approvals'
 import { cn } from '@/web/lib/utils'
 import { EntitySwitcher } from './entity-switcher'
 import { CONSOLE_ITEMS, entityItems, FOOTER_ITEMS, GLOBAL_ITEMS, type NavItem, type Trail } from './nav-items'
@@ -227,10 +229,22 @@ function HealthLine({ rail }: { rail: boolean }) {
   )
 }
 
+/**
+ * What waits for the user's approval in the entity whose screens are open: the entity list's count, as everywhere.
+ * Read, never watched: the starting shell draws this sidebar too, and a watcher's unmount there cancels a request a
+ * loader waits on. The app shell watches the list, so the count follows it.
+ */
+function useApprovals(entityId: string | undefined) {
+  // Absent for an application, whose address the starting shell draws before the loader finds it has no screens.
+  const awaiting = useCachedEntity(entityId)?.awaitingApproval
+
+  return awaiting && itemsAwaiting(awaiting)
+}
+
 /** The console's items, an entity's banking screens, or the global level's. */
-function itemsFor(inConsole: boolean, entityId: string | undefined) {
+function itemsFor(inConsole: boolean, entityId: string | undefined, approvals: number | undefined) {
   if (inConsole) return CONSOLE_ITEMS
-  if (entityId) return entityItems(entityId)
+  if (entityId) return entityItems(entityId, approvals)
 
   return GLOBAL_ITEMS
 }
@@ -253,7 +267,7 @@ type SidebarProps = {
 }
 
 export function Sidebar({ inConsole = false, entityId, card, still, rail, trail, onNavigate }: SidebarProps) {
-  const items = itemsFor(inConsole, entityId)
+  const items = itemsFor(inConsole, entityId, useApprovals(entityId))
   const list = cn('flex flex-col gap-0.5', rail && 'w-full items-center')
 
   return (

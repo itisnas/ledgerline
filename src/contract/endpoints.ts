@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { Account } from './accounts.ts'
+import { Payment } from './payments.ts'
+import { Trade } from './trades.ts'
 import { Application } from './applications.ts'
 import {
   AddNoteRequest,
@@ -16,7 +18,7 @@ import {
   Reviewer,
 } from './compliance.ts'
 import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from './demo.ts'
-import { ActivityEvent, Entity } from './entities.ts'
+import { ActivityEvent, Entity, EntitySummary } from './entities.ts'
 import {
   BusinessProfileAnswers,
   COMPANY_SEARCH_LIMIT,
@@ -154,6 +156,26 @@ export const endpoints = {
     path: '/entities/:id/accounts',
     summary: 'A live entity’s bank accounts; none until it goes live. 404 for an entity the user can’t see.',
     response: z.array(Account),
+  } satisfies AnyEndpoint,
+  entitySummary: {
+    method: 'GET',
+    path: '/entities/:id/summary',
+    summary:
+      'The counts that decide a live entity’s banners and badges, e.g. what waits for your approval. Critical data: fast. 404 for an entity the user can’t see.',
+    response: EntitySummary,
+  } satisfies AnyEndpoint,
+  entityPayments: {
+    method: 'GET',
+    path: '/entities/:id/payments',
+    summary:
+      'A live entity’s payments, the last updated first; a bulk batch is one of them. 404 for an entity the user can’t see.',
+    response: z.array(Payment),
+  } satisfies AnyEndpoint,
+  entityTrades: {
+    method: 'GET',
+    path: '/entities/:id/trades',
+    summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
+    response: z.array(Trade),
   } satisfies AnyEndpoint,
   applications: {
     method: 'GET',

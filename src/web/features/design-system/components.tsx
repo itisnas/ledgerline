@@ -91,6 +91,33 @@ function ButtonSizesRow() {
   )
 }
 
+/** Each banner's tone, named by its class, with the action a banner of it might carry. */
+const BANNER_BUTTONS = [
+  { banner: 'brass-banner', name: 'Brass', action: 'Review' },
+  { banner: 'warning-banner', name: 'Warning', action: 'Upload' },
+  { banner: 'info-banner', name: 'Info', action: 'View' },
+  { banner: 'danger-banner', name: 'Danger', action: 'Retry now' },
+  { banner: 'neutral-banner', name: 'Neutral', action: 'Details' },
+]
+
+function BannerButtonsRow() {
+  return (
+    <div className="flex flex-col gap-2.5 border-t border-line py-3">
+      <span className={LABEL}>On a banner: the banner’s tone, a step darker</span>
+      <div className="grid grid-cols-5 gap-3">
+        {BANNER_BUTTONS.map(({ banner, name, action }) => (
+          <div key={banner} className={cn(banner, 'flex items-center gap-3')}>
+            <span>{name}</span>
+            <Button variant="banner" size="sm" className="ms-auto">
+              {action}
+            </Button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function ButtonSection() {
   return (
     <Section
@@ -111,6 +138,7 @@ export function ButtonSection() {
           <ButtonStateRow key={demo.variant} {...demo} />
         ))}
         <ButtonSizesRow />
+        <BannerButtonsRow />
       </div>
     </Section>
   )

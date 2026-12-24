@@ -22,15 +22,15 @@ cross layers.
 - `src/contract`: the API's shapes and endpoints (zod), one file per area. Imports nothing else.
 - `src/domain`: business rules, as pure functions over the contract: validation, statuses, what
   a change does. No HTTP, storage, React or framework. A rule changes here, and only here. One
-  folder per product area (`onboarding`, `compliance`, `account`, `demo`), one module per
+  folder per product area (`onboarding`, `compliance`, `account`, `banking`, `demo`), one module per
   concern inside it (`onboarding/id-checks`, `compliance/queue`…), imported by path with no
   `index.ts`; what several areas use (`field-problem`, `names`) stays at the root.
   `onboarding/application-saves` puts a section's result into its application.
 - `src/server`: the mock backend (MSW). `handlers/` turn requests into domain calls and answers,
   one file per area, never importing each other; `guards.ts` holds the checks they share.
   `store/` holds the database and the only code that reads or writes it; `seeds/` the demo data.
-- `src/web`: the app, one folder per feature in `features/` (`onboarding`, `dashboard`, `auth`,
-  `shell`, `demo`, `settings`, `design-system`), each holding its queries, pages, components and
+- `src/web`: the app, one folder per feature in `features/` (`onboarding`, `dashboard`, `entity`,
+  `compliance`, `auth`, `shell`, `demo`, `settings`, `design-system`), each holding its queries, pages, components and
   helpers. What several features use is shared: `api/` (client, session, entities), `components/`
   (`ui/` is stock shadcn) and `lib/`. Shared code never imports a feature; a feature uses another
   only through its `index.ts`. `routes/` are thin files that import a feature's files directly.

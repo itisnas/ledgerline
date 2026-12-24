@@ -7,7 +7,7 @@ test('the production build runs on the mock API in the browser', async ({ page }
   await page.getByRole('button', { name: 'Account menu' }).click()
 
   // Assert
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme Corp')
   await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
   await expect(page.getByRole('menu')).toContainText('Andrew Mensah')
   await expect(page.getByRole('menu')).toContainText('andrew@acmecorp.co.uk')

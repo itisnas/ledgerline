@@ -3,8 +3,16 @@ import { useEffect } from 'react'
 import { cn } from '@/web/lib/utils'
 import { useToggle } from '@/web/lib/use-toggle'
 
+type CopyFieldProps = {
+  value: string
+  label: string
+  /** What it shows, when that's shorter than what it copies, e.g. a masked IBAN. */
+  shown?: string
+  className?: string
+}
+
 /** Mono value with a copy icon that turns into a check for 1.5s. */
-export function CopyField({ value, label, className }: { value: string; label: string; className?: string }) {
+export function CopyField({ value, label, shown = value, className }: CopyFieldProps) {
   const [copied, copiedMark] = useToggle()
 
   useEffect(() => {
@@ -25,7 +33,7 @@ export function CopyField({ value, label, className }: { value: string; label: s
         onClick={() => navigator.clipboard.writeText(value).then(copiedMark.on)}
         className="group inline-flex items-center gap-1.5 rounded-sm"
       >
-        <span className="font-mono text-[12.5px] leading-4.5">{value}</span>
+        <span className="font-mono text-[12.5px] leading-4.5 whitespace-nowrap">{shown}</span>
         <Icon
           aria-hidden="true"
           className={cn('size-3.5', copied ? 'text-success' : 'text-ink-muted group-hover:text-ink')}

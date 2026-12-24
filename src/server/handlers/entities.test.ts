@@ -2,6 +2,7 @@ import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
+import { balanceEstimate } from '@/domain/banking/balances'
 import { reset } from '../store/db'
 import { handlers } from './index'
 import { signInAs } from '@/test/session'
@@ -62,5 +63,94 @@ describe('GET /entities', () => {
     const byId = new Map(entities.map((e) => [e.id, e]))
     expect(byId.get('gamma')).toMatchObject({ type: 'Sub-account', parentId: 'beta' })
     expect(byId.get('mu')).toMatchObject({ status: 'Draft', sectionsComplete: 2 })
+  })
+
+  it('says what waits for Andrew’s approval in each live entity, and nothing for an application', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const entities = await getEntities()
+
+    // Assert
+    const waiting = new Map(entities.map((e) => [e.id, e.awaitingApproval]))
+    expect(waiting.get('acme')).toEqual({ payments: 3, batches: 1 })
+    expect(waiting.get('theta')).toEqual({ payments: 0, batches: 0 })
+    expect(waiting.get('mu')).toBeUndefined()
+  })
+})
+
+describe('an entity dashboard’s data (canvas EntityDash)', () => {
+  beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+  it('sums up Acme: its 3 accounts', async () => {
+    // Act
+    const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: 'acme' })
+
+    // Assert
+    expect(summary).toEqual({ accounts: 3 })
+  })
+
+  it('lists Acme’s accounts, each worth the canvas’s balance estimate in pounds', async () => {
+    // Act
+    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: 'acme' })
+
+    // Assert
+    expect(
+      accounts.map((account) => [account.name, account.balances.length, balanceEstimate(account.balances, 'GBP')]),
+    ).toEqual([
+      ['Vendors', 5, 1_245_987_50],
+      ['Contractors', 6, 842_350_00],
+      ['Clients', 7, 2_015_234_20],
+    ])
+  })
+
+  it('lists Acme’s payments, the last updated first', async () => {
+    // Act
+    const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: 'acme' })
+
+    // Assert
+    expect(payments.slice(0, 5).map((payment) => payment.payee)).toEqual([
+      'Marlow & Finch LLP',
+      'Northwind Traders Ltd',
+      'Corvo Logistics GmbH',
+      'Bluefin Software Inc',
+      'Straits Marine Pte Ltd',
+    ])
+  })
+
+  it('lists Acme’s trades, the last booked first', async () => {
+    // Act
+    const trades = await apiClient.get(endpoints.entityTrades, undefined, { id: 'acme' })
+
+    // Assert
+    expect(trades.map((trade) => `${trade.sell}→${trade.buy}`)).toEqual([
+      'GBP→USD',
+      'GBP→EUR',
+      'USD→JPY',
+      'EUR→CHF',
+      'GBP→SEK',
+    ])
+  })
+
+  const ACME_PANELS: [string, () => Promise<unknown>][] = [
+    ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: 'acme' })],
+    ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: 'acme' })],
+    ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: 'acme' })],
+    ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: 'acme' })],
+  ]
+
+  it.each(ACME_PANELS)('the %s are 404 for an entity that isn’t the user’s', async (_panel, get) => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+
+    // Act
+    const error = await get().then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
+
+    // Assert
+    expect(error?.status).toBe(404)
   })
 })

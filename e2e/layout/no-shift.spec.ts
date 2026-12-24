@@ -4,12 +4,24 @@ import { openConsole, signUpAsSam, SIGNED_OUT } from '../support/steps.ts'
 
 // Layout is the same in both themes, so these run in light only; theme paint is checked in platform/.
 
-/** A page, and the last part of it to arrive as it loads. */
-type PageLoad = { path: string; lastToArrive: (page: Page) => Locator }
+/** A page, and the last part of it to arrive as it loads: several, when their latencies overlap. */
+type PageLoad = { path: string; lastToArrive: (page: Page) => Locator | Locator[] }
+
+async function waitForAll(parts: Locator | Locator[]) {
+  for (const part of [parts].flat()) await part.waitFor()
+}
 
 const whatHappensNext = (page: Page) => page.getByRole('region', { name: 'What happens next' })
 
 const CLIENT_PAGES: PageLoad[] = [
+  {
+    path: '/e/acme',
+    lastToArrive: (page) => [
+      page.getByRole('article', { name: 'Clients' }),
+      page.getByRole('list', { name: 'Recent payments' }),
+      page.getByRole('list', { name: 'Recent trades' }),
+    ],
+  },
   { path: '/e/acme/payments', lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }) },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },
   { path: '/applications', lastToArrive: (page) => page.getByRole('table', { name: 'Closed' }) },
@@ -58,14 +70,14 @@ function testNoShiftOnReload({ path, lastToArrive }: PageLoad) {
   test(`${path} does not shift as it loads`, async ({ page }) => {
     // Arrange
     await page.goto(path)
-    await lastToArrive(page).waitFor()
+    await waitForAll(lastToArrive(page))
     await trackLayoutShift(page)
 
     // Act
     await page.reload()
 
     // Assert
-    await lastToArrive(page).waitFor()
+    await waitForAll(lastToArrive(page))
     await expectNoLayoutShift(page)
   })
 }

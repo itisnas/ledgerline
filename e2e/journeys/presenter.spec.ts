@@ -59,5 +59,5 @@ test('loading the app while the backend is down shows a recoverable page, and Re
   await page.getByRole('button', { name: 'Retry now' }).click()
 
   // Assert
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Acme Corp')
 })

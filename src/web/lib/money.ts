@@ -1,14 +1,10 @@
 import type { Currency } from '@/contract'
+import { decimalsOf } from '@/domain/banking/balances'
 
 /** The class that draws a currency's flag (src/web/index.css). */
 export const currencyFlag = (currency: Currency) => `flag-${currency.toLowerCase()}`
 
 const MINUS = '\u2212'
-
-/** Decimal places for a currency (JPY 0, the rest 2), from the platform's own currency data. */
-export function decimalsOf(currency: Currency) {
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2
-}
 
 /**
  * Formats an integer amount in minor units, without the currency code.
@@ -23,3 +19,6 @@ export function formatAmount(minor: number, currency: Currency, { signed = false
 
   return signed && minor > 0 ? '+' + abs : abs
 }
+
+/** A rate as markets quote it: to 4 decimal places, or 2 when buying yen (canvas EntityDash: "1.2716", "152.38"). */
+export const formatRate = (rate: number, buy: Currency) => rate.toFixed(buy === 'JPY' ? 2 : 4)

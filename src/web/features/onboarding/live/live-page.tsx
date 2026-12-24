@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Account, Application } from '@/contract'
+import { balanceEstimate } from '@/domain/banking/balances'
 import { buttonVariants } from '@/web/components/button-variants'
 import { CopyField } from '@/web/components/copy-field'
 import { formatDateTime } from '@/web/lib/format'
@@ -51,7 +52,7 @@ function AccountRow({ account }: { account: Account }) {
       <span>{account.name}</span>
       <CopyField value={account.iban} label={`${account.name} IBAN`} />
       <span className="min-w-19 text-end text-ink-muted tabular-nums">
-        {`${formatAmount(account.balance, account.currency)} ${account.currency}`}
+        {`${formatAmount(balanceEstimate(account.balances, account.currency), account.currency)} ${account.currency}`}
       </span>
     </li>
   )

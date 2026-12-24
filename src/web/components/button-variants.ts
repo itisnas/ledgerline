@@ -2,7 +2,7 @@ import { buttonVariants as shadcnButtonVariants } from '@/web/components/ui/butt
 import { FOCUS_RING } from '@/web/components/focus-ring'
 import { cn } from '@/web/lib/utils'
 
-type Variant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost' | 'banner'
 export type Size = 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm'
 type ShadcnVariant = 'default' | 'outline' | 'link' | 'destructive' | 'ghost'
 
@@ -30,6 +30,12 @@ const VARIANTS: Record<Variant, { shadcn: ShadcnVariant; look: string }> = {
   destructive: {
     shadcn: 'destructive',
     look: 'bg-destructive text-white hover:bg-destructive dark:bg-destructive dark:hover:bg-destructive enabled:hover:brightness-[.92]',
+  },
+  // A secondary action on a banner: the banner's own tone, a step darker than its tint (canvas `.banner .btn-sec`).
+  // Each banner class names its tone in --banner-tone.
+  banner: {
+    shadcn: 'outline',
+    look: 'border-(--banner-tone)/38 bg-(--banner-tone)/16 text-ink hover:bg-(--banner-tone)/16 hover:text-ink dark:bg-(--banner-tone)/16 dark:hover:bg-(--banner-tone)/16 aria-expanded:bg-(--banner-tone)/26 enabled:hover:border-(--banner-tone)/55 enabled:hover:bg-(--banner-tone)/26',
   },
   ghost: {
     shadcn: 'ghost',
