@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Account, SubAccount } from './accounts.ts'
+import { Account, RequestVirtualIban, SubAccount, VirtualIbanRequest } from './accounts.ts'
 import { Payment } from './payments.ts'
 import { Trade } from './trades.ts'
 import { Application } from './applications.ts'
@@ -176,6 +176,20 @@ export const endpoints = {
     path: '/entities/:id/trades',
     summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
     response: z.array(Trade),
+  } satisfies AnyEndpoint,
+  virtualIbanRequests: {
+    method: 'GET',
+    path: '/entities/:id/virtual-iban-requests',
+    summary: 'The entity’s virtual IBAN requests still with compliance, oldest first.',
+    response: z.array(VirtualIbanRequest),
+  } satisfies AnyEndpoint,
+  requestVirtualIban: {
+    method: 'POST',
+    path: '/entities/:id/virtual-iban-requests',
+    summary:
+      'Ask for a new account with its own IBAN; it waits as Pending for compliance. 403 unless an Administrator of an active entity.',
+    body: RequestVirtualIban,
+    response: VirtualIbanRequest,
   } satisfies AnyEndpoint,
   entitySubAccounts: {
     method: 'GET',

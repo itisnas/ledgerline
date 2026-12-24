@@ -168,12 +168,12 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     expect(subAccounts).toEqual([])
   })
 
-  it('sums up Acme: its 3 accounts', async () => {
+  it('sums up Acme: its 3 accounts and its 1 virtual IBAN request in review', async () => {
     // Act
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
 
     // Assert
-    expect(summary).toEqual({ accounts: 3 })
+    expect(summary).toEqual({ accounts: 3, ibanRequests: 1 })
   })
 
   it('lists Acme’s accounts, each worth the canvas’s balance estimate in pounds', async () => {
@@ -221,6 +221,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   const ACME_PANELS: [string, () => Promise<unknown>][] = [
     ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: ACME })],
     ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })],
+    ['IBAN requests', () => apiClient.get(endpoints.virtualIbanRequests, undefined, { id: ACME })],
     ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: ACME })],
     ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: ACME })],
   ]
@@ -237,5 +238,90 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
     // Assert
     expect(error?.status).toBe(404)
+  })
+})
+
+describe('virtual IBAN requests', () => {
+  const requestsOf = (id: string) => apiClient.get(endpoints.virtualIbanRequests, undefined, { id })
+  const request = (id: string, name = 'Payroll') =>
+    apiClient.send(
+      endpoints.requestVirtualIban,
+      { name, purpose: 'Paying staff salaries', currency: 'GBP' },
+      { params: { id } },
+    )
+  const failureOf = (sent: Promise<unknown>) =>
+    sent.then(
+      () => undefined,
+      (e: ApiError) => e,
+    )
+
+  beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+  it('has Acme’s Treasury request with compliance (spec: seed data)', async () => {
+    // Act
+    const requests = await requestsOf(ACME)
+
+    // Assert
+    expect(requests.map(({ name, status, requestedBy }) => [name, status, requestedBy])).toEqual([
+      ['Treasury', 'Pending', 'Andrew Mensah'],
+    ])
+  })
+
+  it('records an Administrator’s request as Pending, after the ones before it', async () => {
+    // Act
+    const sent = await request(ACME)
+    const requests = await requestsOf(ACME)
+
+    // Assert
+    expect(sent).toMatchObject({
+      name: 'Payroll',
+      purpose: 'Paying staff salaries',
+      currency: 'GBP',
+      status: 'Pending',
+    })
+    expect(requests.map((pending) => pending.name)).toEqual(['Treasury', 'Payroll'])
+  })
+
+  it('refuses a role that can’t request one with 403, saying why', async () => {
+    // Act
+    const error = await failureOf(request(EPSILON))
+
+    // Assert
+    expect([error?.status, error?.problem?.title]).toEqual([403, 'Your role (Viewer) can’t request virtual IBANs.'])
+  })
+
+  it('refuses an inactive entity with 403', async () => {
+    // Act
+    const error = await failureOf(request(DELTA))
+
+    // Assert
+    expect([error?.status, error?.problem?.title]).toEqual([403, 'This entity is no longer active.'])
+  })
+
+  it('refuses an application that isn’t live yet with 403 (spec: preview mode)', async () => {
+    // Act
+    const error = await failureOf(request(MU))
+
+    // Assert
+    expect([error?.status, error?.problem?.title]).toEqual([403, 'This entity isn’t live yet.'])
+  })
+
+  it('follows the role Demo controls picks', async () => {
+    // Arrange
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Approver' } })
+
+    // Act
+    const error = await failureOf(request(ACME))
+
+    // Assert
+    expect(error?.status).toBe(403)
+  })
+
+  it('asks for a name', async () => {
+    // Act
+    const error = await failureOf(request(ACME, '  '))
+
+    // Assert
+    expect(error?.status).toBe(400)
   })
 })

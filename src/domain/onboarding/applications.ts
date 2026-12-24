@@ -1,4 +1,5 @@
 import {
+  type EntityStatus,
   APPLICATION_SECTIONS,
   SectionName,
   type Application,
@@ -15,7 +16,8 @@ import { NO_IDENTITY } from './identity'
  * Not yet banking with us: Draft, Submitted, In review, More information needed or Rejected. Inactive entities still
  * have their history.
  */
-export const isApplication = (entity: Entity) => entity.status !== 'Active' && entity.status !== 'Inactive'
+export const isApplication = (entity: { status: EntityStatus }) =>
+  entity.status !== 'Active' && entity.status !== 'Inactive'
 
 /** Still with the client or compliance: not yet approved or rejected. */
 export type OpenStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed'

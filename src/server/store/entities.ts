@@ -1,5 +1,7 @@
 import { roleIn } from '@/domain/demo/demo-controls'
-import { read, type StoredEntity } from './db'
+import type { VirtualIbanRequest } from '@/contract'
+import { inReview } from '@/domain/banking/iban-requests'
+import { read, write, type StoredEntity } from './db'
 
 /** The entities this user can see, in the dashboard's order, each with the role Demo controls chose. */
 export function entitiesOf(userId: string): StoredEntity[] {
@@ -34,4 +36,14 @@ export function entityById(entityId: string) {
   if (!entity) throw new Error(`No entity ${entityId}`)
 
   return entity
+}
+
+/** An entity's virtual IBAN requests still with compliance, in the order they were made. */
+export const pendingIbanRequestsOf = (entityId: string) =>
+  read().virtualIbanRequests.filter((request) => request.entityId === entityId && inReview(request))
+
+export function storeIbanRequest(request: VirtualIbanRequest) {
+  write((db) => {
+    db.virtualIbanRequests.push(request)
+  })
 }

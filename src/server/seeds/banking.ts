@@ -1,4 +1,4 @@
-import type { Account, Payment, Trade } from '@/contract'
+import type { Account, Payment, Trade, VirtualIbanRequest } from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
 import { ACME, BETA, DELTA, EPSILON, ETA, GAMMA, IOTA, THETA, ZETA } from './entity-ids'
 
@@ -148,4 +148,18 @@ export const SEED_TRADES: Trade[] = [
   { id: 'TRD-5871', entityId: DELTA, sell: 'USD', buy: 'GBP', rate: 0.7902, bought: 3_950_00, status: 'Settled', bookedAt: '2026-10-15T09:05:00Z' },
   { id: 'TRD-5868', entityId: DELTA, sell: 'GBP', buy: 'USD', rate: 1.265, bought: 12_650_00, status: 'Settled', bookedAt: '2026-10-09T11:50:00Z' },
   { id: 'TRD-5865', entityId: DELTA, sell: 'GBP', buy: 'EUR', rate: 1.1795, bought: 2_948_75, status: 'Settled', bookedAt: '2026-10-02T16:40:00Z' },
+]
+
+/** Acme's Treasury account, asked for and still with compliance (spec: seed data; canvas Accounts). */
+export const SEED_VIRTUAL_IBAN_REQUESTS: VirtualIbanRequest[] = [
+  {
+    id: 'viban-treasury',
+    entityId: ACME,
+    name: 'Treasury',
+    purpose: 'Treasury and reserves',
+    currency: 'GBP',
+    status: 'Pending',
+    requestedBy: 'Andrew Mensah',
+    requestedAt: '2026-12-12T10:40:00Z',
+  },
 ]

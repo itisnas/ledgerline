@@ -6,6 +6,7 @@ import {
   EXPORT,
   MAKE_PAYMENTS,
   MANAGE_USERS,
+  REQUEST_IBANS,
   REQUEST_SUB_ACCOUNTS,
   VIEW_BANKING,
   access,
@@ -32,6 +33,7 @@ const TABLE: [Permission, boolean[]][] = [
   [EXPORT, [true, true, true, true]],
   [MANAGE_USERS, [true, false, false, false]],
   [REQUEST_SUB_ACCOUNTS, [true, false, false, false]],
+  [REQUEST_IBANS, [true, false, false, false]],
 ]
 
 describe('access', () => {
@@ -41,6 +43,14 @@ describe('access', () => {
 
     // Assert
     expect(answers).toEqual(allowed.map((yes) => (yes ? 'allowed' : 'disabled')))
+  })
+
+  it('says what a role can’t request', () => {
+    // Act
+    const answer = access(entityAs('Approver'), REQUEST_IBANS)
+
+    // Assert
+    expect(answer).toEqual({ kind: 'disabled', reason: 'Your role (Approver) can’t request virtual IBANs.' })
   })
 
   it('says why, in the one line a disabled action shows', () => {
@@ -57,6 +67,14 @@ describe('access', () => {
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', reason: 'This entity is no longer active.' })
+  })
+
+  it('hides every change on an application that isn’t live yet (spec: preview mode)', () => {
+    // Act
+    const answer = access(entityAs('Administrator', 'Draft'), REQUEST_IBANS)
+
+    // Assert
+    expect(answer).toEqual({ kind: 'hidden', reason: 'This entity isn’t live yet.' })
   })
 
   it('keeps an inactive entity’s history readable and exportable', () => {

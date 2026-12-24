@@ -357,3 +357,21 @@ Decided 21/12/26:
 - **`payments:approve` checks the role only.** Approval limits ("within limit") come with Approvals (6.x).
 - **The API's 403 guard comes with the first write endpoint** (slice 4.3's virtual IBAN request), using the same
   `access()`. Today no endpoint writes on an entity's behalf, so a guard would have no caller.
+
+## Slice 4.3: accounts page
+
+- **Its own permission.** The spec's permissions table has one row for "request sub-accounts or virtual IBANs". In the
+  code they are two constants with the same roles (Administrators only), `REQUEST_SUB_ACCOUNTS` and `REQUEST_IBANS`,
+  so each disabled button's tooltip says what that button asks for.
+- **The server checks it too.** `POST /entities/:id/virtual-iban-requests` answers 403 with the same reason the button
+  shows (`refused` in `guards.ts`, over the domain's `access`). This is the first endpoint the role gates.
+- **Applications can't change anything.** `access` hides every permission that changes something on an entity that
+  isn't live yet (Draft, In review, Rejected…), saying "This entity isn’t live yet." So the API refuses a request from
+  Mu or Nu, as the spec's preview mode asks ("writes rejected by the API"), ahead of the preview itself in slice 4.6.
+- **What it's for.** The board shows one example ("Paying staff salaries"); the list is ours: paying suppliers, paying
+  staff salaries, holding client money, treasury and reserves, something else.
+- **Currency names** ("GBP · Pound sterling") live in `CURRENCY_NAMES` in `web/lib/money.ts`. Only the picker uses them.
+- **A request stays Pending.** Compliance's requests queue is a later slice; until then nothing approves or rejects one.
+  The summary counts requests in review, so the page draws a frame for each card in its first paint.
+- **Search** runs in the browser, over names and IBANs, ignoring spaces and case, so "7892 56" finds Clients.
+- **A hidden h2** ("Your accounts") sits over the grid: the board has no heading there, and the cards' h3s need one.
