@@ -18,7 +18,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { APPROVALS, PENDING_REQUESTS, UNASSIGNED_APPLICATIONS } from './static-shell'
+import { PENDING_REQUESTS, UNASSIGNED_APPLICATIONS } from './static-shell'
 
 /** A section of the app that pages belong under, e.g. an application's overview is under Applications. */
 export type Trail = 'applications'
@@ -41,8 +41,11 @@ export const GLOBAL_ITEMS: NavItem[] = [
   { label: 'Applications', icon: ClipboardList, link: linkOptions({ to: '/applications' }), trail: 'applications' },
 ]
 
-/** Sidebar items at the entity level: one entity's banking screens, in the spec's order. */
-export function entityItems(entityId: string): NavItem[] {
+/**
+ * Sidebar items at the entity level: one entity's banking screens, in the spec's order, with what waits for the
+ * user's approval once it's known.
+ */
+export function entityItems(entityId: string, approvals: number | undefined): NavItem[] {
   const params = { entityId }
 
   return [
@@ -53,7 +56,7 @@ export function entityItems(entityId: string): NavItem[] {
       label: 'Approvals',
       icon: CheckCheck,
       link: linkOptions({ to: '/e/$entityId/approvals', params }),
-      count: APPROVALS[entityId],
+      count: approvals,
     },
     { label: 'Trades', icon: ArrowLeftRight, link: linkOptions({ to: '/e/$entityId/trades', params }) },
     { label: 'Transactions', icon: List, link: linkOptions({ to: '/e/$entityId/transactions', params }) },

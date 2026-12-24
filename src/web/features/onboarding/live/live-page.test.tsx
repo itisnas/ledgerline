@@ -122,6 +122,6 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()
   })
 })

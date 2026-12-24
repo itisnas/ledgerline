@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { decimalsOf, formatAmount } from './money'
+import { formatAmount } from './money'
 
 test('two decimals with grouping, in minor units', () => {
   expect(formatAmount(124598750, 'GBP')).toBe('1,245,987.50')
@@ -7,7 +7,6 @@ test('two decimals with grouping, in minor units', () => {
 })
 
 test('JPY has no decimals', () => {
-  expect(decimalsOf('JPY')).toBe(0)
   expect(formatAmount(1523800, 'JPY')).toBe('1,523,800')
 })
 

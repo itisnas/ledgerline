@@ -3,12 +3,12 @@ import { Link } from '@tanstack/react-router'
 import { Check, CornerDownRight, LayoutGrid, Plus, Search } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import type { Entity, EntityStatus } from '@/contract'
-import { entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
+import { entitiesQuery, entityLink, onboardingPercent, summaryQuery } from '@/web/api/entities'
+import { itemsAwaiting } from '@/domain/banking/approvals'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { Input } from '@/web/components/input'
 import { Popover, PopoverContent } from '@/web/components/popover'
 import { plural } from '@/web/lib/format'
-import { APPROVALS } from './static-shell'
 import { useStartApplication } from '@/web/features/onboarding'
 import { cn } from '@/web/lib/utils'
 import { useToggle } from '@/web/lib/use-toggle'
@@ -135,12 +135,10 @@ function Approvals({ count }: { count: number }) {
   )
 }
 
-/** The row's end: the role for live entities, the status otherwise. */
-function Trailing({ entity, group }: { entity: Entity; group: Group }) {
-  if (group === 'In onboarding') return <OnboardingBadge entity={entity} />
-  if (group === 'Inactive') return <StatusBadge status={entity.status} />
-
-  const approvals = APPROVALS[entity.id] ?? 0
+/** A live entity's row end: what waits for the user's approval there, their role, and a check on the current one. */
+function LiveTrailing({ entity }: { entity: Entity }) {
+  const { data: summary } = useQuery(summaryQuery(entity.id))
+  const approvals = summary ? itemsAwaiting(summary.awaitingApproval) : 0
 
   return (
     <>
@@ -152,6 +150,14 @@ function Trailing({ entity, group }: { entity: Entity; group: Group }) {
       />
     </>
   )
+}
+
+/** The row's end: the role for live entities, the status otherwise. */
+function Trailing({ entity, group }: { entity: Entity; group: Group }) {
+  if (group === 'In onboarding') return <OnboardingBadge entity={entity} />
+  if (group === 'Inactive') return <StatusBadge status={entity.status} />
+
+  return <LiveTrailing entity={entity} />
 }
 
 type EntityLinkProps = { entity: Entity; group: Group; childCount: number; onChoose: () => void }

@@ -1,7 +1,7 @@
 import { createFileRoute, getRouteApi, notFound, Outlet } from '@tanstack/react-router'
 import { AppShell, StartingShell } from '@/web/features/shell/app-shell'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
-import { entitiesQuery, isApplication } from '@/web/api/entities'
+import { entitiesQuery, isApplication, summaryQuery } from '@/web/api/entities'
 
 const routeApi = getRouteApi('/e/$entityId')
 
@@ -22,6 +22,9 @@ export const Route = createFileRoute('/e/$entityId')({
     const entity = entities.find((e) => e.id === params.entityId)
     // Applications have no banking pages until they go live (their preview arrives in slice 4.6).
     if (!entity || isApplication(entity)) throw notFound()
+
+    // Critical data (spec): the counts behind its banners and badges, so they're right in the first frame.
+    await context.queryClient.ensureQueryData(summaryQuery(entity.id))
 
     return entity
   },

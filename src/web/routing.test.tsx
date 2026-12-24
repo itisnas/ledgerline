@@ -74,7 +74,7 @@ describe('as a client', () => {
 
     // Assert
     // The whole app starts first, then its first health check: slower than one wait allows on CI.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' }, { timeout: 3000 })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' }, { timeout: 3000 })).toBeTruthy()
     const nav = await mainNav()
     expect(await nav.findByText('Degraded', undefined, { timeout: 3000 })).toBeTruthy()
     expect(screen.getByRole('status', { name: 'Connection' }).textContent).toBe(
@@ -90,7 +90,7 @@ describe('as a client', () => {
     ['/settings', 'Settings'],
     ['/legal', 'Legal'],
     ['/help', 'Help & Support'],
-    ['/e/acme', 'Dashboard'],
+    ['/e/acme', 'Acme Corp'],
     ['/e/acme/accounts', 'Accounts'],
     ['/e/acme/accounts/acc-vendors', 'Account'],
     ['/e/acme/payments', 'Payments'],

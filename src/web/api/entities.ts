@@ -24,12 +24,29 @@ export function onboardingPercent(entity: Entity) {
   return sectionsPercent(entity.sectionsComplete)
 }
 
-export const entityKeys = { all: ['entities'], accounts: (id: string) => ['entities', id, 'accounts'] }
+export const entityKeys = {
+  all: ['entities'],
+  summary: (id: string) => ['entities', id, 'summary'],
+  accounts: (id: string) => ['entities', id, 'accounts'],
+  payments: (id: string) => ['entities', id, 'payments'],
+  trades: (id: string) => ['entities', id, 'trades'],
+}
 
 export function entitiesQuery() {
   return queryOptions({
     queryKey: entityKeys.all,
     queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
+  })
+}
+
+/**
+ * The counts that decide an entity's banners and badges (spec: critical data): awaited by its pages' loader, so they're
+ * right in the first frame.
+ */
+export function summaryQuery(id: string) {
+  return queryOptions({
+    queryKey: entityKeys.summary(id),
+    queryFn: ({ signal }) => apiClient.get(endpoints.entitySummary, signal, { id }),
   })
 }
 

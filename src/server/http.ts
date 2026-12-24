@@ -89,18 +89,26 @@ export function apiPath(request: Request) {
   return new URL(request.url).pathname.slice(BASE.length)
 }
 
-/** Latency in ms. Critical data (session, summaries) is fast; the rest varies. */
-const LATENCY = {
+type LatencyKind = 'critical' | 'default' | 'accounts' | 'payments' | 'trades'
+
+/**
+ * Latency in ms. Critical data (session, summaries) is fast; the rest varies. A dashboard's panels each have their
+ * own range, so they arrive one by one and in a different order each time (spec: one endpoint per panel).
+ */
+const LATENCY: Record<LatencyKind, [number, number]> = {
   critical: [80, 150],
   default: [150, 900],
+  accounts: [200, 400],
+  payments: [300, 700],
+  trades: [500, 900],
 }
 
 /** Wait like a real backend: a range per kind of call, an occasional 2–3s tail, ×3 when degraded. */
-export async function latency(kind: 'critical' | 'default' = 'default') {
+export async function latency(kind: LatencyKind = 'default') {
   if (import.meta.env.MODE === 'test') return
 
   const [min, max] = LATENCY[kind]
-  const hasTail = kind === 'default' && random() < 0.03
+  const hasTail = kind !== 'critical' && random() < 0.03
   const ms = hasTail ? 2000 + random() * 1000 : min + random() * (max - min)
   const slowdown = currentHealth().mode === 'degraded' ? 3 : 1
   await delay(ms * slowdown)

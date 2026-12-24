@@ -855,10 +855,10 @@ describe('going live', () => {
 
     // Assert
     expect(entities.find((entity) => entity.id === 'kappa')).toMatchObject({ status: 'Active', role: 'Administrator' })
-    expect(accounts.map(({ name, iban, balance }) => [name, iban, balance])).toEqual([
-      ['Operating', expect.stringMatching(/^GB\d\d LDGR 4012 3456 79\d\d \d\d$/), 0],
-      ['Payroll', expect.stringMatching(/^GB\d\d LDGR/), 0],
-      ['Client funds', expect.stringMatching(/^GB\d\d LDGR/), 0],
+    expect(accounts.map(({ name, iban, balances }) => [name, iban, balances])).toEqual([
+      ['Operating', expect.stringMatching(/^GB\d\d LDGR 4012 3456 79\d\d \d\d$/), [{ currency: 'GBP', amount: 0 }]],
+      ['Payroll', expect.stringMatching(/^GB\d\d LDGR/), [{ currency: 'GBP', amount: 0 }]],
+      ['Client funds', expect.stringMatching(/^GB\d\d LDGR/), [{ currency: 'GBP', amount: 0 }]],
     ])
   })
 

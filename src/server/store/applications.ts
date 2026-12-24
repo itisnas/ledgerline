@@ -5,6 +5,7 @@ import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/onboardi
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
 import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/onboarding/identity'
+import { SEED_ACCOUNTS } from '../seeds/banking'
 import { read, write, type StoredApplication } from './db'
 
 /**
@@ -79,7 +80,9 @@ function openDueAccounts() {
       )
     }
 
-    for (const { id } of needingAccounts) db.accounts.push(...defaultAccounts(id, db.accounts.length))
+    // Numbered on from the accounts opened since the seed, so the first entity to go live gets the canvas's numbers.
+    const opened = () => db.accounts.length - SEED_ACCOUNTS.length
+    for (const { id } of needingAccounts) db.accounts.push(...defaultAccounts(id, opened()))
   })
 }
 

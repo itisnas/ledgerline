@@ -13,14 +13,14 @@ export const EntityStatus = z.enum([
 ])
 export type EntityStatus = z.infer<typeof EntityStatus>
 
+export const EntityType = z.enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP'])
+export type EntityType = z.infer<typeof EntityType>
+
 export const Entity = z
   .object({
     id: z.string(),
     name: z.string(),
-    type: z
-      .enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP'])
-      .optional()
-      .describe('Absent until the application’s Entity type section is done.'),
+    type: EntityType.optional().describe('Absent until the application’s Entity type section is done.'),
     status: EntityStatus,
     role: Role.describe('The signed-in user’s role in it.'),
     updatedAt: IsoDateTime,
@@ -48,3 +48,16 @@ export const ActivityEvent = z
   .object({ id: z.string(), entityName: z.string(), message: z.string(), at: IsoDateTime, tone: ActivityTone })
   .describe('One line of the global dashboard’s Recent activity.')
 export type ActivityEvent = z.infer<typeof ActivityEvent>
+
+export const AwaitingApproval = z
+  .object({ payments: z.number().int(), batches: z.number().int() })
+  .describe('What waits for the signed-in user’s approval: none for a role that can’t approve.')
+export type AwaitingApproval = z.infer<typeof AwaitingApproval>
+
+export const EntitySummary = z
+  .object({
+    accounts: z.number().int().describe('How many accounts it holds, so its dashboard draws a card for each at once.'),
+    awaitingApproval: AwaitingApproval,
+  })
+  .describe('Every count that decides one of an entity’s banners, badges or tab labels, fetched before its pages draw.')
+export type EntitySummary = z.infer<typeof EntitySummary>

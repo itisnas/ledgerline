@@ -5,6 +5,18 @@ export function entitiesOf(userId: string): StoredEntity[] {
   return read().entities.filter((entity) => entity.userId === userId)
 }
 
+/** A live entity's payments, the last updated first. */
+export const paymentsOf = (entityId: string) =>
+  read()
+    .payments.filter((payment) => payment.entityId === entityId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+
+/** A live entity's trades, the last booked first. */
+export const tradesOf = (entityId: string) =>
+  read()
+    .trades.filter((trade) => trade.entityId === entityId)
+    .sort((a, b) => b.bookedAt.localeCompare(a.bookedAt))
+
 /** A live entity's accounts, in the order they opened. */
 export const accountsOf = (entityId: string) => read().accounts.filter((account) => account.entityId === entityId)
 

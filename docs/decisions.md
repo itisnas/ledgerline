@@ -291,3 +291,21 @@ Decided 21/12/26:
 - **Notes are internal:** any compliance staff member can add one to any case, and the client's API never returns them.
 - **The Audit log filters live in the address,** like the queue's, so a view is linkable and survives a reload. It opens on the last 30 days, ten entries a page. Export CSV saves every entry the filters leave, not only the page, with times in full ISO form so a spreadsheet sorts them.
 - **Stored data changed shape** (notes and the audit log), so the database version is now 18 and an older one is seeded again.
+
+## Slice 4.1: entity dashboard
+
+- **The summary holds every count the entity's banners and badges show,** and the entity's layout loader awaits it, so the approvals banner and the sidebar's Approvals badge are right in the first frame. Both read the same count, and so does the entity switcher, row by row. The badge counts a bulk batch as one item: Acme's 3 payments and 1 batch make 4. Only Administrators and Approvers have anything waiting; for other roles the count is 0, so they see no banner. Approval limits and "not your own payment" arrive with Approvals (6.1).
+- **The summary also counts the entity's accounts,** so the accounts row draws a card skeleton for each before the accounts arrive, and the page doesn't move when they do.
+- **An account holds a balance in each currency it uses,** and its estimate converts them all at fixed mid rates (`banking/balances`). Acme's seeded balances are set so that the estimates in pounds come out at the canvas's figures to the penny: Vendors 1,245,987.50, Contractors 842,350.00 and Clients 2,015,234.20, which total 4,103,571.70. A test checks this.
+- **IBANs are real UK IBANs,** built from the sort code and account number with valid check digits, so they differ from the canvas's made-up ones (GB29…). The sort code and account number shown are read from the IBAN, and every account has Ledgerline's BIC, LDGRGB2L. The card shows the IBAN's start and end; the copy button copies all of it.
+- **A newly live entity's accounts are numbered after the seeded ones,** as if the seed weren't there, so the first entity to go live still gets the canvas's numbers.
+- **Each panel has its own endpoint and latency** (accounts 200–400ms, payments 300–700ms, trades 500–900ms), as the spec sets, so they stream in a different order on each visit.
+- **Rates are quoted to 4 decimal places, or 2 when buying yen,** as the canvas writes them (1.2716, 152.38).
+- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3. Internal transfer is in the New payment menu but disabled until slice 4.5.
+- **Copyable values stay on one line.** At 1280px the masked IBAN is wider than its column and wrapped, which made the cards taller than their skeletons.
+- **Stored data changed shape** (accounts hold several balances; payments and trades are new), so the database version is now 19 and an older one is seeded again.
+- **The dashboard's loader starts every panel's request** without waiting for it, so the panels load alongside the summary rather than after it.
+- **The account count is critical data,** since it decides the page's structure: how many card frames to draw. The count and the accounts can't disagree: an entity's accounts open in the same step that makes it live. A count higher than the accounts fails loudly. Slice 4.9, which opens accounts later, will refresh the summary when it does.
+- **The bell keeps its static 4** until notifications are served (slice 6.4). The banner, the sidebar badge and the switcher already read the summary's count.
+- **Panel endpoints keep the occasional slow response** they had at the default latency. Each now has its own latency range.
+- **The recent cards' empty states are built now,** since every data-driven panel covers loading, empty, error and success. Theta's full variant, with its own illustrations, is slice 4.2.

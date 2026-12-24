@@ -435,6 +435,46 @@
     @apply rounded-card border border-line bg-surface shadow-card;
   }
 
+  /* What waits for the user, in brass, with its action at the end (canvas `.banner.bn-brass`). */
+  .brass-banner {
+    @apply flex items-center gap-3 rounded-[10px] border border-brass/35 bg-brass-tint px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* A secondary button on a brass banner takes the banner's tone (canvas `.banner .btn-sec`). */
+  .brass-banner-button {
+    @apply border-brass/38 bg-brass/16 text-ink hover:border-brass/55 hover:bg-brass/26;
+  }
+
+  /* An account's balance, the card's largest figure (canvas `.acct-bal`). */
+  .balance-figure {
+    @apply text-[24px] leading-8 font-semibold tracking-[-0.01em] tabular-nums;
+  }
+
+  /* The account's colour, a small square before its name (canvas `.acct .h-card::before`). */
+  .account-band {
+    @apply size-2.5 shrink-0 rounded-[3px];
+  }
+
+  /* A label above a value, in small capitals (canvas `.over`). */
+  .over-label {
+    @apply text-over font-medium tracking-[0.06em] text-ink-muted uppercase;
+  }
+
+  /* A quiet count in a pill, e.g. "5 currencies" (canvas `.chip`, 24px). */
+  .count-chip {
+    @apply inline-flex h-6 items-center rounded-full border border-line bg-surface px-2 text-caption font-medium whitespace-nowrap text-ink-muted;
+  }
+
+  /* One recent payment or trade: icon, what and when, status, amount (canvas EntityDash `.rr`). */
+  .recent-row {
+    @apply flex h-15 items-center gap-3 border-b border-line px-4 last:border-b-0 hover:bg-paper;
+  }
+
+  /* A recent row's round icon (canvas `.ico32`). */
+  .recent-icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-full bg-neutral-bg text-neutral;
+  }
+
   /* A quiet box inside a card or sheet: a resolution, a demo control. */
   .inset-box {
     @apply rounded-[10px] border border-line bg-surface;
