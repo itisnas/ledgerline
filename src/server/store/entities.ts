@@ -1,8 +1,13 @@
+import { roleIn } from '@/domain/demo/demo-controls'
 import { read, type StoredEntity } from './db'
 
-/** The entities this user can see, in the dashboard's order. */
+/** The entities this user can see, in the dashboard's order, each with the role Demo controls chose. */
 export function entitiesOf(userId: string): StoredEntity[] {
-  return read().entities.filter((entity) => entity.userId === userId)
+  const { entities, demo } = read()
+
+  return entities
+    .filter((entity) => entity.userId === userId)
+    .map((entity) => ({ ...entity, role: roleIn(entity, demo) }))
 }
 
 /** A live entity's payments, the last updated first. */
@@ -16,6 +21,9 @@ export const tradesOf = (entityId: string) =>
   read()
     .trades.filter((trade) => trade.entityId === entityId)
     .sort((a, b) => b.bookedAt.localeCompare(a.bookedAt))
+
+/** The sub-accounts a parent entity holds money for, in the order they opened. */
+export const childrenOf = (parentId: string) => read().entities.filter((entity) => entity.parentId === parentId)
 
 /** A live entity's accounts, in the order they opened. */
 export const accountsOf = (entityId: string) => read().accounts.filter((account) => account.entityId === entityId)

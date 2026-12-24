@@ -89,7 +89,7 @@ export function apiPath(request: Request) {
   return new URL(request.url).pathname.slice(BASE.length)
 }
 
-type LatencyKind = 'critical' | 'default' | 'accounts' | 'payments' | 'trades'
+type LatencyKind = 'critical' | 'default' | 'accounts' | 'payments' | 'trades' | 'subAccounts'
 
 /**
  * Latency in ms. Critical data (session, summaries) is fast; the rest varies. A dashboard's panels each have their
@@ -101,6 +101,7 @@ const LATENCY: Record<LatencyKind, [number, number]> = {
   accounts: [200, 400],
   payments: [300, 700],
   trades: [500, 900],
+  subAccounts: [250, 500],
 }
 
 /** Wait like a real backend: a range per kind of call, an occasional 2–3s tail, ×3 when degraded. */

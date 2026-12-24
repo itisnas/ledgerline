@@ -52,12 +52,12 @@ function settleIdChecks() {
 
 const hasAccounts = (id: string) => read().accounts.some((account) => account.entityId === id)
 
-/** A live application whose entity hasn't caught up: still Approved, or (live before accounts existed) with none. */
+/** A live application whose entity hasn't caught up: still Approved. */
 function isOpening(application: StoredApplication, now: number) {
   const entity = read().entities.find((candidate) => candidate.id === application.id)
   if (!entity || !isLive(application, now)) return false
 
-  return entity.status === 'Approved' || !hasAccounts(application.id)
+  return entity.status === 'Approved'
 }
 
 /**

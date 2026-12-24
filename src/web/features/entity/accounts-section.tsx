@@ -10,14 +10,12 @@ import { CopyField } from '@/web/components/copy-field'
 import { CurrencyFlag } from '@/web/components/money'
 import { Panel, Skeleton } from '@/web/components/panel'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
+import { maskedIban } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 
 /** Each account's colour, in the order they opened (canvas `.acct.b1`…`.b4`). */
 const BANDS = ['bg-band-1', 'bg-band-2', 'bg-band-3', 'bg-band-4']
-
-/** The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). */
-const maskedIban = (iban: string) => `${iban.slice(0, 9)}…${iban.slice(-7)}`
 
 type DetailProps = {
   label: string

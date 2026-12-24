@@ -18,7 +18,7 @@ export const SEED_USERS: Me[] = [
 const ANDREW_ENTITIES: Entity[] = [
   { id: 'acme', name: 'Acme Corp', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
   { id: 'beta', name: 'Beta Industries', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
-  { id: 'gamma', name: 'Gamma Services', type: 'Sub-account', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: 'beta' },
+  { id: 'gamma', name: 'Gamma Services', type: 'Sub-account', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: 'beta', purpose: 'Client funds' },
   { id: 'epsilon', name: 'Epsilon Systems', type: 'Fintech', status: 'Active', role: 'Viewer', updatedAt: '2026-12-12T10:05:00Z' },
   { id: 'zeta', name: 'Zeta Holdings', type: 'Fund', status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
   { id: 'theta', name: 'Theta Group', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },

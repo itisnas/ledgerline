@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, CornerDownRight, LayoutGrid, Plus, Search } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import type { Entity, EntityStatus } from '@/contract'
-import { awaitingOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
+import { awaitingOf, childrenOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { Input } from '@/web/components/input'
@@ -75,7 +75,7 @@ function SearchBox({ value, onChange }: SearchBoxProps) {
 function childrenUnderParents(entities: Entity[]) {
   const parents = entities.filter((entity) => !entity.parentId)
 
-  return parents.flatMap((parent) => [parent, ...entities.filter((entity) => entity.parentId === parent.id)])
+  return parents.flatMap((parent) => [parent, ...childrenOf(entities, parent.id)])
 }
 
 const matches = (entity: Entity, query: string) => entity.name.toLowerCase().includes(query.toLowerCase())
@@ -190,7 +190,7 @@ function Groups({ entities, query, onChoose }: ListProps & { entities: Entity[] 
   const shown = childrenUnderParents(entities)
     .filter((entity) => found.includes(entity) || found.some((child) => child.parentId === entity.id))
     .sort(byStatus)
-  const childCount = (parent: Entity) => entities.filter((entity) => entity.parentId === parent.id).length
+  const childCount = (parent: Entity) => childrenOf(entities, parent.id).length
 
   return (
     <div>

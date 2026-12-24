@@ -128,3 +128,6 @@ export const upperFirst = (phrase: string) => phrase.charAt(0).toUpperCase() + p
 export function sentenceList([first = '', ...rest]: string[]) {
   return formatList([first, ...rest.map(lowerFirst)])
 }
+
+/** The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). */
+export const maskedIban = (iban: string) => `${iban.slice(0, 9)}…${iban.slice(-7)}`

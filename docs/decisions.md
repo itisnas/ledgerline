@@ -311,3 +311,14 @@ Decided 21/12/26:
 - **Panel endpoints keep the occasional slow response** they had at the default latency. Each now has its own latency range.
 - **The recent cards' empty states are built now,** since every data-driven panel covers loading, empty, error and success. Theta's full variant, with its own illustrations, is slice 4.2.
 - **A button on a banner is the `banner` variant**, as in the design system (`.banner .btn-sec`): the banner's own tone at 16%, its border at 38%, darker on hover. Each banner class names its tone in `--banner-tone`, neutral by default, so one variant serves every banner. The Review and Retry now buttons use it, and the design-system page shows it on each tone.
+
+## Slice 4.2: role, inactive and empty variants
+
+- **The role Demo controls picks is the role the API answers with.** `GET /entities` gives each entity the chosen role (`roleIn`, in the domain), so every screen and count follows it; a role change refetches the entity list and everything under it.
+- **Disabled actions name the action they'd take:** "Your role (Viewer) can't make payments." on New payment and "…can't start trades." on New trade. The canvas shows the payments line on both, which reads wrong on a trade button. The rule (`whyNot`) lives in `domain/banking/permissions`, and a Reviewer may start a trade, since they can ask for a quote.
+- **An inactive entity's deactivation date is its last update.** Nothing changes once it is inactive, so no separate field is stored. Its actions, including the empty states' buttons, are hidden; its role reads "You were an Approver".
+- **Every action, the approvals banner's Review included, is hidden on an inactive entity.** The action components take the entity and hide themselves, so no caller can forget.
+- **The loading view draws no actions until the entity is known.** They depend on its role and status, and they leave the header's height unchanged, so nothing moves when they appear.
+- **Sub-accounts have their own panel endpoint** (`GET /entities/:id/sub-accounts`, spec: one endpoint per panel), asked for only when the entity list says the entity has children, so the card and its skeleton rows are known from the first frame. Its balance estimate is in pounds, as the canvas shows. "New sub-account" is disabled until its dialog arrives in slice 4.9, and its tooltip says so, as "Explore what you'll get" did before 4.6.
+- **Gamma has two accounts** (Operating, Client funds), as the canvas's Sub-accounts row says, not the spec's one. Every other live and inactive entity now has its canvas accounts; Gamma's and Zeta's payments and trades follow the spec's seed notes, since the canvas doesn't draw them.
+- **An empty recent card keeps its skeleton's height** (`min-h-75`): `h-75` gave way to `flex-1`, so Theta's cards shrank by 28px when they arrived.

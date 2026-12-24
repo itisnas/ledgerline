@@ -22,6 +22,16 @@ const CLIENT_PAGES: PageLoad[] = [
       page.getByRole('list', { name: 'Recent trades' }),
     ],
   },
+  {
+    path: '/e/beta',
+    lastToArrive: (page) => [
+      page.getByRole('list', { name: 'Sub-accounts' }),
+      page.getByRole('list', { name: 'Recent payments' }),
+      page.getByRole('list', { name: 'Recent trades' }),
+    ],
+  },
+  { path: '/e/theta', lastToArrive: (page) => [page.getByText('No payments yet'), page.getByText('No trades yet')] },
+  { path: '/e/delta', lastToArrive: (page) => page.getByRole('list', { name: 'Recent trades' }) },
   { path: '/e/acme/payments', lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }) },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },
   { path: '/applications', lastToArrive: (page) => page.getByRole('table', { name: 'Closed' }) },

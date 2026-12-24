@@ -1,7 +1,7 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, ArrowUpRight } from 'lucide-react'
-import type { Payment, Trade } from '@/contract'
+import type { Entity, Payment, Trade } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { Money } from '@/web/components/money'
@@ -9,6 +9,7 @@ import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
 import { formatDateTime } from '@/web/lib/format'
 import { formatRate } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
+import { ActionLink } from './actions'
 import { paymentsQuery, tradesQuery } from './api'
 
 /** The dashboard shows the latest few; "View all" has the rest. */
@@ -85,25 +86,21 @@ function PaymentRow({ payment }: { payment: Payment }) {
   )
 }
 
-function RecentPaymentsList({ entityId, entityName }: { entityId: string; entityName: string }) {
-  const { data: payments } = useSuspenseQuery(paymentsQuery(entityId))
+function RecentPaymentsList({ entity }: { entity: Entity }) {
+  const { data: payments } = useSuspenseQuery(paymentsQuery(entity.id))
 
   if (!payments.length) {
     return (
       <PanelEmpty
         title="No payments yet"
-        className="h-75"
+        className="min-h-75"
         action={
-          <Link
-            to="/e/$entityId/payments/new"
-            params={{ entityId }}
-            className={buttonVariants({ variant: 'primary', size: 'sm' })}
-          >
+          <ActionLink action="make payments" entity={entity} look={{ variant: 'primary', size: 'sm' }}>
             New payment
-          </Link>
+          </ActionLink>
         }
       >
-        Payments you send from {entityName} will appear here.
+        Payments you send from {entity.name} will appear here.
       </PanelEmpty>
     )
   }
@@ -135,22 +132,18 @@ function TradeRow({ trade }: { trade: Trade }) {
   )
 }
 
-function RecentTradesList({ entityId }: { entityId: string }) {
-  const { data: trades } = useSuspenseQuery(tradesQuery(entityId))
+function RecentTradesList({ entity }: { entity: Entity }) {
+  const { data: trades } = useSuspenseQuery(tradesQuery(entity.id))
 
   if (!trades.length) {
     return (
       <PanelEmpty
         title="No trades yet"
-        className="h-75"
+        className="min-h-75"
         action={
-          <Link
-            to="/e/$entityId/trades/new"
-            params={{ entityId }}
-            className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-          >
+          <ActionLink action="start trades" entity={entity} look={{ variant: 'secondary', size: 'sm' }}>
             New trade
-          </Link>
+          </ActionLink>
         }
       >
         Convert between currencies at a fixed rate. Quotes last 2 minutes.
@@ -169,14 +162,15 @@ function RecentTradesList({ entityId }: { entityId: string }) {
 
 type RecentPanelsProps = {
   entityId: string
-  entityName: string
+  /** Unknown only while the page loads with nothing cached, when the cards are in their skeletons. */
+  entity?: Entity
   /** Both cards in their skeletons, with nothing asked for: the page itself is still loading. */
   loading?: boolean
 }
 
 // ponytail: rows are read-only; a payment row opens its side sheet from slice 5.3.
 /** Recent payments and recent trades, side by side, each streaming in on its own (canvas EntityDash). */
-export function RecentPanels({ entityId, entityName, loading = false }: RecentPanelsProps) {
+export function RecentPanels({ entityId, entity, loading = false }: RecentPanelsProps) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <RecentCard
@@ -186,7 +180,7 @@ export function RecentPanels({ entityId, entityName, loading = false }: RecentPa
         entityId={entityId}
         loading={loading}
       >
-        <RecentPaymentsList entityId={entityId} entityName={entityName} />
+        {entity && <RecentPaymentsList entity={entity} />}
       </RecentCard>
       <RecentCard
         title="Recent trades"
@@ -195,7 +189,7 @@ export function RecentPanels({ entityId, entityName, loading = false }: RecentPa
         entityId={entityId}
         loading={loading}
       >
-        <RecentTradesList entityId={entityId} />
+        {entity && <RecentTradesList entity={entity} />}
       </RecentCard>
     </div>
   )
