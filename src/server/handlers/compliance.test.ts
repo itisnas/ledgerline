@@ -395,7 +395,7 @@ const FALSE_POSITIVE: ResolveHitRequest = {
 }
 
 describe('screening', () => {
-  it('runs when a case is claimed: one possible PEP match on its director, open', async () => {
+  it('runs when a case is claimed: a possible PEP match on its director, and a Sanctions match the mock list names', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
 
@@ -404,8 +404,13 @@ describe('screening', () => {
     const omicron = await getCase('omicron')
 
     // Assert
-    expect(omicron.screening?.hits).toMatchObject([{ list: 'PEP', profile: { name: 'Graham K. Whitlock' } }])
-    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: '1 open PEP hit', adds: 18 })
+    expect(omicron.screening?.hits).toMatchObject([
+      { list: 'Sanctions', profile: { name: 'Graham Whitlock' } },
+      { list: 'PEP', profile: { name: 'Graham K. Whitlock' } },
+    ])
+    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: '2 open hits', adds: 36 })
+    // Still Medium, so its usual journey needs one approval.
+    expect(omicron.item.risk).toBe('Medium')
   })
 
   it('hasn’t run on a case nobody has claimed', async () => {

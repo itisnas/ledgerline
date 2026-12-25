@@ -10,7 +10,7 @@ import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { reset } from '@/server/store/db'
 import { allApplications } from '@/server/store/applications'
-import { storeResubmission, storeScreening } from '@/server/store/reviews'
+import { storeResubmission } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { everyFieldVerified, finishReview } from '@/test/finish-review'
 import { renderApp } from '@/test/render-app'
@@ -490,27 +490,20 @@ describe('Decision bar', () => {
     ).toBeTruthy()
   })
 
-  it('says a true sanctions match blocks approval', async () => {
+  it('says a true sanctions match blocks approval, once the reviewer marks Omicron’s Sanctions hit True', async () => {
     // Arrange
-    storeScreening(KAPPA, {
-      ranAt: '2026-12-08T09:00:00Z',
-      hits: [
-        {
-          id: `${KAPPA}-sanctions`,
-          list: 'Sanctions',
-          personId: 'andrew',
-          similarity: 97,
-          profile: { name: 'Andrew Mensah', born: '1979', nationality: 'British', position: 'Director' },
-          resolution: { verdict: 'True match', note: 'Same person.', by: 'Nadia Karim', at: '2026-12-14T10:00:00Z' },
-        },
-      ],
-    })
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'omicron' } })
+    renderCase('omicron', 'screening')
+    await userEvent.click(await screen.findByRole('button', { name: 'Review Sanctions hit' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Sanctions hit' }))
 
     // Act
-    renderCase()
+    await userEvent.click(sheet.getByRole('radio', { name: /True match/ }))
+    await userEvent.type(sheet.getByRole('textbox', { name: /Note/ }), 'Same name, date of birth and nationality.')
+    await userEvent.click(sheet.getByRole('button', { name: 'Resolve hit' }))
 
     // Assert
-    expect((await hint()).getByText('A true sanctions match blocks approval.')).toBeTruthy()
+    expect(await (await hint()).findByText('A true sanctions match blocks approval.')).toBeTruthy()
   })
 })
 
