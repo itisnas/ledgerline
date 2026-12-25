@@ -1,9 +1,11 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { handlers } from '@/server/handlers'
+import { api } from '@/server/http'
 import { reset } from '@/server/store/db'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
@@ -14,6 +16,7 @@ const server = setupServer(...handlers)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
+afterEach(() => server.resetHandlers())
 beforeEach(() => {
   reset()
   waitForBackend(Promise.resolve())
@@ -170,6 +173,10 @@ describe('moving between pages, once the app has loaded', () => {
     await signInAs(DEMO_EMAIL.andrew)
     startApp('/applications')
     const kappa = await screen.findByRole('article', { name: /Kappa Logistics/ })
+    // The mock answers at once in tests, so the overview would race its own loading view: hold it until it's seen.
+    let release = () => {}
+    const seen = new Promise<void>((resolve) => (release = resolve))
+    server.use(http.get(api('/applications/:id'), () => seen))
 
     // Act
     await userEvent.click(within(kappa).getByRole('link', { name: 'Open overview' }))
@@ -178,6 +185,7 @@ describe('moving between pages, once the app has loaded', () => {
     expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
+    release()
   })
 })
 
