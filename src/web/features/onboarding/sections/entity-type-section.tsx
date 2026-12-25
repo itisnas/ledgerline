@@ -184,7 +184,7 @@ export function EntityTypeSection({ application }: { application: Application })
       {business === 'Fund or holding company' && <FundFields form={form} entityName={application.entityName} />}
       <p className="info-banner">
         <Info aria-hidden="true" className="size-4 shrink-0 text-info" />
-        Changing this later resets the sections that depend on it, such as People and Documents.
+        Changing this later checks People and Documents again against the new type.
       </p>
     </SectionFrame>
   )

@@ -29,9 +29,14 @@ export function withDocuments<A extends Application>(application: A, answers: Do
   return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
 }
 
+/** The application with new people, and the People section's status that follows from them. */
+export function withPeople<A extends Application>(application: A, people: A['people']): A {
+  return withSectionStatus({ ...application, people }, 'People', peopleStatus(people, application.entityType.business))
+}
+
 /**
- * Saving Entity type: the answers that apply, the kind they make, and the section's status. The kind sets the Documents
- * checklist, so Documents is saved again against it.
+ * Saving Entity type: the answers that apply, the kind they make, and the section's status. The business sets the role
+ * People needs and the kind sets the Documents checklist, so both are saved again against them.
  */
 export function withEntityType<A extends Application>(application: A, answers: EntityTypeAnswers): A {
   const entityType = applicableAnswers(answers)
@@ -42,7 +47,7 @@ export function withEntityType<A extends Application>(application: A, answers: E
     entityTypeStatus(entityType),
   )
 
-  return withDocuments(saved, saved.documents)
+  return withDocuments(withPeople(saved, saved.people), saved.documents)
 }
 
 /** The answers with the register's details over them, when the company was picked from it. */
@@ -87,11 +92,6 @@ export function withBusinessProfile<A extends Application>(application: A, answe
     'Business profile',
     businessProfileStatus(businessProfile),
   )
-}
-
-/** The application with new people, and the People section's status that follows from them. */
-export function withPeople<A extends Application>(application: A, people: A['people']): A {
-  return withSectionStatus({ ...application, people }, 'People', peopleStatus(people))
 }
 
 /** Your identity check, and the Verify your identity status that follows from it. */

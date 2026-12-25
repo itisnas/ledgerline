@@ -1,5 +1,5 @@
 import type { Application, HitResolution, Screening, ScreeningHit, ScreeningList } from '@/contract'
-import { personName } from '../onboarding/people'
+import { personName, rolesFor } from '../onboarding/people'
 import { checksRefusal } from './review'
 
 /** In the canvas's order (CmpScreening). */
@@ -32,22 +32,24 @@ function sanctionsHits(application: Application): ScreeningHit[] {
 
 /**
  * Runs the (mock) lists over the company and its people. ponytail: the mock finds one possible PEP match, on the
- * first director, for every case (spec: one potential match per application in review), and a Sanctions match on
- * anyone its sanctions list names; real lists come with a real provider.
+ * first person in the business's lead role (a director, proprietor or partner), for every case (spec: one potential
+ * match per application in review), and a Sanctions match on anyone its sanctions list names; real lists come with a
+ * real provider.
  */
 export function screened(application: Application, ranAt: string): Screening {
   const sanctions = sanctionsHits(application)
-  const director = application.people.find((person) => person.roles.includes('Director'))
-  if (!director) return { ranAt, hits: sanctions }
+  const [leadRole] = rolesFor(application.entityType.business)
+  const lead = application.people.find((person) => person.roles.includes(leadRole))
+  if (!lead) return { ranAt, hits: sanctions }
 
   const pep: ScreeningHit = {
     id: `${application.id}-pep`,
     list: 'PEP',
-    personId: director.id,
+    personId: lead.id,
     similarity: 82,
     profile: {
-      name: `${director.firstName} K. ${director.lastName}`,
-      born: String(Number(director.dateOfBirth.slice(0, 4)) - YEARS_OLDER),
+      name: `${lead.firstName} K. ${lead.lastName}`,
+      born: String(Number(lead.dateOfBirth.slice(0, 4)) - YEARS_OLDER),
       nationality: MATCHED_NATIONALITY,
       position: MATCHED_POSITION,
     },

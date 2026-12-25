@@ -44,6 +44,12 @@ type SectionHeaderProps = {
   intro: ReactNode
 }
 
+/** Why a section can't be changed: still with compliance, or closed. */
+const readOnlyReason = (application: Application) =>
+  application.status === 'Rejected'
+    ? 'Read only: this application was rejected.'
+    : 'Read only: this application is with compliance.'
+
 const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
 
 /** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
@@ -105,12 +111,7 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
       </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
-          {position} ·{' '}
-          {editable ? (
-            <span role="status">{saveStateOf(save)}</span>
-          ) : (
-            'Read only: this application is with compliance.'
-          )}
+          {position} · {editable ? <span role="status">{saveStateOf(save)}</span> : readOnlyReason(application)}
         </span>
         {editable && (
           <>

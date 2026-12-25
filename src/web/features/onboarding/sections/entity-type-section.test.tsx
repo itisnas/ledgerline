@@ -65,6 +65,16 @@ describe('Entity type section', () => {
     expect(screen.getByRole('status').textContent).toBe('Last saved 11/12/26 at 15:02')
   })
 
+  it('says a later change checks People and Documents again', async () => {
+    // Act
+    await openSection()
+
+    // Assert
+    expect(
+      screen.getByText('Changing this later checks People and Documents again against the new type.'),
+    ).toBeDefined()
+  })
+
   it('a fintech also gives its licence, as Lambda Pay has', async () => {
     // Act
     await openSection(LAMBDA)
