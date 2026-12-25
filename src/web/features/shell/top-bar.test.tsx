@@ -36,9 +36,20 @@ async function showTopBarSignedIn() {
   renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
 }
 
-const openAccountMenu = async () => userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+const openAccountMenu = async () =>
+  userEvent.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
 
 describe('Account menu', () => {
+  // Label in Name (WCAG 2.5.3): the button shows only Andrew's initial, so its name starts with his name.
+  it('is named by who is signed in, whose initial it shows', async () => {
+    // Act
+    await showTopBarSignedIn()
+
+    // Assert
+    const button = await screen.findByRole('button', { name: 'Andrew Mensah, account menu' })
+    expect(button.textContent).toBe('A')
+  })
+
   it('is a valid menu: every part is a menu item, a group or a separator', async () => {
     // Arrange
     await showTopBarSignedIn()
@@ -82,7 +93,7 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
         <Toaster />
       </>,
     )
-    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await openAccountMenu()
 
     // Act
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))

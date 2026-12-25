@@ -28,7 +28,7 @@ export function Button({ variant, size, className, loading = false, disabled, ch
       {loading && (
         <span
           aria-hidden="true"
-          className="size-3.5 animate-spin rounded-full border-2 border-current border-e-transparent"
+          className="size-3.5 rounded-full motion-safe:animate-spin border-2 border-current border-e-transparent"
         />
       )}
       {children}

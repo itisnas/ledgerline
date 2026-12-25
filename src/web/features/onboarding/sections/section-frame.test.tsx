@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -80,7 +80,8 @@ describe('A section of an application with compliance', () => {
     await openKappas('people', 'People')
 
     // Assert
-    expect(screen.getByText(/Read only: this application is with compliance\./)).toBeDefined()
+    const actions = within(screen.getByRole('region', { name: 'Page actions' }))
+    expect(actions.getByText(/Read only: this application is with compliance\./)).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Save and continue' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save and exit' })).toBeNull()
   })

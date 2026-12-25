@@ -136,6 +136,23 @@ describe('Review workspace', () => {
     expect((await checkOf('Website')).getByRole('button', { name: 'Flag', pressed: true })).toBeTruthy()
   })
 
+  // It sits over the next rows: were focus to leave it open, the keyboard would act on controls it hides.
+  it('keeps focus in the flag’s form while it is open', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    renderCase()
+    await user.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Flag Website' })
+
+    // Act: past the message, Cancel and Flag
+    await user.tab()
+    await user.tab()
+    await user.tab()
+
+    // Assert
+    expect(dialog.contains(document.activeElement)).toBe(true)
+  })
+
   it('when one check is refused while another is saving, takes back only the refused one', async () => {
     // Arrange: Website's save fails, but only once Phone's has been sent; Phone's never answers.
     const phoneSent = signal()

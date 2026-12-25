@@ -90,7 +90,7 @@ function Row({ section, row, changed, old, check, locked, onCheck, flagging, onF
       />
       {flagged && (
         <div className="field-message">
-          <span className="mb-0.5 block text-caption text-ink-muted">Message to the client</span>
+          <span className="mb-0.5 block text-caption text-neutral">Message to the client</span>
           {check.message}
         </div>
       )}

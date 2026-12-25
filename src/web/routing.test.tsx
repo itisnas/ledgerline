@@ -300,7 +300,7 @@ describe('in the Compliance console', () => {
     expect(nav.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
     expect(nav.getByRole('link', { name: /^Applications/ }).textContent).toBe('Applications2')
     expect(nav.getByRole('link', { name: /^Sub-account requests/ }).textContent).toBe('Sub-account requests3')
-    expect(nav.queryByRole('button', { name: /Switch entity/ })).toBeNull()
+    expect(nav.queryByRole('button', { name: /switch entity$/ })).toBeNull()
   })
 
   it('the account menu says who the presenter is now, and offers the client app instead of Settings', async () => {
@@ -308,7 +308,7 @@ describe('in the Compliance console', () => {
     startApp('/compliance')
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
 
     // Assert
     const menu = within(await screen.findByRole('menu'))

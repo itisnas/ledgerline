@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { dateOf } from './application-copy'
 
 const HEADING_ID = 'closed'
+const HEADING = 'Closed'
 const NARROW_HIDDEN = 'max-[1100px]:hidden'
 const ROW_ACTION = buttonVariants({ variant: 'ghost', size: 'sm' })
 
@@ -53,7 +54,7 @@ export function ClosedApplications({ applications }: { applications: Application
   return (
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-section font-semibold">
-        <span id={HEADING_ID}>Closed</span>
+        <span id={HEADING_ID}>{HEADING}</span>
         <CountBadge count={applications.length} className="bg-neutral-bg text-ink-muted" />
       </h2>
       {applications.length === 0 ? (
@@ -64,7 +65,7 @@ export function ClosedApplications({ applications }: { applications: Application
         </div>
       ) : (
         <div className="card overflow-hidden">
-          <Table aria-labelledby={HEADING_ID}>
+          <Table label={HEADING}>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-[20%]">Entity</TableHead>

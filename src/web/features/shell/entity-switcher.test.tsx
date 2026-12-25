@@ -36,7 +36,7 @@ function renderSidebar(rail = false) {
 async function openSwitcher(rail = false) {
   await signInAs(DEMO_EMAIL.andrew)
   const view = renderSidebar(rail)
-  await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+  await userEvent.click(await screen.findByRole('button', { name: /switch entity$/ }))
   const switcher = await screen.findByRole('dialog', { name: 'Switch entity' })
   await within(switcher).findByRole('list', { name: 'Live' })
 
@@ -44,6 +44,19 @@ async function openSwitcher(rail = false) {
 }
 
 describe('Entity switcher', () => {
+  // Label in Name (WCAG 2.5.3): the card's words come first; the tile's initial is drawn, not text.
+  it('is named by the words its card shows, then what it does', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    renderSidebar()
+
+    // Assert
+    const card = await screen.findByRole('button', { name: 'Acme Corp, Administrator, switch entity' })
+    expect(card.textContent).toBe('Acme Corp Administrator')
+  })
+
   it('has no accessibility violations', async () => {
     // Act
     const { switcher } = await openSwitcher()
@@ -205,7 +218,7 @@ describe('Entity switcher', () => {
 
     // Assert
     expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Switch entity/ }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /switch entity$/ }))
   })
 
   it('opens from the rail too', async () => {
@@ -222,7 +235,7 @@ describe('Entity switcher', () => {
     renderSidebar()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /switch entity$/ }))
 
     // Assert
     const onboarding = await screen.findByRole('list', { name: 'In onboarding' })
@@ -242,7 +255,7 @@ describe('Entity switcher', () => {
     renderSidebar()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /switch entity$/ }))
 
     // Assert
     expect(await screen.findByText('We couldn’t load your entities.')).toBeDefined()
@@ -258,7 +271,7 @@ describe('Entity switcher', () => {
       ),
     )
     renderSidebar()
-    await userEvent.click(await screen.findByRole('button', { name: /^Switch entity/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /switch entity$/ }))
     const tryAgain = await screen.findByRole('button', { name: 'Try again' })
     down = false
 

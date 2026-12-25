@@ -516,6 +516,11 @@
     @apply relative flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border border-line bg-paper shadow-[0_1px_3px_rgb(21_23_28/0.06)];
   }
 
+  /* The entity's initial on its tile, drawn from `data-initial`: decoration, so not the card's label text. */
+  .entity-tile {
+    @apply grid shrink-0 place-items-center rounded-lg bg-primary-tint text-body font-semibold text-primary-text before:content-[attr(data-initial)];
+  }
+
   .sidebar {
     @apply flex h-full w-60 shrink-0 flex-col gap-4 px-3 pt-4 pb-3;
   }
@@ -544,7 +549,7 @@
    * The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast.
    */
   .compliance-tag {
-    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
+    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass bg-brass-tint ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
   }
 
   /* "Internal · Ledgerline staff only", before the console's breadcrumb. */
@@ -738,6 +743,11 @@
     @apply border-primary-text bg-primary-tint text-primary-text;
   }
 
+  /* Scrolls sideways when its content is wider; focusable, so the keyboard can scroll it too (axe scrollable-region-focusable). */
+  .scroll-region {
+    @apply overflow-x-auto outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
+  }
+
   /*
     The global dashboard's entities table (canvas "Global / Dashboard"): 36px head, 44px rows.
     Every column but Name fits its content on one line. Name has the canvas's 29%, truncating
@@ -747,7 +757,7 @@
     Role's query reads, so Role gives way by the card's width.
   */
   .entities-scroll {
-    @apply @container overflow-x-auto rounded-b-[inherit] outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
+    @apply @container rounded-b-[inherit];
   }
   .entities-table {
     @apply w-full border-separate border-spacing-0 text-table;
@@ -908,8 +918,9 @@
   .check-track {
     @apply inline-flex shrink-0 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5 in-[.field-row-changed]:bg-info/12 in-[.field-row-flagged]:bg-danger/12;
   }
+  /* On a row's tint, muted text is --neutral: --ink-muted falls under 4.5:1 there. */
   .check-option {
-    @apply inline-flex h-6.5 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted outline-primary-text not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+    @apply inline-flex h-6.5 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted outline-primary-text in-[.field-row-changed]:text-neutral in-[.field-row-flagged]:text-neutral not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
   .check-verify {
     @apply aria-pressed:[&>svg]:text-success;

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, Info, Loader2, TriangleAlert } from 'lucide-react'
+import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react'
 import { Toaster as Sonner } from 'sonner'
 import { useResolvedTheme } from '@/web/lib/preferences'
 
@@ -12,7 +12,6 @@ export function Toaster() {
         info: <Info className="size-4.5 text-info" />,
         warning: <TriangleAlert className="size-4.5 text-warning" />,
         error: <CircleX className="size-4.5 text-danger" />,
-        loading: <Loader2 className="size-4.5 animate-spin text-ink-muted" />,
       }}
       toastOptions={{
         unstyled: true,

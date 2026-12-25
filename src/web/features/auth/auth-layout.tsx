@@ -13,10 +13,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider delay={300}>
       <div className="grid min-h-screen grid-cols-2">
-        <div className="flex flex-col justify-between bg-primary-fill p-10 text-on-primary">
+        <header className="flex flex-col justify-between bg-primary-fill p-10 text-on-primary">
           <Logo />
           <p className="font-serif text-display font-semibold tracking-[-0.02em]">Every line accounted for.</p>
-        </div>
+        </header>
         <main className="relative flex items-center justify-center bg-surface p-10">
           <div className="absolute inset-e-6 top-6">
             <ThemeToggle />

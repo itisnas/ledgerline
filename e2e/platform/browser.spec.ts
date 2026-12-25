@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { ACME } from '@/server/seeds/entity-ids'
 
 // The preview server has no API behind it, so a working page proves the service worker answers.
@@ -37,4 +37,30 @@ test('going offline shows the banner; coming back shows the toast', async ({ pag
 
   // Assert
   await expect(page.getByText('You’re back online')).toBeVisible()
+})
+
+/** How many animations run in a control, its own and its children's: a spinner's turn is one. */
+const runningAnimations = (control: Locator) =>
+  control.evaluate((element) => element.getAnimations({ subtree: true }).length)
+
+test.describe('a busy button’s spinner', () => {
+  test('turns', async ({ page }) => {
+    // Act
+    await page.goto('/design-system')
+
+    // Assert
+    expect(await runningAnimations(page.getByRole('button', { name: 'Submitting…' }))).toBe(1)
+  })
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('stands still', async ({ page }) => {
+      // Act
+      await page.goto('/design-system')
+
+      // Assert
+      expect(await runningAnimations(page.getByRole('button', { name: 'Submitting…' }))).toBe(0)
+    })
+  })
 })

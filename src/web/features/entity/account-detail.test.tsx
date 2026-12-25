@@ -91,7 +91,7 @@ describe('Account detail (canvas AccountDetail)', () => {
     // Assert
     const details = within(await screen.findByRole('region', { name: 'Account details' }))
     expect(details.getByRole('tab', { name: 'International', selected: true })).toBeDefined()
-    expect(details.getByRole('button', { name: 'Copy IBAN' }).textContent).toBe('GB26 LDGR 4012 3456 7890 12')
+    expect(details.getByRole('button', { name: 'GB26 LDGR 4012 3456 7890 12, copy IBAN' })).toBeTruthy()
   })
 
   it('shows the Local details on their tab', async () => {
@@ -103,10 +103,10 @@ describe('Account detail (canvas AccountDetail)', () => {
     await userEvent.click(details.getByRole('tab', { name: 'Local (UK)' }))
 
     // Assert
-    expect(details.getByRole('button', { name: 'Copy Beneficiary' }).textContent).toBe('ACME CORP LTD')
-    expect(details.getByRole('button', { name: 'Copy Sort code' }).textContent).toBe('40-12-34')
-    expect(details.getByRole('button', { name: 'Copy Account number' }).textContent).toBe('56789012')
-    expect(details.queryByRole('button', { name: 'Copy IBAN' })).toBeNull()
+    expect(details.getByRole('button', { name: 'ACME CORP LTD, copy Beneficiary' })).toBeTruthy()
+    expect(details.getByRole('button', { name: '40-12-34, copy Sort code' })).toBeTruthy()
+    expect(details.getByRole('button', { name: '56789012, copy Account number' })).toBeTruthy()
+    expect(details.queryByRole('button', { name: /copy IBAN$/ })).toBeNull()
   })
 
   it('shares every detail as one block of text', async () => {

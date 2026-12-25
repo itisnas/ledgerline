@@ -53,7 +53,7 @@ describe('Application overview, Draft', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mu Trading' })).toBeDefined()
     // The status badge, and the first stage of the tracker.
     expect(screen.getAllByText('Draft')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Copy application ID' }).textContent).toBe('APP-2026-0457')
+    expect(screen.getByRole('button', { name: 'APP-2026-0457, copy application ID' })).toBeTruthy()
     expect(screen.getByText('Private limited company')).toBeDefined()
     expect(screen.getByText('Last saved 11/12/26 at 15:02')).toBeDefined()
   })

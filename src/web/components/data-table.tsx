@@ -134,7 +134,7 @@ export function DataTable<Row extends object>({
   return (
     // The container its columns' queries read: the card's width, whatever the window and the shell around it.
     <div className="@container">
-      <Table aria-label={label} className="table-fixed" style={{ minWidth }}>
+      <Table label={label} className="table-fixed" style={{ minWidth }}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {/* The library's columns are made from `columns`, one each and in order. */}
