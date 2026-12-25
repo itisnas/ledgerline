@@ -10,7 +10,7 @@ import {
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
 } from '@/contract'
-import { companyDetailsStatus } from '@/domain/onboarding/company-details'
+import { companyDetailsProblems, companyDetailsStatus } from '@/domain/onboarding/company-details'
 import { completeKind } from '@/domain/onboarding/entity-type'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
@@ -286,6 +286,18 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     expect((await entityOf(draft.id))?.type).toBe('Company')
   })
 
+  it('types a sole trader’s entity as Sole trader', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+
+    // Act
+    await saveEntityType(draft.id, { business: 'Sole trader' })
+
+    // Assert
+    expect((await entityOf(draft.id))?.type).toBe('Sole trader')
+  })
+
   it('a fintech without its licence is still in progress, with no kind yet', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -543,6 +555,30 @@ describe('PUT /applications/:id/sections/company-details', () => {
     expect(saved.companyDetails).toMatchObject({ source: 'Entered', tradingAddressSame: true })
     expect(saved.companyDetails.tradingAddress).toBeUndefined()
     expect(sectionStatus(saved)).toBe('Complete')
+  })
+
+  it('an incorporation date entered in the future is a problem on that field', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await startDraft()
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+    // Act
+    const saved = await saveCompanyDetails(draft.id, {
+      country: 'Ireland',
+      legalName: 'Omega Foods Limited',
+      companyNumber: '698123',
+      incorporatedOn: tomorrow,
+      registeredAddress: '2 Grand Canal Square, Dublin 2, Ireland',
+      tradingAddressSame: true,
+      ...HOW_OMEGA_TRADES,
+    })
+
+    // Assert
+    expect(sectionStatus(saved)).toBe('In progress')
+    expect(companyDetailsProblems(saved.companyDetails)).toEqual([
+      { field: 'incorporatedOn', message: 'Enter the date the company was incorporated, which can’t be in the future' },
+    ])
   })
 
   it('a website that isn’t a full web address leaves the section in progress', async () => {

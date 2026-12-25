@@ -100,6 +100,17 @@ describe('screened', () => {
     ])
   })
 
+  it('finds the PEP match on a sole trader’s proprietor', () => {
+    // Arrange
+    const proprietor: ApplicationPerson = { ...ANDREW, roles: ['Proprietor'] }
+
+    // Act
+    const result = screened({ ...KAPPA, entityType: { business: 'Sole trader' }, people: [proprietor] }, RAN_AT)
+
+    // Assert
+    expect(result.hits.map((hit) => [hit.list, hit.personId])).toEqual([['PEP', 'andrew']])
+  })
+
   it('finds nothing for an application without a director', () => {
     // Act
     const result = screened({ ...KAPPA, people: [] }, RAN_AT)

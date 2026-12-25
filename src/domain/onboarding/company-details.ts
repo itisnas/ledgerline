@@ -24,6 +24,11 @@ function isWebAddress(value: string) {
   return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname.includes('.')
 }
 
+/** Not after today: a company can't have been incorporated yet. */
+function isFutureDate(value: string) {
+  return Date.parse(value) > Date.now()
+}
+
 /** Between 6 and 15 digits, ignoring spaces, dashes and brackets. */
 function isPhoneNumber(value: string | undefined) {
   return /^[\d\s()-]+$/.test(value ?? '') && /^\d{6,15}$/.test((value ?? '').replace(/\D/g, ''))
@@ -47,6 +52,11 @@ const CHECKS: Check[] = [
     field: 'incorporatedOn',
     message: 'Enter the date the company was incorporated',
     fails: (a) => isEntered(a) && !a.incorporatedOn,
+  },
+  {
+    field: 'incorporatedOn',
+    message: 'Enter the date the company was incorporated, which can’t be in the future',
+    fails: (a) => isEntered(a) && isFutureDate(a.incorporatedOn ?? ''),
   },
   {
     field: 'registeredAddress',

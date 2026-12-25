@@ -13,7 +13,7 @@ export const EntityStatus = z.enum([
 ])
 export type EntityStatus = z.infer<typeof EntityStatus>
 
-export const EntityType = z.enum(['Company', 'Sub-account', 'Fintech', 'Fund', 'LLP'])
+export const EntityType = z.enum(['Company', 'Sole trader', 'Sub-account', 'Fintech', 'Fund', 'LLP'])
 export type EntityType = z.infer<typeof EntityType>
 
 export const AwaitingApproval = z

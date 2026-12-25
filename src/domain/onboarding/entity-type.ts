@@ -32,7 +32,7 @@ const ENTITY_TYPE: Record<BusinessKind, Entity['type']> = {
   'Private limited company': 'Company',
   'Public limited company': 'Company',
   'LLP or partnership': 'LLP',
-  'Sole trader': 'Company',
+  'Sole trader': 'Sole trader',
   Fintech: 'Fintech',
   'Fund or holding company': 'Fund',
 }

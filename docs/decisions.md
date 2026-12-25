@@ -525,6 +525,26 @@ Decided 21/12/26:
 - **Left:** an empty-state illustration and action for the transactions panel. The canvas draws one only for a whole
   page (Payments), not this panel, so nothing is invented here.
 
+## Fix: roles per entity type (#140)
+
+- **Each kind of business has its own roles, and one of them completes People** (user decision). Companies, fintechs
+  and funds offer Director, Owner and Signatory. Sole traders offer Proprietor and Signatory. LLPs and partnerships
+  offer Partner, Owner and Signatory. People is complete once someone holds the first role in the list (a director, the
+  proprietor or a partner), no more than 100% is owned, and everyone but you is verified. Before the type is chosen,
+  the drawer offers a company's roles. `rolesFor` in `domain/onboarding/people` is the one table. This replaces slice
+  2.5's "complete with at least one director".
+- **A sole trader's Type is "Sole trader"** (user decision), a new `EntityType`. It was "Company".
+- **Changing the entity type checks People and Documents again** (user decision), and drops nobody. The banner reads
+  "Changing this later checks People and Documents again against the new type." (the canvas's said "resets"). A
+  company's directors on what is now a sole trader leave People in progress until someone is the proprietor. The
+  drawer opens a person with only the roles the business offers, so saving them drops one it no longer has, and the
+  server refuses a role the business lacks (422 on roles: "Choose only the roles this business has"). Screening's mock
+  PEP match goes on the first person in the lead role, not only a director.
+- **A rejected application's section pages read "Read only: this application was rejected."** (user decision).
+  Submitted, In review and Approved ones still say it is with compliance.
+- **A hand-entered incorporation date can’t be in the future**: “Enter the date the company was incorporated, which
+  can’t be in the future”. Today is allowed.
+
 ## Fix: focus, page titles and navigation (#141)
 
 - **Focus rings:** checkboxes and select triggers take `FOCUS_RING`, like the inputs; shadcn's `outline-none` had
@@ -549,4 +569,3 @@ Decided 21/12/26:
   skip link, in both themes, in `e2e/platform/focus.spec.ts`. Checked by hand in Chrome on the production build: in
   dark, one Tab reaches the skip link, Enter lands in the page and the next Tab is its first control ("New trade");
   in light, the select's ring. Tab order doesn't depend on the theme.
-
