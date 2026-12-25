@@ -8,8 +8,8 @@ import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { reset } from '@/server/store/db'
-import { DELTA_MAIN, EPSILON_CLIENT_MONEY, VENDORS } from '@/server/seeds/account-ids'
-import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
+import { DELTA_MAIN, EPSILON_CLIENT_MONEY, THETA_MAIN, VENDORS } from '@/server/seeds/account-ids'
+import { ACME, DELTA, EPSILON, THETA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -152,14 +152,14 @@ describe('Account detail (canvas AccountDetail)', () => {
 
     // Assert
     const rows = await rowsOf('Transactions in Vendors')
-    expect(rows).toHaveLength(6)
+    expect(rows).toHaveLength(11)
     expect(rows[0]).toMatch(/Trade TRD-5521 · Sell GBPFX sellTRD-5521−50,000\.00GBP$/)
-    expect(rows[1]).toMatch(/Corvo Logistics GmbHPayment inINV-0039\+18,000\.00EUR$/)
+    expect(rows[1]).toMatch(/Trade TRD-5521 · Buy USDFX buyTRD-5521\+63,580\.00USD$/)
   })
 
   it('says when an account has no transactions yet', async () => {
     // Act
-    renderAccount(EPSILON, EPSILON_CLIENT_MONEY)
+    renderAccount(THETA, THETA_MAIN)
 
     // Assert
     expect(await screen.findByText('No transactions yet')).toBeDefined()

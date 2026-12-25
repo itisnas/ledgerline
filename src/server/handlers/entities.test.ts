@@ -1,14 +1,14 @@
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Transaction } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { reset } from '../store/db'
 import { handlers } from './index'
 import { api } from '@/server/http'
 import { signInAs } from '@/test/session'
 import { VENDORS } from '@/server/seeds/account-ids'
-import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
+import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA, ZETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -147,6 +147,84 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ])
   })
 
+  it('gives Beta, Gamma, Epsilon, Zeta and Delta 8, 8, 8, 9 and 10 ledger lines, in the spec’s 5 to 10', async () => {
+    // Act
+    const ledgers = await Promise.all(
+      [BETA, GAMMA, EPSILON, ZETA, DELTA].map((id) => apiClient.get(endpoints.entityTransactions, undefined, { id })),
+    )
+
+    // Assert
+    expect(ledgers.map((ledger) => ledger.length)).toEqual([8, 8, 8, 9, 10])
+  })
+
+  it('gives Beta, Gamma, Epsilon and Zeta 5 payments and 5 trades each (spec: seed data)', async () => {
+    // Act
+    const counts = await Promise.all(
+      [BETA, GAMMA, EPSILON, ZETA].map(async (id) => [
+        (await apiClient.get(endpoints.entityPayments, undefined, { id })).length,
+        (await apiClient.get(endpoints.entityTrades, undefined, { id })).length,
+      ]),
+    )
+
+    // Assert
+    expect(counts).toEqual([
+      [5, 5],
+      [5, 5],
+      [5, 5],
+      [5, 5],
+    ])
+  })
+
+  it('moves money between Beta and its sub-account Gamma as internal transfers, not payments', async () => {
+    // Arrange
+    const transfers = (ledger: Transaction[]) =>
+      ledger
+        .filter((transaction) => transaction.type === 'Internal transfer')
+        .map(({ description, amount }) => [description, amount])
+
+    // Act
+    const [betaPayments, gammaPayments, betaLedger, gammaLedger] = await Promise.all([
+      apiClient.get(endpoints.entityPayments, undefined, { id: BETA }),
+      apiClient.get(endpoints.entityPayments, undefined, { id: GAMMA }),
+      apiClient.get(endpoints.entityTransactions, undefined, { id: BETA }),
+      apiClient.get(endpoints.entityTransactions, undefined, { id: GAMMA }),
+    ])
+
+    // Assert
+    const payees = [...betaPayments, ...gammaPayments].map((payment) => payment.payee)
+    expect(payees).not.toContain('Gamma Services')
+    expect(payees).not.toContain('Beta Industries')
+
+    expect(transfers(betaLedger)).toEqual([
+      ['Transfer to Gamma Services', -40_000_00],
+      ['Transfer from Gamma Services', 2_500_00],
+    ])
+    expect(transfers(gammaLedger)).toEqual([
+      ['Transfer from Beta Industries', 40_000_00],
+      ['Transfer to Beta Industries', -2_500_00],
+    ])
+  })
+
+  it('books every seeded ledger line in a currency its account holds', async () => {
+    // Act
+    const entities = await Promise.all(
+      [ACME, BETA, GAMMA, EPSILON, ZETA, DELTA].map(async (id) => ({
+        accounts: await apiClient.get(endpoints.entityAccounts, undefined, { id }),
+        ledger: await apiClient.get(endpoints.entityTransactions, undefined, { id }),
+      })),
+    )
+
+    // Assert
+    const strays = entities.flatMap(({ accounts, ledger }) =>
+      ledger.filter((transaction) => {
+        const account = accounts.find((candidate) => candidate.id === transaction.accountId)
+
+        return !account?.balances.some((balance) => balance.currency === transaction.currency)
+      }),
+    )
+    expect(strays.map((transaction) => transaction.id)).toEqual([])
+  })
+
   it('lists Beta’s sub-accounts with their accounts’ balances (canvas EntityDash, Beta)', async () => {
     // Act
     const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: BETA })
@@ -178,17 +256,21 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     expect(summary).toEqual({ accounts: 3, ibanRequests: 1 })
   })
 
-  it('lists Acme’s accounts, each worth the canvas’s balance estimate in pounds', async () => {
+  it('lists Acme’s accounts in the spec’s currencies, each worth the canvas’s balance estimate in pounds', async () => {
     // Act
     const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
 
     // Assert
     expect(
-      accounts.map((account) => [account.name, account.balances.length, balanceEstimate(account.balances, 'GBP')]),
+      accounts.map((account) => [
+        account.name,
+        account.balances.map((balance) => balance.currency).join(' '),
+        balanceEstimate(account.balances, 'GBP'),
+      ]),
     ).toEqual([
-      ['Vendors', 5, 1_245_987_50],
-      ['Contractors', 6, 842_350_00],
-      ['Clients', 7, 2_015_234_20],
+      ['Vendors', 'GBP EUR USD CHF SEK', 1_245_987_50],
+      ['Contractors', 'GBP EUR USD AUD CAD JPY', 842_350_00],
+      ['Clients', 'GBP EUR USD SGD HKD AED CNY', 2_015_234_20],
     ])
   })
 
@@ -206,17 +288,22 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ])
   })
 
-  it('lists Acme’s trades, the last booked first', async () => {
+  it('lists Acme’s 10 trades as the canvas’s Trades board has them, the last booked first', async () => {
     // Act
     const trades = await apiClient.get(endpoints.entityTrades, undefined, { id: ACME })
 
     // Assert
-    expect(trades.map((trade) => `${trade.sell}→${trade.buy}`)).toEqual([
-      'GBP→USD',
-      'GBP→EUR',
-      'USD→JPY',
-      'EUR→CHF',
-      'GBP→SEK',
+    expect(trades.map((trade) => `${trade.id} ${trade.sell}→${trade.buy} ${trade.status}`)).toEqual([
+      'TRD-5521 GBP→USD Settled',
+      'TRD-5520 GBP→EUR Pending',
+      'TRD-5519 USD→JPY Settled',
+      'TRD-5518 EUR→CHF Pending',
+      'TRD-5517 GBP→SEK Settled',
+      'TRD-5516 GBP→NOK Settled',
+      'TRD-5515 EUR→GBP Settled',
+      'TRD-5514 GBP→AED Settled',
+      'TRD-5513 GBP→CNY Settled',
+      'TRD-5512 USD→CAD Settled',
     ])
   })
 
@@ -233,11 +320,16 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
         .map(({ description, type, reference, amount, currency }) => [description, type, reference, amount, currency]),
     ).toEqual([
       ['Trade TRD-5521 · Sell GBP', 'FX sell', 'TRD-5521', -50_000_00, 'GBP'],
+      ['Trade TRD-5521 · Buy USD', 'FX buy', 'TRD-5521', 63_580_00, 'USD'],
       ['Corvo Logistics GmbH', 'Payment in', 'INV-0039', 18_000_00, 'EUR'],
       ['Straits Marine Pte Ltd', 'Payment out', 'SM-0912', -3_201_12, 'GBP'],
       ['Transfer to Contractors', 'Internal transfer', 'Q4 float', -25_000_00, 'GBP'],
       ['Hollis Retail plc', 'Payment in', 'HR-PO-5521', 62_400_00, 'GBP'],
+      ['Trade TRD-5517 · Sell GBP', 'FX sell', 'TRD-5517', -20_000_00, 'GBP'],
+      ['Trade TRD-5517 · Buy SEK', 'FX buy', 'TRD-5517', 264_280_00, 'SEK'],
       ['Harbourline Ltd', 'Payment out', 'HL-DEC-01', -9_800_00, 'GBP'],
+      ['Trade TRD-5515 · Sell EUR', 'FX sell', 'TRD-5515', -18_000_00, 'EUR'],
+      ['Trade TRD-5515 · Buy GBP', 'FX buy', 'TRD-5515', 15_201_00, 'GBP'],
     ])
   })
 
@@ -263,7 +355,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
     // Assert
     expect(accounts.map((account) => [account.name, account.transactions])).toEqual([
-      ['Vendors', 6],
+      ['Vendors', 11],
       ['Contractors', 2],
       ['Clients', 2],
     ])
