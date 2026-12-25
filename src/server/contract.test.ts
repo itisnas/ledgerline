@@ -1,4 +1,5 @@
 import { Validator } from '@seriousme/openapi-schema-validator'
+import { z } from 'zod'
 import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -58,11 +59,29 @@ describe('the API contract', () => {
 
   it('a body that isn’t JSON gets a 400 that blames the body', async () => {
     // Act
-    const response = await fetch(new URL(api('/auth/sign-in'), location.origin), { method: 'POST', body: 'nope' })
+    const response = await fetch(new URL(api('/auth/sign-in'), location.origin), {
+      method: 'POST',
+      headers: { 'Idempotency-Key': 'not-json' },
+      body: 'nope',
+    })
 
     // Assert
     expect(response.status).toBe(400)
     expect(Object.keys((await response.json()).errors)).toEqual(['body'])
+  })
+
+  it('the OpenAPI document asks every POST for an Idempotency-Key header', () => {
+    // Arrange
+    const Operation = z.object({ parameters: z.array(z.object({ name: z.string(), in: z.string() })) })
+
+    // Act
+    const document = openApiDocument()
+
+    // Assert
+    for (const endpoint of Object.values(endpoints).filter(({ method }) => method === 'POST')) {
+      const { parameters } = Operation.parse(document.paths[openApiPath(endpoint.path)].post)
+      expect(parameters).toContainEqual({ name: 'Idempotency-Key', in: 'header' })
+    }
   })
 
   it('the OpenAPI document is valid OpenAPI 3.1 and lists every endpoint', async () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { API_PREFIX, endpoints, PATH_PARAM, Problem, type AnyEndpoint } from './index.ts'
+import { API_PREFIX, endpoints, needsIdempotencyKey, PATH_PARAM, Problem, type AnyEndpoint } from './index.ts'
 
 const PROBLEM_REF = { $ref: '#/components/schemas/Problem' }
 
@@ -13,15 +13,20 @@ function requestBodyOf(body: z.ZodType) {
 export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
 
 function parametersOf(endpoint: AnyEndpoint) {
-  const parameter = (place: 'path' | 'query') => (name: string) => ({
+  const parameter = (place: 'path' | 'query' | 'header') => (name: string) => ({
     name,
     in: place,
     required: true,
     schema: { type: 'string' },
   })
   const inPath = [...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name)
+  const inHeader = needsIdempotencyKey(endpoint.method) ? ['Idempotency-Key'] : []
 
-  return [...inPath.map(parameter('path')), ...(endpoint.query ?? []).map(parameter('query'))]
+  return [
+    ...inPath.map(parameter('path')),
+    ...(endpoint.query ?? []).map(parameter('query')),
+    ...inHeader.map(parameter('header')),
+  ]
 }
 
 function operation(name: string, endpoint: AnyEndpoint) {

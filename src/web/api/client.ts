@@ -1,5 +1,6 @@
 import {
   API_PREFIX,
+  needsIdempotencyKey,
   PATH_PARAM,
   Problem,
   type AnyEndpoint,
@@ -67,8 +68,8 @@ function urlFor(endpoint: AnyEndpoint, params?: PathParams) {
 function headersFor(method: Method, options: RequestOptions) {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
-  // Every POST carries a key, so a retried write can never happen twice.
-  if (method === 'POST') headers['Idempotency-Key'] = options.idempotencyKey ?? crypto.randomUUID()
+  // Every POST carries a key; one sent again with the same key (`idempotencyKey`) is written once.
+  if (needsIdempotencyKey(method)) headers['Idempotency-Key'] = options.idempotencyKey ?? crypto.randomUUID()
 
   return headers
 }

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
 import { endpoints, type Account, type RequestVirtualIban } from '@/contract'
@@ -40,18 +41,47 @@ export function ibanRequestsQuery(id: string) {
   })
 }
 
-/** Sends a virtual IBAN request; the requests and the summary that counts them are asked for again. */
+/**
+ * One Idempotency-Key per request until it succeeds. Sending the same details again after a failure reuses it, so the
+ * server writes them once; different details get a new key, since a reused one would replay the old answer.
+ */
+function useRetryKey() {
+  const last = useRef<{ sent: string; key: string } | undefined>(undefined)
+
+  function keyFor(body: unknown) {
+    const sent = JSON.stringify(body)
+    if (last.current?.sent !== sent) last.current = { sent, key: crypto.randomUUID() }
+
+    return last.current.key
+  }
+
+  function forget() {
+    last.current = undefined
+  }
+
+  return { keyFor, forget }
+}
+
+/**
+ * Sends a virtual IBAN request, sent again with the same key after a failure; the requests and the summary that counts
+ * them are asked for again.
+ */
 export function useRequestIban(id: string) {
   const queryClient = useQueryClient()
+  const retryKey = useRetryKey()
 
   return useMutation({
-    mutationFn: (asked: RequestVirtualIban) => apiClient.send(endpoints.requestVirtualIban, asked, { params: { id } }),
+    mutationFn: (asked: RequestVirtualIban) =>
+      apiClient.send(endpoints.requestVirtualIban, asked, { params: { id }, idempotencyKey: retryKey.keyFor(asked) }),
     meta: toastOnFailure('We couldn’t send the request. Try again.'),
-    onSuccess: () =>
-      Promise.all([
+    onSuccess: () => {
+      retryKey.forget()
+
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: entityKeys.ibanRequests(id) }),
         queryClient.invalidateQueries({ queryKey: entityKeys.summary(id) }),
-      ]),
+      ])
+    },
   })
 }
 
