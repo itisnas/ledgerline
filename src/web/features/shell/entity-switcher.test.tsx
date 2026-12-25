@@ -10,6 +10,7 @@ import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
+import { submitMu } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
 import { ACME, BETA, LAMBDA } from '@/server/seeds/entity-ids'
 import { Sidebar } from './sidebar'
@@ -77,6 +78,23 @@ describe('Entity switcher', () => {
       'EEta EnterprisesInactive',
       'IIota InvestmentsInactive',
       'NNu VenturesRejected',
+    ])
+  })
+
+  it('places a submitted application with those in review, ahead of one sent back', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await submitMu()
+
+    // Act
+    await openSwitcher()
+
+    // Assert
+    const onboarding = within(screen.getByRole('list', { name: 'In onboarding' })).getAllByRole('link')
+    expect(onboarding.map((link) => link.textContent)).toEqual([
+      'KKappa LogisticsIn review',
+      'MMu TradingSubmitted',
+      'LLambda PayAction required',
     ])
   })
 

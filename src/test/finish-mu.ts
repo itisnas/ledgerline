@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
 import { endpoints, ID_CHECK_SECONDS } from '@/contract'
+import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { apiClient } from '@/web/api/client'
 import { MU } from '@/server/seeds/entity-ids'
 
@@ -53,4 +54,11 @@ export async function finishMuSections() {
   }
 
   vi.setSystemTime(new Date(Date.now() + ID_CHECK_SECONDS * 1000))
+}
+
+/** Mu Trading submitted, as at the end of Journey 1: every section finished and the declarations ticked. */
+export async function submitMu() {
+  await finishMuSections()
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+  await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 }

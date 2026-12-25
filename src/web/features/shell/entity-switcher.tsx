@@ -28,18 +28,22 @@ const GROUP_OF: Record<EntityStatus, Group> = {
   Rejected: 'Inactive',
 }
 
-/** Rows go in this order, as on the board: closed entities before rejected applications. */
-const STATUS_ORDER: EntityStatus[] = [
-  'Active',
-  'Approved',
-  'In review',
-  'More information needed',
-  'Draft',
-  'Inactive',
-  'Rejected',
-]
+/**
+ * Rows go in this order, as on the board: closed entities before rejected applications. Keyed by status, so a new one
+ * can't be left out.
+ */
+const STATUS_ORDER: Record<EntityStatus, number> = {
+  Active: 0,
+  Approved: 1,
+  'In review': 2,
+  Submitted: 3,
+  'More information needed': 4,
+  Draft: 5,
+  Inactive: 6,
+  Rejected: 7,
+}
 
-const byStatus = (a: Entity, b: Entity) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+const byStatus = (a: Entity, b: Entity) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
 
 const TILE: Record<Group, string> = {
   Live: 'bg-primary-tint text-primary-text',
