@@ -3,7 +3,6 @@ import { FieldCheck, type SectionName } from '@/contract'
 import { Button } from '@/web/components/button'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { Popover, PopoverContent, PopoverTrigger } from '@/web/components/popover'
-import { useToggle } from '@/web/lib/use-toggle'
 import type { FieldRow } from './field-rows'
 
 const HELP = 'They see these words exactly, in their application.'
@@ -46,20 +45,23 @@ type VerifyOrFlagProps = {
   /** Unclaimed, or someone else's: the reviewer reads the case but can't check it. */
   locked: boolean
   onCheck: (check: FieldCheck) => void
+  /** Whether its flag is open: the page holds it, so the evidence sheet can open it too. */
+  flagging: boolean
+  onFlaggingChange: (open: boolean) => void
 }
 
 /**
  * Verify or Flag, as the design system's segmented control: the chosen one is raised, its icon in its tone (canvas
  * `.chk`).
  */
-export function VerifyOrFlag({ section, row, check, locked, onCheck }: VerifyOrFlagProps) {
-  const [flagging, flag] = useToggle()
+export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, onFlaggingChange }: VerifyOrFlagProps) {
   const verdict = check?.verdict
 
   const verify = () => onCheck({ section, field: row.field, verdict: 'Verified' })
+  const stopFlagging = () => onFlaggingChange(false)
   const flagWith = (flagged: FieldCheck) => {
     onCheck(flagged)
-    flag.off()
+    stopFlagging()
   }
 
   return (
@@ -74,7 +76,7 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck }: VerifyOrF
         <Check aria-hidden="true" className="size-3.5" />
         Verify
       </button>
-      <Popover open={flagging} onOpenChange={locked ? undefined : flag.set}>
+      <Popover open={flagging} onOpenChange={locked ? undefined : onFlaggingChange}>
         <PopoverTrigger
           render={
             <button
@@ -93,7 +95,7 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck }: VerifyOrF
             label={row.label}
             flag={{ section, field: row.field, verdict: 'Flagged', message: check?.message ?? '' }}
             onFlag={flagWith}
-            onCancel={flag.off}
+            onCancel={stopFlagging}
           />
         </PopoverContent>
       </Popover>

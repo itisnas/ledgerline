@@ -66,7 +66,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const saved = await saveDocuments(COMPANY_DOCUMENTS)
 
     // Assert
-    expect(saved.documents).toEqual(COMPANY_DOCUMENTS)
+    expect(saved.documents).toMatchObject(COMPANY_DOCUMENTS)
     expect(statusOf(saved)).toBe('Complete')
   })
 
@@ -150,6 +150,33 @@ describe('PUT /applications/:id/sections/documents', () => {
     // Assert
     expect(statusOf(saved)).toBe('In progress')
   })
+
+  it('reads the date on each new document from the file: two weeks before it was uploaded', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const saved = await saveDocuments(COMPANY_DOCUMENTS)
+
+    // Assert
+    expect(saved.documents.incorporation?.datedOn).toBe('2026-11-27')
+    expect(saved.documents.proofOfAddress?.datedOn).toBe('2026-12-01')
+  })
+
+  it('a document already saved keeps its date, and a date sent with a new one isn’t kept', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const lambda = await getApplication(LAMBDA)
+    const newStatement = { ...uploaded('bank-statement-dec-2026.pdf'), datedOn: '2020-01-01' }
+
+    // Act
+    const saved = await saveDocuments({ ...lambda.documents, bankStatement: newStatement }, LAMBDA)
+
+    // Assert
+    expect(saved.documents.proofOfAddress?.datedOn).toBe('2026-08-28')
+    expect(saved.documents.bankStatement?.datedOn).toBe('2026-12-01')
+  })
+
   it('a fintech that becomes a company keeps no licence', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -192,5 +219,16 @@ describe('Seeded documents', () => {
       'proofOfAddress',
       'regulatoryLicence',
     ])
+  })
+
+  it('Kappa’s proof of address is dated 02/09/26, too old to accept, as on the canvas (CmpDocs)', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const kappa = await getApplication(KAPPA)
+
+    // Assert
+    expect(kappa.documents.proofOfAddress?.datedOn).toBe('2026-09-02')
   })
 })

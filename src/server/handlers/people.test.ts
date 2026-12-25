@@ -289,6 +289,20 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     })
   })
 
+  it('a passed check records its liveness score and when the ID document expires', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const ben = personNamed(await getMu(), 'Ben')
+    await sendIdCheck(ben.id)
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+
+    // Act
+    const passed = personNamed(await getMu(), 'Ben')
+
+    // Assert
+    expect(passed).toMatchObject({ idCheck: 'Verified', liveness: 0.97, documentExpiresOn: '2031-03-14' })
+  })
+
   it('with Fast time speed, the check finishes after 3 seconds', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -317,9 +331,10 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     const resent = personNamed(await sendIdCheck(amara.id), 'Amara')
 
     // Assert
-    expect(failed).toMatchObject({ idCheck: 'Failed', idCheckProblem: 'Photo didn’t match the ID' })
+    expect(failed).toMatchObject({ idCheck: 'Failed', idCheckProblem: 'Photo didn’t match the ID', liveness: 0.41 })
+    expect(failed.documentExpiresOn).toBeUndefined()
     expect(resent.idCheck).toBe('Link sent')
-    expect(resent.idCheckProblem).toBeUndefined()
+    expect([resent.idCheckProblem, resent.liveness]).toEqual([undefined, undefined])
   })
 
   it('can’t send one to the signed-in user, who verifies in Section 5', async () => {
