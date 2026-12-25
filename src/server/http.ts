@@ -1,6 +1,13 @@
 import { delay, http, type HttpResponseResolver } from 'msw'
 import type { z } from 'zod'
-import { API_PREFIX, type Endpoint, type EndpointWithBody, type PathParams } from '@/contract'
+import {
+  API_PREFIX,
+  needsIdempotencyKey,
+  type AnyEndpoint,
+  type Endpoint,
+  type EndpointWithBody,
+  type PathParams,
+} from '@/contract'
 import { rememberAnswer, rememberedAnswer } from './store/idempotency'
 import { currentHealth } from './health'
 import { random } from './random'
@@ -14,6 +21,49 @@ export function api(path: string) {
 }
 
 const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, DELETE: http.delete }
+
+function replay(stored: { status: number; body: unknown }) {
+  // An error was answered as problem details the first time, so its replay is too.
+  const type = stored.status >= 400 ? 'application/problem+json' : 'application/json'
+
+  return new Response(JSON.stringify(stored.body), {
+    status: stored.status,
+    headers: { 'Content-Type': type, 'Idempotent-Replayed': 'true' },
+  })
+}
+
+async function remember(key: string, res: Response) {
+  const body: unknown = await res.clone().json()
+
+  rememberAnswer(key, { status: res.status, body })
+}
+
+/**
+ * Wraps a POST handler. The request must carry an Idempotency-Key; a key seen before
+ * gets the first response back, and the write does not run again.
+ */
+export function idempotent(handler: HttpResponseResolver): HttpResponseResolver {
+  return async (info) => {
+    const key = info.request.headers.get('Idempotency-Key')
+    if (!key) return problem(400, 'Missing Idempotency-Key header')
+
+    const seen = rememberedAnswer(key)
+    if (seen) return replay(seen)
+
+    const res = await handler(info)
+    // Server errors are not remembered, so the client can retry them.
+    if (res instanceof Response && res.status < 500) await remember(key, res)
+
+    return res
+  }
+}
+
+/** Every route is made here, so a new POST can't forget its Idempotency-Key (spec: realistic behaviour). */
+function handle(endpoint: AnyEndpoint, resolver: HttpResponseResolver) {
+  const resolve = needsIdempotencyKey(endpoint.method) ? idempotent(resolver) : resolver
+
+  return HANDLER_FOR[endpoint.method](api(endpoint.path), resolve)
+}
 
 /** A mock handler's answer: the body its contract promises, or an error response. */
 type Answer<Result> = Result | Response | Promise<Result | Response>
@@ -48,7 +98,7 @@ function asStrings(params: Record<string, string | readonly string[] | undefined
  * values and the endpoint's query parameters; a request missing one gets a 400.
  */
 export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
-  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
+  return handle(endpoint, async ({ request, params }) => {
     const query = queryOf(endpoint, request)
     if (!query)
       return problem(400, 'The request doesn’t match the API', {
@@ -75,7 +125,7 @@ export function routeWithBody<Result, Body>(
   endpoint: EndpointWithBody<Result, Body>,
   resolve: (body: Body, params: PathParams) => Answer<Result>,
 ) {
-  return HANDLER_FOR[endpoint.method](api(endpoint.path), async ({ request, params }) => {
+  return handle(endpoint, async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)
     if (!body.success) return problem(400, 'The request doesn’t match the API', { errors: fieldErrors(body.error) })
@@ -114,37 +164,4 @@ export async function latency(kind: LatencyKind = 'default') {
   const ms = hasTail ? 2000 + random() * 1000 : min + random() * (max - min)
   const slowdown = currentHealth().mode === 'degraded' ? 3 : 1
   await delay(ms * slowdown)
-}
-
-function replay(stored: { status: number; body: unknown }) {
-  return new Response(JSON.stringify(stored.body), {
-    status: stored.status,
-    headers: { 'Content-Type': 'application/json', 'Idempotent-Replayed': 'true' },
-  })
-}
-
-async function remember(key: string, res: Response) {
-  const body: unknown = await res.clone().json()
-
-  rememberAnswer(key, { status: res.status, body })
-}
-
-/**
- * Wraps a POST handler. The request must carry an Idempotency-Key; a key seen before
- * gets the first response back, and the write does not run again.
- */
-export function idempotent(handler: HttpResponseResolver): HttpResponseResolver {
-  return async (info) => {
-    const key = info.request.headers.get('Idempotency-Key')
-    if (!key) return problem(400, 'Missing Idempotency-Key header')
-
-    const seen = rememberedAnswer(key)
-    if (seen) return replay(seen)
-
-    const res = await handler(info)
-    // Server errors are not remembered, so the client can retry them.
-    if (res instanceof Response && res.status < 500) await remember(key, res)
-
-    return res
-  }
 }

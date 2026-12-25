@@ -5,6 +5,7 @@ import { DEMO_EMAIL, endpoints } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { reset } from '../store/db'
 import { handlers } from './index'
+import { api } from '@/server/http'
 import { signInAs } from '@/test/session'
 import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
@@ -319,6 +320,33 @@ describe('virtual IBAN requests', () => {
       status: 'Pending',
     })
     expect(requests.map((pending) => pending.name)).toEqual(['Treasury', 'Payroll'])
+  })
+
+  it('answers a repeated Idempotency-Key with the first answer, and records the request once', async () => {
+    // Arrange
+    const asked = { name: 'Payroll', purpose: 'Paying staff salaries', currency: 'GBP' }
+    const options = { params: { id: ACME }, idempotencyKey: 'payroll-request' }
+    const first = await apiClient.send(endpoints.requestVirtualIban, asked, options)
+
+    // Act
+    const again = await apiClient.send(endpoints.requestVirtualIban, asked, options)
+
+    // Assert
+    expect(again).toEqual(first)
+    expect((await requestsOf(ACME)).map((pending) => pending.name)).toEqual(['Treasury', 'Payroll'])
+  })
+
+  it('refuses a request without an Idempotency-Key with 400', async () => {
+    // Arrange
+    const url = new URL(api(`/entities/${ACME}/virtual-iban-requests`), location.origin)
+    const body = JSON.stringify({ name: 'Payroll', purpose: 'Paying staff salaries', currency: 'GBP' })
+
+    // Act
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+
+    // Assert
+    expect(response.status).toBe(400)
+    expect((await requestsOf(ACME)).map((pending) => pending.name)).toEqual(['Treasury'])
   })
 
   it('refuses a role that can’t request one with 403, saying why', async () => {

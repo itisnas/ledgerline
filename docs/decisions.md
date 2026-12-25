@@ -453,3 +453,20 @@ Decided 21/12/26:
   status (`dashboard/filters.ts`), so a status added to the contract fails typecheck until it is placed.
 - **The switcher sorts Submitted after In review**, ahead of Action required. Its order is a table keyed by status
   too; before, a status missing from the list sorted first.
+
+## Fix: every POST honours the Idempotency-Key (#133)
+
+- **Every POST route is idempotent, wrapped where routes are made.** `route()` and `routeWithBody()` register through
+  one `handle()` in `src/server/http.ts`, which wraps POSTs in `idempotent()`. A POST without a key gets 400; a repeated
+  key gets the first answer and the write doesn't run again; a 5xx isn't remembered, so it can be retried. The OpenAPI
+  document declares the header on every POST.
+- **A form sent again keeps its key** (`useRetryKey` in `features/entity/api.ts`): the same details after a failure
+  reuse the key until it succeeds, and changed details get a new one, since a reused key would replay the old answer,
+  4xx included. Request virtual IBAN uses it; optimistic rows already use their id. The other mutations send a new key
+  each time: their buttons are disabled while sending, and none is retried automatically (`mutations: { retry: false }`).
+- **What a replay keeps:** the status and body, answered as `application/problem+json` when it was an error. Every
+  answer under 500 is remembered, 401 and 403 included, so a request sent again with the same key after signing in
+  gets the old refusal; today only Request virtual IBAN reuses a key, and only while it is open. Two sends with one key
+  at the same moment would both run; the buttons are disabled while sending, so they can't.
+- **"POST needs a key" is one rule**, `needsIdempotencyKey` in the contract, read by the client, the mock, `sendRaw` in
+  tests and the OpenAPI document.

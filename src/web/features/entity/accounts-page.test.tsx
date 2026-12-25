@@ -14,6 +14,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
+import { Toaster } from '@/web/components/toaster'
 import { AccountsPage } from './accounts-page'
 
 const server = setupServer(...handlers)
@@ -28,9 +29,12 @@ beforeEach(async () => {
 // As the entity layout draws it: inside the entity's access.
 const renderPage = (entityId = ACME) =>
   renderApp(
-    <EntityAccess entityId={entityId}>
-      <AccountsPage entityId={entityId} />
-    </EntityAccess>,
+    <>
+      <EntityAccess entityId={entityId}>
+        <AccountsPage entityId={entityId} />
+      </EntityAccess>
+      <Toaster />
+    </>,
   )
 
 const cardNames = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
@@ -149,6 +153,39 @@ describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
     expect(await screen.findByRole('article', { name: 'Payroll, pending' })).toBeDefined()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await screen.findByText('3 accounts · 2 requests in review')).toBeDefined()
+  })
+
+  it('sent again after its answer was lost, the request is recorded once', async () => {
+    // Arrange: the first send reaches the server and is saved, but its answer never arrives.
+    server.use(
+      http.post(
+        api('/entities/:id/virtual-iban-requests'),
+        async ({ request }) => {
+          await fetch(request)
+
+          return unavailable('The connection dropped')
+        },
+        { once: true },
+      ),
+    )
+
+    renderPage()
+    await accountCard('Clients')
+    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Account name' }), 'Payroll')
+    await userEvent.click(dialog.getByRole('combobox', { name: 'What it’s for' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Paying staff salaries' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    await screen.findByText('We couldn’t send the request. Try again.')
+
+    // Act
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+
+    // Assert
+    expect(await screen.findByRole('article', { name: 'Payroll, pending' })).toBeDefined()
+    expect(screen.getAllByRole('article', { name: 'Payroll, pending' })).toHaveLength(1)
   })
 
   it('asks for what’s missing before sending', async () => {
