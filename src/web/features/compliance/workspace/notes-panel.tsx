@@ -108,6 +108,8 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
   )
 }
 
+const AUDIT = 'Audit'
+
 function AuditCard({ audit }: { audit: AuditEntry[] }) {
   const headingId = useId()
 
@@ -115,11 +117,11 @@ function AuditCard({ audit }: { audit: AuditEntry[] }) {
     <section aria-labelledby={headingId} className="card overflow-hidden">
       <div className="card-header">
         <h3 id={headingId} className="text-card-title font-semibold">
-          Audit
+          {AUDIT}
         </h3>
         <span className="text-caption text-ink-muted">Append-only · every action, who and when</span>
       </div>
-      <Table aria-labelledby={headingId} className="table-fixed">
+      <Table label={AUDIT} className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="w-[22%] px-2.5">When</TableHead>

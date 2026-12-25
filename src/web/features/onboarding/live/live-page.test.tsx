@@ -69,7 +69,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
       expect.stringMatching(IBAN_ROW('Payroll')),
       expect.stringMatching(IBAN_ROW('Client funds')),
     ])
-    expect(accounts.getByRole('button', { name: 'Copy Operating IBAN' })).toBeTruthy()
+    expect(accounts.getByRole('button', { name: /, copy Operating IBAN$/ })).toBeTruthy()
   })
 
   it('makes the client its Administrator, at the entity’s level of the app', async () => {
@@ -110,7 +110,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
 
     // Assert
     expect(await heading()).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: /^Copy .* IBAN$/ })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /, copy .* IBAN$/ })).toHaveLength(3)
   })
 
   it('goes to the entity’s dashboard', async () => {

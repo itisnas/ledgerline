@@ -113,7 +113,7 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Account menu" className="rounded-full">
+      <DropdownMenuTrigger aria-label={`${me.name}, account menu`} className="rounded-full">
         <Avatar name={me.name} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label={`Account, ${nameAndTitle(me)}`} className="w-70 p-1.5">

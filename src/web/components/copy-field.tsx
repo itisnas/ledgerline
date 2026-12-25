@@ -29,7 +29,7 @@ export function CopyField({ value, label, shown = value, className }: CopyFieldP
     <span className={cn('inline-flex items-center gap-1.5', className)}>
       <button
         type="button"
-        aria-label={`Copy ${label}`}
+        aria-label={`${shown}, copy ${label}`}
         onClick={() => navigator.clipboard.writeText(value).then(copiedMark.on)}
         className="group inline-flex items-center gap-1.5 rounded-sm"
       >

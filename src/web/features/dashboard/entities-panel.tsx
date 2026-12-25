@@ -211,7 +211,7 @@ function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
       <p role="status" className="sr-only">
         {filter && `Showing ${shownCount} of ${entities.length} entities`}
       </p>
-      <div role="region" aria-label="Your entities table" tabIndex={0} className="entities-scroll">
+      <div role="region" aria-label="Your entities table" tabIndex={0} className="scroll-region entities-scroll">
         <table aria-labelledby={HEADING_ID} className="entities-table">
           <TableHead />
           <tbody>
@@ -227,7 +227,7 @@ function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
 
 function EntitiesSkeleton() {
   return (
-    <div aria-hidden="true" className="entities-scroll">
+    <div aria-hidden="true" className="scroll-region entities-scroll">
       <table className="entities-table">
         <TableHead />
         <tbody>

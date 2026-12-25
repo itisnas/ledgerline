@@ -675,3 +675,41 @@ Decided 21/12/26:
 - **Neither count shows until it is known** (user decision): the badge and the bell's count appear in their reserved
   places once the queue or the entity list is in the cache, as the Approvals badge already did, so nothing shifts and
   no count shows that the page then contradicts. On a cold load the bell reads "Notifications".
+
+## Fix: names, contrast, scroll areas and landmarks (#142)
+
+- **A control's name starts with the words it shows** (WCAG 2.5.3 Label in Name, user decisions). Copy buttons are
+  "GB29 LDGR…7890 12, copy Vendors IBAN": the value first, then what it copies. The avatar button is "Andrew Mensah,
+  account menu": it shows only his initial. The sidebar's entity card is "Acme Corp, Administrator, switch entity",
+  and its tile's initial is drawn in CSS (`content: attr(data-initial)`), as decoration, so the card's label text is
+  its name and caption alone; a whitespace between the two lines keeps them two words. axe found the card; the issue
+  hadn't listed it.
+- **Contrast on tints, on the tokens** (user decisions). The console's Compliance tag (warning text, 4.35:1 on the
+  shell's frame) gets a `brass-tint` fill: 4.70:1, tint plus text. Muted text on a flagged or changed row's tint is
+  `neutral` instead of `ink-muted`: "Message to the client" was 4.05:1 in light, an unselected Verify 4.46:1 in dark
+  (and 3.93:1 in light). No token changed, so the canvas's tokens stand; its `ledgerline.css` has the tag's fill, and
+  the CmpWorkspace board the `--neu` rule on its rows' tints.
+- **A scroll area the keyboard can reach**: every shared `Table` draws its own scroll area, not shadcn's, as a
+  focusable region named apart from its card ("Balances table", "Audit log table"), and the console overview's lists
+  likewise ("My reviews list"). Named as the card is, axe reports two landmarks of the same name. `Table` takes a
+  `label` for both. The account's transaction skeleton is `inert`, so its empty scroll area is no tab stop. Since
+  #143 the tables fit at 1024px; they scroll from 200% zoom, where axe now checks them.
+  Every table's scroll area is a Tab stop even when it has nothing to scroll, as the entities table's already was:
+  whether it scrolls changes with the window and zoom, and a stop that comes and goes would move focus order.
+- **Landmarks:** the sign-in brand panel is the page's `<header>` (banner); a page's sticky action bar, drawn outside
+  `main`, is a "Page actions" section.
+- **Reduced motion:** a busy button's spinner stands still (`motion-safe:animate-spin`). The toaster's own loading icon
+  went: nothing shows a loading toast, and sonner's own loader already stops under reduced motion (its stylesheet's
+  `prefers-reduced-motion` rule; checked by reading it, as no page shows one).
+- **Focus in overlays, checked by keyboard in Chrome** (open, Tab and Shift+Tab 20 times each, Escape): the Demo
+  controls sheet, Request virtual IBAN, Add person drawer, sidebar sheet (800px), evidence sheet, Request more
+  information, Reject, screening hit sheet, the leave dialog and the account and person menus keep focus inside and
+  give it back to what opened them. Two didn't, both fixed: the Flag popover let Tab walk onto the rows it covers (now
+  `modal="trap-focus"`, Cancel its close part); the "Remove …?" alert dropped focus to the page on Escape once tabbed
+  into, as it unmounted before it could hand focus back (now always mounted, opened by `open`). Approve and Submit
+  application weren't reached (disabled on the seeded cases); they are the same dialog and alert components.
+- **Checked** by `e2e/platform/axe.spec.ts`: axe (WCAG 2.0–2.2 A/AA, best practice and Label in Name, contrast on) on
+  sign-in, the entity dashboard, accounts, an account, applications, an onboarding section, the console overview, a
+  case with flags, a resubmission, its notes and the audit log, in both themes at 1280px and 640px (200% zoom).
+  Reverting the fixes fails it with each finding.
+- **Not checked:** screen readers, and 400% zoom (320px), below the widths the app is built for.

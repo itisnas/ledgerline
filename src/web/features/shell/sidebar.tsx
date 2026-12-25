@@ -57,18 +57,12 @@ function NavLink({ item, rail, trail, onNavigate }: NavLinkProps) {
   )
 }
 
-/** The entity's initial on a tile; on the floating rail, the size of the buttons below it. */
+/**
+ * The entity's initial on a tile; on the floating rail, the size of the buttons below it. Drawn in CSS: it is
+ * decoration, so the card's label text is its words alone (WCAG 2.5.3).
+ */
 function EntityTile({ name, rail = false }: { name: string; rail?: boolean }) {
-  return (
-    <span
-      className={cn(
-        'grid shrink-0 place-items-center rounded-lg bg-primary-tint text-body font-semibold text-primary-text',
-        rail ? 'size-9.5' : 'size-8',
-      )}
-    >
-      {name.charAt(0)}
-    </span>
-  )
+  return <span data-initial={name.charAt(0)} className={cn('entity-tile', rail ? 'size-9.5' : 'size-8')} />
 }
 
 export type Card = { name: string; caption: string }
@@ -80,6 +74,7 @@ function CardFace({ name, caption }: Card) {
       <EntityTile name={name} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         <span className="truncate text-table font-semibold">{name}</span>
+        {/* Draws nothing in a flex column, but keeps the lines two words in the card's visible text (Label in Name). */}{' '}
         <span className="min-h-4 text-caption text-ink-muted">{caption}</span>
       </span>
       <ChevronsUpDown aria-hidden="true" className="size-4 text-ink-muted" />
@@ -91,7 +86,7 @@ function SwitcherCard({ name, caption }: Card) {
   const card = (
     <button
       type="button"
-      aria-label={`Switch entity, current: ${name}, ${caption}`}
+      aria-label={caption ? `${name}, ${caption}, switch entity` : `${name}, switch entity`}
       className="entity-card text-start hover:bg-paper"
     >
       <CardFace name={name} caption={caption} />
@@ -150,7 +145,7 @@ function RailCard({ name }: { name: string }) {
       <RailTip rail label={name}>
         <PopoverTrigger
           render={
-            <button type="button" aria-label={`Switch entity, current: ${name}`} className="mt-1 rounded-lg">
+            <button type="button" aria-label={`${name}, switch entity`} className="mt-1 rounded-lg">
               <EntityTile name={name} rail />
             </button>
           }

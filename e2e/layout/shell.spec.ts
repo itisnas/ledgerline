@@ -43,7 +43,7 @@ test('the rail is remembered, labels its icons with tooltips, and expands again'
   await page.reload()
   const nav = page.getByRole('navigation', { name: 'Main' })
   // The shell draws before the page loads; hover once it has, as the starting shell is replaced then.
-  await expect(page.getByRole('button', { name: /^Switch entity, current: Acme Corp/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Acme Corp, .*switch entity$/ })).toBeVisible()
   await nav.getByRole('link', { name: 'Trades' }).hover()
   await expect(page.getByRole('tooltip')).toHaveText('Trades')
 

@@ -160,10 +160,8 @@ describe('the first moments after a refresh, before the mock backend answers', (
     startApp(`/entities/${ACME}/payments`)
 
     // Assert
-    expect(
-      await screen.findByRole('button', { name: 'Switch entity, current: Acme Corp, Administrator' }),
-    ).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
+    expect(await screen.findByRole('button', { name: 'Acme Corp, Administrator, switch entity' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Andrew Mensah, account menu' })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
   })
 })
@@ -185,7 +183,7 @@ describe('moving between pages, once the app has loaded', () => {
     // Assert
     expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
     expect(screen.queryByRole('main', { name: 'Loading Ledgerline' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Account menu' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Andrew Mensah, account menu' })).toBeDefined()
     release()
   })
 })
@@ -195,7 +193,7 @@ describe('signing out', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
     startApp('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
 
     // Act
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))

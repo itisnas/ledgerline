@@ -21,7 +21,7 @@ export function ActionBarHost({ children }: { children: ReactNode }) {
 
 /**
  * A page's sticky bar of actions. It is drawn in the host's slot, not in the page, so it spans the
- * main area edge to edge however wide the window is.
+ * main area edge to edge however wide the window is. Outside main, it is a landmark of its own.
  */
 export function ActionBar({ children }: { children: ReactNode }) {
   const slot = use(ActionBarSlot)
@@ -29,5 +29,10 @@ export function ActionBar({ children }: { children: ReactNode }) {
   if (slot === undefined) throw new Error('ActionBar needs an ActionBarHost above it')
   if (!slot) return null
 
-  return createPortal(<div className="action-bar">{children}</div>, slot)
+  return createPortal(
+    <section aria-label="Page actions" className="action-bar">
+      {children}
+    </section>,
+    slot,
+  )
 }

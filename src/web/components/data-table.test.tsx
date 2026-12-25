@@ -47,6 +47,20 @@ function payees() {
 const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
 
 describe('DataTable', () => {
+  // A table wider than its card scrolls sideways; a keyboard can scroll only what it can focus.
+  it('scrolls by keyboard: its scroll area is the first stop, a region of its own', async () => {
+    // Arrange
+    renderTable()
+
+    // Act
+    await userEvent.tab()
+
+    // Assert
+    const area = screen.getByRole('region', { name: 'Payments table' })
+    expect(document.activeElement).toBe(area)
+    expect(within(area).getByRole('table', { name: 'Payments' })).toBeTruthy()
+  })
+
   it('shows every row through its columns, sorted as asked', () => {
     // Arrange
     // Act

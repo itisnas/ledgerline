@@ -20,8 +20,8 @@ test('an account card’s IBAN ends before its account number starts', async ({ 
 
   // Assert
   const card = page.getByRole('article', { name: 'Vendors' })
-  const iban = await frameOf(card.getByRole('button', { name: 'Copy Vendors IBAN' }))
-  const accountNumber = await frameOf(card.getByRole('button', { name: 'Copy Vendors account number' }))
+  const iban = await frameOf(card.getByRole('button', { name: /copy Vendors IBAN$/ }))
+  const accountNumber = await frameOf(card.getByRole('button', { name: /copy Vendors account number$/ }))
   expect(iban.x + iban.width).toBeLessThanOrEqual(accountNumber.x)
 })
 
@@ -32,7 +32,7 @@ test('an account’s page fits the window, its details under its balances', asyn
 
   // Assert
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024)
-  const balances = await frameOf(page.getByRole('region', { name: 'Balances' }))
+  const balances = await frameOf(page.getByRole('region', { name: 'Balances', exact: true }))
   const details = await frameOf(page.getByRole('region', { name: 'Account details' }))
   expect(details.y).toBeGreaterThanOrEqual(balances.y + balances.height)
 })
@@ -45,7 +45,7 @@ for (const [ledger, entity, account, name] of [
 ]) {
   test(`the transactions panel keeps its frame from skeleton to content, on ${ledger}`, async ({ page }) => {
     // Arrange: the panel held in its skeleton.
-    const transactions = page.getByRole('region', { name: `Transactions in ${name}` })
+    const transactions = page.getByRole('region', { name: `Transactions in ${name}`, exact: true })
     await page.goto(`/entities/${entity}/accounts/${account}?state=loading`)
     await expect(transactions).toHaveAttribute('aria-busy', 'true')
     const loading = await frameOf(transactions)
@@ -79,7 +79,7 @@ test('every account card keeps its size from skeleton to content: what follows t
 
 test('each skeleton row of an account’s transactions is drawn where its transaction is', async ({ page }) => {
   // Arrange: the panel held in its skeleton.
-  const transactions = page.getByRole('region', { name: 'Transactions in Vendors' })
+  const transactions = page.getByRole('region', { name: 'Transactions in Vendors', exact: true })
   await page.goto(`/entities/${ACME}/accounts/${VENDORS}?state=loading`)
   await expect(transactions).toHaveAttribute('aria-busy', 'true')
   const skeleton = await transactions.screenshot({ animations: 'disabled' })

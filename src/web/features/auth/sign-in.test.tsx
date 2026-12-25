@@ -34,6 +34,15 @@ describe('Sign in', () => {
     await expectNoAxeViolations(container)
   })
 
+  // Every piece of text sits in a landmark, so a screen reader moving by landmark misses none of it.
+  it('shows the brand panel as the page’s banner', async () => {
+    // Act
+    renderApp(<SignInPage />)
+
+    // Assert
+    expect((await screen.findByRole('banner')).textContent).toContain('Every line accounted for.')
+  })
+
   it('is filled in with Andrew’s demo credentials', async () => {
     // Act
     renderApp(<SignInPage />)

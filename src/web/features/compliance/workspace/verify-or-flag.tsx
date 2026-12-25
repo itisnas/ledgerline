@@ -2,15 +2,15 @@ import { Check, Flag } from 'lucide-react'
 import { FieldCheck, type SectionName } from '@/contract'
 import { Button } from '@/web/components/button'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
-import { Popover, PopoverContent, PopoverTrigger } from '@/web/components/popover'
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/web/components/popover'
 import type { FieldRow } from './field-rows'
 
 const HELP = 'They see these words exactly, in their application.'
 
-type FlagFormProps = { label: string; flag: FieldCheck; onFlag: (flag: FieldCheck) => void; onCancel: () => void }
+type FlagFormProps = { label: string; flag: FieldCheck; onFlag: (flag: FieldCheck) => void }
 
 /** What the client is asked to do about the field (canvas CmpFlag), held to the API's own rule for a flag. */
-function FlagMessage({ label, flag, onFlag, onCancel }: FlagFormProps) {
+function FlagMessage({ label, flag, onFlag }: FlagFormProps) {
   const form = useAppForm({
     defaultValues: flag,
     validationLogic: VALIDATE_AFTER_SUBMIT,
@@ -26,9 +26,7 @@ function FlagMessage({ label, flag, onFlag, onCancel }: FlagFormProps) {
           {(field) => <field.TextareaField label="Message to the client" help={HELP} />}
         </form.AppField>
         <div className="flex justify-end gap-2">
-          <Button variant="tertiary" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
+          <PopoverClose render={<Button variant="tertiary" size="sm" />}>Cancel</PopoverClose>
           <Button type="submit" size="sm">
             Flag
           </Button>
@@ -76,7 +74,8 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, o
         <Check aria-hidden="true" className="size-3.5" />
         Verify
       </button>
-      <Popover open={flagging} onOpenChange={locked ? undefined : onFlaggingChange}>
+      {/* It covers the rows below: focus stays in it until it is sent or cancelled. */}
+      <Popover modal="trap-focus" open={flagging} onOpenChange={locked ? undefined : onFlaggingChange}>
         <PopoverTrigger
           render={
             <button
@@ -95,7 +94,6 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, o
             label={row.label}
             flag={{ section, field: row.field, verdict: 'Flagged', message: check?.message ?? '' }}
             onFlag={flagWith}
-            onCancel={stopFlagging}
           />
         </PopoverContent>
       </Popover>

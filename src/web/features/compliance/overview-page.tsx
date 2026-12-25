@@ -232,12 +232,13 @@ function CaseTime({ item }: { item: QueueItem }) {
 }
 
 /**
- * A list as wide as its columns need: narrower panels scroll it sideways rather than clip a column. It is the
- * container its columns' queries read, so a column gives way by the card's width, whatever the window's.
+ * A list as wide as its columns need: narrower panels scroll it sideways rather than clip a column, and the keyboard
+ * can scroll it too. It is the container its columns' queries read, so a column gives way by the card's width,
+ * whatever the window's.
  */
-function ScrollList({ minWidth, children }: { minWidth: string; children: ReactNode }) {
+function ScrollList({ label, minWidth, children }: { label: string; minWidth: string; children: ReactNode }) {
   return (
-    <div className="@container overflow-x-auto">
+    <div role="region" aria-label={`${label} list`} tabIndex={0} className="scroll-region @container">
       <div className={minWidth}>{children}</div>
     </div>
   )
@@ -314,7 +315,7 @@ function MyReviewsList() {
   if (!mine.length) return <PanelEmpty title="Nothing is assigned to you." />
 
   return (
-    <ScrollList minWidth="min-w-171">
+    <ScrollList label="My reviews" minWidth="min-w-171">
       <ListHead
         grid={MY_GRID}
         columns={[
@@ -383,7 +384,7 @@ function ResubmittedList() {
   if (!cases.length) return <PanelEmpty title="No application has come back from its client." />
 
   return (
-    <ScrollList minWidth="min-w-138">
+    <ScrollList label="Recently resubmitted" minWidth="min-w-138">
       <ListHead
         grid={RESUBMITTED_GRID}
         columns={[

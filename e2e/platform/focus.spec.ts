@@ -96,3 +96,22 @@ for (const theme of THEMES) {
     })
   })
 }
+
+// The alert is opened from a menu whose item is gone once the menu closes: focus goes back to the menu's button.
+test('cancelling Remove from a person’s menu gives focus back to the menu button', async ({ page }) => {
+  // Arrange
+  await page.goto(`/onboarding/${MU}/people`)
+  const more = page.getByRole('button', { name: 'More for Ben Adeyemi' })
+  await more.click()
+  await page.getByRole('menuitem', { name: 'Remove' }).click()
+  const alert = page.getByRole('alertdialog', { name: 'Remove Ben Adeyemi?' })
+  await page.keyboard.press('Tab')
+  await expect(alert.getByRole('button', { name: 'Cancel' })).toBeFocused()
+
+  // Act
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(alert).toBeHidden()
+  await expect(more).toBeFocused()
+})

@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react'
 import {
-  Table as ShadcnTable,
   TableBody,
   TableCell as ShadcnCell,
   TableHead as ShadcnHead,
@@ -11,9 +10,18 @@ import { cn } from '@/web/lib/utils'
 
 export { TableBody, TableHeader }
 
-/** shadcn's table in the board's look (canvas `.tbl`): 36px head, 44px rows, 13px text. */
-export function Table({ className, ...props }: ComponentProps<typeof ShadcnTable>) {
-  return <ShadcnTable className={cn('text-table', className)} {...props} />
+type TableProps = ComponentProps<'table'> & { label: string }
+
+/**
+ * shadcn's table in the board's look (canvas `.tbl`): 36px head, 44px rows, 13px text. Its own scroll area, not
+ * shadcn's, since a keyboard can scroll only what it can focus: "Balances table", a region apart from its card's.
+ */
+export function Table({ label, className, ...props }: TableProps) {
+  return (
+    <div role="region" aria-label={`${label} table`} tabIndex={0} className="scroll-region relative w-full">
+      <table aria-label={label} className={cn('w-full caption-bottom text-table', className)} {...props} />
+    </div>
+  )
 }
 
 export function TableRow({ className, ...props }: ComponentProps<typeof ShadcnRow>) {

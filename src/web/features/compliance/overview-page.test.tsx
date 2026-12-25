@@ -92,6 +92,22 @@ describe('Compliance overview', () => {
     )
   })
 
+  // A list wider than its card scrolls sideways; a keyboard can scroll only what it can focus.
+  it('scrolls each list by keyboard: Tab stops on its scroll area, a region of its own', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    renderApp(<OverviewPage />)
+    const list = await screen.findByRole('list', { name: 'Recently resubmitted' })
+
+    // Act
+    const reached = (focused: Element) =>
+      focused !== document.body && (focused.contains(list) || list.contains(focused))
+    while (!reached(document.activeElement ?? document.body)) await user.tab()
+
+    // Assert
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Recently resubmitted list' }))
+  })
+
   it('lists Rho’s resubmission with its one changed field', async () => {
     // Act
     renderApp(<OverviewPage />)

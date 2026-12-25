@@ -90,9 +90,9 @@ function CheckAction({ application, person }: { application: Application; person
   )
 }
 
-type RemoveDialogProps = { application: Application; person: ApplicationPerson; onClose: () => void }
+type RemoveDialogProps = { application: Application; person: ApplicationPerson; open: boolean; onClose: () => void }
 
-function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
+function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps) {
   const remove = usePeopleChange(application.id, () =>
     apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }),
   )
@@ -101,7 +101,7 @@ function RemoveDialog({ application, person, onClose }: RemoveDialogProps) {
     remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
 
   return (
-    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+    <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <AlertDialogContent>
         <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
         <AlertDialogDescription>They come off the application, and so does their ID check.</AlertDialogDescription>
@@ -145,7 +145,8 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {removing && <RemoveDialog application={application} person={person} onClose={removeDialog.off} />}
+      {/* Always mounted, so once it has closed it can give focus back to the menu's button. */}
+      <RemoveDialog application={application} person={person} open={removing} onClose={removeDialog.off} />
     </>
   )
 }

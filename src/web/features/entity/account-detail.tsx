@@ -154,6 +154,8 @@ function BalanceRow({ entityId, balance }: { entityId: string; balance: Balance 
   )
 }
 
+const BALANCES = 'Balances'
+
 function Balances({ entityId, accountId }: AccountProps) {
   const { account } = useAccount({ entityId, accountId })
 
@@ -161,11 +163,11 @@ function Balances({ entityId, accountId }: AccountProps) {
     <section aria-labelledby="balances-title" className="card overflow-hidden">
       <div className="card-header">
         <h2 id="balances-title" className="text-card-title font-semibold">
-          Balances
+          {BALANCES}
         </h2>
         <span className="text-caption text-ink-muted">Pending = payments approved but not yet sent</span>
       </div>
-      <Table aria-labelledby="balances-title" className="min-w-168 table-fixed">
+      <Table label={BALANCES} className="min-w-168 table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>Currency</TableHead>
@@ -321,12 +323,12 @@ function NothingRow({ children }: { children?: ReactNode }) {
   )
 }
 
-function TransactionsTable({ label, rows }: { label?: string; rows: ReactNode }) {
+function TransactionsTable({ label, rows }: { label: string; rows: ReactNode }) {
   return (
     // The container Reference's query reads. Without it, the columns and a 200px description need 648px; a narrower
     // card scrolls the table sideways.
     <div className="@container">
-      <Table aria-label={label} className="min-w-162 table-fixed">
+      <Table label={label} className="min-w-162 table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {COLUMNS.map((column) => (
@@ -372,9 +374,10 @@ function SkeletonRow() {
 function TransactionsSkeleton({ rows }: { rows: number }) {
   const placeholders = rows === 0 ? <NothingRow /> : times(rows).map((row) => <SkeletonRow key={row} />)
 
+  // Inert, not only hidden: its table's scroll area is otherwise a tab stop with nothing in it.
   return (
-    <div aria-hidden="true">
-      <TransactionsTable rows={placeholders} />
+    <div inert>
+      <TransactionsTable label="Transactions" rows={placeholders} />
     </div>
   )
 }
