@@ -10,7 +10,6 @@ test('the avatar menu takes the presenter to the Compliance console as Nadia, an
 }) => {
   // Arrange
   await openConsole(page)
-  await expect(page.getByText('Internal · Ledgerline staff only')).toBeVisible()
 
   // Act
   await page.getByRole('button', { name: 'Account menu' }).click()

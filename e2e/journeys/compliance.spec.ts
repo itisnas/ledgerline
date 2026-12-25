@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openConsole } from '../support/steps.ts'
+import { openConsole, switchToClient } from '../support/steps.ts'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
 test('a reviewer opens an unclaimed case, claims it, and flags a field with a message to the client', async ({
@@ -49,8 +49,7 @@ test('a reviewer sends the flagged fields as one request, and the client sees it
   )
 
   // Act
-  await page.getByRole('button', { name: 'Account menu' }).click()
-  await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
+  await switchToClient(page)
   await page.goto(`/onboarding/${KAPPA}`)
 
   // Assert

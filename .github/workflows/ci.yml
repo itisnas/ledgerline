@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -30,6 +28,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Dependency changes are audited where they're made, so a new advisory for an unchanged package can't turn main red.
+      - run: git diff --quiet origin/${{ github.base_ref }} -- pnpm-lock.yaml || pnpm audit
+        if: github.event_name == 'pull_request'
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
@@ -39,14 +40,9 @@ jobs:
       - run: pnpm test
         if: github.event_name != 'pull_request'
       - run: pnpm exec playwright install --with-deps chromium
-      # E2E specs reach the app through a browser, not its imports, so a pull request runs only the specs it changes
-      # (and what they import); the journeys an app change breaks show up on main.
-      - run: pnpm test:e2e --only-changed=origin/${{ github.base_ref }} --pass-with-no-tests
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_PATH: /
+      # Every e2e spec, on pull requests too: specs reach the app through a browser, not its imports, so no change
+      # tells which journeys it breaks.
       - run: pnpm test:e2e
-        if: github.event_name != 'pull_request'
         env:
           BASE_PATH: /
       - run: pnpm build
@@ -61,6 +57,10 @@ jobs:
     needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Only the deploy publishes to Pages.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

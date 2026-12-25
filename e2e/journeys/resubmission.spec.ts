@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { demoSetting, openConsole } from '../support/steps.ts'
+import { demoSetting, openConsole, switchToClient } from '../support/steps.ts'
 import { LAMBDA } from '@/server/seeds/entity-ids'
 
 /**
@@ -115,8 +115,7 @@ test('the reviewer verifies the resubmitted case and approves it: Lambda Pay is 
   await dialog.getByRole('button', { name: 'Approve' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('region', { name: 'Decision' })).toBeHidden()
-  await page.getByRole('button', { name: 'Account menu' }).click()
-  await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
+  await switchToClient(page)
 
   await page.goto(`/onboarding/${LAMBDA}`)
   // The accounts open 5 seconds after the approval, and the link to the dashboard with them.
