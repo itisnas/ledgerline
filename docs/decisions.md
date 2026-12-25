@@ -626,3 +626,37 @@ Decided 21/12/26:
   row's own flag, so there is one way to flag. The page holds which field's flag is open. The flag opens once the sheet
   has finished closing: closing hands focus back to the sheet's trigger, which would shut a flag opened sooner. Neither
   shows on a case the reviewer can't check.
+
+## Fix: seed data — account currencies, other entities' ledgers, internal transfers (#137)
+
+- **Acme's Contractors and Clients hold the spec's currencies** (user decision; the canvas gives only their counts, 6
+  and 7): Contractors GBP, EUR, USD, AUD, CAD, JPY and Clients GBP, EUR, USD, SGD, HKD, AED, CNY, so slice 5.7 has AED
+  and CNY balances for its purpose codes. Their pounds are set again so each estimate, and Acme's total of
+  4,103,571.70 GBP, still come out to the penny: the total rounds once over every balance, so AUD is 58,000.00 to keep
+  it from landing a penny over.
+- **Acme's trades are the canvas's Trades board** (user decision): TRD-5512 to TRD-5521, 2 Pending and 8 Settled, with
+  its pairs (GBP/USD, GBP/EUR, USD/JPY, EUR/CHF, GBP/SEK, GBP/NOK, EUR/GBP, GBP/AED, GBP/CNY, USD/CAD), rates and booking
+  times, not the spec's pairs. The five the dashboard shows are unchanged, but their ids now match the board (the
+  USD/JPY trade is TRD-5519, not TRD-5518). Slice 7.3's table has all 10.
+- **Vendors' ledger has the Transactions board's trade lines**: TRD-5521's buy line (+63,580.00 USD) beside its sell
+  line, and both lines of TRD-5517 and TRD-5515. Account detail lists the account's whole ledger, so Vendors shows 11
+  rows, where the AccountDetail board draws 6.
+- **Money between Beta and its sub-account Gamma moves as internal transfers, not payments** (user decision, the spec's
+  rule over the canvas's Beta row): PAY-20116 and PAY-20207 are gone, and each is two Internal transfer lines, out of
+  one entity's account and into the other's ("Transfer to Gamma Services" −40,000.00 GBP and "Transfer from Beta
+  Industries" +40,000.00 GBP). Beta's recent payments lose the canvas's Gamma Services row.
+- **Beta, Gamma, Epsilon, Zeta and Delta each have 8 to 10 ledger lines** (user decision; the spec names the first
+  four, and Delta's are its read-only history): their sent and completed payments, both lines of a settled trade or
+  two, a fee, and Gamma's 42,000.00 EUR that Recent activity says it received. Every line is in a currency its account
+  holds, which a test checks, so a seeded trade whose currencies its entity doesn't hold (Epsilon's USD/JPY) has no
+  lines. Eta and Iota have no payments or trades, and stay empty.
+- **Beta, Gamma, Epsilon and Zeta have 5 payments and 5 trades each** (spec: seed data). With the two transfers gone,
+  Beta and Gamma get one older payment each (Harrow Steel Ltd, Calder Legal LLP), so Beta's recent payments still show
+  5 rows. Gamma and Zeta, which the canvas doesn't draw, get three older trades each in currencies they hold. The
+  canvas's own trades for Beta (GBP/CHF), Delta (GBP/USD, USD/GBP) and Epsilon (Acme's five, as the board reuses them)
+  stay as drawn, though those entities hold no CHF, USD, SEK or JPY; those trades have no ledger lines.
+- **TRD-5521 is booked at 07:58 and its ledger lines are at 08:05**, as the Trades and Transactions boards have them:
+  the lines are when it settled, which Recent activity also says.
+- **The virtual IBAN path is `POST /entities/:id/virtual-iban-requests`** in the contract and the spec alike; the
+  audit's "virtual-accounts" isn't in either.
+- **Stored data changed** (seed only), so the database version is now 29 and an older one is seeded again.

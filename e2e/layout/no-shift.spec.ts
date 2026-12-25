@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { expectNoLayoutShift, trackLayoutShift } from '../support/layout.ts'
 import { openConsole, signUpAsSam, SIGNED_OUT } from '../support/steps.ts'
-import { VENDORS } from '@/server/seeds/account-ids'
+import { BETA_OPERATIONS, VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, KAPPA, LAMBDA, MU, NU, THETA } from '@/server/seeds/entity-ids'
 
 // Layout is the same in both themes, so these run in light only; theme paint is checked in platform/.
@@ -47,6 +47,10 @@ const CLIENT_PAGES: PageLoad[] = [
   {
     path: `/entities/${ACME}/accounts/${VENDORS}`,
     lastToArrive: (page) => page.getByRole('table', { name: 'Transactions in Vendors' }),
+  },
+  {
+    path: `/entities/${BETA}/accounts/${BETA_OPERATIONS}`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Transactions in Operations' }),
   },
   {
     path: `/entities/${ACME}/payments`,
