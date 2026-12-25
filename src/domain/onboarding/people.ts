@@ -4,6 +4,7 @@ import {
   PersonRole,
   type Application,
   type ApplicationPerson,
+  type BusinessKind,
   type PersonDetails,
   type SectionStatus,
 } from '@/contract'
@@ -11,7 +12,8 @@ import type { FieldProblem } from '../field-problem'
 
 export type PersonField = keyof PersonDetails
 
-type Check = { field: PersonField; message: string; fails: (details: PersonDetails) => boolean }
+/** A rule, given the details and the roles their business offers. */
+type Check = { field: PersonField; message: string; fails: (details: PersonDetails, offered: PersonRole[]) => boolean }
 
 const isBlank = (value: string) => value.trim() === ''
 const isOwner = (details: PersonDetails) => details.roles.includes('Owner')
@@ -28,9 +30,29 @@ function holdsOwnersShare({ ownership }: PersonDetails) {
   return ownership !== undefined && ownership >= OWNER_MIN_PERCENT && ownership <= 100
 }
 
+const COMPANY_ROLES: PersonRole[] = ['Director', 'Owner', 'Signatory']
+
+/** The roles a person can hold in each kind of business. The first is the one People can't be complete without. */
+const ROLES: Record<BusinessKind, PersonRole[]> = {
+  'Private limited company': COMPANY_ROLES,
+  'Public limited company': COMPANY_ROLES,
+  'LLP or partnership': ['Partner', 'Owner', 'Signatory'],
+  'Sole trader': ['Proprietor', 'Signatory'],
+  Fintech: COMPANY_ROLES,
+  'Fund or holding company': COMPANY_ROLES,
+}
+
+/** The roles on offer. Before the business is chosen, a company's. */
+export const rolesFor = (business: BusinessKind | undefined) => ROLES[business ?? 'Private limited company']
+
 /** Every rule a person's details must meet, in the order the drawer asks them. */
 const CHECKS: Check[] = [
   { field: 'roles', message: 'Choose at least one role', fails: (d) => d.roles.length === 0 },
+  {
+    field: 'roles',
+    message: 'Choose only the roles this business has',
+    fails: (d, offered) => d.roles.some((role) => !offered.includes(role)),
+  },
   {
     field: 'ownership',
     message: `Enter the share they own, from ${OWNER_MIN_PERCENT}% to 100%`,
@@ -49,9 +71,14 @@ const CHECKS: Check[] = [
   { field: 'homeAddress', message: 'Enter their home address', fails: (d) => isBlank(d.homeAddress) },
 ]
 
-/** What a person's details still need before they can be saved. */
-export function personProblems(details: PersonDetails): FieldProblem<PersonField>[] {
-  return CHECKS.filter((check) => check.fails(details)).map(({ field, message }) => ({ field, message }))
+/** What a person's details still need before they can be saved to a business of this kind. */
+export function personProblems(
+  details: PersonDetails,
+  business: BusinessKind | undefined,
+): FieldProblem<PersonField>[] {
+  const offered = rolesFor(business)
+
+  return CHECKS.filter((check) => check.fails(details, offered)).map(({ field, message }) => ({ field, message }))
 }
 
 /** The details as they are kept: trimmed, roles in the contract's order, and a share for owners only. */
@@ -85,14 +112,15 @@ export function ownershipTotal(people: readonly PersonDetails[]) {
 }
 
 /**
- * Complete once there's a director, no more than 100% is owned, and everyone but you is verified (you verify in
- * Section 5).
+ * Complete once someone holds the business's lead role (a company's director, a sole trader's proprietor, a
+ * partnership's partner), no more than 100% is owned, and everyone but you is verified (you verify in Section 5).
  */
-export function peopleStatus(people: readonly ApplicationPerson[]): SectionStatus {
+export function peopleStatus(people: readonly ApplicationPerson[], business: BusinessKind | undefined): SectionStatus {
   if (people.length === 0) return 'Not started'
 
-  const hasDirector = people.some((person) => person.roles.includes('Director'))
+  const [leadRole] = rolesFor(business)
+  const hasLead = people.some((person) => person.roles.includes(leadRole))
   const othersVerified = people.every((person) => person.isYou || person.idCheck === 'Verified')
 
-  return hasDirector && othersVerified && ownershipTotal(people) <= 100 ? 'Complete' : 'In progress'
+  return hasLead && othersVerified && ownershipTotal(people) <= 100 ? 'Complete' : 'In progress'
 }

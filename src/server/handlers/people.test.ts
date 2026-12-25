@@ -1,7 +1,15 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type Application, type PersonDetails } from '@/contract'
+import {
+  DEMO_EMAIL,
+  endpoints,
+  type Application,
+  type BusinessKind,
+  type EntityTypeAnswers,
+  type PersonDetails,
+  type PersonRole,
+} from '@/contract'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
 import { handlers } from './index'
@@ -36,8 +44,10 @@ const updatePerson = (personId: string, details: PersonDetails) =>
   apiClient.send(endpoints.updatePerson, details, { params: { id: MU, personId } })
 const removePerson = (personId: string) =>
   apiClient.send(endpoints.removePerson, undefined, { params: { id: MU, personId } })
-const sendIdCheck = (personId: string) =>
-  apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId } })
+const sendIdCheck = (personId: string, id = MU) =>
+  apiClient.send(endpoints.sendIdCheck, undefined, { params: { id, personId } })
+const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
+  apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -174,6 +184,19 @@ describe('POST /applications/:id/people', () => {
 
     // Assert
     expect(error?.status).toBe(409)
+  })
+
+  it('refuses a role the business doesn’t have: a sole trader has no director', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await saveEntityType(MU, { business: 'Sole trader' })
+
+    // Act
+    const error = await failureOf(addPerson(DANIEL))
+
+    // Assert
+    expect(error?.status).toBe(422)
+    expect(error?.problem?.errors).toEqual({ roles: 'Choose only the roles this business has' })
   })
 })
 
@@ -339,6 +362,11 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
   })
 })
 
+const LEAD_ROLES: { business: BusinessKind; role: PersonRole }[] = [
+  { business: 'Sole trader', role: 'Proprietor' },
+  { business: 'LLP or partnership', role: 'Partner' },
+]
+
 describe('the People section’s status', () => {
   it('is complete once everyone else is verified, with a director and no more than 100% owned', async () => {
     // Arrange
@@ -371,6 +399,39 @@ describe('the People section’s status', () => {
 
     // Assert
     expect(peopleStatus(mu)).toBe('In progress')
+  })
+
+  it.each(LEAD_ROLES)('a $business is complete with a verified $role', async ({ business, role }) => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const draft = await apiClient.send(endpoints.startApplication, undefined)
+    await saveEntityType(draft.id, { business })
+    const added = await addPerson({ ...DANIEL, roles: [role] }, draft.id)
+
+    // Act
+    await sendIdCheck(personNamed(added, 'Daniel').id, draft.id)
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+    const verified = await apiClient.get(endpoints.application, undefined, { id: draft.id })
+
+    // Assert
+    expect(peopleStatus(verified)).toBe('Complete')
+  })
+
+  it('is checked again when the entity type changes: a sole trader needs a proprietor, not a director', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const seeded = await getMu()
+    await sendIdCheck(personNamed(seeded, 'Amara').id)
+    await sendIdCheck(personNamed(seeded, 'Ben').id)
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+    const complete = await getMu()
+
+    // Act
+    const soleTrader = await saveEntityType(MU, { business: 'Sole trader' })
+
+    // Assert
+    expect(peopleStatus(complete)).toBe('Complete')
+    expect(peopleStatus(soleTrader)).toBe('In progress')
   })
 
   it('is not started with nobody added', async () => {
