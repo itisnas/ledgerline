@@ -25,7 +25,7 @@ beforeEach(() => {
 const neverListening = () => new Promise<void>(() => {})
 
 describe('the first moments after a refresh, before the mock backend answers', () => {
-  it('draws the shell with everything that needs no data: the entity’s nav, the bell, the theme toggle', async () => {
+  it('draws the shell with everything that needs no data: the entity’s nav, the bell without a count, the theme toggle', async () => {
     // Arrange: none, the app starts from nothing
     // Act
     startApp(`/entities/${ACME}/payments`, neverListening())
@@ -34,7 +34,8 @@ describe('the first moments after a refresh, before the mock backend answers', (
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('link', { name: 'Payments', current: 'page' })).toBeDefined()
     expect(within(nav).getByRole('link', { name: 'Ledgerline home' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Notifications, 4 new' })).toBeDefined()
+    // Its count waits for the entity list, so it never shows a number the page then contradicts.
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeDefined()
     expect(screen.getByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
     expect(screen.getByText('Portfolio recreation. All data is fictional.')).toBeDefined()
   })

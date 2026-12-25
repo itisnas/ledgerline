@@ -74,8 +74,3 @@ export function useCachedSummary(id: string) {
 export function useCachedEntities() {
   return useQueryClient().getQueryData(entitiesQuery().queryKey)
 }
-
-/** One of the user's entities, if the list is already known; read, never watched. */
-export function useCachedEntity(id: string | undefined) {
-  return useCachedEntities()?.find((entity) => entity.id === id)
-}

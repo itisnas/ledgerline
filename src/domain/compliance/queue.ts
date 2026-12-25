@@ -124,7 +124,8 @@ export const withinDays = (iso: string, days: number, now = new Date()) =>
 const decidedWithin = (item: QueueItem, days: number, now: Date) =>
   item.decidedAt !== undefined && withinDays(item.decidedAt, days, now)
 
-const isUnassigned = (item: QueueItem) => item.status === 'Submitted' && item.reviewer === undefined
+/** Waiting for a reviewer to claim it: the queue's Unassigned tab and the console's Applications badge. */
+export const isUnassigned = (item: QueueItem) => item.status === 'Submitted' && item.reviewer === undefined
 
 const isInReview = (item: QueueItem) => item.status === 'In review'
 
