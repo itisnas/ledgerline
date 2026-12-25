@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -51,6 +51,16 @@ describe('signed out', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
+    await waitFor(() => expect(document.title).toBe(`${title} · Ledgerline`))
+  })
+
+  it('the design system’s tab says so', async () => {
+    // Act
+    startApp('/design-system')
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Design system' })
+    await waitFor(() => expect(document.title).toBe('Design system · Ledgerline'))
   })
 
   it('the email code page with no sign-up waiting goes back to sign up', async () => {
@@ -156,7 +166,8 @@ describe('as a client', () => {
       startApp(path)
 
       // Assert
-      expect(await screen.findByText('You don’t have access to this page')).toBeTruthy()
+      expect(await screen.findByRole('heading', { level: 1, name: 'You don’t have access to this page' })).toBeTruthy()
+      await waitFor(() => expect(document.title).toMatch(/^No access · /))
     },
   )
 
@@ -169,8 +180,9 @@ describe('as a client', () => {
       startApp(path)
 
       // Assert
-      expect(await screen.findByText('We can’t find that page')).toBeTruthy()
+      expect(await screen.findByRole('heading', { level: 1, name: 'We can’t find that page' })).toBeTruthy()
       expect(await mainNav()).toBeTruthy()
+      await waitFor(() => expect(document.title).toMatch(/^Page not found · /))
     },
   )
 
@@ -188,6 +200,36 @@ describe('as a client', () => {
     expect(nav.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBeNull()
     expect(await breadcrumb()).toMatch(/Acme Corp.*Payments/)
     expect(nav.getByRole('link', { name: /Approvals/ }).textContent).toContain('4')
+  })
+
+  it.each([
+    [`/entities/${ACME}`, 'Acme Corp', 'Acme Corp · Ledgerline'],
+    [`/entities/${ACME}/payments`, 'Payments', 'Payments · Acme Corp · Ledgerline'],
+    [`/entities/${ACME}/accounts/${VENDORS}`, 'Vendors', 'Vendors · Acme Corp · Ledgerline'],
+  ])('the tab at %s says which page it is and where it sits', async (path, heading, title) => {
+    // Act
+    startApp(path)
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: heading })
+    await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('opening another page announces it, as a screen reader would otherwise hear nothing', async () => {
+    // Arrange
+    startApp(`/entities/${ACME}`)
+    const nav = await mainNav()
+
+    // Act
+    await userEvent.click(nav.getByRole('link', { name: 'Payments' }))
+
+    // Assert: read out, and focus stays on the link, so the next Tab carries on from it.
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain(
+        'Payments · Acme Corp · Ledgerline',
+      ),
+    )
+    expect(document.activeElement).toBe(nav.getByRole('link', { name: 'Payments' }))
   })
 
   it('an account opens from its card, under Accounts', async () => {

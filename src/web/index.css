@@ -430,6 +430,10 @@
 
 /* Design rules with a name, so components read as what they are. */
 @layer components {
+  /* The first Tab stop: hidden until focused, then over the sidebar's top start corner. */
+  .skip-link {
+    @apply fixed start-3 top-3 z-50 not-focus-visible:sr-only;
+  }
   /* A card: the frame of every panel (canvas `.card`). */
   .card {
     @apply rounded-card border border-line bg-surface shadow-card;

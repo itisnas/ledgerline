@@ -2,6 +2,7 @@ import { Tag } from '@/web/components/badges'
 import { Logo } from '@/web/components/logo'
 import { ThemeSwitch } from '@/web/components/theme-switch'
 import { useResolvedTheme } from '@/web/lib/preferences'
+import { useTabTitle } from '@/web/lib/tab-title'
 import { ButtonSection, MoneySection, StatusSection, ToastSection } from './components'
 import { ColourSection, LogoSection, TypeSection } from './foundations'
 import { PanelSection } from './panels'
@@ -31,6 +32,7 @@ function PageHeader({ themeName }: { themeName: string }) {
 export function DesignSystemPage() {
   const theme = useResolvedTheme()
   const themeName = theme === 'dark' ? 'Dark' : 'Light'
+  useTabTitle(['Design system'])
 
   return (
     // `key` re-reads the computed token values when the theme flips.

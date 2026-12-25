@@ -53,6 +53,7 @@ test('loading the app while the backend is down shows a recoverable page, and Re
   await expect(page.getByRole('heading', { name: 'We can’t reach Ledgerline right now' })).toBeVisible({
     timeout: 30_000,
   })
+  await expect(page).toHaveTitle('Unavailable · Ledgerline')
   await demoSetting(page, 'Healthy')
 
   // Act

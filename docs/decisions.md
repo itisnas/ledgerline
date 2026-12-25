@@ -524,3 +524,29 @@ Decided 21/12/26:
   checked against their content's rows; the account cards' already are, on the entity dashboard.
 - **Left:** an empty-state illustration and action for the transactions panel. The canvas draws one only for a whole
   page (Payments), not this panel, so nothing is invented here.
+
+## Fix: focus, page titles and navigation (#141)
+
+- **Focus rings:** checkboxes and select triggers take `FOCUS_RING`, like the inputs; shadcn's `outline-none` had
+  beaten the global `:focus-visible` rule. The canvas's Main board now draws the checkbox's focus state.
+- **Tab titles** (the user's choice): the page, then the breadcrumb's first crumb, then "Ledgerline", from the crumbs the
+  shell already builds (`tabTitleOf`), so the tab and the breadcrumb can't disagree. Signed-out pages and the design
+  system and the outage page ("Unavailable") name themselves; the 404 and 403 pass their own title to `AppShell`, as no
+  route names them, so they read "Page not found · All entities · Ledgerline" or "· Acme Corp ·" where the address
+  led. The global dashboard is "All entities · Ledgerline", an application's section "Company details · Applications
+  · Ledgerline". The loading shell leaves the title alone, so it never flashes "Ledgerline" between pages; opening an
+  account sets one title, not its route's fallback first.
+- **Page changes are announced** (the user's choice over moving focus to the h1): one polite live region at the root
+  reads `document.title` whenever it changes, so whatever sets the title is what's announced. A cold load can read it
+  out once too, on top of the screen reader's own reading of the title; accepted rather than tracked.
+- **Skip link** (the user's choice: hidden until focused): "Skip to content", a secondary button 12px in from the top
+  start corner, over the sidebar (`.skip-link`); `main` is its target. It moves focus itself, as following the hash
+  would add a history entry and Back would take two presses. On the canvas's Main board and the design-system page,
+  under Buttons.
+- **404 and 403** make their empty state's title the page's h1 (`PanelEmpty`'s `heading`), with no change in look.
+- **Tests:** tab titles, the announcement (focus staying put) and the h1s in `routing.test.tsx`; the outage page's
+  title in the presenter journey, as it takes the retries' 7s to show; the checkbox, select and combobox rings and the
+  skip link, in both themes, in `e2e/platform/focus.spec.ts`. Checked by hand in Chrome on the production build: in
+  dark, one Tab reaches the skip link, Enter lands in the page and the next Tab is its first control ("New trade");
+  in light, the select's ring. Tab order doesn't depend on the theme.
+
