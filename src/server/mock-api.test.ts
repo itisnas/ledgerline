@@ -195,6 +195,17 @@ describe('health modes', () => {
     })
   })
 
+  it('an onboarding outage fails the applications, not the entity list every entity page reads', async () => {
+    // Arrange
+    await setHealth({ mode: 'partial', partialService: 'onboarding' })
+
+    // Act
+    const statuses = [await statusOf('/applications'), await statusOf('/entities')]
+
+    // Assert
+    expect(statuses).toEqual([503, 200])
+  })
+
   it('Degraded injects 500/502 for 10% of requests; Flaky 503 for 30%', async () => {
     await setHealth({ mode: 'degraded' })
     setRandom(() => 0.02)
@@ -238,7 +249,7 @@ describe('health modes', () => {
     expect(serviceOf('/payments/PAY-1/approve')).toBe('payments')
     expect(serviceOf(`/entities/${ACME}/approvals`)).toBe('payments')
     expect(serviceOf('/applications/app-1/submit')).toBe('onboarding')
-    expect(serviceOf('/entities')).toBe('onboarding')
+    expect(serviceOf('/entities')).toBeNull()
     expect(serviceOf(`/entities/${ACME}/accounts`)).toBeNull()
   })
 

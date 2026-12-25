@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL } from '@/contract'
+import { DEMO_EMAIL, type Service } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
@@ -66,6 +66,35 @@ describe('as a client', () => {
   beforeEach(async () => {
     await signInAs(DEMO_EMAIL.andrew)
   })
+
+  it.each([
+    ['/', 'Hello, Andrew.'],
+    [`/entities/${ACME}`, 'Acme Corp'],
+  ])('an onboarding outage leaves %s working', async (path, heading) => {
+    // Arrange
+    saveHealth({ mode: 'partial', partialService: 'onboarding', schedule: null })
+
+    // Act
+    startApp(path)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 3000 })).toBeTruthy()
+  })
+
+  it.each<Service>(['onboarding', 'payments', 'fx'])(
+    'a %s outage leaves an entity’s accounts working',
+    async (service) => {
+      // Arrange
+      saveHealth({ mode: 'partial', partialService: service, schedule: null })
+
+      // Act
+      startApp(`/entities/${ACME}/accounts`)
+
+      // Assert
+      expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' }, { timeout: 3000 })).toBeTruthy()
+      expect(await screen.findByRole('article', { name: 'Clients' })).toBeTruthy()
+    },
+  )
 
   it('an outage the presenter left on is still on when the app starts again: the banner warns, the sidebar says so', async () => {
     // Arrange
