@@ -17,6 +17,8 @@ import { useToggle } from '@/web/lib/use-toggle'
 
 const HEADING_ID = 'your-entities'
 const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
+/** Every column and the name's 160px need 760px; a narrower card lets Role, the least read, go first. */
+const ROLE_HIDDEN = '@max-[760px]:hidden'
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
 const SKELETON_ROWS = 13
 
@@ -44,7 +46,7 @@ function TableHead() {
     <thead>
       <tr>
         {COLUMNS.map((column) => (
-          <th key={column} scope="col" className="entities-head">
+          <th key={column} scope="col" className={cn('entities-head', column === 'Role' && ROLE_HIDDEN)}>
             {column}
           </th>
         ))}
@@ -95,7 +97,7 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
       <td>
         <Progress entity={entity} />
       </td>
-      <td>
+      <td className={ROLE_HIDDEN}>
         <RoleBadge role={entity.role} />
       </td>
       <td className="text-ink-muted tabular-nums">{formatDate(entity.updatedAt)}</td>
@@ -246,7 +248,7 @@ function EntitiesSkeleton() {
               <td>
                 <Skeleton className="h-3.5 w-6" />
               </td>
-              <td>
+              <td className={ROLE_HIDDEN}>
                 <Skeleton className="h-5.5 w-24 rounded-full" />
               </td>
               <td>

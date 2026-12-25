@@ -27,7 +27,8 @@ export function GlobalDashboard() {
     <>
       <Greeting />
       <StatCards filter={filter} onFilter={setFilter} />
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-4">
+      {/* Under 1280px the entities table needs the full width, so the activity moves under it. */}
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-4 max-xl:grid-cols-1">
         <EntitiesPanel filter={filter} />
         <ActivityPanel />
       </div>
