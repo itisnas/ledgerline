@@ -89,7 +89,14 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
       width: 188,
       cell: (entry) => <ToneBadge tone={ACTION_TONE[entry.action]}>{entry.action}</ToneBadge>,
     },
-    { id: 'application', header: 'Application', width: 180, cell: (entry) => entry.entityName },
+    {
+      id: 'application',
+      header: 'Application',
+      width: 180,
+      // Every column and the detail's 232px need 900px; a narrower card lets the application go first.
+      className: '@max-[900px]:hidden',
+      cell: (entry) => entry.entityName,
+    },
     {
       id: 'detail',
       header: 'Detail',
@@ -128,7 +135,8 @@ function AuditTable({ search }: { search: AuditSearch }) {
       rows={shown}
       columns={columnsFor(me.name)}
       initialSort={{ column: 'when', descending: true }}
-      minWidth={900}
+      // Without Application, the fixed columns and a 200px detail need 688px; narrower, the table scrolls sideways.
+      minWidth={688}
       page={{ index: pageOf(search, shown.length) - 1, size: PAGE_SIZE }}
     />
   )

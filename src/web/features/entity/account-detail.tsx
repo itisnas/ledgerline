@@ -19,7 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { SegmentTabsList, SegmentTabsTrigger, Tabs, TabsContent } from '@/web/components/tabs'
 import { currencyCount, formatLogTime, formatTime } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
-import { times } from '@/web/lib/utils'
+import { cn, times } from '@/web/lib/utils'
 import { accountOf, transactionsQuery } from './api'
 import { ledgerOf } from '@/domain/banking/ledger'
 
@@ -283,27 +283,31 @@ function AccountDetails({ entityId, accountId }: AccountProps) {
   )
 }
 
+// Every column and a 200px description need 792px; a narrower card lets Reference go (canvas Transactions, `hide-md`).
+const REFERENCE_HIDDEN = '@max-[792px]:hidden'
+
 function TransactionRow({ transaction }: { transaction: Transaction }) {
   return (
     <TableRow>
       <TableCell className="text-ink-muted tabular-nums">{formatLogTime(transaction.at)}</TableCell>
       <TableCell className="font-medium">{transaction.description}</TableCell>
       <TableCell className="text-ink-muted">{transaction.type}</TableCell>
-      <TableCell className="text-ink-muted">{transaction.reference}</TableCell>
+      <TableCell className={cn('truncate text-ink-muted', REFERENCE_HIDDEN)}>{transaction.reference}</TableCell>
       <TableCell className="text-end">
-        <Money amount={transaction.amount} currency={transaction.currency} signed />
+        {/* A block, not inline on the text's baseline, so the flag sits in the row's middle, where its skeleton bar is. */}
+        <Money amount={transaction.amount} currency={transaction.currency} signed className="flex justify-end" />
       </TableCell>
     </TableRow>
   )
 }
 
-// Description takes what the others leave and may wrap; the rest are wide enough for anything they hold.
+// Description takes what the others leave and may wrap; the rest fit what they hold, a free-text reference truncating.
 const COLUMNS = [
-  { header: 'Date', className: 'w-45' },
+  { header: 'Date', className: 'w-36' },
   { header: 'Description', className: '' },
-  { header: 'Type', className: 'w-45' },
-  { header: 'Reference', className: 'w-45' },
-  { header: 'Amount', className: 'w-56 text-end' },
+  { header: 'Type', className: 'w-32' },
+  { header: 'Reference', className: 'w-36', hide: REFERENCE_HIDDEN },
+  { header: 'Amount', className: 'w-44 text-end' },
 ]
 
 /** A ledger with nothing in it: one row as tall as six, the empty state's (and, before it, its skeleton's). */
@@ -319,18 +323,22 @@ function NothingRow({ children }: { children?: ReactNode }) {
 
 function TransactionsTable({ label, rows }: { label?: string; rows: ReactNode }) {
   return (
-    <Table aria-label={label} className="min-w-250 table-fixed">
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          {COLUMNS.map((column) => (
-            <TableHead key={column.header} className={column.className}>
-              {column.header}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>{rows}</TableBody>
-    </Table>
+    // The container Reference's query reads. Without it, the columns and a 200px description need 648px; a narrower
+    // card scrolls the table sideways.
+    <div className="@container">
+      <Table aria-label={label} className="min-w-162 table-fixed">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {COLUMNS.map((column) => (
+              <TableHead key={column.header} className={cn(column.className, column.hide)}>
+                {column.header}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>{rows}</TableBody>
+      </Table>
+    </div>
   )
 }
 
@@ -352,7 +360,7 @@ function SkeletonRow() {
   return (
     <TableRow>
       {COLUMNS.map((column) => (
-        <TableCell key={column.header}>
+        <TableCell key={column.header} className={column.hide}>
           <Skeleton className="h-3 w-3/4" />
         </TableCell>
       ))}
