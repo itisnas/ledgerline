@@ -28,8 +28,8 @@ const SERVICE_PATHS: { service: Service; pattern: RegExp }[] = [
   { service: 'fx', pattern: /^\/fx\// },
   { service: 'payments', pattern: /^\/(payments|payment-batches|internal-transfers)\b/ },
   { service: 'payments', pattern: /^\/entities\/[^/]+\/(payments|approvals)\b/ },
+  // Not the entity list: every entity page reads it, so an onboarding outage would take banking down too.
   { service: 'onboarding', pattern: /^\/(applications|companies-house)\b/ },
-  { service: 'onboarding', pattern: /^\/entities$/ },
 ]
 
 /** Which backend service a request path belongs to, if any. */

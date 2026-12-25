@@ -470,3 +470,17 @@ Decided 21/12/26:
   at the same moment would both run; the buttons are disabled while sending, so they can't.
 - **"POST needs a key" is one rule**, `needsIdempotencyKey` in the contract, read by the client, the mock, `sendRaw` in
   tests and the OpenAPI document.
+
+## Fix: an onboarding outage leaves banking up (#134)
+
+- **The entity list isn't part of the onboarding service.** `GET /entities` was mapped to onboarding, and every entity
+  page reads it, so a partial Onboarding outage took down the dashboards, the switcher and every banking screen. Now
+  onboarding covers `/applications` and `/companies-house` only: the application pages degrade, and banking stays up.
+  A routing test per service (Onboarding, Payments, FX) shows an entity's accounts still load, and the global and Acme
+  dashboards load during an onboarding outage.
+- **The entity list still carries an application's progress during an onboarding outage**, so the first-time
+  dashboard and the switcher show it while `/applications` fails. Accepted: it's the list every page needs, and a real
+  backend would serve it from its own store.
+- **Left for slice 9.1 (failure handling sweep, #76):** the onboarding pages fall back to the full "can't reach
+  Ledgerline" page during an onboarding outage, and Continue application and New entity stay enabled; the spec wants
+  a degraded view and those actions disabled with a reason.
