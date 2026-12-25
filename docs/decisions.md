@@ -484,3 +484,22 @@ Decided 21/12/26:
 - **Left for slice 9.1 (failure handling sweep, #76):** the onboarding pages fall back to the full "can't reach
   Ledgerline" page during an onboarding outage, and Continue application and New entity stay enabled; the spec wants
   a degraded view and those actions disabled with a reason.
+
+## Fix: pull requests run every e2e spec, and flaky tests (#135)
+
+- **Pull requests run every e2e spec**, as `main` does. `--only-changed` ran only the specs a change touched, and specs
+  reach the app through a browser, not its imports, so an app change ran no journey or layout test. The whole suite
+  takes about 2.5 minutes on CI.
+- **Pages permissions belong to the deploy job only**; the check job reads the repository and nothing else.
+- **A pull request that changes `pnpm-lock.yaml` runs `pnpm audit`.** Not on every run, so a new advisory for an
+  unchanged dependency can't turn `main` red on its own.
+- **Actions stay on their major-version tags**, not pinned to SHAs: they're all GitHub's own.
+- **Flaky tests:** the whole suite ran several times on Linux in the Playwright image, as CI does. The global
+  dashboard's frame check waited for skeletons after the page's load event, and a slow run had loaded the panels by
+  then; it now takes the loading frames from the page held in its skeleton, as the entity dashboard's does.
+  `openConsole` waited only for the URL, which changes before the console's shell replaces the client's; the client's
+  placeholder bell is also "Notifications, 4 new", so a journey could click it and wait for a list that never opens.
+  It now waits for the console's "Internal" pill. Repeated 24 times on Linux, it no longer fails (it had, 1 in 12).
+  The way back has the same race: two journeys switched to the client app and went to a page at once, which could cut
+  the switch off. `switchToClient` waits for Andrew's home first. Left as it is: the workspace's loading-view check
+  after a click, which could miss a very fast load but hasn't failed.

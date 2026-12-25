@@ -17,6 +17,15 @@ export async function openConsole(page: Page) {
   await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('menuitem', { name: 'Switch to Compliance console' }).click()
   await expect(page).toHaveURL(/\/compliance$/)
+  // The URL changes before the console's shell replaces the client's, whose top bar has a bell of the same name.
+  await expect(page.getByText('Internal · Ledgerline staff only')).toBeVisible()
+}
+
+/** Back to the client app as Andrew, from the console; waits for his home, so a later goto can't cut the switch off. */
+export async function switchToClient(page: Page) {
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Switch to client app' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Andrew.')
 }
 
 /** Types the demo's verification code, on the sign-in code page or the sign-up email code page. */

@@ -36,16 +36,19 @@ for (const width of [1280, 1024]) {
   })
 }
 
+// A slow run can load the panels before the page's load event, so it never sees a skeleton: the loading frames come
+// from the page held in its skeleton instead.
 test('every panel keeps its frame from skeleton to content, and nothing shifts', async ({ page }) => {
-  // Arrange
+  // Arrange: every panel held in its skeleton.
+  await page.goto('/?state=loading')
+  for (const name of PANELS) await expect(panel(page, name)).toHaveAttribute('aria-busy', 'true')
+  const loading = await frames(page)
   await trackLayoutShift(page)
 
   // Act
   await page.goto('/')
 
-  // Assert: a skeleton, once shown, stays at least 300ms, long enough to measure.
-  for (const name of PANELS) await expect(panel(page, name)).toHaveAttribute('aria-busy', 'true')
-  const loading = await frames(page)
+  // Assert
   for (const name of PANELS) await expect(panel(page, name)).toHaveAttribute('aria-busy', 'false')
   expect(await frames(page)).toEqual(loading)
   await expectNoLayoutShift(page)
