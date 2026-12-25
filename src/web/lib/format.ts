@@ -131,3 +131,6 @@ export function sentenceList([first = '', ...rest]: string[]) {
 
 /** The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). */
 export const maskedIban = (iban: string) => `${iban.slice(0, 9)}…${iban.slice(-7)}`
+
+/** "5 currencies", as an account card's chip says it. */
+export const currencyCount = (count: number) => `${count} ${count === 1 ? 'currency' : 'currencies'}`

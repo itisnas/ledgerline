@@ -10,7 +10,7 @@ import { CopyField } from '@/web/components/copy-field'
 import { CurrencyFlag } from '@/web/components/money'
 import { Panel, Skeleton } from '@/web/components/panel'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
-import { maskedIban } from '@/web/lib/format'
+import { currencyCount, maskedIban } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 
@@ -34,8 +34,6 @@ function Detail({ label, copies, value, shown }: DetailProps) {
   )
 }
 
-const currencies = (count: number) => `${count} ${count === 1 ? 'currency' : 'currencies'}`
-
 type CardProps = { index: number; entityId: string; display: Currency }
 
 /** One of the entity's accounts, by its place in the list, so its frame can stand before the accounts arrive. */
@@ -51,9 +49,15 @@ export function AccountCard({ index, entityId, display }: CardProps) {
       <div className="flex items-center justify-between">
         <h3 id={id} className="flex items-center gap-2 text-card-title font-semibold">
           <span aria-hidden="true" className={`account-band ${BANDS[index % BANDS.length]}`} />
-          {account.name}
+          <Link
+            to="/entities/$entityId/accounts/$accountId"
+            params={{ entityId, accountId: account.id }}
+            className="hover:underline"
+          >
+            {account.name}
+          </Link>
         </h3>
-        <span className="count-chip">{currencies(account.balances.length)}</span>
+        <span className="count-chip">{currencyCount(account.balances.length)}</span>
       </div>
       <div className="flex flex-col">
         <span className="text-caption font-medium text-ink-muted">Balance estimate</span>
@@ -63,7 +67,7 @@ export function AccountCard({ index, entityId, display }: CardProps) {
         </span>
       </div>
       <hr className="border-line" />
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
         <Detail label="IBAN" copies={`${account.name} IBAN`} value={account.iban} shown={maskedIban(account.iban)} />
         <Detail label="Account no." copies={`${account.name} account number`} value={accountNumberOf(account.iban)} />
         <Detail label="SWIFT/BIC" copies={`${account.name} SWIFT/BIC`} value={BIC} />
@@ -89,7 +93,7 @@ export function AccountCardSkeleton() {
         </span>
       </div>
       <hr className="border-line" />
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
         {times(4).map((detail) => (
           <div key={detail} className="flex flex-col gap-0.5">
             <span className="flex h-4 items-center">
@@ -189,20 +193,22 @@ export function AccountsSection({ entityId, count, loading = false }: AccountsSe
           </Link>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-4">
-        {/* One card per account the summary counts, so the row stands at its size before the accounts arrive. */}
-        {times(count).map((index) => (
-          <Panel
-            key={index}
-            className="transition-transform duration-150 hover:-translate-y-px"
-            loading={loading}
-            skeleton={<AccountCardSkeleton />}
-            what="this account"
-            onRetry={reset}
-          >
-            <AccountCard index={index} entityId={entityId} display={display} />
-          </Panel>
-        ))}
+      <div className="@container">
+        <div className="account-grid">
+          {/* One card per account the summary counts, so the row stands at its size before the accounts arrive. */}
+          {times(count).map((index) => (
+            <Panel
+              key={index}
+              className="transition-transform duration-150 hover:-translate-y-px"
+              loading={loading}
+              skeleton={<AccountCardSkeleton />}
+              what="this account"
+              onRetry={reset}
+            >
+              <AccountCard index={index} entityId={entityId} display={display} />
+            </Panel>
+          ))}
+        </div>
       </div>
     </section>
   )

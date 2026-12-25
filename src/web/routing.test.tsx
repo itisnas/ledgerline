@@ -8,6 +8,7 @@ import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
+import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, KAPPA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
@@ -93,7 +94,7 @@ describe('as a client', () => {
     ['/help', 'Help & Support'],
     [`/entities/${ACME}`, 'Acme Corp'],
     [`/entities/${ACME}/accounts`, 'Accounts'],
-    [`/entities/${ACME}/accounts/acc-vendors`, 'Account'],
+    [`/entities/${ACME}/accounts/${VENDORS}`, 'Vendors'],
     [`/entities/${ACME}/payments`, 'Payments'],
     [`/entities/${ACME}/payments/new`, 'New payment'],
     [`/entities/${ACME}/payments/bulk`, 'Bulk payment'],
@@ -130,7 +131,7 @@ describe('as a client', () => {
     },
   )
 
-  it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${MU}`])(
+  it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${MU}`, `/entities/${ACME}/accounts/acc-nope`])(
     'finds nothing at %s, inside the shell (an application has no banking pages yet)',
     async (path) => {
       // Arrange: nothing, the address alone
@@ -158,6 +159,18 @@ describe('as a client', () => {
     expect(nav.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBeNull()
     expect(await breadcrumb()).toMatch(/Acme Corp.*Payments/)
     expect(nav.getByRole('link', { name: /Approvals/ }).textContent).toContain('4')
+  })
+
+  it('an account opens from its card, under Accounts', async () => {
+    // Arrange
+    startApp(`/entities/${ACME}/accounts`)
+
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Vendors' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Vendors' })).toBeTruthy()
+    expect(await breadcrumb()).toMatch(/^Acme Corp.*Accounts.*Vendors$/)
   })
 
   it('an application’s overview sits under Applications', async () => {

@@ -37,6 +37,7 @@ export const entityKeys = {
   trades: (id: string) => ['entities', id, 'trades'],
   subAccounts: (id: string) => ['entities', id, 'sub-accounts'],
   ibanRequests: (id: string) => ['entities', id, 'iban-requests'],
+  transactions: (id: string) => ['entities', id, 'transactions'],
 }
 
 export function entitiesQuery() {

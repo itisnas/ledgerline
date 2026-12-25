@@ -1,0 +1,191 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http } from 'msw'
+import { setupServer } from 'msw/node'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEMO_EMAIL, endpoints } from '@/contract'
+import { handlers } from '@/server/handlers'
+import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
+import { reset } from '@/server/store/db'
+import { DELTA_MAIN, EPSILON_CLIENT_MONEY, VENDORS } from '@/server/seeds/account-ids'
+import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { renderApp } from '@/test/render-app'
+import { signInAs } from '@/test/session'
+import { EntityAccess } from '@/web/components/access'
+import { Toaster } from '@/web/components/toaster'
+import { AccountDetail } from './account-detail'
+
+const server = setupServer(...handlers)
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+afterAll(() => server.close())
+afterEach(() => {
+  server.resetHandlers()
+  vi.restoreAllMocks()
+})
+beforeEach(async () => {
+  reset()
+  await signInAs(DEMO_EMAIL.andrew)
+})
+
+// As the entity layout draws it: inside the entity's access, with the app's toasts.
+const renderAccount = (entityId = ACME, accountId = VENDORS) =>
+  renderApp(
+    <>
+      <EntityAccess entityId={entityId}>
+        <AccountDetail entityId={entityId} accountId={accountId} />
+      </EntityAccess>
+      <Toaster />
+    </>,
+  )
+
+const rowsOf = async (name: string) =>
+  within(await screen.findByRole('table', { name }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => row.textContent)
+
+describe('Account detail (canvas AccountDetail)', () => {
+  it('heads the page with the account, its balance estimate and what you can do with it', async () => {
+    // Act
+    const { container } = renderAccount()
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Vendors' })).toBeDefined()
+    expect(await screen.findByText('1,245,987.50')).toBeDefined()
+    const header = within(screen.getByRole('region', { name: 'Vendors' }))
+    const actions = [...header.getAllByRole('link'), ...header.getAllByRole('button')]
+      .sort((first, second) => (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+      .map((action) => action.getAttribute('aria-label') ?? action.textContent)
+    expect(actions).toEqual(['Send payment', 'Transfer', 'Convert', 'Download statement'])
+    await expectNoAxeViolations(container)
+  })
+
+  it('says an inactive entity’s account is inactive', async () => {
+    // Act
+    renderAccount(DELTA, DELTA_MAIN)
+
+    // Assert
+    const header = within(await screen.findByRole('region', { name: 'Main account' }))
+    expect(header.getByText('Inactive')).toBeDefined()
+    expect(header.queryByText('Active')).toBeNull()
+  })
+
+  it('lists each balance: available, pending and what that leaves', async () => {
+    // Act
+    renderAccount()
+
+    // Assert
+    const rows = await rowsOf('Balances')
+    expect(rows[0]).toMatch(/^GBPPound sterling973,698\.16−12,500\.00961,198\.16Convert$/)
+    expect(rows[1]).toMatch(/^EUREuro184,250\.00−2,100\.00182,150\.00Convert$/)
+    expect(rows[2]).toMatch(/^USDUS dollar96,400\.000\.0096,400\.00Convert$/)
+    expect(rows).toHaveLength(5)
+  })
+
+  it('shows the International details first', async () => {
+    // Act
+    renderAccount()
+
+    // Assert
+    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+    expect(details.getByRole('tab', { name: 'International', selected: true })).toBeDefined()
+    expect(details.getByRole('button', { name: 'Copy IBAN' }).textContent).toBe('GB26 LDGR 4012 3456 7890 12')
+  })
+
+  it('shows the Local details on their tab', async () => {
+    // Arrange
+    renderAccount()
+    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+
+    // Act
+    await userEvent.click(details.getByRole('tab', { name: 'Local (UK)' }))
+
+    // Assert
+    expect(details.getByRole('button', { name: 'Copy Beneficiary' }).textContent).toBe('ACME CORP LTD')
+    expect(details.getByRole('button', { name: 'Copy Sort code' }).textContent).toBe('40-12-34')
+    expect(details.getByRole('button', { name: 'Copy Account number' }).textContent).toBe('56789012')
+    expect(details.queryByRole('button', { name: 'Copy IBAN' })).toBeNull()
+  })
+
+  it('shares every detail as one block of text', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    renderAccount()
+    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+
+    // Act
+    await user.click(details.getByRole('button', { name: 'Share details' }))
+
+    // Assert
+    expect(await navigator.clipboard.readText()).toBe(
+      [
+        'Beneficiary: ACME CORP LTD',
+        'Account number: 56789012',
+        'Sort code: 40-12-34',
+        'IBAN: GB26 LDGR 4012 3456 7890 12',
+        'SWIFT/BIC: LDGRGB2L',
+        'Bank: Ledgerline Payments Ltd',
+        'Bank address: 1 Ledger Yard, London EC2A 4NE, United Kingdom',
+      ].join('\n'),
+    )
+  })
+
+  it('says so when the details can’t be copied', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Not allowed'))
+    renderAccount()
+    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+
+    // Act
+    await user.click(details.getByRole('button', { name: 'Share details' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t copy the details. Copy them one at a time.')).toBeDefined()
+  })
+
+  it('lists the account’s own transactions, the latest first', async () => {
+    // Act
+    renderAccount()
+
+    // Assert
+    const rows = await rowsOf('Transactions in Vendors')
+    expect(rows).toHaveLength(6)
+    expect(rows[0]).toMatch(/Trade TRD-5521 · Sell GBPFX sellTRD-5521−50,000\.00GBP$/)
+    expect(rows[1]).toMatch(/Corvo Logistics GmbHPayment inINV-0039\+18,000\.00EUR$/)
+  })
+
+  it('says when an account has no transactions yet', async () => {
+    // Act
+    renderAccount(EPSILON, EPSILON_CLIENT_MONEY)
+
+    // Assert
+    expect(await screen.findByText('No transactions yet')).toBeDefined()
+  })
+
+  it('keeps failing transactions to their panel, with a way to try again', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
+
+    // Act
+    renderAccount()
+
+    // Assert
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
+    expect(await rowsOf('Balances')).toHaveLength(5)
+  })
+
+  it('disables what a Viewer can’t do, saying why', async () => {
+    // Act
+    renderAccount(EPSILON, EPSILON_CLIENT_MONEY)
+
+    // Assert
+    const send = await screen.findByRole('button', {
+      name: 'Send payment',
+      description: 'Your role (Viewer) can’t make payments.',
+    })
+    expect(send.getAttribute('aria-disabled')).toBe('true')
+  })
+})

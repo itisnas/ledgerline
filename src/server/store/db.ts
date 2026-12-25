@@ -9,6 +9,7 @@ import type {
   Me,
   Payment,
   Trade,
+  Transaction,
   VirtualIbanRequest,
 } from '@/contract'
 import type { ReviewRecord } from '@/domain/compliance/queue'
@@ -18,14 +19,20 @@ import type { TrackedIdentity } from '@/domain/onboarding/identity'
 import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
 import { SEED_APPLICATIONS } from '../seeds/applications'
 import { SEED_AUDIT } from '../seeds/audit'
-import { SEED_ACCOUNTS, SEED_PAYMENTS, SEED_TRADES, SEED_VIRTUAL_IBAN_REQUESTS } from '../seeds/banking'
+import {
+  SEED_ACCOUNTS,
+  SEED_PAYMENTS,
+  SEED_TRADES,
+  SEED_TRANSACTIONS,
+  SEED_VIRTUAL_IBAN_REQUESTS,
+} from '../seeds/banking'
 import { SEED_REVIEWS } from '../seeds/reviews'
 import { anchoredToToday } from '../seeds/today'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 22
+const DB_VERSION = 25
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -61,6 +68,7 @@ export type Db = {
   activity: StoredActivity[]
   accounts: Account[]
   virtualIbanRequests: VirtualIbanRequest[]
+  transactions: Transaction[]
   payments: Payment[]
   trades: Trade[]
   health: DemoHealth
@@ -89,6 +97,7 @@ function seed(): Db {
       activity: SEED_ACTIVITY,
       accounts: SEED_ACCOUNTS,
       virtualIbanRequests: SEED_VIRTUAL_IBAN_REQUESTS,
+      transactions: SEED_TRANSACTIONS,
       payments: SEED_PAYMENTS,
       trades: SEED_TRADES,
       health: { mode: 'healthy', partialService: 'fx', schedule: null },
@@ -114,7 +123,8 @@ function readStored(): Db | null {
     // seed dates, version 14 a stored risk rating in place of screening and the automatic one, version 16 live
     // applications with no time they went live, version 17 seeded cases with no history in the audit log, version 18
     // an account balance in one currency and no payments or trades, version 19 no accounts, payments or trades for
-    // the entities other than Acme, version 20 names as entity ids, version 21 no virtual IBAN requests.
+    // the entities other than Acme, version 20 names as entity ids, version 21 no virtual IBAN requests, version 22
+    // no ledger, version 23 account numbers as account ids, version 24 SGD in Vendors where the canvas has SEK.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

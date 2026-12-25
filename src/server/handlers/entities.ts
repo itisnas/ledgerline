@@ -14,6 +14,7 @@ import {
   pendingIbanRequestsOf,
   storeIbanRequest,
   tradesOf,
+  transactionsOf,
 } from '../store/entities'
 import { currentUser } from '../store/users'
 import { refused, signedOut } from '../guards'
@@ -107,6 +108,12 @@ export const entityHandlers = [
     await latency('subAccounts')
 
     return withEntity(id, () => childrenOf(id).map(toSubAccount))
+  }),
+
+  route(endpoints.entityTransactions, async ({ id }) => {
+    await latency('transactions')
+
+    return withEntity(id, () => transactionsOf(id))
   }),
 
   route(endpoints.virtualIbanRequests, async ({ id }) => {

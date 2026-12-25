@@ -1,0 +1,18 @@
+// Every seeded account's id: `acc_` and eight random characters, as a new account's is, so no address shows an
+// account number. Named for the entity and the account.
+export const VENDORS = 'acc_ck8ltsbr'
+export const CONTRACTORS = 'acc_ntywscr9'
+export const CLIENTS = 'acc_p1ctbes1'
+export const BETA_OPERATIONS = 'acc_vn04bwap'
+export const BETA_PAYROLL = 'acc_99ykyzfe'
+export const GAMMA_OPERATING = 'acc_vanmu2ka'
+export const GAMMA_CLIENT_FUNDS = 'acc_6x9hddq6'
+export const EPSILON_CLIENT_MONEY = 'acc_4362i9in'
+export const EPSILON_OPERATING = 'acc_9df7psff'
+export const EPSILON_SAFEGUARDING = 'acc_8gvot3i0'
+export const ZETA_HOLDINGS = 'acc_xrtmgvuw'
+export const ZETA_DISTRIBUTIONS = 'acc_vx7iucs8'
+export const THETA_MAIN = 'acc_tjbpknsf'
+export const DELTA_MAIN = 'acc_9er03zik'
+export const ETA_MAIN = 'acc_5tkwol2r'
+export const IOTA_MAIN = 'acc_w1cn7jat'

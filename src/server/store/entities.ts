@@ -27,6 +27,12 @@ export const tradesOf = (entityId: string) =>
 /** The sub-accounts a parent entity holds money for, in the order they opened. */
 export const childrenOf = (parentId: string) => read().entities.filter((entity) => entity.parentId === parentId)
 
+/** A live entity's ledger, the latest first. */
+export const transactionsOf = (entityId: string) =>
+  read()
+    .transactions.filter((transaction) => transaction.entityId === entityId)
+    .sort((a, b) => b.at.localeCompare(a.at))
+
 /** A live entity's accounts, in the order they opened. */
 export const accountsOf = (entityId: string) => read().accounts.filter((account) => account.entityId === entityId)
 
