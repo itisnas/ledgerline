@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 // Must match the inline script in index.html.
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -17,9 +17,19 @@ function applyTheme() {
   document.documentElement.classList.toggle('dark', t === 'dark' || (t === 'system' && darkQuery().matches))
 }
 
+/** Whatever shows the choice. <html> can't tell them: choosing Light when System is already light changes nothing there. */
+const choiceListeners = new Set<() => void>()
+
+function subscribeToChoice(onChange: () => void) {
+  choiceListeners.add(onChange)
+
+  return () => choiceListeners.delete(onChange)
+}
+
 export function setThemePreference(t: ThemePreference) {
   localStorage.setItem(THEME_KEY, t)
   applyTheme()
+  choiceListeners.forEach((onChange) => onChange())
 }
 
 /** System follows prefers-color-scheme live. Call once at start-up. */
@@ -42,16 +52,9 @@ export function useResolvedTheme(): 'light' | 'dark' {
   )
 }
 
-/** The saved theme choice, and how to change it: the page follows at once. */
+/** The saved theme choice, wherever it was made. */
 export function useThemePreference() {
-  const [pref, setPref] = useState<ThemePreference>(getThemePreference)
-
-  const choose = (t: ThemePreference) => {
-    setThemePreference(t)
-    setPref(t)
-  }
-
-  return { pref, choose }
+  return useSyncExternalStore(subscribeToChoice, getThemePreference)
 }
 
 export type ThemeOption = { value: ThemePreference; label: string }

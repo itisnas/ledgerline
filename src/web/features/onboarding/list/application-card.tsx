@@ -15,7 +15,7 @@ import { initialsOf, plural } from '@/web/lib/format'
 import { SECTIONS } from '../section-list'
 import { cn } from '@/web/lib/utils'
 import { idChecksHeading, personCaption, stagesOf, waitingOnOf, type Stage } from './application-copy'
-import { IconTip } from '@/web/components/icon-tip'
+import { useSendIdCheck } from '../sections/use-people'
 
 type CardProps = { application: OpenApplication }
 
@@ -260,24 +260,26 @@ function WhatsLeft({ application }: CardProps) {
   )
 }
 
-function ResendButton({ name }: { name: string }) {
+type PersonProps = { appId: string; person: ApplicationPerson }
+
+function ResendButton({ appId, person }: PersonProps) {
+  const { sendLink, sending } = useSendIdCheck(appId, person)
+
   return (
-    <IconTip label="Resending ID check links arrives in slice 2.5.">
-      <Button
-        variant="tertiary"
-        size="sm"
-        className="h-6"
-        aria-label={`Resend ID check link to ${name}`}
-        disabled
-        focusableWhenDisabled
-      >
-        Resend
-      </Button>
-    </IconTip>
+    <Button
+      variant="tertiary"
+      size="sm"
+      className="h-6"
+      aria-label={`Resend ID check link to ${personName(person)}`}
+      loading={sending}
+      onClick={sendLink}
+    >
+      Resend
+    </Button>
   )
 }
 
-function PersonRow({ person }: { person: ApplicationPerson }) {
+function PersonRow({ appId, person }: PersonProps) {
   const name = personName(person)
 
   return (
@@ -287,19 +289,20 @@ function PersonRow({ person }: { person: ApplicationPerson }) {
         <span className="text-table font-medium">{person.isYou ? `${name} (you)` : name}</span>
         <span className="text-caption text-ink-muted">{personCaption(person)}</span>
       </div>
-      {person.idCheck === 'Link sent' && <ResendButton name={name} />}
+      {person.idCheck === 'Link sent' && <ResendButton appId={appId} person={person} />}
       <StatusBadge status={person.idCheck} />
     </div>
   )
 }
 
-function IdChecks({ people }: { people: ApplicationPerson[] }) {
+function IdChecks({ application }: CardProps) {
+  const { id, people } = application
   const allVerified = people.length > 0 && people.every((person) => person.idCheck === 'Verified')
 
   return (
     <Column title={idChecksHeading(people)}>
       {people.map((person) => (
-        <PersonRow key={person.id} person={person} />
+        <PersonRow key={person.id} appId={id} person={person} />
       ))}
       {allVerified && (
         <p className="border-t border-line pt-1.5 text-caption text-ink-muted">
@@ -345,7 +348,7 @@ export function ApplicationCard({ application }: CardProps) {
       <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.95fr)] max-[1359px]:grid-cols-2">
         <Progress application={application} />
         <WhatsLeft application={application} />
-        <IdChecks people={application.people} />
+        <IdChecks application={application} />
       </div>
       <ContactFooter contact={application.contact} />
     </article>

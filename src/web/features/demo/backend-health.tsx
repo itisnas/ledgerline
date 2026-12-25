@@ -1,11 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Activity } from 'lucide-react'
 import { apiClient } from '@/web/api/client'
+import { toastOnFailure } from '@/web/api/query-client'
 import { demoHealthQuery, useStoreDemoHealth } from '@/web/api/session'
 import { endpoints, SERVICE_LABEL, SERVICES, type DemoHealthUpdate, type Service } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
 import { Button } from '@/web/components/button'
-import { ControlCard } from './control-card'
+import { ControlCard, CHANGE_FAILED } from './control-card'
 import { healthNote, MODES } from './health-note'
 
 function useDemoHealth() {
@@ -19,6 +20,7 @@ function useDemoHealth() {
   const mutation = useMutation({
     mutationFn: (update: DemoHealthUpdate) => apiClient.send(endpoints.updateDemoHealth, update),
     onSuccess: storeHealth,
+    meta: toastOnFailure(CHANGE_FAILED),
   })
 
   return { health: query.data, update: mutation.mutate }

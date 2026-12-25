@@ -12,8 +12,6 @@ declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /** Page title: the page header and the last breadcrumb. */
     title?: string
-    /** The delivery-plan slice that replaces this placeholder. */
-    slice?: string
     /** Pages that belong under Applications: their breadcrumb starts there, and the sidebar marks it. */
     trail?: Trail
     /**

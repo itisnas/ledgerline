@@ -124,7 +124,7 @@ describe('Application overview, Draft', () => {
     expect(submit.getAttribute('aria-disabled')).toBe('true')
   })
 
-  it('names the slice that turns on the banking preview', async () => {
+  it('says the banking preview is coming soon', async () => {
     // Arrange
     await openOverview()
     const explore = screen.getByRole('button', { name: 'Explore what you’ll get' })
@@ -134,7 +134,7 @@ describe('Application overview, Draft', () => {
 
     // Assert
     expect(explore.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('The banking preview arrives in slice 4.6.')
+    expect((await screen.findByRole('tooltip')).textContent).toBe('The banking preview is coming soon.')
   })
 
   it('shows the onboarding contact and what happens next', async () => {

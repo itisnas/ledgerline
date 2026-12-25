@@ -24,7 +24,7 @@ import {
 } from '@/web/components/dropdown-menu'
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
-import { usePeopleChange } from './use-people'
+import { usePeopleChange, useSendIdCheck } from './use-people'
 import { useToggle } from '@/web/lib/use-toggle'
 
 type PersonCardProps = { application: Application; person: ApplicationPerson; onEdit: () => void }
@@ -51,9 +51,7 @@ const IDENTITY = 'Verify your identity'
  * Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified.
  */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
-  const send = usePeopleChange(application.id, () =>
-    apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: application.id, personId: person.id } }),
-  )
+  const { sendLink, sending } = useSendIdCheck(application.id, person)
   if (person.isYou && person.idCheck === 'Verified') return null
 
   if (person.isYou) {
@@ -71,17 +69,12 @@ function CheckAction({ application, person }: { application: Application; person
   if (!canSendIdCheck(person)) return null
 
   const label = SEND_LABEL[person.idCheck]
-  const sendLink = () =>
-    send.mutate(undefined, {
-      onSuccess: () => toast.success(`ID check link sent to ${person.email}`),
-      onError: () => toast.error('We couldn’t send the link. Try again.'),
-    })
 
   return (
     <Button
       variant="secondary"
       size="sm"
-      loading={send.isPending}
+      loading={sending}
       onClick={sendLink}
       aria-label={`${label} to ${personName(person)}`}
     >

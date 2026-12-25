@@ -11,6 +11,7 @@ import { HOME, useCachedMe } from '@/web/api/session'
 import { plural } from '@/web/lib/format'
 import type { ShellEntity } from './static-shell'
 import { ActionBarHost } from '@/web/components/action-bar'
+import { SiteFooter } from '@/web/components/site-footer'
 import { Sidebar, type Card } from './sidebar'
 import { breadcrumbFor, consoleBreadcrumb, tabTitlePartsOf } from './breadcrumb'
 import type { Trail } from './nav-items'
@@ -101,11 +102,7 @@ function Shell({ inConsole, entity, entityId, card, crumbs, trail, fillsPanel, l
             >
               {children}
             </main>
-            {!fillsPanel && (
-              <footer className="px-6 pt-3 pb-4 text-caption text-ink-muted">
-                Portfolio recreation. All data is fictional.
-              </footer>
-            )}
+            {!fillsPanel && <SiteFooter />}
           </ActionBarHost>
         </div>
       </div>

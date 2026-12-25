@@ -50,6 +50,7 @@ describe('signed out', () => {
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(screen.getByRole('contentinfo').textContent).toBe('Portfolio recreation. All data is fictional.')
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
     await waitFor(() => expect(document.title).toBe(`${title} · Ledgerline`))
   })
@@ -186,6 +187,31 @@ describe('as a client', () => {
     },
   )
 
+  it.each([
+    ['/compliance', 'You don’t have access to this page'],
+    ['/nowhere', 'We can’t find that page'],
+  ])('%s offers the way back to the dashboard', async (path, heading) => {
+    // Arrange
+    startApp(path)
+    await screen.findByRole('heading', { level: 1, name: heading })
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: 'Back to dashboard' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeTruthy()
+  })
+
+  it('a page that isn’t built yet says so, without the slice that brings it', async () => {
+    // Act
+    startApp(`/entities/${ACME}/payments`)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Payments' })).toBeTruthy()
+    expect(screen.getByText('Coming soon')).toBeTruthy()
+    expect(screen.getByText('We’re still building this page.')).toBeTruthy()
+  })
+
   it('the sidebar moves between pages and marks where you are', async () => {
     // Arrange
     startApp(`/entities/${ACME}`)
@@ -317,14 +343,34 @@ describe('in the Compliance console', () => {
     expect(menu.queryByRole('menuitem', { name: 'Settings' })).toBeNull()
   })
 
-  it('a page that isn’t built yet says which slice brings it', async () => {
+  it('staff who open the client’s dashboard land in the console', async () => {
+    // Act
+    startApp('/')
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+  })
+
+  it('has no Screening page of its own: hits are resolved in each case', async () => {
     // Act
     startApp('/compliance/screening')
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Screening' })).toBeTruthy()
-    expect(screen.getByText('Screening arrives in slice 3.5.')).toBeTruthy()
-    expect(await breadcrumb()).toMatch(/Compliance.*Screening/)
+    expect(await screen.findByRole('heading', { level: 1, name: 'We can’t find that page' })).toBeTruthy()
+    expect((await mainNav()).queryByRole('link', { name: 'Screening' })).toBeNull()
+  })
+
+  it('a page that doesn’t exist offers the way back to the console’s overview', async () => {
+    // Arrange
+    startApp('/compliance/nowhere')
+    await screen.findByRole('heading', { level: 1, name: 'We can’t find that page' })
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: 'Back to overview' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
   })
 
   it('opens the queue on the view its address holds, as after a reload', async () => {

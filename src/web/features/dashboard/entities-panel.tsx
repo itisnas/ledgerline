@@ -30,7 +30,7 @@ function EntitiesHeader() {
       </h2>
       <div className="flex items-center gap-2">
         <NewEntityButton variant="secondary" />
-        <IconTip label="New sub-accounts arrive in slice 4.9.">
+        <IconTip label="New sub-accounts are coming soon.">
           <Button disabled focusableWhenDisabled>
             <Plus aria-hidden="true" className="size-4" />
             New sub-account

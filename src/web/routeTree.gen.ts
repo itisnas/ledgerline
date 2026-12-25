@@ -28,7 +28,6 @@ import { Route as ConsoleComplianceSplatRouteImport } from './routes/_console/co
 import { Route as ConsoleComplianceApplicationsRouteImport } from './routes/_console/compliance.applications'
 import { Route as ConsoleComplianceAuditRouteImport } from './routes/_console/compliance.audit'
 import { Route as ConsoleComplianceRequestsRouteImport } from './routes/_console/compliance.requests'
-import { Route as ConsoleComplianceScreeningRouteImport } from './routes/_console/compliance.screening'
 import { Route as EntitiesEntityIdIndexRouteImport } from './routes/entities.$entityId/index'
 import { Route as EntitiesEntityIdApprovalsRouteImport } from './routes/entities.$entityId/approvals'
 import { Route as EntitiesEntityIdBillsRouteImport } from './routes/entities.$entityId/bills'
@@ -142,12 +141,6 @@ const ConsoleComplianceRequestsRoute =
   ConsoleComplianceRequestsRouteImport.update({
     id: '/compliance/requests',
     path: '/compliance/requests',
-    getParentRoute: () => ConsoleRoute,
-  } as any)
-const ConsoleComplianceScreeningRoute =
-  ConsoleComplianceScreeningRouteImport.update({
-    id: '/compliance/screening',
-    path: '/compliance/screening',
     getParentRoute: () => ConsoleRoute,
   } as any)
 const EntitiesEntityIdIndexRoute = EntitiesEntityIdIndexRouteImport.update({
@@ -275,7 +268,6 @@ export interface FileRoutesByFullPath {
   '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/compliance/requests': typeof ConsoleComplianceRequestsRoute
-  '/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
   '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
   '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
@@ -313,7 +305,6 @@ export interface FileRoutesByTo {
   '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/compliance/requests': typeof ConsoleComplianceRequestsRoute
-  '/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
   '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
   '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
@@ -355,7 +346,6 @@ export interface FileRoutesById {
   '/_console/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/_console/compliance/audit': typeof ConsoleComplianceAuditRoute
   '/_console/compliance/requests': typeof ConsoleComplianceRequestsRoute
-  '/_console/compliance/screening': typeof ConsoleComplianceScreeningRoute
   '/entities/$entityId/approvals': typeof EntitiesEntityIdApprovalsRoute
   '/entities/$entityId/bills': typeof EntitiesEntityIdBillsRoute
   '/entities/$entityId/payees': typeof EntitiesEntityIdPayeesRoute
@@ -396,7 +386,6 @@ export interface FileRouteTypes {
     | '/compliance/applications'
     | '/compliance/audit'
     | '/compliance/requests'
-    | '/compliance/screening'
     | '/entities/$entityId/approvals'
     | '/entities/$entityId/bills'
     | '/entities/$entityId/payees'
@@ -434,7 +423,6 @@ export interface FileRouteTypes {
     | '/compliance/applications'
     | '/compliance/audit'
     | '/compliance/requests'
-    | '/compliance/screening'
     | '/entities/$entityId/approvals'
     | '/entities/$entityId/bills'
     | '/entities/$entityId/payees'
@@ -475,7 +463,6 @@ export interface FileRouteTypes {
     | '/_console/compliance/applications'
     | '/_console/compliance/audit'
     | '/_console/compliance/requests'
-    | '/_console/compliance/screening'
     | '/entities/$entityId/approvals'
     | '/entities/$entityId/bills'
     | '/entities/$entityId/payees'
@@ -645,13 +632,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleComplianceRequestsRouteImport
       parentRoute: typeof ConsoleRoute
     }
-    '/_console/compliance/screening': {
-      id: '/_console/compliance/screening'
-      path: '/compliance/screening'
-      fullPath: '/compliance/screening'
-      preLoaderRoute: typeof ConsoleComplianceScreeningRouteImport
-      parentRoute: typeof ConsoleRoute
-    }
     '/entities/$entityId/': {
       id: '/entities/$entityId/'
       path: '/'
@@ -817,7 +797,6 @@ interface ConsoleRouteChildren {
   ConsoleComplianceApplicationsRoute: typeof ConsoleComplianceApplicationsRoute
   ConsoleComplianceAuditRoute: typeof ConsoleComplianceAuditRoute
   ConsoleComplianceRequestsRoute: typeof ConsoleComplianceRequestsRoute
-  ConsoleComplianceScreeningRoute: typeof ConsoleComplianceScreeningRoute
   ConsoleComplianceIndexRoute: typeof ConsoleComplianceIndexRoute
   ConsoleComplianceApplicationsAppIdRoute: typeof ConsoleComplianceApplicationsAppIdRoute
 }
@@ -827,7 +806,6 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleComplianceApplicationsRoute: ConsoleComplianceApplicationsRoute,
   ConsoleComplianceAuditRoute: ConsoleComplianceAuditRoute,
   ConsoleComplianceRequestsRoute: ConsoleComplianceRequestsRoute,
-  ConsoleComplianceScreeningRoute: ConsoleComplianceScreeningRoute,
   ConsoleComplianceIndexRoute: ConsoleComplianceIndexRoute,
   ConsoleComplianceApplicationsAppIdRoute:
     ConsoleComplianceApplicationsAppIdRoute,
