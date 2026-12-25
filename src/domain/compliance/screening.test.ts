@@ -79,6 +79,27 @@ describe('screened', () => {
     expect(result).toEqual(screening(PEP_HIT))
   })
 
+  it('also finds a Sanctions match on anyone the mock sanctions list names, ahead of the PEP match', () => {
+    // Arrange
+    const graham = {
+      ...ANDREW,
+      isYou: false,
+      id: 'graham',
+      firstName: 'Graham',
+      lastName: 'Whitlock',
+      dateOfBirth: '1980-06-15',
+    }
+
+    // Act
+    const result = screened({ ...KAPPA, people: [graham] }, RAN_AT)
+
+    // Assert
+    expect(result.hits).toMatchObject([
+      { list: 'Sanctions', personId: 'graham', profile: { name: 'Graham Whitlock', born: '1980' } },
+      { list: 'PEP', personId: 'graham' },
+    ])
+  })
+
   it('finds nothing for an application without a director', () => {
     // Act
     const result = screened({ ...KAPPA, people: [] }, RAN_AT)

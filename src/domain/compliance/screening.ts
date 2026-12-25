@@ -10,16 +10,37 @@ const YEARS_OLDER = 18
 const MATCHED_NATIONALITY = 'Ghanaian'
 const MATCHED_POSITION = 'Former regional transport official'
 
+/** The mock sanctions list's one entry, so a presenter can show a true match blocking approval (Omicron's director). */
+const SANCTIONED = {
+  name: 'Graham Whitlock',
+  nationality: 'British',
+  position: 'Director of a designated shipping company',
+}
+
+/** A Sanctions match on each person the mock list names, with their own year of birth so it reads as exact. */
+function sanctionsHits(application: Application): ScreeningHit[] {
+  return application.people
+    .filter((person) => personName(person) === SANCTIONED.name)
+    .map((person) => ({
+      id: `${application.id}-sanctions-${person.id}`,
+      list: 'Sanctions',
+      personId: person.id,
+      similarity: 100,
+      profile: { ...SANCTIONED, born: person.dateOfBirth.slice(0, 4) },
+    }))
+}
+
 /**
  * Runs the (mock) lists over the company and its people. ponytail: the mock finds one possible PEP match, on the
- * first director, for every case (spec: one potential match per application in review); real lists come with a
- * real provider.
+ * first director, for every case (spec: one potential match per application in review), and a Sanctions match on
+ * anyone its sanctions list names; real lists come with a real provider.
  */
 export function screened(application: Application, ranAt: string): Screening {
+  const sanctions = sanctionsHits(application)
   const director = application.people.find((person) => person.roles.includes('Director'))
-  if (!director) return { ranAt, hits: [] }
+  if (!director) return { ranAt, hits: sanctions }
 
-  const hit: ScreeningHit = {
+  const pep: ScreeningHit = {
     id: `${application.id}-pep`,
     list: 'PEP',
     personId: director.id,
@@ -32,7 +53,7 @@ export function screened(application: Application, ranAt: string): Screening {
     },
   }
 
-  return { ranAt, hits: [hit] }
+  return { ranAt, hits: [...sanctions, pep] }
 }
 
 const hitOn = (screening: Screening, list: ScreeningList, personId: string) =>

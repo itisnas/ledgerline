@@ -435,3 +435,13 @@ Decided 21/12/26:
 - **The rating locks once a case has an approval.** Overriding it then would change how many approvals the case needs,
   stranding it or skipping the second. The API answers 409, and a lead sees Override rating… disabled with "The
   rating can't change once the case has an approval."
+
+## Fix: a sanctions hit a presenter can show (#131)
+
+- **The mock sanctions list names Omicron Freight's director, Graham Whitlock.** Screening only ever found a PEP hit,
+  so "a true sanctions match blocks approval" couldn't be shown. Claiming Omicron now finds his Sanctions match as well
+  as the PEP one; marking it True blocks Approve. Omicron and Sigma still show screening running on claim, and Kappa's
+  screening stays as the canvas draws it, so no case was added and no seeded screening changed.
+- **Omicron's risk once claimed:** its two open hits make it 64, still Medium, so its usual journey needs one
+  approval. Marking the Sanctions hit True makes it High ("Approve (1 of 2)"), but the true match blocks Approve
+  anyway.
