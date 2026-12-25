@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Application, RiskOverride, Screening, ScreeningHit } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
-import type { StaffTitle } from '@/contract'
+import type { Approval, StaffTitle } from '@/contract'
 import {
   overrideRefusal,
   ratingFor,
@@ -156,14 +156,21 @@ describe('whatResolvingWouldDo', () => {
 })
 
 describe('overrideRefusal', () => {
-  const OVERRIDERS: [string, StaffTitle, Application, OverrideRefusal | undefined][] = [
-    ['a lead', 'Compliance lead', KAPPA, undefined],
-    ['an analyst', 'Compliance analyst', KAPPA, 'not a lead'],
-    ['a lead, on a decided case', 'Compliance lead', { ...KAPPA, status: 'Approved' }, 'decided'],
+  const APPROVAL: Approval = {
+    by: 'Owen Price',
+    title: 'Compliance analyst',
+    note: 'All checked.',
+    at: '2026-12-15T10:00:00Z',
+  }
+  const OVERRIDERS: [string, StaffTitle, Application, Approval[], OverrideRefusal | undefined][] = [
+    ['a lead', 'Compliance lead', KAPPA, [], undefined],
+    ['an analyst', 'Compliance analyst', KAPPA, [], 'not a lead'],
+    ['a lead, on a decided case', 'Compliance lead', { ...KAPPA, status: 'Approved' }, [], 'decided'],
+    ['a lead, once the case has an approval', 'Compliance lead', KAPPA, [APPROVAL], 'has an approval'],
   ]
 
-  it.each(OVERRIDERS)('lets %s override, or says why not', (_who, title, application, refusal) => {
+  it.each(OVERRIDERS)('lets %s override, or says why not', (_who, title, application, approvals, refusal) => {
     // Act, Assert
-    expect(overrideRefusal(title, application)).toBe(refusal)
+    expect(overrideRefusal(title, application, approvals)).toBe(refusal)
   })
 })

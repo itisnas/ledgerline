@@ -1,5 +1,6 @@
 import type {
   Application,
+  Approval,
   Country,
   EntityKind,
   HitResolution,
@@ -189,12 +190,20 @@ export function whatResolvingWouldDo(application: Application, screening: Screen
   return `${automatic} because ${because} brings the score to ${cleared.score}, ${cleared.automatic}.`
 }
 
-export type OverrideRefusal = 'not a lead' | 'decided'
+export type OverrideRefusal = 'not a lead' | 'decided' | 'has an approval'
 
-/** Only a lead overrides the rating, and only while the case is open (spec: compliance lead). */
-export function overrideRefusal(title: StaffTitle, application: Application): OverrideRefusal | undefined {
+/**
+ * Only a lead overrides the rating, and only while the case is open and unapproved: once an approval is given, a new
+ * rating would change how many it needs (spec: compliance lead).
+ */
+export function overrideRefusal(
+  title: StaffTitle,
+  application: Application,
+  approvals: Approval[],
+): OverrideRefusal | undefined {
   if (!isLead(title)) return 'not a lead'
   if (!isOpen(application)) return 'decided'
+  if (approvals.length > 0) return 'has an approval'
 
   return undefined
 }

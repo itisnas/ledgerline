@@ -443,6 +443,25 @@ describe('Risk assessment', () => {
     expect(await screen.findByText('Say why you’re changing the rating.')).toBeTruthy()
   })
 
+  it('locks the override once the case has an approval, and says why', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'sigma' } })
+    await finishReview('sigma')
+    await apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id: 'sigma' } })
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    renderCase('sigma', 'risk')
+
+    // Assert
+    const override = await screen.findByRole('button', {
+      name: 'Override rating…',
+      description: 'The rating can’t change once the case has an approval.',
+    })
+    expect(override.getAttribute('aria-disabled')).toBe('true')
+  })
+
   it('offers an analyst no override: only leads change the rating', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.owen)
@@ -692,6 +711,24 @@ describe('Approve', () => {
     const bar = within(await screen.findByRole('region', { name: 'Decision' }))
     expect(await bar.findByText('Owen Price approved. Waiting for a lead’s second approval.')).toBeTruthy()
     expect(bar.getByRole('button', { name: 'Approve (2 of 2)' }).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('lets anyone else give the second approval once a lead has given the first', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'sigma' } })
+    await finishReview('sigma')
+    renderCase('sigma')
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve (1 of 2)' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Approve Sigma Remit?' }))
+    await userEvent.type(dialog.getByRole('textbox', { name: /Decision note/ }), 'Licence and volumes verified.')
+
+    // Act
+    await userEvent.click(dialog.getByRole('button', { name: 'Approve' }))
+
+    // Assert
+    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    expect(await bar.findByText('Nadia Karim approved. Waiting for a second approval.')).toBeTruthy()
   })
 })
 

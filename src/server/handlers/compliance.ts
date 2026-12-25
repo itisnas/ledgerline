@@ -165,16 +165,18 @@ function resolveHit(reviewer: Me, application: StoredApplication, hitId: string,
 const OVERRIDE_REFUSED: Record<OverrideRefusal, { status: number; title: string }> = {
   'not a lead': { status: 403, title: 'Only a compliance lead can override the rating' },
   decided: { status: 409, title: 'This case is decided' },
+  'has an approval': { status: 409, title: 'The rating can’t change once the case has an approval' },
 }
 
 function overrideRisk(lead: Me, application: StoredApplication, override: OverrideRiskRequest) {
   if (!lead.title) throw new Error('staffOnly let a user without a staff title through')
 
-  const refusal = overrideRefusal(lead.title, application)
+  const review = reviewOf(application.id)
+  const refusal = overrideRefusal(lead.title, application, review.approvals ?? [])
   if (refusal) return problem(OVERRIDE_REFUSED[refusal].status, OVERRIDE_REFUSED[refusal].title)
 
   const at = new Date().toISOString()
-  const replaced = riskOf(application, reviewOf(application.id))
+  const replaced = riskOf(application, review)
   storeRiskOverride(application.id, { ...override, by: lead.name, at })
   recordAudit({ application, by: lead.name, at: at }, [riskOverriddenEvent(replaced, override)])
 
@@ -208,7 +210,7 @@ const APPROVAL_REFUSED: Record<ApprovalRefusal, { status: number; title: string 
   ...CHECKS_REFUSED,
   'sent back': SENT_BACK,
   'not ready': { status: 422, title: 'Verify every section and resolve every hit first' },
-  'not a lead': { status: 403, title: 'Only a compliance lead can give the second approval' },
+  'no lead': { status: 403, title: 'One of the two approvals must come from a compliance lead' },
   'approved already': { status: 403, title: 'Someone else must give the second approval' },
 }
 
@@ -222,7 +224,7 @@ function approve(me: Me, application: StoredApplication, { note }: ApproveReques
   if (refusal) return problem(APPROVAL_REFUSED[refusal].status, APPROVAL_REFUSED[refusal].title)
 
   const at = new Date().toISOString()
-  const given = [...approvals, { note, by: approver.name, at }]
+  const given = [...approvals, { note, by: approver.name, title: approver.title, at }]
   const risk = riskOf(application, review)
 
   const needed = approvalsNeeded(risk)

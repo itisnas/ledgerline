@@ -423,3 +423,15 @@ Decided 21/12/26:
   first.", in Submit's words, and the overview and Section 7 say "Complete all sections to resubmit".
 - **The resubmission journey corrects Daniel Osei's date of birth**, as Lambda Pay's request asks, then sends him a new
   ID check link and waits for it before resubmitting. It used to save his details unchanged.
+
+## Fix: High risk approvals and the override (#130)
+
+- **Two different people approve a High risk case, at least one of them a lead.** The second approval used to need a
+  lead who hadn't given the first, and Nadia is the only lead, so a High case she reviewed herself could never be
+  approved. Now Owen can give the second after Nadia's first, and Nadia after Owen's. Each approval records its
+  approver's title, so the rule can see who gave the first; the database version goes to 26.
+- **The decision bar says who the second can come from:** "Waiting for a lead's second approval." after an analyst's
+  first, "Waiting for a second approval." after a lead's.
+- **The rating locks once a case has an approval.** Overriding it then would change how many approvals the case needs,
+  stranding it or skipping the second. The API answers 409, and a lead sees Override rating… disabled with "The
+  rating can't change once the case has an approval."

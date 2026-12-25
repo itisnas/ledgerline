@@ -100,8 +100,8 @@ export const ApproveRequest = z.object({
 })
 export type ApproveRequest = z.infer<typeof ApproveRequest>
 
-export const Approval = ApproveRequest.extend({ by: z.string(), at: IsoDateTime }).describe(
-  'One reviewer’s approval. High risk needs two, from different people, the second from a lead.',
+export const Approval = ApproveRequest.extend({ by: z.string(), title: StaffTitle, at: IsoDateTime }).describe(
+  'One reviewer’s approval. High risk needs two, from different people, one of them a lead.',
 )
 export type Approval = z.infer<typeof Approval>
 
