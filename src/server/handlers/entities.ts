@@ -1,7 +1,16 @@
-import { endpoints, type Entity, type Me, type RequestVirtualIban, type SubAccount } from '@/contract'
+import {
+  endpoints,
+  type Account,
+  type AccountListing,
+  type Entity,
+  type Me,
+  type RequestVirtualIban,
+  type SubAccount,
+} from '@/contract'
 import { REQUEST_IBANS } from '@/domain/banking/access'
 import { newIbanRequest } from '@/domain/banking/iban-requests'
 import { awaitingApproval } from '@/domain/banking/approvals'
+import { ledgerOf } from '@/domain/banking/ledger'
 import { isApplication, progressOf } from '@/domain/onboarding/applications'
 import { latency, route, routeWithBody } from '../http'
 import { applicationsOf, settle } from '../store/applications'
@@ -30,6 +39,11 @@ function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: Sto
   }
 
   return { ...entity, awaitingApproval: awaitingApproval(paymentsOf(entity.id), entity.role) }
+}
+
+/** An account as its entity lists it: its ledger counted. */
+function toListing(account: Account): AccountListing {
+  return { ...account, transactions: ledgerOf(transactionsOf(account.entityId), account.id).length }
 }
 
 /** A sub-account as its parent lists it: its accounts counted, their balances together. */
@@ -95,7 +109,7 @@ export const entityHandlers = [
   route(endpoints.entityAccounts, async ({ id }) => {
     await latency('accounts')
 
-    return withEntity(id, () => accountsOf(id))
+    return withEntity(id, () => accountsOf(id).map(toListing))
   }),
 
   route(endpoints.entityPayments, async ({ id }) => {

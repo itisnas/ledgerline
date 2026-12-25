@@ -503,3 +503,24 @@ Decided 21/12/26:
   The way back has the same race: two journeys switched to the client app and went to a page at once, which could cut
   the switch off. `switchToClient` waits for Andrew's home first. Left as it is: the workspace's loading-view check
   after a click, which could miss a very fast load but hasn't failed.
+
+## Fix: account detail's pending figures and skeleton rows (#136)
+
+- **Pending is made of approved payments.** The canvas's caption ("Pending = payments approved but not yet sent") and
+  figures stay. They were PAY-10482 and PAY-10481, which are awaiting approval; two older Acme payments, Approved and
+  not yet sent, now make them up (12,500.00 GBP and 2,100.00 EUR), dated before the dashboard's recent list so it
+  doesn't change. Payments don't name an account yet, so a test checks Acme's approved payments against Vendors' pending.
+  Database version 27.
+- **An account counts its ledger.** `GET /entities/:id/accounts` returns `AccountListing`: the account and
+  `transactions`, how many lines its ledger has, counted when asked, never stored; `ledgerOf` in `domain/banking/ledger`
+  is the one rule for an account's lines, which the page lists and the endpoint counts. Whatever adds lines later (an
+  internal transfer, slice 4.6) must refresh the accounts list too, or the skeleton draws the old count. The transactions skeleton draws that
+  many rows, so Contractors' and Clients' 2 no longer arrive into a 6-row frame; an empty ledger draws one blank row as
+  tall as "No transactions yet". The count is the spec's "last known count", known before the ledger comes.
+- **Frame tests** (skeleton held with `?state=loading`, then content): the transactions panel on a full, a short and
+  an empty ledger; every account card, by the footer staying put; Beta's Sub-accounts card. Not a short ledger's row
+  in `no-shift.spec.ts`: the panel is last on the page, so its shrinking moves nothing and that check passed on the bug;
+  the frame test is what catches it. The transactions panel and Beta's sub-accounts also have their skeleton rows
+  checked against their content's rows; the account cards' already are, on the entity dashboard.
+- **Left:** an empty-state illustration and action for the transactions panel. The canvas draws one only for a whole
+  page (Payments), not this panel, so nothing is invented here.

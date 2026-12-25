@@ -241,7 +241,35 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ])
   })
 
-  it('holds Vendors’ approved payments as pending, and pays them to ACME CORP LTD', async () => {
+  it('Vendors’ pending is Acme’s payments approved but not yet sent, as its caption says', async () => {
+    // Act
+    const [payments, accounts] = await Promise.all([
+      apiClient.get(endpoints.entityPayments, undefined, { id: ACME }),
+      apiClient.get(endpoints.entityAccounts, undefined, { id: ACME }),
+    ])
+
+    // Assert
+    const approved = payments.filter((payment) => payment.status === 'Approved')
+    const vendors = accounts.find((account) => account.name === 'Vendors')
+    const pending = vendors?.balances.filter((balance) => balance.pending)
+    expect(approved.map((payment) => [payment.currency, payment.amount])).toEqual(
+      pending?.map((balance) => [balance.currency, balance.pending]),
+    )
+  })
+
+  it('counts each account’s ledger, so its transactions can be drawn before they arrive', async () => {
+    // Act
+    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
+
+    // Assert
+    expect(accounts.map((account) => [account.name, account.transactions])).toEqual([
+      ['Vendors', 6],
+      ['Contractors', 2],
+      ['Clients', 2],
+    ])
+  })
+
+  it('holds the canvas’s pending figures on Vendors, and pays them to ACME CORP LTD', async () => {
     // Act
     const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
 

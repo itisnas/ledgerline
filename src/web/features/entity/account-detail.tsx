@@ -21,6 +21,7 @@ import { currencyCount, formatLogTime, formatTime } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 import { accountOf, transactionsQuery } from './api'
+import { ledgerOf } from '@/domain/banking/ledger'
 
 type AccountProps = { entityId: string; accountId: string }
 
@@ -305,8 +306,16 @@ const COLUMNS = [
   { header: 'Amount', className: 'w-56 text-end' },
 ]
 
-/** As many rows as the transactions are likely to need, so the panel keeps its height when they arrive. */
-const USUAL_ROWS = 6
+/** A ledger with nothing in it: one row as tall as six, the empty state's (and, before it, its skeleton's). */
+function NothingRow({ children }: { children?: ReactNode }) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <TableCell colSpan={COLUMNS.length} className="h-66 text-center text-ink-muted">
+        {children}
+      </TableCell>
+    </TableRow>
+  )
+}
 
 function TransactionsTable({ label, rows }: { label?: string; rows: ReactNode }) {
   return (
@@ -327,16 +336,11 @@ function TransactionsTable({ label, rows }: { label?: string; rows: ReactNode })
 
 function TransactionRows({ entityId, account }: { entityId: string; account: Account }) {
   const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
-  const own = transactions.filter((transaction) => transaction.accountId === account.id)
+  const own = ledgerOf(transactions, account.id)
 
   const rows =
     own.length === 0 ? (
-      <TableRow className="hover:bg-transparent">
-        {/* As tall as the skeleton's rows, so nothing moves when it turns out there are none. */}
-        <TableCell colSpan={COLUMNS.length} className="h-66 text-center text-ink-muted">
-          No transactions yet
-        </TableCell>
-      </TableRow>
+      <NothingRow>No transactions yet</NothingRow>
     ) : (
       own.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} />)
     )
@@ -344,20 +348,25 @@ function TransactionRows({ entityId, account }: { entityId: string; account: Acc
   return <TransactionsTable label={`Transactions in ${account.name}`} rows={rows} />
 }
 
-function TransactionsSkeleton() {
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {COLUMNS.map((column) => (
+        <TableCell key={column.header}>
+          <Skeleton className="h-3 w-3/4" />
+        </TableCell>
+      ))}
+    </TableRow>
+  )
+}
+
+/** A row's placeholder per transaction the account counts, so the panel keeps its height when they arrive. */
+function TransactionsSkeleton({ rows }: { rows: number }) {
+  const placeholders = rows === 0 ? <NothingRow /> : times(rows).map((row) => <SkeletonRow key={row} />)
+
   return (
     <div aria-hidden="true">
-      <TransactionsTable
-        rows={times(USUAL_ROWS).map((row) => (
-          <TableRow key={row}>
-            {COLUMNS.map((column) => (
-              <TableCell key={column.header}>
-                <Skeleton className="h-3 w-3/4" />
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      />
+      <TransactionsTable rows={placeholders} />
     </div>
   )
 }
@@ -393,7 +402,7 @@ function Transactions({ entityId, accountId }: AccountProps) {
           </div>
         </div>
       }
-      skeleton={<TransactionsSkeleton />}
+      skeleton={<TransactionsSkeleton rows={account.transactions} />}
       what="the transactions"
       onRetry={reset}
     >

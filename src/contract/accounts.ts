@@ -30,6 +30,11 @@ export const Account = z
   .describe('A bank account a live entity holds money in.')
 export type Account = z.infer<typeof Account>
 
+export const AccountListing = Account.extend({
+  transactions: z.number().int().describe('How many lines its ledger has, so they can be drawn before they arrive.'),
+}).describe('An account as its entity lists it, its ledger counted.')
+export type AccountListing = z.infer<typeof AccountListing>
+
 export const SubAccount = z
   .object({
     id: z.string(),

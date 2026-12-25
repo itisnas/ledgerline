@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { drawnRows, expectRowsAligned } from '../support/layout.ts'
-import { ACME } from '@/server/seeds/entity-ids'
+import { boxOf, drawnRows, expectRowsAligned } from '../support/layout.ts'
+import { ACME, BETA } from '@/server/seeds/entity-ids'
 
 const PANELS = ['Recent payments', 'Recent trades']
 const REGIONS = ['Your accounts', ...PANELS]
@@ -52,4 +52,37 @@ test('each row of every skeleton on the entity dashboard is drawn where its cont
     const [placeholders, lines] = await drawnRows(page, skeletons[i], contents[i])
     expectRowsAligned(name, placeholders, lines)
   }
+})
+
+test('Beta’s sub-accounts keep their frame from skeleton to content', async ({ page }) => {
+  // Arrange: the card held in its skeleton.
+  const subAccounts = region(page, 'Sub-accounts')
+  await page.goto(`/entities/${BETA}?state=loading`)
+  await expect(subAccounts).toHaveAttribute('aria-busy', 'true')
+  const loading = await boxOf(subAccounts)
+
+  // Act
+  await page.goto(`/entities/${BETA}`)
+
+  // Assert
+  await page.getByRole('list', { name: 'Sub-accounts' }).waitFor()
+  await expect(subAccounts).toHaveAttribute('aria-busy', 'false')
+  expect(await boxOf(subAccounts)).toEqual(loading)
+})
+
+test('each skeleton row of Beta’s sub-accounts is drawn where its sub-account is', async ({ page }) => {
+  // Arrange: the card held in its skeleton.
+  const subAccounts = region(page, 'Sub-accounts')
+  await page.goto(`/entities/${BETA}?state=loading`)
+  await expect(subAccounts).toHaveAttribute('aria-busy', 'true')
+  const skeleton = await subAccounts.screenshot({ animations: 'disabled' })
+
+  // Act
+  await page.goto(`/entities/${BETA}`)
+  await expect(subAccounts).toHaveAttribute('aria-busy', 'false')
+  const content = await subAccounts.screenshot({ animations: 'disabled' })
+
+  // Assert
+  const [placeholders, lines] = await drawnRows(page, skeleton, content)
+  expectRowsAligned('Sub-accounts', placeholders, lines)
 })

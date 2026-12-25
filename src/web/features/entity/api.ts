@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { endpoints, type Account, type RequestVirtualIban } from '@/contract'
+import { endpoints, type AccountListing, type RequestVirtualIban } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
@@ -86,7 +86,7 @@ export function useRequestIban(id: string) {
 }
 
 /** The account the address names, or the page isn't there. */
-export function accountOf(accounts: Account[], accountId: string) {
+export function accountOf(accounts: AccountListing[], accountId: string) {
   const account = accounts.find((candidate) => candidate.id === accountId)
   if (!account) throw notFound()
 
