@@ -6,6 +6,7 @@ import type { Trail } from '@/web/features/shell/nav-items'
 import { NotFoundPage } from '@/web/features/shell/placeholders'
 import { UnavailablePage } from '@/web/features/shell/unavailable'
 import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
+import { PageAnnouncer } from '@/web/components/page-announcer'
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -38,6 +39,15 @@ function RootLoading() {
   return <StartingShell />
 }
 
+function Root() {
+  return (
+    <>
+      <Outlet />
+      <PageAnnouncer />
+    </>
+  )
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Critical data: the session decides the shell, so it is in cache before the first frame.
   beforeLoad: async ({ context, location }) => {
@@ -47,10 +57,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   pendingComponent: RootLoading,
   // No minimum: the starting shell is the shell itself, so going as soon as it's ready can't flicker.
   pendingMinMs: 0,
-  component: Outlet,
+  component: Root,
   errorComponent: UnavailablePage,
   notFoundComponent: () => (
-    <AppShell>
+    <AppShell title="Page not found">
       <NotFoundPage />
     </AppShell>
   ),
