@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openConsole } from '../support/steps.ts'
+import { demoSetting, openConsole } from '../support/steps.ts'
 import { LAMBDA } from '@/server/seeds/entity-ids'
 
-/** Andrew answers compliance's two requests for Lambda Pay: a new proof of address, and Daniel Osei's details saved. */
+/**
+ * Andrew answers compliance's two requests for Lambda Pay: a new proof of address, and Daniel Osei's date of birth
+ * corrected. That starts Daniel's ID check again, so Andrew sends him a new link and waits for it.
+ */
 async function answerLambdasRequests(page: Page) {
   await page.goto(`/onboarding/${LAMBDA}`)
+  await demoSetting(page, 'Fast (5×)')
   const requests = page.getByRole('region', { name: 'Requests from compliance' })
   await requests.getByRole('link', { name: 'Go to Documents' }).click()
   await page.getByRole('button', { name: 'Remove utility-bill.pdf' }).click()
@@ -16,7 +20,13 @@ async function answerLambdasRequests(page: Page) {
   await requests.getByRole('link', { name: 'Go to People' }).click()
   await page.getByRole('button', { name: 'More for Daniel Osei' }).click()
   await page.getByRole('menuitem', { name: 'Edit' }).click()
-  await page.getByRole('dialog', { name: 'Edit Daniel Osei' }).getByRole('button', { name: 'Save changes' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Edit Daniel Osei' })
+  await drawer.getByLabel('Date of birth').fill('1984-03-12')
+  await drawer.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByRole('button', { name: 'Send ID check link to Daniel Osei' }).click()
+  await expect(page.getByRole('article', { name: 'Daniel Osei' }).getByText('Verified')).toBeVisible({
+    timeout: 10_000,
+  })
   await page.getByRole('link', { name: 'Back to application overview' }).click()
 }
 

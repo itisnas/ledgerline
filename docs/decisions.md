@@ -414,3 +414,12 @@ Decided 21/12/26:
 - **Share details** copies every detail, Local and International, one per line, and says so in a toast.
 - **Local and International** are tabs drawn as the board's segmented control (`SegmentTabsList`), International first
   as on the board.
+
+## Fix: resubmit needs every section complete (#129)
+
+- **Resubmit checks the sections as well as the requests.** Answering a request could still leave a section unfinished:
+  correcting a person's date of birth starts their ID check again, so People goes back to In progress. Resubmit now
+  needs every request answered and every section complete, as Submit does. The API answers 422 "Complete People
+  first.", in Submit's words, and the overview and Section 7 say "Complete all sections to resubmit".
+- **The resubmission journey corrects Daniel Osei's date of birth**, as Lambda Pay's request asks, then sends him a new
+  ID check link and waits for it before resubmitting. It used to save his details unchanged.

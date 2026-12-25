@@ -8,7 +8,11 @@ import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
-import { answerLambdasDocumentsRequest, answerLambdasRequests } from '@/test/answer-lambda'
+import {
+  answerLambdasDocumentsRequest,
+  answerLambdasRequests,
+  answerLambdasRequestsWithANewDateOfBirth,
+} from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -424,6 +428,19 @@ describe('Application overview, More information needed', () => {
     // Assert
     expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
     expect(screen.getByText('Resolve 2 requests to resubmit')).toBeDefined()
+  })
+
+  it('keeps Resubmit disabled while a section is unfinished, even with every request answered', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequestsWithANewDateOfBirth()
+
+    // Act
+    await openOverview(LAMBDA)
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText('Complete all sections to resubmit')).toBeDefined()
   })
 
   it('with every request answered, resubmits after asking: back in review', async () => {

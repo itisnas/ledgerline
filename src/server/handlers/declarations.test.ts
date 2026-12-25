@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
-import { answerLambdasRequests } from '@/test/answer-lambda'
+import { answerLambdasRequests, answerLambdasRequestsWithANewDateOfBirth } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
@@ -192,6 +192,19 @@ describe('POST /applications/:id/resubmit', () => {
     // Assert
     expect(error?.status).toBe(422)
     expect(error?.problem?.detail).toBe('Resolve the requests in Documents and People first.')
+  })
+
+  it('refuses while a section is unfinished, even with every request answered, and names it', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequestsWithANewDateOfBirth()
+
+    // Act
+    const error = await failureOf(resubmit())
+
+    // Assert
+    expect(error?.status).toBe(422)
+    expect(error?.problem?.detail).toBe('Complete People first.')
   })
 
   it('with every request answered, goes back to the same reviewer: In review again, with no requests', async () => {
