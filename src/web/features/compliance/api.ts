@@ -13,6 +13,7 @@ import {
   type ResolveHitRequest,
   type SendInfoRequest,
 } from '@/contract'
+import { isUnassigned } from '@/domain/compliance/queue'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
 const complianceKeys = {
@@ -29,6 +30,14 @@ export function queueQuery() {
     queryKey: complianceKeys.queue,
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceQueue, signal),
   })
+}
+
+/**
+ * The queue's unassigned cases, once known; read, never watched, as the starting shell reads it too. The console's
+ * shell watches the queue, so a claim brings the count down.
+ */
+export function useUnassigned() {
+  return useQueryClient().getQueryData(queueQuery().queryKey)?.filter(isUnassigned).length
 }
 
 /** Every action in the console, newest first (canvas CmpAudit). */

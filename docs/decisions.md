@@ -229,7 +229,7 @@ Decided 21/12/26:
 
 ## Fix: the shell paints at once
 - **The app draws before the mock API is ready.** `main.tsx` used to wait for the service worker before rendering, so a refresh stayed blank until it, the session and the page's data had all loaded. Now every request waits for the worker in the API client (`waitForBackend`), and only the fonts hold the first frame, so text doesn't repaint in another font.
-- **What needs no data draws at once:** logo, nav (the entity's id is in the address, and its approvals count is still static), the bell, the theme toggle, the health line and the footer. The entity card shows a skeleton, and Demo and the avatar hold their places, at their real sizes, until the session and entity load. The footer starts at the foot of the window and moves under the page when it arrives, as it already did while a page loads. Both the root route and the entity route show this starting shell while they load.
+- **What needs no data draws at once:** logo, nav (the entity's id is in the address; its approvals count shows once the entity list is cached), the bell (its count likewise, since #139), the theme toggle, the health line and the footer. The entity card shows a skeleton, and Demo and the avatar hold their places, at their real sizes, until the session and entity load. The footer starts at the foot of the window and moves under the page when it arrives, as it already did while a page loads. Both the root route and the entity route show this starting shell while they load.
 - **A page can draw its own loading view inside it:** a section page's back link, title and save bar (with "Last saved" as a skeleton and the buttons disabled, since there's nothing to save yet). The starting shell draws the opening page's `pendingComponent`, and marks its nav item, so a refresh shows them from the start too. A read-only application's section then drops its buttons when it loads, and Identity swaps "Save and continue" for "Submit identity check".
 - **Fonts live in `src/web/fonts`,** with their OFL licences, not in `@fontsource-variable` packages: `index.html` preloads them by path, which would otherwise point into `node_modules`.
 - **The starting shell reads no query a loader waits on;** it reads the cache instead. A watcher's unmount would cancel that request (React Query cancels a fetch once nobody observes it) and fail the loader, as StrictMode showed in development. Reading the cache also means that moving into an entity whose code is still downloading keeps the entity card and avatar it already knows. They only show there, as do Demo and the card: that shell is replaced when the page arrives, and anything opened in it would close.
@@ -660,3 +660,18 @@ Decided 21/12/26:
 - **The virtual IBAN path is `POST /entities/:id/virtual-iban-requests`** in the contract and the spec alike; the
   audit's "virtual-accounts" isn't in either.
 - **Stored data changed** (seed only), so the database version is now 29 and an older one is seeded again.
+
+## Fix: live counts on the console's Applications badge and the client's bell (#139)
+
+- **The console's Applications badge counts the queue's unassigned cases**, the same rule as the queue's Unassigned tab
+  (`isUnassigned`), so a claim or an assignment brings it down at once. The console's shell watches the queue, as the
+  client's shell watches the entity list, and the sidebar reads it. Sub-account requests keeps its static 3 until the
+  requests queue (4.9).
+- **The client's bell counts what waits for your approval until notifications arrive (6.4)**, from the entity list, as
+  the banner, the Approvals badge and the switcher do: in the open entity it is that entity's count, and on the All
+  entities level the sum across every entity, applications aside (user decision; an inactive one counts what its
+  payments hold, 0 in the seed). Andrew sees 4 on both levels, as on the canvas
+  (Topbar, ShellBell); a Viewer, Theta, Delta and Sam see a bare bell. This replaces slice 4.1's static 4.
+- **Neither count shows until it is known** (user decision): the badge and the bell's count appear in their reserved
+  places once the queue or the entity list is in the cache, as the Approvals badge already did, so nothing shifts and
+  no count shows that the page then contradicts. On a cold load the bell reads "Notifications".

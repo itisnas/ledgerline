@@ -19,6 +19,7 @@ import { useSidebar } from './use-sidebar'
 import { cn } from '@/web/lib/utils'
 import { buttonVariants } from '@/web/components/button-variants'
 import { useTabTitle } from '@/web/lib/tab-title'
+import { queueQuery } from '@/web/features/compliance'
 
 type ShellProps = {
   /** The Compliance console's shell: its own sidebar and an internal top bar. */
@@ -166,6 +167,8 @@ export function AppShell({ entity: layoutEntity, title: pageTitle, children }: A
 /** The Compliance console's shell, for Ledgerline staff (spec: Compliance shell). */
 export function ConsoleShell({ children }: { children: ReactNode }) {
   const { title, parent, fillsPanel } = useRouteMeta()
+  // Watched so the sidebar's Applications count follows a claim.
+  useQuery(queueQuery())
 
   return (
     <Shell inConsole crumbs={consoleBreadcrumb(title, parent)} fillsPanel={fillsPanel}>

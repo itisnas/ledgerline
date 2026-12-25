@@ -24,7 +24,8 @@ import {
 } from '@/web/components/dropdown-menu'
 import type { Me } from '@/contract'
 import { meQuery } from '@/web/api/session'
-import { BELL_COUNT, type ShellEntity } from './static-shell'
+import type { ShellEntity } from './static-shell'
+import { useApprovals } from './approvals'
 import type { Crumb } from './route-meta'
 import { StatusBanner } from './status-banner'
 
@@ -223,11 +224,13 @@ function SidebarButton({ expanded, toggle }: SidebarToggle) {
 }
 
 /**
- * The console's bell lists resubmissions once the session is in; the client's counts its approvals until its popover
- * arrives (slice 6.4).
+ * The console's bell lists resubmissions once the session is in. Until its popover arrives (slice 6.4), the client's
+ * counts what waits for their approval, as the banner and the Approvals badge do: in the open entity, or across them all.
  */
-function TopBarBell({ inConsole, still }: { inConsole: boolean; still: boolean }) {
-  if (!inConsole) return <NotificationBell count={BELL_COUNT} />
+function TopBarBell({ inConsole, still, entityId }: { inConsole: boolean; still: boolean; entityId?: string }) {
+  const approvals = useApprovals(entityId)
+
+  if (!inConsole) return <NotificationBell count={approvals ?? 0} />
   if (still) return <NotificationBell count={0} />
 
   return <ConsoleBell />
@@ -242,7 +245,7 @@ export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: To
         <Breadcrumb crumbs={crumbs} />
       </div>
       <div className="flex items-center gap-2">
-        <TopBarBell inConsole={inConsole} still={still !== undefined} />
+        <TopBarBell inConsole={inConsole} still={still !== undefined} entityId={entity?.id} />
         <ThemeToggle />
         {still ? <StillPlaces name={still.name} /> : <SessionControls entity={entity} />}
       </div>
