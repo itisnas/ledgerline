@@ -112,6 +112,9 @@ export const SEED_PAYMENTS: Payment[] = [
   { id: 'PAY-10476', entityId: ACME, kind: 'Single', payee: 'Straits Marine Pte Ltd', status: 'Sent', amount: 5_420_00, currency: 'SGD', updatedAt: '2026-12-13T15:05:00Z' },
   { id: 'PAY-10474', entityId: ACME, kind: 'Single', payee: 'Halden Print Ltd', status: 'Awaiting approval', amount: 880_00, currency: 'GBP', updatedAt: '2026-12-12T11:30:00Z' },
   { id: 'BATCH-2207', entityId: ACME, kind: 'Bulk', payee: 'December contractors', status: 'Awaiting approval', amount: 48_600_00, currency: 'GBP', updatedAt: '2026-12-12T09:00:00Z' },
+  // Approved and not yet sent: Vendors' pending GBP and EUR (canvas AccountDetail).
+  { id: 'PAY-10471', entityId: ACME, kind: 'Single', payee: 'Kestrel Freight Ltd', status: 'Approved', amount: 12_500_00, currency: 'GBP', updatedAt: '2026-12-11T16:30:00Z' },
+  { id: 'PAY-10470', entityId: ACME, kind: 'Single', payee: 'Brandt Verpackung GmbH', status: 'Approved', amount: 2_100_00, currency: 'EUR', updatedAt: '2026-12-11T14:15:00Z' },
   // Beta, Gamma, Epsilon, Zeta and Delta (canvas EntityDash's variants; Gamma and Zeta follow the spec's seed notes).
   { id: 'PAY-20118', entityId: BETA, kind: 'Single', payee: 'Kelso Engineering Ltd', status: 'Completed', amount: 18_400_00, currency: 'GBP', updatedAt: '2026-12-14T10:02:00Z' },
   { id: 'PAY-20117', entityId: BETA, kind: 'Single', payee: 'Ostra Metals SA', status: 'Sent', amount: 9_250_00, currency: 'EUR', updatedAt: '2026-12-13T16:40:00Z' },

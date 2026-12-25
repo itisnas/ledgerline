@@ -221,7 +221,7 @@ function noop() {}
 const TOASTS: { label: string; show: () => void }[] = [
   {
     label: 'Success toast',
-    show: () => toast.success('Payment approved', { description: 'PAY-10481 will be sent today.' }),
+    show: () => toast.success('Payment approved', { description: 'PAY-10470 will be sent today.' }),
   },
   {
     label: 'Info toast',

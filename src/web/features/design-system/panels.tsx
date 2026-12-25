@@ -37,7 +37,7 @@ function StatSkeleton() {
 
 const RECENT: { id: string; payee: string; status: Status; amount: number; currency: Currency }[] = [
   { id: 'PAY-10482', payee: 'Northwind Traders Ltd', status: 'Awaiting approval', amount: 1250000, currency: 'GBP' },
-  { id: 'PAY-10481', payee: 'Corvo Logistics GmbH', status: 'Approved', amount: 210000, currency: 'EUR' },
+  { id: 'PAY-10470', payee: 'Brandt Verpackung GmbH', status: 'Approved', amount: 210000, currency: 'EUR' },
   { id: 'PAY-10473', payee: 'Bluefin Software Inc', status: 'Processing', amount: 475000, currency: 'USD' },
 ]
 
