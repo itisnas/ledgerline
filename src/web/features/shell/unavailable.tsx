@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { DemoControls } from '@/web/features/demo'
 import { Logo } from '@/web/components/logo'
 import { Button } from '@/web/components/button'
+import { useTabTitle } from '@/web/lib/tab-title'
 
 /**
  * Critical data (the session) failed, so there is no shell to show. Keeps retrying on its own,
@@ -15,6 +16,7 @@ export function UnavailablePage({ reset }: ErrorComponentProps) {
     reset()
     void router.invalidate()
   }
+  useTabTitle(['Unavailable'])
 
   useEffect(() => {
     const id = setInterval(retry, 15_000)

@@ -11,6 +11,16 @@ function rootCrumb(entity: ShellEntity | undefined, trail?: Trail): Crumb {
   return { label: 'All entities', link: linkOptions({ to: '/' }) }
 }
 
+/** The tab's part of the breadcrumb: the page, then where it sits ("Vendors", "Acme Corp"), or the first crumb alone. */
+export function tabTitlePartsOf(crumbs: Crumb[]): string[] {
+  const root = crumbs.at(0)
+  const page = crumbs.at(-1)
+  if (!root || !page) return []
+  if (root === page) return [root.label]
+
+  return [page.label, root.label]
+}
+
 /**
  * "Compliance", then the page it sits under if any, then the console page: the canvas's "Compliance / Overview" or
  * "Compliance / Applications / Kappa Logistics".

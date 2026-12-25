@@ -11,7 +11,7 @@ function ConsoleLayout() {
 
   if (me.kind !== 'compliance') {
     return (
-      <AppShell>
+      <AppShell title="No access">
         <ForbiddenPage />
       </AppShell>
     )

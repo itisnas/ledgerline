@@ -2,9 +2,14 @@ import type { ReactNode } from 'react'
 import { Logo } from '@/web/components/logo'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { TooltipProvider } from '@/web/components/tooltip'
+import { useTabTitle } from '@/web/lib/tab-title'
+import { useRouteMeta } from '@/web/features/shell'
 
 /** Sign in and its follow-on steps: brand on the start half, the form on the end half. No shell. */
 export function AuthLayout({ children }: { children: ReactNode }) {
+  const { title } = useRouteMeta()
+  useTabTitle(title ? [title] : undefined)
+
   return (
     <TooltipProvider delay={300}>
       <div className="grid min-h-screen grid-cols-2">

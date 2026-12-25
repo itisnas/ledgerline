@@ -4,6 +4,7 @@ import { CountBadge, RoleBadge, StatusBadge, Tag } from '@/web/components/badges
 import { CopyField } from '@/web/components/copy-field'
 import { CurrencyFlag, Money } from '@/web/components/money'
 import { Button } from '@/web/components/button'
+import { buttonVariants } from '@/web/components/button-variants'
 import { Currency } from '@/contract'
 import { statusesWithTone, TONES } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
@@ -118,6 +119,24 @@ function BannerButtonsRow() {
   )
 }
 
+/** The skip link as it shows once focused; in the app it stays hidden until then. */
+function SkipLinkRow() {
+  return (
+    <div className={cn(BUTTON_GRID, 'border-t border-line py-3')}>
+      <span className={LABEL}>Skip link</span>
+      <div>
+        <span className={buttonVariants({ variant: 'secondary' })} data-demo-focus="">
+          Skip to content
+        </span>
+      </div>
+      <span className={cn(LABEL, 'col-span-4')}>
+        The first Tab stop on every page in the shell. Hidden until focused, then drawn 12px in from the window’s top
+        start corner, over the sidebar. Enter moves focus to the page’s content.
+      </span>
+    </div>
+  )
+}
+
 export function ButtonSection() {
   return (
     <Section
@@ -139,6 +158,7 @@ export function ButtonSection() {
         ))}
         <ButtonSizesRow />
         <BannerButtonsRow />
+        <SkipLinkRow />
       </div>
     </Section>
   )

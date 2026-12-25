@@ -216,19 +216,24 @@ function LedgerIllustration() {
 /** Empty state, inside the same frame at the same height as the content would have. */
 export function PanelEmpty({
   title,
+  heading = 'p',
   children,
   action,
   className,
 }: {
   title: string
+  /** A page whose whole content is this empty state (404, 403) makes its title the page's h1. */
+  heading?: 'p' | 'h1'
   children?: ReactNode
   action?: ReactNode
   className?: string
 }) {
+  const Title = heading
+
   return (
     <div className={cn('flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center', className)}>
       <LedgerIllustration />
-      <p className="text-card-title font-semibold">{title}</p>
+      <Title className="text-card-title font-semibold">{title}</Title>
       {children && <p className="max-w-[320px] text-table text-ink-muted">{children}</p>}
       {action}
     </div>

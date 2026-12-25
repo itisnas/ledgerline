@@ -25,6 +25,7 @@ function StatusPage({ code, title, children }: { code: string; title: string; ch
     <Panel className="min-h-105" skeleton={null}>
       <PanelEmpty
         title={title}
+        heading="h1"
         action={
           <Link to="/" className={buttonVariants({ variant: 'primary' })}>
             Go to dashboard
