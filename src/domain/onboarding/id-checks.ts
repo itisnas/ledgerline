@@ -1,5 +1,6 @@
 import {
   ID_CHECK_SECONDS,
+  type CheckFindings,
   type ApplicationPerson,
   type IdCheckOutcome,
   type IdCheckStatus,
@@ -38,6 +39,12 @@ const OUTCOME: Record<IdCheckOutcome, PendingCheck['outcome']> = { pass: 'Verifi
 /** Why a Failed check failed. The demo has one reason. */
 export const FAILURE = 'Photo didn’t match the ID'
 
+/** The demo's findings are the same for every check that ends the same way (canvas CmpPeople). */
+export const FINDINGS: Record<PendingCheck['outcome'], CheckFindings> = {
+  Verified: { liveness: 0.97, documentExpiresOn: '2031-03-14' },
+  Failed: { liveness: 0.41 },
+}
+
 /**
  * What an ID check checks, and where its link goes: changing any of these needs a new check. Roles and shares don't.
  */
@@ -59,12 +66,12 @@ export function newPerson(id: string, details: PersonDetails): TrackedPerson {
 /** New details. The check stays, unless what it checked changed; then it starts again, Not sent. */
 export function withNewDetails(person: TrackedPerson, details: PersonDetails): TrackedPerson {
   const updated = applicablePerson(details)
-  const { id, isYou, idCheck, idCheckChangedAt, idCheckProblem, pendingCheck } = person
+  const { id, isYou, idCheck, idCheckChangedAt, idCheckProblem, liveness, documentExpiresOn, pendingCheck } = person
 
   const checkedChanged = CHECKED_DETAILS.some((field) => updated[field] !== person[field])
   if (checkedChanged) return { ...updated, id, isYou, idCheck: 'Not sent' }
 
-  return { ...updated, id, isYou, idCheck, idCheckChangedAt, idCheckProblem, pendingCheck }
+  return { ...updated, id, isYou, idCheck, idCheckChangedAt, idCheckProblem, liveness, documentExpiresOn, pendingCheck }
 }
 
 /** You can't take yourself off the application. */
@@ -86,14 +93,14 @@ export function canSendIdCheck(person: ApplicationPerson): person is Application
 }
 
 /**
- * The link sent: Link sent now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last
- * failure is cleared.
+ * The link sent: Link sent now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. What the
+ * last check found is cleared.
  */
 export function sendIdCheck(person: TrackedPerson, options: CheckOptions): TrackedPerson | SendRefusal {
   const refusal = sendRefusal(person)
   if (refusal) return refusal
 
-  const { idCheckProblem: _lastFailure, ...rest } = person
+  const { idCheckProblem: _lastFailure, liveness: _lastLiveness, documentExpiresOn: _lastExpiry, ...rest } = person
 
   return {
     ...rest,
@@ -106,7 +113,7 @@ export function sendIdCheck(person: TrackedPerson, options: CheckOptions): Track
 export const isCheckDue = (person: TrackedPerson, now: number) =>
   person.pendingCheck !== undefined && person.pendingCheck.endsAt <= now
 
-/** The person, with their check finished if its time has come. */
+/** The person, with their check finished, and what it found, if its time has come. */
 export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson {
   const { pendingCheck, ...rest } = person
 
@@ -114,6 +121,7 @@ export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson
 
   const finished = {
     ...rest,
+    ...FINDINGS[pendingCheck.outcome],
     idCheck: pendingCheck.outcome,
     idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString(),
   }

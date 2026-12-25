@@ -12,7 +12,8 @@ import {
 } from '@/contract'
 import { newDraft, ONBOARDING_CONTACT } from '@/domain/onboarding/applications'
 import { ALL_DECLARED, NO_DECLARATIONS } from '@/domain/onboarding/declarations'
-import { NO_DOCUMENTS } from '@/domain/onboarding/documents'
+import { dateOnFile, NO_DOCUMENTS } from '@/domain/onboarding/documents'
+import { FINDINGS } from '@/domain/onboarding/id-checks'
 import type { StoredApplication } from '../store/db'
 import { seededCompanyDetails } from './companies-house'
 import { DECIDED_ELSEWHERE, OTHER_CLIENTS_ID, type DecidedElsewhere } from './other-clients'
@@ -75,6 +76,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
     ownership: 60,
     idCheck: 'Verified',
     idCheckChangedAt: '2026-12-02T10:15:00Z',
+    ...FINDINGS.Verified,
   },
   {
     ...SOMEONE_ELSE,
@@ -116,6 +118,7 @@ const DANIEL_OSEI: ApplicationPerson = {
   ownership: 25,
   idCheck: 'Verified',
   idCheckChangedAt: '2026-11-01T12:00:00Z',
+  ...FINDINGS.Verified,
 }
 
 /** Another client as a person on their own application: its director, who verified their identity. */
@@ -173,6 +176,7 @@ function verifiedPassport(submittedAt: string): Identity {
     selfieAt: submittedAt,
     check: 'Verified',
     checkChangedAt: verifiedAt,
+    ...FINDINGS.Verified,
   }
 }
 
@@ -184,19 +188,31 @@ const MU_IDENTITY: Identity = {
   checkChangedAt: '2026-12-14T08:30:00Z',
 }
 
-/** A company's four documents, all uploaded when its sections were finished. */
+/** A company's four documents, all uploaded when its sections were finished, each dated as the mock reads it. */
 function companyDocuments(uploadedAt: string): DocumentsAnswers {
+  const datedOn = dateOnFile(uploadedAt)
+
   return {
-    incorporation: { name: 'certificate-of-incorporation.pdf', size: 398_336, uploadedAt },
-    proofOfAddress: { name: 'utility-bill.pdf', size: 1_153_434, uploadedAt },
-    ownershipChart: { name: 'ownership-chart.png', size: 245_760, uploadedAt },
-    bankStatement: { name: 'bank-statement.pdf', size: 870_400, uploadedAt },
+    incorporation: { name: 'certificate-of-incorporation.pdf', size: 398_336, uploadedAt, datedOn },
+    proofOfAddress: { name: 'utility-bill.pdf', size: 1_153_434, uploadedAt, datedOn },
+    ownershipChart: { name: 'ownership-chart.png', size: 245_760, uploadedAt, datedOn },
+    bankStatement: { name: 'bank-statement.pdf', size: 870_400, uploadedAt, datedOn },
   }
 }
 
 /** A fintech's: a company's four, and its licence. */
 function fintechDocuments(uploadedAt: string): DocumentsAnswers {
-  return { ...companyDocuments(uploadedAt), regulatoryLicence: { name: 'fca-licence.pdf', size: 512_000, uploadedAt } }
+  const licence = { name: 'fca-licence.pdf', size: 512_000, uploadedAt, datedOn: dateOnFile(uploadedAt) }
+
+  return { ...companyDocuments(uploadedAt), regulatoryLicence: licence }
+}
+
+/** The documents, with a proof of address dated more than 3 months before review: the one a reviewer flags. */
+function withOldProof(documents: DocumentsAnswers, datedOn: string): DocumentsAnswers {
+  const { proofOfAddress } = documents
+  if (!proofOfAddress) throw new Error('There is no proof of address to date')
+
+  return { ...documents, proofOfAddress: { ...proofOfAddress, datedOn } }
 }
 
 /** A decided application: everything filled in and checked. */
@@ -405,7 +421,8 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     ],
     people: [ANDREW_DIRECTOR, DANIEL_OSEI],
     identity: verifiedPassport('2026-11-02T16:00:00Z'),
-    documents: fintechDocuments('2026-11-02T16:00:00Z'),
+    // Older than the date Nadia asks for in Documents: 18 September 2026.
+    documents: withOldProof(fintechDocuments('2026-11-02T16:00:00Z'), '2026-08-28'),
     declarations: ALL_DECLARED,
   },
   {
@@ -468,7 +485,8 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     requests: [],
     people: [ANDREW_DIRECTOR],
     identity: verifiedPassport('2026-11-18T15:00:00Z'),
-    documents: companyDocuments('2026-11-18T15:00:00Z'),
+    // The canvas's (CmpDocs): dated 02/09/26, more than 3 months old.
+    documents: withOldProof(companyDocuments('2026-11-18T15:00:00Z'), '2026-09-02'),
     declarations: ALL_DECLARED,
   },
   closed({

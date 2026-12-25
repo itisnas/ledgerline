@@ -524,3 +524,28 @@ Decided 21/12/26:
   checked against their content's rows; the account cards' already are, on the entity dashboard.
 - **Left:** an empty-state illustration and action for the transactions panel. The canvas draws one only for a whole
   page (Payments), not this panel, so nothing is invented here.
+
+## Fix: compliance evidence — liveness, ID expiry, dated documents, every person (#138)
+
+- **A document carries the date on it** (`datedOn`), the one a reviewer judges "under 3 months old" by (user
+  decision). The mock never sees a file's contents, so it "reads" the date as two weeks before the upload: a new upload
+  is always in date. The server sets it when a file is first saved; one already saved keeps its date, and a date a
+  client sends is ignored. Seeds carry their own: Kappa's proof of address is dated 02/09/26 (canvas CmpDocs) and
+  Lambda Pay's 28/08/26, the one Nadia asked to be replaced. Seeded document dates move with the seed's day, as
+  timestamps do, so their age reads as on the boards. The row reads "1.1 MB · uploaded 18/11/26 · dated 02/09/26", the
+  viewer "Uploaded 18/11/26 · 1.1 MB · dated 02/09/26". Database version 28.
+- **The viewer has no page count or pager** (user decision): the mock keeps no file contents, so there is one
+  placeholder page, and the board's "· 2 pages" and "1 / 2" are left out.
+- **A finished ID check records its liveness score and the document's expiry** (`liveness`, `documentExpiresOn`, on
+  each person and on your own Identity), fixed per outcome (user decision): a pass is 0.97 and expires 14/03/2031, a
+  fail is 0.41 with no expiry. A new link or a resubmission clears them; a check still running has neither. Andrew's,
+  Kenji's and Daniel's seeded checks passed with those findings.
+- **ID results show every person on the application**, one card each, in People's order. The sheet's sub is the name
+  for one person ("Andrew Mensah", as on the board) and "2 people" for more. A card shows the result, then liveness and
+  expiry once the check has them. "Document" shows only on the applicant's own card: the others verify by link, and the
+  demo doesn't know which document they showed. The People row reads "Passed · Passport · liveness 0.97".
+- **The evidence sheet flags from its footer** (user decision, canvas CmpEvidence and CmpFlag): "Flag Registered
+  address" (the first answer that doesn't match the register) and "Flag this document" close the sheet and open that
+  row's own flag, so there is one way to flag. The page holds which field's flag is open. The flag opens once the sheet
+  has finished closing: closing hands focus back to the sheet's trigger, which would shut a flag opened sooner. Neither
+  shows on a case the reviewer can't check.

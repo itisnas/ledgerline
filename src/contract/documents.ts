@@ -1,12 +1,17 @@
 import { z } from 'zod'
-import { IsoDateTime, UploadedFile } from './shared.ts'
+import { IsoDate, IsoDateTime, UploadedFile } from './shared.ts'
 
 export const DocumentField = z
   .enum(['incorporation', 'proofOfAddress', 'ownershipChart', 'bankStatement', 'regulatoryLicence'])
   .describe('A row of the Documents checklist. Which rows an application needs depends on its entity type.')
 export type DocumentField = z.infer<typeof DocumentField>
 
-export const UploadedDocument = UploadedFile.extend({ uploadedAt: IsoDateTime })
+export const UploadedDocument = UploadedFile.extend({
+  uploadedAt: IsoDateTime,
+  datedOn: IsoDate.optional().describe(
+    'The date on the document, as the mock reads it from the file: two weeks before it was uploaded. The server sets it when the file is first saved and ignores a client’s.',
+  ),
+})
 export type UploadedDocument = z.infer<typeof UploadedDocument>
 
 export const DocumentsAnswers = z

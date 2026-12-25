@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Country } from './onboarding.ts'
-import { IsoDateTime } from './shared.ts'
+import { DocumentExpiry, IsoDateTime, Liveness } from './shared.ts'
 
 export const IdCheckStatus = z.enum(['Not sent', 'Link sent', 'In progress', 'Verified', 'Failed'])
 export type IdCheckStatus = z.infer<typeof IdCheckStatus>
@@ -35,6 +35,8 @@ export const ApplicationPerson = PersonDetails.extend({
     'When the ID check last moved: the link sent, the check started or finished.',
   ),
   idCheckProblem: z.string().optional().describe('Why a Failed check failed, e.g. "Photo didn’t match the ID".'),
+  liveness: Liveness.optional(),
+  documentExpiresOn: DocumentExpiry.optional(),
 })
 
 export type ApplicationPerson = z.infer<typeof ApplicationPerson>

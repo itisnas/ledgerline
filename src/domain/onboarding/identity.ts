@@ -8,7 +8,7 @@ import {
   type SectionStatus,
 } from '@/contract'
 import type { FieldProblem } from '../field-problem'
-import { FAILURE, pendingCheckFrom, type CheckOptions, type PendingCheck } from './id-checks'
+import { FAILURE, FINDINGS, pendingCheckFrom, type CheckOptions, type PendingCheck } from './id-checks'
 import { fileProblems } from './uploads'
 
 /** Your identity check, with when it will finish while it is under way. */
@@ -115,17 +115,18 @@ export function identityStatus(identity: Identity): SectionStatus {
 
 /** New answers; the check stays as it was until they are submitted. The first answers start it, now. */
 export function withIdentityAnswers(identity: TrackedIdentity, answers: IdentityAnswers, now: number): TrackedIdentity {
-  const { check, checkProblem } = identity
+  const { check, checkProblem, liveness, documentExpiresOn } = identity
   const checkChangedAt = identity.checkChangedAt ?? new Date(now).toISOString()
 
-  return { ...applicableIdentity(answers), check, checkChangedAt, checkProblem }
+  return { ...applicableIdentity(answers), check, checkChangedAt, checkProblem, liveness, documentExpiresOn }
 }
 
 /**
- * Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. A last failure is cleared.
+ * Submitted now, ending ID_CHECK_SECONDS later (sooner at Fast speed) as Demo controls say. What the last check found
+ * is cleared.
  */
 export function submittedIdentity(identity: TrackedIdentity, options: CheckOptions): TrackedIdentity {
-  const { checkProblem: _lastFailure, ...rest } = identity
+  const { checkProblem: _lastFailure, liveness: _lastLiveness, documentExpiresOn: _lastExpiry, ...rest } = identity
 
   return {
     ...rest,
@@ -138,13 +139,18 @@ export function submittedIdentity(identity: TrackedIdentity, options: CheckOptio
 export const isIdentityDue = (identity: TrackedIdentity, now: number) =>
   identity.pendingCheck !== undefined && identity.pendingCheck.endsAt <= now
 
-/** The check, finished if its time has come. */
+/** The check, finished, and what it found, if its time has come. */
 export function settledIdentity(identity: TrackedIdentity, now: number): TrackedIdentity {
   const { pendingCheck, ...rest } = identity
 
   if (!pendingCheck || pendingCheck.endsAt > now) return identity
 
-  const finished = { ...rest, check: pendingCheck.outcome, checkChangedAt: new Date(pendingCheck.endsAt).toISOString() }
+  const finished = {
+    ...rest,
+    ...FINDINGS[pendingCheck.outcome],
+    check: pendingCheck.outcome,
+    checkChangedAt: new Date(pendingCheck.endsAt).toISOString(),
+  }
   if (pendingCheck.outcome === 'Failed') return { ...finished, checkProblem: FAILURE }
 
   return finished
@@ -164,6 +170,15 @@ export function withYourCheck(people: ApplicationPerson[], identity: Identity): 
   return people.map((person) => {
     if (!person.isYou) return person
 
-    return { ...person, idCheck, idCheckChangedAt: identity.checkChangedAt, idCheckProblem: identity.checkProblem }
+    const { checkChangedAt, checkProblem, liveness, documentExpiresOn } = identity
+
+    return {
+      ...person,
+      idCheck,
+      idCheckChangedAt: checkChangedAt,
+      idCheckProblem: checkProblem,
+      liveness,
+      documentExpiresOn,
+    }
   })
 }

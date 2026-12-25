@@ -17,14 +17,14 @@ import { NEW_ENTITY, withSectionStatus } from './applications'
 import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
 import { applicableCompanyDetails, companyDetailsStatus, registeredDetails } from './company-details'
 import { applicableDeclarations, declarationsStatus } from './declarations'
-import { applicableDocuments, documentsStatus } from './documents'
+import { applicableDocuments, datedDocuments, documentsStatus } from './documents'
 import { applicableAnswers, completeEntityType, completeKind, entityTypeStatus } from './entity-type'
 import { identityStatus, type TrackedIdentity } from './identity'
 import { peopleStatus } from './people'
 
-/** Saving Documents: those on the entity type's checklist, and the section's status. */
+/** Saving Documents: those on the entity type's checklist, each with its date, and the section's status. */
 export function withDocuments<A extends Application>(application: A, answers: DocumentsAnswers): A {
-  const documents = applicableDocuments(answers, application.kind)
+  const documents = applicableDocuments(datedDocuments(answers, application.documents), application.kind)
 
   return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
 }

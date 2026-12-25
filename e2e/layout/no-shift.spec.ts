@@ -100,6 +100,14 @@ const CONSOLE_PAGES: PageLoad[] = [
     lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
   },
   {
+    path: `/compliance/applications/${KAPPA}?section=people`,
+    lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
+  },
+  {
+    path: `/compliance/applications/${KAPPA}?section=documents`,
+    lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
+  },
+  {
     path: `/compliance/applications/${KAPPA}?section=notes`,
     lastToArrive: (page) => page.getByRole('table', { name: 'Audit' }),
   },

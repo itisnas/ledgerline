@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Lock, RotateCw } from 'lucide-react'
 import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
@@ -52,9 +52,11 @@ type RowProps = {
   check: FieldCheck | undefined
   locked: boolean
   onCheck: (check: FieldCheck) => void
+  flagging: boolean
+  onFlaggingChange: (open: boolean) => void
 }
 
-function Row({ section, row, changed, old, check, locked, onCheck }: RowProps) {
+function Row({ section, row, changed, old, check, locked, onCheck, flagging, onFlaggingChange }: RowProps) {
   const flagged = check?.verdict === 'Flagged'
   const labelId = useId()
 
@@ -77,7 +79,15 @@ function Row({ section, row, changed, old, check, locked, onCheck }: RowProps) {
         {row.note && <span className={cn('text-caption text-ink-muted', flagged && 'font-medium')}>{row.note}</span>}
         {changed && <span className="text-caption text-ink-muted">Changed in the resubmission</span>}
       </div>
-      <VerifyOrFlag section={section} row={row} check={check} locked={locked} onCheck={onCheck} />
+      <VerifyOrFlag
+        section={section}
+        row={row}
+        check={check}
+        locked={locked}
+        onCheck={onCheck}
+        flagging={flagging}
+        onFlaggingChange={onFlaggingChange}
+      />
       {flagged && (
         <div className="field-message">
           <span className="mb-0.5 block text-caption text-ink-muted">Message to the client</span>
@@ -93,6 +103,8 @@ type SectionFieldsProps = { file: CaseFile; section: ClientSection; locked: bool
 /** The open section: its fields, each verified or flagged (canvas CmpWorkspace, centre). */
 function SectionFields({ file, section: { name: section, label }, locked }: SectionFieldsProps) {
   const checkFields = useCheckFields(file.application.id)
+  // The field whose flag is open, from its row or from the evidence sheet.
+  const [flagging, setFlagging] = useState<string>()
   const rows = sectionRows(file, section)
   const changed = changesIn(file, section)
   const unchecked = rows.filter((row) => !checkOf(file.checks, section, row.field))
@@ -103,7 +115,7 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
   return (
     <>
       <SectionHeading title={label} detail={sectionDetail(section, file, rows)}>
-        <EvidenceSheet file={file} section={section} />
+        <EvidenceSheet file={file} section={section} locked={locked} onFlag={setFlagging} />
         <Button variant="tertiary" size="sm" disabled={locked || !unchecked.length} onClick={verifyAll}>
           Verify all unflagged
         </Button>
@@ -122,6 +134,8 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
               check={checkOf(file.checks, section, row.field)}
               locked={locked}
               onCheck={check}
+              flagging={flagging === row.field}
+              onFlaggingChange={(open) => setFlagging(open ? row.field : undefined)}
             />
           )
         })}

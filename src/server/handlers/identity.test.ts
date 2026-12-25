@@ -150,6 +150,32 @@ describe('POST /applications/:id/identity', () => {
     expect([identityStatus(after), yourCard(after)?.idCheck]).toEqual(['Complete', 'Verified'])
   })
 
+  it('a passed check records its liveness score and when your ID document expires, and your People card shows them', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await saveIdentity(LICENCE)
+    await submitIdentity()
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+
+    // Act
+    const passed = await getMu()
+
+    // Assert
+    expect(passed.identity).toMatchObject({ liveness: 0.97, documentExpiresOn: '2031-03-14' })
+    expect(yourCard(passed)).toMatchObject({ liveness: 0.97, documentExpiresOn: '2031-03-14' })
+  })
+
+  it('Andrew’s check on Kappa passed with liveness 0.97, his passport expiring 14/03/2031, as on the canvas (CmpPeople)', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
+
+    // Assert
+    expect(yourCard(kappa)).toMatchObject({ idCheck: 'Verified', liveness: 0.97, documentExpiresOn: '2031-03-14' })
+  })
+
   it('with ID checks set to fail in Demo controls, the check fails and says why; it can be submitted again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -165,8 +191,9 @@ describe('POST /applications/:id/identity', () => {
     // Assert
     expect(failed.identity).toMatchObject({ check: 'Failed', checkProblem: 'Photo didn’t match the ID' })
     expect([identityStatus(failed), yourCard(failed)?.idCheck]).toEqual(['In progress', 'Failed'])
+    expect(failed.identity).toMatchObject({ liveness: 0.41 })
     expect(resubmitted.identity.check).toBe('Submitted')
-    expect(resubmitted.identity.checkProblem).toBeUndefined()
+    expect([resubmitted.identity.checkProblem, resubmitted.identity.liveness]).toEqual([undefined, undefined])
   })
 
   it('can’t be submitted while it is under way, or once it is verified', async () => {

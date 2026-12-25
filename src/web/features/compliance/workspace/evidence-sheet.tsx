@@ -1,17 +1,21 @@
 import { Building2, Check, FileText, IdCard, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { ApplicationPerson, CaseFile, RegisteredCompany, SectionName, UploadedDocument } from '@/contract'
+import { fieldLabel } from '@/domain/compliance/field-names'
 import { documentChecklist } from '@/domain/onboarding/documents'
 import { personName } from '@/domain/onboarding/people'
 import { Avatar } from '@/web/components/avatar'
 import { Button } from '@/web/components/button'
-import { ToneBadge } from '@/web/components/badges'
+import { StatusBadge } from '@/web/components/badges'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/web/components/sheet'
 import { formatDate, formatFileSize, formatFullDate, initialsOf, plural } from '@/web/lib/format'
-import { titlesOf } from './field-rows'
+import { datedPart, ID_CHECK, livenessScore, titlesOf } from './field-rows'
 
-/** One answer on both sides, each as the reviewer reads it. */
-type Comparison = { label: string; application: string; register: string; mono?: boolean }
+/**
+ * One answer on both sides, each as the reviewer reads it. `field` is the Company details field it checks; status and
+ * SIC code are the register's alone.
+ */
+type Comparison = { label: string; application: string; register: string; mono?: boolean; field?: string }
 
 const fullDate = (iso: string | undefined) => (iso ? formatFullDate(iso) : '')
 
@@ -20,16 +24,28 @@ function comparisons(file: CaseFile, register: RegisteredCompany): Comparison[] 
   const details = file.application.companyDetails
 
   return [
-    { label: 'Name', application: details.legalName ?? '', register: register.legalName },
-    { label: 'Number', application: details.companyNumber ?? '', register: register.companyNumber, mono: true },
+    { label: 'Name', application: details.legalName ?? '', register: register.legalName, field: 'legalName' },
+    {
+      label: 'Number',
+      application: details.companyNumber ?? '',
+      register: register.companyNumber,
+      mono: true,
+      field: 'companyNumber',
+    },
     { label: 'Status', application: register.status, register: register.status },
     {
       label: 'Incorporated',
       application: fullDate(details.incorporatedOn),
       register: fullDate(register.incorporatedOn),
+      field: 'incorporatedOn',
     },
     { label: 'SIC code', application: register.sicCode, register: register.sicCode },
-    { label: 'Registered address', application: details.registeredAddress ?? '', register: register.registeredAddress },
+    {
+      label: 'Registered address',
+      application: details.registeredAddress ?? '',
+      register: register.registeredAddress,
+      field: 'registeredAddress',
+    },
   ]
 }
 
@@ -97,6 +113,13 @@ function CompaniesHouse({ file, register }: { file: CaseFile; register: Register
 /** Bars where the text would be: the mock keeps no file contents (canvas CmpEvidence `.docpage`). */
 const PAGE_LINES = ['w-2/5 h-2.5 bg-control', 'w-[70%]', 'w-[55%]', 'w-[90%]', 'w-[84%]', 'w-[88%]', 'w-[60%]']
 
+/** "Uploaded 18/11/26 · 1.1 MB · dated 02/09/26" */
+function documentLine(document: UploadedDocument) {
+  return [`Uploaded ${formatDate(document.uploadedAt)}`, formatFileSize(document.size), ...datedPart(document)].join(
+    ' · ',
+  )
+}
+
 function DocumentViewer({ document }: { document: UploadedDocument }) {
   return (
     <div className="flex flex-col gap-3 p-4">
@@ -111,9 +134,7 @@ function DocumentViewer({ document }: { document: UploadedDocument }) {
       </div>
       <span className="flex flex-col">
         <span className="text-table font-medium">{document.name}</span>
-        <span className="text-caption text-ink-muted">
-          {`Uploaded ${formatDate(document.uploadedAt)} · ${formatFileSize(document.size)}`}
-        </span>
+        <span className="text-caption text-ink-muted">{documentLine(document)}</span>
       </span>
     </div>
   )
@@ -127,41 +148,93 @@ function personLine(person: ApplicationPerson) {
   return [...titlesOf(person), ...born, ...nationality].join(' · ')
 }
 
-function IdResults({ person, file }: { person: ApplicationPerson; file: CaseFile }) {
-  const { identity } = file.application
-  const passed = identity.check === 'Verified'
-
+function Finding({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="m-4 flex flex-col gap-2.5 rounded-xl border border-line p-4">
-      <div className="flex items-center gap-2.5">
-        <Avatar initials={initialsOf(personName(person)).charAt(0)} tone="primary" />
-        <span className="flex flex-col">
-          <span className="text-table font-semibold">{personName(person)}</span>
-          <span className="text-caption text-ink-muted">{personLine(person)}</span>
-        </span>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 text-table">
-        <div>
-          <dt className="text-caption text-ink-muted">ID document</dt>
-          <dd>
-            <ToneBadge tone={passed ? 'success' : 'danger'}>{passed ? 'Passed' : identity.check}</ToneBadge>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-caption text-ink-muted">Document</dt>
-          <dd>{identity.document ?? 'Not given'}</dd>
-        </div>
-      </dl>
+    <div>
+      <dt className="text-caption text-ink-muted">{label}</dt>
+      <dd>{children}</dd>
     </div>
   )
 }
 
-type Evidence = { button: string; title: string; sub: string; icon: LucideIcon; body: ReactNode }
+type IdResultProps = { person: ApplicationPerson; document: string | undefined }
+
+/**
+ * One person's ID check: its result, the liveness score and document expiry once it has them, and the document shown
+ * where it is known: the applicant's own, from Section 5. Others verify by link (canvas CmpPeople).
+ */
+function IdResult({ person, document }: IdResultProps) {
+  const nameId = useId()
+  const name = personName(person)
+
+  return (
+    <li aria-labelledby={nameId} className="flex flex-col gap-2.5 rounded-xl border border-line p-4">
+      <div className="flex items-center gap-2.5">
+        <Avatar initials={initialsOf(name).charAt(0)} tone="primary" />
+        <span className="flex flex-col">
+          <span id={nameId} className="text-table font-semibold">
+            {name}
+          </span>
+          <span className="text-caption text-ink-muted">{personLine(person)}</span>
+        </span>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 text-table">
+        <Finding label="ID document">
+          <StatusBadge status={person.idCheck} label={ID_CHECK[person.idCheck]} />
+        </Finding>
+        {person.liveness !== undefined && (
+          <Finding label="Liveness">
+            <span className="tabular-nums">{livenessScore(person.liveness)}</span>
+          </Finding>
+        )}
+        {document && <Finding label="Document">{document}</Finding>}
+        {person.documentExpiresOn && (
+          <Finding label="Expires">
+            <span className="tabular-nums">{formatFullDate(person.documentExpiresOn)}</span>
+          </Finding>
+        )}
+      </dl>
+    </li>
+  )
+}
+
+function IdResults({ file }: { file: CaseFile }) {
+  const { people, identity } = file.application
+
+  return (
+    <ul className="flex flex-col gap-3 p-4">
+      {people.map((person) => (
+        <IdResult key={person.id} person={person} document={person.isYou ? identity.document : undefined} />
+      ))}
+    </ul>
+  )
+}
+
+/** "Andrew Mensah" for one person, "2 people" for more (canvas CmpPeople). */
+function peopleSub(people: ApplicationPerson[]) {
+  const [first] = people
+  if (first && people.length === 1) return personName(first)
+
+  return `${people.length} people`
+}
+
+/** A field the evidence shows is wrong, flagged from the sheet's footer the way its row flags it. */
+type FlagAction = { label: string; field: string }
+
+type Evidence = { button: string; title: string; sub: string; icon: LucideIcon; body: ReactNode; flag?: FlagAction }
+
+/** Flag the first answer that doesn't match the register, e.g. "Flag Registered address" (canvas CmpEvidence). */
+function registerFlag(file: CaseFile, register: RegisteredCompany): FlagAction | undefined {
+  const field = differencesOf(file, register).find((row) => row.field)?.field
+  if (!field) return undefined
+
+  return { label: `Flag ${fieldLabel(file.application, { section: 'Company details', field })}`, field }
+}
 
 /** What the open section can be checked against, if anything (canvas CmpEvidence). */
 function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undefined {
   const { application, register } = file
-  const you = application.people.find((person) => person.isYou)
+  const { people } = application
   const proof = application.documents.proofOfAddress
 
   if (sectionName === 'Company details' && register) {
@@ -171,16 +244,17 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
       sub: plural(differencesOf(file, register).length, 'difference'),
       icon: Building2,
       body: <CompaniesHouse file={file} register={register} />,
+      flag: registerFlag(file, register),
     }
   }
 
-  if (sectionName === 'People' && you) {
+  if (sectionName === 'People' && people.length > 0) {
     return {
       button: 'ID results',
       title: 'Identity results',
-      sub: personName(you),
+      sub: peopleSub(people),
       icon: IdCard,
-      body: <IdResults person={you} file={file} />,
+      body: <IdResults file={file} />,
     }
   }
 
@@ -193,6 +267,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
       sub: `${files.indexOf('proofOfAddress') + 1} of ${files.length} files`,
       icon: FileText,
       body: <DocumentViewer document={proof} />,
+      flag: { label: 'Flag this document', field: 'proofOfAddress' },
     }
   }
 
@@ -226,20 +301,43 @@ export function EvidenceFrame({ icon: Icon, title, sub, children, action }: Evid
   )
 }
 
+type EvidenceSheetProps = {
+  file: CaseFile
+  section: SectionName
+  /** Unclaimed, or someone else's: nothing can be flagged from the sheet. */
+  locked: boolean
+  /** Opens the field's own flag, once the sheet has closed. */
+  onFlag: (field: string) => void
+}
+
 /** The evidence beside the section's fields, in a side sheet over the page; none for a section without any. */
-export function EvidenceSheet({ file, section }: { file: CaseFile; section: SectionName }) {
+export function EvidenceSheet({ file, section, locked, onFlag }: EvidenceSheetProps) {
+  // Closing hands focus back to the sheet's trigger, which would close a flag opened before then.
+  const [flagOnClose, setFlagOnClose] = useState<string>()
   const evidence = evidenceFor(file, section)
   if (!evidence) return null
 
-  const Icon = evidence.icon
+  const flagOnceClosed = (open: boolean) => {
+    if (open || !flagOnClose) return
+
+    onFlag(flagOnClose)
+    setFlagOnClose(undefined)
+  }
+
+  const { icon: Icon, flag } = evidence
+  const action = flag && !locked && (
+    <SheetClose render={<Button variant="secondary" />} onClick={() => setFlagOnClose(flag.field)}>
+      {flag.label}
+    </SheetClose>
+  )
 
   return (
-    <Sheet>
+    <Sheet onOpenChangeComplete={flagOnceClosed}>
       <SheetTrigger render={<Button variant="secondary" size="sm" />}>
         <Icon aria-hidden="true" className="size-4" />
         {evidence.button}
       </SheetTrigger>
-      <EvidenceFrame icon={Icon} title={evidence.title} sub={evidence.sub}>
+      <EvidenceFrame icon={Icon} title={evidence.title} sub={evidence.sub} action={action}>
         {evidence.body}
       </EvidenceFrame>
     </Sheet>

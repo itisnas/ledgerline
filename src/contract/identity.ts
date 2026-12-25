@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { IsoDateTime, UploadedFile } from './shared.ts'
+import { DocumentExpiry, IsoDateTime, Liveness, UploadedFile } from './shared.ts'
 
 export const IdentityDocument = z.enum(['Passport', 'Driving licence', 'National ID card'])
 export type IdentityDocument = z.infer<typeof IdentityDocument>
@@ -21,5 +21,7 @@ export const Identity = IdentityAnswers.extend({
   check: IdentityCheck,
   checkChangedAt: IsoDateTime.optional().describe('When the check last moved: started, submitted, or finished.'),
   checkProblem: z.string().optional().describe('Why a Failed check failed, e.g. "Photo didn’t match the ID".'),
+  liveness: Liveness.optional(),
+  documentExpiresOn: DocumentExpiry.optional(),
 })
 export type Identity = z.infer<typeof Identity>

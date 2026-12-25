@@ -77,7 +77,7 @@ const profileRow: RowOf = ({ application }, field) => {
 }
 
 /** An ID check as compliance words it: a verified check passed. */
-const ID_CHECK: Record<IdCheckStatus, string> = {
+export const ID_CHECK: Record<IdCheckStatus, string> = {
   'Not sent': 'Not sent',
   'Link sent': 'Link sent, not started',
   'In progress': 'In progress',
@@ -96,11 +96,18 @@ function rolesOf(person: ApplicationPerson) {
   return [...roles, ...owner].join(' · ')
 }
 
-/** "Passed · Passport": the applicant's own check names the document they showed; others' checks are by link. */
+/** "0.97" */
+export const livenessScore = (liveness: number) => liveness.toFixed(2)
+
+/**
+ * "Passed · Passport · liveness 0.97": the applicant's own check names the document they showed; others' checks are by
+ * link. A finished check gives its liveness score.
+ */
 function idCheckText(person: ApplicationPerson, document: string | undefined) {
   const shown = person.isYou && document ? [document] : []
+  const liveness = person.liveness === undefined ? [] : [`liveness ${livenessScore(person.liveness)}`]
 
-  return [ID_CHECK[person.idCheck], ...shown].join(' · ')
+  return [ID_CHECK[person.idCheck], ...shown, ...liveness].join(' · ')
 }
 
 function personRow(person: ApplicationPerson, detail: string, document?: string): RowValue {
@@ -143,9 +150,16 @@ const identityRow: RowOf = ({ application }, field) => {
   return rows[field]
 }
 
-/** "389 KB · uploaded 18/11/26" */
-const uploadNote = (document: UploadedDocument) =>
-  `${formatFileSize(document.size)} · uploaded ${formatDate(document.uploadedAt)}`
+/** "dated 02/09/26", where the document's date is known: the date the reviewer judges it by. */
+export const datedPart = (document: UploadedDocument) =>
+  document.datedOn ? [`dated ${formatDate(document.datedOn)}`] : []
+
+/** "1.1 MB · uploaded 18/11/26 · dated 02/09/26" */
+function uploadNote(document: UploadedDocument) {
+  return [formatFileSize(document.size), `uploaded ${formatDate(document.uploadedAt)}`, ...datedPart(document)].join(
+    ' · ',
+  )
+}
 
 const documentRow: RowOf = ({ application }, field) => {
   const key = DocumentField.parse(field)

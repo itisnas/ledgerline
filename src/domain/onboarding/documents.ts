@@ -1,4 +1,10 @@
-import { DocumentsAnswers, type DocumentField, type EntityKind, type SectionStatus } from '@/contract'
+import {
+  DocumentsAnswers,
+  type DocumentField,
+  type EntityKind,
+  type SectionStatus,
+  type UploadedDocument,
+} from '@/contract'
 import type { FieldProblem } from '../field-problem'
 import { fileProblems } from './uploads'
 
@@ -37,6 +43,31 @@ export function documentChecklist(kind: EntityKind | undefined): DocumentField[]
   if (!kind) return COMPANY
 
   return CHECKLIST[kind]
+}
+
+const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
+
+/** The date the mock reads from a file, which it never sees: two weeks before the upload, so a new one is in date. */
+export const dateOnFile = (uploadedAt: string) =>
+  new Date(Date.parse(uploadedAt) - TWO_WEEKS).toISOString().slice(0, 10)
+
+const isSameFile = (one: UploadedDocument, other: UploadedDocument | undefined) =>
+  one.name === other?.name && one.size === other.size && one.uploadedAt === other.uploadedAt
+
+/** Each document with its date: one already saved keeps the date read then, and a new one is read now. */
+export function datedDocuments(answers: DocumentsAnswers, saved: DocumentsAnswers): DocumentsAnswers {
+  const dated: DocumentsAnswers = {}
+
+  for (const field of DocumentsAnswers.keyof().options) {
+    const document = answers[field]
+    if (!document) continue
+
+    const kept = saved[field]
+    const datedOn = isSameFile(document, kept) ? kept?.datedOn : dateOnFile(document.uploadedAt)
+    dated[field] = { ...document, datedOn }
+  }
+
+  return dated
 }
 
 /** The documents that are kept: only those on the checklist. */

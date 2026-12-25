@@ -44,6 +44,21 @@ export const RECENT_ACTIVITY = 8
 
 export const IsoDateTime = z.iso.datetime()
 
+export const IsoDate = z.iso.date()
+
+/** What an ID check finds besides its result (spec: Compliance, the evidence panel). */
+export const Liveness = z
+  .number()
+  .min(0)
+  .max(1)
+  .describe('How sure a finished ID check is that the selfie is of a live person, 0 to 1, e.g. 0.97.')
+
+export const DocumentExpiry = IsoDate.describe('When the ID document a passed check read expires.')
+
+/** What a finished ID check finds besides its result. A person and your own Identity both carry them. */
+export const CheckFindings = z.object({ liveness: Liveness, documentExpiresOn: DocumentExpiry.optional() })
+export type CheckFindings = z.infer<typeof CheckFindings>
+
 /** The largest file an upload accepts (canvas OnbS5Identity, OnbS6Docs). */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
