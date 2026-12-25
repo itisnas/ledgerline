@@ -10,6 +10,7 @@ import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { DEMO_EMAIL } from '@/contract'
+import { submitMu } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
 import { GlobalDashboard } from './global-dashboard'
 
@@ -68,6 +69,32 @@ describe('Global dashboard', () => {
     expectCard('Applications in progress', '3', 'Kappa Logistics, Lambda Pay, Mu Trading')
     expectCard('In compliance review', '1', /^Kappa Logistics · \d+ working days$/)
     expectCard('Action required', '1', 'Lambda Pay needs 2 items from you')
+  })
+
+  it('counts a submitted application in progress and in compliance review', async () => {
+    // Arrange
+    await submitMu()
+
+    // Act
+    renderApp(<GlobalDashboard />)
+    await loaded()
+
+    // Assert
+    expectCard('Applications in progress', '3', 'Kappa Logistics, Lambda Pay, Mu Trading')
+    expectCard('In compliance review', '2', /^Kappa Logistics · \d+ working days?, Mu Trading · \d+ working days?$/)
+  })
+
+  it('In compliance review shows a submitted application', async () => {
+    // Arrange
+    await submitMu()
+    renderApp(<GlobalDashboard />)
+    await loaded()
+
+    // Act
+    await userEvent.click(card('In compliance review'))
+
+    // Assert
+    expect(entityNames()).toEqual(['Kappa Logistics', 'Mu Trading'])
   })
 
   it('the Action required badge is only seen, not read out a second time', async () => {

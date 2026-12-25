@@ -445,3 +445,11 @@ Decided 21/12/26:
 - **Omicron's risk once claimed:** its two open hits make it 64, still Medium, so its usual journey needs one
   approval. Marking the Sanctions hit True makes it High ("Approve (1 of 2)"), but the true match blocks Approve
   anyway.
+
+## Fix: Submitted in the dashboard filters and the switcher (#132)
+
+- **A submitted application stays in progress and in compliance review.** The stat cards left Submitted out, so Mu
+  Trading dropped out of both once Andrew submitted it in Journey 1. Each card's statuses are now one table keyed by
+  status (`dashboard/filters.ts`), so a status added to the contract fails typecheck until it is placed.
+- **The switcher sorts Submitted after In review**, ahead of Action required. Its order is a table keyed by status
+  too; before, a status missing from the list sorted first.
