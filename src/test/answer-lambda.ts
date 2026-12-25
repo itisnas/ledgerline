@@ -12,14 +12,28 @@ export async function answerLambdasDocumentsRequest() {
   await apiClient.send(endpoints.saveDocuments, { ...documents, proofOfAddress }, { params: { id: LAMBDA } })
 }
 
-/** Both of Lambda Pay's requests answered: the proof of address, then Daniel Osei's details saved again. */
-export async function answerLambdasRequests() {
-  await answerLambdasDocumentsRequest()
-
+async function saveDaniel(change: { dateOfBirth?: string } = {}) {
   const daniel = (await lambda()).people.find((person) => person.firstName === 'Daniel')
   if (!daniel) throw new Error('Lambda Pay has no Daniel Osei')
 
-  await apiClient.send(endpoints.updatePerson, PersonDetails.parse(daniel), {
-    params: { id: LAMBDA, personId: daniel.id },
-  })
+  await apiClient.send(
+    endpoints.updatePerson,
+    { ...PersonDetails.parse(daniel), ...change },
+    { params: { id: LAMBDA, personId: daniel.id } },
+  )
+}
+
+/** Both of Lambda Pay's requests answered: the proof of address, then Daniel Osei's details saved again. */
+export async function answerLambdasRequests() {
+  await answerLambdasDocumentsRequest()
+  await saveDaniel()
+}
+
+/**
+ * Both requests answered, Daniel's by correcting his date of birth. That starts his ID check again, so People is
+ * unfinished until it's verified.
+ */
+export async function answerLambdasRequestsWithANewDateOfBirth() {
+  await answerLambdasDocumentsRequest()
+  await saveDaniel({ dateOfBirth: '1984-03-12' })
 }

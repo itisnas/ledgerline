@@ -11,6 +11,7 @@ import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { answerLambdasRequestsWithANewDateOfBirth } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -115,6 +116,19 @@ describe('Declarations and review', () => {
     // Assert
     expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
     expect(screen.getByText('Resolve 2 requests to resubmit')).toBeDefined()
+  })
+
+  it('sent back, keeps Resubmit disabled while a section is unfinished, even with every request answered', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await answerLambdasRequestsWithANewDateOfBirth()
+
+    // Act
+    await openSection({ id: LAMBDA })
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Resubmit application' }).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText('Complete all sections to resubmit')).toBeDefined()
   })
 
   it('can’t be submitted while other sections aren’t complete, and says so', async () => {

@@ -1,5 +1,5 @@
 import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
-import { openRequests, sectionsComplete } from '@/domain/onboarding/applications'
+import { openRequests, sectionsComplete, sectionsLeft } from '@/domain/onboarding/applications'
 import { workingDaysSince } from '@/domain/compliance/working-days'
 import { formatDate, formatDayAndTime, plural, upperFirst } from '@/web/lib/format'
 import { required } from './required'
@@ -126,13 +126,15 @@ export const sentBackNextSteps = (application: Application) => [
 
 /** Why Submit can't be pressed yet, while any section isn't complete. */
 export const COMPLETE_ALL_SECTIONS = 'Complete all sections to submit'
+export const COMPLETE_ALL_SECTIONS_TO_RESUBMIT = 'Complete all sections to resubmit'
 
 /** Why a sent-back application can't be resubmitted yet, if it can't. */
 export function resubmitReason(application: Application) {
   const open = openRequests(application).length
-  if (open === 0) return undefined
+  if (open > 0) return `Resolve ${plural(open, 'request')} to resubmit`
+  if (sectionsLeft(application).length > 0) return COMPLETE_ALL_SECTIONS_TO_RESUBMIT
 
-  return `Resolve ${plural(open, 'request')} to resubmit`
+  return undefined
 }
 
 export const REJECTED_NEXT_STEPS = [

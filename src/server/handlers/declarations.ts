@@ -32,15 +32,22 @@ function clientName() {
   return client.name
 }
 
+/** The 422 Submit and Resubmit both answer while any section is unfinished, naming them. */
+function unfinishedSections(application: StoredApplication) {
+  const left = sectionsLeft(application)
+  if (left.length === 0) return undefined
+
+  return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
+}
+
 function submit(application: StoredApplication) {
   if (!isDraft(application))
     return problem(409, 'Already sent to compliance', {
       detail: 'An application compliance sent back is resubmitted instead.',
     })
 
-  const left = sectionsLeft(application)
-  if (left.length > 0)
-    return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
+  const unfinished = unfinishedSections(application)
+  if (unfinished) return unfinished
 
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => submitted(stored, at))
@@ -61,6 +68,10 @@ function resubmit(application: StoredApplication) {
     return problem(422, 'Answer every request first', {
       detail: `Resolve the requests in ${inEnglish.format(open)} first.`,
     })
+
+  // A change made while it was sent back can undo a section, e.g. a new date of birth resets that person's ID check.
+  const unfinished = unfinishedSections(application)
+  if (unfinished) return unfinished
 
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => resubmitted(stored, at))
