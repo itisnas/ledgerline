@@ -10,7 +10,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { SectionPage } from './section-page'
-import { KAPPA } from '@/server/seeds/entity-ids'
+import { KAPPA, NU } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -95,5 +95,19 @@ describe('A section of an application with compliance', () => {
 
     // Assert
     expect(screen.queryByRole('dialog', { name: 'Add person' })).toBeNull()
+  })
+})
+
+describe('A section of a rejected application', () => {
+  it('says it is read only because the application was rejected', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const application = await apiClient.get(endpoints.application, undefined, { id: NU })
+
+    // Act
+    renderApp(<SectionPage application={application} step="people" />)
+
+    // Assert
+    expect(await screen.findByText(/Read only: this application was rejected\./)).toBeDefined()
   })
 })

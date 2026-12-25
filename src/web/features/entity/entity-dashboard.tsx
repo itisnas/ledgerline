@@ -28,6 +28,7 @@ import { SubAccountsCard } from './sub-accounts-card'
 /** How an entity's type reads under its name (canvas EntityDash: "Private limited company"). */
 const TYPE_LABEL: Record<EntityType, string> = {
   Company: 'Private limited company',
+  'Sole trader': 'Sole trader',
   'Sub-account': 'Sub-account',
   Fintech: 'Fintech',
   Fund: 'Fund',

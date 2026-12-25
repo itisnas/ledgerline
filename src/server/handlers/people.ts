@@ -1,4 +1,4 @@
-import { endpoints, type Application, type PersonDetails } from '@/contract'
+import { endpoints, type Application, type BusinessKind, type PersonDetails } from '@/contract'
 import {
   canRemove,
   newPerson,
@@ -17,8 +17,8 @@ import { demoSettings } from '../store/demo'
 import { withEditable } from '../guards'
 
 /** A 422 naming each detail to fix, or undefined when the details are fine. */
-function invalid(details: PersonDetails) {
-  const problems = personProblems(details)
+function invalid(details: PersonDetails, business: BusinessKind | undefined) {
+  const problems = personProblems(details, business)
   if (problems.length === 0) return undefined
 
   return invalidFields('Some details need fixing', problems)
@@ -63,12 +63,14 @@ function sendLink(id: string, person: TrackedPerson) {
   return typeof sent === 'string' ? problem(409, REFUSED[sent]) : savePeople(id, replacing(sent))
 }
 
-/** Runs `then` with the application and the person, or answers with why it can't. */
-function withPerson(id: string, personId: string, then: (person: TrackedPerson) => Response | Application) {
+type PersonAction = (person: TrackedPerson, application: StoredApplication) => Response | Application
+
+/** Runs `then` with the person and their application, or answers with why it can't. */
+function withPerson(id: string, personId: string, then: PersonAction) {
   return withEditable(id, (application) => {
     const person = personOn(application, personId)
 
-    return person instanceof Response ? person : then(person)
+    return person instanceof Response ? person : then(person, application)
   })
 }
 
@@ -76,13 +78,20 @@ export const peopleHandlers = [
   routeWithBody(endpoints.addPerson, async (details, { id }) => {
     await latency()
 
-    return withEditable(id, () => invalid(details) ?? addPerson(id, details))
+    return withEditable(
+      id,
+      (application) => invalid(details, application.entityType.business) ?? addPerson(id, details),
+    )
   }),
 
   routeWithBody(endpoints.updatePerson, async (details, { id, personId }) => {
     await latency()
 
-    return withPerson(id, personId, (person) => invalid(details) ?? updatePerson(id, person, details))
+    return withPerson(
+      id,
+      personId,
+      (person, application) => invalid(details, application.entityType.business) ?? updatePerson(id, person, details),
+    )
   }),
 
   route(endpoints.removePerson, async ({ id, personId }) => {

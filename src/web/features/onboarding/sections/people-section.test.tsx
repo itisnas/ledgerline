@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -173,6 +173,41 @@ describe('People', () => {
 
     // Assert
     expect(within(drawer()).getByRole('spinbutton', { name: 'Ownership (%)' })).toBeDefined()
+  })
+
+  it('offers a sole trader the roles a sole trader has: proprietor and signatory', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
+    await openSection()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Add person' }))
+
+    // Assert
+    const roles = within(within(drawer()).getByRole('group', { name: 'Their role at Mu Trading' }))
+    expect(roles.getAllByRole('checkbox')).toEqual([
+      roles.getByRole('checkbox', { name: 'Proprietor' }),
+      roles.getByRole('checkbox', { name: 'Signatory' }),
+    ])
+  })
+
+  it('editing someone on what is now a sole trader keeps only the roles a sole trader has', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
+    await openSection()
+    await openMenuItem('Amara Kowalski', 'Edit')
+
+    // Act
+    await userEvent.click(within(drawer()).getByRole('button', { name: 'Save changes' }))
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const amara = within(card('Amara Kowalski'))
+    expect(amara.getByText('Signatory')).toBeDefined()
+    expect(amara.queryByText('Director')).toBeNull()
+    expect(amara.queryByText('Owner')).toBeNull()
   })
 
   it('says what to fix when the drawer is saved empty, starting with the roles', async () => {

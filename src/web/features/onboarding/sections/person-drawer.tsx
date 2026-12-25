@@ -2,9 +2,9 @@ import { Info } from 'lucide-react'
 import { useStore } from '@tanstack/react-form'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
-import { endpoints, PersonRole, type Application, type ApplicationPerson, type PersonDetails } from '@/contract'
+import { endpoints, type Application, type ApplicationPerson, type PersonDetails, type PersonRole } from '@/contract'
 import type { FieldProblem } from '@/domain/field-problem'
-import { applicablePerson, personName, personProblems, type PersonField } from '@/domain/onboarding/people'
+import { applicablePerson, personName, personProblems, rolesFor, type PersonField } from '@/domain/onboarding/people'
 import { Button } from '@/web/components/button'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
@@ -52,17 +52,20 @@ function focusFirst(problems: FieldProblem<PersonField>[]) {
 
 const ROLE_LABEL: Record<PersonRole, string> = {
   Director: 'Director',
+  Proprietor: 'Proprietor',
+  Partner: 'Partner',
   Owner: 'Owner (25% or more)',
   Signatory: 'Signatory',
 }
 
-/** The person's roles. */
-function RoleChoice({ entityName }: { entityName: string }) {
+type RoleChoiceProps = { entityName: string; roles: PersonRole[] }
+
+/** The person's roles, from those the business has. */
+function RoleChoice({ entityName, roles }: RoleChoiceProps) {
   const { value, onChange, error } = useBoundField<PersonRole[]>()
   const id = fieldId('roles')
-  // In the contract's order, so unticking and ticking again leaves the roles as they were.
-  const toggle = (role: PersonRole, on: boolean) =>
-    onChange(PersonRole.options.filter((r) => (r === role ? on : value.includes(r))))
+  // In the offered order, so unticking and ticking again leaves the roles as they were.
+  const toggle = (role: PersonRole, on: boolean) => onChange(roles.filter((r) => (r === role ? on : value.includes(r))))
 
   return (
     <fieldset
@@ -73,7 +76,7 @@ function RoleChoice({ entityName }: { entityName: string }) {
     >
       <legend className="mb-1.5 text-table font-medium">Their role at {entityName}</legend>
       <div className="flex flex-wrap gap-4">
-        {PersonRole.options.map((role) => (
+        {roles.map((role) => (
           <label key={role} className="flex items-center gap-2 text-table">
             <Checkbox checked={value.includes(role)} onCheckedChange={(on) => toggle(role, on)} />
             {ROLE_LABEL[role]}
@@ -87,16 +90,24 @@ function RoleChoice({ entityName }: { entityName: string }) {
 
 type PersonFormProps = { application: Application; person: ApplicationPerson | undefined; onClose: () => void }
 
-/** What the details still need, by the rule the server runs too. */
-const personErrors = ({ value }: { value: PersonDetails }) => errorsByField(personProblems(applicablePerson(value)))
+/** Their details as the drawer opens them: without a role the business no longer has, which goes when they're saved. */
+function startingDetails(person: ApplicationPerson | undefined, roles: PersonRole[]): PersonDetails {
+  if (!person) return NEW_PERSON
+
+  return { ...person, roles: person.roles.filter((role) => roles.includes(role)) }
+}
 
 function PersonForm({ application, person, onClose }: PersonFormProps) {
   const save = useSavePerson(application, person)
+  const { business } = application.entityType
+  const roles = rolesFor(business)
+  // What the details still need, by the rule the server runs too.
+  const problemsOf = (value: PersonDetails) => personProblems(applicablePerson(value), business)
   const form = useAppForm({
-    defaultValues: person ?? NEW_PERSON,
+    defaultValues: startingDetails(person, roles),
     validationLogic: VALIDATE_AFTER_SUBMIT,
-    validators: { onDynamic: personErrors },
-    onSubmitInvalid: ({ value }) => focusFirst(personProblems(applicablePerson(value))),
+    validators: { onDynamic: ({ value }) => errorsByField(problemsOf(value)) },
+    onSubmitInvalid: ({ value }) => focusFirst(problemsOf(value)),
     onSubmit: ({ value }) =>
       save.mutateAsync(value).then(onClose, () => {
         toast.error('We couldn’t save their details. Try again.')
@@ -111,7 +122,9 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
           <SheetTitle>{person ? `Edit ${personName(person)}` : 'Add person'}</SheetTitle>
         </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-          <form.AppField name="roles">{() => <RoleChoice entityName={application.entityName} />}</form.AppField>
+          <form.AppField name="roles">
+            {() => <RoleChoice entityName={application.entityName} roles={roles} />}
+          </form.AppField>
           {isOwner && (
             <form.AppField name="ownership">
               {(field) => (
