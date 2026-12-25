@@ -21,6 +21,11 @@ export type DataColumn<Row> = {
   headerHidden?: boolean
   /** In px. Left out on the one column that takes the width the others leave. */
   width?: number
+  /**
+   * Classes for the column's header and cells, read against the table's own width: a container query
+   * (`@max-[1240px]:hidden`) hides the column when the card is too narrow for it, so the rest show whole.
+   */
+  className?: string
   /** Given, the column sorts by this value and its header becomes a sort button. */
   sortBy?: (row: Row) => string | number
   /** Sorts high to low on its first press, e.g. the oldest or riskiest first. */
@@ -86,7 +91,7 @@ function HeadCell<Row extends object>({ column, sort }: { column: DataColumn<Row
   return (
     <TableHead
       style={{ width: column.width }}
-      className="px-2.5 first:ps-2.5"
+      className={cn('px-2.5 first:ps-2.5', column.className)}
       aria-sort={sorted ? ARIA_SORT[sorted] : undefined}
     >
       {sort.getCanSort() ? (
@@ -127,30 +132,37 @@ export function DataTable<Row extends object>({
   const shown = page ? sorted.slice(page.index * page.size, (page.index + 1) * page.size) : sorted
 
   return (
-    <Table aria-label={label} className="table-fixed" style={{ minWidth }}>
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          {/* The library's columns are made from `columns`, one each and in order. */}
-          {table.getAllLeafColumns().map((sort, index) => (
-            <HeadCell key={sort.id} column={columns[index]} sort={sort} />
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {shown.map((row) => (
-          <TableRow key={row.id}>
-            {columns.map((column) => (
-              <TableCell
-                key={column.id}
-                // The flexible column may wrap onto two lines; the fixed ones stay one line high.
-                className={cn('h-9 overflow-hidden px-2.5 py-0 first:ps-2.5', !column.width && 'py-2')}
-              >
-                {column.cell(row.original)}
-              </TableCell>
+    // The container its columns' queries read: the card's width, whatever the window and the shell around it.
+    <div className="@container">
+      <Table aria-label={label} className="table-fixed" style={{ minWidth }}>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {/* The library's columns are made from `columns`, one each and in order. */}
+            {table.getAllLeafColumns().map((sort, index) => (
+              <HeadCell key={sort.id} column={columns[index]} sort={sort} />
             ))}
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {shown.map((row) => (
+            <TableRow key={row.id}>
+              {columns.map((column) => (
+                <TableCell
+                  key={column.id}
+                  // The flexible column may wrap onto two lines; the fixed ones stay one line high.
+                  className={cn(
+                    'h-9 overflow-hidden px-2.5 py-0 first:ps-2.5',
+                    !column.width && 'py-2',
+                    column.className,
+                  )}
+                >
+                  {column.cell(row.original)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   )
 }

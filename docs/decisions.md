@@ -570,6 +570,38 @@ Decided 21/12/26:
   dark, one Tab reaches the skip link, Enter lands in the page and the next Tab is its first control ("New trade");
   in light, the select's ring. Tab order doesn't depend on the theme.
 
+## Fix: layout from 1024 to 1440px (#143)
+
+- **Columns give way by their card's width, not the window's.** The canvas's `hide-lg` and `hide-md` hide columns
+  under 1360px and 1100px windows, but no queue, dashboard or audit board uses them, and window breakpoints miss the
+  widths in between: the queue's 1280 set of columns needs a 1216px window, so it would still have overflowed from
+  1100 to 1216. A table's columns now hide by a container query on the table itself, at the width the columns shown
+  with them need, so the order the user chose holds at every width and whatever the shell around the page.
+  `DataColumn.className` carries the query to the column's header and cells.
+- **What gives way, in order** (chosen by the user; the canvas doesn't say):
+  - Compliance queue: Type under 1240px, then Country and Submitted under 1068px. Under 908px (a 1024px window),
+    Application ID goes, Assignee shows only the avatar, and "Changed since review" reads "Changed". Screen readers
+    still hear the name and the whole tag. Without the shorter tag, the name had 144px for a 172px tag.
+  - Audit log: Application under 900px. My reviews: Type under 900px. Recently resubmitted: the date under 768px.
+  - Account ledger: Reference under 792px, as the canvas's Transactions drops it at 1024. Its fixed columns shrank to
+    their content (Date 144, Type 128, Reference 144 and truncating, Amount 176) from 180–224px each. It had
+    overflowed by 28px at 1280.
+- **Dashboards stack under 1280px.** The global dashboard's Role hides when its card is under 760px, what every
+  column and the name's 160px need. Role was meant to show at 1440, as on the canvas, but the app's content is about
+  20px narrower than the canvas's, and with Linux fonts the table overflowed its 743px card by 12px, so the user chose
+  the card's width over a smaller name. Under 1280px Recent activity moves under the entities table, and the stat cards go two by two,
+  so the Action required badge fits. Without Role, the content-sized table needs about 628px, which its two-thirds
+  column reaches only from a 1266px window (the user first chose 1100, which left 1100–1266 overflowing). The entity
+  dashboard's recent payments and trades stack under 1280px too: side by side, the "Last updated" line wraps below a
+  1260px window.
+- **Checked** in `e2e/layout/widths.spec.ts` at 1024, 1280 and 1440: each must-show column header and the whole
+  header row are in view, the lists' rows are whole, the payee and every recent row fit. A throwaway sweep from 1024 to
+  1600px in 20px steps found nothing overflowing on any of the six pages. Both themes pass, on macOS and in the Linux
+  Playwright image.
+- **Left:** the entities table still sizes its columns to their content rather than having fixed widths and one
+  flexible column. Moving it to `DataTable` (with its expandable child rows and its collapse-to-filter) is its own
+  change. Keyboard reach of the scroll areas is #142's.
+
 ## Fix: compliance evidence — liveness, ID expiry, dated documents, every person (#138)
 
 - **A document carries the date on it** (`datedOn`), the one a reviewer judges "under 3 months old" by (user

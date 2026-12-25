@@ -80,7 +80,8 @@ export function StatCards({ filter, onFilter }: StatCardsProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (
-    <div className="grid grid-cols-4 gap-4">
+    // Two by two under 1280px, where four in a row would leave the Action required badge no room.
+    <div className="grid grid-cols-4 gap-4 max-xl:grid-cols-2">
       {CARDS.map((card) => (
         <Panel
           key={card.filter}

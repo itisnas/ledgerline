@@ -743,10 +743,11 @@
     Every column but Name fits its content on one line. Name has the canvas's 29%, truncating
     within it (max-w-0 lets it truncate), and never less than 160px (min-w-40 wins over max-w-0),
     so wider fonts or narrow windows can't squeeze it to nothing. When the columns still don't
-    fit, the table scrolls sideways in its card, focusable so the keyboard can scroll it too.
+    fit, the table scrolls sideways in its card, focusable so the keyboard can scroll it too. It is the container
+    Role's query reads, so Role gives way by the card's width.
   */
   .entities-scroll {
-    @apply overflow-x-auto rounded-b-[inherit] outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
+    @apply @container overflow-x-auto rounded-b-[inherit] outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
   }
   .entities-table {
     @apply w-full border-separate border-spacing-0 text-table;

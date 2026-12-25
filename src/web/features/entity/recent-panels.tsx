@@ -188,7 +188,8 @@ type RecentPanelsProps = {
 /** Recent payments and recent trades, side by side, each streaming in on its own (canvas EntityDash). */
 export function RecentPanels({ entityId, entity, loading = false }: RecentPanelsProps) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    // One above the other under 1280px, where side by side a row's payee and its "Last updated" line no longer fit.
+    <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
       <RecentCard
         title="Recent payments"
         id="recent-payments"

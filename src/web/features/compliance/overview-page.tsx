@@ -231,21 +231,29 @@ function CaseTime({ item }: { item: QueueItem }) {
   return <SlaClock days={timeInQueue(item)} />
 }
 
-/** A list as wide as its columns need: narrower panels scroll it sideways rather than clip a column. */
+/**
+ * A list as wide as its columns need: narrower panels scroll it sideways rather than clip a column. It is the
+ * container its columns' queries read, so a column gives way by the card's width, whatever the window's.
+ */
 function ScrollList({ minWidth, children }: { minWidth: string; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="@container overflow-x-auto">
       <div className={minWidth}>{children}</div>
     </div>
   )
 }
 
-function ListHead({ grid, columns }: { grid: string; columns: string[] }) {
+/** A list's column name, and the class that hides it with its column when the card is too narrow. */
+type ListColumn = { name: string; className?: string }
+
+function ListHead({ grid, columns }: { grid: string; columns: ListColumn[] }) {
   return (
     <div aria-hidden="true" className={cn('list-head', grid)}>
       <span />
       {columns.map((column) => (
-        <span key={column}>{column}</span>
+        <span key={column.name} className={column.className}>
+          {column.name}
+        </span>
       ))}
     </div>
   )
@@ -293,7 +301,10 @@ function ListSkeleton({ grid }: { grid: string }) {
   )
 }
 
-const MY_GRID = 'grid-cols-[32px_minmax(0,1fr)_200px_104px_168px_150px]'
+// Every column and a 134px name need 900px; a narrower card lets Type go, and the rest need 684px.
+const MY_GRID =
+  'grid-cols-[32px_minmax(0,1fr)_200px_104px_168px_150px] @max-[900px]:grid-cols-[32px_minmax(0,1fr)_104px_168px_150px]'
+const MY_TYPE_HIDDEN = '@max-[900px]:hidden'
 const MY_HEADING = 'my-reviews'
 
 function MyReviewsList() {
@@ -303,14 +314,23 @@ function MyReviewsList() {
   if (!mine.length) return <PanelEmpty title="Nothing is assigned to you." />
 
   return (
-    <ScrollList minWidth="min-w-225">
-      <ListHead grid={MY_GRID} columns={['Application', 'Type', 'Risk', 'Time in queue', 'Status']} />
+    <ScrollList minWidth="min-w-171">
+      <ListHead
+        grid={MY_GRID}
+        columns={[
+          { name: 'Application' },
+          { name: 'Type', className: MY_TYPE_HIDDEN },
+          { name: 'Risk' },
+          { name: 'Time in queue' },
+          { name: 'Status' },
+        ]}
+      />
       <ul aria-label="My reviews">
         {mine.map((item) => (
           <li key={item.id} className={cn('list-row', MY_GRID)}>
             <CaseTile name={item.entityName} />
             <CaseName item={item} />
-            <span className="truncate text-table">{item.kind}</span>
+            <span className={cn('truncate text-table', MY_TYPE_HIDDEN)}>{item.kind}</span>
             <span>
               <RiskBadge risk={item.risk} />
             </span>
@@ -350,7 +370,10 @@ function MyReviews() {
   )
 }
 
-const RESUBMITTED_GRID = 'grid-cols-[32px_minmax(0,1fr)_200px_150px_168px]'
+// Every column and a 122px name need 768px; a narrower card lets the date go, and the rest need 552px.
+const RESUBMITTED_GRID =
+  'grid-cols-[32px_minmax(0,1fr)_200px_150px_168px] @max-[768px]:grid-cols-[32px_minmax(0,1fr)_150px_168px]'
+const RESUBMITTED_DATE_HIDDEN = '@max-[768px]:hidden'
 const RESUBMITTED_HEADING = 'resubmitted'
 
 function ResubmittedList() {
@@ -360,14 +383,24 @@ function ResubmittedList() {
   if (!cases.length) return <PanelEmpty title="No application has come back from its client." />
 
   return (
-    <ScrollList minWidth="min-w-192">
-      <ListHead grid={RESUBMITTED_GRID} columns={['Application', 'Resubmitted', 'Changes', 'Reviewer']} />
+    <ScrollList minWidth="min-w-138">
+      <ListHead
+        grid={RESUBMITTED_GRID}
+        columns={[
+          { name: 'Application' },
+          { name: 'Resubmitted', className: RESUBMITTED_DATE_HIDDEN },
+          { name: 'Changes' },
+          { name: 'Reviewer' },
+        ]}
+      />
       <ul aria-label="Recently resubmitted">
         {cases.map((item) => (
           <li key={item.id} className={cn('list-row', RESUBMITTED_GRID)}>
             <CaseTile name={item.entityName} />
             <CaseName item={item} />
-            <span className="truncate text-table">{item.resubmittedAt && formatDateTime(item.resubmittedAt)}</span>
+            <span className={cn('truncate text-table', RESUBMITTED_DATE_HIDDEN)}>
+              {item.resubmittedAt && formatDateTime(item.resubmittedAt)}
+            </span>
             <span>
               <ToneBadge tone="info">{fieldsChanged(item.changedFields)}</ToneBadge>
             </span>

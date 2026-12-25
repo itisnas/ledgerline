@@ -1,0 +1,123 @@
+import { expect, test, type Locator } from '@playwright/test'
+import { openConsole } from '../support/steps.ts'
+import { VENDORS } from '@/server/seeds/account-ids'
+import { ACME } from '@/server/seeds/entity-ids'
+
+// The spec's desktop range: roomy from 1360px, compact at 1280px, usable down to 1024px. The window is tall, so only
+// its width can push anything out of view.
+const WIDTHS = [1440, 1280, 1024]
+const HEIGHT = 2000
+
+/** Drawn whole: not scrolled out of its card, and not past the window's edge. */
+const expectWhole = (locator: Locator) => expect(locator).toBeInViewport({ ratio: 1 })
+
+/** What a box holds fits inside it: no text cut off with an ellipsis, and nothing spilling past its edges. */
+async function expectFits(locator: Locator) {
+  const spill = await locator.evaluate((box) => [
+    box.scrollWidth - box.clientWidth,
+    box.scrollHeight - box.clientHeight,
+  ])
+  expect(spill, `${locator} spills`).toEqual([0, 0])
+}
+
+/** The header row is drawn whole, so no column is off-screen, and each named column is there, its name not cut. */
+async function expectColumns(table: Locator, names: string[]) {
+  await expectWhole(table.getByRole('row').first())
+  for (const name of names) {
+    const header = table.getByRole('columnheader', { name, exact: true })
+    await expectWhole(header)
+    await expectFits(header)
+  }
+}
+
+/** `names` when the window is at least `min` wide: a narrower card hides those columns, so the rest show whole. */
+const shownFrom = (width: number, min: number, names: string[]) => (width >= min ? names : [])
+
+async function expectEveryRowWhole(list: Locator) {
+  await expect(list.getByRole('listitem').first()).toBeVisible()
+  for (const row of await list.getByRole('listitem').all()) await expectWhole(row)
+}
+
+for (const width of WIDTHS) {
+  test.describe(`at ${width}px`, () => {
+    test.use({ viewport: { width, height: HEIGHT } })
+
+    test('the global dashboard shows its stat cards and entity columns whole', async ({ page }) => {
+      // Act
+      await page.goto('/')
+
+      // Assert
+      const table = page.getByRole('table', { name: 'Your entities' })
+      await expectColumns(table, ['Name', 'Type', 'Status', 'Onboarding', 'Updated'])
+      await expectFits(page.getByRole('region', { name: 'Action required', exact: true }))
+    })
+
+    test('an entity’s recent payments and trades show every row whole', async ({ page }) => {
+      // Act
+      await page.goto(`/entities/${ACME}`)
+
+      // Assert
+      const payments = page.getByRole('list', { name: 'Recent payments' })
+      await expect(payments).toBeVisible()
+      await expectFits(payments.getByText('Marlow & Finch LLP'))
+      for (const list of [payments, page.getByRole('list', { name: 'Recent trades' })]) {
+        for (const row of await list.getByRole('listitem').all()) await expectFits(row)
+      }
+    })
+
+    test('an account’s ledger shows its columns whole', async ({ page }) => {
+      // Act
+      await page.goto(`/entities/${ACME}/accounts/${VENDORS}`)
+
+      // Assert
+      const table = page.getByRole('table', { name: 'Transactions in Vendors' })
+      await expectColumns(table, ['Date', 'Description', 'Type', 'Amount', ...shownFrom(width, 1280, ['Reference'])])
+    })
+
+    test.describe('in the compliance console', () => {
+      test('the overview shows every row of its lists whole', async ({ page }) => {
+        // Arrange
+        await openConsole(page)
+
+        // Act
+        await page.goto('/compliance')
+
+        // Assert
+        await expectEveryRowWhole(page.getByRole('list', { name: 'My reviews' }))
+        await expectEveryRowWhole(page.getByRole('list', { name: 'Recently resubmitted' }))
+      })
+
+      test('the queue shows the columns a reviewer works from', async ({ page }) => {
+        // Arrange
+        await openConsole(page)
+
+        // Act
+        await page.goto('/compliance/applications')
+
+        // Assert
+        await expectColumns(page.getByRole('table', { name: 'All in review' }), [
+          'Entity name',
+          'Risk',
+          'Time in queue',
+          'Assignee',
+          'Status',
+          'Actions',
+          ...shownFrom(width, 1280, ['Application ID']),
+          ...shownFrom(width, 1440, ['Country', 'Submitted']),
+        ])
+      })
+
+      test('the audit log shows its columns whole', async ({ page }) => {
+        // Arrange
+        await openConsole(page)
+
+        // Act
+        await page.goto('/compliance/audit')
+
+        // Assert
+        const table = page.getByRole('table', { name: 'Audit log' })
+        await expectColumns(table, ['When', 'Who', 'Action', 'Detail', ...shownFrom(width, 1280, ['Application'])])
+      })
+    })
+  })
+}

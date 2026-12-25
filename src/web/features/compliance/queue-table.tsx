@@ -6,11 +6,24 @@ import { RiskBadge, StatusBadge, ToneBadge } from '@/web/components/badges'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { Flag } from '@/web/components/flag'
 import { formatDate } from '@/web/lib/format'
+import { cn } from '@/web/lib/utils'
 import { CaseActions } from './case-actions'
 import { STATUS_LABEL } from './queue-copy'
 import { NOBODY } from './queue-search'
 import { ReviewerAvatar } from './reviewer-avatar'
 import { SlaClock } from './sla-clock'
+
+/*
+ * The card's widths at which columns give way, in the order the design chose (docs/decisions.md). Every column and
+ * the name's 180px need 1240px; without Type, 1068px; without Country and Submitted too, 908px. Narrower than that,
+ * Application ID goes, Assignee shows only the avatar and the name's tag shortens, so the rest fit down to 1024px.
+ * Tailwind reads a class only when it is written out whole, so each is spelled in full.
+ */
+const TYPE_HIDDEN = '@max-[1240px]:hidden'
+const COUNTRY_AND_SUBMITTED_HIDDEN = '@max-[1068px]:hidden'
+const ID_HIDDEN = '@max-[908px]:hidden'
+/** Still read by screen readers once the narrowest card hides it. */
+const NARROWEST_SPOKEN = '@max-[908px]:sr-only'
 
 /** The reviewer and their avatar, or Unassigned. */
 function Assignee({ reviewer, you }: { reviewer: string | undefined; you: string }) {
@@ -19,7 +32,7 @@ function Assignee({ reviewer, you }: { reviewer: string | undefined; you: string
   return (
     <span className="flex items-center gap-1.5">
       <ReviewerAvatar reviewer={reviewer} you={you} />
-      <span className="truncate">{reviewer}</span>
+      <span className={cn('truncate', NARROWEST_SPOKEN)}>{reviewer}</span>
     </span>
   )
 }
@@ -41,7 +54,11 @@ function Name({ item }: { item: QueueItem }) {
   return (
     <span className="flex flex-col items-start gap-1">
       <span className="max-w-full truncate font-medium">{item.entityName}</span>
-      {item.changedFields > 0 && <ToneBadge tone="info">Changed since review</ToneBadge>}
+      {item.changedFields > 0 && (
+        <ToneBadge tone="info">
+          Changed<span className={NARROWEST_SPOKEN}> since review</span>
+        </ToneBadge>
+      )}
     </span>
   )
 }
@@ -55,12 +72,19 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     id: 'reference',
     header: 'Application ID',
     width: 132,
+    className: ID_HIDDEN,
     sortBy: (item) => item.reference,
     cell: (item) => <span className="font-mono text-primary-text">{item.reference}</span>,
   },
   { id: 'entityName', header: 'Entity name', sortBy: (item) => item.entityName, cell: (item) => <Name item={item} /> },
-  { id: 'kind', header: 'Type', width: 172, cell: (item) => item.kind },
-  { id: 'country', header: 'Country', width: 64, cell: (item) => <CountryCell country={item.country} /> },
+  { id: 'kind', header: 'Type', width: 172, className: TYPE_HIDDEN, cell: (item) => item.kind },
+  {
+    id: 'country',
+    header: 'Country',
+    width: 64,
+    className: COUNTRY_AND_SUBMITTED_HIDDEN,
+    cell: (item) => <CountryCell country={item.country} />,
+  },
   {
     id: 'risk',
     header: 'Risk',
@@ -73,6 +97,7 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     id: 'submittedAt',
     header: 'Submitted',
     width: 96,
+    className: COUNTRY_AND_SUBMITTED_HIDDEN,
     sortBy: (item) => item.submittedAt,
     cell: (item) => formatDate(item.submittedAt),
   },
@@ -88,6 +113,8 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     id: 'assignee',
     header: 'Assignee',
     width: 124,
+    // Down to its header and sort icon once only the avatar shows; DataTable sets the width inline, so this must win.
+    className: '@max-[908px]:w-25!',
     sortBy: (item) => item.reviewer ?? '',
     cell: (item) => <Assignee reviewer={item.reviewer} you={me.name} />,
   },
@@ -112,14 +139,14 @@ export function QueueTable({ items, label, me }: { items: QueueItem[]; label: st
   const columns = useMemo(() => columnsFor(me), [me])
 
   return (
-    // The fixed columns and the name's "Changed since review" tag need 1240px; a narrower panel scrolls the table
-    // sideways rather than clip a cell.
+    // The narrowest set of columns and a 120px name need 692px; a narrower card scrolls the table sideways rather
+    // than clip a cell.
     <DataTable
       label={label}
       rows={items}
       columns={columns}
       initialSort={{ column: 'age', descending: true }}
-      minWidth={1240}
+      minWidth={692}
     />
   )
 }
