@@ -1,6 +1,7 @@
 import { OverrideRiskRequest, RiskRating, type CaseFile, type Me, type RiskFactor } from '@/contract'
 import { overrideRefusal, whatResolvingWouldDo } from '@/domain/compliance/risk'
 import { Button } from '@/web/components/button'
+import { Refused } from '@/web/components/access'
 import { RiskBadge } from '@/web/components/badges'
 import { useBoundField } from '@/web/components/form-context'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
@@ -73,7 +74,7 @@ type RiskPanelProps = { file: CaseFile; me: Me }
 export function RiskPanel({ file, me }: RiskPanelProps) {
   const [overriding, override] = useToggle()
   const { risk } = file
-  const canOverride = me.title !== undefined && !overrideRefusal(me.title, file.application)
+  const refusal = me.title === undefined ? 'not a lead' : overrideRefusal(me.title, file.application, file.approvals)
   const resolvingExplained = whatResolvingWouldDo(file.application, file.screening)
 
   return (
@@ -86,10 +87,17 @@ export function RiskPanel({ file, me }: RiskPanelProps) {
             <RiskBadge risk={risk.automatic} />
             <span className="text-table text-ink-muted">{`Score ${risk.score} of 100`}</span>
           </span>
-          {canOverride && (
+          {!refusal && (
             <Button variant="secondary" size="sm" aria-expanded={overriding} onClick={override.toggle}>
               Override rating…
             </Button>
+          )}
+          {refusal === 'has an approval' && (
+            <Refused reason="The rating can’t change once the case has an approval.">
+              <Button variant="secondary" size="sm">
+                Override rating…
+              </Button>
+            </Refused>
           )}
         </div>
         <table aria-label="Risk factors" className="w-full text-table">

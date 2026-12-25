@@ -24,7 +24,7 @@ const REFUSED: Record<ApprovalRefusal, string> = {
   'sent back': 'Waiting on the client.',
   'not ready': 'Verify every section and resolve every hit first.',
   'not yours': 'Only the case’s reviewer can approve it.',
-  'not a lead': 'A compliance lead gives the second approval.',
+  'no lead': 'One of the two approvals must come from a compliance lead.',
   'approved already': 'Someone else must give the second approval.',
 }
 

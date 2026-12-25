@@ -86,9 +86,16 @@ describe('approvalGaps', () => {
 })
 
 const READY = { sections: 0, hits: 0, sanctionsMatch: false }
-const NADIA: Approver = { name: 'Nadia Karim', title: 'Compliance analyst' }
-const OWEN: Approver = { name: 'Owen Price', title: 'Compliance lead' }
-const FIRST: Approval = { by: 'Nadia Karim', note: 'All checked.', at: '2026-12-15T10:00:00Z' }
+const NADIA: Approver = { name: 'Nadia Karim', title: 'Compliance lead' }
+const OWEN: Approver = { name: 'Owen Price', title: 'Compliance analyst' }
+const PRIYA: Approver = { name: 'Priya Shah', title: 'Compliance analyst' }
+
+const firstBy = ({ name, title }: Approver): Approval => ({
+  by: name,
+  title,
+  note: 'All checked.',
+  at: '2026-12-15T10:00:00Z',
+})
 
 describe('approvalRefusal', () => {
   it('lets the case’s reviewer approve once nothing is left', () => {
@@ -129,15 +136,17 @@ describe('approvalRefusal', () => {
     expect(decided).toBe('decided')
   })
 
-  it('gives the second approval to a lead who didn’t give the first: the four-eyes rule', () => {
+  it('gives the second approval to someone else, so long as one of the two is a lead: the four-eyes rule', () => {
     // Act
-    const lead = approvalRefusal(CASE, OWEN, READY, [FIRST])
-    const analyst = approvalRefusal(CASE, { name: 'Priya Shah', title: 'Compliance analyst' }, READY, [FIRST])
-    const same = approvalRefusal(CASE, { ...NADIA, title: 'Compliance lead' }, READY, [FIRST])
+    const analystAfterLead = approvalRefusal(CASE, OWEN, READY, [firstBy(NADIA)])
+    const leadAfterAnalyst = approvalRefusal(CASE, NADIA, READY, [firstBy(OWEN)])
+    const analystAfterAnalyst = approvalRefusal(CASE, PRIYA, READY, [firstBy(OWEN)])
+    const same = approvalRefusal(CASE, NADIA, READY, [firstBy(NADIA)])
 
     // Assert
-    expect(lead).toBeUndefined()
-    expect(analyst).toBe('not a lead')
+    expect(analystAfterLead).toBeUndefined()
+    expect(leadAfterAnalyst).toBeUndefined()
+    expect(analystAfterAnalyst).toBe('no lead')
     expect(same).toBe('approved already')
   })
 })

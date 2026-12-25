@@ -30,6 +30,9 @@ const getQueue = () => apiClient.get(endpoints.complianceQueue)
 
 const claim = (id: string) => apiClient.send(endpoints.claimApplication, undefined, { params: { id } })
 
+const approve = (id: string, note = 'Everything checks out.') =>
+  apiClient.send(endpoints.approveApplication, { note }, { params: { id } })
+
 const assign = (id: string, reviewer: string) =>
   apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id } })
 
@@ -519,6 +522,21 @@ describe('POST /compliance/applications/:id/risk-override', () => {
     expect(status).toBe(403)
   })
 
+  it('refuses with 409 once the case has an approval: it would change how many it needs', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.owen)
+    await claim('sigma')
+    await finishReview('sigma')
+    await approve('sigma')
+
+    // Act
+    await signInAs(DEMO_EMAIL.nadia)
+    const status = await failure(overrideRisk('sigma', { rating: 'Low', reason: 'Volumes are smaller than declared.' }))
+
+    // Assert
+    expect(status).toBe(409)
+  })
+
   it('refuses a decided case with 409', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
@@ -698,9 +716,6 @@ describe('a resubmitted application', () => {
   })
 })
 
-const approve = (id: string, note = 'Everything checks out.') =>
-  apiClient.send(endpoints.approveApplication, { note }, { params: { id } })
-
 const reject = (id: string, body: RejectRequest) =>
   apiClient.send(endpoints.rejectApplication, body, { params: { id } })
 
@@ -759,6 +774,21 @@ describe('POST /compliance/applications/:id/approve', () => {
     expect(first.item.status).toBe('In review')
     expect(first.approvals).toMatchObject([{ by: 'Owen Price', note: 'Licence and volumes verified.' }])
     expect(again).toBe(403)
+    expect(second.item).toMatchObject({ status: 'Approved', risk: 'High' })
+  })
+
+  it('lets an analyst give the second approval when a lead gave the first: one of the two is a lead', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await claim('sigma')
+    await finishReview('sigma')
+    await approve('sigma', 'Licence and volumes verified.')
+
+    // Act
+    await signInAs(DEMO_EMAIL.owen)
+    const second = await approve('sigma', 'Agree with Nadia.')
+
+    // Assert
     expect(second.item).toMatchObject({ status: 'Approved', risk: 'High' })
   })
 })

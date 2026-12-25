@@ -32,7 +32,7 @@ import { anchoredToToday } from '../seeds/today'
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-const DB_VERSION = 25
+export const DB_VERSION = 26
 
 export type StoredResponse = { status: number; body: unknown }
 

@@ -46,11 +46,14 @@ export function approverOf({ name, title }: { name: string; title?: StaffTitle }
   return { name, title }
 }
 
-export type ApprovalRefusal = 'decided' | 'sent back' | 'not ready' | 'not yours' | 'not a lead' | 'approved already'
+/** A High risk case's second approval needs a lead only when an analyst gave the first: one of the two is a lead. */
+export const secondNeedsALead = (approvals: Approval[]) => !approvals.some(({ title }) => isLead(title))
+
+export type ApprovalRefusal = 'decided' | 'sent back' | 'not ready' | 'not yours' | 'no lead' | 'approved already'
 
 /**
- * The case's reviewer gives the first approval, once nothing is left. A High risk case's second comes from a lead who
- * didn't give the first.
+ * The case's reviewer gives the first approval, once nothing is left. A High risk case's second comes from someone
+ * else, and one of the two is a lead: a lead reviewing their own case gets the second from an analyst.
  */
 export function approvalRefusal(
   application: Application,
@@ -62,8 +65,8 @@ export function approvalRefusal(
   if (application.status === 'More information needed') return 'sent back'
   if (!isReady(gaps)) return 'not ready'
   if (!approvals.length) return application.reviewer === approver.name ? undefined : 'not yours'
-  if (!isLead(approver.title)) return 'not a lead'
   if (approvals.some((approval) => approval.by === approver.name)) return 'approved already'
+  if (secondNeedsALead(approvals) && !isLead(approver.title)) return 'no lead'
 
   return undefined
 }

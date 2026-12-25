@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ApiError, apiClient } from '@/web/api/client'
 import { retryDelay, shouldRetry } from '@/web/api/query-client'
 import { DEMO_EMAIL, endpoints, type DemoHealthUpdate, type DemoSettingsUpdate, type Endpoint } from '@/contract'
-import { DB_KEY, read, reloadFromStorage, reset, write } from './store/db'
+import { DB_KEY, DB_VERSION, read, reloadFromStorage, reset, write } from './store/db'
 import { handlers } from './handlers'
 import { serviceOf } from './health'
 import { api, idempotent } from './http'
@@ -123,7 +123,7 @@ describe('mock database', () => {
 
   it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
     // Arrange: a database saved before some fields existed.
-    localStorage.setItem(DB_KEY, JSON.stringify({ version: 25, sessionUserId: 'u-andrew' }))
+    localStorage.setItem(DB_KEY, JSON.stringify({ version: DB_VERSION, sessionUserId: 'u-andrew' }))
     reloadFromStorage()
     const seededAt = read().seededAt
 

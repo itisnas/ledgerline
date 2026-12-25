@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { Lock, RotateCw } from 'lucide-react'
 import type { CaseFile, FieldCheck, Me, SectionName } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
-import { approvalGaps, type ApprovalGaps } from '@/domain/compliance/approval'
+import { approvalGaps, secondNeedsALead, type ApprovalGaps } from '@/domain/compliance/approval'
 import { checkOf, checksRefusal } from '@/domain/compliance/review'
 import { isOpen, isSentBack } from '@/domain/onboarding/applications'
 import { clientName } from '@/domain/onboarding/people'
@@ -160,7 +160,8 @@ function decisionHint(file: CaseFile) {
   }
 
   const [first] = file.approvals
-  if (first) return `${first.by} approved. Waiting for a lead’s second approval.`
+  if (first && secondNeedsALead(file.approvals)) return `${first.by} approved. Waiting for a lead’s second approval.`
+  if (first) return `${first.by} approved. Waiting for a second approval.`
 
   const gaps = approvalGaps(file.application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
