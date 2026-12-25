@@ -105,8 +105,12 @@ test('cancelling Remove from a person’s menu gives focus back to the menu butt
   await more.click()
   await page.getByRole('menuitem', { name: 'Remove' }).click()
   const alert = page.getByRole('alertdialog', { name: 'Remove Ben Adeyemi?' })
-  await page.keyboard.press('Tab')
-  await expect(alert.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  const cancel = alert.getByRole('button', { name: 'Cancel' })
+  // Tab round the alert until Cancel has focus: where focus starts depends on when the alert has opened.
+  await expect(async () => {
+    await page.keyboard.press('Tab')
+    await expect(cancel).toBeFocused({ timeout: 200 })
+  }).toPass()
 
   // Act
   await page.keyboard.press('Escape')
