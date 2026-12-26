@@ -4,6 +4,7 @@ import { inTab, SLA_DAYS, type QueueTab } from '@/domain/compliance/queue'
 import { meQuery } from '@/web/api/session'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
+import { TableSkeleton } from '@/web/components/skeletons'
 import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/components/tabs'
 import { queueQuery } from './api'
 import { matchesSearch, shownTab, TABS, type QueueSearch } from './queue-search'
@@ -27,22 +28,8 @@ const TAB_LABEL: Record<QueueTab, string> = {
 const shownOn = (tab: QueueTab, items: QueueItem[], search: QueueSearch, you: string) =>
   items.filter((item) => inTab(tab, item, you) && matchesSearch(item, search))
 
-function TableSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <div className="flex h-9 items-center border-b border-line ps-2.5">
-        <Skeleton className="h-2.5 w-20" />
-      </div>
-      {/* The seeded tab's rows: one line, then one with the "Changed since review" tag under the name. */}
-      {['h-[37px]', 'h-[62.5px]'].map((height) => (
-        <div key={height} className={`flex items-center gap-6 border-b border-line ps-2.5 last:border-b-0 ${height}`}>
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-3 w-40" />
-        </div>
-      ))}
-    </div>
-  )
-}
+/** The seeded tab's rows: one line, then one with the "Changed since review" tag under the name. */
+const LOADING_ROW_HEIGHTS = ['h-[37px]', 'h-[62.5px]']
 
 function TabTable({ tab, search }: { tab: QueueTab; search: QueueSearch }) {
   const { data: items } = useSuspenseQuery(queueQuery())
@@ -85,7 +72,7 @@ export function QueuePage({ search, onSearch }: QueuePageProps) {
         />
         {TABS.map((queueTab) => (
           <TabsContent key={queueTab} value={queueTab} className="flex flex-col gap-4">
-            <Panel skeleton={<TableSkeleton />} what="the queue" onRetry={reset}>
+            <Panel skeleton={<TableSkeleton rowHeights={LOADING_ROW_HEIGHTS} />} what="the queue" onRetry={reset}>
               <TabTable tab={queueTab} search={search} />
             </Panel>
             <p className="-mt-2 text-caption text-ink-muted">{`Time in queue counts working days since submission: amber after ${SLA_DAYS - 1}, red after ${SLA_DAYS}, the SLA.`}</p>

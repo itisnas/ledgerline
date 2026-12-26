@@ -3,6 +3,9 @@ import axe from 'axe-core'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { SEED_TODAY } from '@/server/seeds/today'
 
+// The mock backend answers at once in tests, without a real one's wait.
+vi.mock('@/server/latency', () => ({ latency: () => Promise.resolve() }))
+
 afterEach(cleanup)
 
 // Every test runs on the seed's own day, so seeded dates stay as written and ages read as on the boards.

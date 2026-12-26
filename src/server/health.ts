@@ -10,7 +10,6 @@ import {
 } from '@/contract'
 import { healthAt } from '@/domain/demo/demo-controls'
 import { saveHealth, storedHealth } from './store/demo'
-import { random } from './random'
 import { problem, unavailable } from './responses'
 
 /** The mode now, with any scheduled outage applied. An outage that has ended is cleared for good. */
@@ -49,7 +48,7 @@ function partialFailure(path: string, partialService: Service) {
 
 /** 10% of requests fail: half with 500, half with 502. */
 function degradedFailure() {
-  const roll = random()
+  const roll = Math.random()
   if (roll < 0.05) return problem(500, 'Internal server error')
   if (roll < 0.1) return problem(502, 'Bad gateway')
 
@@ -58,7 +57,7 @@ function degradedFailure() {
 
 /** 5% hang for 15s and time out; another 30% fail with 503. */
 async function flakyFailure() {
-  const roll = random()
+  const roll = Math.random()
   if (roll < 0.05) {
     await delay(15_000)
 

@@ -1,5 +1,6 @@
 import { endpoints } from '@/contract'
-import { latency, routeWithBody } from '../http'
+import { routeWithBody } from '../http'
+import { latency } from '../latency'
 
 // The demo sends no email, and the answer never depends on the address.
 export const forgotPasswordHandlers = [

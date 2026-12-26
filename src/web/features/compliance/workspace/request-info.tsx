@@ -20,12 +20,6 @@ const REFUSED: Record<InfoRequestRefusal, string> = {
   'nothing flagged': 'Flag a field to ask the client about it.',
 }
 
-const NOTE_LABEL = (
-  <>
-    Note to the client <span className="font-normal text-ink-muted">· optional</span>
-  </>
-)
-
 /** The client's banner, then each request under its section, as their overview will show them (canvas `.preview`). */
 function ClientPreview({ requests, note }: { requests: InfoRequest[]; note: string }) {
   const labelId = useId()
@@ -78,7 +72,7 @@ function RequestForm({ client, requests, formId, onSend }: RequestFormProps) {
           {`${items} ${go} to ${client} as one request. The application moves to More information needed.`}
         </p>
         <form.AppField name="note">
-          {(field) => <field.TextareaField label={NOTE_LABEL} className="min-h-14" />}
+          {(field) => <field.TextareaField label="Note to the client" needed="optional" className="min-h-14" />}
         </form.AppField>
         <form.Subscribe selector={(state) => state.values.note}>
           {(note) => <ClientPreview requests={requests} note={note} />}

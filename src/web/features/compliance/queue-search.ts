@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Country, EntityKind, RiskRating, type QueueItem } from '@/contract'
 import { inTab, withinDays, type QueueTab } from '@/domain/compliance/queue'
+import { includesText } from '@/domain/includes-text'
 
 export const TABS: QueueTab[] = ['unassigned', 'mine', 'review', 'client', 'decided']
 
@@ -32,7 +33,7 @@ export type QueueSearch = z.infer<typeof QueueSearch>
 export type ListFilter = 'type' | 'country' | 'risk' | 'assignee'
 
 const matchesText = (item: QueueItem, q: string | undefined) =>
-  !q || `${item.entityName} ${item.reference}`.toLowerCase().includes(q.trim().toLowerCase())
+  !q || includesText(`${item.entityName} ${item.reference}`, q.trim())
 
 const allows = (chosen: string[] | undefined, value: string | undefined) =>
   !chosen?.length || chosen.includes(value ?? '')

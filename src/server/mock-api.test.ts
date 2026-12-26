@@ -10,10 +10,9 @@ import {
   type DemoSettingsUpdate,
   type Endpoint,
 } from '@/contract'
-import { DB_KEY, DB_VERSION, read, reloadFromStorage, reset, write } from './store/db'
+import { DB_KEY, DB_VERSION, read, reset, write } from './store/db'
 import { api, idempotent } from './http'
-import { setRandom } from './random'
-import { startMockServer } from '@/test/mock-server'
+import { refreshPage, startMockServer } from '@/test/mock-server'
 import { sendRaw, statusOf } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { ACME } from '@/server/seeds/entity-ids'
@@ -35,7 +34,7 @@ const failsWithProblem: Endpoint<unknown> = {
 }
 
 let writes = 0
-startMockServer(
+const server = startMockServer(
   http.post(
     api('/__test/echo'),
     idempotent(async ({ request }) => {
@@ -55,7 +54,6 @@ beforeEach(async () => {
   // These tests use /me as an ordinary endpoint, so Andrew is signed in.
   await signInAs(DEMO_EMAIL.andrew)
   writes = 0
-  setRandom(Math.random)
 })
 
 afterEach(() => {
@@ -146,6 +144,8 @@ describe('mock API', () => {
 })
 
 describe('mock database', () => {
+  const stored = () => JSON.parse(localStorage.getItem(DB_KEY)!)
+
   it('persists every write to ledgerline-db-v1', () => {
     // Act
     write((db) => {
@@ -153,37 +153,35 @@ describe('mock database', () => {
     })
 
     // Assert
-    expect(JSON.parse(localStorage.getItem(DB_KEY)!).users[0].name).toBe('Andrew M.')
+    expect(stored().users[0].name).toBe('Andrew M.')
   })
 
-  it('a write survives a refresh', () => {
+  it('a write survives a refresh', async () => {
     // Arrange
-    const seededAt = read().seededAt
     write((db) => {
       db.users[0].name = 'Andrew M.'
     })
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
-    expect(read().users[0].name).toBe('Andrew M.')
-    expect(read().seededAt).toBe(seededAt)
+    expect(await apiClient.get(endpoints.me)).toMatchObject({ name: 'Andrew M.' })
   })
 
-  it('a database saved without some fields gains them, saved, so they stay the same on the next load', () => {
+  it('a database saved without some fields gains them, saved, so they stay the same on the next load', async () => {
     // Arrange: a database saved before some fields existed.
     localStorage.setItem(DB_KEY, JSON.stringify({ version: DB_VERSION, sessionUserId: 'u-andrew' }))
-    reloadFromStorage()
-    const seededAt = read().seededAt
+    await refreshPage(server)
+    const { seededAt } = stored()
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
-    expect(read().seededAt).toBe(seededAt)
-    expect(JSON.parse(localStorage.getItem(DB_KEY)!).users).toHaveLength(4)
-    expect(read().sessionUserId).toBe('u-andrew')
+    expect(stored().seededAt).toBe(seededAt)
+    expect(stored().users).toHaveLength(4)
+    expect(await apiClient.get(endpoints.me)).toMatchObject({ id: 'u-andrew' })
   })
 
   it('a reset forgets what was added since, so the seed itself never changes', () => {
@@ -202,15 +200,15 @@ describe('mock database', () => {
     expect(read().activity.map((event) => event.id)).not.toContain('added')
   })
 
-  it('reseeds when storage is corrupt', () => {
+  it('reseeds when storage is corrupt', async () => {
     // Arrange
     localStorage.setItem(DB_KEY, '{nope')
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
-    expect(read().users).toHaveLength(4)
+    expect(stored().users).toHaveLength(4)
   })
 })
 
@@ -277,7 +275,7 @@ describe('health modes', () => {
   ] as const)('%s: a request that rolls %s answers %s', async (mode, roll, answer) => {
     // Arrange
     await setHealth({ mode })
-    setRandom(() => roll)
+    vi.spyOn(Math, 'random').mockReturnValue(roll)
 
     // Act
     const status = await statusOf('/me')
@@ -358,10 +356,10 @@ describe('health modes', () => {
     await setHealth({ mode: 'down' })
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
-    expect(read().health.mode).toBe('down')
+    expect(await apiClient.get(endpoints.demoHealth)).toMatchObject({ mode: 'down' })
   })
 })
 
@@ -381,10 +379,11 @@ describe('demo settings', () => {
     await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
-    expect(read().demo.roles[ACME]).toBe('Viewer')
+    const settings = await apiClient.get(endpoints.demoSettings)
+    expect(settings.roles[ACME]).toBe('Viewer')
   })
 
   it('Fast time speed runs backend timers 5× faster: a scheduled outage starts after 12s and lasts 24s', async () => {

@@ -9,7 +9,8 @@ import {
   type IdentityRefusal,
 } from '@/domain/onboarding/identity'
 import { withEditable } from '../guards'
-import { latency, route, routeWithBody } from '../http'
+import { route, routeWithBody } from '../http'
+import { latency } from '../latency'
 import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import type { StoredApplication } from '../store/db'

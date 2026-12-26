@@ -12,7 +12,8 @@ import { newIbanRequest } from '@/domain/banking/iban-requests'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
 import { isApplication, progressOf } from '@/domain/onboarding/applications'
-import { latency, route, routeWithBody } from '../http'
+import { route, routeWithBody } from '../http'
+import { latency } from '../latency'
 import { applicationsOf, settle } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'
 import {
@@ -25,8 +26,7 @@ import {
   tradesOf,
   transactionsOf,
 } from '../store/entities'
-import { currentUser } from '../store/users'
-import { refused, signedOut } from '../guards'
+import { refused, withUser } from '../guards'
 import { problem } from '../responses'
 
 /**
@@ -78,26 +78,24 @@ function requestIban(entity: StoredEntity, asked: RequestVirtualIban, user: Me) 
 
 /** Runs `then` on one of the signed-in user's entities: 401 when signed out, 404 for one that isn't theirs. */
 function withEntity<Result>(id: string, then: (entity: StoredEntity, user: Me) => Result) {
-  const user = currentUser()
-  if (!user) return signedOut()
+  return withUser((user) => {
+    settle()
+    const entity = entitiesOf(user.id).find((candidate) => candidate.id === id)
+    if (!entity) return problem(404, 'No such entity')
 
-  settle()
-  const entity = entitiesOf(user.id).find((candidate) => candidate.id === id)
-  if (!entity) return problem(404, 'No such entity')
-
-  return then(entity, user)
+    return then(entity, user)
+  })
 }
 
 export const entityHandlers = [
   route(endpoints.entities, async () => {
     await latency()
 
-    const user = currentUser()
-    if (!user) return signedOut()
+    return withUser((user) => {
+      const applications = applicationsOf(user.id)
 
-    const applications = applicationsOf(user.id)
-
-    return entitiesOf(user.id).map((entity) => toEntity(entity, applications))
+      return entitiesOf(user.id).map((entity) => toEntity(entity, applications))
+    })
   }),
 
   route(endpoints.entitySummary, async ({ id }) => {

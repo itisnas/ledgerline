@@ -1,10 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { api } from '@/server/http'
-import { setRandom } from '@/server/random'
 import { saveHealth } from '@/server/store/demo'
 import { Toaster } from '@/web/components/toaster'
 import { startMockServer } from '@/test/mock-server'
@@ -17,7 +16,7 @@ import { TopBar } from './top-bar'
 const server = startMockServer()
 
 afterEach(() => {
-  setRandom(Math.random)
+  vi.restoreAllMocks()
   // The theme test picks Dark: back to the light page and no saved choice, as every test starts.
   setThemePreference('light')
   localStorage.clear()
@@ -127,7 +126,7 @@ describe('Connection banner, as the presenter breaks the backend from Demo contr
     await signInAs(DEMO_EMAIL.andrew)
     saveHealth(health)
     // A degraded backend fails 1 request in 10 at random; pin the roll so none do and the bar has what it needs to show.
-    setRandom(() => 0.5)
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
 
     // Act
     renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)

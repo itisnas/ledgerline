@@ -1,9 +1,9 @@
-import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/features/onboarding/api'
 import { ApplicationOverview } from '@/web/features/onboarding/overview/application-overview'
 import { OverviewLoading } from '@/web/features/onboarding/overview/overview-loading'
-import { ApiError } from '@/web/api/client'
+import { notFoundOn404 } from '@/web/api/not-found'
 
 const routeApi = getRouteApi('/_app/onboarding/$appId/')
 
@@ -21,11 +21,7 @@ export const Route = createFileRoute('/_app/onboarding/$appId/')({
     context.queryClient
       .ensureQueryData(applicationQuery(params.appId))
       .then((application) => ({ title: application.entityName }))
-      .catch((error: unknown) => {
-        if (error instanceof ApiError && error.status === 404) throw notFound()
-
-        throw error
-      }),
+      .catch(notFoundOn404),
   // The overview's frame draws at once; the application fills it in.
   pendingComponent: OverviewLoading,
   component: OverviewRoute,

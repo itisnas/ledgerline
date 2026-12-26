@@ -5,6 +5,7 @@ import { useId, useState, type ReactNode } from 'react'
 import type { Entity, EntityStatus } from '@/contract'
 import { awaitingOf, childrenOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
 import { itemsAwaiting } from '@/domain/banking/approvals'
+import { includesText } from '@/domain/includes-text'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { Input } from '@/web/components/input'
 import { Popover, PopoverContent } from '@/web/components/popover'
@@ -81,8 +82,6 @@ function childrenUnderParents(entities: Entity[]) {
 
   return parents.flatMap((parent) => [parent, ...childrenOf(entities, parent.id)])
 }
-
-const matches = (entity: Entity, query: string) => entity.name.toLowerCase().includes(query.toLowerCase())
 
 function resultLine(count: number, query: string) {
   if (count === 0) return `No entities match “${query}”`
@@ -189,7 +188,7 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
 type ListProps = { query: string; onChoose: () => void }
 
 function Groups({ entities, query, onChoose }: ListProps & { entities: Entity[] }) {
-  const found = entities.filter((entity) => matches(entity, query))
+  const found = entities.filter((entity) => includesText(entity.name, query))
   // A parent stays in view when only its sub-account matches, so the sub-account isn't indented under nothing.
   const shown = childrenUnderParents(entities)
     .filter((entity) => found.includes(entity) || found.some((child) => child.parentId === entity.id))

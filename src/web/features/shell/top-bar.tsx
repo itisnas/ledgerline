@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, ChevronRight, Lock, LogOut, PanelLeft, Settings } from 'lucide-react'
 import { Fragment } from 'react'
+import { Avatar } from '@/web/components/avatar'
 import { RoleBadge } from '@/web/components/badges'
 import { useSignOut } from '@/web/features/auth'
 import { ConsoleBell } from '@/web/features/compliance'
@@ -51,14 +52,6 @@ function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {
         )
       })}
     </nav>
-  )
-}
-
-function Avatar({ name }: { name: string }) {
-  return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-fill text-table font-semibold text-on-primary ring-1 ring-line">
-      {name.charAt(0)}
-    </span>
   )
 }
 
@@ -112,13 +105,13 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`${me.name}, account menu`} className="rounded-full">
-        <Avatar name={me.name} />
+        <Avatar initials={me.name.charAt(0)} tone="primary" size="default" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label={`Account, ${nameAndTitle(me)}`} className="w-70 p-1.5">
         {/* Who is signed in: a named group, since a menu may hold only items, groups and separators. */}
         <DropdownMenuGroup aria-label="Signed in as">
           <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-2.5">
-            <Avatar name={me.name} />
+            <Avatar initials={me.name.charAt(0)} tone="primary" size="default" />
             <span className="flex min-w-0 flex-col">
               <span className="text-table font-semibold">{nameAndTitle(me)}</span>
               <span className="truncate text-caption text-ink-muted">{me.email}</span>
@@ -180,9 +173,7 @@ function StillPlaces({ name }: { name?: string }) {
         Demo
       </span>
       {name ? (
-        <span aria-hidden="true">
-          <Avatar name={name} />
-        </span>
+        <Avatar initials={name.charAt(0)} tone="primary" size="default" />
       ) : (
         <Skeleton className="size-8 shrink-0 rounded-full" />
       )}

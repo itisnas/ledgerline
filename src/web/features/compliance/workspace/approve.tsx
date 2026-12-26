@@ -57,12 +57,6 @@ function Checked({ file }: { file: CaseFile }) {
   )
 }
 
-const NOTE_LABEL = (
-  <>
-    Decision note <span className="font-normal text-ink-muted">· required</span>
-  </>
-)
-
 type ApproveFormProps = { file: CaseFile; formId: string; onApprove: (approval: ApproveRequest) => void }
 
 function ApproveForm({ file, formId, onApprove }: ApproveFormProps) {
@@ -80,7 +74,12 @@ function ApproveForm({ file, formId, onApprove }: ApproveFormProps) {
         <Checked file={file} />
         <form.AppField name="note">
           {(field) => (
-            <field.TextareaField label={NOTE_LABEL} help="Internal. Kept in the audit log." className="min-h-16" />
+            <field.TextareaField
+              label="Decision note"
+              needed="required"
+              help="Internal. Kept in the audit log."
+              className="min-h-16"
+            />
           )}
         </form.AppField>
         <p className="text-table text-ink-muted">

@@ -1,14 +1,14 @@
 import { endpoints } from '@/contract'
 import { healthReport } from '../health'
-import { latency, route } from '../http'
-import { signedOut } from '../guards'
-import { currentUser } from '../store/users'
+import { route } from '../http'
+import { latency } from '../latency'
+import { withUser } from '../guards'
 
 export const sessionHandlers = [
   route(endpoints.me, async () => {
     await latency('critical')
 
-    return currentUser() ?? signedOut()
+    return withUser((user) => user)
   }),
 
   route(endpoints.health, async () => {
