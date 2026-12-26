@@ -412,8 +412,8 @@ Decided 21/12/26:
 - **Bank and Bank address aren't copy buttons**, as on the board, though the spec says every value is a CopyField.
 - **The account's badge is its entity's status**, so an inactive entity's accounts say Inactive.
 - **Share details** copies every detail, Local and International, one per line, and says so in a toast.
-- **Local and International** are tabs drawn as the board's segmented control (`SegmentTabsList`), International first
-  as on the board.
+- **Local and International** are tabs drawn as the board's segmented control (`SegmentTabsList`), opening on
+  International as on the board. The tab is in the address (`?details=local`), as the spec asks of tabs.
 
 ## Fix: resubmit needs every section complete (#129)
 
