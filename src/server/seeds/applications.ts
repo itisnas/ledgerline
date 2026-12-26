@@ -19,6 +19,7 @@ import { seededCompanyDetails } from './companies-house'
 import { DECIDED_ELSEWHERE, OTHER_CLIENTS_ID, type DecidedElsewhere } from './other-clients'
 import { ANDREW_ID, SAM_ID } from './user-ids'
 import { ACME, BETA, KAPPA, LAMBDA, MU, NORTHLIGHT, NU, THETA } from './entity-ids'
+import { AMARA, ANDREW_PERSON, BEN, DANIEL, KENJI } from './person-ids'
 
 /** The seven sections, in order, with these statuses. */
 function sectionsWith(statuses: SectionStatus[]): Application['sections'] {
@@ -45,7 +46,7 @@ const SOMEONE_ELSE = { isYou: false, nationality: 'United Kingdom', mobileCode: 
 
 /** Andrew as a person on his applications: he verifies his own identity in Section 5. */
 const ANDREW = {
-  id: 'andrew',
+  id: ANDREW_PERSON,
   isYou: true,
   firstName: 'Andrew',
   lastName: 'Mensah',
@@ -64,7 +65,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   { ...ANDREW, roles: ['Director', 'Signatory'], idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
   {
     ...SOMEONE_ELSE,
-    id: 'kenji',
+    id: KENJI,
     roles: ['Director', 'Owner'],
     firstName: 'Kenji',
     lastName: 'Mori',
@@ -80,7 +81,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   },
   {
     ...SOMEONE_ELSE,
-    id: 'amara',
+    id: AMARA,
     roles: ['Director', 'Owner', 'Signatory'],
     firstName: 'Amara',
     lastName: 'Kowalski',
@@ -94,7 +95,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   },
   {
     ...SOMEONE_ELSE,
-    id: 'ben',
+    id: BEN,
     roles: ['Signatory'],
     firstName: 'Ben',
     lastName: 'Adeyemi',
@@ -107,7 +108,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
 
 const DANIEL_OSEI: ApplicationPerson = {
   ...SOMEONE_ELSE,
-  id: 'daniel',
+  id: DANIEL,
   roles: ['Director', 'Owner'],
   firstName: 'Daniel',
   lastName: 'Osei',

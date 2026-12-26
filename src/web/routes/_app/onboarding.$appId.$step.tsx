@@ -2,6 +2,7 @@ import { createFileRoute, getRouteApi, linkOptions, notFound } from '@tanstack/r
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/features/onboarding/api'
 import { sectionAt } from '@/web/features/onboarding/section-list'
+import { SectionSearch } from '@/web/features/onboarding/sections/open-person'
 import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-frame'
 import { SectionPage } from '@/web/features/onboarding/sections/section-page'
 import { ApiError } from '@/web/api/client'
@@ -19,13 +20,20 @@ function SectionLoading() {
 
 function SectionRoute() {
   const { appId, step } = routeApi.useParams()
+  const { person } = routeApi.useSearch()
+  const navigate = routeApi.useNavigate()
   const { data: application } = useSuspenseQuery(applicationQuery(appId))
 
-  return <SectionPage application={application} step={step} />
+  // Replaced, not added, so Back leaves the section rather than closing a drawer; and the page stays where it is.
+  const onOpenPerson = (opened?: string) =>
+    void navigate({ search: { person: opened }, replace: true, resetScroll: false })
+
+  return <SectionPage application={application} step={step} openPerson={person} onOpenPerson={onOpenPerson} />
 }
 
 export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
   staticData: { title: 'Application section', trail: 'applications' },
+  validateSearch: (search) => SectionSearch.parse(search),
   // Critical data, as on the overview: the section's answers decide the whole page.
   loader: async ({ context, params }): Promise<PageMeta> => {
     const section = sectionAt(params.step)

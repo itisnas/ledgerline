@@ -3,6 +3,7 @@ import { endpoints, ID_CHECK_SECONDS } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { apiClient } from '@/web/api/client'
 import { MU } from '@/server/seeds/entity-ids'
+import { AMARA, BEN } from '@/server/seeds/person-ids'
 
 /**
  * Mu Trading's first six sections finished the way Andrew finishes them in Journey 1, through the API.
@@ -49,7 +50,7 @@ export async function finishMuSections() {
   )
   await apiClient.send(endpoints.submitIdentity, undefined, params)
 
-  for (const personId of ['amara', 'ben']) {
+  for (const personId of [AMARA, BEN]) {
     await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId } })
   }
 

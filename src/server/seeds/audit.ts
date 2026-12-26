@@ -21,6 +21,7 @@ import { SEED_USERS } from './accounts'
 import { SEED_APPLICATIONS } from './applications'
 import { SEED_REVIEWS } from './reviews'
 import { KAPPA, LAMBDA, NU } from './entity-ids'
+import { DANIEL } from './person-ids'
 
 /** When a reviewer checked a seeded case's fields: Kappa's verified, then flagged (canvas CmpWorkspace's Audit). */
 const CHECKED_AT: Record<string, { verified: string; flagged: string }> = {
@@ -32,7 +33,7 @@ const CHECKED_AT: Record<string, { verified: string; flagged: string }> = {
 const REQUESTED: Record<string, FieldRef[]> = {
   [LAMBDA]: [
     { section: 'Documents', field: 'proofOfAddress' },
-    { section: 'People', field: 'daniel.dateOfBirth' },
+    { section: 'People', field: `${DANIEL}.dateOfBirth` },
   ],
   rho: [{ section: 'Business profile', field: 'monthlyVolume' }],
 }

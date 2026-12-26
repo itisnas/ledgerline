@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react'
+import type { RefObject } from 'react'
 import { useStore } from '@tanstack/react-form'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
@@ -18,12 +19,7 @@ import { fieldId } from './field-id'
 import { CountryField, TextAnswer, TextAnswerField } from './section-fields'
 import { usePeopleChange } from './use-people'
 
-/** Who the drawer is open for: someone new, or a person already on the application. */
-export type Editing = { person?: ApplicationPerson }
-
-type PersonDrawerProps = { application: Application; editing: Editing | undefined; onClose: () => void }
-
-const NEW_PERSON: PersonDetails = {
+const NO_DETAILS: PersonDetails = {
   roles: [],
   firstName: '',
   lastName: '',
@@ -92,7 +88,7 @@ type PersonFormProps = { application: Application; person: ApplicationPerson | u
 
 /** Their details as the drawer opens them: without a role the business no longer has, which goes when they're saved. */
 function startingDetails(person: ApplicationPerson | undefined, roles: PersonRole[]): PersonDetails {
-  if (!person) return NEW_PERSON
+  if (!person) return NO_DETAILS
 
   return { ...person, roles: person.roles.filter((role) => roles.includes(role)) }
 }
@@ -109,7 +105,8 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
     validators: { onDynamic: ({ value }) => errorsByField(problemsOf(value)) },
     onSubmitInvalid: ({ value }) => focusFirst(problemsOf(value)),
     onSubmit: ({ value }) =>
-      save.mutateAsync(value).then(onClose, () => {
+      // Closed only while still on screen: after Back, closing would bring this page's address back.
+      save.mutateAsync(value, { onSuccess: onClose }).catch(() => {
         toast.error('We couldn’t save their details. Try again.')
       }),
   })
@@ -185,19 +182,22 @@ function PersonForm({ application, person, onClose }: PersonFormProps) {
   )
 }
 
+type PersonDrawerProps = {
+  application: Application
+  /** Nobody when adding someone. */
+  person?: ApplicationPerson
+  open: boolean
+  onClose: () => void
+  /** Takes focus once closed: a drawer opened by a link has nothing to go back to. */
+  finalFocus: RefObject<HTMLButtonElement | null>
+}
+
 /** The add-person drawer, also used to change someone's details (canvas OnbS4Drawer). */
-export function PersonDrawer({ application, editing, onClose }: PersonDrawerProps) {
+export function PersonDrawer({ application, person, open, onClose, finalFocus }: PersonDrawerProps) {
   return (
-    <Sheet open={editing !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="gap-0 data-[side=right]:w-120">
-        {editing && (
-          <PersonForm
-            key={editing.person?.id ?? 'new'}
-            application={application}
-            person={editing.person}
-            onClose={onClose}
-          />
-        )}
+    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <SheetContent finalFocus={finalFocus} className="gap-0 data-[side=right]:w-120">
+        {open && <PersonForm application={application} person={person} onClose={onClose} />}
       </SheetContent>
     </Sheet>
   )
