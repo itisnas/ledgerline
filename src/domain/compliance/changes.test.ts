@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Application, ApplicationPerson, FieldCheck, UploadedDocument } from '@/contract'
+import type { Application, ApplicationPerson, FieldCheck, FieldRef, UploadedDocument } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
 import { changedFields, withoutChecksOn } from './changes'
 
@@ -30,6 +30,40 @@ const BEFORE: Application = {
   people: [PRIYA],
   documents: { proofOfAddress: PROOF },
 }
+
+/** Answers a client can change on their own, each with the row its reviewer reads it in. */
+const CHANGES: [string, Partial<Application>, FieldRef][] = [
+  [
+    'country of incorporation',
+    { companyDetails: { ...BEFORE.companyDetails, country: 'Ireland' } },
+    { section: 'Company details', field: 'country' },
+  ],
+  [
+    'SIC code',
+    { companyDetails: { ...BEFORE.companyDetails, sicCode: '62012' } },
+    { section: 'Company details', field: 'sicCode' },
+  ],
+  [
+    'trading address',
+    { companyDetails: { ...BEFORE.companyDetails, tradingAddressSame: false, tradingAddress: '9 Dock Road, Leeds' } },
+    { section: 'Company details', field: 'tradingAddress' },
+  ],
+  [
+    'currencies',
+    { businessProfile: { ...BEFORE.businessProfile, currencies: ['GBP', 'AED'] } },
+    { section: 'Business profile', field: 'currencies' },
+  ],
+  [
+    'purposes',
+    { businessProfile: { ...BEFORE.businessProfile, purposes: ['Investments'] } },
+    { section: 'Business profile', field: 'purposes' },
+  ],
+  [
+    'home address',
+    { people: [{ ...PRIYA, homeAddress: '7 New Street, Leeds' }] },
+    { section: 'People', field: 'priya.homeAddress' },
+  ],
+]
 
 describe('changedFields', () => {
   it('finds nothing when the client changed nothing', () => {
@@ -70,6 +104,17 @@ describe('changedFields', () => {
       { section: 'People', field: 'priya.dateOfBirth' },
       { section: 'Documents', field: 'proofOfAddress' },
     ])
+  })
+
+  it.each(CHANGES)('finds a changed %s', (_answer, change, field) => {
+    // Arrange
+    const after: Application = { ...BEFORE, ...change }
+
+    // Act
+    const changes = changedFields(BEFORE, after)
+
+    // Assert
+    expect(changes).toEqual([field])
   })
 })
 

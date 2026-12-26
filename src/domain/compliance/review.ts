@@ -1,51 +1,29 @@
 import type { Application, CheckVerdict, FieldCheck, FieldRef, ReviewState, SectionName } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { documentChecklist } from '../onboarding/documents'
+import { LABELS } from './field-names'
 
 /** The checks that gave `verdict`, e.g. the flags a request for information asks about. */
 export const withVerdict = (checks: FieldCheck[], verdict: CheckVerdict) =>
   checks.filter((check) => check.verdict === verdict)
 
-const ENTITY_TYPE_ANSWERS = [
-  'licenceType',
-  'regulator',
-  'licenceNumber',
-  'holdsClientMoney',
-  'fundAdministrator',
-  'investorTypes',
-]
-
 /** The kind, then whichever follow-up answers it asked for. */
-const entityTypeFields = ({ entityType }: Application) => [
-  'kind',
-  ...ENTITY_TYPE_ANSWERS.filter((answer) => Object.hasOwn(entityType, answer)),
-]
+const entityTypeFields = ({ entityType }: Application) =>
+  Object.keys(LABELS['Entity type']).filter((field) => field === 'kind' || Object.hasOwn(entityType, field))
 
-const COMPANY_FIELDS = [
-  'legalName',
-  'companyNumber',
-  'incorporatedOn',
-  'registeredAddress',
-  'tradingName',
-  'website',
-  'phone',
-]
-
-const PROFILE_FIELDS = ['description', 'industry', 'fundsSource', 'monthlyVolume', 'paymentsPerMonth', 'countries']
-
-const PERSON_FIELDS = ['details', 'dateOfBirth', 'nationality', 'idCheck']
+const PERSON_FIELDS = ['details', ...Object.keys(LABELS.People)]
 
 const peopleFields = ({ people }: Application) =>
   people.flatMap((person) => PERSON_FIELDS.map((field) => `${person.id}.${field}`))
 
 const FIELDS: Record<SectionName, (application: Application) => string[]> = {
   'Entity type': entityTypeFields,
-  'Company details': () => COMPANY_FIELDS,
-  'Business profile': () => PROFILE_FIELDS,
+  'Company details': () => Object.keys(LABELS['Company details']),
+  'Business profile': () => Object.keys(LABELS['Business profile']),
   People: peopleFields,
-  'Verify your identity': () => ['document', 'check'],
+  'Verify your identity': () => Object.keys(LABELS['Verify your identity']),
   Documents: ({ kind }) => documentChecklist(kind),
-  'Declarations and review': () => ['accurate', 'authorised', 'notPoliticallyExposed'],
+  'Declarations and review': () => Object.keys(LABELS['Declarations and review']),
 }
 
 /**

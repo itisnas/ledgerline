@@ -1,4 +1,5 @@
 import { SectionName, type Application, type FieldCheck, type FieldRef } from '@/contract'
+import type { PhoneAnswer, WhoTheyAre } from './field-names'
 import { reviewFields, sameField } from './review'
 
 /** What one of a section's fields holds in an application, as the client answered it. */
@@ -11,12 +12,18 @@ const personValue: ReadAnswer = ({ people }, field) => {
   if (!person) return undefined
 
   const { firstName, lastName, roles, ownership, email, mobileCode, mobileNumber } = person
-  const details: Record<string, unknown> = {
-    ...person,
-    details: [firstName, lastName, roles, ownership, email, mobileCode, mobileNumber],
+  const whoTheyAre: Record<WhoTheyAre, unknown> = {
+    firstName,
+    lastName,
+    roles,
+    ownership,
+    email,
+    mobileCode,
+    mobileNumber,
   }
+  const answers: Record<string, unknown> = { ...person, details: whoTheyAre }
 
-  return details[detail]
+  return answers[detail]
 }
 
 /** What each of a section's fields holds, as the client gave it: the reviewer's rows are drawn from these. */
@@ -27,10 +34,9 @@ const ANSWER_OF: Record<SectionName, ReadAnswer> = {
     return answers[field]
   },
   'Company details': ({ companyDetails }, field) => {
-    const answers: Record<string, unknown> = {
-      ...companyDetails,
-      phone: [companyDetails.phoneCode, companyDetails.phoneNumber],
-    }
+    const { phoneCode, phoneNumber } = companyDetails
+    const phone: Record<PhoneAnswer, unknown> = { phoneCode, phoneNumber }
+    const answers: Record<string, unknown> = { ...companyDetails, phone }
 
     return answers[field]
   },
