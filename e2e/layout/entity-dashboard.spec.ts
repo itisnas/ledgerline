@@ -79,6 +79,8 @@ test('each skeleton row of Beta’s sub-accounts is drawn where its sub-account 
 
   // Act
   await page.goto(`/entities/${BETA}`)
+  // Slow responses can add up to more than the 5 seconds an expect allows; this waits as long as the test may.
+  await page.getByRole('list', { name: 'Sub-accounts' }).waitFor()
   await expect(subAccounts).toHaveAttribute('aria-busy', 'false')
   const content = await subAccounts.screenshot({ animations: 'disabled' })
 
