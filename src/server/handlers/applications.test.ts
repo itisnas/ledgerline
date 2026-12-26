@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { businessProfileStatus } from '@/domain/onboarding/business-profile'
 import { companyDetailsStatus } from '@/domain/onboarding/company-details'
@@ -19,8 +19,6 @@ describe('GET /applications', () => {
       vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T08:00:00Z'), shouldAdvanceTime: true })
       reset()
     })
-    afterEach(() => vi.useRealTimers())
-
     it('moves every seeded date a week on, so the demo’s ages read as on the boards', async () => {
       // Arrange
       await signInAs(DEMO_EMAIL.andrew)

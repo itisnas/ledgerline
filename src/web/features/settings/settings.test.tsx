@@ -1,14 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { SettingsPage } from './settings'
 
 describe('Settings › Preferences', () => {
-  // A fresh browser for each test.
-  beforeEach(() => localStorage.clear())
-
   it('has no accessibility violations', async () => {
     // Act
     const { container } = render(<SettingsPage />)

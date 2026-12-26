@@ -13,7 +13,7 @@ import { DesignSystemPage } from './design-system'
 async function openPage() {
   const { container } = renderApp(<DesignSystemPage />)
   const slowest = await screen.findByRole('region', { name: 'Arrives at 1,100ms' })
-  await waitFor(() => expect(slowest.getAttribute('aria-busy')).toBe('false'), { timeout: 3000 })
+  await waitFor(() => expect(slowest.getAttribute('aria-busy')).toBe('false'))
 
   return container
 }

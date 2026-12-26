@@ -28,7 +28,7 @@ describe('as a client', () => {
     startApp(path)
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 3000 })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy()
   })
 
   it.each<Service>(['onboarding', 'payments', 'fx'])(
@@ -41,7 +41,7 @@ describe('as a client', () => {
       startApp(`/entities/${ACME}/accounts`)
 
       // Assert
-      expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' }, { timeout: 3000 })).toBeTruthy()
+      expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' })).toBeTruthy()
       expect(await screen.findByRole('article', { name: 'Clients' })).toBeTruthy()
     },
   )
@@ -54,10 +54,9 @@ describe('as a client', () => {
     startApp(`/entities/${ACME}`)
 
     // Assert
-    // The whole app starts first, then its first health check: slower than one wait allows on CI.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' }, { timeout: 3000 })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
     const nav = await mainNav()
-    expect(await nav.findByText('Degraded', undefined, { timeout: 3000 })).toBeTruthy()
+    expect(await nav.findByText('Degraded')).toBeTruthy()
     expect(screen.getByRole('status', { name: 'Connection' }).textContent).toBe(
       'FX quotes are temporarily unavailable. Everything else is working.',
     )

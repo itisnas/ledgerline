@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import {
   DEMO_EMAIL,
@@ -19,8 +19,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })
-
-afterEach(() => vi.useRealTimers())
 
 const DANIEL: PersonDetails = {
   roles: ['Director', 'Signatory'],

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
 import { Toaster } from '@/web/components/toaster'
@@ -16,10 +16,6 @@ import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 import { AMARA } from '@/server/seeds/person-ids'
 
 const server = startMockServer()
-
-afterEach(() => {
-  vi.useRealTimers()
-})
 
 /** The section as its route shows it: whoever its drawer is open for in the address, changed by the section. */
 function People({ application }: { application: Application }) {
@@ -83,7 +79,7 @@ describe('People', () => {
     ).toBeDefined()
   })
 
-  it('sends Ben his ID check link; it is verified once he finishes', { timeout: 10_000 }, async () => {
+  it('sends Ben his ID check link; it is verified once he finishes', async () => {
     // Arrange
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
     await openSection()

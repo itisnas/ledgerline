@@ -33,9 +33,6 @@ async function openSection(id = MU, email = DEMO_EMAIL.andrew) {
 const row = (name: string) => screen.getByRole('listitem', { name })
 const fileOf = (name: string, type = 'application/pdf', bytes = 2048) => new File(['x'.repeat(bytes)], name, { type })
 
-/** Long enough for the mock upload to finish. */
-const UPLOADED = { timeout: 3000 }
-
 describe('Documents', () => {
   it('has no accessibility violations', async () => {
     // Arrange
@@ -96,7 +93,7 @@ describe('Documents', () => {
     expect(within(proof()).getByRole('progressbar', { name: 'Uploading utility-bill-nov-2026.pdf' })).toBeDefined()
     expect(proof().getAttribute('aria-busy')).toBe('true')
     expect(within(proof()).getByRole('button', { name: 'Cancel upload' })).toBe(document.activeElement)
-    expect(await within(proof()).findByText('Uploaded', undefined, UPLOADED)).toBeDefined()
+    expect(await within(proof()).findByText('Uploaded')).toBeDefined()
     expect(within(proof()).getByRole('status').textContent).toBe('utility-bill-nov-2026.pdf uploaded')
     expect(within(proof()).getByRole('button', { name: 'Remove utility-bill-nov-2026.pdf' })).toBe(
       document.activeElement,
@@ -162,7 +159,7 @@ describe('Documents', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove fca-licence.pdf' }))
 
     // Assert
-    expect(await screen.findByText('Couldn’t save your changes', undefined, { timeout: 3000 })).toBeDefined()
+    expect(await screen.findByText('Couldn’t save your changes')).toBeDefined()
   })
 
   it('“Save and continue” with documents missing lists each one to upload', async () => {

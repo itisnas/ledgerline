@@ -59,5 +59,10 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     // Far from the UK, so a date shown in the viewer's timezone instead of the UK's fails a test.
     env: { TZ: 'Asia/Singapore' },
+    // Room for a few of the 3s waits in src/test/setup.ts, on a slow machine.
+    testTimeout: 15_000,
+    // A test that needs an earlier one to have run fails here, not in the change that moves it. The run prints its seed:
+    // `pnpm test --sequence.seed=<seed>` repeats the order.
+    sequence: { shuffle: { tests: true } },
   },
 })

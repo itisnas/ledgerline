@@ -241,7 +241,7 @@ describe('Recent activity on the dashboard', () => {
     vi.setSystemTime(Date.now() + 5000)
 
     // Assert
-    expect(await screen.findByText('Kappa Logistics is live', undefined, { timeout: 3000 })).toBeDefined()
+    expect(await screen.findByText('Kappa Logistics is live')).toBeDefined()
     expect(within(screen.getByRole('row', { name: /Kappa Logistics/ })).getByText('Active')).toBeDefined()
   })
 
@@ -265,7 +265,7 @@ describe('Recent activity on the dashboard', () => {
     vi.setSystemTime(muApprovedAt + 5100)
 
     // Assert
-    expect(await screen.findByText('Mu Trading is live', undefined, { timeout: 3000 })).toBeDefined()
+    expect(await screen.findByText('Mu Trading is live')).toBeDefined()
     expect(screen.queryByText('Kappa Logistics is live')).toBeNull()
   })
 

@@ -17,9 +17,8 @@ const server = startMockServer()
 
 afterEach(() => {
   vi.restoreAllMocks()
-  // The theme test picks Dark: back to the light page and no saved choice, as every test starts.
+  // The theme test picks Dark: back to the light page, as every test starts.
   setThemePreference('light')
-  localStorage.clear()
 })
 
 const SIDEBAR = { expanded: true, toggle: () => {} }

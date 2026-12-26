@@ -1,20 +1,15 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { KAPPA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderCase } from '@/test/render-case'
 import { signInAs } from '@/test/session'
-import { toast } from '@/web/lib/toast'
 
 startMockServer()
 
-afterEach(() => {
-  // Toasts live outside the page, so one test's would still show in the next.
-  toast.dismiss()
-})
 beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })

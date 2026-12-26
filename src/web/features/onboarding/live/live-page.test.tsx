@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
@@ -11,8 +11,6 @@ import { apiClient } from '@/web/api/client'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
 startMockServer()
-
-afterEach(() => vi.useRealTimers())
 
 const APPROVED_AT = new Date('2026-12-15T10:12:00Z')
 
