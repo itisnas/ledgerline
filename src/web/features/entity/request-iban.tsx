@@ -10,9 +10,8 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { useBoundField } from '@/web/components/form-context'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
-import { CurrencyFlag } from '@/web/components/money'
+import { NamedCurrency } from '@/web/components/money'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
-import { CURRENCY_NAMES } from '@/web/lib/money'
 import { useToggle } from '@/web/lib/use-toggle'
 import { useRequestIban } from './api'
 
@@ -54,15 +53,6 @@ function PurposeField() {
 
 const CURRENCY_HELP = `You can hold any of ${Currency.options.length} currencies in it.`
 
-function named(currency: Currency) {
-  return (
-    <span className="flex items-center gap-2">
-      <CurrencyFlag currency={currency} />
-      {`${currency} · ${CURRENCY_NAMES[currency]}`}
-    </span>
-  )
-}
-
 function CurrencyField() {
   const { value, onChange } = useBoundField<Currency>()
   const id = useId()
@@ -72,12 +62,12 @@ function CurrencyField() {
       <FieldLabel htmlFor={id}>Default currency</FieldLabel>
       <Select value={value} onValueChange={(currency) => currency && onChange(Currency.parse(currency))}>
         <SelectTrigger id={id} className="w-full" aria-describedby={describedBy(id, CURRENCY_HELP, undefined)}>
-          <SelectValue>{(currency: Currency) => named(currency)}</SelectValue>
+          <SelectValue>{(currency: Currency) => <NamedCurrency currency={currency} />}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {Currency.options.map((currency) => (
             <SelectItem key={currency} value={currency}>
-              {named(currency)}
+              <NamedCurrency currency={currency} />
             </SelectItem>
           ))}
         </SelectContent>

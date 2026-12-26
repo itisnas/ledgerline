@@ -14,6 +14,7 @@ import { identityHandlers } from './identity'
 import { peopleHandlers } from './people'
 import { sessionHandlers } from './session'
 import { signUpHandlers } from './sign-up'
+import { transferHandlers } from './transfers'
 
 export const handlers = [
   // First: inject the current health mode's failure, or fall through to the real handler.
@@ -24,6 +25,7 @@ export const handlers = [
   ...demoHandlers,
   ...sessionHandlers,
   ...entityHandlers,
+  ...transferHandlers,
   ...applicationHandlers,
   ...peopleHandlers,
   ...identityHandlers,

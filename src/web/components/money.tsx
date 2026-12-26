@@ -1,10 +1,20 @@
 import { cn } from '@/web/lib/utils'
 import type { Currency } from '@/contract'
 import { Flag } from '@/web/components/flag'
-import { currencyFlag, formatAmount } from '@/web/lib/money'
+import { CURRENCY_NAMES, currencyFlag, formatAmount } from '@/web/lib/money'
 
 export function CurrencyFlag({ currency, className }: { currency: Currency; className?: string }) {
   return <Flag flag={currencyFlag(currency)} className={className} />
+}
+
+/** A currency as a picker lists it: its flag, code and name. */
+export function NamedCurrency({ currency }: { currency: Currency }) {
+  return (
+    <span className="flex items-center gap-2">
+      <CurrencyFlag currency={currency} />
+      {`${currency} · ${CURRENCY_NAMES[currency]}`}
+    </span>
+  )
 }
 
 type MoneyProps = {

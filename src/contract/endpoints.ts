@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { AccountListing, RequestVirtualIban, SubAccount, Transaction, VirtualIbanRequest } from './accounts.ts'
+import {
+  AccountListing,
+  InternalTransfer,
+  RequestVirtualIban,
+  SubAccount,
+  Transaction,
+  VirtualIbanRequest,
+} from './accounts.ts'
 import { Payment } from './payments.ts'
 import { Trade } from './trades.ts'
 import { Application } from './applications.ts'
@@ -199,6 +206,14 @@ export const endpoints = {
       'Ask for a new account with its own IBAN; it waits as Pending for compliance. 403 unless an Administrator of an active entity.',
     body: RequestVirtualIban,
     response: VirtualIbanRequest,
+  } satisfies AnyEndpoint,
+  internalTransfer: {
+    method: 'POST',
+    path: '/internal-transfers',
+    summary:
+      'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. 403 unless the user may make payments on both sides; 404 for an account the user can’t see; 422 for the same account twice, unrelated entities, a currency the sender doesn’t hold or more than it has available.',
+    body: InternalTransfer,
+    response: Transaction,
   } satisfies AnyEndpoint,
   entitySubAccounts: {
     method: 'GET',

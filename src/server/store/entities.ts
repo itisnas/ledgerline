@@ -1,5 +1,5 @@
 import { roleIn } from '@/domain/demo/demo-controls'
-import type { VirtualIbanRequest } from '@/contract'
+import type { Account, Transaction, VirtualIbanRequest } from '@/contract'
 import { inReview } from '@/domain/banking/iban-requests'
 import { read, write, type StoredEntity } from './db'
 
@@ -51,5 +51,13 @@ export const pendingIbanRequestsOf = (entityId: string) =>
 export function storeIbanRequest(request: VirtualIbanRequest) {
   write((db) => {
     db.virtualIbanRequests.push(request)
+  })
+}
+
+/** Saves both accounts and both ledger lines in one write, so money never leaves one account without reaching the other. */
+export function storeTransfer(moved: Account[], lines: Transaction[]) {
+  write((db) => {
+    db.accounts = db.accounts.map((account) => moved.find(({ id }) => id === account.id) ?? account)
+    db.transactions.push(...lines)
   })
 }

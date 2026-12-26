@@ -92,3 +92,23 @@ export const Transaction = z
   })
   .describe('One line of the ledger, from a movement of money.')
 export type Transaction = z.infer<typeof Transaction>
+
+export const REFERENCE_MAX = 140
+
+const AN_AMOUNT = 'Enter an amount, like 25,000.00'
+
+export const InternalTransfer = z
+  .object({
+    fromAccountId: z.string().min(1, 'Choose an account to transfer from'),
+    toAccountId: z.string().min(1, 'Choose an account to transfer to'),
+    currency: Currency.describe('What is sent and what arrives; a transfer converts nothing.'),
+    amount: z.number(AN_AMOUNT).int(AN_AMOUNT).positive(AN_AMOUNT).describe('In minor units of `currency`.'),
+    reference: z
+      .string()
+      .trim()
+      .min(1, 'Enter a reference')
+      .max(REFERENCE_MAX, `Keep the reference to ${REFERENCE_MAX} characters`)
+      .describe('Seen only by the entity’s own team.'),
+  })
+  .describe('Money moved between an entity’s own accounts, or between a parent’s and its sub-account’s.')
+export type InternalTransfer = z.infer<typeof InternalTransfer>

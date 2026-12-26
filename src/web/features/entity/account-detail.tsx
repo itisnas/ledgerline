@@ -2,12 +2,13 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { Link, notFound } from '@tanstack/react-router'
 import { ArrowLeftRight, ArrowUpDown, ArrowUpRight, ChevronLeft, Download, ListFilter, Share } from 'lucide-react'
 import { toast } from '@/web/lib/toast'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import type { Account, Balance, Transaction } from '@/contract'
 import { accountNumberOf, BANK_ADDRESS, BANK_NAME, BIC, sortCodeOf } from '@/domain/banking/account-details'
 import { BOOK_TRADES, EXPORT, MAKE_PAYMENTS } from '@/domain/banking/access'
 import { balanceEstimate, leftAfterPending } from '@/domain/banking/balances'
 import { entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
+import type { WriteStatus } from '@/web/api/optimistic-collection'
 import { Can, Refused } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
@@ -19,10 +20,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { SegmentTabsList, SegmentTabsTrigger, Tabs, TabsContent } from '@/web/components/tabs'
 import { currencyCount, formatLogTime, formatTime } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
+import { useToggle } from '@/web/lib/use-toggle'
 import { cn, times } from '@/web/lib/utils'
 import { accountOf, transactionsQuery } from './api'
 import type { DetailsTab } from './details-tab'
 import { ledgerOf } from '@/domain/banking/ledger'
+import { TransferDialog } from './transfer-dialog'
+import { useTransfers, useUnsavedTransfers, type UnsavedTransfer } from './transfers'
 
 type AccountProps = { entityId: string; accountId: string }
 
@@ -43,7 +47,9 @@ function useEntityStatus(entityId: string) {
 }
 
 // Below 1280px the actions stack under the balance; phones give Send payment its own row and every button a 44px target.
-function HeaderActions({ entityId }: { entityId: string }) {
+function HeaderActions({ entityId, accountId }: AccountProps) {
+  const [transferring, transferDialog] = useToggle()
+
   return (
     <div className="flex flex-none flex-wrap gap-2 max-sm:w-full">
       <Can do={MAKE_PAYMENTS}>
@@ -58,12 +64,16 @@ function HeaderActions({ entityId }: { entityId: string }) {
         </ButtonLink>
       </Can>
       <Can do={MAKE_PAYMENTS}>
-        <Refused reason="Internal transfers are coming soon.">
-          <Button variant="secondary" className="max-sm:h-11 max-sm:flex-1">
-            <ArrowUpDown aria-hidden="true" className="size-4" />
-            Transfer
-          </Button>
-        </Refused>
+        <Button variant="secondary" onClick={transferDialog.on} className="max-sm:h-11 max-sm:flex-1">
+          <ArrowUpDown aria-hidden="true" className="size-4" />
+          Transfer
+        </Button>
+        <TransferDialog
+          entityId={entityId}
+          accountId={accountId}
+          open={transferring}
+          onOpenChange={transferDialog.set}
+        />
       </Can>
       <Can do={BOOK_TRADES}>
         <ButtonLink
@@ -114,7 +124,7 @@ function AccountHeader({ entityId, accountId }: AccountProps) {
           Estimated at today’s mid rates. Nothing converts automatically. Last updated {formatTime(updatedAt)}.
         </span>
       </div>
-      <HeaderActions entityId={entityId} />
+      <HeaderActions entityId={entityId} accountId={accountId} />
     </section>
   )
 }
@@ -310,6 +320,65 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
   )
 }
 
+type UnsavedRowProps = {
+  transfer: UnsavedTransfer & { status: WriteStatus }
+  /** Called once Retry or Dismiss has taken its button away, so focus has somewhere to go. */
+  onAnswered: () => void
+}
+
+/** Where an unsaved transfer has got to: "Saving…", or "Not saved" with what to do about it. */
+function UnsavedState({ transfer, onAnswered }: UnsavedRowProps) {
+  const transfers = useTransfers()
+  const { id, line, status } = transfer
+  if (status === 'saving') return <span className="text-ink-muted">Saving…</span>
+
+  const retry = () => {
+    void transfers.retry(id)
+    onAnswered()
+  }
+  const dismiss = () => {
+    transfers.dismiss(id)
+    onAnswered()
+  }
+
+  return (
+    <span className="flex items-center gap-2">
+      <span className="font-medium text-danger">Not saved</span>
+      {status === 'failed' && (
+        <Button variant="tertiary" size="sm" aria-label={`Retry: ${line.description}`} onClick={retry}>
+          Retry
+        </Button>
+      )}
+      <Button variant="tertiary" size="sm" aria-label={`Dismiss: ${line.description}`} onClick={dismiss}>
+        Dismiss
+      </Button>
+    </span>
+  )
+}
+
+/** A transfer among the ledger's lines, at a line's own height. Its state takes the Type column, which it doesn't need. */
+function UnsavedRow({ transfer, onAnswered }: UnsavedRowProps) {
+  const { line, status } = transfer
+
+  return (
+    <TableRow>
+      <TableCell className="text-ink-muted tabular-nums">
+        {status === 'saving' ? 'Just now' : formatLogTime(line.at)}
+      </TableCell>
+      <TableCell colSpan={2}>
+        <span className="flex items-center justify-between gap-3">
+          <span className="truncate font-medium">{line.description}</span>
+          <UnsavedState transfer={transfer} onAnswered={onAnswered} />
+        </span>
+      </TableCell>
+      <TableCell className={cn('truncate text-ink-muted', REFERENCE_HIDDEN)}>{line.reference}</TableCell>
+      <TableCell className="text-end">
+        <Money amount={line.amount} currency={line.currency} signed className="flex justify-end" />
+      </TableCell>
+    </TableRow>
+  )
+}
+
 // Description takes what the others leave and may wrap; the rest fit what they hold, a free-text reference truncating.
 const COLUMNS = [
   { header: 'Date', className: 'w-36' },
@@ -351,18 +420,34 @@ function TransactionsTable({ label, rows }: { label: string; rows: ReactNode }) 
   )
 }
 
-function TransactionRows({ entityId, account }: { entityId: string; account: Account }) {
+type TransactionRowsProps = {
+  entityId: string
+  account: Account
+  unsaved: UnsavedRowProps['transfer'][]
+  onAnswered: () => void
+}
+
+/** The account's ledger, the latest first, with any transfer not saved yet in its place among the lines. */
+function TransactionRows({ entityId, account, unsaved, onAnswered }: TransactionRowsProps) {
   const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
-  const own = ledgerOf(transactions, account.id)
 
-  const rows =
-    own.length === 0 ? (
-      <NothingRow>No transactions yet</NothingRow>
-    ) : (
-      own.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} />)
-    )
+  const rows = [
+    ...unsaved.map((transfer) => ({
+      at: transfer.line.at,
+      row: <UnsavedRow key={transfer.id} transfer={transfer} onAnswered={onAnswered} />,
+    })),
+    ...ledgerOf(transactions, account.id).map((transaction) => ({
+      at: transaction.at,
+      row: <TransactionRow key={transaction.id} transaction={transaction} />,
+    })),
+  ].sort((first, second) => second.at.localeCompare(first.at))
 
-  return <TransactionsTable label={`Transactions in ${account.name}`} rows={rows} />
+  return (
+    <TransactionsTable
+      label={`Transactions in ${account.name}`}
+      rows={rows.length === 0 ? <NothingRow>No transactions yet</NothingRow> : rows.map(({ row }) => row)}
+    />
+  )
 }
 
 function SkeletonRow() {
@@ -392,6 +477,8 @@ function TransactionsSkeleton({ rows }: { rows: number }) {
 function Transactions({ entityId, accountId }: AccountProps) {
   const { account } = useAccount({ entityId, accountId })
   const { reset } = useQueryErrorResetBoundary()
+  const unsaved = useUnsavedTransfers(accountId)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   return (
     <Panel
@@ -399,7 +486,7 @@ function Transactions({ entityId, accountId }: AccountProps) {
       labelledBy="transactions-title"
       header={
         <div className="card-header">
-          <h2 id="transactions-title" className="text-card-title font-semibold">
+          <h2 ref={titleRef} tabIndex={-1} id="transactions-title" className="text-card-title font-semibold">
             Transactions in {account.name}
           </h2>
           <div className="flex gap-2">
@@ -420,11 +507,16 @@ function Transactions({ entityId, accountId }: AccountProps) {
           </div>
         </div>
       }
-      skeleton={<TransactionsSkeleton rows={account.transactions} />}
+      skeleton={<TransactionsSkeleton rows={account.transactions + unsaved.length} />}
       what="the transactions"
       onRetry={reset}
     >
-      <TransactionRows entityId={entityId} account={account} />
+      <TransactionRows
+        entityId={entityId}
+        account={account}
+        unsaved={unsaved}
+        onAnswered={() => titleRef.current?.focus()}
+      />
     </Panel>
   )
 }

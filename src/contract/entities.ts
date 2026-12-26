@@ -65,6 +65,10 @@ export const EntitySummary = z
       .number()
       .int()
       .describe('How many virtual IBAN requests are in review, so the Accounts page draws a card for each.'),
+    relatedAccounts: z
+      .number()
+      .int()
+      .describe('How many accounts its parent or sub-accounts hold, so the transfer dialog draws a row for each.'),
   })
   .describe('Every count that decides one of an entity’s banners, badges or tab labels, fetched before its pages draw.')
 export type EntitySummary = z.infer<typeof EntitySummary>

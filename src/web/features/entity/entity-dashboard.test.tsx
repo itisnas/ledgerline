@@ -139,9 +139,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
     const menu = within(await screen.findByRole('menu'))
     expect(menu.getByRole('menuitem', { name: /Single payment/ })).toBeTruthy()
     expect(menu.getByRole('menuitem', { name: /Bulk payment/ })).toBeTruthy()
-    const transfer = menu.getByRole('menuitem', { name: /Internal transfer/ })
-    expect(transfer.getAttribute('aria-disabled')).toBe('true')
-    expect(within(transfer).getByText('Internal transfers are coming soon.')).toBeTruthy()
+    expect(menu.getByRole('menuitem', { name: /Internal transfer/ })).toBeTruthy()
   })
 })
 

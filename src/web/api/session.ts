@@ -2,6 +2,7 @@ import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { authKeys } from './auth'
 import { apiClient } from './client'
+import { forgetFailedWrites } from './optimistic-collection'
 import { endpoints, type DemoHealth, type DemoSettings, type Me, UserKind } from '@/contract'
 
 /** Where each kind of user starts: compliance staff in the console, clients on the global dashboard (spec: flows). */
@@ -67,6 +68,7 @@ export function useStartSession() {
   const queryClient = useQueryClient()
 
   return (me: Me) => {
+    forgetFailedWrites(queryClient)
     queryClient.removeQueries({ predicate: (query) => isDataQuery(query) && !isSignInStep(query) })
     queryClient.setQueryData(meQuery().queryKey, me)
   }
@@ -76,14 +78,21 @@ export function useStartSession() {
 export function useForgetSession() {
   const queryClient = useQueryClient()
 
-  return () => queryClient.removeQueries({ predicate: isDataQuery })
+  return () => {
+    forgetFailedWrites(queryClient)
+    queryClient.removeQueries({ predicate: isDataQuery })
+  }
 }
 
 /** The demo was reset: drop every cached answer, so no page shows data from before it, and fetch again. */
 export function useResetCache() {
   const queryClient = useQueryClient()
 
-  return () => queryClient.resetQueries()
+  return () => {
+    forgetFailedWrites(queryClient)
+
+    return queryClient.resetQueries()
+  }
 }
 
 /** The data on screen may be out of date (the API is back): fetch it again in the background. */
