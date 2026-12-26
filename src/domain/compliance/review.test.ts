@@ -183,17 +183,20 @@ describe('the fields a reviewer checks', () => {
 
     // Assert
     expect(fields).toEqual([
+      'country',
       'legalName',
       'companyNumber',
       'incorporatedOn',
+      'sicCode',
       'registeredAddress',
       'tradingName',
+      'tradingAddress',
       'website',
       'phone',
     ])
   })
 
-  it('are four for each person', () => {
+  it('are five for each person', () => {
     // Arrange
     const application: Application = {
       ...SUBMITTED,
@@ -211,10 +214,12 @@ describe('the fields a reviewer checks', () => {
       'andrew.details',
       'andrew.dateOfBirth',
       'andrew.nationality',
+      'andrew.homeAddress',
       'andrew.idCheck',
       'daniel.details',
       'daniel.dateOfBirth',
       'daniel.nationality',
+      'daniel.homeAddress',
       'daniel.idCheck',
     ])
   })

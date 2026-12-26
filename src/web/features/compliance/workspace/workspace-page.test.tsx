@@ -97,6 +97,22 @@ describe('Review workspace', () => {
     expect((await fields()).getByText(/doesn’t match Companies House \(Unit 3\)/)).toBeTruthy()
   })
 
+  it.each<[string, WorkspaceSection, string]>([
+    ['Country of incorporation', 'company', 'United Kingdom'],
+    ['Trading address', 'company', 'Same as registered address'],
+    ['Currencies', 'profile', 'GBP'],
+    ['Payment purposes', 'profile', 'Paying suppliers and Receiving customer payments'],
+    ['Home address', 'people', '27 Elgin Crescent, London W11 2JD'],
+  ])('shows the client’s answer to %s, to verify or flag', async (label, section, answer) => {
+    // Act
+    renderCase(KAPPA, section)
+
+    // Assert
+    const row = within((await fields()).getByRole('listitem', { name: label }))
+    expect(row.getByText(answer)).toBeTruthy()
+    expect(row.getByRole('group', { name: `Check ${label}` })).toBeTruthy()
+  })
+
   it('verifies a field', async () => {
     // Arrange
     renderCase()
@@ -985,7 +1001,7 @@ describe('A resubmitted case', () => {
     renderCase('rho', 'profile')
 
     // Assert
-    expect(await screen.findByText('6 fields · 1 changed')).toBeTruthy()
+    expect(await screen.findByText('8 fields · 1 changed')).toBeTruthy()
     const volume = within((await fields()).getByRole('listitem', { name: 'Expected monthly volume' }))
     expect(volume.getByText('£500k–2m')).toBeTruthy()
     // A screen reader hears the struck-through value as what it was before.
