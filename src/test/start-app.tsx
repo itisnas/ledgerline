@@ -7,7 +7,7 @@ import { createQueryClient } from '@/web/api/query-client'
 import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from '@/web/routeTree.gen'
 
-/** The whole app as main.tsx starts it, on `path`, in StrictMode, once `backend` is listening. */
+/** The whole app as main.tsx starts it, on `path`, in StrictMode, once `backend` is listening. Returns its address. */
 export function startApp(path: string, backend = Promise.resolve()) {
   waitForBackend(backend)
 
@@ -26,4 +26,6 @@ export function startApp(path: string, backend = Promise.resolve()) {
       </QueryClientProvider>
     </StrictMode>,
   )
+
+  return { address: () => router.state.location.href }
 }

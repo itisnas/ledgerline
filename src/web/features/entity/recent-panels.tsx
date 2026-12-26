@@ -88,6 +88,29 @@ function PaymentRow({ payment }: { payment: Payment }) {
   )
 }
 
+/** A payment slip, its arrow in brass (canvas EntityDash, Theta). */
+function PaymentIllustration() {
+  return (
+    <svg width="112" height="76" viewBox="0 0 112 76" fill="none" aria-hidden="true">
+      <rect x="10" y="8" width="92" height="60" rx="6" stroke="var(--primary-text)" strokeWidth="1.5" />
+      <path
+        d="M22 24h40M22 34h30M22 44h36"
+        stroke="var(--primary-text)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity=".45"
+      />
+      <path
+        d="M74 46l10-10m0 0h-7m7 0v7"
+        stroke="var(--brass)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function RecentPaymentsList({ entity }: { entity: Entity }) {
   const { data: payments } = useSuspenseQuery(paymentsQuery(entity.id))
 
@@ -95,6 +118,7 @@ function RecentPaymentsList({ entity }: { entity: Entity }) {
     return (
       <PanelEmpty
         title="No payments yet"
+        illustration={<PaymentIllustration />}
         className="min-h-75"
         action={
           <Can do={MAKE_PAYMENTS}>
@@ -141,6 +165,23 @@ function TradeRow({ trade }: { trade: Trade }) {
   )
 }
 
+/** Two currencies, one turning into the other (canvas EntityDash, Theta). */
+function TradeIllustration() {
+  return (
+    <svg width="112" height="76" viewBox="0 0 112 76" fill="none" aria-hidden="true">
+      <circle cx="40" cy="38" r="22" stroke="var(--primary-text)" strokeWidth="1.5" />
+      <circle cx="72" cy="38" r="22" stroke="var(--primary-text)" strokeWidth="1.5" opacity=".45" />
+      <path
+        d="M50 38h12m0 0-4-4m4 4-4 4"
+        stroke="var(--brass)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function RecentTradesList({ entity }: { entity: Entity }) {
   const { data: trades } = useSuspenseQuery(tradesQuery(entity.id))
 
@@ -148,6 +189,7 @@ function RecentTradesList({ entity }: { entity: Entity }) {
     return (
       <PanelEmpty
         title="No trades yet"
+        illustration={<TradeIllustration />}
         className="min-h-75"
         action={
           <Can do={BOOK_TRADES}>

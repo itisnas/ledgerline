@@ -170,7 +170,7 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
     <Link
       {...entityLink(entity)}
       onClick={onChoose}
-      activeOptions={{ exact: true }}
+      activeOptions={{ exact: true, includeSearch: false }}
       className={cn('switcher-item group', entity.parentId && 'ps-8.5')}
     >
       <Lead entity={entity} group={group} />

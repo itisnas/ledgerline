@@ -50,9 +50,10 @@ const CARDS: CardSpec[] = [
   },
 ]
 
-type StatCardsProps = {
-  filter: EntityFilter | null
-  onFilter: (filter: EntityFilter | null) => void
+/** The dashboard's filter, and how a card changes it: none shows every entity. */
+export type FilterProps = {
+  filter?: EntityFilter
+  onFilter: (filter?: EntityFilter) => void
 }
 
 function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolean; onToggle: () => void }) {
@@ -76,7 +77,7 @@ function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolea
   )
 }
 
-export function StatCards({ filter, onFilter }: StatCardsProps) {
+export function StatCards({ filter, onFilter }: FilterProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (
@@ -94,7 +95,7 @@ export function StatCards({ filter, onFilter }: StatCardsProps) {
           <StatCard
             card={card}
             pressed={filter === card.filter}
-            onToggle={() => onFilter(filter === card.filter ? null : card.filter)}
+            onToggle={() => onFilter(filter === card.filter ? undefined : card.filter)}
           />
         </Panel>
       ))}

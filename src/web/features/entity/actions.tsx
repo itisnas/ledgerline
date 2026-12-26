@@ -64,7 +64,7 @@ export function NewPaymentMenu({ entityId }: { entityId: string }) {
         </DropdownMenuItem>
         {/* ponytail: disabled until internal transfers arrive in slice 4.5. */}
         <DropdownMenuItem className="min-h-12" disabled>
-          <MenuEntry title="Internal transfer" caption="Between your own accounts, instant" icon={ArrowUpDown} />
+          <MenuEntry title="Internal transfer" caption="Internal transfers are coming soon." icon={ArrowUpDown} />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

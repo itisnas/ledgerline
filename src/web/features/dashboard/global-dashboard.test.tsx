@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
@@ -12,6 +13,7 @@ import { renderApp } from '@/test/render-app'
 import { DEMO_EMAIL } from '@/contract'
 import { submitMu } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
+import type { EntityFilter } from './filters'
 import { GlobalDashboard } from './global-dashboard'
 
 const server = setupServer(...handlers)
@@ -23,6 +25,13 @@ beforeEach(async () => {
   reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
+
+/** The page as its route shows it: the filter in the address, changed by the page. */
+function Dashboard() {
+  const [filter, setFilter] = useState<EntityFilter>()
+
+  return <GlobalDashboard filter={filter} onFilter={setFilter} />
+}
 
 const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
 
@@ -41,7 +50,7 @@ const loaded = () => screen.findByRole('table', { name: 'Your entities' })
 describe('Global dashboard', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<GlobalDashboard />)
+    const { container } = renderApp(<Dashboard />)
     await loaded()
     await screen.findByRole('list', { name: 'Recent activity' })
 
@@ -51,7 +60,7 @@ describe('Global dashboard', () => {
 
   it('greets Andrew and says when the figures were last updated', async () => {
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Assert
@@ -61,7 +70,7 @@ describe('Global dashboard', () => {
 
   it('the stat cards count the seed data: 6, 3, 1 and 1', async () => {
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Assert
@@ -76,7 +85,7 @@ describe('Global dashboard', () => {
     await submitMu()
 
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Assert
@@ -87,7 +96,7 @@ describe('Global dashboard', () => {
   it('In compliance review shows a submitted application', async () => {
     // Arrange
     await submitMu()
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Act
@@ -99,7 +108,7 @@ describe('Global dashboard', () => {
 
   it('the Action required badge is only seen, not read out a second time', async () => {
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Assert
@@ -108,7 +117,7 @@ describe('Global dashboard', () => {
 
   it('a card filters the table to its entities, and says how many show', async () => {
     // Arrange
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Act
@@ -122,7 +131,7 @@ describe('Global dashboard', () => {
 
   it('the live filter keeps Gamma Services under Beta Industries', async () => {
     // Arrange
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
 
     // Act
@@ -141,7 +150,7 @@ describe('Global dashboard', () => {
 
   it('clicking the pressed card again shows every entity', async () => {
     // Arrange
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await loaded()
     await userEvent.click(card('Action required'))
 
@@ -159,7 +168,7 @@ describe('Global dashboard', () => {
     server.use(http.get(api('/entities'), () => unavailable('Service unavailable')))
 
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
 
     // Assert
     expect(await screen.findAllByText('We couldn’t load this count.')).toHaveLength(4)
@@ -171,7 +180,7 @@ describe('Global dashboard', () => {
     server.use(http.get(api('/entities'), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<GlobalDashboard />)
+    renderApp(<Dashboard />)
     await screen.findByText('No entities yet')
 
     // Assert

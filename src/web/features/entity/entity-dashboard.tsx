@@ -8,6 +8,7 @@ import { isApplication } from '@/domain/onboarding/applications'
 import {
   awaitingOf,
   childrenOf,
+  parentOf,
   entitiesQuery,
   summaryQuery,
   useCachedEntities,
@@ -35,16 +36,38 @@ const TYPE_LABEL: Record<EntityType, string> = {
   LLP: 'Limited liability partnership',
 }
 
+type DashboardHeaderProps = { entity: Entity; parent?: Entity; subAccounts: number }
+
 const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
 
-/** "Private limited company · You're an Administrator · (1 child account)"; an inactive entity's role is past. */
-function subtitleOf(entity: Entity, subAccounts: number) {
-  const parts: string[] = []
-  if (entity.type) parts.push(TYPE_LABEL[entity.type])
-  parts.push(`${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`)
-  if (subAccounts > 0) parts.push(`(${plural(subAccounts, 'child account')})`)
+/** "You're an Administrator · (1 child account)"; an inactive entity's role is past. */
+function roleLine(entity: Entity, subAccounts: number) {
+  const role = `${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`
 
-  return parts.join(' · ')
+  return subAccounts > 0 ? `${role} · (${plural(subAccounts, 'child account')})` : role
+}
+
+/** What the entity is, then your role; a sub-account names its parent, and links to it. */
+function Subtitle({ entity, parent, subAccounts }: DashboardHeaderProps) {
+  if (parent) {
+    return (
+      <>
+        Sub-account of {/* The header clips its line, so the focus ring is drawn inside it. */}
+        <Link
+          to="/entities/$entityId"
+          params={{ entityId: parent.id }}
+          className="link inline-block underline focus-visible:-outline-offset-2"
+        >
+          {parent.name}
+        </Link>
+        {` · ${roleLine(entity, subAccounts)}`}
+      </>
+    )
+  }
+
+  const type = entity.type ? `${TYPE_LABEL[entity.type]} · ` : ''
+
+  return `${type}${roleLine(entity, subAccounts)}`
 }
 
 const batchesOf = (count: number) => `${count} bulk ${count === 1 ? 'batch' : 'batches'}`
@@ -117,7 +140,7 @@ function HeaderSkeleton() {
   )
 }
 
-function DashboardHeader({ entity, subAccounts }: { entity: Entity; subAccounts: number }) {
+function DashboardHeader({ entity, parent, subAccounts }: DashboardHeaderProps) {
   const inactive = isInactive(entity)
   const awaiting = awaitingOf(entity)
 
@@ -127,7 +150,7 @@ function DashboardHeader({ entity, subAccounts }: { entity: Entity; subAccounts:
       <PageHeader
         title={entity.name}
         badge={inactive && <StatusBadge status={entity.status} />}
-        subtitle={subtitleOf(entity, subAccounts)}
+        subtitle={<Subtitle entity={entity} parent={parent} subAccounts={subAccounts} />}
         actions={<Actions entityId={entity.id} />}
       />
       {itemsAwaiting(awaiting) > 0 && (
@@ -175,7 +198,7 @@ export function EntityDashboard({ entityId }: { entityId: string }) {
 
   return (
     <>
-      <DashboardHeader entity={entity} subAccounts={subAccounts} />
+      <DashboardHeader entity={entity} parent={parentOf(entities, entity)} subAccounts={subAccounts} />
       <DashboardBody entityId={entityId} entity={entity} subAccounts={subAccounts} accounts={summary.accounts} />
     </>
   )
@@ -198,7 +221,11 @@ export function DashboardLoading({ entityId }: { entityId: string }) {
 
   return (
     <LoadingRegion what="the dashboard">
-      {entity ? <DashboardHeader entity={entity} subAccounts={subAccounts} /> : <HeaderSkeleton />}
+      {entity ? (
+        <DashboardHeader entity={entity} parent={parentOf(entities, entity)} subAccounts={subAccounts} />
+      ) : (
+        <HeaderSkeleton />
+      )}
       <DashboardBody
         entityId={entityId}
         entity={entity}

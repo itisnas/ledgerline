@@ -43,7 +43,8 @@ function NavLink({ item, rail, trail, onNavigate }: NavLinkProps) {
     <RailTip rail={rail} label={item.label}>
       <Link
         {...item.link}
-        activeOptions={{ exact: item.exact }}
+        // A page's filters are in its address too; it is still the same page.
+        activeOptions={{ exact: item.exact, includeSearch: false }}
         aria-current={item.trail && item.trail === trail ? 'page' : undefined}
         aria-label={rail ? item.label : undefined}
         onClick={onNavigate}
