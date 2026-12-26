@@ -1,31 +1,24 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_PASSWORD, endpoints } from '@/contract'
 import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { MfaPage } from './mfa'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
+const server = startMockServer()
 
 const signIn = (email: string) => apiClient.send(endpoints.signIn, { email, password: DEMO_PASSWORD })
 
 beforeEach(async () => {
-  reset()
   await signIn('andrew@acmecorp.co.uk')
 })
-
-afterEach(() => server.resetHandlers())
 
 const codeField = () => screen.getByRole('textbox', { name: 'Verification code' })
 const findCodeField = () => screen.findByRole('textbox', { name: 'Verification code' })

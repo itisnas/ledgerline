@@ -1,14 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { TooltipProvider } from '@/web/components/tooltip'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { submitMu } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
@@ -16,12 +14,7 @@ import { ACME, BETA, LAMBDA } from '@/server/seeds/entity-ids'
 import { Sidebar } from './sidebar'
 import type { ShellEntity } from './static-shell'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-beforeEach(() => reset())
+const server = startMockServer()
 
 const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
 

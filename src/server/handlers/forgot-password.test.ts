@@ -1,16 +1,10 @@
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { sendResetLink } from '@/web/api/auth'
 import { DEMO_EMAIL, endpoints } from '@/contract'
+import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
-import { reset } from '../store/db'
-import { handlers } from './index'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 describe('forgot password', () => {
   it('answers the same whether or not the email has an account', async () => {

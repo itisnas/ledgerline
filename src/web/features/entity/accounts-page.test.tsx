@@ -1,29 +1,24 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
-import { setupServer } from 'msw/node'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset } from '@/server/store/db'
 import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
 import { Toaster } from '@/web/components/toaster'
 import { AccountsPage } from './accounts-page'
 
-const server = setupServer(...handlers)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+const server = startMockServer()
+
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
 
@@ -139,7 +134,9 @@ describe('Accounts page (canvas Accounts)', () => {
 
     // Assert
     expect(await screen.findByText('3 accounts · 1 request in review')).toBeDefined()
+    expect(await screen.findByRole('article', { name: 'Treasury, pending' })).toBeDefined()
     expect(screen.queryByRole('article', { name: 'Vendors' })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })
 

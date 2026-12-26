@@ -1,5 +1,4 @@
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import {
   DEMO_EMAIL,
@@ -9,16 +8,11 @@ import {
   type DocumentsAnswers,
   type UploadedDocument,
 } from '@/contract'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { reset } from '../store/db'
-import { handlers } from './index'
 import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 const uploaded = (name: string, size = 500_000): UploadedDocument => ({
   name,

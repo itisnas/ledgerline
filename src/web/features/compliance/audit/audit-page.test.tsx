@@ -1,17 +1,15 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
-import { setupServer } from 'msw/node'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { withinDays } from '@/domain/compliance/queue'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { allAudit } from '@/server/store/audit'
-import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { AuditPage } from './audit-page'
@@ -19,12 +17,9 @@ import type { AuditSearch } from './audit-search'
 
 const HOUR_MS = 60 * 60 * 1000
 
-const server = setupServer(...handlers)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+const server = startMockServer()
+
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.nadia)
 })
 

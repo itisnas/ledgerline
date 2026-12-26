@@ -1,17 +1,15 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http } from 'msw'
-import { setupServer } from 'msw/node'
+import { delay, http } from 'msw'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset } from '@/server/store/db'
 import { DELTA_MAIN, EPSILON_CLIENT_MONEY, THETA_MAIN, VENDORS } from '@/server/seeds/account-ids'
 import { ACME, DELTA, EPSILON, THETA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
@@ -19,15 +17,12 @@ import { Toaster } from '@/web/components/toaster'
 import { AccountDetail } from './account-detail'
 import { DEFAULT_DETAILS } from './details-tab'
 
-const server = setupServer(...handlers)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
+const server = startMockServer()
+
 afterEach(() => {
-  server.resetHandlers()
   vi.restoreAllMocks()
 })
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
 
@@ -166,6 +161,19 @@ describe('Account detail (canvas AccountDetail)', () => {
     expect(rows).toHaveLength(11)
     expect(rows[0]).toMatch(/Trade TRD-5521 · Sell GBPFX sellTRD-5521−50,000\.00GBP$/)
     expect(rows[1]).toMatch(/Trade TRD-5521 · Buy USDFX buyTRD-5521\+63,580\.00USD$/)
+  })
+
+  it('while the transactions load, their panel is marked busy and the rest of the page shows', async () => {
+    // Arrange: the transactions never arrive.
+    server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
+
+    // Act
+    renderAccount()
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Transactions in Vendors', busy: true })).toBeDefined()
+    expect(await rowsOf('Balances')).toHaveLength(5)
+    expect(screen.queryByText('No transactions yet')).toBeNull()
   })
 
   it('says when an account has no transactions yet', async () => {

@@ -1,22 +1,17 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { handlers } from '@/server/handlers'
-import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { apiClient } from '@/web/api/client'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
 afterEach(() => vi.useRealTimers())
 
 const APPROVED_AT = new Date('2026-12-15T10:12:00Z')

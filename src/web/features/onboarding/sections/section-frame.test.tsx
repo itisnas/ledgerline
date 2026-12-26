@@ -1,22 +1,16 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { handlers } from '@/server/handlers'
-import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { SectionPage } from './section-page'
 import { KAPPA, NU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 /** An address that opens nobody's drawer. */
 const NOBODY_OPEN = { openPerson: undefined, onOpenPerson: () => undefined }

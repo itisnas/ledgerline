@@ -149,8 +149,11 @@ describe('withResolution', () => {
 
 describe('openHits and blocksApproval', () => {
   it('counts the hits nobody has resolved', () => {
-    // Act, Assert
-    expect(openHits(screening(PEP_HIT, { ...PEP_HIT, id: 'done', resolution: FALSE_POSITIVE }))).toEqual([PEP_HIT])
+    // Act
+    const open = openHits(screening(PEP_HIT, { ...PEP_HIT, id: 'done', resolution: FALSE_POSITIVE }))
+
+    // Assert
+    expect(open).toEqual([PEP_HIT])
   })
 
   const BLOCKERS: [string, ScreeningHit, boolean][] = [
@@ -160,8 +163,11 @@ describe('openHits and blocksApproval', () => {
   ]
 
   it.each(BLOCKERS)('blocks approval for %s: %s', (_hit, hit, blocks) => {
-    // Act, Assert
-    expect(blocksApproval(screening(hit))).toBe(blocks)
+    // Act
+    const blocked = blocksApproval(screening(hit))
+
+    // Assert
+    expect(blocked).toBe(blocks)
   })
 })
 
@@ -173,8 +179,11 @@ describe('screeningSummary', () => {
     ['with its hits resolved', screening({ ...PEP_HIT, resolution: FALSE_POSITIVE }), 'Resolved'],
     ['with a true match', screening({ ...PEP_HIT, resolution: TRUE_MATCH }), 'True match'],
   ])('reads %s as %s', (_case, result, summary) => {
-    // Act, Assert
-    expect(screeningSummary(result)).toBe(summary)
+    // Act
+    const read = screeningSummary(result)
+
+    // Assert
+    expect(read).toBe(summary)
   })
 })
 
@@ -187,7 +196,10 @@ describe('hitRefusal', () => {
   ]
 
   it.each(REFUSALS)('when %s, answers %s', (_case, application, reviewer, hit, refusal) => {
-    // Act, Assert
-    expect(hitRefusal(application, reviewer, hit)).toBe(refusal)
+    // Act
+    const answer = hitRefusal(application, reviewer, hit)
+
+    // Assert
+    expect(answer).toBe(refusal)
   })
 })

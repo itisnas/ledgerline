@@ -1,20 +1,14 @@
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Transaction } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { reset } from '../store/db'
-import { handlers } from './index'
 import { api } from '@/server/http'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA, ZETA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 const getEntities = () => apiClient.get(endpoints.entities)
 

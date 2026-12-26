@@ -1,32 +1,25 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
 import { Toaster } from '@/web/components/toaster'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { PeopleSection } from './people-section'
 import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 import { AMARA } from '@/server/seeds/person-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 afterEach(() => {
-  server.resetHandlers()
   vi.useRealTimers()
 })
-
-beforeEach(() => reset())
 
 /** The section as its route shows it: whoever its drawer is open for in the address, changed by the section. */
 function People({ application }: { application: Application }) {

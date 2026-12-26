@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Toaster } from '@/web/components/toaster'
-import { createQueryClient, toastOnFailure } from './query-client'
+import { ApiError } from './client'
+import { createQueryClient, retryDelay, shouldRetry, toastOnFailure } from './query-client'
 
 afterEach(() => {
   cleanup()
@@ -38,6 +39,30 @@ function renderSave(failure?: string) {
     </QueryClientProvider>,
   )
 }
+
+describe('query defaults', () => {
+  it.each([
+    ['a first 503', true, 0, new ApiError(503)],
+    ['a third network failure', true, 2, new TypeError('Failed to fetch')],
+    ['a fourth 503', false, 3, new ApiError(503)],
+    ['a 404', false, 0, new ApiError(404)],
+    ['a 429', false, 0, new ApiError(429)],
+  ])('after %s, a GET is sent again: %s', (_failure, retries, retriesSoFar, error) => {
+    // Act
+    const retried = shouldRetry(retriesSoFar, error)
+
+    // Assert
+    expect(retried).toBe(retries)
+  })
+
+  it('backs off 1s, 2s, 4s, capped at 10s', () => {
+    // Act
+    const delays = [0, 1, 2, 3, 4].map(retryDelay)
+
+    // Assert
+    expect(delays).toEqual([1000, 2000, 4000, 8000, 10_000])
+  })
+})
 
 describe('query client', () => {
   it('says a failed write failed, in the words the mutation declares', async () => {
