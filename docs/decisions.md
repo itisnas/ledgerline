@@ -941,6 +941,17 @@ Decided 26/12/26:
   keyboard, at 1440px and with the sheet at 800px, and with slice 4.5's transfer dialog. Not checked with a screen
   reader.
 
+## Fix: opening an entity from the dashboard showed the outage page
+
+- **The starting shell answers `Can` for the page it draws,** from the cached entity. The dashboard's loading view draws
+  its real header once the entity is known, actions included, but only the entity's layout gave them an entity to ask
+  about, so opening one from the global dashboard threw, and the root's error page showed until its summary arrived.
+- **It has its own `CachedEntityAccess`,** as `EntityAccess` watches the entities and this shell reads no query a loader
+  waits on. `Can` with no entity above it still throws: that is a bug to hear about. No other page's loading view uses
+  `Can`.
+- **The header's actions work before the page arrives,** so New payment opened in that moment closes when the page
+  draws, as the shell's tooltips already do.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by

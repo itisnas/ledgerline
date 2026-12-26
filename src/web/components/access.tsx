@@ -18,11 +18,19 @@ export function EntityAccess({ entityId, children }: { entityId: string; childre
   return <OpenEntity value={entity}>{children}</OpenEntity>
 }
 
+/**
+ * The same for a page's loading view, from the entity as the cache has it: read, never watched, as a watcher's unmount
+ * would cancel the request the loader waits on. With none known yet, nothing below may ask.
+ */
+export function CachedEntityAccess({ entity, children }: { entity?: Entity; children: ReactNode }) {
+  return <OpenEntity value={entity}>{children}</OpenEntity>
+}
+
 /** Whether the open entity's user may. */
 function useAccess(permission: Permission): Access {
   const entity = use(OpenEntity)
 
-  if (!entity) throw new Error('useAccess needs an EntityAccess above it')
+  if (!entity) throw new Error('useAccess needs a known entity above it')
 
   return access(entity, permission)
 }
