@@ -770,3 +770,12 @@ Decided 21/12/26:
 - **Closing gives focus to the person's "More" button, or to "Add person",** also when a link opened the drawer.
 - **What is typed in the drawer isn't kept** by a reload or Back, as before: only who it is open for is in the address.
 - **A case's address with an unknown `section` opens its first section,** where it used to fail the page.
+
+## Desktop only (#144)
+
+- **Ledgerline is built for windows 1024px wide and up** (user decision). Phone layouts stay out of scope, as the spec
+  says: the audit's overflows at 390px on the sign-in pages, and the clipped dashboard and application cards, aren't fixed.
+- **WCAG 2.2 AA is the target at those widths, without 1.4.10 Reflow,** which asks for a 320px-wide layout. A 1280px
+  window at 400% zoom is that wide too, so this leaves out people who zoom that far, not only phones. 200% zoom stays
+  in the target.
+- **Below 1024px the sidebar is a sheet** the top bar opens, not the collapsed rail.

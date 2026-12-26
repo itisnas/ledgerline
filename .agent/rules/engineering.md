@@ -77,7 +77,7 @@ push or merge until the user says so for that change.
   parity on the routes and panels it touches, checked against its canvas board in light and dark.
 
 ## Accessibility
-Part of done. Target WCAG 2.2 AA.
+Part of done. Target WCAG 2.2 AA from 1024px wide, without 1.4.10 Reflow (`docs/decisions.md`, #144).
 - Semantic HTML first (button, nav, table, label, ordered headings); ARIA only to fill gaps.
 - Everything works by keyboard, with a visible focus indicator and a logical focus order.
 - Every input has a programmatic label; images and icons have text alternatives, or are
