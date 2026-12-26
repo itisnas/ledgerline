@@ -128,3 +128,18 @@ test('an underlined tab shows the focus ring when the keyboard reaches it', asyn
   await expect(tab).toHaveCSS('outline-width', '2px')
   await expect(tab).toHaveCSS('outline-offset', '2px')
 })
+
+for (const width of [1280, 1024]) {
+  test(`at ${width}px the page fits the window, with nothing to scroll sideways`, async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+
+    // Act
+    await page.goto('/design-system')
+
+    // Assert: the last panel to arrive is in, so every section is measured.
+    await expect(page.getByRole('region', { name: 'Arrives at 1,100ms' }).getByText('Awaiting approval')).toBeVisible()
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(spill).toBe(0)
+  })
+}
