@@ -1,11 +1,13 @@
 import type { Application } from '@/contract'
 import { defaultAccounts, liveEntity } from '@/domain/account/going-live'
 import { isLive } from '@/domain/compliance/approval'
+import { activityLine, wentLive } from '@/domain/onboarding/activity'
 import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/onboarding/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
 import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/onboarding/identity'
 import { SEED_ACCOUNTS } from '../seeds/banking'
+import { addActivity } from './activity'
 import { read, write, type StoredApplication } from './db'
 import { shortId } from './short-ids'
 
@@ -73,12 +75,13 @@ function openDueAccounts() {
   const needingAccounts = opening.filter((application) => !hasAccounts(application.id))
 
   write((db) => {
-    for (const { id, liveAt } of opening) {
+    for (const { id, entityName, liveAt } of opening) {
       if (!liveAt) throw new Error(`${id} went live with no time to go live`)
 
       db.entities = db.entities.map((entity) =>
         entity.id === id && entity.status === 'Approved' ? liveEntity(entity, liveAt) : entity,
       )
+      addActivity(db, id, wentLive(entityName), liveAt)
     }
 
     // Numbered on from the accounts opened since the seed, so the first entity to go live gets the canvas's numbers.
@@ -108,23 +111,28 @@ export function applicationsOf(userId: string) {
   return read().applications.filter((application) => application.userId === userId)
 }
 
-/** Stores the application as `change` makes it, with its entity matching it. Answers with it as the API shows it. */
+/**
+ * Stores the application as `change` makes it, with its entity matching it and its client's activity saying what
+ * happened. Answers with it as the API shows it.
+ */
 export function storeApplication(id: string, change: (application: StoredApplication) => StoredApplication) {
   write((db) => {
     const index = db.applications.findIndex((candidate) => candidate.id === id)
     if (index < 0) throw new Error(`No application ${id}`)
 
-    const changed = change(db.applications[index])
+    const before = db.applications[index]
+    const changed = change(before)
     db.applications[index] = changed
 
     // The demo's other clients have no entities: nobody signs in as them, so no dashboard shows one.
     const entityIndex = db.entities.findIndex((candidate) => candidate.id === id)
     if (entityIndex < 0) return
 
-    db.entities[entityIndex] = {
-      ...matchingEntity(db.entities[entityIndex], changed),
-      updatedAt: new Date().toISOString(),
-    }
+    const at = new Date().toISOString()
+    db.entities[entityIndex] = { ...matchingEntity(db.entities[entityIndex], changed), updatedAt: at }
+
+    const line = activityLine(before, changed)
+    if (line) addActivity(db, id, line, at)
   })
 
   const stored = read().applications.find((candidate) => candidate.id === id)
