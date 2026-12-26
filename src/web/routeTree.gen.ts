@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as ConsoleRouteImport } from './routes/_console'
+import { Route as SharedRouteImport } from './routes/_shared'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as MfaRouteImport } from './routes/mfa'
@@ -19,9 +20,9 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppApplicationsRouteImport } from './routes/_app/applications'
-import { Route as AppHelpRouteImport } from './routes/_app/help'
-import { Route as AppLegalRouteImport } from './routes/_app/legal'
-import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as SharedHelpRouteImport } from './routes/_shared/help'
+import { Route as SharedLegalRouteImport } from './routes/_shared/legal'
+import { Route as SharedSettingsRouteImport } from './routes/_shared/settings'
 import { Route as EntitiesEntityIdRouteImport } from './routes/entities.$entityId'
 import { Route as ConsoleComplianceIndexRouteImport } from './routes/_console/compliance.index'
 import { Route as ConsoleComplianceSplatRouteImport } from './routes/_console/compliance.$'
@@ -54,6 +55,10 @@ const AppRoute = AppRouteImport.update({
 } as any)
 const ConsoleRoute = ConsoleRouteImport.update({
   id: '/_console',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedRoute = SharedRouteImport.update({
+  id: '/_shared',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignSystemRoute = DesignSystemRouteImport.update({
@@ -96,20 +101,20 @@ const AppApplicationsRoute = AppApplicationsRouteImport.update({
   path: '/applications',
   getParentRoute: () => AppRoute,
 } as any)
-const AppHelpRoute = AppHelpRouteImport.update({
+const SharedHelpRoute = SharedHelpRouteImport.update({
   id: '/help',
   path: '/help',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => SharedRoute,
 } as any)
-const AppLegalRoute = AppLegalRouteImport.update({
+const SharedLegalRoute = SharedLegalRouteImport.update({
   id: '/legal',
   path: '/legal',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => SharedRoute,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
+const SharedSettingsRoute = SharedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => SharedRoute,
 } as any)
 const EntitiesEntityIdRoute = EntitiesEntityIdRouteImport.update({
   id: '/entities/$entityId',
@@ -260,9 +265,9 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
   '/applications': typeof AppApplicationsRoute
-  '/help': typeof AppHelpRoute
-  '/legal': typeof AppLegalRoute
-  '/settings': typeof AppSettingsRoute
+  '/help': typeof SharedHelpRoute
+  '/legal': typeof SharedLegalRoute
+  '/settings': typeof SharedSettingsRoute
   '/entities/$entityId': typeof EntitiesEntityIdRouteWithChildren
   '/compliance/$': typeof ConsoleComplianceSplatRoute
   '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
@@ -298,9 +303,9 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
   '/applications': typeof AppApplicationsRoute
-  '/help': typeof AppHelpRoute
-  '/legal': typeof AppLegalRoute
-  '/settings': typeof AppSettingsRoute
+  '/help': typeof SharedHelpRoute
+  '/legal': typeof SharedLegalRoute
+  '/settings': typeof SharedSettingsRoute
   '/compliance/$': typeof ConsoleComplianceSplatRoute
   '/compliance/applications': typeof ConsoleComplianceApplicationsRoute
   '/compliance/audit': typeof ConsoleComplianceAuditRoute
@@ -330,6 +335,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_console': typeof ConsoleRouteWithChildren
+  '/_shared': typeof SharedRouteWithChildren
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/mfa': typeof MfaRoute
@@ -337,9 +343,9 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/applications': typeof AppApplicationsRoute
-  '/_app/help': typeof AppHelpRoute
-  '/_app/legal': typeof AppLegalRoute
-  '/_app/settings': typeof AppSettingsRoute
+  '/_shared/help': typeof SharedHelpRoute
+  '/_shared/legal': typeof SharedLegalRoute
+  '/_shared/settings': typeof SharedSettingsRoute
   '/entities/$entityId': typeof EntitiesEntityIdRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_console/compliance/$': typeof ConsoleComplianceSplatRoute
@@ -447,6 +453,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_console'
+    | '/_shared'
     | '/design-system'
     | '/forgot-password'
     | '/mfa'
@@ -454,9 +461,9 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/verify-email'
     | '/_app/applications'
-    | '/_app/help'
-    | '/_app/legal'
-    | '/_app/settings'
+    | '/_shared/help'
+    | '/_shared/legal'
+    | '/_shared/settings'
     | '/entities/$entityId'
     | '/_app/'
     | '/_console/compliance/$'
@@ -488,6 +495,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ConsoleRoute: typeof ConsoleRouteWithChildren
+  SharedRoute: typeof SharedRouteWithChildren
   DesignSystemRoute: typeof DesignSystemRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   MfaRoute: typeof MfaRoute
@@ -511,6 +519,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ConsoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_shared': {
+      id: '/_shared'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SharedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-system': {
@@ -569,26 +584,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApplicationsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/help': {
-      id: '/_app/help'
+    '/_shared/help': {
+      id: '/_shared/help'
       path: '/help'
       fullPath: '/help'
-      preLoaderRoute: typeof AppHelpRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof SharedHelpRouteImport
+      parentRoute: typeof SharedRoute
     }
-    '/_app/legal': {
-      id: '/_app/legal'
+    '/_shared/legal': {
+      id: '/_shared/legal'
       path: '/legal'
       fullPath: '/legal'
-      preLoaderRoute: typeof AppLegalRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof SharedLegalRouteImport
+      parentRoute: typeof SharedRoute
     }
-    '/_app/settings': {
-      id: '/_app/settings'
+    '/_shared/settings': {
+      id: '/_shared/settings'
       path: '/settings'
       fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof SharedSettingsRouteImport
+      parentRoute: typeof SharedRoute
     }
     '/entities/$entityId': {
       id: '/entities/$entityId'
@@ -770,9 +785,6 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppApplicationsRoute: typeof AppApplicationsRoute
-  AppHelpRoute: typeof AppHelpRoute
-  AppLegalRoute: typeof AppLegalRoute
-  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppOnboardingAppIdStepRoute: typeof AppOnboardingAppIdStepRoute
   AppOnboardingAppIdLiveRoute: typeof AppOnboardingAppIdLiveRoute
@@ -781,9 +793,6 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppApplicationsRoute: AppApplicationsRoute,
-  AppHelpRoute: AppHelpRoute,
-  AppLegalRoute: AppLegalRoute,
-  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppOnboardingAppIdStepRoute: AppOnboardingAppIdStepRoute,
   AppOnboardingAppIdLiveRoute: AppOnboardingAppIdLiveRoute,
@@ -813,6 +822,21 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
 
 const ConsoleRouteWithChildren =
   ConsoleRoute._addFileChildren(ConsoleRouteChildren)
+
+interface SharedRouteChildren {
+  SharedHelpRoute: typeof SharedHelpRoute
+  SharedLegalRoute: typeof SharedLegalRoute
+  SharedSettingsRoute: typeof SharedSettingsRoute
+}
+
+const SharedRouteChildren: SharedRouteChildren = {
+  SharedHelpRoute: SharedHelpRoute,
+  SharedLegalRoute: SharedLegalRoute,
+  SharedSettingsRoute: SharedSettingsRoute,
+}
+
+const SharedRouteWithChildren =
+  SharedRoute._addFileChildren(SharedRouteChildren)
 
 interface EntitiesEntityIdRouteChildren {
   EntitiesEntityIdApprovalsRoute: typeof EntitiesEntityIdApprovalsRoute
@@ -857,6 +881,7 @@ const EntitiesEntityIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ConsoleRoute: ConsoleRouteWithChildren,
+  SharedRoute: SharedRouteWithChildren,
   DesignSystemRoute: DesignSystemRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   MfaRoute: MfaRoute,

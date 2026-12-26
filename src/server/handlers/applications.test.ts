@@ -231,6 +231,17 @@ describe('POST /applications', () => {
       undefined,
     ])
   })
+
+  it('refuses compliance staff: only a client can start one', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+
+    // Act
+    const started = apiClient.send(endpoints.startApplication, undefined)
+
+    // Assert
+    await expect(started).rejects.toMatchObject({ status: 403 })
+  })
 })
 
 describe('PUT /applications/:id/sections/entity-type', () => {

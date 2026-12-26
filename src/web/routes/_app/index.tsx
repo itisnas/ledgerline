@@ -1,11 +1,10 @@
-import { createFileRoute, getRouteApi, redirect } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { z } from 'zod'
 import { activityQuery } from '@/web/features/dashboard/api'
 import { EntityFilter } from '@/web/features/dashboard/filters'
 import { FirstTimeDashboard } from '@/web/features/dashboard/first-time'
 import { GlobalDashboard } from '@/web/features/dashboard/global-dashboard'
 import { entitiesQuery } from '@/web/api/entities'
-import { HOME, meQuery } from '@/web/api/session'
 
 const routeApi = getRouteApi('/_app/')
 
@@ -32,11 +31,6 @@ function Dashboard() {
 export const Route = createFileRoute('/_app/')({
   staticData: { title: 'Dashboard' },
   validateSearch: (search) => DashboardSearch.parse(search),
-  // Staff have no entities: their home is the console (spec: flows).
-  beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.ensureQueryData(meQuery())
-    if (me.kind === 'compliance') throw redirect({ to: HOME.compliance })
-  },
   loaderDeps: ({ search }) => ({ view: search.view }),
   // Start every panel's request now, not when its panel mounts; nothing waits on them (spec: loading).
   loader: ({ context, deps }) => {

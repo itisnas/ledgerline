@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -144,6 +144,36 @@ describe('the first moments after a refresh, before the mock backend answers', (
 
     // Assert
     expect(await screen.findByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
+  })
+
+  it.each(['/settings', '/'])('at %s, draws the console for staff who were here before', async (path) => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    startApp('/compliance')
+    await screen.findByRole('heading', { name: 'Overview', level: 1 })
+    cleanup()
+
+    // Act
+    startApp(path, neverListening())
+
+    // Assert
+    expect(await screen.findByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeDefined()
+  })
+
+  it('at a console address, draws the client’s shell for a client who was here before', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    startApp('/settings')
+    await screen.findByRole('heading', { name: 'Settings', level: 1 })
+    cleanup()
+
+    // Act
+    startApp('/compliance', neverListening())
+
+    // Assert
+    expect(await screen.findByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
+    expect(screen.queryByText('Internal · Ledgerline staff only')).toBeNull()
   })
 
   it('draws no shell on a page you open signed out', async () => {

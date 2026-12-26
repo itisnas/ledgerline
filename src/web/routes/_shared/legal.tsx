@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ComingSoon } from '@/web/features/shell/placeholders'
 
-export const Route = createFileRoute('/_app/help')({
-  staticData: { title: 'Help & Support' },
+export const Route = createFileRoute('/_shared/legal')({
+  staticData: { title: 'Legal' },
   component: ComingSoon,
 })

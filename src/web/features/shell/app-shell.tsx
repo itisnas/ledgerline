@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useLocation, useParams, useRouter, useRouterState } from '@tanstack/react-router'
+import { useLocation, useParams, useRouteContext, useRouter, useRouterState } from '@tanstack/react-router'
 import { createElement, useRef, type MouseEvent, type ReactNode } from 'react'
 import { TooltipProvider } from '@/web/components/tooltip'
 import { Sheet, SheetContent, SheetTitle } from '@/web/components/sheet'
@@ -7,7 +7,7 @@ import { useRouteMeta, type Crumb } from './route-meta'
 import type { Entity } from '@/contract'
 import { entitiesQuery, useCachedEntities } from '@/web/api/entities'
 import { isApplication } from '@/domain/onboarding/applications'
-import { HOME, useCachedMe } from '@/web/api/session'
+import { HOME, rememberedSide, useCachedMe } from '@/web/api/session'
 import { plural } from '@/web/lib/format'
 import type { ShellEntity } from './static-shell'
 import { ActionBarHost } from '@/web/components/action-bar'
@@ -141,7 +141,7 @@ type AppShellProps = {
   children: ReactNode
 }
 
-export function AppShell({ entity: layoutEntity, title: pageTitle, children }: AppShellProps) {
+function ClientShell({ entity: layoutEntity, title: pageTitle, children }: AppShellProps) {
   const { title: routeTitle, trail, parent, entity: pageEntity } = useRouteMeta()
   const title = pageTitle ?? routeTitle
   const { data: entities } = useQuery(entitiesQuery())
@@ -162,15 +162,27 @@ export function AppShell({ entity: layoutEntity, title: pageTitle, children }: A
 }
 
 /** The Compliance console's shell, for Ledgerline staff (spec: Compliance shell). */
-export function ConsoleShell({ children }: { children: ReactNode }) {
-  const { title, parent, fillsPanel } = useRouteMeta()
+function ConsoleShell({ title: pageTitle, children }: { title?: string; children: ReactNode }) {
+  const { title: routeTitle, parent, fillsPanel } = useRouteMeta()
   // Watched so the sidebar's Applications count follows a claim.
   useQuery(queueQuery())
 
   return (
-    <Shell inConsole crumbs={consoleBreadcrumb(title, parent)} fillsPanel={fillsPanel}>
+    <Shell inConsole crumbs={consoleBreadcrumb(pageTitle ?? routeTitle, parent)} fillsPanel={fillsPanel && !pageTitle}>
       {children}
     </Shell>
+  )
+}
+
+/** The shell of whoever is signed in: the client app's, or the Compliance console's for Ledgerline staff. */
+export function AppShell({ entity, title, children }: AppShellProps) {
+  const { side } = useRouteContext({ from: '__root__' })
+  if (side === 'compliance') return <ConsoleShell title={title}>{children}</ConsoleShell>
+
+  return (
+    <ClientShell entity={entity} title={title}>
+      {children}
+    </ClientShell>
   )
 }
 
@@ -216,14 +228,13 @@ export function StartingShell() {
   const entity = entities?.find((e) => e.id === entityId)
   const page = usePage()
   const pathname = useLocation({ select: (location) => location.pathname })
-  // A console address loads in the console's shell, unless the session is known to be a client's (their 403 page).
-  // On a cold load nobody is known yet: the presenter opening the console is the case to draw without a shift, and a
-  // client who types a console address sees only the empty frame, never staff data, before their 403.
-  const inConsole = pathname.startsWith(HOME.compliance) && me?.kind !== 'client'
+  // On a cold load nobody is known yet, so it draws the side last signed in here, or else the address's own.
+  const addressSide = pathname.startsWith(HOME.compliance) ? 'compliance' : 'client'
+  const side = me?.kind ?? rememberedSide() ?? addressSide
 
   return (
     <Shell
-      inConsole={inConsole}
+      inConsole={side === 'compliance'}
       entity={entity}
       entityId={entityId}
       card={cardOf(entity, entityId, entities)}

@@ -166,6 +166,7 @@ describe('as a client', () => {
 
       // Assert
       expect(await screen.findByRole('heading', { level: 1, name: 'You don’t have access to this page' })).toBeTruthy()
+      expect(screen.queryByText('Internal · Ledgerline staff only')).toBeNull()
       await waitFor(() => expect(document.title).toMatch(/^No access · /))
     },
   )
@@ -575,7 +576,7 @@ describe('in the Compliance console', () => {
     expect(nav.queryByRole('button', { name: /switch entity$/ })).toBeNull()
   })
 
-  it('the account menu says who the presenter is now, and offers the client app instead of Settings', async () => {
+  it('the account menu says who the presenter is now, and offers the client app', async () => {
     // Arrange
     startApp('/compliance')
 
@@ -586,8 +587,66 @@ describe('in the Compliance console', () => {
     const menu = within(await screen.findByRole('menu'))
     expect(menu.getByText('Nadia Karim · Compliance lead')).toBeTruthy()
     expect(menu.getByRole('menuitem', { name: 'Switch to client app' })).toBeTruthy()
-    expect(menu.queryByRole('menuitem', { name: 'Settings' })).toBeNull()
   })
+
+  it('Settings opens from the account menu, still in the console', async () => {
+    // Arrange
+    startApp('/compliance')
+    await userEvent.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
+    expect(await breadcrumb()).toBe('ComplianceSettings')
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+  })
+
+  it.each([
+    ['/settings', 'Settings'],
+    ['/help', 'Help & Support'],
+    ['/legal', 'Legal'],
+  ])('%s, which both sides use, opens in the console', async (path, title) => {
+    // Act
+    startApp(path)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+    expect((await mainNav()).getByRole('link', { name: 'Audit log' })).toBeTruthy()
+    expect(await breadcrumb()).toBe(`Compliance${title}`)
+  })
+
+  it.each([
+    '/applications',
+    `/onboarding/${KAPPA}`,
+    `/onboarding/${KAPPA}/company-details`,
+    `/entities/${ACME}/accounts`,
+    '/entities/unknown-entity',
+  ])('gets no access to the client’s %s, whether or not it exists', async (path) => {
+    // Act
+    startApp(path)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'You don’t have access to this page' })).toBeTruthy()
+    expect(screen.getByText('This page is for clients. Review their applications in the console.')).toBeTruthy()
+    expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+    await waitFor(() => expect(document.title).toBe('No access · Compliance · Ledgerline'))
+  })
+
+  it.each(['/nope', '/compliance/applications/unknown-case'])(
+    'finds nothing at %s, inside the console',
+    async (path) => {
+      // Act
+      startApp(path)
+
+      // Assert
+      expect(await screen.findByRole('heading', { level: 1, name: 'We can’t find that page' })).toBeTruthy()
+      expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
+      await waitFor(() => expect(document.title).toBe('Page not found · Compliance · Ledgerline'))
+    },
+  )
 
   it('staff who open the client’s dashboard land in the console', async () => {
     // Act

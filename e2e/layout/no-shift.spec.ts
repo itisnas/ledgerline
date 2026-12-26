@@ -99,6 +99,7 @@ const CLIENT_PAGES: PageLoad[] = [
 const CONSOLE_PAGES: PageLoad[] = [
   { path: '/compliance', lastToArrive: (page) => page.getByText('1 field changed') },
   { path: '/compliance/applications', lastToArrive: (page) => page.getByRole('table', { name: 'All in review' }) },
+  { path: '/settings', lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Settings' }) },
   {
     path: `/compliance/applications/${KAPPA}?section=company`,
     lastToArrive: (page) => page.getByRole('list', { name: 'Fields' }),
