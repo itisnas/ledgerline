@@ -807,7 +807,7 @@ Decided 21/12/26:
 - **Focus states are forced with `data-demo-focus`,** which our `focus-visible` variant now matches, as `hover` already
   matched `data-demo-hover`.
 - **The account cards are written out, not fetched,** since the page opens signed out. A test holds them to the seed.
-- **Showing every state exposed six bugs in the shared components,** fixed with it: disabled checkboxes, radios and
-  choice chips are dimmed; a read-only textarea looks like a read-only text field; a tab panel shows the focus ring; a field's label stays
+- **Showing every state exposed seven bugs in the shared components,** fixed with it: disabled checkboxes, radios and
+  choice chips are dimmed; a read-only textarea looks like a read-only text field; a tab and its panel show the standard focus ring; a field's label stays
   ink when its answer is wrong, as on the canvas; and the dark danger fill is `#D43E34`, not `#D9443A`, so white text on
   it reaches 4.5:1.

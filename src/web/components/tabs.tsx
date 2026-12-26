@@ -40,6 +40,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof Shadc
       className={cn(
         'h-9 flex-none rounded-none px-2.5 text-table text-ink-muted hover:text-ink data-active:text-ink',
         'group-data-horizontal/tabs:after:-bottom-px after:bg-primary-text',
+        FOCUS_RING,
         className,
       )}
       {...props}

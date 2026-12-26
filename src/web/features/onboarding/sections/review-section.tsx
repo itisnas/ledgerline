@@ -52,7 +52,7 @@ const Declarations = withForm({
         {Declaration.options.map((declaration) => (
           <form.AppField key={declaration} name={declaration}>
             {(field) => (
-              <label className="flex cursor-pointer items-start gap-2.5 text-table">
+              <label className="flex cursor-pointer items-start gap-2.5 text-table has-data-disabled:cursor-not-allowed">
                 <Checkbox
                   className="mt-0.5"
                   checked={field.state.value ?? false}

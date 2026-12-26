@@ -110,3 +110,21 @@ test('a tab panel shows the focus ring when the keyboard reaches it', async ({ p
   await expect(panel).toHaveCSS('outline-style', 'solid')
   await expect(panel).toHaveCSS('outline-width', '2px')
 })
+
+test('an underlined tab shows the focus ring when the keyboard reaches it', async ({ page }) => {
+  // Arrange
+  await page.goto('/design-system')
+  await page.getByRole('tab', { name: 'All 26' }).focus()
+
+  // Act
+  await page.keyboard.press('ArrowRight')
+
+  // Assert
+  const tab = page.getByRole('tab', { name: 'Awaiting approval 5' })
+  await expect(tab).toBeFocused()
+  // The outline animates, so for a moment it is any width.
+  await expect.poll(() => runningAnimations(tab)).toBe(0)
+  await expect(tab).toHaveCSS('outline-style', 'solid')
+  await expect(tab).toHaveCSS('outline-width', '2px')
+  await expect(tab).toHaveCSS('outline-offset', '2px')
+})
