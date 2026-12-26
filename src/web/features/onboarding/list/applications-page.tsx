@@ -1,5 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { applicationsQuery } from '../api'
+import { useLiveApplications } from '../sections/use-people'
 import { isOpen, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
 import { CountBadge } from '@/web/components/badges'
 import { NewEntityButton } from '../new-entity-button'
@@ -46,7 +45,7 @@ function Summary({ open, closedCount }: { open: OpenApplication[]; closedCount: 
 
 /** The user's applications: open ones as cards, closed ones in a table. */
 export function ApplicationsPage() {
-  const { data: applications } = useSuspenseQuery(applicationsQuery())
+  const applications = useLiveApplications()
   const open = applications.filter(isOpen).sort((a, b) => RANK[WAITING_ON[a.status]] - RANK[WAITING_ON[b.status]])
   const closed = applications.filter((application) => !isOpen(application))
 

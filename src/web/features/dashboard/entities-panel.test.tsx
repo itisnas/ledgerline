@@ -196,7 +196,7 @@ describe('Your entities', () => {
     ).toEqual(['—'])
   })
 
-  it('“New sub-account” names the slice that turns it on', async () => {
+  it('“New sub-account” says it is coming soon', async () => {
     // Arrange
     renderApp(<EntitiesPanel />)
     await table()
@@ -207,6 +207,6 @@ describe('Your entities', () => {
 
     // Assert
     expect(newSubAccount.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('New sub-accounts arrive in slice 4.9.')
+    expect((await screen.findByRole('tooltip')).textContent).toBe('New sub-accounts are coming soon.')
   })
 })

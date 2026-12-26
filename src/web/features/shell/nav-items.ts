@@ -14,7 +14,6 @@ import {
   List,
   Receipt,
   Scale,
-  SearchAlert,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -91,7 +90,6 @@ export function consoleItems(unassigned: number | undefined): NavItem[] {
       link: linkOptions({ to: '/compliance/requests' }),
       count: PENDING_REQUESTS,
     },
-    { label: 'Screening', icon: SearchAlert, link: linkOptions({ to: '/compliance/screening' }) },
     { label: 'Audit log', icon: Clock, link: linkOptions({ to: '/compliance/audit' }) },
   ]
 }

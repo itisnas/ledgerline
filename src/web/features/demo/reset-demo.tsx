@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { apiClient } from '@/web/api/client'
+import { toastOnFailure } from '@/web/api/query-client'
 import { HOME, meQuery, useResetCache } from '@/web/api/session'
 import { Button } from '@/web/components/button'
 import { endpoints } from '@/contract'
@@ -22,6 +23,7 @@ function useResetDemo(onDone: () => void) {
       onDone()
       await navigate({ to: home })
     },
+    meta: toastOnFailure('We couldn’t reset the demo data. Try again.'),
   })
 }
 

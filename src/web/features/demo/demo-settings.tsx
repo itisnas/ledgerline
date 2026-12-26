@@ -3,11 +3,12 @@ import { Clock, ScanFace, Shield } from 'lucide-react'
 import { roleIn } from '@/domain/demo/demo-controls'
 import { apiClient } from '@/web/api/client'
 import { entityKeys } from '@/web/api/entities'
+import { toastOnFailure } from '@/web/api/query-client'
 import { demoSettingsQuery, useStoreDemoSettings } from '@/web/api/session'
 import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
 import type { ShellEntity } from '@/web/features/shell'
-import { ControlCard } from './control-card'
+import { ControlCard, CHANGE_FAILED } from './control-card'
 
 const SPEEDS: { value: TimeSpeed; label: string }[] = [
   { value: 'normal', label: 'Normal' },
@@ -30,6 +31,7 @@ function useDemoSettings() {
       // A role changes what the user's entities say: their actions, banners and badges.
       if (update.role) void queryClient.invalidateQueries({ queryKey: entityKeys.all })
     },
+    meta: toastOnFailure(CHANGE_FAILED),
   })
 
   return { settings: query.data, update: mutation.mutate }

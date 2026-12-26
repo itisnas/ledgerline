@@ -76,8 +76,8 @@ function SubAccountsList({ entityId }: { entityId: string }) {
 function NewSubAccount() {
   return (
     <Can do={REQUEST_SUB_ACCOUNTS}>
-      {/* ponytail: the request dialog arrives in slice 4.9; until then it says so, as Explore banking did before 4.6. */}
-      <Refused reason="New sub-accounts arrive in slice 4.9.">
+      {/* ponytail: disabled until the request dialog arrives in slice 4.9. */}
+      <Refused reason="New sub-accounts are coming soon.">
         <Button variant="secondary" size="sm">
           <Plus aria-hidden="true" className="size-4" />
           New sub-account

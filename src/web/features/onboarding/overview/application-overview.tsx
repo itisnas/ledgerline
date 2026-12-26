@@ -51,7 +51,7 @@ function HeaderFacts({ application, when }: { application: Application; when: st
 
 function ExploreBanking() {
   return (
-    <IconTip label="The banking preview arrives in slice 4.6.">
+    <IconTip label="The banking preview is coming soon.">
       <Button variant="secondary" disabled focusableWhenDisabled>
         <Sparkles aria-hidden="true" className="size-4" />
         Explore what you’ll get

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { ThemeToggle } from '@/web/components/theme-toggle'
 import { SettingsPage } from './settings'
 
 describe('Settings › Preferences', () => {
@@ -27,5 +28,23 @@ describe('Settings › Preferences', () => {
 
     // Assert
     expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeDefined()
+  })
+
+  it('follows the top bar’s toggle', async () => {
+    // Arrange
+    render(
+      <>
+        <ThemeToggle />
+        <SettingsPage />
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Light' }))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Light', pressed: false })).toBeDefined()
   })
 })

@@ -57,7 +57,7 @@ function HeaderActions({ entityId }: { entityId: string }) {
         </ButtonLink>
       </Can>
       <Can do={MAKE_PAYMENTS}>
-        <Refused reason="Internal transfers arrive in slice 4.5.">
+        <Refused reason="Internal transfers are coming soon.">
           <Button variant="secondary" className="max-sm:h-11 max-sm:flex-1">
             <ArrowUpDown aria-hidden="true" className="size-4" />
             Transfer
@@ -76,7 +76,7 @@ function HeaderActions({ entityId }: { entityId: string }) {
         </ButtonLink>
       </Can>
       <Can do={EXPORT}>
-        <Refused reason="Statements arrive in slice 4.8.">
+        <Refused reason="Statements are coming soon.">
           <Button variant="secondary" size="icon" aria-label="Download statement" className="max-sm:size-11">
             <Download aria-hidden="true" className="size-4" />
           </Button>
@@ -396,14 +396,14 @@ function Transactions({ entityId, accountId }: AccountProps) {
             Transactions in {account.name}
           </h2>
           <div className="flex gap-2">
-            <Refused reason="Filters arrive in slice 4.7.">
+            <Refused reason="Filters are coming soon.">
               <Button variant="secondary" size="sm">
                 <ListFilter aria-hidden="true" className="size-3.5" />
                 Filters
               </Button>
             </Refused>
             <Can do={EXPORT}>
-              <Refused reason="Exports arrive in slice 4.7.">
+              <Refused reason="Exports are coming soon.">
                 <Button variant="secondary" size="sm">
                   <Download aria-hidden="true" className="size-3.5" />
                   Export CSV

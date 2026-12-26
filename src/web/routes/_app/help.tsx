@@ -2,6 +2,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ComingSoon } from '@/web/features/shell/placeholders'
 
 export const Route = createFileRoute('/_app/help')({
-  staticData: { title: 'Help & Support', slice: '8.6' },
+  staticData: { title: 'Help & Support' },
   component: ComingSoon,
 })

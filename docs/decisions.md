@@ -86,7 +86,7 @@ Decided 21/12/26:
 - **The Applications page draws once its list loads.** The list decides the whole layout (how many cards, the counts under the title), so it is the route's critical data: the loader awaits it and the cards draw together. Until then, its loading view shows (see "Fix: a skeleton while every page loads").
 - **Dates on the cards are plain dates**, without the board's "2 days ago" and "day 4": the seed's dates are fixed, so those would drift from the board as real time passes. Whether a review runs late is still worked out, in working days.
 - **Where the board's wording is one-off, the cards use a rule:** every all-verified ID check list says "Everyone named in the application has been verified", a section in progress links "Continue" and one not started "Start", and the closed table shows the full entity type ("Private limited company"). Mu Trading is a private limited company, as on the canvas, not a sole trader as in the spec's seed table.
-- **"New entity" and ID-check "Resend" are disabled until their slices** (2.1 and 2.5), each with a tooltip naming the slice (user decision). Links to the overview and sections go to their placeholder pages.
+- **"New entity" and ID-check "Resend" are disabled until their slices** (2.1 and 2.5), each with a tooltip naming the slice (user decision; both work now, and tooltips no longer name slices, see #148). Links to the overview and sections go to their placeholder pages.
 - **shadcn's Avatar and Table** were added with the CLI and are styled by our wrappers `src/components/avatar.tsx` and `table.tsx`.
 
 ## Slice 1.7: Entity switcher popover
@@ -319,7 +319,7 @@ Decided 21/12/26:
 - **An inactive entity's deactivation date is its last update.** Nothing changes once it is inactive, so no separate field is stored. Its actions, including the empty states' buttons, are hidden; its role reads "You were an Approver".
 - **Every action, the approvals banner's Review included, is hidden on an inactive entity.** `access()` hides whatever changes something there, so no caller can forget.
 - **The loading view draws no actions until the entity is known.** They depend on its role and status, and they leave the header's height unchanged, so nothing moves when they appear.
-- **Sub-accounts have their own panel endpoint** (`GET /entities/:id/sub-accounts`, spec: one endpoint per panel), asked for only when the entity list says the entity has children, so the card and its skeleton rows are known from the first frame. Its balance estimate is in pounds, as the canvas shows. "New sub-account" is disabled until its dialog arrives in slice 4.9, and its tooltip says so, as "Explore what you'll get" did before 4.6.
+- **Sub-accounts have their own panel endpoint** (`GET /entities/:id/sub-accounts`, spec: one endpoint per panel), asked for only when the entity list says the entity has children, so the card and its skeleton rows are known from the first frame. Its balance estimate is in pounds, as the canvas shows. "New sub-account" is disabled until its dialog arrives in slice 4.9; its tooltip says it is coming soon (#148).
 - **Gamma has two accounts** (Operating, Client funds), as the canvas's Sub-accounts row says, not the spec's one. Every other live and inactive entity now has its canvas accounts; Gamma's and Zeta's payments and trades follow the spec's seed notes, since the canvas doesn't draw them.
 - **An empty recent card keeps its skeleton's height** (`min-h-75`): `h-75` gave way to `flex-1`, so Theta's cards shrank by 28px when they arrived.
 
@@ -404,7 +404,7 @@ Decided 21/12/26:
   needs it alone.
 - **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
   Slice 4.5 confirms it.
-- **What later slices build** shows disabled with the slice it arrives in: Transfer (4.5), Download statement (4.8),
+- **What later slices build** shows disabled, saying it is coming soon (#148): Transfer (4.5), Download statement (4.8),
   Filters and Export CSV (4.7). Send payment and Convert link to their pages.
 - **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
   account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
@@ -713,3 +713,19 @@ Decided 21/12/26:
   case with flags, a resubmission, its notes and the audit log, in both themes at 1280px and 640px (200% zoom).
   Reverting the fixes fails it with each finding.
 - **Not checked:** screen readers, and 400% zoom (320px), below the widths the app is built for.
+
+## Fix: what the audience sees first (#148)
+
+- **No slice numbers in the app** (user decision, over the spec's "a tooltip naming it"). Tooltips say what is coming
+  ("Internal transfers are coming soon."), and a page not built yet says "Coming soon". The delivery plan keeps which
+  slice builds what.
+- **The console has no Screening page** (user decision, over the spec and the canvas's sidebar). Screening happens inside
+  each case, and no board draws a page across cases. The old address is a 404.
+- **Staff who open `/` land in the console.** The 403 and 404 pages lead home too: "Back to dashboard" for clients,
+  "Back to overview" for staff.
+- **The sign-in pages carry the footer line** (user decision, over their boards, which now have it).
+- **"Resend" on an application's card sends the link**, as the People section does. It had stayed disabled after slice
+  2.5 shipped. The page asks again every 3 seconds while a link is out, as People does, so the card shows the check
+  finishing.
+- **A demo control that fails says so** in a toast and keeps the old choice: role, time speed, ID checks, Backend health
+  and Reset demo data.

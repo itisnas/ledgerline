@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@/web/components/logo'
+import { SiteFooter } from '@/web/components/site-footer'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { TooltipProvider } from '@/web/components/tooltip'
 import { useTabTitle } from '@/web/lib/tab-title'
@@ -17,12 +18,15 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <Logo />
           <p className="font-serif text-display font-semibold tracking-[-0.02em]">Every line accounted for.</p>
         </header>
-        <main className="relative flex items-center justify-center bg-surface p-10">
-          <div className="absolute inset-e-6 top-6">
-            <ThemeToggle />
-          </div>
-          <div className="flex w-full max-w-90 flex-col gap-6">{children}</div>
-        </main>
+        <div className="flex flex-col bg-surface">
+          <main className="relative flex flex-1 items-center justify-center p-10">
+            <div className="absolute inset-e-6 top-6">
+              <ThemeToggle />
+            </div>
+            <div className="flex w-full max-w-90 flex-col gap-6">{children}</div>
+          </main>
+          <SiteFooter className="text-center" />
+        </div>
       </div>
     </TooltipProvider>
   )

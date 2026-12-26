@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { read, reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
@@ -12,6 +13,7 @@ import { DEMO_EMAIL } from '@/contract'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
+import { BackendHealth } from './backend-health'
 import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
 import { DemoControls } from './demo-controls'
 import { ResetDemo } from './reset-demo'
@@ -23,7 +25,14 @@ const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  // Toasts outlive the page that raised them.
+  toast.dismiss()
+})
+
+/** The backend refusing, as in an outage. */
+const down = () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })
 
 function pressedIn(group: string) {
   const buttons = within(screen.getByRole('group', { name: group })).getAllByRole('button')
@@ -54,9 +63,7 @@ describe('Role in this entity', () => {
 
   it('if the settings fail to load, no role is shown as selected', async () => {
     // Arrange
-    server.use(
-      http.get(api('/__demo/settings'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })),
-    )
+    server.use(http.get(api('/__demo/settings'), down))
 
     // Act
     renderApp(<RoleControl entity={acme} />)
@@ -111,9 +118,40 @@ describe('ID checks', () => {
   })
 })
 
+describe('a demo control the backend refuses', () => {
+  it.each([
+    { what: 'a role', control: <RoleControl entity={acme} />, before: 'Administrator', picked: 'Viewer' },
+    { what: 'the time speed', control: <TimeSpeedControl />, before: 'Normal', picked: 'Fast (5×)' },
+    { what: 'how ID checks end', control: <IdChecksControl />, before: 'Pass', picked: 'Fail' },
+    { what: 'the backend’s health', control: <BackendHealth />, before: 'Healthy', picked: 'Down' },
+  ])('says $what didn’t change, and keeps the old choice', async ({ control, before, picked }) => {
+    // Arrange
+    server.use(http.put(api('/__demo/settings'), down), http.put(api('/__demo/health'), down))
+    renderApp(
+      <>
+        {control}
+        <Toaster />
+      </>,
+    )
+    await screen.findByRole('button', { name: before, pressed: true })
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: picked }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t change that demo setting. Try again.')).toBeDefined()
+    expect(screen.getByRole('button', { name: before, pressed: true })).toBeDefined()
+  })
+})
+
 describe('Reset demo data', () => {
   const renderReset = async () => {
-    const result = renderApp(<ResetDemo onDone={() => {}} />)
+    const result = renderApp(
+      <>
+        <ResetDemo onDone={() => {}} />
+        <Toaster />
+      </>,
+    )
     await screen.findByRole('button', { name: 'Reset demo data' })
 
     return result
@@ -153,6 +191,20 @@ describe('Reset demo data', () => {
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
     expect(read().health.mode).toBe('healthy')
+  })
+
+  it('if the reset fails, it says so and still offers it', async () => {
+    // Arrange
+    server.use(http.post(api('/__demo/reset'), down))
+    await renderReset()
+    await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }))
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t reset the demo data. Try again.')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDefined()
   })
 })
 
@@ -219,7 +271,7 @@ describe('Console: switch between the client app and the Compliance console', ()
   it('if the switch fails, it says so and the controls stay open to try again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    server.use(http.post(api('/__demo/mode'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+    server.use(http.post(api('/__demo/mode'), down))
     await openDemoControls()
 
     // Act

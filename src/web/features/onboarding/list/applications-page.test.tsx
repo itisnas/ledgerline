@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { toast } from 'sonner'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -11,6 +12,7 @@ import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { Toaster } from '@/web/components/toaster'
 import { ApplicationsPage } from './applications-page'
 import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
 
@@ -21,6 +23,8 @@ afterAll(() => server.close())
 afterEach(() => {
   server.resetHandlers()
   vi.useRealTimers()
+  // Toasts outlive the page that raised them.
+  toast.dismiss()
 })
 beforeEach(() => reset())
 
@@ -33,7 +37,12 @@ const closedRow = (name: string) => screen.getByRole('row', { name: new RegExp(`
 
 async function openAsAndrew() {
   await signInAs(DEMO_EMAIL.andrew)
-  const view = renderApp(<ApplicationsPage />)
+  const view = renderApp(
+    <>
+      <ApplicationsPage />
+      <Toaster />
+    </>,
+  )
   await loaded()
 
   return view
@@ -186,13 +195,50 @@ describe('Applications', () => {
     expect(await screen.findByText(`Page at /entities/${THETA}`)).toBeDefined()
   })
 
-  it('“Resend” waits for its slice', async () => {
-    // Act
+  it('“Resend” sends the ID check link again and says where it went', async () => {
+    // Arrange
     await openAsAndrew()
 
+    // Act
+    await userEvent.click(
+      within(card('Mu Trading')).getByRole('button', { name: 'Resend ID check link to Amara Kowalski' }),
+    )
+
     // Assert
-    const resend = within(card('Mu Trading')).getByRole('button', { name: 'Resend ID check link to Amara Kowalski' })
-    expect(resend.getAttribute('aria-disabled')).toBe('true')
+    expect(await screen.findByText(/^ID check link sent to amara/)).toBeDefined()
+  })
+
+  it('shows the check finishing after “Resend”, without a refresh', async () => {
+    // Arrange
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
+    await openAsAndrew()
+    const mu = within(card('Mu Trading'))
+    await userEvent.click(mu.getByRole('button', { name: 'Resend ID check link to Amara Kowalski' }))
+    await screen.findByText(/^ID check link sent to amara/)
+
+    // Act
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+
+    // Assert
+    await waitFor(() => expect(mu.queryByRole('button', { name: /^Resend/ })).toBeNull(), { timeout: 8_000 })
+  }, 12_000)
+
+  it('if “Resend” fails, it says so', async () => {
+    // Arrange
+    await openAsAndrew()
+    server.use(
+      http.post(api(endpoints.sendIdCheck.path), () =>
+        HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 }),
+      ),
+    )
+
+    // Act
+    await userEvent.click(
+      within(card('Mu Trading')).getByRole('button', { name: 'Resend ID check link to Amara Kowalski' }),
+    )
+
+    // Assert
+    expect(await screen.findByText('We couldn’t send the link. Try again.')).toBeDefined()
   })
 
   it('“New entity” starts a draft and opens its overview', async () => {

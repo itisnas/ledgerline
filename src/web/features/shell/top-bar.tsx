@@ -6,7 +6,7 @@ import { RoleBadge } from '@/web/components/badges'
 import { useSignOut } from '@/web/features/auth'
 import { ConsoleBell } from '@/web/features/compliance'
 import { DemoControls, useSwitchSides } from '@/web/features/demo'
-import { THEME_OPTIONS, useThemePreference } from '@/web/lib/preferences'
+import { setThemePreference, THEME_OPTIONS, useThemePreference } from '@/web/lib/preferences'
 import { ThemeToggle } from '@/web/components/theme-toggle'
 import { Button } from '@/web/components/button'
 import { NotificationBell } from '@/web/components/notification-bell'
@@ -85,10 +85,8 @@ function SwitchSidesItem() {
 
 /** Light · Dark · System as the menu's own choices, so its arrow keys reach them. */
 function ThemeChoice() {
-  const { pref, choose } = useThemePreference()
-
   return (
-    <DropdownMenuRadioGroup value={pref} onValueChange={choose} className="px-2.5 pb-2">
+    <DropdownMenuRadioGroup value={useThemePreference()} onValueChange={setThemePreference} className="px-2.5 pb-2">
       <DropdownMenuLabel className="px-0 pt-1.5 pb-1.5">Theme</DropdownMenuLabel>
       <div className="seg-track flex">
         {THEME_OPTIONS.map((o) => (
