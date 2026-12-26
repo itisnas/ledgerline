@@ -7,7 +7,7 @@ import {
   type SectionName,
   type UploadedDocument,
 } from '@/contract'
-import { fieldLabel, personField } from '@/domain/compliance/field-names'
+import { fieldLabel, personField, type CompanyField, type PersonField } from '@/domain/compliance/field-names'
 import { reviewFields } from '@/domain/compliance/review'
 import { formatDate, formatFileSize, formatFullDate, formatList } from '@/web/lib/format'
 
@@ -45,10 +45,12 @@ const withoutScheme = (website: string) => website.replace(/^https?:\/\//, '')
 const companyRow: RowOf = ({ application, register }, field) => {
   const details = application.companyDetails
   const fromRegister = details.source === 'Companies House' ? 'From Companies House' : undefined
-  const rows: Record<string, RowValue> = {
+  const answers: Record<CompanyField, RowValue> = {
+    country: { value: details.country ?? NOT_GIVEN },
     legalName: { value: details.legalName ?? NOT_GIVEN, note: fromRegister },
     companyNumber: { value: details.companyNumber ?? NOT_GIVEN, note: fromRegister, mono: true },
     incorporatedOn: { value: details.incorporatedOn ? formatFullDate(details.incorporatedOn) : NOT_GIVEN },
+    sicCode: { value: details.sicCode ?? NOT_GIVEN },
     registeredAddress: {
       value: details.registeredAddress ?? NOT_GIVEN,
       note:
@@ -57,11 +59,13 @@ const companyRow: RowOf = ({ application, register }, field) => {
           : undefined,
     },
     tradingName: { value: details.tradingName ?? NOT_GIVEN },
+    tradingAddress: { value: details.tradingAddress ?? 'Same as registered address' },
     website: { value: details.website ? withoutScheme(details.website) : NOT_GIVEN },
     phone: {
       value: details.phoneNumber ? `${details.phoneCode ?? ''} ${details.phoneNumber}`.trim() : NOT_GIVEN,
     },
   }
+  const rows: Record<string, RowValue> = answers
 
   return rows[field]
 }
@@ -111,15 +115,17 @@ function idCheckText(person: ApplicationPerson, document: string | undefined) {
 }
 
 function personRow(person: ApplicationPerson, detail: string, document?: string): RowValue {
-  const rows: Record<string, RowValue> = {
+  const details: Record<PersonField, RowValue> = {
     details: {
       value: rolesOf(person),
       note: `${person.email} · ${person.mobileCode} ${person.mobileNumber}`,
     },
     dateOfBirth: { value: person.dateOfBirth ? formatFullDate(person.dateOfBirth) : NOT_GIVEN },
     nationality: { value: person.nationality ?? NOT_GIVEN },
+    homeAddress: { value: person.homeAddress },
     idCheck: { value: idCheckText(person, document), note: person.idCheckProblem },
   }
+  const rows: Record<string, RowValue> = details
 
   return rows[detail]
 }

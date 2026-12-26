@@ -1,7 +1,22 @@
-import type { Application, DocumentField, FieldRef, SectionName } from '@/contract'
+import type {
+  Application,
+  BusinessProfileAnswers,
+  CompanyDetailsAnswers,
+  Declaration,
+  DocumentField,
+  EntityTypeAnswers,
+  FieldRef,
+  PersonDetails,
+  SectionName,
+} from '@/contract'
 import { personName } from '../onboarding/people'
 
-const ENTITY_TYPE: Record<string, string> = {
+// Each table is its section's one list of fields: what a reviewer checks, in this order, and what each is called. The
+// client's answers key them, so a new answer fails the typecheck until it is given a field here. Which documents apply,
+// and their order, is the checklist's; a person's first field, `details`, has their name for its label.
+
+/** The kind says which business was chosen. */
+const ENTITY_TYPE: Record<'kind' | keyof Omit<EntityTypeAnswers, 'business'>, string> = {
   kind: 'Entity type',
   licenceType: 'Licence type',
   regulator: 'Regulator',
@@ -11,29 +26,53 @@ const ENTITY_TYPE: Record<string, string> = {
   investorTypes: 'Who invests in it',
 }
 
-const COMPANY: Record<string, string> = {
+/** Read together, as the phone number. */
+export type PhoneAnswer = 'phoneCode' | 'phoneNumber'
+
+/**
+ * `source` is how the details were found, not one of them. A trading address is given only when it isn't the registered
+ * one, so it answers `tradingAddressSame` too.
+ */
+type CompanyAnswer = keyof Omit<CompanyDetailsAnswers, 'source' | 'tradingAddressSame' | PhoneAnswer>
+export type CompanyField = CompanyAnswer | 'phone'
+
+const COMPANY: Record<CompanyField, string> = {
+  country: 'Country of incorporation',
   legalName: 'Legal name',
   companyNumber: 'Company number',
   incorporatedOn: 'Incorporated',
+  sicCode: 'SIC code',
   registeredAddress: 'Registered address',
   tradingName: 'Trading name',
+  tradingAddress: 'Trading address',
   website: 'Website',
   phone: 'Phone',
 }
 
-const PROFILE: Record<string, string> = {
+const PROFILE: Record<keyof BusinessProfileAnswers, string> = {
   description: 'What the business does',
   industry: 'Industry',
   fundsSource: 'Source of funds',
   monthlyVolume: 'Expected monthly volume',
   paymentsPerMonth: 'Payments a month',
   countries: 'Countries',
+  currencies: 'Currencies',
+  purposes: 'Payment purposes',
 }
 
-/** A person's details other than who they are, whose row is their name. */
-const PERSON: Record<string, string> = { dateOfBirth: 'Date of birth', nationality: 'Nationality', idCheck: 'ID check' }
+/** Who a person is: read together in their first row, whose name is theirs. */
+export type WhoTheyAre = 'roles' | 'firstName' | 'lastName' | 'email' | 'mobileCode' | 'mobileNumber' | 'ownership'
+type PersonDetail = keyof Omit<PersonDetails, WhoTheyAre> | 'idCheck'
+export type PersonField = 'details' | PersonDetail
 
-const IDENTITY: Record<string, string> = { document: 'ID document', check: 'Identity check' }
+const PERSON: Record<PersonDetail, string> = {
+  dateOfBirth: 'Date of birth',
+  nationality: 'Nationality',
+  homeAddress: 'Home address',
+  idCheck: 'ID check',
+}
+
+const IDENTITY: Record<'document' | 'check', string> = { document: 'ID document', check: 'Identity check' }
 
 const DOCUMENTS: Record<DocumentField, string> = {
   incorporation: 'Certificate of incorporation',
@@ -43,14 +82,14 @@ const DOCUMENTS: Record<DocumentField, string> = {
   regulatoryLicence: 'Regulatory licence',
 }
 
-const DECLARATIONS: Record<string, string> = {
+const DECLARATIONS: Record<Declaration, string> = {
   accurate: 'The information is accurate',
   authorised: 'Authorised to apply',
   notPoliticallyExposed: 'No one is politically exposed',
 }
 
 /** Each section's names by field; People's by detail, the part of the field after the person's id. */
-const LABELS: Record<SectionName, Record<string, string>> = {
+export const LABELS: Record<SectionName, Record<string, string>> = {
   'Entity type': ENTITY_TYPE,
   'Company details': COMPANY,
   'Business profile': PROFILE,

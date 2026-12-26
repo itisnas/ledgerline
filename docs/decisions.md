@@ -846,6 +846,16 @@ Decided 21/12/26:
   `Math.random` itself, and refresh the page with `refreshPage`, which starts the mock backend again from localStorage.
 - **Sign-in and sign-up keep an `errorMessage` each.** They share a name, not a rule: each has its own status and words.
 
+## Fix: client changes reviewers weren't told about
+
+- **A resubmission reports a change to any answer.** Country, SIC code, trading address, currencies, payment purposes and
+  home address used to come back as "nothing changed", and an old Verified check stood. A person the client removes is
+  still not reported: they have no row left to mark.
+- **Each of the answers without a row gets one,** where the canvas has none: Company details has 10 rows (canvas 7),
+  Business profile 8 (6) and a person 5 (4). A reviewer can't verify what they can't see.
+- **One list of fields per section,** in `compliance/field-names`: what is checked, in which order, and its name. It is
+  keyed by the contract's answers, so a new answer fails the typecheck until it has a field or is left out by name.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by
@@ -877,3 +887,4 @@ one, an older database is seeded again, and the change is added here.
 | 24 | SGD in Vendors where the canvas has SEK |
 | 28 | Acme's older currencies and trades, and no ledger for the other entities |
 | 29 | First names as person ids |
+| 30 | Seeded checks with none on the country, SIC code, trading and home addresses, currencies and purposes |
