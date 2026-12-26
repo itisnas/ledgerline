@@ -4,11 +4,13 @@ import { Button } from '@/web/components/button'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
 import { TableSkeleton } from '@/web/components/skeletons'
+import { downloadCsv } from '@/web/lib/csv'
+import { pageOf, pagesOf } from '@/web/lib/paging'
 import { times } from '@/web/lib/utils'
 import { auditQuery } from '../api'
-import { downloadCsv } from './audit-csv'
+import { auditCsv } from './audit-csv'
 import { AuditFilters } from './audit-filters'
-import { PAGE_SIZE, pageOf, shownOf, type AuditSearch } from './audit-search'
+import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
 import { AuditTable } from './audit-table'
 
 type AuditPageProps = {
@@ -39,8 +41,8 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
   const { reset } = useQueryErrorResetBoundary()
   const { data: entries } = useQuery(auditQuery())
   const shown = entries && shownOf(entries, search)
-  const page = pageOf(search, shown?.length ?? 0)
-  const pages = Math.ceil((shown?.length ?? 0) / PAGE_SIZE)
+  const total = shown?.length ?? 0
+  const page = pageOf(search.page, total, PAGE_SIZE)
 
   // A new filter starts from the first page of what it leaves.
   const filter = (change: AuditSearch) => onSearch({ ...search, ...change, page: undefined })
@@ -51,7 +53,11 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
         title="Audit log"
         subtitle="Every action in the console, newest first. Append-only: nothing here can be edited or deleted."
         actions={
-          <Button variant="secondary" disabled={!shown?.length} onClick={() => shown && downloadCsv(shown)}>
+          <Button
+            variant="secondary"
+            disabled={!shown?.length}
+            onClick={() => shown && downloadCsv('ledgerline-audit-log.csv', auditCsv(shown))}
+          >
             <Download aria-hidden="true" className="size-3.5" />
             Export CSV
           </Button>
@@ -66,7 +72,7 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
       >
         <AuditTable search={search} />
       </Panel>
-      <Pager page={page} pages={pages} onPage={(next) => onSearch({ ...search, page: next })} />
+      <Pager page={page} pages={pagesOf(total, PAGE_SIZE)} onPage={(next) => onSearch({ ...search, page: next })} />
     </>
   )
 }

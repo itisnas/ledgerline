@@ -74,6 +74,23 @@ for (const width of WIDTHS) {
       await expectColumns(table, ['Date', 'Description', 'Type', 'Amount', ...shownFrom(width, 1280, ['Reference'])])
     })
 
+    test('the entity’s ledger shows its columns whole', async ({ page }) => {
+      // Act
+      await page.goto(`/entities/${ACME}/transactions`)
+
+      // Assert
+      const table = page.getByRole('table', { name: 'Transactions' })
+      await expectFits(table.getByRole('cell', { name: 'Southern Cross Supplies Pty Ltd' }))
+      await expectColumns(table, [
+        'Date and time',
+        'Description',
+        'Type',
+        'Account',
+        'Amount',
+        ...shownFrom(width, 1440, ['Reference']),
+      ])
+    })
+
     test.describe('in the compliance console', () => {
       test('the overview shows every row of its lists whole', async ({ page }) => {
         // Arrange

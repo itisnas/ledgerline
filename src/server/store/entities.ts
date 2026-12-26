@@ -36,6 +36,12 @@ export const transactionsOf = (entityId: string) =>
 /** A live entity's accounts, in the order they opened. */
 export const accountsOf = (entityId: string) => read().accounts.filter((account) => account.entityId === entityId)
 
+/** One of the user's accounts with the entity that holds it; undefined for one that isn't theirs. */
+export const accountHeldBy = (userId: string, accountId: string) =>
+  entitiesOf(userId)
+    .flatMap((entity) => accountsOf(entity.id).map((account) => ({ entity, account })))
+    .find(({ account }) => account.id === accountId)
+
 /** An entity the database names, e.g. from an activity event. One it doesn't have is a bug, so it throws. */
 export function entityById(entityId: string) {
   const entity = read().entities.find((candidate) => candidate.id === entityId)
@@ -54,8 +60,8 @@ export function storeIbanRequest(request: VirtualIbanRequest) {
   })
 }
 
-/** Saves both accounts and both ledger lines in one write, so money never leaves one account without reaching the other. */
-export function storeTransfer(moved: Account[], lines: Transaction[]) {
+/** Saves the accounts money moved in and its ledger lines in one write, so a balance never disagrees with its ledger. */
+export function storeMovement(moved: Account[], lines: Transaction[]) {
   write((db) => {
     db.accounts = db.accounts.map((account) => moved.find(({ id }) => id === account.id) ?? account)
     db.transactions.push(...lines)

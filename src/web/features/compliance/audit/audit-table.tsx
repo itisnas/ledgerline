@@ -5,10 +5,11 @@ import { ToneBadge } from '@/web/components/badges'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatLogTime } from '@/web/lib/format'
+import { pageOf } from '@/web/lib/paging'
 import type { Tone } from '@/web/lib/status'
 import { auditQuery } from '../api'
 import { ReviewerAvatar } from '../reviewer-avatar'
-import { PAGE_SIZE, pageOf, shownOf, type AuditSearch } from './audit-search'
+import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
 
 const ACTION_TONE: Record<AuditAction, Tone> = {
   Submitted: 'info',
@@ -82,7 +83,7 @@ export function AuditTable({ search }: { search: AuditSearch }) {
       initialSort={{ column: 'when', descending: true }}
       // Without Application, the fixed columns and a 200px detail need 688px; narrower, the table scrolls sideways.
       minWidth={688}
-      page={{ index: pageOf(search, shown.length) - 1, size: PAGE_SIZE }}
+      page={{ index: pageOf(search.page, shown.length, PAGE_SIZE) - 1, size: PAGE_SIZE }}
     />
   )
 }

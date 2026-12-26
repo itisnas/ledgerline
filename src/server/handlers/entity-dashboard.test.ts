@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Transaction } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
+import { runningBalances } from '@/domain/banking/ledger'
 import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, THETA, ZETA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
@@ -247,15 +248,79 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       ['Trade TRD-5521 · Sell GBP', 'FX sell', 'TRD-5521', -50_000_00, 'GBP'],
       ['Trade TRD-5521 · Buy USD', 'FX buy', 'TRD-5521', 63_580_00, 'USD'],
       ['Corvo Logistics GmbH', 'Payment in', 'INV-0039', 18_000_00, 'EUR'],
-      ['Straits Marine Pte Ltd', 'Payment out', 'SM-0912', -3_201_12, 'GBP'],
+      ['Straits Marine Pte Ltd · 5,420.00 SGD', 'Payment out', 'SM-0912', -3_201_12, 'GBP'],
       ['Transfer to Contractors', 'Internal transfer', 'Q4 float', -25_000_00, 'GBP'],
       ['Hollis Retail plc', 'Payment in', 'HR-PO-5521', 62_400_00, 'GBP'],
       ['Trade TRD-5517 · Sell GBP', 'FX sell', 'TRD-5517', -20_000_00, 'GBP'],
       ['Trade TRD-5517 · Buy SEK', 'FX buy', 'TRD-5517', 264_280_00, 'SEK'],
       ['Harbourline Ltd', 'Payment out', 'HL-DEC-01', -9_800_00, 'GBP'],
+      ['Southern Cross Supplies Pty Ltd · 7,010.69 AUD', 'Payment out', 'SC-1209', -3_632_48, 'GBP'],
+      ['SWIFT fee · PAY-10469', 'Fee', 'PAY-10469', -15_00, 'GBP'],
       ['Trade TRD-5515 · Sell EUR', 'FX sell', 'TRD-5515', -18_000_00, 'EUR'],
       ['Trade TRD-5515 · Buy GBP', 'FX buy', 'TRD-5515', 15_201_00, 'GBP'],
+      ['Abbot Packaging Ltd', 'Payment out', 'AP-3390', -4_120_00, 'GBP'],
+      ['Trade TRD-5514 · Sell GBP', 'FX sell', 'TRD-5514', -12_000_00, 'GBP'],
+      ['Hollis Retail plc', 'Payment in', 'HR-PO-5502', 38_750_00, 'GBP'],
     ])
+  })
+
+  it('gives Acme the spec’s 30 ledger lines, the first 16 as the Transactions board has them', async () => {
+    // Act
+    const transactions = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })
+
+    // Assert
+    expect(transactions).toHaveLength(30)
+    expect(transactions.slice(0, 16).map(({ reference, amount }) => [reference, amount])).toEqual([
+      ['MF-LEGAL-11', 1_200_00],
+      ['TRD-5521', -50_000_00],
+      ['TRD-5521', 63_580_00],
+      ['INV-0039', 18_000_00],
+      ['SM-0912', -3_201_12],
+      ['MF-LEGAL-11', -1_200_00],
+      ['Q4 float', -25_000_00],
+      ['Q4 float', 25_000_00],
+      ['HR-PO-5521', 62_400_00],
+      ['TRD-5517', -20_000_00],
+      ['TRD-5517', 264_280_00],
+      ['HL-DEC-01', -9_800_00],
+      ['SC-1209', -3_632_48],
+      ['PAY-10469', -15_00],
+      ['TRD-5515', -18_000_00],
+      ['TRD-5515', 15_201_00],
+    ])
+  })
+
+  it('says who paid in on every inbound payment, and on nothing else', async () => {
+    // Act
+    const ledgers = await Promise.all(
+      [ACME, BETA, GAMMA, EPSILON, ZETA, DELTA].map((id) =>
+        apiClient.get(endpoints.entityTransactions, undefined, { id }),
+      ),
+    )
+
+    // Assert
+    const wrong = ledgers.flat().filter((line) => (line.type === 'Payment in') !== Boolean(line.inbound))
+    expect(wrong.map(({ id }) => id)).toEqual([])
+  })
+
+  it('never takes an account below zero, whichever line its running balance is read at', async () => {
+    // Act
+    const entities = await Promise.all(
+      [ACME, BETA, GAMMA, EPSILON, ZETA].map(async (id) => ({
+        accounts: await apiClient.get(endpoints.entityAccounts, undefined, { id }),
+        ledger: await apiClient.get(endpoints.entityTransactions, undefined, { id }),
+      })),
+    )
+
+    // Assert
+    const overdrawn = entities.flatMap(({ accounts, ledger }) =>
+      accounts.flatMap((account) =>
+        account.balances.flatMap(({ currency }) =>
+          [...runningBalances(ledger, account, currency)].filter(([, balance]) => balance < 0),
+        ),
+      ),
+    )
+    expect(overdrawn).toEqual([])
   })
 
   it('Vendors’ pending is Acme’s payments approved but not yet sent, as its caption says', async () => {
@@ -280,9 +345,9 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
     // Assert
     expect(accounts.map((account) => [account.name, account.transactions])).toEqual([
-      ['Vendors', 11],
-      ['Contractors', 2],
-      ['Clients', 2],
+      ['Vendors', 16],
+      ['Contractors', 8],
+      ['Clients', 6],
     ])
   })
 

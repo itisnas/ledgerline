@@ -5,18 +5,12 @@ import { refused, withUser } from '../guards'
 import { routeWithBody } from '../http'
 import { latency } from '../latency'
 import { problem } from '../responses'
-import { accountsOf, entitiesOf, storeTransfer } from '../store/entities'
-
-/** One of the user's accounts with the entity that holds it; undefined for one that isn't theirs. */
-function sideOf(user: Me, accountId: string) {
-  return entitiesOf(user.id)
-    .flatMap((entity) => accountsOf(entity.id).map((account) => ({ entity, account })))
-    .find(({ account }) => account.id === accountId)
-}
+import { accountHeldBy, storeMovement } from '../store/entities'
+import { shortId } from '../store/short-ids'
 
 function transfer(asked: InternalTransfer, user: Me) {
-  const from = sideOf(user, asked.fromAccountId)
-  const to = sideOf(user, asked.toAccountId)
+  const from = accountHeldBy(user.id, asked.fromAccountId)
+  const to = accountHeldBy(user.id, asked.toAccountId)
   if (!from || !to) return problem(404, 'No such account')
 
   const refusal = refused(from.entity, MAKE_PAYMENTS) ?? refused(to.entity, MAKE_PAYMENTS)
@@ -26,9 +20,9 @@ function transfer(asked: InternalTransfer, user: Me) {
   if (wrong) return problem(422, wrong.message, { errors: { [wrong.field]: wrong.message } })
 
   const at = new Date().toISOString()
-  const sent = sentLine(asked, from, to, { id: crypto.randomUUID(), at })
-  const received = receivedLine(asked, from, to, { id: crypto.randomUUID(), at })
-  storeTransfer(afterTransfer(asked, from.account, to.account), [sent, received])
+  const sent = sentLine(asked, from, to, { id: shortId('txn'), at })
+  const received = receivedLine(asked, from, to, { id: shortId('txn'), at })
+  storeMovement(afterTransfer(asked, from.account, to.account), [sent, received])
 
   return sent
 }

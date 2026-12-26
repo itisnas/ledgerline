@@ -58,6 +58,23 @@ const CLIENT_PAGES: PageLoad[] = [
     lastToArrive: (page) => page.getByRole('table', { name: 'Transactions in Operations' }),
   },
   {
+    path: `/entities/${ACME}/transactions`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Transactions' }),
+  },
+  {
+    path: `/entities/${ACME}/transactions?page=2`,
+    lastToArrive: (page) => page.getByText('Showing 17–30 of 30'),
+  },
+  {
+    path: `/entities/${ACME}/transactions?account=${VENDORS}&currency=GBP`,
+    lastToArrive: (page) => page.getByRole('columnheader', { name: 'Running balance' }),
+  },
+  { path: `/entities/${THETA}/transactions`, lastToArrive: (page) => page.getByText('No transactions yet') },
+  {
+    path: `/entities/${MU}/transactions`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Transactions' }),
+  },
+  {
     path: `/entities/${ACME}/payments`,
     lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }),
   },
@@ -142,6 +159,16 @@ function testNoShiftOnReload({ path, lastToArrive }: PageLoad) {
 }
 
 CLIENT_PAGES.forEach(testNoShiftOnReload)
+
+test.describe('at 1024px, where the ledger is at its narrowest', () => {
+  // Tall enough to show the ledger's end, where rows of the wrong height would push what's under them.
+  test.use({ viewport: { width: 1024, height: 1400 } })
+
+  testNoShiftOnReload({
+    path: `/entities/${ACME}/transactions`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Transactions' }),
+  })
+})
 
 test.describe('in the console', () => {
   test.beforeEach(async ({ page }) => {

@@ -42,7 +42,8 @@ type DataTableProps<Row> = {
   label: string
   rows: Row[]
   columns: DataColumn<Row>[]
-  initialSort: DataTableSort
+  /** Left out, the rows keep the order they came in. */
+  initialSort?: DataTableSort
   /** Below this the table scrolls sideways, so no cell is clipped. */
   minWidth: number
   /** Left out, every row shows. */
@@ -125,7 +126,7 @@ export function DataTable<Row extends object>({
     features,
     columns: sortDefs,
     data: rows,
-    initialState: { sorting: [{ id: initialSort.column, desc: initialSort.descending }] },
+    initialState: { sorting: initialSort ? [{ id: initialSort.column, desc: initialSort.descending }] : [] },
   })
 
   const sorted = table.getRowModel().rows
@@ -145,7 +146,8 @@ export function DataTable<Row extends object>({
         </TableHeader>
         <TableBody>
           {shown.map((row) => (
-            <TableRow key={row.id}>
+            // The box a cell's `.row-button` fills, so the whole row opens what it names.
+            <TableRow key={row.id} className="relative">
               {columns.map((column) => (
                 <TableCell
                   key={column.id}

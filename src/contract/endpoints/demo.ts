@@ -1,4 +1,12 @@
-import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from '../demo.ts'
+import { Transaction } from '../accounts.ts'
+import {
+  DemoHealth,
+  DemoHealthUpdate,
+  DemoModeSwitch,
+  DemoSettings,
+  DemoSettingsUpdate,
+  SimulateInbound,
+} from '../demo.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
 import { Me } from '../session.ts'
 
@@ -37,6 +45,14 @@ export const demoEndpoints = {
       'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
     body: DemoModeSwitch,
     response: Me,
+  } satisfies AnyEndpoint,
+  simulateInbound: {
+    method: 'POST',
+    path: '/__demo/inbound-payment',
+    summary:
+      'Demo controls: pay money into one of the signed-in user’s live accounts. 404 for any other account, 401 when signed out.',
+    body: SimulateInbound,
+    response: Transaction,
   } satisfies AnyEndpoint,
   resetDemo: {
     method: 'POST',

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { InternalTransfer } from './accounts.ts'
+import { Currency } from './onboarding.ts'
 import { UserKind } from './session.ts'
 import { Role, Service, TimeSpeed } from './shared.ts'
 
@@ -57,3 +59,13 @@ export const DemoModeSwitch = z
   .object({ mode: UserKind })
   .describe('Demo controls: jump to the client app (as Andrew) or the Compliance console (as Nadia).')
 export type DemoModeSwitch = z.infer<typeof DemoModeSwitch>
+
+export const SimulateInbound = z
+  .object({
+    accountId: z.string().min(1, 'Choose the account to pay into'),
+    currency: Currency,
+    amount: InternalTransfer.shape.amount,
+    payer: z.string().trim().min(1, 'Enter who is paying').max(70, 'Keep the name to 70 characters'),
+  })
+  .describe('Demo controls: money arriving from outside.')
+export type SimulateInbound = z.infer<typeof SimulateInbound>

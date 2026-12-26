@@ -17,9 +17,9 @@ describe('an entity’s banking preview (canvas EntityMu)', () => {
     ['a draft', MU],
     ['one in review', KAPPA],
     ['one sent back for more information', LAMBDA],
-  ])('gives %s sample accounts, payments and trades', async (_status, id) => {
+  ])('gives %s sample accounts, payments, trades and transactions', async (_status, id) => {
     // Act
-    const { accounts, payments, trades } = await previewOf(id)
+    const { accounts, payments, trades, transactions } = await previewOf(id)
 
     // Assert
     expect(accounts.map(({ name, balances }) => [name, balanceEstimate(balances, 'GBP')])).toEqual([
@@ -35,6 +35,20 @@ describe('an entity’s banking preview (canvas EntityMu)', () => {
       ['GBP', 'CNY', 9.184, 91_840_00, 'Settled'],
       ['EUR', 'GBP', 0.845, 4_225_00, 'Pending'],
       ['GBP', 'AED', 4.671, 23_355_00, 'Settled'],
+    ])
+    expect(
+      transactions.map(({ description, type, account, amount, currency }) => [
+        description,
+        type,
+        account,
+        amount,
+        currency,
+      ]),
+    ).toEqual([
+      ['Retailer in Hamburg', 'Payment in', 'Main account', 18_500_00, 'EUR'],
+      ['Supplier in Guangzhou', 'Payment out', 'Suppliers', -14_500_00, 'CNY'],
+      ['Transfer to Suppliers', 'Internal transfer', 'Main account', -5_000_00, 'GBP'],
+      ['Monthly account fee', 'Fee', 'Main account', -25_00, 'GBP'],
     ])
   })
 

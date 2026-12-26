@@ -1,4 +1,4 @@
-import type { Account, Payment, Trade, Transaction, VirtualIbanRequest } from '@/contract'
+import type { Account, InboundDetails, Payment, Trade, Transaction, VirtualIbanRequest } from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
 import {
   BETA_OPERATIONS,
@@ -201,29 +201,57 @@ export const SEED_VIRTUAL_IBAN_REQUESTS: VirtualIbanRequest[] = [
   },
 ]
 
+/** Who the seeded inbound payments come from, with each payer's (fictional) bank. */
+// One row per payer, so the seed reads as a table.
+// prettier-ignore
+const PAID_BY = {
+  aldgate: { payer: 'Aldgate Partners LLP', payerIban: 'GB10 WSTW 3091 2277 4503 18', payerBank: 'Westway Bank · London, United Kingdom', rail: 'Faster Payments' },
+  arcadia: { payer: 'Arcadia Payments Ltd', payerIban: 'GB66 CRWN 4088 1251 2209 64', payerBank: 'Crownfield Bank · Leeds, United Kingdom', rail: 'Faster Payments' },
+  corvo: { payer: 'Corvo Logistics GmbH', payerIban: 'DE89 3704 0044 0532 0130 00', payerBank: 'Hanse Handelsbank · Hamburg, Germany', rail: 'SEPA Credit Transfer' },
+  hollis: { payer: 'Hollis Retail plc', payerIban: 'GB71 CRWN 4088 1260 4177 35', payerBank: 'Crownfield Bank · Leeds, United Kingdom', rail: 'Faster Payments' },
+  lindgren: { payer: 'Lindgren Holdings AB', payerIban: 'SE45 5000 0000 0583 9825 7466', payerBank: 'Norrland Bank · Stockholm, Sweden', rail: 'SEPA Credit Transfer' },
+  marlow: { payer: 'Marlow & Finch LLP', payerIban: 'GB61 NRTH 8306 0855 1029 47', payerBank: 'Northbank plc · Edinburgh, United Kingdom', rail: 'Faster Payments' },
+} satisfies Record<string, InboundDetails>
+
 /**
- * Acme's ledger: Vendors' lines as the canvas's AccountDetail and Transactions boards have them, and a few for each
- * other account, so none is empty. Slice 4.7 brings the rest of the spec's 30. Then 5 to 10 lines each for Beta, Gamma,
- * Epsilon, Zeta and Delta (spec: seed data), from their payments and trades, in currencies their accounts hold.
+ * Acme's 30 lines (spec: seed data): the newest 16 as the canvas's Transactions board has them, with both lines of each
+ * trade it shows, then older ones for each account. Then 5 to 10 lines each for Beta, Gamma, Epsilon, Zeta and Delta,
+ * from their payments and trades. Every line is in a currency its account holds. Those from one moment follow each
+ * other latest first, as the ledger is read.
  */
 // One row per line, so the seed reads as a table.
 // prettier-ignore
 export const SEED_TRANSACTIONS: Transaction[] = [
+  { id: 'INB-77124', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-14T09:41:00Z', description: 'Returned · Marlow & Finch LLP', type: 'Payment in', reference: 'MF-LEGAL-11', amount: 1_200_00, currency: 'GBP', inbound: PAID_BY.marlow },
   { id: 'TXN-90121', entityId: ACME, accountId: VENDORS, at: '2026-12-14T08:05:00Z', description: 'Trade TRD-5521 · Sell GBP', type: 'FX sell', reference: 'TRD-5521', amount: -50_000_00, currency: 'GBP' },
   { id: 'TXN-90122', entityId: ACME, accountId: VENDORS, at: '2026-12-14T08:05:00Z', description: 'Trade TRD-5521 · Buy USD', type: 'FX buy', reference: 'TRD-5521', amount: 63_580_00, currency: 'USD' },
-  { id: 'TXN-90118', entityId: ACME, accountId: VENDORS, at: '2026-12-13T16:10:00Z', description: 'Corvo Logistics GmbH', type: 'Payment in', reference: 'INV-0039', amount: 18_000_00, currency: 'EUR' },
-  { id: 'TXN-90117', entityId: ACME, accountId: VENDORS, at: '2026-12-13T15:05:00Z', description: 'Straits Marine Pte Ltd', type: 'Payment out', reference: 'SM-0912', amount: -3_201_12, currency: 'GBP' },
-  { id: 'TXN-90112', entityId: ACME, accountId: VENDORS, at: '2026-12-12T09:12:00Z', description: 'Transfer to Contractors', type: 'Internal transfer', reference: 'Q4 float', amount: -25_000_00, currency: 'GBP' },
-  { id: 'TXN-90113', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-12T09:12:00Z', description: 'Transfer from Vendors', type: 'Internal transfer', reference: 'Q4 float', amount: 25_000_00, currency: 'GBP' },
-  { id: 'TXN-90109', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:44:00Z', description: 'Hollis Retail plc', type: 'Payment in', reference: 'HR-PO-5521', amount: 62_400_00, currency: 'GBP' },
-  { id: 'TXN-90107', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:05:00Z', description: 'Trade TRD-5517 · Sell GBP', type: 'FX sell', reference: 'TRD-5517', amount: -20_000_00, currency: 'GBP' },
-  { id: 'TXN-90108', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:05:00Z', description: 'Trade TRD-5517 · Buy SEK', type: 'FX buy', reference: 'TRD-5517', amount: 264_280_00, currency: 'SEK' },
-  { id: 'TXN-90106', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-11T10:30:00Z', description: 'Fernhill Design Studio', type: 'Payment out', reference: 'FDS-1124', amount: -4_250_00, currency: 'GBP' },
-  { id: 'TXN-90104', entityId: ACME, accountId: CLIENTS, at: '2026-12-10T15:20:00Z', description: 'Aldgate Partners LLP', type: 'Payment in', reference: 'AP-Q4-07', amount: 120_000_00, currency: 'GBP' },
-  { id: 'TXN-90101', entityId: ACME, accountId: VENDORS, at: '2026-12-10T10:44:00Z', description: 'Harbourline Ltd', type: 'Payment out', reference: 'HL-DEC-01', amount: -9_800_00, currency: 'GBP' },
-  { id: 'TXN-90099', entityId: ACME, accountId: VENDORS, at: '2026-12-09T13:20:00Z', description: 'Trade TRD-5515 · Sell EUR', type: 'FX sell', reference: 'TRD-5515', amount: -18_000_00, currency: 'EUR' },
-  { id: 'TXN-90100', entityId: ACME, accountId: VENDORS, at: '2026-12-09T13:20:00Z', description: 'Trade TRD-5515 · Buy GBP', type: 'FX buy', reference: 'TRD-5515', amount: 15_201_00, currency: 'GBP' },
-  { id: 'TXN-90098', entityId: ACME, accountId: CLIENTS, at: '2026-12-09T09:00:00Z', description: 'Monthly account fee', type: 'Fee', reference: 'FEE-2026-11', amount: -25_00, currency: 'GBP' },
+  { id: 'INB-77120', entityId: ACME, accountId: VENDORS, at: '2026-12-13T16:10:00Z', description: 'Corvo Logistics GmbH', type: 'Payment in', reference: 'INV-0039', amount: 18_000_00, currency: 'EUR', inbound: PAID_BY.corvo },
+  { id: 'TXN-90120', entityId: ACME, accountId: VENDORS, at: '2026-12-13T15:05:00Z', description: 'Straits Marine Pte Ltd · 5,420.00 SGD', type: 'Payment out', reference: 'SM-0912', amount: -3_201_12, currency: 'GBP' },
+  { id: 'TXN-90119', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-12T16:00:00Z', description: 'Marlow & Finch LLP', type: 'Payment out', reference: 'MF-LEGAL-11', amount: -1_200_00, currency: 'GBP' },
+  { id: 'TXN-90117', entityId: ACME, accountId: VENDORS, at: '2026-12-12T09:12:00Z', description: 'Transfer to Contractors', type: 'Internal transfer', reference: 'Q4 float', amount: -25_000_00, currency: 'GBP' },
+  { id: 'TXN-90118', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-12T09:12:00Z', description: 'Transfer from Vendors', type: 'Internal transfer', reference: 'Q4 float', amount: 25_000_00, currency: 'GBP' },
+  { id: 'INB-77113', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:44:00Z', description: 'Hollis Retail plc', type: 'Payment in', reference: 'HR-PO-5521', amount: 62_400_00, currency: 'GBP', inbound: PAID_BY.hollis },
+  { id: 'TXN-90115', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:05:00Z', description: 'Trade TRD-5517 · Sell GBP', type: 'FX sell', reference: 'TRD-5517', amount: -20_000_00, currency: 'GBP' },
+  { id: 'TXN-90116', entityId: ACME, accountId: VENDORS, at: '2026-12-11T11:05:00Z', description: 'Trade TRD-5517 · Buy SEK', type: 'FX buy', reference: 'TRD-5517', amount: 264_280_00, currency: 'SEK' },
+  { id: 'TXN-90114', entityId: ACME, accountId: VENDORS, at: '2026-12-10T10:44:00Z', description: 'Harbourline Ltd', type: 'Payment out', reference: 'HL-DEC-01', amount: -9_800_00, currency: 'GBP' },
+  { id: 'TXN-90112', entityId: ACME, accountId: VENDORS, at: '2026-12-10T09:26:00Z', description: 'Southern Cross Supplies Pty Ltd · 7,010.69 AUD', type: 'Payment out', reference: 'SC-1209', amount: -3_632_48, currency: 'GBP' },
+  { id: 'TXN-90113', entityId: ACME, accountId: VENDORS, at: '2026-12-10T09:26:00Z', description: 'SWIFT fee · PAY-10469', type: 'Fee', reference: 'PAY-10469', amount: -15_00, currency: 'GBP' },
+  { id: 'TXN-90110', entityId: ACME, accountId: VENDORS, at: '2026-12-09T13:20:00Z', description: 'Trade TRD-5515 · Sell EUR', type: 'FX sell', reference: 'TRD-5515', amount: -18_000_00, currency: 'EUR' },
+  { id: 'TXN-90111', entityId: ACME, accountId: VENDORS, at: '2026-12-09T13:20:00Z', description: 'Trade TRD-5515 · Buy GBP', type: 'FX buy', reference: 'TRD-5515', amount: 15_201_00, currency: 'GBP' },
+  { id: 'TXN-90109', entityId: ACME, accountId: CLIENTS, at: '2026-12-09T09:00:00Z', description: 'Monthly account fee', type: 'Fee', reference: 'FEE-2026-11', amount: -25_00, currency: 'GBP' },
+  { id: 'INB-77102', entityId: ACME, accountId: CLIENTS, at: '2026-12-08T15:20:00Z', description: 'Aldgate Partners LLP', type: 'Payment in', reference: 'AP-Q4-07', amount: 120_000_00, currency: 'GBP', inbound: PAID_BY.aldgate },
+  { id: 'TXN-90108', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-08T10:30:00Z', description: 'Fernhill Design Studio', type: 'Payment out', reference: 'FDS-1124', amount: -4_250_00, currency: 'GBP' },
+  { id: 'TXN-90107', entityId: ACME, accountId: VENDORS, at: '2026-12-07T10:30:00Z', description: 'Abbot Packaging Ltd', type: 'Payment out', reference: 'AP-3390', amount: -4_120_00, currency: 'GBP' },
+  { id: 'TXN-90105', entityId: ACME, accountId: VENDORS, at: '2026-12-05T08:55:00Z', description: 'Trade TRD-5514 · Sell GBP', type: 'FX sell', reference: 'TRD-5514', amount: -12_000_00, currency: 'GBP' },
+  { id: 'TXN-90106', entityId: ACME, accountId: CLIENTS, at: '2026-12-05T08:55:00Z', description: 'Trade TRD-5514 · Buy AED', type: 'FX buy', reference: 'TRD-5514', amount: 56_052_00, currency: 'AED' },
+  { id: 'INB-77088', entityId: ACME, accountId: VENDORS, at: '2026-12-04T14:12:00Z', description: 'Hollis Retail plc', type: 'Payment in', reference: 'HR-PO-5502', amount: 38_750_00, currency: 'GBP', inbound: PAID_BY.hollis },
+  { id: 'TXN-90103', entityId: ACME, accountId: CLIENTS, at: '2026-12-02T15:41:00Z', description: 'Trade TRD-5513 · Sell GBP', type: 'FX sell', reference: 'TRD-5513', amount: -30_000_00, currency: 'GBP' },
+  { id: 'TXN-90104', entityId: ACME, accountId: CLIENTS, at: '2026-12-02T15:41:00Z', description: 'Trade TRD-5513 · Buy CNY', type: 'FX buy', reference: 'TRD-5513', amount: 275_520_00, currency: 'CNY' },
+  { id: 'TXN-90102', entityId: ACME, accountId: CONTRACTORS, at: '2026-12-01T11:20:00Z', description: 'Bluefin Software Inc', type: 'Payment out', reference: 'BF-SUB-NOV', amount: -4_750_00, currency: 'USD' },
+  { id: 'INB-77061', entityId: ACME, accountId: CLIENTS, at: '2026-11-30T14:35:00Z', description: 'Aldgate Partners LLP', type: 'Payment in', reference: 'AP-Q4-06', amount: 85_000_00, currency: 'GBP', inbound: PAID_BY.aldgate },
+  { id: 'TXN-90101', entityId: ACME, accountId: CONTRACTORS, at: '2026-11-30T10:15:00Z', description: 'Fernhill Design Studio', type: 'Payment out', reference: 'FDS-1098', amount: -3_900_00, currency: 'GBP' },
+  { id: 'TXN-90099', entityId: ACME, accountId: CONTRACTORS, at: '2026-11-28T10:02:00Z', description: 'Trade TRD-5512 · Sell USD', type: 'FX sell', reference: 'TRD-5512', amount: -8_000_00, currency: 'USD' },
+  { id: 'TXN-90100', entityId: ACME, accountId: CONTRACTORS, at: '2026-11-28T10:02:00Z', description: 'Trade TRD-5512 · Buy CAD', type: 'FX buy', reference: 'TRD-5512', amount: 11_016_00, currency: 'CAD' },
   { id: 'TXN-91208', entityId: BETA, accountId: BETA_OPERATIONS, at: '2026-12-14T10:02:00Z', description: 'Kelso Engineering Ltd', type: 'Payment out', reference: 'KE-4471', amount: -18_400_00, currency: 'GBP' },
   { id: 'TXN-91207', entityId: BETA, accountId: BETA_OPERATIONS, at: '2026-12-14T09:20:00Z', description: 'Trade TRD-6118 · Sell GBP', type: 'FX sell', reference: 'TRD-6118', amount: -50_000_00, currency: 'GBP' },
   { id: 'TXN-91206', entityId: BETA, accountId: BETA_OPERATIONS, at: '2026-12-14T09:20:00Z', description: 'Trade TRD-6118 · Buy EUR', type: 'FX buy', reference: 'TRD-6118', amount: 59_190_00, currency: 'EUR' },
@@ -232,7 +260,7 @@ export const SEED_TRANSACTIONS: Transaction[] = [
   { id: 'TXN-91203', entityId: BETA, accountId: BETA_OPERATIONS, at: '2026-12-12T09:40:00Z', description: 'Transfer from Gamma Services', type: 'Internal transfer', reference: 'Fee recharge', amount: 2_500_00, currency: 'GBP' },
   { id: 'TXN-91202', entityId: BETA, accountId: BETA_PAYROLL, at: '2026-12-12T08:00:00Z', description: 'Pinecrest Payroll', type: 'Payment out', reference: 'PAYROLL-DEC', amount: -126_300_00, currency: 'GBP' },
   { id: 'TXN-91201', entityId: BETA, accountId: BETA_OPERATIONS, at: '2026-12-09T09:00:00Z', description: 'Monthly account fee', type: 'Fee', reference: 'FEE-2026-11', amount: -25_00, currency: 'GBP' },
-  { id: 'TXN-92208', entityId: GAMMA, accountId: GAMMA_OPERATING, at: '2026-12-13T16:10:00Z', description: 'Lindgren Holdings AB', type: 'Payment in', reference: 'LH-DEC-14', amount: 42_000_00, currency: 'EUR' },
+  { id: 'INB-77121', entityId: GAMMA, accountId: GAMMA_OPERATING, at: '2026-12-13T16:10:00Z', description: 'Lindgren Holdings AB', type: 'Payment in', reference: 'LH-DEC-14', amount: 42_000_00, currency: 'EUR', inbound: PAID_BY.lindgren },
   { id: 'TXN-92207', entityId: GAMMA, accountId: GAMMA_CLIENT_FUNDS, at: '2026-12-13T15:30:00Z', description: 'Harbour Client Trust', type: 'Payment out', reference: 'HCT-0412', amount: -12_000_00, currency: 'GBP' },
   { id: 'TXN-92206', entityId: GAMMA, accountId: GAMMA_OPERATING, at: '2026-12-13T11:05:00Z', description: 'Vasquez & Ortega SL', type: 'Payment out', reference: 'VO-2026-88', amount: -8_400_00, currency: 'EUR' },
   { id: 'TXN-92205', entityId: GAMMA, accountId: GAMMA_OPERATING, at: '2026-12-13T09:15:00Z', description: 'Transfer from Beta Industries', type: 'Internal transfer', reference: 'Client float', amount: 40_000_00, currency: 'GBP' },
@@ -246,7 +274,7 @@ export const SEED_TRANSACTIONS: Transaction[] = [
   { id: 'TXN-93305', entityId: EPSILON, accountId: EPSILON_CLIENT_MONEY, at: '2026-12-14T08:05:00Z', description: 'Trade TRD-6330 · Sell GBP', type: 'FX sell', reference: 'TRD-6330', amount: -50_000_00, currency: 'GBP' },
   { id: 'TXN-93304', entityId: EPSILON, accountId: EPSILON_CLIENT_MONEY, at: '2026-12-14T08:05:00Z', description: 'Trade TRD-6330 · Buy USD', type: 'FX buy', reference: 'TRD-6330', amount: 63_580_00, currency: 'USD' },
   { id: 'TXN-93303', entityId: EPSILON, accountId: EPSILON_CLIENT_MONEY, at: '2026-12-13T06:00:00Z', description: 'Card scheme settlement', type: 'Payment out', reference: 'CS-2026-1213', amount: -412_880_00, currency: 'GBP' },
-  { id: 'TXN-93302', entityId: EPSILON, accountId: EPSILON_OPERATING, at: '2026-12-10T14:30:00Z', description: 'Arcadia Payments Ltd', type: 'Payment in', reference: 'AP-SETTLE-49', amount: 18_600_00, currency: 'GBP' },
+  { id: 'INB-77110', entityId: EPSILON, accountId: EPSILON_OPERATING, at: '2026-12-10T14:30:00Z', description: 'Arcadia Payments Ltd', type: 'Payment in', reference: 'AP-SETTLE-49', amount: 18_600_00, currency: 'GBP', inbound: PAID_BY.arcadia },
   { id: 'TXN-93301', entityId: EPSILON, accountId: EPSILON_OPERATING, at: '2026-12-09T09:00:00Z', description: 'Monthly account fee', type: 'Fee', reference: 'FEE-2026-11', amount: -25_00, currency: 'GBP' },
   { id: 'TXN-94409', entityId: ZETA, accountId: ZETA_HOLDINGS, at: '2026-12-09T14:20:00Z', description: 'Northgate Fund Admin', type: 'Payment out', reference: 'NFA-Q4', amount: -24_000_00, currency: 'GBP' },
   { id: 'TXN-94408', entityId: ZETA, accountId: ZETA_HOLDINGS, at: '2026-12-08T10:00:00Z', description: 'Kestrel Partners LP', type: 'Payment out', reference: 'KP-CALL-7', amount: -150_000_00, currency: 'USD' },

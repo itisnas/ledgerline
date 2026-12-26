@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Account } from './accounts.ts'
+import { Account, Transaction } from './accounts.ts'
 import { Payment } from './payments.ts'
 import { Trade } from './trades.ts'
 
@@ -14,7 +14,24 @@ export type SamplePayment = z.infer<typeof SamplePayment>
 export const SampleTrade = Trade.pick({ id: true, sell: true, buy: true, rate: true, bought: true, status: true })
 export type SampleTrade = z.infer<typeof SampleTrade>
 
+export const SampleTransaction = Transaction.pick({
+  id: true,
+  description: true,
+  type: true,
+  reference: true,
+  amount: true,
+  currency: true,
+})
+  .extend({ account: z.string().describe('The sample account’s name.') })
+  .describe('A ledger line as the preview shows it: no date, and no payer’s bank details.')
+export type SampleTransaction = z.infer<typeof SampleTransaction>
+
 export const EntityPreview = z
-  .object({ accounts: z.array(SampleAccount), payments: z.array(SamplePayment), trades: z.array(SampleTrade) })
+  .object({
+    accounts: z.array(SampleAccount),
+    payments: z.array(SamplePayment),
+    trades: z.array(SampleTrade),
+    transactions: z.array(SampleTransaction),
+  })
   .describe('Sample data for the banking screens of an entity that isn’t live yet; never its own records.')
 export type EntityPreview = z.infer<typeof EntityPreview>

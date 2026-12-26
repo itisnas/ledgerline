@@ -146,6 +146,29 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
     expect(request.getAttribute('aria-disabled')).toBe('true')
   })
 
+  it('shows sample transactions in the real table, with no bank details, and nothing to filter or export', async () => {
+    // Act
+    startApp(`/entities/${MU}/transactions`)
+
+    // Assert
+    const table = within(await screen.findByRole('table', { name: 'Transactions' }))
+    const rows = table.getAllByRole('row').slice(1)
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'SampleRetailer in HamburgPayment inMain accountINV-0012+18,500.00EUR',
+      'SampleSupplier in GuangzhouPayment outSuppliersPO-1184−14,500.00CNY',
+      'SampleTransfer to SuppliersInternal transferMain accountDecember float−5,000.00GBP',
+      'SampleMonthly account feeFeeMain accountFEE-2026-11−25.00GBP',
+    ])
+    expect(table.queryByRole('button')).toBeNull()
+    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(screen.queryByText(/LDGR/)).toBeNull()
+    for (const name of ['Export CSV', 'All accounts', 'All currencies', 'All types', 'Any date']) {
+      const action = screen.getByRole('button', { name, description: 'Available once Mu Trading is live' })
+      expect(action.getAttribute('aria-disabled')).toBe('true')
+    }
+    await expectNoAxeViolations(document.body)
+  })
+
   it('says so when no sample account matches the search', async () => {
     // Act
     startApp(`/entities/${MU}/accounts?q=zzz`)
