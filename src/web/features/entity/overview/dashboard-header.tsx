@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Archive, ArrowLeftRight, CheckCheck } from 'lucide-react'
-import type { AwaitingApproval, Entity, EntityType, Role } from '@/contract'
+import type { AwaitingApproval, Entity, Role } from '@/contract'
 import { APPROVE_PAYMENTS, BOOK_TRADES, MAKE_PAYMENTS, isInactive } from '@/domain/banking/access'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { awaitingOf } from '@/web/api/entities'
@@ -11,17 +11,8 @@ import { buttonVariants } from '@/web/components/button-variants'
 import { PageHeader } from '@/web/components/page-header'
 import { SkeletonLine } from '@/web/components/skeletons'
 import { formatDate, plural } from '@/web/lib/format'
+import { TYPE_LABEL } from '../type-label'
 import { NewPaymentMenu } from './new-payment-menu'
-
-/** How an entity's type reads under its name (canvas EntityDash: "Private limited company"). */
-const TYPE_LABEL: Record<EntityType, string> = {
-  Company: 'Private limited company',
-  'Sole trader': 'Sole trader',
-  'Sub-account': 'Sub-account',
-  Fintech: 'Fintech',
-  Fund: 'Fund',
-  LLP: 'Limited liability partnership',
-}
 
 type DashboardHeaderProps = { entity: Entity; parent?: Entity; subAccounts: number }
 
@@ -99,7 +90,8 @@ function InactiveBanner({ entity }: { entity: Entity }) {
   )
 }
 
-function Actions({ entityId }: { entityId: string }) {
+/** New trade and New payment, as the user's role and the entity's status allow. */
+export function DashboardActions({ entityId }: { entityId: string }) {
   return (
     <div className="flex items-center gap-2">
       <Can do={BOOK_TRADES}>
@@ -138,7 +130,7 @@ export function DashboardHeader({ entity, parent, subAccounts }: DashboardHeader
         title={entity.name}
         badge={inactive && <StatusBadge status={entity.status} />}
         subtitle={<Subtitle entity={entity} parent={parent} subAccounts={subAccounts} />}
-        actions={<Actions entityId={entity.id} />}
+        actions={<DashboardActions entityId={entity.id} />}
       />
       {itemsAwaiting(awaiting) > 0 && (
         <Can do={APPROVE_PAYMENTS} otherwise="hide">

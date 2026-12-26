@@ -1,14 +1,17 @@
+import type { ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Currency, type Account } from '@/contract'
+import { Lock } from 'lucide-react'
+import { Currency, type Account, type Balance, type SampleAccount } from '@/contract'
 import { accountNumberOf, BIC, sortCodeOf } from '@/domain/banking/account-details'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { entityAccountsQuery } from '@/web/api/entities'
+import { Tag } from '@/web/components/badges'
 import { CopyField } from '@/web/components/copy-field'
 import { Skeleton } from '@/web/components/skeleton'
 import { currencyCount, maskedIban } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
-import { times } from '@/web/lib/utils'
+import { cn, times } from '@/web/lib/utils'
 import { bandOf } from './account-bands'
 
 type DetailProps = {
@@ -28,42 +31,100 @@ function Detail({ label, copies, value, shown }: DetailProps) {
   )
 }
 
-type AccountCardContentProps = { account: Account; index: number; display: Currency }
+type CardFrameProps = {
+  /** The account's id, which its heading's is made from. */
+  accountId: string
+  index: number
+  name: ReactNode
+  /** Beside the name, e.g. how many currencies it holds. */
+  aside: ReactNode
+  balances: Balance[]
+  display: Currency
+  /** Muted, as sample data is. */
+  muted?: boolean
+  /** Its details, under the line. */
+  children: ReactNode
+}
 
-/** An account as its card draws it, with nothing fetched; `index` is its place in the list, which gives its colour. */
-export function AccountCardContent({ account, index, display }: AccountCardContentProps) {
-  const id = `account-${account.id}`
+/** What a live and a sample account's cards share: the name in its colour, then the balance estimate. */
+function CardFrame({ accountId, index, name, aside, balances, display, muted, children }: CardFrameProps) {
+  const id = `account-${accountId}`
 
   return (
-    <article aria-labelledby={id} className="flex flex-col gap-3 p-4">
-      <div className="flex items-center justify-between">
+    <article aria-labelledby={id} className={cn('flex flex-col gap-3 p-4', muted && 'text-ink-muted')}>
+      <div className="flex min-h-6 items-center justify-between">
         <h3 id={id} className="flex items-center gap-2 text-card-title font-semibold">
           <span aria-hidden="true" className={`account-band ${bandOf(index)}`} />
-          <Link
-            to="/entities/$entityId/accounts/$accountId"
-            params={{ entityId: account.entityId, accountId: account.id }}
-            className="hover:underline"
-          >
-            {account.name}
-          </Link>
+          {name}
         </h3>
-        <span className="count-chip">{currencyCount(account.balances.length)}</span>
+        {aside}
       </div>
       <div className="flex flex-col">
         <span className="text-caption font-medium text-ink-muted">Balance estimate</span>
         <span className="balance-figure">
-          <span>{formatAmount(balanceEstimate(account.balances, display), display)}</span>{' '}
+          <span>{formatAmount(balanceEstimate(balances, display), display)}</span>{' '}
           <span className="text-body font-medium text-ink-muted">{display}</span>
         </span>
       </div>
       <hr className="border-line" />
+      {children}
+    </article>
+  )
+}
+
+type AccountCardContentProps = { account: Account; index: number; display: Currency }
+
+/** An account as its card draws it, with nothing fetched; `index` is its place in the list, which gives its colour. */
+export function AccountCardContent({ account, index, display }: AccountCardContentProps) {
+  const name = (
+    <Link
+      to="/entities/$entityId/accounts/$accountId"
+      params={{ entityId: account.entityId, accountId: account.id }}
+      className="hover:underline"
+    >
+      {account.name}
+    </Link>
+  )
+
+  return (
+    <CardFrame
+      accountId={account.id}
+      index={index}
+      name={name}
+      aside={<span className="count-chip">{currencyCount(account.balances.length)}</span>}
+      balances={account.balances}
+      display={display}
+    >
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5">
         <Detail label="IBAN" copies={`${account.name} IBAN`} value={account.iban} shown={maskedIban(account.iban)} />
         <Detail label="Account no." copies={`${account.name} account number`} value={accountNumberOf(account.iban)} />
         <Detail label="SWIFT/BIC" copies={`${account.name} SWIFT/BIC`} value={BIC} />
         <Detail label="Sort code" copies={`${account.name} sort code`} value={sortCodeOf(account.iban)} />
       </div>
-    </article>
+    </CardFrame>
+  )
+}
+
+type SampleAccountCardProps = { account: SampleAccount; index: number; display: Currency }
+
+/** A preview's account: no page to open and no bank details, real or fake (canvas EntityMu). */
+export function SampleAccountCard({ account, index, display }: SampleAccountCardProps) {
+  return (
+    <CardFrame
+      accountId={account.id}
+      index={index}
+      name={account.name}
+      aside={<Tag>Sample</Tag>}
+      balances={account.balances}
+      display={display}
+      muted
+    >
+      {/* As tall as a live card's details, so the two stand the same height. */}
+      <p className="flex h-20.5 items-center gap-2.5 rounded-lg border border-dashed border-control p-3 text-table text-ink-muted">
+        <Lock aria-hidden="true" className="size-4.5 shrink-0" />
+        Your IBAN is issued when you’re live.
+      </p>
+    </CardFrame>
   )
 }
 

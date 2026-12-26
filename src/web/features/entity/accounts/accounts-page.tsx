@@ -1,8 +1,9 @@
 import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Clock } from 'lucide-react'
+import { isInPreview } from '@/domain/onboarding/applications'
 import { REQUEST_IBANS } from '@/domain/banking/access'
 import { includesText } from '@/domain/includes-text'
-import { summaryQuery, entityAccountsQuery } from '@/web/api/entities'
+import { entitiesQuery, summaryQuery, entityAccountsQuery } from '@/web/api/entities'
 import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
 import { PageHeader } from '@/web/components/page-header'
@@ -11,9 +12,9 @@ import { Skeleton } from '@/web/components/skeleton'
 import { SearchInput } from '@/web/components/search-input'
 import { formatDate, formatDateTime, plural } from '@/web/lib/format'
 import { times } from '@/web/lib/utils'
-import { AccountCard, AccountCardSkeleton } from '../account-card'
-import { TotalEstimate } from '../total-estimate'
-import { ibanRequestsQuery } from '../api'
+import { AccountCard, AccountCardSkeleton, SampleAccountCard } from '../account-card'
+import { Total, TotalEstimate } from '../total-estimate'
+import { ibanRequestsQuery, previewQuery } from '../api'
 import { RequestIban } from './request-iban'
 
 const withoutSpaces = (text: string) => text.replace(/\s/g, '')
@@ -147,6 +148,35 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
   )
 }
 
+/** A preview's sample accounts, findable by name; it has no IBANs to search (spec: preview mode). */
+function SampleAccounts({ entityId, typed }: { entityId: string; typed: string }) {
+  const { data: preview } = useSuspenseQuery(previewQuery(entityId))
+  const places = placesOf(preview.accounts, preview.accounts.length, (account) => matches(typed, account.name))
+
+  return (
+    <>
+      <div className="flex items-center gap-4 text-table text-ink-muted">
+        <span>{plural(preview.accounts.length, 'sample account')}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Total balance estimate <Total accounts={preview.accounts} display="GBP" />
+        </span>
+      </div>
+      <SearchResult typed={typed} found={places.length} />
+      <h2 className="sr-only">Your accounts</h2>
+      <div className="@container">
+        <div className="account-grid">
+          {places.map((index) => (
+            <div key={index} className="card">
+              <SampleAccountCard account={preview.accounts[index]} index={index} display="GBP" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
 type AccountsPageProps = {
   entityId: string
   /** The search, as the address holds it. */
@@ -156,6 +186,10 @@ type AccountsPageProps = {
 
 /** Every account of the entity, findable by name or IBAN, and the ones asked for still in review (canvas Accounts). */
 export function AccountsPage({ entityId, typed, onType }: AccountsPageProps) {
+  const { data: entities } = useSuspenseQuery(entitiesQuery())
+  const inPreview = entities.some((entity) => entity.id === entityId && isInPreview(entity))
+  const search = typed.trim()
+
   return (
     <>
       <PageHeader
@@ -175,8 +209,14 @@ export function AccountsPage({ entityId, typed, onType }: AccountsPageProps) {
           </div>
         }
       />
-      <Counts entityId={entityId} />
-      <AccountsGrid entityId={entityId} typed={typed.trim()} />
+      {inPreview ? (
+        <SampleAccounts entityId={entityId} typed={search} />
+      ) : (
+        <>
+          <Counts entityId={entityId} />
+          <AccountsGrid entityId={entityId} typed={search} />
+        </>
+      )}
     </>
   )
 }

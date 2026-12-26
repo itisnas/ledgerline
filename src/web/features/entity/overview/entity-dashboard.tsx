@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { Entity } from '@/contract'
-import { isApplication } from '@/domain/onboarding/applications'
+import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 import {
   childrenOf,
   parentOf,
@@ -10,6 +10,7 @@ import {
   useCachedSummary,
 } from '@/web/api/entities'
 import { LoadingRegion } from '@/web/components/skeletons'
+import { PreviewDashboard, PreviewDashboardLoading } from '../preview/preview-dashboard'
 import { AccountsSection } from './accounts-section'
 import { DashboardHeader, HeaderSkeleton } from './dashboard-header'
 import { RecentPanels } from './recent-panels'
@@ -40,13 +41,10 @@ function DashboardBody({ entityId, entity, subAccounts, accounts, loading = fals
  * and trades (canvas EntityDash). The entity and its summary are critical data, already loaded by the route; the
  * panels stream in on their own.
  */
-export function EntityDashboard({ entityId }: { entityId: string }) {
+function BankingDashboard({ entity }: { entity: Entity }) {
+  const entityId = entity.id
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const { data: summary } = useSuspenseQuery(summaryQuery(entityId))
-  const entity = entities.find((candidate) => candidate.id === entityId)
-
-  if (!entity) throw new Error(`${entityId} isn't one of the user's entities`)
-
   const subAccounts = childrenOf(entities, entityId).length
 
   return (
@@ -55,6 +53,15 @@ export function EntityDashboard({ entityId }: { entityId: string }) {
       <DashboardBody entityId={entityId} entity={entity} subAccounts={subAccounts} accounts={summary.accounts} />
     </>
   )
+}
+
+/** An entity's dashboard: its banking, or a preview of it while it's still in onboarding. */
+export function EntityDashboard({ entityId }: { entityId: string }) {
+  const { data: entities } = useSuspenseQuery(entitiesQuery())
+  const entity = entities.find((candidate) => candidate.id === entityId)
+  if (!entity) throw new Error(`${entityId} isn't one of the user's entities`)
+
+  return isInPreview(entity) ? <PreviewDashboard entity={entity} /> : <BankingDashboard entity={entity} />
 }
 
 /** Accounts a newly live entity opens with, the most a skeleton can guess before the summary says. */
@@ -67,9 +74,11 @@ const USUAL_ACCOUNTS = 3
 export function DashboardLoading({ entityId }: { entityId: string }) {
   const entities = useCachedEntities() ?? []
   const cached = entities.find((candidate) => candidate.id === entityId)
-  // An application has no dashboard; the loader is about to say so, so draw it as not yet known.
+  // A rejected application has no dashboard; the loader is about to say so, so draw it as not yet known.
   const entity = cached && !isApplication(cached) ? cached : undefined
   const summary = useCachedSummary(entityId)
+  if (cached && isInPreview(cached)) return <PreviewDashboardLoading entity={cached} />
+
   const subAccounts = childrenOf(entities, entityId).length
 
   return (

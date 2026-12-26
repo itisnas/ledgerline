@@ -1,8 +1,8 @@
-import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ClipboardList, Eye } from 'lucide-react'
 import { entitiesQuery } from '@/web/api/entities'
-import { isApplication } from '@/domain/onboarding/applications'
+import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Entity } from '@/contract'
 import { meQuery } from '@/web/api/session'
 import { StatusBadge } from '@/web/components/badges'
@@ -10,7 +10,6 @@ import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { Skeleton } from '@/web/components/skeleton'
 import { Progress } from '@/web/components/progress'
-import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
 import { formatDate } from '@/web/lib/format'
 import { firstName } from '@/domain/names'
@@ -152,6 +151,23 @@ function HowItWorks() {
   )
 }
 
+/** The way in to the banking preview; none without an application for it to belong to. */
+function PreviewLink() {
+  const { data: entities } = useQuery(entitiesQuery())
+  const application = entities?.find(isInPreview)
+  if (!application) return null
+
+  return (
+    <Link
+      to="/entities/$entityId"
+      params={{ entityId: application.id }}
+      className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
+    >
+      Explore a preview of banking
+    </Link>
+  )
+}
+
 function PreviewCard() {
   return (
     <section aria-labelledby={PREVIEW_HEADING_ID} className="card flex flex-col gap-3 p-4">
@@ -164,12 +180,9 @@ function PreviewCard() {
         preview.
       </p>
       <p className="text-table">Banking unlocks when compliance approves your application.</p>
-      {/* Preview mode arrives in slice 4.6; until then the button says why it does nothing. */}
-      <div className="flex items-center gap-3">
-        <Button variant="secondary" disabled focusableWhenDisabled>
-          Explore a preview of banking
-        </Button>
-        <span className="text-caption text-ink-muted">Coming soon</span>
+      {/* The button's height, held until the application is known, so nothing moves when it arrives. */}
+      <div className="flex min-h-8 flex-col">
+        <PreviewLink />
       </div>
     </section>
   )

@@ -4,9 +4,8 @@ import type { ReactNode } from 'react'
 import { sectionsComplete } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Application } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
-import { Button } from '@/web/components/button'
+import { ButtonLink } from '@/web/components/button-link'
 import { CopyField } from '@/web/components/copy-field'
-import { IconTip } from '@/web/components/icon-tip'
 import { PageHeader } from '@/web/components/page-header'
 import { formatDate, formatDateTime, formatDayAndTime, plural } from '@/web/lib/format'
 import { required } from '../required'
@@ -49,14 +48,12 @@ function HeaderFacts({ application, when }: { application: Application; when: st
   )
 }
 
-function ExploreBanking() {
+function ExploreBanking({ entityId }: { entityId: string }) {
   return (
-    <IconTip label="The banking preview is coming soon.">
-      <Button variant="secondary" disabled focusableWhenDisabled>
-        <Sparkles aria-hidden="true" className="size-4" />
-        Explore what you’ll get
-      </Button>
-    </IconTip>
+    <ButtonLink to="/entities/$entityId" params={{ entityId }} variant="secondary">
+      <Sparkles aria-hidden="true" className="size-4" />
+      Explore what you’ll get
+    </ButtonLink>
   )
 }
 
@@ -83,7 +80,7 @@ function OverviewLayout({ application, view, banner, children }: OverviewLayoutP
         title={application.entityName}
         badge={<StatusBadge status={application.status} />}
         subtitle={<HeaderFacts application={application} when={view.when} />}
-        actions={view.explore && <ExploreBanking />}
+        actions={view.explore && <ExploreBanking entityId={application.id} />}
       />
       {banner}
       <div className="overview-grid">

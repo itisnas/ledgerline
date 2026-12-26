@@ -12,9 +12,10 @@ import { newIbanRequest } from '@/domain/banking/iban-requests'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
 import { transferRelatives } from '@/domain/banking/transfers'
-import { isApplication, progressOf } from '@/domain/onboarding/applications'
+import { isApplication, isInPreview, progressOf } from '@/domain/onboarding/applications'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'
+import { SAMPLE_PREVIEW } from '../seeds/preview'
 import { applicationsOf, settle } from '../store/applications'
 import type { StoredApplication, StoredEntity } from '../store/db'
 import {
@@ -108,6 +109,14 @@ export const entityHandlers = [
       relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
         .length,
     }))
+  }),
+
+  route(endpoints.entityPreview, async ({ id }) => {
+    await latency('critical')
+
+    return withEntity(id, (entity) =>
+      isInPreview(entity) ? SAMPLE_PREVIEW : problem(404, 'This entity has no preview'),
+    )
   }),
 
   route(endpoints.entityAccounts, async ({ id }) => {

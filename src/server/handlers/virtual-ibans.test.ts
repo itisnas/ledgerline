@@ -97,7 +97,7 @@ describe('virtual IBAN requests', () => {
     const error = await failureOf(request(MU))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, 'This entity isn’t live yet.'])
+    expect([error?.status, error?.problem?.title]).toEqual([403, 'Available once Mu Trading is live'])
   })
 
   it('follows the role Demo controls picks', async () => {

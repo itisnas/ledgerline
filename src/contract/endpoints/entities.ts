@@ -10,6 +10,7 @@ import {
 import type { AnyEndpoint } from '../endpoint.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
 import { Payment } from '../payments.ts'
+import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
 import { Trade } from '../trades.ts'
 
@@ -33,6 +34,13 @@ export const entityEndpoints = {
     summary:
       'How many accounts a live entity has, so its account frames are drawn from the first frame. Critical data: fast. 404 for an entity the user can’t see.',
     response: EntitySummary,
+  } satisfies AnyEndpoint,
+  entityPreview: {
+    method: 'GET',
+    path: '/entities/:id/preview',
+    summary:
+      'Sample accounts, payments and trades for an entity still in onboarding. Critical data: fast. 404 for a live, inactive or rejected one, or an entity the user can’t see.',
+    response: EntityPreview,
   } satisfies AnyEndpoint,
   entityPayments: {
     method: 'GET',

@@ -1,5 +1,5 @@
 import type { Entity } from '@/contract'
-import { isApplication } from '@/domain/onboarding/applications'
+import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 import { plural } from '@/web/lib/format'
 import type { Card } from './sidebar/entity-card'
 import type { ShellEntity } from './static-shell'
@@ -21,7 +21,12 @@ export function cardOf(
   entityId: string | undefined,
   entities: Entity[] | undefined,
 ): Card | undefined {
-  if (entity) return { name: entity.name, caption: entity.role }
+  if (entity) {
+    const listed = entities?.find((candidate) => candidate.id === entity.id)
+    if (listed && isInPreview(listed)) return { name: entity.name, caption: 'In onboarding', preview: true }
+
+    return { name: entity.name, caption: entity.role }
+  }
   if (entityId) return undefined
 
   // Blank until the list loads; the caption line keeps its height either way.

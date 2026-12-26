@@ -4,6 +4,7 @@ import { useCachedEntities } from '@/web/api/entities'
 import { HOME, rememberedSide, useCachedMe } from '@/web/api/session'
 import { CachedEntityAccess } from '@/web/components/access'
 import { cardOf } from './card-of'
+import { PreviewBanner } from './preview-banner'
 import { Shell } from './shell-frame'
 
 /**
@@ -63,6 +64,7 @@ export function StartingShell() {
       fillsPanel={page?.options.staticData?.fillsPanel}
       loading={{ name: me?.name }}
     >
+      <PreviewBanner entity={entity} />
       <CachedEntityAccess entity={entity}>
         <PageLoading />
       </CachedEntityAccess>

@@ -37,12 +37,12 @@ function HealthLine({ rail }: { rail: boolean }) {
 }
 
 /** The console's items, an entity's banking screens, or the global level's. */
-function useItems(inConsole: boolean, entityId: string | undefined) {
+function useItems(inConsole: boolean, entityId: string | undefined, preview?: boolean) {
   const approvals = useApprovals(entityId)
   const unassigned = useUnassigned()
 
   if (inConsole) return consoleItems(unassigned)
-  if (entityId) return entityItems(entityId, approvals)
+  if (entityId) return entityItems(entityId, approvals, preview)
 
   return GLOBAL_ITEMS
 }
@@ -65,7 +65,7 @@ type SidebarProps = {
 }
 
 export function Sidebar({ inConsole = false, entityId, card, still, rail, trail, onNavigate }: SidebarProps) {
-  const items = useItems(inConsole, entityId)
+  const items = useItems(inConsole, entityId, card?.preview)
   const list = cn('flex flex-col gap-0.5', rail && 'w-full items-center')
 
   return (

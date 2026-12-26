@@ -69,9 +69,23 @@ describe('access', () => {
     expect(answer).toEqual({ kind: 'hidden', reason: 'This entity is no longer active.' })
   })
 
-  it('hides every change on an application that isn’t live yet (spec: preview mode)', () => {
+  it.each<EntityStatus>(['Draft', 'Submitted', 'In review', 'More information needed'])(
+    'keeps every action in view but disabled while an application is %s (spec: preview mode)',
+    (status) => {
+      // Act
+      const answers = ([MAKE_PAYMENTS, REQUEST_IBANS, EXPORT] satisfies Permission[]).map((permission) =>
+        access(entityAs('Administrator', status), permission),
+      )
+
+      // Assert
+      const untilLive = { kind: 'disabled', reason: 'Available once Test Ltd is live' }
+      expect(answers).toEqual([untilLive, untilLive, untilLive])
+    },
+  )
+
+  it('hides every change on a rejected application, which has no preview', () => {
     // Act
-    const answer = access(entityAs('Administrator', 'Draft'), REQUEST_IBANS)
+    const answer = access(entityAs('Administrator', 'Rejected'), REQUEST_IBANS)
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', reason: 'This entity isn’t live yet.' })

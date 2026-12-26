@@ -1,7 +1,7 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
-import { isApplication, sectionsPercent } from '@/domain/onboarding/applications'
+import { isApplication, isEditable, isInPreview, sectionsPercent } from '@/domain/onboarding/applications'
 import { endpoints, type Entity } from '@/contract'
 
 /** An application opens its overview; any other entity opens its dashboard. */
@@ -10,6 +10,17 @@ export function entityLink(entity: Entity) {
 
   return linkOptions({ to: '/entities/$entityId', params: { entityId: entity.id } })
 }
+
+/** Where an entity's banking opens: its dashboard, as a preview while it's in onboarding, if it has one. */
+export function bankingLink(entity: Entity) {
+  if (isInPreview(entity)) return linkOptions({ to: '/entities/$entityId', params: { entityId: entity.id } })
+
+  return entityLink(entity)
+}
+
+/** What a preview's link to its application says: there's more to do, or only news to look for. */
+export const previewAction = (entity: Entity) =>
+  isEditable(entity) ? 'Continue application' : 'View application status'
 
 /** How far through onboarding an application is, as a whole percentage of its sections. */
 export function onboardingPercent(entity: Entity) {
@@ -35,6 +46,7 @@ export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.f
 export const entityKeys = {
   all: ['entities'],
   summary: (id: string) => ['entities', id, 'summary'],
+  preview: (id: string) => ['entities', id, 'preview'],
   accounts: (id: string) => ['entities', id, 'accounts'],
   payments: (id: string) => ['entities', id, 'payments'],
   trades: (id: string) => ['entities', id, 'trades'],

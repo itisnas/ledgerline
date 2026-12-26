@@ -1,4 +1,5 @@
 import { ChevronsUpDown } from 'lucide-react'
+import { StatusBadge } from '@/web/components/badges'
 import { Skeleton } from '@/web/components/skeleton'
 import { PopoverTrigger } from '@/web/components/popover'
 import { cn } from '@/web/lib/utils'
@@ -13,15 +14,28 @@ function EntityTile({ name, rail = false }: { name: string; rail?: boolean }) {
   return <span data-initial={name.charAt(0)} className={cn('entity-tile', rail ? 'size-9.5' : 'size-8')} />
 }
 
-export type Card = { name: string; caption: string }
+export type Card = {
+  name: string
+  caption: string
+  /** Its banking is a preview: tagged so, and its screens locked. */
+  preview?: boolean
+}
 
 /** What the card shows: the entity's tile, name and caption. */
-function CardFace({ name, caption }: Card) {
+function CardFace({ name, caption, preview }: Card) {
   return (
     <>
       <EntityTile name={name} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="truncate text-table font-semibold">{name}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-table font-semibold">{name}</span>
+          {preview && (
+            <>
+              {' '}
+              <StatusBadge status="Preview" className="h-4.5 px-1.75 text-[11px]" />
+            </>
+          )}
+        </span>
         {/* Draws nothing in a flex column, but keeps the lines two words in the card's visible text (Label in Name). */}{' '}
         <span className="min-h-4 text-caption text-ink-muted">{caption}</span>
       </span>
@@ -30,14 +44,11 @@ function CardFace({ name, caption }: Card) {
   )
 }
 
-function SwitcherCard({ name, caption }: Card) {
+function SwitcherCard(face: Card) {
+  const words = [face.name, face.preview && 'Preview', face.caption, 'switch entity'].filter(Boolean)
   const card = (
-    <button
-      type="button"
-      aria-label={caption ? `${name}, ${caption}, switch entity` : `${name}, switch entity`}
-      className="entity-card text-start hover:bg-paper"
-    >
-      <CardFace name={name} caption={caption} />
+    <button type="button" aria-label={words.join(', ')} className="entity-card text-start hover:bg-paper">
+      <CardFace {...face} />
     </button>
   )
 
@@ -99,7 +110,7 @@ function StillCard({ rail, card }: { rail: boolean; card: Card }) {
 
   return (
     <span aria-hidden="true" className="entity-card">
-      <CardFace name={card.name} caption={card.caption} />
+      <CardFace {...card} />
     </span>
   )
 }
@@ -109,5 +120,5 @@ export function EntityCard({ rail, card, still }: { rail: boolean; card?: Card; 
   if (still) return <StillCard rail={rail} card={card} />
   if (rail) return <RailCard name={card.name} />
 
-  return <SwitcherCard name={card.name} caption={card.caption} />
+  return <SwitcherCard {...card} />
 }

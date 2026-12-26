@@ -19,7 +19,7 @@ import { formatAmount } from '@/web/lib/money'
 import { EntityAccess } from '@/web/components/access'
 import { RoleControl } from '@/web/features/demo/demo-settings'
 import { DashboardLoading, EntityDashboard } from './entity-dashboard'
-import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
+import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, NU, THETA } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
 
@@ -43,6 +43,19 @@ const rowsOf = async (list: string) =>
     .map((row) => row.textContent)
 
 describe('Entity dashboard (canvas EntityDash)', () => {
+  it('keeps an onboarding outage in a preview’s application card, with a way to try again', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.application.path), () => unavailable('Service unavailable')))
+
+    // Act
+    renderDashboard(MU)
+
+    // Assert
+    expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load your application.')
+    expect(screen.getByRole('button', { name: /try again|retry/i })).toBeTruthy()
+    expect(screen.getByRole('article', { name: 'Main account' })).toBeTruthy()
+  })
+
   it('has no accessibility violations', async () => {
     // Act
     const { container } = renderDashboard()
@@ -359,12 +372,37 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
     expect(screen.getByText('3 payments and 1 bulk batch are waiting for your approval')).toBeTruthy()
   })
 
-  it('draws an application’s address as unknown, since only the loader can say it has no dashboard', async () => {
-    // Arrange: the entity list in the cache, Mu Trading still an application.
+  it('draws a preview as it will be, with no sample data yet, once the entity list is known', async () => {
+    // Arrange: the entity list in the cache; the preview itself still to come.
     function AfterEntityList() {
       useSuspenseQuery(entitiesQuery())
 
-      return <DashboardLoading entityId={MU} />
+      return (
+        <EntityAccess entityId={MU}>
+          <DashboardLoading entityId={MU} />
+        </EntityAccess>
+      )
+    }
+
+    // Act
+    renderApp(
+      <Suspense>
+        <AfterEntityList />
+      </Suspense>,
+    )
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Loading the dashboard' })).toBeTruthy()
+    expect(screen.queryByRole('article')).toBeNull()
+  })
+
+  it('draws a rejected application’s address as unknown, since only the loader can say it has no dashboard', async () => {
+    // Arrange: the entity list in the cache, Nu Ventures rejected.
+    function AfterEntityList() {
+      useSuspenseQuery(entitiesQuery())
+
+      return <DashboardLoading entityId={NU} />
     }
 
     // Act

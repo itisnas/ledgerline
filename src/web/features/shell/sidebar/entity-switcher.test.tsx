@@ -10,7 +10,7 @@ import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { submitMu } from '@/test/finish-mu'
 import { signInAs } from '@/test/session'
-import { ACME, BETA, LAMBDA } from '@/server/seeds/entity-ids'
+import { ACME, BETA, LAMBDA, NU } from '@/server/seeds/entity-ids'
 import { Sidebar } from './sidebar'
 import type { ShellEntity } from '../static-shell'
 
@@ -159,7 +159,7 @@ describe('Entity switcher', () => {
     expect(screen.queryByRole('dialog', { name: 'Switch entity' })).toBeNull()
   })
 
-  it('opens an application’s overview', async () => {
+  it('opens an application’s banking preview', async () => {
     // Arrange
     await openSwitcher()
 
@@ -167,7 +167,18 @@ describe('Entity switcher', () => {
     await userEvent.click(screen.getByRole('link', { name: /^Lambda Pay/ }))
 
     // Assert
-    expect(await screen.findByText(`Page at /onboarding/${LAMBDA}`)).toBeDefined()
+    expect(await screen.findByText(`Page at /entities/${LAMBDA}`)).toBeDefined()
+  })
+
+  it('opens a rejected application’s overview, as it has no preview', async () => {
+    // Arrange
+    await openSwitcher()
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: /^Nu Ventures/ }))
+
+    // Assert
+    expect(await screen.findByText(`Page at /onboarding/${NU}`)).toBeDefined()
   })
 
   it('goes back to all entities', async () => {

@@ -1,25 +1,32 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { ArrowUpRight } from 'lucide-react'
-import type { Entity, Payment } from '@/contract'
+import type { Entity, SamplePayment } from '@/contract'
 import { MAKE_PAYMENTS } from '@/domain/banking/access'
 import { Can } from '@/web/components/access'
-import { StatusBadge } from '@/web/components/badges'
+import { StatusBadge, Tag } from '@/web/components/badges'
 import { ButtonLink } from '@/web/components/button-link'
 import { Money } from '@/web/components/money'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatDateTime } from '@/web/lib/format'
+import { cn } from '@/web/lib/utils'
 import { paymentsQuery } from '../api'
 import { RECENT } from './recent-card'
 
-function PaymentRow({ payment }: { payment: Payment }) {
+/** A payment, or a preview's sample of one: tagged so, and never updated. */
+export function PaymentRow({ payment }: { payment: SamplePayment & { updatedAt?: string } }) {
+  const { updatedAt } = payment
+
   return (
-    <li className="recent-row">
+    <li className={cn('recent-row', !updatedAt && 'text-ink-muted')}>
       <span className="recent-icon">
         <ArrowUpRight aria-hidden="true" className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-table font-medium">{payment.payee}</span>
-        <span className="text-caption text-ink-muted">Last updated {formatDateTime(payment.updatedAt)}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-table font-medium">{payment.payee}</span>
+          {!updatedAt && <Tag>Sample</Tag>}
+        </span>
+        <span className="text-caption text-ink-muted">Last updated {updatedAt ? formatDateTime(updatedAt) : '—'}</span>
       </div>
       <StatusBadge status={payment.status} />
       <Money amount={payment.amount} currency={payment.currency} className="w-32 justify-end text-table" />

@@ -119,6 +119,18 @@ describe('the design-system page', () => {
     expect(cards.getByRole('region', { name: 'Account card, loading' }).getAttribute('aria-busy')).toBe('true')
   })
 
+  it('shows the preview account card, with no bank details', async () => {
+    // Act
+    await openPage()
+
+    // Assert
+    const card = within(section('Account cards').getByRole('article', { name: 'Main account' }))
+    expect(card.getByText('Sample')).toBeTruthy()
+    expect(card.getByText('48,200.00')).toBeTruthy()
+    expect(card.getByText('Your IBAN is issued when you’re live.')).toBeTruthy()
+    expect(card.queryByRole('button')).toBeNull()
+  })
+
   it('sorts the console table', async () => {
     // Arrange
     const user = userEvent.setup()

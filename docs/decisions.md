@@ -68,7 +68,7 @@ Decided 21/12/26:
 - **Each user sees only their own entities.** Entities are stored with the one user who sees them, and Recent activity only covers those. The mock database moved to version 2 for this: a version 1 database is reseeded, which signs out anyone signed in before the deploy.
 - **Terms are not pre-ticked**, though the board draws them ticked: consent is the user's to give. The Terms and Privacy names are plain text until Legal (slice 8.6) has pages a signed-out visitor can open.
 - **The application card says "Last updated", not the board's "Started".** An entity has no creation date, and at 0 of 7 the two are the same day.
-- **"Explore a preview of banking" is disabled, focusable, with "Coming soon" beside it**, until preview mode (slice 4.6).
+- **"Explore a preview of banking"** opened with preview mode (slice 4.6); until then it was disabled, with "Coming soon" beside it.
 - **The third step reads "for your business"**, not the board's "for Northlight Studio", so it needs no data and draws at once.
 - **`?view=new-user` is the only way to the first-time dashboard**, as the spec routes it. Sam opening `/` sees the standard dashboard with his one application.
 - **No ruled lines on the brand half.** Decided by the user: the sign-in, code, sign-up and verify-email pages' primary half is a plain fill, overriding the spec's "faint ruled-line texture". The Sign up and Verify email boards were changed to match.
@@ -92,7 +92,7 @@ Decided 21/12/26:
 ## Slice 1.7: Entity switcher popover
 
 - **Onboarding rows show their status, not a Preview badge** (canvas wins): the board's "In onboarding" rows read "In review", "Action required" and "Draft · 43%", and the board adds an "Inactive" group (closed entities, then rejected applications) that the spec doesn't list.
-- **Onboarding rows open the application's overview** for now: the banking preview they lead to in the spec arrives in slice 4.6, and `/entities/$entityId` turns applications away until then. The dashboard's table uses the same link (`entityLink`).
+- **Onboarding rows open the banking preview** since slice 4.6 (`bankingLink`); a rejected application has none, so its row opens its overview. The dashboard's table opens every application's overview (`entityLink`), as the spec says.
 - **Live rows show the role, not a status badge** (canvas wins over the spec's "each with status badge and the user’s role"): every live entity is Active, so the badge would say nothing.
 - **Role pills keep their icon**, as in the dashboard's entities table, although the board's popover draws text only: one role badge everywhere.
 - **No layout-shift test for opening it:** the popover is an overlay in a portal, and the metric ignores shifts within 500ms of a click, so the test could never fail.
@@ -105,7 +105,7 @@ Decided 21/12/26:
 - **An entity has no type until its Entity type section is done**, so a new draft shows "—" in the dashboard's Type column and no type on its overview, rather than a placeholder that reads as fact.
 - **An application records when it was last saved** (`savedAt`), and the mock database moved to version 4. The header shows it as a date and time ("Last saved 11/12/26 at 15:02"), as the board's More information variant does, rather than "2 min ago": slice 1.6 chose plain dates for the same kind of line on the Applications cards, and one style across both pages reads better than relative times next to fixed ones.
 - **Only the Draft overview is built.** Every other status shows its name and a panel naming the slice that builds its view (Submitted 2.8; In review, More information needed and Rejected 2.9; Approved 3.8).
-- **Disabled until their slices:** "Explore what you’ll get" (the banking preview, 4.6) with a tooltip, and "Submit application" with its reason beside it ("Complete all sections to submit", or "Submitting arrives in slice 2.8." once every section is done).
+- **Disabled until their slices:** "Explore what you’ll get" (until the banking preview, 4.6) with a tooltip, and "Submit application" with its reason beside it ("Complete all sections to submit", or "Submitting arrives in slice 2.8." once every section is done).
 - **The overview sits under Applications**, as on the board: its breadcrumb reads "Applications / Mu Trading" and the sidebar marks Applications. A route says so with `staticData.trail`, and a loader that returns `{ title }` names its own page.
 - **Mu Trading keeps two sections in progress** (People and Verify your identity), as the Applications board needs for Andrew's own ID check, where the overview board draws only People in progress. The overview's legend reads "3 complete · 2 in progress · 2 not started".
 - **The contact's role and hours are fixed copy**, as the demo has one onboarding team.
@@ -365,9 +365,9 @@ Decided 21/12/26:
   so each disabled button's tooltip says what that button asks for.
 - **The server checks it too.** `POST /entities/:id/virtual-iban-requests` answers 403 with the same reason the button
   shows (`refused` in `guards.ts`, over the domain's `access`). This is the first endpoint the role gates.
-- **Applications can't change anything.** `access` hides every permission that changes something on an entity that
-  isn't live yet (Draft, In review, Rejected…), saying "This entity isn’t live yet." So the API refuses a request from
-  Mu or Nu, as the spec's preview mode asks ("writes rejected by the API"), ahead of the preview itself in slice 4.6.
+- **Applications can't change anything.** The API refuses a request from Mu or Nu with 403, as the spec's preview mode
+  asks ("writes rejected by the API"). A rejected application's actions are hidden ("This entity isn’t live yet."); the
+  others' are in view but disabled (slice 4.6).
 - **What it's for.** The board shows one example ("Paying staff salaries"); the list is ours: paying suppliers, paying
   staff salaries, holding client money, treasury and reserves, something else.
 - **Currency names** ("GBP · Pound sterling") live in `CURRENCY_NAMES` in `web/lib/money.ts`. Only the picker uses them.
@@ -841,7 +841,7 @@ Decided 21/12/26:
   control really has are shown, and no others: the canvas's mixed checkbox, switch, date picker and selected or dimmed
   rows wait for the slices that need them. The combobox, phone field, multi-pick, menus, popover and
   progress bar aren't on it: the issue didn't ask for them.
-- **The preview account card waits for preview mode** (slice 4.6).
+- **The preview account card** came with preview mode (slice 4.6).
 - **Focus states are forced with `data-demo-focus`,** which our `focus-visible` variant now matches, as `hover` already
   matched `data-demo-hover`.
 - **The account cards are written out, not fetched,** since the page opens signed out. A test holds them to the seed.
@@ -987,6 +987,28 @@ Decided 26/12/26:
   out test by test (`fullyParallel`).
 - **A failed e2e test keeps its trace,** which CI uploads for 7 days.
 - **No automatic retries:** they would turn a flaky test green and hide why.
+
+## Preview mode (slice 4.6)
+
+- **Which entities have one:** Draft, Submitted, In review and More information needed (`isInPreview`). A rejected
+  application, or an approved one not yet live, has no banking pages: its address is a 404.
+- **Every action is disabled, not hidden,** with "Available once Mu Trading is live". `access` answers this for every
+  permission but viewing, exporting included, so buttons and the API's 403 give the same reason.
+- **One sample set for everyone,** as the EntityMu and EntityKappa boards share theirs. It is fixed seed data, never
+  stored in the mock database, so its version doesn't change. The contract's sample shapes have no field for a bank
+  detail or a date.
+- **Muted by colour, not opacity.** The boards fade sample cards to .72, which takes their secondary text under the
+  4.5:1 contrast AA asks for. Sample text is in the muted ink instead.
+- **The application card** says what's next in general words ("Next: People. Your progress is saved as you go."), not
+  the board's one written for Ben Adeyemi. The boards show Draft and In review; More information needed says how many
+  requests are open, and Submitted reads like In review but with "In onboarding" in the subtitle.
+- **The total isn't tagged or muted,** and the collapsed sidebar has no locks: both as the boards draw them.
+- **A cold refresh draws the usual dashboard's skeletons first,** with no banner, until the entity list says it's a
+  preview: the same accepted move as Acme's approvals banner. The accounts, payments and trades requests start before
+  that is known too; an application has none, so they come back empty and nothing shows them.
+- **It is a panel of its own,** so an onboarding outage stays inside it and the sample data still shows.
+- **The Accounts page has a preview** although no board draws it: the same cards, findable by name. Sample accounts have
+  no page of their own. The other banking pages start with the banner over "Coming soon" until their slices.
 
 ## Database versions
 
