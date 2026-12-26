@@ -32,7 +32,7 @@ export function RadioCard({ value, title, description, icon: Icon }: RadioCardPr
     <label className={cn('radio-card', !Icon && 'radio-card-compact')}>
       <RadioGroupItem value={value} className={DOT} />
       <span className={cn('flex min-w-0 flex-1 flex-col', Icon && 'gap-1')}>
-        <span className={Icon ? 'text-[14px] leading-5 font-semibold' : 'text-table font-medium'}>{title}</span>
+        <span className={Icon ? 'text-card-title font-semibold' : 'text-table font-medium'}>{title}</span>
         <span className={Icon ? 'text-table text-ink-muted' : 'text-caption text-ink-muted'}>{description}</span>
       </span>
       {Icon && (

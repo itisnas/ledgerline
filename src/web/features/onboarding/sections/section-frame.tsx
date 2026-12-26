@@ -64,7 +64,7 @@ function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
         <span className="text-caption text-ink-muted">
           {positionOf(section)} · {name}
         </span>
-        <h1 className="font-serif text-page font-semibold tracking-[-0.01em]">{section}</h1>
+        <h1 className="font-serif text-page font-semibold tracking-title">{section}</h1>
         <p className="text-ink-muted">{intro}</p>
       </div>
     </>

@@ -5,8 +5,12 @@ import { createCn } from 'cn/config'
 export const cn = createCn({
   extend: {
     classGroups: {
-      'font-size': [{ text: ['display', 'page', 'section', 'card-title', 'body', 'table', 'caption', 'over'] }],
+      'font-size': [
+        { text: ['display', 'page', 'section', 'card-title', 'body', 'table', 'caption', 'over', 'compact', 'tag'] },
+      ],
       shadow: [{ shadow: ['card', 'sheet'] }],
+      rounded: [{ rounded: ['card', 'checkbox', 'control', 'bar'] }],
+      tracking: [{ tracking: ['title'] }],
     },
   },
 })

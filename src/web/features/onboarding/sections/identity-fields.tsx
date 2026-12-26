@@ -85,13 +85,13 @@ function Thumbnail() {
       aria-hidden="true"
       className="grid h-37.5 place-items-center overflow-hidden rounded-lg border border-line bg-paper"
     >
-      <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-[#CFE3DA] bg-[#E9F3EF] p-3">
-        <span className="h-17.5 w-13.5 rounded bg-[#B9D3C8]" />
+      <div className="flex h-32.5 w-52.5 gap-2.5 rounded-lg border border-id-card-edge bg-id-card p-3">
+        <span className="h-17.5 w-13.5 rounded bg-id-card-photo" />
         <span className="flex flex-1 flex-col gap-1.5">
-          <span className="h-2 w-4/5 rounded-[3px] bg-[#9DBDB0]" />
-          <span className="h-1.5 w-3/5 rounded-[3px] bg-[#C4D9D0]" />
-          <span className="h-1.5 w-[70%] rounded-[3px] bg-[#C4D9D0]" />
-          <span className="h-1.5 w-1/2 rounded-[3px] bg-[#C4D9D0]" />
+          <span className="h-2 w-4/5 rounded-bar bg-id-card-name" />
+          <span className="h-1.5 w-3/5 rounded-bar bg-id-card-text" />
+          <span className="h-1.5 w-[70%] rounded-bar bg-id-card-text" />
+          <span className="h-1.5 w-1/2 rounded-bar bg-id-card-text" />
         </span>
       </div>
     </div>
@@ -166,24 +166,27 @@ export function UploadCard({ label }: { label: string }) {
   )
 }
 
-/** The camera's view: dark, with the oval to fit your face in, and the placeholder picture once taken. */
+/**
+ * The camera's view: the oval to fit your face in, and the placeholder picture once taken. Always in the dark theme's
+ * colours, whatever the page's.
+ */
 function CameraView({ captured }: { captured: boolean }) {
   return (
-    <div aria-hidden="true" className="relative grid h-60 place-items-center overflow-hidden rounded-xl bg-[#1E2226]">
-      <div className="mb-5 grid h-44 w-35 place-items-end overflow-hidden rounded-[50%] border-[3px] border-[#D6CCE0] shadow-[0_0_0_999px_rgba(15,17,19,.55)]">
+    <div aria-hidden="true" className="dark relative grid h-60 place-items-center overflow-hidden rounded-xl bg-raised">
+      <div className="mb-5 grid h-44 w-35 place-items-end overflow-hidden rounded-[50%] border-[3px] border-primary-text shadow-[0_0_0_999px] shadow-paper/55">
         {captured && (
           <svg viewBox="0 0 140 176" className="size-full">
-            <rect width="140" height="176" fill="#8A93A0" />
-            <circle cx="70" cy="70" r="34" fill="#D8C3A8" />
-            <path d="M14 176c4-40 28-58 56-58s52 18 56 58z" fill="#3D4652" />
+            <rect width="140" height="176" className="fill-portrait-backdrop" />
+            <circle cx="70" cy="70" r="34" className="fill-portrait-face" />
+            <path d="M14 176c4-40 28-58 56-58s52 18 56 58z" className="fill-portrait-body" />
           </svg>
         )}
       </div>
-      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-[#ECEAE5]">
+      <span className="absolute inset-x-0 bottom-2.5 text-center text-xs text-ink">
         {captured ? 'Picture taken' : 'Fit your face inside the oval'}
       </span>
-      <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-[11.5px] text-[#ECEAE5]">
-        <span className="size-1.5 rounded-full bg-[#F2776B]" />
+      <span className="absolute inset-s-3 top-3 flex items-center gap-1.5 text-tag text-ink">
+        <span className="size-1.5 rounded-full bg-danger" />
         Camera on
       </span>
     </div>

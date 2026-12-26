@@ -157,7 +157,7 @@ function DocumentsSkeleton() {
     <div className="card overflow-hidden shadow-none">
       {times(4).map((i) => (
         <div key={i} className="flex items-center gap-3.5 border-line p-4 not-first:border-t">
-          <Skeleton className="size-9 shrink-0 rounded-[10px]" />
+          <Skeleton className="size-9 shrink-0 rounded-lg" />
           <div className="flex flex-1 flex-col">
             <SkeletonLine size="title" className="w-2/5" />
             <SkeletonLine className="w-3/4" />

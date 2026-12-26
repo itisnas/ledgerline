@@ -21,7 +21,7 @@ export function SettingsPage() {
       <PageHeader title="Settings" />
       <section
         aria-label="Preferences"
-        className="flex max-w-190 flex-col rounded-[12px] border border-line bg-surface p-5 shadow-card"
+        className="flex max-w-190 flex-col rounded-card border border-line bg-surface p-5 shadow-card"
       >
         <PreferenceRow title="Theme" hint="System follows your device setting">
           <ThemeSwitch />

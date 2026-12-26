@@ -43,11 +43,11 @@ const VARIANTS: Record<Variant, { shadcn: ShadcnVariant; look: string }> = {
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-7 rounded-[7px] px-2.5 text-[12.5px]',
+  sm: 'h-7 rounded-control px-2.5 text-compact',
   default: 'h-8 px-3 text-table',
   lg: 'h-9 px-4 text-body',
   icon: 'size-8',
-  'icon-sm': 'size-7 rounded-[7px]',
+  'icon-sm': 'size-7 rounded-control',
 }
 
 /** The shadcn variant a Ledgerline variant builds on, so the stock Button doesn't fall back to its own default. */

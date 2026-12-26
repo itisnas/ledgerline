@@ -16,7 +16,7 @@ export function PopoverContent({ className, ...props }: ComponentProps<typeof Sh
   return (
     <ShadcnContent
       className={cn(
-        'max-h-(--available-height) gap-0 overflow-y-auto rounded-[12px] border border-line bg-raised p-1.5 text-ink shadow-sheet ring-0',
+        'max-h-(--available-height) gap-0 overflow-y-auto rounded-card border border-line bg-raised p-1.5 text-ink shadow-sheet ring-0',
         className,
       )}
       {...props}

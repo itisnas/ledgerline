@@ -68,7 +68,7 @@ export function LivePage({ application, accounts }: LivePageProps) {
     <div className="flex flex-1 items-center justify-center">
       <section className="card flex w-150 flex-col items-center gap-3 px-10 pt-10 pb-8 text-center">
         <Ledger />
-        <h1 className="font-serif text-[36px] leading-11 font-semibold tracking-[-0.01em]">
+        <h1 className="font-serif text-[36px] leading-11 font-semibold tracking-title">
           {`${application.entityName} is live`}
         </h1>
         <p className="max-w-110 text-body text-ink-muted">

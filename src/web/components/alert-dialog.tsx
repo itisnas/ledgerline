@@ -13,7 +13,7 @@ export function AlertDialogContent({ className, ...props }: ComponentProps<typeo
   return (
     <ShadcnContent
       className={cn(
-        'flex flex-col gap-3 rounded-[12px] border border-line bg-raised p-5 text-ink shadow-sheet ring-0 data-[size=default]:max-w-110 data-[size=default]:sm:max-w-110',
+        'flex flex-col gap-3 rounded-card border border-line bg-raised p-5 text-ink shadow-sheet ring-0 data-[size=default]:max-w-110 data-[size=default]:sm:max-w-110',
         className,
       )}
       {...props}

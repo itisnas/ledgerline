@@ -6,7 +6,7 @@ import { times } from '@/web/lib/utils'
 function SectionCardSkeleton() {
   return (
     <div className="card flex min-h-38 items-start gap-3.5 p-4">
-      <Skeleton className="size-9 shrink-0 rounded-[10px]" />
+      <Skeleton className="size-9 shrink-0 rounded-lg" />
       <div className="flex flex-1 flex-col gap-0.5">
         <SkeletonLine size="caption" className="w-16" />
         <SkeletonLine size="title" className="w-2/5" />

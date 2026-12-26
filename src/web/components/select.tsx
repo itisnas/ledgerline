@@ -28,7 +28,7 @@ export function SelectTrigger({ className, disabled, ...props }: ComponentProps<
 }
 
 export function SelectContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
-  return <ShadcnContent className={cn('rounded-[12px] border border-line p-1 shadow-sheet', className)} {...props} />
+  return <ShadcnContent className={cn('rounded-card border border-line p-1 shadow-sheet', className)} {...props} />
 }
 
 export function SelectItem({ className, ...props }: ComponentProps<typeof ShadcnItem>) {

@@ -18,15 +18,15 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            'flex w-89 items-start gap-2.5 rounded-[12px] border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
+            'flex w-89 items-start gap-2.5 rounded-card border border-line bg-raised px-3.5 py-3 text-ink shadow-sheet',
           icon: 'mt-px shrink-0',
           content: 'flex flex-1 flex-col',
           title: 'text-table font-medium',
           description: 'text-caption text-ink-muted',
           actionButton:
-            'ms-auto h-7 shrink-0 rounded-[7px] border border-line bg-surface px-2.5 text-[12.5px] font-medium text-ink hover:bg-paper',
+            'ms-auto h-7 shrink-0 rounded-control border border-line bg-surface px-2.5 text-compact font-medium text-ink hover:bg-paper',
           cancelButton:
-            'ms-auto h-7 shrink-0 rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted hover:bg-paper',
+            'ms-auto h-7 shrink-0 rounded-control px-2.5 text-compact font-medium text-ink-muted hover:bg-paper',
         },
       }}
     />

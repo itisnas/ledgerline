@@ -86,7 +86,7 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-[11.5px] font-medium whitespace-nowrap text-neutral',
+        'inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-tag font-medium whitespace-nowrap text-neutral',
         className,
       )}
     >

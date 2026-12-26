@@ -29,6 +29,17 @@ describe('the design-system page', () => {
     await expectNoAxeViolations(container)
   })
 
+  it('shows the drawings’ colours and the two half-pixel text sizes with the other tokens', async () => {
+    // Act
+    await openPage()
+
+    // Assert
+    expect(section('Colour tokens').getByText('ID card photo')).toBeTruthy()
+    expect(section('Colour tokens').getByText('portrait face')).toBeTruthy()
+    expect(section('Typography').getByText('Small controls')).toBeTruthy()
+    expect(section('Typography').getByText('Tags, menu labels')).toBeTruthy()
+  })
+
   it('shows a text field in every state', async () => {
     // Act
     await openPage()

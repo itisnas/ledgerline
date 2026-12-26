@@ -866,6 +866,15 @@ Decided 26/12/26:
   `pnpm lint` fails on any warning.
 - **`as const` and simple derived types stay** (`keyof typeof`, `Omit`, `Partial`, `ReturnType`; user decision). They
   hide no errors, and writing them out would list names such as the statuses twice.
+- **Values the canvas repeats are tokens** (`src/web/index.css`): `text-compact` (12.5px), `text-tag` (11.5px),
+  `rounded-control` (7px), `rounded-bar` (3px) and `tracking-title` (−0.01em); 10px and 12px corners use `rounded-lg`
+  and `rounded-card`. Grid columns, column widths, breakpoints, state selectors and one-off sizes stay as they are
+  (user decision), as do values that repeat only within one pattern, such as the segmented control's 9px track and
+  its raised option's shadow. A new text size, corner, shadow or spacing name also goes in `cn`'s list
+  (`src/web/lib/utils.ts`), or a stock class it should replace stays beside it. That had held three card skeletons in
+  onboarding (the overview's and Verify your identity's) at 8px corners; they now have their cards' 12px.
+- **The ID card and portrait drawings keep the same colours in both themes** (user decision), as on the canvas: they
+  picture real things. The camera's view is always in the dark theme's colours, through a `dark` class of its own.
 
 ## Fix: client changes reviewers weren't told about
 
