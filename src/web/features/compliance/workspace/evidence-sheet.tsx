@@ -1,5 +1,5 @@
 import { Building2, Check, FileText, IdCard, type LucideIcon } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode, type RefObject } from 'react'
 import type { ApplicationPerson, CaseFile, RegisteredCompany, SectionName, UploadedDocument } from '@/contract'
 import { fieldLabel } from '@/domain/compliance/field-names'
 import { documentChecklist } from '@/domain/onboarding/documents'
@@ -10,6 +10,7 @@ import { StatusBadge } from '@/web/components/badges'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/web/components/sheet'
 import { formatDate, formatFileSize, formatFullDate, initialsOf, plural } from '@/web/lib/format'
 import { datedPart, ID_CHECK, livenessScore, titlesOf } from './field-rows'
+import type { OpenSheetProps } from './review-sections'
 
 /**
  * One answer on both sides, each as the reviewer reads it. `field` is the Company details field it checks; status and
@@ -221,7 +222,16 @@ function peopleSub(people: ApplicationPerson[]) {
 /** A field the evidence shows is wrong, flagged from the sheet's footer the way its row flags it. */
 type FlagAction = { label: string; field: string }
 
-type Evidence = { button: string; title: string; sub: string; icon: LucideIcon; body: ReactNode; flag?: FlagAction }
+type Evidence = {
+  /** What the address calls it. */
+  sheet: string
+  button: string
+  title: string
+  sub: string
+  icon: LucideIcon
+  body: ReactNode
+  flag?: FlagAction
+}
 
 /** Flag the first answer that doesn't match the register, e.g. "Flag Registered address" (canvas CmpEvidence). */
 function registerFlag(file: CaseFile, register: RegisteredCompany): FlagAction | undefined {
@@ -239,6 +249,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
 
   if (sectionName === 'Company details' && register) {
     return {
+      sheet: 'companies-house',
       button: 'Compare with Companies House',
       title: 'Companies House',
       sub: plural(differencesOf(file, register).length, 'difference'),
@@ -250,6 +261,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
 
   if (sectionName === 'People' && people.length > 0) {
     return {
+      sheet: 'identity-results',
       button: 'ID results',
       title: 'Identity results',
       sub: peopleSub(people),
@@ -262,6 +274,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
     const files = documentChecklist(application.kind)
 
     return {
+      sheet: 'proof-of-address',
       button: 'Open proof of address',
       title: 'Proof of address',
       sub: `${files.indexOf('proofOfAddress') + 1} of ${files.length} files`,
@@ -281,12 +294,14 @@ type EvidenceFrameProps = {
   children: ReactNode
   /** Beside Close, e.g. "Resolve hit". */
   action?: ReactNode
+  /** Takes focus once closed, where the sheet has no trigger of its own. */
+  finalFocus?: RefObject<HTMLButtonElement | null>
 }
 
 /** A side sheet's insides: what it shows and of what, the evidence, then Close and any action (canvas `.sheet`). */
-export function EvidenceFrame({ icon: Icon, title, sub, children, action }: EvidenceFrameProps) {
+export function EvidenceFrame({ icon: Icon, title, sub, children, action, finalFocus }: EvidenceFrameProps) {
   return (
-    <SheetContent className="gap-0 data-[side=right]:w-110">
+    <SheetContent finalFocus={finalFocus} className="gap-0 data-[side=right]:w-110">
       <div className="flex items-center gap-2 border-b border-line py-4 ps-5 pe-14">
         <Icon aria-hidden="true" className="size-4 text-ink-muted" />
         <SheetTitle>{title}</SheetTitle>
@@ -301,7 +316,7 @@ export function EvidenceFrame({ icon: Icon, title, sub, children, action }: Evid
   )
 }
 
-type EvidenceSheetProps = {
+type EvidenceSheetProps = OpenSheetProps & {
   file: CaseFile
   section: SectionName
   /** Unclaimed, or someone else's: nothing can be flagged from the sheet. */
@@ -311,7 +326,7 @@ type EvidenceSheetProps = {
 }
 
 /** The evidence beside the section's fields, in a side sheet over the page; none for a section without any. */
-export function EvidenceSheet({ file, section, locked, onFlag }: EvidenceSheetProps) {
+export function EvidenceSheet({ file, section, locked, onFlag, sheet, onSheet }: EvidenceSheetProps) {
   // Closing hands focus back to the sheet's trigger, which would close a flag opened before then.
   const [flagOnClose, setFlagOnClose] = useState<string>()
   const evidence = evidenceFor(file, section)
@@ -332,7 +347,11 @@ export function EvidenceSheet({ file, section, locked, onFlag }: EvidenceSheetPr
   )
 
   return (
-    <Sheet onOpenChangeComplete={flagOnceClosed}>
+    <Sheet
+      open={sheet === evidence.sheet}
+      onOpenChange={(open) => onSheet(open ? evidence.sheet : undefined)}
+      onOpenChangeComplete={flagOnceClosed}
+    >
       <SheetTrigger render={<Button variant="secondary" size="sm" />}>
         <Icon aria-hidden="true" className="size-4" />
         {evidence.button}

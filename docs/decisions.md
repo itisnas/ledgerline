@@ -748,3 +748,14 @@ Decided 21/12/26:
 - **Applications in review don't poll** (user decision, over the spec). Each tab holds its own copy of the mock database,
   so nothing another tab does would show.
 - **The design-system page's missing components** are #165.
+
+## Fix: compliance sheets in the address
+
+- **The case workspace's side sheets live in the address,** as the spec asks of side sheets, in one `sheet` parameter
+  beside `section`: `?section=company&sheet=companies-house`, `identity-results`, `proof-of-address`, or a screening
+  hit's id. One parameter, because only one sheet is open at a time. A sheet the section or the case doesn't have opens
+  nothing.
+- **Opening a sheet replaces the address** (user decision), as filters and tabs do, so Back leaves the section rather
+  than closing the sheet. The payment sheet follows the same rule.
+- **Each screening hit has its own sheet,** so a link can open any of them; the panel's one button still opens the first
+  hit left to resolve, and takes focus when any of them closes.

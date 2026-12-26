@@ -17,7 +17,14 @@ export const WorkspaceSection = z.enum([
 ])
 export type WorkspaceSection = z.infer<typeof WorkspaceSection>
 
-export const WorkspaceSearch = z.object({ section: WorkspaceSection.optional() })
+export const WorkspaceSearch = z.object({
+  section: WorkspaceSection.optional(),
+  /** The open side sheet: the section's evidence, or a screening hit's id. One the section doesn't have opens nothing. */
+  sheet: z.string().optional().catch(undefined),
+})
+
+/** The side sheet the address names, if any, and how to change it. */
+export type OpenSheetProps = { sheet: string | undefined; onSheet: (sheet?: string) => void }
 
 export type ClientSection = { key: WorkspaceSection; name: SectionName; label: string }
 

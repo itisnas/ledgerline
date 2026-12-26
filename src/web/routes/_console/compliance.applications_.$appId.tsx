@@ -10,7 +10,15 @@ const route = getRouteApi('/_console/compliance/applications_/$appId')
 
 /** A case opens on its first section. */
 function Workspace() {
-  return <WorkspacePage appId={route.useParams().appId} section={route.useSearch().section ?? 'type'} />
+  const { appId } = route.useParams()
+  const { section = 'type', sheet } = route.useSearch()
+  const navigate = route.useNavigate()
+
+  // Replaced, not added, so Back leaves the section rather than closing a sheet; and the page stays where it is.
+  const onSheet = (opened?: string) =>
+    void navigate({ search: (current) => ({ ...current, sheet: opened }), replace: true, resetScroll: false })
+
+  return <WorkspacePage appId={appId} section={section} sheet={sheet} onSheet={onSheet} />
 }
 
 export const Route = createFileRoute('/_console/compliance/applications_/$appId')({

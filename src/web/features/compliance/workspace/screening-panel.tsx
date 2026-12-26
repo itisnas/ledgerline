@@ -1,5 +1,5 @@
 import { UserSearch } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useRef, type RefObject } from 'react'
 import { z } from 'zod'
 import {
   HitVerdict,
@@ -19,13 +19,13 @@ import { FieldError } from '@/web/components/field'
 import { useBoundField } from '@/web/components/form-context'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { RadioCard, RadioCards } from '@/web/components/radio-cards'
-import { Sheet, SheetTrigger } from '@/web/components/sheet'
+import { Sheet } from '@/web/components/sheet'
 import { formatDate, formatFullDate, formatList, plural } from '@/web/lib/format'
-import { useToggle } from '@/web/lib/use-toggle'
 import { cn } from '@/web/lib/utils'
 import { useResolveHit } from '../api'
 import { Difference, EvidenceFrame, Match } from './evidence-sheet'
 import { titlesOf } from './field-rows'
+import type { OpenSheetProps } from './review-sections'
 import { SectionHeading } from './section-heading'
 
 /** How the caption names the list the entry is on (canvas CmpScreening). */
@@ -189,11 +189,18 @@ function Resolution({ hit }: { hit: ScreeningHit }) {
   )
 }
 
-type HitSheetProps = { file: CaseFile; hit: ScreeningHit; locked: boolean }
+type HitSheetProps = {
+  file: CaseFile
+  hit: ScreeningHit
+  locked: boolean
+  open: boolean
+  onClose: () => void
+  /** The panel's one button, whichever hit it opens next. */
+  finalFocus: RefObject<HTMLButtonElement | null>
+}
 
 /** The list entry beside the applicant, and the reviewer's resolution (canvas CmpScreening, the sheet). */
-function HitSheet({ file, hit, locked }: HitSheetProps) {
-  const [open, sheet] = useToggle()
+function HitSheet({ file, hit, locked, open, onClose, finalFocus }: HitSheetProps) {
   const resolveHit = useResolveHit(file.application.id)
   const formId = useId()
   const person = personOf(file, hit)
@@ -202,18 +209,15 @@ function HitSheet({ file, hit, locked }: HitSheetProps) {
   const resolvable = !hit.resolution && !locked
 
   const resolve = (resolution: ResolveHitRequest) =>
-    resolveHit.mutate({ hitId: hit.id, resolution }, { onSuccess: sheet.off })
+    resolveHit.mutate({ hitId: hit.id, resolution }, { onSuccess: onClose })
 
   return (
-    <Sheet open={open} onOpenChange={sheet.set}>
-      <SheetTrigger render={<Button variant="secondary" size="sm" />}>
-        <UserSearch aria-hidden="true" className="size-4" />
-        {`Review ${hit.list} hit`}
-      </SheetTrigger>
+    <Sheet open={open} onOpenChange={onClose}>
       <EvidenceFrame
         icon={UserSearch}
         title={`${hit.list} hit`}
         sub={`${hit.similarity}% name match`}
+        finalFocus={finalFocus}
         action={
           resolvable && (
             <Button type="submit" form={formId} disabled={resolveHit.isPending}>
@@ -246,10 +250,11 @@ function HitSheet({ file, hit, locked }: HitSheetProps) {
 
 const SCREENING_DETAIL = 'Sanctions, PEP and adverse media'
 
-type ScreeningPanelProps = { file: CaseFile; locked: boolean }
+type ScreeningPanelProps = OpenSheetProps & { file: CaseFile; locked: boolean }
 
 /** The case's screening: hits first, then what each list cleared (canvas CmpScreening). */
-export function ScreeningPanel({ file, locked }: ScreeningPanelProps) {
+export function ScreeningPanel({ file, locked, sheet, onSheet }: ScreeningPanelProps) {
+  const reviewButton = useRef<HTMLButtonElement>(null)
   const { screening } = file
   if (!screening) {
     return (
@@ -266,8 +271,32 @@ export function ScreeningPanel({ file, locked }: ScreeningPanelProps) {
   return (
     <>
       <SectionHeading title="Screening" detail={SCREENING_DETAIL}>
-        {hitToReview && <HitSheet file={file} hit={hitToReview} locked={locked} />}
+        {hitToReview && (
+          <Button
+            ref={reviewButton}
+            variant="secondary"
+            size="sm"
+            aria-haspopup="dialog"
+            aria-expanded={sheet === hitToReview.id}
+            onClick={() => onSheet(hitToReview.id)}
+          >
+            <UserSearch aria-hidden="true" className="size-4" />
+            {`Review ${hitToReview.list} hit`}
+          </Button>
+        )}
       </SectionHeading>
+      {/* A sheet each, so the one closing keeps its own hit while the button moves on to the next. */}
+      {screening.hits.map((hit) => (
+        <HitSheet
+          key={hit.id}
+          file={file}
+          hit={hit}
+          locked={locked}
+          open={sheet === hit.id}
+          onClose={() => onSheet()}
+          finalFocus={reviewButton}
+        />
+      ))}
       <ul aria-label="Screening results" className="card overflow-hidden">
         {screening.hits.map((hit) => (
           <HitRow key={hit.id} file={file} screening={screening} hit={hit} />

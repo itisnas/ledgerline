@@ -20,7 +20,8 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-const renderNotes = (appId = KAPPA) => renderApp(<WorkspacePage appId={appId} section="notes" />)
+const renderNotes = (appId = KAPPA) =>
+  renderApp(<WorkspacePage appId={appId} section="notes" sheet={undefined} onSheet={() => {}} />)
 
 const notes = async () => within(await screen.findByRole('list', { name: 'Internal notes' }))
 
