@@ -21,6 +21,7 @@ import { currencyCount, formatLogTime, formatTime } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
 import { cn, times } from '@/web/lib/utils'
 import { accountOf, transactionsQuery } from './api'
+import type { DetailsTab } from './details-tab'
 import { ledgerOf } from '@/domain/banking/ledger'
 
 type AccountProps = { entityId: string; accountId: string }
@@ -245,7 +246,13 @@ function othersOf(account: Account) {
   return new Intl.ListFormat('en-GB').format(others)
 }
 
-function AccountDetails({ entityId, accountId }: AccountProps) {
+type AccountDetailProps = AccountProps & {
+  /** The details' tab, as the address holds it. */
+  detailsTab: DetailsTab
+  onDetailsTab: (detailsTab: DetailsTab) => void
+}
+
+function AccountDetails({ entityId, accountId, detailsTab, onDetailsTab }: AccountDetailProps) {
   const { account } = useAccount({ entityId, accountId })
 
   const share = () =>
@@ -265,8 +272,8 @@ function AccountDetails({ entityId, accountId }: AccountProps) {
           Share details
         </Button>
       </div>
-      <Tabs defaultValue="international" className="flex flex-col gap-3.5 px-4 pt-3 pb-4">
-        <SegmentTabsList className="self-start">
+      <Tabs value={detailsTab} onValueChange={onDetailsTab} className="flex flex-col gap-3.5 px-4 pt-3 pb-4">
+        <SegmentTabsList aria-label="Account details" className="self-start">
           <SegmentTabsTrigger value="local">Local (UK)</SegmentTabsTrigger>
           <SegmentTabsTrigger value="international">International</SegmentTabsTrigger>
         </SegmentTabsList>
@@ -426,7 +433,7 @@ function Transactions({ entityId, accountId }: AccountProps) {
  * One account: its balance estimate and actions, each currency's balance, the details payers need, and its ledger
  * (canvas AccountDetail).
  */
-export function AccountDetail({ entityId, accountId }: AccountProps) {
+export function AccountDetail({ entityId, accountId, detailsTab, onDetailsTab }: AccountDetailProps) {
   return (
     <>
       <Link
@@ -442,7 +449,12 @@ export function AccountDetail({ entityId, accountId }: AccountProps) {
       <div className="@container">
         <div className="grid grid-cols-1 items-start gap-4 @[68rem]:grid-cols-[minmax(0,1fr)_400px]">
           <Balances entityId={entityId} accountId={accountId} />
-          <AccountDetails entityId={entityId} accountId={accountId} />
+          <AccountDetails
+            entityId={entityId}
+            accountId={accountId}
+            detailsTab={detailsTab}
+            onDetailsTab={onDetailsTab}
+          />
         </div>
       </div>
       <Transactions entityId={entityId} accountId={accountId} />

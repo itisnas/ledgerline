@@ -366,6 +366,30 @@ describe('as a client', () => {
     expect(await breadcrumb()).toMatch(/^Acme Corp.*Accounts.*Vendors$/)
   })
 
+  it.each([
+    ['?details=local', 'Local (UK)'],
+    ['', 'International'],
+    ['?details=typo', 'International'],
+  ])('an account at “%s” opens its details on %s', async (search, tab) => {
+    // Act
+    startApp(`/entities/${ACME}/accounts/${VENDORS}${search}`)
+
+    // Assert
+    expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeTruthy()
+  })
+
+  it('choosing a details tab puts it in the address', async () => {
+    // Arrange
+    const { address } = startApp(`/entities/${ACME}/accounts/${VENDORS}`)
+
+    // Act
+    await userEvent.click(await screen.findByRole('tab', { name: 'Local (UK)' }))
+
+    // Assert
+    expect(await screen.findByRole('tab', { name: 'Local (UK)', selected: true })).toBeTruthy()
+    expect(address()).toBe(`/entities/${ACME}/accounts/${VENDORS}?details=local`)
+  })
+
   it('an application’s overview sits under Applications', async () => {
     // Act
     startApp(`/onboarding/${MU}`)

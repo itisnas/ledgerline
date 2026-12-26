@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { setupServer } from 'msw/node'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { handlers } from '@/server/handlers'
@@ -16,6 +17,7 @@ import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
 import { Toaster } from '@/web/components/toaster'
 import { AccountDetail } from './account-detail'
+import { DEFAULT_DETAILS } from './details-tab'
 
 const server = setupServer(...handlers)
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -29,12 +31,21 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
+/** The page as its route shows it: the details' tab in the address, changed by the page. */
+function Account({ entityId, accountId }: { entityId: string; accountId: string }) {
+  const [detailsTab, setDetailsTab] = useState(DEFAULT_DETAILS)
+
+  return (
+    <AccountDetail entityId={entityId} accountId={accountId} detailsTab={detailsTab} onDetailsTab={setDetailsTab} />
+  )
+}
+
 // As the entity layout draws it: inside the entity's access, with the app's toasts.
 const renderAccount = (entityId = ACME, accountId = VENDORS) =>
   renderApp(
     <>
       <EntityAccess entityId={entityId}>
-        <AccountDetail entityId={entityId} accountId={accountId} />
+        <Account entityId={entityId} accountId={accountId} />
       </EntityAccess>
       <Toaster />
     </>,
