@@ -1,0 +1,29 @@
+/* ---------- Skeleton shimmer: slow, low contrast, still under reduced motion ---------- */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@layer components {
+  .skeleton-shimmer {
+    background-image: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      animation: none;
+      background-image: none;
+    }
+  }
+}
+:root {
+  --shimmer: rgb(255 255 255 / 0.45);
+}
+.dark {
+  --shimmer: rgb(255 255 255 / 0.04);
+}

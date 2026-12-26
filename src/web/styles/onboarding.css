@@ -1,0 +1,98 @@
+/* The application overview and its section pages. */
+@layer components {
+  /* One row of the Documents checklist (canvas OnbS6Docs). */
+  .document-row {
+    @apply flex items-center gap-3.5 border-b border-line px-4 py-3.5 last:border-b-0;
+  }
+
+  /* One of a person's roles (canvas `.tag`). */
+  .role-tag {
+    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-tag font-medium whitespace-nowrap text-neutral;
+  }
+
+  /* A person on the People section: who, born, share, ID check, actions (canvas OnbS4People). */
+  .person-card {
+    @apply grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,1.1fr)_170px] items-center gap-4 px-4 py-3.5;
+  }
+
+  /*
+   * A section page's end column, e.g. "Why we ask", and its skeleton: an outlined box, no fill (canvas onboarding
+   * sections).
+   */
+  .why-we-ask {
+    @apply flex flex-col gap-2.5 rounded-card border border-line p-4;
+  }
+
+  /* A section's fields, two to a row (canvas onboarding sections). */
+  .form-grid {
+    @apply grid grid-cols-2 gap-4;
+  }
+
+  /*
+   * One row of a section's error summary: the field's icon, its name and what to fix, then an arrow (canvas Company
+   * details, errors).
+   */
+  .error-summary-row {
+    @apply flex items-center gap-3.5 border-t border-line px-4 py-3 text-ink hover:bg-paper focus-visible:bg-paper [&:hover_.error-summary-field]:underline;
+  }
+
+  /* One item under a compliance note: what it's about, and what to do (canvas `.rq`). */
+  .note-row {
+    @apply flex items-center gap-3.5 border-t border-line px-4 py-3.5;
+  }
+
+  /* "Back to application overview" above a section page's title. */
+  .back-link {
+    @apply inline-flex items-center gap-1.5 self-start text-table font-medium text-ink outline-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  /* A section page: the form up to 760px and a 300px end column, 40px apart; one column from 1100px. */
+  .section-grid {
+    @apply grid grid-cols-[minmax(0,760px)_300px] items-start gap-10 max-[1100px]:grid-cols-[minmax(0,760px)];
+  }
+
+  /*
+    A section page's save bar (canvas onboarding sections). ActionBar draws it in the shell's slot,
+    which keeps it at the bottom of the window.
+  */
+  .action-bar {
+    @apply flex h-16 items-center gap-2 border-t border-line bg-surface px-6 shadow-[0_-6px_16px_rgb(21_23_28/0.04)];
+  }
+
+  /*
+   * The application overview: content and a 320px end column; 280px from 1359px, one column from 1100px with the end
+   * column's cards side by side.
+   */
+  .overview-grid {
+    @apply grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1359px]:grid-cols-[minmax(0,1fr)_280px] max-[1100px]:grid-cols-[minmax(0,1fr)];
+  }
+
+  .overview-aside {
+    @apply flex flex-col gap-4 max-[1100px]:grid max-[1100px]:grid-cols-2;
+  }
+
+  /* A stage in the overview's tracker: a numbered 28px dot, ringed while current. */
+  .stage-dot {
+    @apply grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold;
+  }
+
+  .stage-dot-current {
+    @apply border-2 border-primary-text bg-primary-tint text-primary-text shadow-[0_0_0_4px_var(--color-primary-tint)];
+  }
+
+  .stage-dot-done {
+    @apply bg-primary-text text-surface;
+  }
+
+  .stage-dot-waiting {
+    @apply border-2 border-warning bg-warning-bg text-warning shadow-[0_0_0_4px_var(--color-warning-bg)];
+  }
+
+  .stage-dot-rejected {
+    @apply bg-danger text-surface;
+  }
+
+  .stage-dot-later {
+    @apply border-[1.5px] border-line bg-surface text-ink-muted;
+  }
+}

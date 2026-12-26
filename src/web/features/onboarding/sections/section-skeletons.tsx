@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { SectionName } from '@/contract'
-import { Skeleton } from '@/web/components/panel'
+import { Skeleton } from '@/web/components/skeleton'
 import { SkeletonLine } from '@/web/components/skeletons'
 import { cn, times } from '@/web/lib/utils'
 

@@ -1,0 +1,173 @@
+/* What several features share: cards, banners, form controls, lists. */
+@layer components {
+  /* A card: the frame of every panel (canvas `.card`). */
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+
+  /* What waits for the user, in brass, with its action at the end (canvas `.banner.bn-brass`). */
+  .brass-banner {
+    --banner-tone: var(--brass);
+    @apply flex items-center gap-3 rounded-lg border border-brass/35 bg-brass-tint px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* A label above a value, in small capitals (canvas `.over`). */
+  .over-label {
+    @apply text-over font-medium tracking-[0.06em] text-ink-muted uppercase;
+  }
+
+  /* A quiet count in a pill, e.g. "5 currencies" (canvas `.chip`, 24px). */
+  .count-chip {
+    @apply inline-flex h-6 items-center rounded-full border border-line bg-surface px-2 text-caption font-medium whitespace-nowrap text-ink-muted;
+  }
+
+  /* A quiet box inside a card or sheet: a resolution, a demo control. */
+  .inset-box {
+    @apply rounded-lg border border-line bg-surface;
+  }
+
+  /* A sheet's or dialog's footer: its actions at the end, on a rule (canvas `.sheet-f`). */
+  .sheet-footer {
+    @apply flex justify-end gap-2 border-t border-line px-5 py-3;
+  }
+
+  /* A form's error line: its space is kept while empty, so an error never pushes the button down. */
+  .form-error {
+    @apply min-h-4.5 text-caption text-danger;
+  }
+
+  /* A group's small heading inside a menu: Theme, Demo, Your entities. */
+  .menu-label {
+    @apply text-tag font-medium text-ink-muted;
+  }
+
+  /* The segmented control (canvas `.seg`): a grey track, the chosen option raised. Segmented marks it with
+     aria-pressed, a menu's radio items with data-checked, a tab with data-active. */
+  .seg-track {
+    @apply inline-flex h-7.5 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5;
+  }
+
+  .seg-option {
+    @apply h-full flex-1 rounded-control px-2.5 text-compact font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-active:bg-surface data-active:text-ink data-active:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+  }
+
+  /* Something went wrong that the user can fix, e.g. an identity check that failed. */
+  .danger-banner {
+    --banner-tone: var(--danger);
+    @apply rounded-lg bg-danger-bg px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* A radio card (canvas `.rcard`): the whole card is the label; chosen, it takes the primary tint. */
+  .radio-card {
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-3 rounded-lg border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+
+  /* A radio card in a list of choices, without an icon (canvas `.rcard` in the hit sheet). */
+  .radio-card-compact {
+    @apply gap-2.5 px-3 py-2.5;
+  }
+
+  /* A checkbox card (canvas `.rcard` with `.cb`): smaller than a radio card, three to a row. */
+  .check-card {
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-2.5 rounded-lg border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+
+  /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
+  .choice-chip {
+    @apply relative inline-flex h-7.5 cursor-pointer has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+
+  /* One choice in a list drawn like a menu (canvas `.mi` in the transfer dialog): chosen or pointed at, it takes the paper tint. */
+  .choice-row {
+    @apply relative flex min-h-8 cursor-pointer items-center gap-2 rounded-control px-2.5 text-table text-ink hover:bg-paper has-data-disabled:cursor-not-allowed has-data-disabled:text-ink-muted has-data-disabled:hover:bg-transparent has-data-checked:bg-paper has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-primary-text;
+  }
+
+  /* A chosen item with its flag and a remove button (canvas `.chip`, 28px). */
+  .pick-chip {
+    @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface ps-2 pe-1 text-[12px] font-medium whitespace-nowrap text-ink;
+  }
+
+  .pick-chip-remove {
+    @apply grid size-5 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-primary-text;
+  }
+
+  /* A banner that waits on someone: the client's, when compliance needs something (canvas `.banner.bn-warn`). */
+  .warning-banner {
+    --banner-tone: var(--warning);
+    @apply flex items-center gap-3 rounded-lg bg-warning-bg px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* A calm note in a form (canvas `.banner.bn-info`). */
+  .info-banner {
+    --banner-tone: var(--info);
+    @apply flex items-center gap-3 rounded-lg bg-info-bg px-3.5 py-2.5 text-table text-ink;
+  }
+
+  /* A small label in the primary tint beside a heading, e.g. "From Companies House". */
+  .chip-primary {
+    @apply rounded-full bg-primary-tint px-1.75 py-px text-tag font-medium text-primary-text;
+  }
+
+  /* A list row's 32px icon: the error summary's fields and compliance's requests (canvas `.rq-ic`). */
+  .row-icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-lg bg-paper text-ink-muted;
+  }
+
+  /* A 36px tile holding a section's, a document's or a note's icon (canvas `.sec-ic`); each use adds its tone. */
+  .icon-tile {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg;
+  }
+
+  .chip-toggle {
+    @apply inline-flex h-6 items-center rounded-full border border-line bg-surface px-2 text-caption font-medium text-ink-muted hover:text-ink;
+  }
+
+  .chip-toggle[aria-pressed='true'] {
+    @apply border-primary-text bg-primary-tint text-primary-text;
+  }
+
+  /* Scrolls sideways when its content is wider; focusable, so the keyboard can scroll it too (axe scrollable-region-focusable). */
+  .scroll-region {
+    @apply overflow-x-auto outline-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2;
+  }
+
+  /* A status pill: a tone's tint and text, rounded, at caption size (canvas `.badge`). */
+  .tone-badge {
+    @apply inline-flex h-5.5 items-center gap-1.5 rounded-full ps-2 pe-2.25 text-caption leading-none font-medium whitespace-nowrap;
+  }
+
+  /* A tab's count: neutral, then the primary tint on the tab that's shown (canvas `.tab .n`). */
+  .tab-count {
+    @apply rounded-full bg-neutral-bg px-1.75 py-px text-tag leading-4 text-ink-muted tabular-nums in-data-active:bg-primary-tint in-data-active:text-primary-text;
+  }
+
+  /* A sortable column's header button: its name and a faint sort icon, ink once it sorts (canvas `.tbl th .sort`). */
+  .sort-button {
+    @apply inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  /* A list card's header: its title and count at the start, a link or a note at the end (canvas `.card-h`). */
+  .card-header {
+    @apply flex min-h-13 items-center justify-between gap-3 border-b border-line px-4 py-3;
+  }
+
+  /* A list card's column names, and its rows: each list names its grid columns (canvas `.lh`, `.lrow`). */
+  .list-head {
+    @apply grid items-center gap-x-4 border-b border-line px-4 py-2 text-caption font-medium text-ink-muted;
+  }
+
+  .list-row {
+    @apply grid min-h-14 items-center gap-x-4 border-b border-line px-4 py-2.5 last:border-b-0 hover:bg-paper;
+  }
+
+  /* An inline text link in the primary text colour, underlined on hover. */
+  .link {
+    @apply font-medium text-primary-text hover:underline;
+  }
+
+  /* Something to know before acting, in the neutral tone (canvas `.banner.bn-neu`). */
+  .neutral-banner {
+    --banner-tone: var(--neutral);
+    @apply flex items-center gap-3 rounded-lg bg-neutral-bg px-3.5 py-2.5 text-table text-ink;
+  }
+}

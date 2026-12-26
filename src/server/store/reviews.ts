@@ -8,7 +8,7 @@ import type {
   RiskRating,
   Screening,
 } from '@/contract'
-import { newReview, withResubmission } from '@/domain/compliance/queue'
+import { newReview, withResubmission } from '@/domain/compliance/review-record'
 import { read, write, type StoredReview } from './db'
 
 /**

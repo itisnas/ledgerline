@@ -1,6 +1,6 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
-import { QueuePage } from '@/web/features/compliance/queue-page'
-import { QueueSearch } from '@/web/features/compliance/queue-search'
+import { QueuePage } from '@/web/features/compliance/queue/queue-page'
+import { QueueSearch } from '@/web/features/compliance/queue/queue-search'
 
 const route = getRouteApi('/_console/compliance/applications')
 

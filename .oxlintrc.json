@@ -25,7 +25,7 @@
   },
   "overrides": [
     {
-      "files": ["src/web/components/ui/**", "src/web/routes/**"],
+      "files": ["src/web/components/ui/**", "src/web/routes/**", "src/test/**"],
       "rules": {
         "react/only-export-components": "off"
       }

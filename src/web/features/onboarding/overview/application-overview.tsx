@@ -183,6 +183,7 @@ function SentBackOverview({ application }: OverviewProps) {
     nextSteps: sentBackNextSteps(application),
     explore: true,
   }
+
   return (
     <OverviewLayout application={application} view={view} banner={<RequestsCard application={application} />}>
       <div className="flex items-center justify-end gap-3">

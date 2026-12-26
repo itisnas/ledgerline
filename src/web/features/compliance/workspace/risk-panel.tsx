@@ -9,7 +9,7 @@ import { Segmented } from '@/web/components/segmented'
 import { useToggle } from '@/web/lib/use-toggle'
 import { cn } from '@/web/lib/utils'
 import { useOverrideRisk } from '../api'
-import { SectionHeading } from './section-heading'
+import { SectionHeading } from '../section-heading'
 
 const RATINGS = RiskRating.options.map((rating) => ({ value: rating, label: rating }))
 
@@ -68,6 +68,32 @@ function FactorRow({ factor }: { factor: RiskFactor }) {
   )
 }
 
+/** What each factor adds to the score. */
+function FactorTable({ factors }: { factors: RiskFactor[] }) {
+  return (
+    <table aria-label="Risk factors" className="w-full text-table">
+      <thead>
+        <tr className="border-b border-line text-caption text-ink-muted">
+          <th scope="col" className="px-4 py-2 text-start font-normal">
+            Factor
+          </th>
+          <th scope="col" className="px-4 py-2 text-start font-normal">
+            Value
+          </th>
+          <th scope="col" className="w-16 px-4 py-2 text-end font-normal">
+            Adds
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {factors.map((factor) => (
+          <FactorRow key={factor.name} factor={factor} />
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 type RiskPanelProps = { file: CaseFile; me: Me }
 
 /** The automatic rating and its factors, and a lead's override (canvas CmpRisk). */
@@ -100,26 +126,7 @@ export function RiskPanel({ file, me }: RiskPanelProps) {
             </Refused>
           )}
         </div>
-        <table aria-label="Risk factors" className="w-full text-table">
-          <thead>
-            <tr className="border-b border-line text-caption text-ink-muted">
-              <th scope="col" className="px-4 py-2 text-start font-normal">
-                Factor
-              </th>
-              <th scope="col" className="px-4 py-2 text-start font-normal">
-                Value
-              </th>
-              <th scope="col" className="w-16 px-4 py-2 text-end font-normal">
-                Adds
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {risk.factors.map((factor) => (
-              <FactorRow key={factor.name} factor={factor} />
-            ))}
-          </tbody>
-        </table>
+        <FactorTable factors={risk.factors} />
       </div>
       {overriding && <OverrideForm file={file} onDone={override.off} />}
       {risk.override && (

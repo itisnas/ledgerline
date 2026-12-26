@@ -3,7 +3,7 @@ import { Building2, ClipboardList } from 'lucide-react'
 import type { Application } from '@/contract'
 import { buttonVariants } from '@/web/components/button-variants'
 import { CountBadge, StatusBadge } from '@/web/components/badges'
-import { PanelEmpty } from '@/web/components/panel'
+import { PanelEmpty } from '@/web/components/panel-empty'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/web/components/table'
 import { dateOf } from './application-copy'
 

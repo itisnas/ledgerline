@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
 import type { Application, SectionName } from '@/contract'
 import { sectionAt } from '../section-list'
-import { BusinessProfileSection } from './business-profile-section'
-import { CompanyDetailsSection } from './company-details-section'
-import { DocumentsSection } from './documents-section'
-import { EntityTypeSection } from './entity-type-section'
-import { IdentitySection } from './identity-section'
-import type { OpenPersonProps } from './open-person'
-import { PeopleSection } from './people-section'
-import { ReviewSection } from './review-section'
+import { BusinessProfileSection } from '../business-profile/business-profile-section'
+import { CompanyDetailsSection } from '../company-details/company-details-section'
+import { DocumentsSection } from '../documents/documents-section'
+import { EntityTypeSection } from '../entity-type/entity-type-section'
+import { IdentitySection } from '../identity/identity-section'
+import type { OpenPersonProps } from '../people/open-person'
+import { PeopleSection } from '../people/people-section'
+import { ReviewSection } from '../review/review-section'
 
 type PageProps = OpenPersonProps & { application: Application }
 

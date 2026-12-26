@@ -1,6 +1,6 @@
 import { NewEntityButton } from '../new-entity-button'
 import { PageHeader } from '@/web/components/page-header'
-import { Skeleton } from '@/web/components/panel'
+import { Skeleton } from '@/web/components/skeleton'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { times } from '@/web/lib/utils'
 

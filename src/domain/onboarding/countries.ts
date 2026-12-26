@@ -4,7 +4,7 @@ type CountryInfo = { short: string; diallingCode: string; flag: string; national
 
 /**
  * The countries the app offers, with their dialling codes and what their people are called. Flags are drawn in CSS
- * (src/web/index.css).
+ * (src/web/styles/flags.css).
  */
 export const COUNTRIES: Record<Country, CountryInfo> = {
   'United Kingdom': { short: 'UK', diallingCode: '+44', flag: 'flag-gbp', nationality: 'British' },

@@ -9,7 +9,7 @@ import { Textarea } from '@/web/components/textarea'
 import { formatDateTime, formatLogTime } from '@/web/lib/format'
 import { useAddNote } from '../api'
 import { ReviewerAvatar } from '../reviewer-avatar'
-import { SectionHeading } from './section-heading'
+import { SectionHeading } from '../section-heading'
 
 const NOTE_BOX = 'Add an internal note'
 

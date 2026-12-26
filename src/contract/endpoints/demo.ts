@@ -1,0 +1,47 @@
+import { DemoHealth, DemoHealthUpdate, DemoModeSwitch, DemoSettings, DemoSettingsUpdate } from '../demo.ts'
+import type { AnyEndpoint } from '../endpoint.ts'
+import { Me } from '../session.ts'
+
+/** Demo controls: the presenter’s, not part of the product. */
+export const demoEndpoints = {
+  demoHealth: {
+    method: 'GET',
+    path: '/__demo/health',
+    summary: 'Demo controls: how the mock backend is misbehaving.',
+    response: DemoHealth,
+  } satisfies AnyEndpoint,
+  updateDemoHealth: {
+    method: 'PUT',
+    path: '/__demo/health',
+    summary: 'Demo controls: change how the mock backend misbehaves.',
+    body: DemoHealthUpdate,
+    response: DemoHealth,
+  } satisfies AnyEndpoint,
+  demoSettings: {
+    method: 'GET',
+    path: '/__demo/settings',
+    summary: 'Demo controls: presenter settings.',
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+  updateDemoSettings: {
+    method: 'PUT',
+    path: '/__demo/settings',
+    summary: 'Demo controls: change presenter settings.',
+    body: DemoSettingsUpdate,
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+  switchDemoMode: {
+    method: 'POST',
+    path: '/__demo/mode',
+    summary:
+      'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
+    body: DemoModeSwitch,
+    response: Me,
+  } satisfies AnyEndpoint,
+  resetDemo: {
+    method: 'POST',
+    path: '/__demo/reset',
+    summary: 'Demo controls: back to the seed data. Whoever is signed in stays signed in.',
+    response: DemoSettings,
+  } satisfies AnyEndpoint,
+}

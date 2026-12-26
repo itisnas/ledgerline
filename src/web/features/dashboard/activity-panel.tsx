@@ -1,7 +1,9 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { activityQuery } from './api'
 import { RECENT_ACTIVITY, type ActivityEvent, type ActivityTone } from '@/contract'
-import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
+import { Panel } from '@/web/components/panel'
+import { PanelEmpty } from '@/web/components/panel-empty'
+import { Skeleton } from '@/web/components/skeleton'
 import { formatDateTime } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 

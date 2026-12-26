@@ -1,0 +1,49 @@
+/* ---------- Fonts: self-hosted from ../fonts (Latin, with their OFL licences), preloaded in index.html ---------- */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/geist.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/fraunces.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/geist-mono.woff2') format('woff2-variations');
+}
+
+/* Metric-matched fallbacks: no reflow when the real fonts arrive.
+   Values from each woff2's own metrics against the system font (capsize). */
+@font-face {
+  font-family: 'Geist fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces fallback';
+  src: local('Georgia');
+  size-adjust: 115.75%;
+  ascent-override: 84.49%;
+  descent-override: 22.03%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}

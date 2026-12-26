@@ -1,9 +1,10 @@
 import { vi } from 'vitest'
-import { endpoints, ID_CHECK_SECONDS } from '@/contract'
+import { DEMO_EMAIL, endpoints, ID_CHECK_SECONDS } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { apiClient } from '@/web/api/client'
 import { MU } from '@/server/seeds/entity-ids'
 import { AMARA, BEN } from '@/server/seeds/person-ids'
+import { signInAs } from './session'
 
 /**
  * Mu Trading's first six sections finished the way Andrew finishes them in Journey 1, through the API.
@@ -62,4 +63,11 @@ export async function submitMu() {
   await finishMuSections()
   await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
   await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
+}
+
+/** Andrew signs in and sends Mu Trading to compliance, as in Journey 1. */
+export async function submitMuAsAndrew() {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  await signInAs(DEMO_EMAIL.andrew)
+  await submitMu()
 }

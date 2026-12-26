@@ -1,0 +1,106 @@
+import type { ApplicationPerson, BusinessProfileAnswers, Identity } from '@/contract'
+import { NO_DECLARATIONS } from '@/domain/onboarding/declarations'
+import { NO_DOCUMENTS } from '@/domain/onboarding/documents'
+import { FINDINGS } from '@/domain/onboarding/id-checks'
+import type { StoredApplication } from '../../store/db'
+import { MU } from '../entity-ids'
+import { AMARA, BEN, KENJI } from '../person-ids'
+import { ANDREW, ANDREWS, PRIVATE_LIMITED, sectionsWith, SOMEONE_ELSE } from './builders'
+
+/** Mu Trading's people, as on the canvas (OnbS4People). */
+const MU_PEOPLE: ApplicationPerson[] = [
+  { ...ANDREW, roles: ['Director', 'Signatory'], idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
+  {
+    ...SOMEONE_ELSE,
+    id: KENJI,
+    roles: ['Director', 'Owner'],
+    firstName: 'Kenji',
+    lastName: 'Mori',
+    dateOfBirth: '1981-08-14',
+    nationality: 'Japan',
+    email: 'kenji.mori@mutrading.co.uk',
+    mobileNumber: '7700 900233',
+    homeAddress: '8 Cleveland Square, London W2 6DH',
+    ownership: 60,
+    idCheck: 'Verified',
+    idCheckChangedAt: '2026-12-02T10:15:00Z',
+    ...FINDINGS.Verified,
+  },
+  {
+    ...SOMEONE_ELSE,
+    id: AMARA,
+    roles: ['Director', 'Owner', 'Signatory'],
+    firstName: 'Amara',
+    lastName: 'Kowalski',
+    dateOfBirth: '1987-05-02',
+    email: 'amara.kowalski@mutrading.co.uk',
+    mobileNumber: '7700 900561',
+    homeAddress: '41 Albion Street, Leeds LS1 6HX',
+    ownership: 40,
+    idCheck: 'Link sent',
+    idCheckChangedAt: '2026-12-12T09:00:00Z',
+  },
+  {
+    ...SOMEONE_ELSE,
+    id: BEN,
+    roles: ['Signatory'],
+    firstName: 'Ben',
+    lastName: 'Adeyemi',
+    dateOfBirth: '1990-01-19',
+    email: 'ben.adeyemi@mutrading.co.uk',
+    mobileNumber: '7700 900744',
+    homeAddress: '3 Canal Street, Manchester M1 3HE',
+  },
+]
+
+/** Mu Trading's Business profile, as on the canvas (OnbS3Profile). */
+const MU_PROFILE: BusinessProfileAnswers = {
+  description:
+    'We import kitchenware and small appliances from manufacturers in China and the UAE and sell them wholesale to independent retailers across the UK and Germany.',
+  industry: 'Wholesale trade',
+  fundsSource: 'Revenue from trading',
+  countries: ['United Kingdom', 'Germany', 'China', 'United Arab Emirates', 'United States'],
+  currencies: ['GBP', 'EUR', 'USD', 'CNY', 'AED'],
+  monthlyVolume: '100k–500k',
+  paymentsPerMonth: '50–200',
+  purposes: ['Paying suppliers', 'Receiving customer payments', 'Currency exchange'],
+}
+
+/** Mu Trading's, as on the canvas (OnbS5Identity): his licence chosen, only its front uploaded so far. */
+const MU_IDENTITY: Identity = {
+  document: 'Driving licence',
+  front: { name: 'licence-front.jpg', size: 1_887_437 },
+  check: 'Not submitted',
+  checkChangedAt: '2026-12-14T08:30:00Z',
+}
+
+/** Mu Trading: the draft the demo's first journey finishes. */
+export const MU_TRADING: StoredApplication = {
+  ...ANDREWS,
+  id: MU,
+  reference: 'APP-2026-0457',
+  entityName: 'Mu Trading',
+  kind: 'Private limited company',
+  entityType: PRIVATE_LIMITED,
+  // Left empty for the demo's first journey: find Mu Trading on Companies House.
+  companyDetails: {},
+  businessProfile: MU_PROFILE,
+  status: 'Draft',
+  startedAt: '2026-11-21T14:00:00Z',
+  savedAt: '2026-12-11T15:02:00Z',
+  sections: sectionsWith([
+    'Complete',
+    'Not started',
+    'Complete',
+    'In progress',
+    'In progress',
+    'Not started',
+    'Not started',
+  ]),
+  requests: [],
+  people: MU_PEOPLE,
+  identity: MU_IDENTITY,
+  // Empty, as on the overview board: the first journey uploads them.
+  documents: NO_DOCUMENTS,
+  declarations: NO_DECLARATIONS,
+}

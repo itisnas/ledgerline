@@ -2,7 +2,7 @@ import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { z } from 'zod'
 import { entityAccountsQuery } from '@/web/api/entities'
 import { ibanRequestsQuery } from '@/web/features/entity/api'
-import { AccountsPage } from '@/web/features/entity/accounts-page'
+import { AccountsPage } from '@/web/features/entity/accounts/accounts-page'
 
 const routeApi = getRouteApi('/entities/$entityId/accounts/')
 
