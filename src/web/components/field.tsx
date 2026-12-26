@@ -7,9 +7,9 @@ import {
 } from '@/web/components/ui/field'
 import { cn } from '@/web/lib/utils'
 
-/** shadcn's Field with the boards' spacing: label, control and help 6px apart. */
+/** shadcn's Field with the boards' spacing, 6px, and ink label: only the control and its error turn red. */
 export function Field({ className, ...props }: ComponentProps<typeof ShadcnField>) {
-  return <ShadcnField className={cn('gap-1.5', className)} {...props} />
+  return <ShadcnField className={cn('gap-1.5 data-[invalid=true]:text-ink', className)} {...props} />
 }
 
 export function FieldLabel({ className, ...props }: ComponentProps<typeof ShadcnLabel>) {

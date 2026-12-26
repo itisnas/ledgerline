@@ -100,10 +100,13 @@ function FailsUntilRetried({ attempt }: { attempt: number }) {
   return <StatContent />
 }
 
-/** A forced-loading panel beside a loaded one. Whole-pixel widths, so the parity test compares boxes exactly. */
+/**
+ * A forced-loading panel beside a loaded one. Whole-pixel widths, so the parity test compares boxes exactly; the pairs
+ * stack where both don't fit.
+ */
 function ParityPairs() {
   return (
-    <div className="grid grid-cols-[1fr_2fr] gap-4">
+    <div className="flex flex-wrap gap-4">
       <div className="flex flex-col gap-2">
         <span className={LABEL}>Stat card · loading | loaded</span>
         <div className="flex gap-4">
@@ -211,7 +214,7 @@ function LiveStreaming() {
 export function PanelSection() {
   return (
     <Section
-      n="07"
+      n="11"
       title="Panels"
       note="One frame per panel. The frame sets the size; loading, content, empty and error swap inside it. Skeletons match their content box for box."
     >

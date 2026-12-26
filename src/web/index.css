@@ -14,6 +14,8 @@
     @slot;
   }
 }
+/* focus-visible also matches [data-demo-focus], for its focus states. */
+@custom-variant focus-visible (&:is(:focus-visible, [data-demo-focus]));
 
 /* ---------- Fonts: self-hosted from ./fonts (Latin, with their OFL licences), preloaded in index.html ---------- */
 @font-face {
@@ -157,7 +159,7 @@
   --warning-bg: #33260f;
   --danger: #f2776b;
   --danger-bg: #3a1a17;
-  --danger-fill: #d9443a;
+  --danger-fill: #d43e34;
   --neutral: #b3b0a8;
   --neutral-bg: #24272b;
   --band-1: #d6cce0;
@@ -620,7 +622,7 @@
 
   /* A radio card (canvas `.rcard`): the whole card is the label; chosen, it takes the primary tint. */
   .radio-card {
-    @apply flex cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* A radio card in a list of choices, without an icon (canvas `.rcard` in the hit sheet). */
   .radio-card-compact {
@@ -628,11 +630,11 @@
   }
   /* A checkbox card (canvas `.rcard` with `.cb`): smaller than a radio card, three to a row. */
   .check-card {
-    @apply flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-2.5 rounded-[10px] border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
   .choice-chip {
-    @apply relative inline-flex h-7.5 cursor-pointer items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply relative inline-flex h-7.5 cursor-pointer has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* A chosen item with its flag and a remove button (canvas `.chip`, 28px). */
   .pick-chip {

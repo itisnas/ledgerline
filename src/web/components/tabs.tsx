@@ -1,9 +1,20 @@
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import type { ComponentProps } from 'react'
-import { Tabs, TabsContent, TabsList as ShadcnList, TabsTrigger as ShadcnTrigger } from '@/web/components/ui/tabs'
+import { FOCUS_RING } from '@/web/components/focus-ring'
+import {
+  Tabs,
+  TabsContent as ShadcnContent,
+  TabsList as ShadcnList,
+  TabsTrigger as ShadcnTrigger,
+} from '@/web/components/ui/tabs'
 import { cn } from '@/web/lib/utils'
 
-export { Tabs, TabsContent }
+export { Tabs }
+
+/** What a tab shows. The keyboard stops on it after its tab, so it takes the focus ring. */
+export function TabsContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
+  return <ShadcnContent className={cn(FOCUS_RING, className)} {...props} />
+}
 
 /** shadcn's line tabs in the board's look (canvas `.tabs`): a row on a hairline. */
 export function TabsList({ className, ...props }: ComponentProps<typeof ShadcnList>) {
@@ -29,6 +40,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof Shadc
       className={cn(
         'h-9 flex-none rounded-none px-2.5 text-table text-ink-muted hover:text-ink data-active:text-ink',
         'group-data-horizontal/tabs:after:-bottom-px after:bg-primary-text',
+        FOCUS_RING,
         className,
       )}
       {...props}

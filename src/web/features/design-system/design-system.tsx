@@ -3,9 +3,13 @@ import { Logo } from '@/web/components/logo'
 import { ThemeSwitch } from '@/web/components/theme-switch'
 import { useResolvedTheme } from '@/web/lib/preferences'
 import { useTabTitle } from '@/web/lib/tab-title'
+import { AccountCardSection } from './account-cards'
 import { ButtonSection, MoneySection, StatusSection, ToastSection } from './components'
 import { ColourSection, LogoSection, TypeSection } from './foundations'
+import { FormControlSection } from './form-controls'
+import { OverlaySection } from './overlays'
 import { PanelSection } from './panels'
+import { TableSection } from './tables'
 
 // Matches canvas board 0 ("Design system").
 
@@ -35,15 +39,20 @@ export function DesignSystemPage() {
   useTabTitle(['Design system'])
 
   return (
-    // `key` re-reads the computed token values when the theme flips.
-    <main key={theme} className="flex flex-col gap-12 p-12">
+    // `key` re-reads the computed token values when the theme flips. Zoomed in, the page scrolls sideways rather than
+    // squash its rows of states: 1000px is the app's narrowest window, 1024px, less room for a scrollbar.
+    <main key={theme} className="flex min-w-250 flex-col gap-12 p-12">
       <PageHeader themeName={themeName} />
       <LogoSection />
       <ColourSection themeName={themeName} />
       <TypeSection />
       <ButtonSection />
       <StatusSection />
+      <FormControlSection />
       <MoneySection />
+      <AccountCardSection />
+      <TableSection />
+      <OverlaySection />
       <PanelSection />
       <ToastSection />
       <p className="text-caption text-ink-muted">All data is fictional.</p>

@@ -9,7 +9,7 @@ export function Textarea({ className, ...props }: ComponentProps<typeof ShadcnTe
   return (
     <ShadcnTextarea
       className={cn(
-        'min-h-21 rounded-lg border-control bg-surface px-2.5 py-2 text-table leading-5 text-ink placeholder:text-ink-muted focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0 md:text-table',
+        'min-h-21 rounded-lg border-control bg-surface px-2.5 py-2 text-table leading-5 text-ink placeholder:text-ink-muted focus-visible:border-primary-text aria-invalid:border-danger aria-invalid:ring-0 dark:aria-invalid:border-danger dark:aria-invalid:ring-0 read-only:border-line read-only:bg-paper md:text-table',
         FOCUS_RING,
         className,
       )}
