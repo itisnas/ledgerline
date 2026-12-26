@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { AuditAction, type AuditEntry } from '@/contract'
 import { withinDays } from '@/domain/compliance/queue'
+import { includesText } from '@/domain/includes-text'
 
 /** How far back the log looks, in days, or all of it. */
 export const AuditWithin = z.enum(['7', '30', 'all'])
@@ -26,7 +27,7 @@ export const AuditSearch = z.object({
 export type AuditSearch = z.infer<typeof AuditSearch>
 
 const matchesText = (entry: AuditEntry, q: string | undefined) =>
-  !q || `${entry.entityName} ${entry.detail}`.toLowerCase().includes(q.trim().toLowerCase())
+  !q || includesText(`${entry.entityName} ${entry.detail}`, q.trim())
 
 function isWithin(entry: AuditEntry, within: AuditWithin, now: Date) {
   if (within === 'all') return true

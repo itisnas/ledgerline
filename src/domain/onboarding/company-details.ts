@@ -7,6 +7,7 @@ import {
   type SectionStatus,
 } from '@/contract'
 import type { FieldProblem } from '../field-problem'
+import { includesText } from '../includes-text'
 
 export type CompanyField = keyof CompanyDetailsAnswers
 
@@ -144,11 +145,11 @@ export function searchRegister(
   register: readonly RegisteredCompany[],
   search: string,
 ): RegisteredCompany[] | 'too short' {
-  const query = search.trim().toLowerCase()
+  const query = search.trim()
   if (query.length < COMPANY_SEARCH_MIN) return 'too short'
 
   const matches = (company: RegisteredCompany) =>
-    company.legalName.toLowerCase().includes(query) || company.companyNumber.startsWith(query)
+    includesText(company.legalName, query) || company.companyNumber.startsWith(query)
 
   return register.filter(matches).slice(0, COMPANY_SEARCH_LIMIT)
 }

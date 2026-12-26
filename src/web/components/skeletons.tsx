@@ -46,6 +46,23 @@ export function LoadingRegion({
   )
 }
 
+/** A table while it loads: its 36px head, then a row at each of the given heights, e.g. `h-[37px]`. */
+export function TableSkeleton({ rowHeights }: { rowHeights: string[] }) {
+  return (
+    <div aria-hidden="true">
+      <div className="flex h-9 items-center border-b border-line ps-2.5">
+        <Skeleton className="h-2.5 w-20" />
+      </div>
+      {rowHeights.map((height, row) => (
+        <div key={row} className={cn('flex items-center gap-6 border-b border-line ps-2.5 last:border-b-0', height)}>
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-3 w-40" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** A stat card while its count loads: the label, the big number and the caption line under it. */
 export function StatCardSkeleton() {
   return (

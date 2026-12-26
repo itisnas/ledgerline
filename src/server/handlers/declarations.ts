@@ -1,4 +1,4 @@
-import { endpoints, type DeclarationsAnswers } from '@/contract'
+import { endpoints, type DeclarationsAnswers, type Me } from '@/contract'
 import { withDeclarations } from '@/domain/onboarding/application-saves'
 import {
   isDraft,
@@ -11,26 +11,18 @@ import {
 import { resubmittedEvent, submittedEvent } from '@/domain/compliance/audit'
 import { changesSinceReview } from '@/domain/compliance/queue'
 import { withEditable } from '../guards'
-import { latency, route, routeWithBody } from '../http'
+import { route, routeWithBody } from '../http'
+import { latency } from '../latency'
 import { problem } from '../responses'
 import { saveSection } from '../store/applications'
 import { recordAudit } from '../store/audit'
 import { openReview, reviewOf, storeResubmission } from '../store/reviews'
-import { currentUser } from '../store/users'
 import type { StoredApplication } from '../store/db'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 const saveDeclarations = (application: StoredApplication, answers: DeclarationsAnswers) =>
   saveSection(application.id, (stored) => withDeclarations(stored, answers))
-
-/** The client sending the case to compliance: withEditable only lets its signed-in owner through. */
-function clientName() {
-  const client = currentUser()
-  if (!client) throw new Error('withEditable let a signed-out user through')
-
-  return client.name
-}
 
 /** The 422 Submit and Resubmit both answer while any section is unfinished, naming them. */
 function unfinishedSections(application: StoredApplication) {
@@ -40,7 +32,7 @@ function unfinishedSections(application: StoredApplication) {
   return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
 }
 
-function submit(application: StoredApplication) {
+function submit(application: StoredApplication, client: Me) {
   if (!isDraft(application))
     return problem(409, 'Already sent to compliance', {
       detail: 'An application compliance sent back is resubmitted instead.',
@@ -52,12 +44,12 @@ function submit(application: StoredApplication) {
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => submitted(stored, at))
   openReview(application.id)
-  recordAudit({ application, by: clientName(), at }, [submittedEvent()])
+  recordAudit({ application, by: client.name, at }, [submittedEvent()])
 
   return sent
 }
 
-function resubmit(application: StoredApplication) {
+function resubmit(application: StoredApplication, client: Me) {
   if (!isSentBack(application))
     return problem(409, 'Not waiting on you', {
       detail: 'Only an application compliance sent back can be resubmitted.',
@@ -76,7 +68,7 @@ function resubmit(application: StoredApplication) {
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => resubmitted(stored, at))
   storeResubmission(sent, at)
-  recordAudit({ application, by: clientName(), at }, [
+  recordAudit({ application, by: client.name, at }, [
     resubmittedEvent(sent, changesSinceReview(sent, reviewOf(sent.id))),
   ])
 

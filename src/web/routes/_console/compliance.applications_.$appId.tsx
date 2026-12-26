@@ -1,5 +1,5 @@
-import { createFileRoute, getRouteApi, linkOptions, notFound } from '@tanstack/react-router'
-import { ApiError } from '@/web/api/client'
+import { createFileRoute, getRouteApi, linkOptions } from '@tanstack/react-router'
+import { notFoundOn404 } from '@/web/api/not-found'
 import { caseQuery } from '@/web/features/compliance/api'
 import { WorkspaceSearch } from '@/web/features/compliance/workspace/review-sections'
 import { WorkspaceLoading } from '@/web/features/compliance/workspace/workspace-loading'
@@ -26,11 +26,7 @@ export const Route = createFileRoute('/_console/compliance/applications_/$appId'
   validateSearch: (search) => WorkspaceSearch.parse(search),
   // Critical data: the case is the whole page.
   loader: async ({ context, params }): Promise<PageMeta> => {
-    const file = await context.queryClient.ensureQueryData(caseQuery(params.appId)).catch((error: unknown) => {
-      if (error instanceof ApiError && error.status === 404) throw notFound()
-
-      throw error
-    })
+    const file = await context.queryClient.ensureQueryData(caseQuery(params.appId)).catch(notFoundOn404)
 
     return {
       title: file.item.entityName,

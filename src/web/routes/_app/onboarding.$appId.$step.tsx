@@ -5,7 +5,7 @@ import { sectionAt } from '@/web/features/onboarding/section-list'
 import { SectionSearch } from '@/web/features/onboarding/sections/open-person'
 import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-frame'
 import { SectionPage } from '@/web/features/onboarding/sections/section-page'
-import { ApiError } from '@/web/api/client'
+import { notFoundOn404 } from '@/web/api/not-found'
 import type { PageMeta } from '@/web/features/shell/route-meta'
 
 const routeApi = getRouteApi('/_app/onboarding/$appId/$step')
@@ -39,13 +39,7 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
     const section = sectionAt(params.step)
     if (!section) throw notFound()
 
-    const application = await context.queryClient
-      .ensureQueryData(applicationQuery(params.appId))
-      .catch((error: unknown) => {
-        if (error instanceof ApiError && error.status === 404) throw notFound()
-
-        throw error
-      })
+    const application = await context.queryClient.ensureQueryData(applicationQuery(params.appId)).catch(notFoundOn404)
 
     return {
       title: section,

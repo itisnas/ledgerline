@@ -8,13 +8,13 @@ import {
 import { NEW_ENTITY } from '@/domain/onboarding/applications'
 import { searchRegister } from '@/domain/onboarding/company-details'
 import { withBusinessProfile, withCompanyDetails, withEntityType } from '@/domain/onboarding/application-saves'
-import { latency, route, routeWithBody } from '../http'
+import { route, routeWithBody } from '../http'
+import { latency } from '../latency'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
 import { applicationsOf, published, saveSection, startDraft } from '../store/applications'
 import type { StoredApplication } from '../store/db'
-import { currentUser } from '../store/users'
-import { signedOut, withEditable } from '../guards'
+import { withApplication, withEditable, withUser } from '../guards'
 
 const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
   saveSection(id, (application) => withEntityType(application, answers))
@@ -37,24 +37,14 @@ export const applicationHandlers = [
   route(endpoints.applications, async () => {
     await latency('critical')
 
-    const user = currentUser()
-    if (!user) return signedOut()
-
-    return applicationsOf(user.id).map(published)
+    return withUser((user) => applicationsOf(user.id).map(published))
   }),
 
   // The application overview's critical data.
   route(endpoints.application, async ({ id }) => {
     await latency('critical')
 
-    const user = currentUser()
-    if (!user) return signedOut()
-
-    const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
-    // Someone else's application is answered as missing, so ids can't be probed.
-    if (!application) return problem(404, 'No such application')
-
-    return published(application)
+    return withApplication(id, published)
   }),
 
   routeWithBody(endpoints.saveEntityType, async (answers, { id }) => {
@@ -78,20 +68,20 @@ export const applicationHandlers = [
   route(endpoints.searchCompaniesHouse, async ({ q }) => {
     await latency()
 
-    if (!currentUser()) return signedOut()
+    return withUser(() => {
+      const found = searchRegister(COMPANIES_HOUSE, q)
 
-    const found = searchRegister(COMPANIES_HOUSE, q)
-
-    return found === 'too short' ? problem(400, `Type at least ${COMPANY_SEARCH_MIN} letters to search`) : found
+      return found === 'too short' ? problem(400, `Type at least ${COMPANY_SEARCH_MIN} letters to search`) : found
+    })
   }),
 
   route(endpoints.startApplication, async () => {
     await latency()
 
-    const user = currentUser()
-    if (!user) return signedOut()
-    if (user.kind !== 'client') return problem(403, 'Only clients can start an application')
-
-    return published(startDraft(user.id, NEW_ENTITY))
+    return withUser((user) =>
+      user.kind === 'client'
+        ? published(startDraft(user.id, NEW_ENTITY))
+        : problem(403, 'Only clients can start an application'),
+    )
   }),
 ]

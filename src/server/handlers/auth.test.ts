@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { signIn as signInRequest, signOut, verifyCode as verify } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
 import { endpoints } from '@/contract'
-import { reloadFromStorage } from '../store/db'
 import { api } from '../http'
-import { startMockServer } from '@/test/mock-server'
+import { refreshPage, startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 
-startMockServer()
+const server = startMockServer()
 
 const failure = (request: Promise<unknown>) =>
   request.then(
@@ -94,7 +93,7 @@ describe('two-step verification', () => {
     await verify('123456')
 
     // Act
-    reloadFromStorage()
+    await refreshPage(server)
 
     // Assert
     expect((await apiClient.get(endpoints.me)).id).toBe('u-andrew')

@@ -6,10 +6,12 @@ import { ToneBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { PageHeader } from '@/web/components/page-header'
-import { Panel, PanelEmpty, Skeleton } from '@/web/components/panel'
+import { Panel, PanelEmpty } from '@/web/components/panel'
 import { SearchInput } from '@/web/components/search-input'
+import { TableSkeleton } from '@/web/components/skeletons'
 import type { Tone } from '@/web/lib/status'
 import { formatLogTime } from '@/web/lib/format'
+import { times } from '@/web/lib/utils'
 import { auditQuery } from '../api'
 import { ChoiceMenu } from '../choice-menu'
 import { ReviewerAvatar } from '../reviewer-avatar'
@@ -105,22 +107,8 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
   ]
 }
 
-function TableSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <div className="flex h-9 items-center border-b border-line ps-2.5">
-        <Skeleton className="h-2.5 w-20" />
-      </div>
-      {/* A page of rows, each 36px and its border, as the table draws them. */}
-      {Array.from({ length: PAGE_SIZE }, (_, row) => (
-        <div key={row} className="flex h-[37px] items-center gap-6 border-b border-line ps-2.5">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-3 w-40" />
-        </div>
-      ))}
-    </div>
-  )
-}
+/** A page of rows, each 36px and its border, as the table draws them. */
+const LOADING_ROW_HEIGHTS = times(PAGE_SIZE).map(() => 'h-[37px]')
 
 function AuditTable({ search }: { search: AuditSearch }) {
   const { data: entries } = useSuspenseQuery(auditQuery())
@@ -196,7 +184,12 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
           {shown && shownRange(page, shown.length)}
         </span>
       </div>
-      <Panel skeleton={<TableSkeleton />} what="the audit log" onRetry={reset} label="Audit log">
+      <Panel
+        skeleton={<TableSkeleton rowHeights={LOADING_ROW_HEIGHTS} />}
+        what="the audit log"
+        onRetry={reset}
+        label="Audit log"
+      >
         <AuditTable search={search} />
       </Panel>
       <div className="flex justify-end gap-2">

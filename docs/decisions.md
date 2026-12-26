@@ -838,7 +838,13 @@ Decided 21/12/26:
   spec's permissions table, which the access test checks whole.
 - **`cn` is a real dependency,** though the audit listed it as unused: `src/web/lib/utils.ts` builds our class merger from
   `cn/config`. The alias covers only a bare `cn`, which shadcn's files import, and sends it to ours.
-- **`shadcn` and `tailwindcss` are devDependencies:** only the build reads them, for `index.css`.
+- **`shadcn`, `tailwindcss`, `tw-animate-css` and `@tailwindcss/vite` are devDependencies:** only the build reads them,
+  for `index.css`.
+- **Handlers get the signed-in user from their guard** (`withUser`, `withStaff`, `withApplication`, `withEditable`), so
+  none reads the session again or checks for a user the guard already let through.
+- **Production code has no test-only hooks.** Tests replace `server/latency.ts` so the mock answers at once, pin
+  `Math.random` itself, and refresh the page with `refreshPage`, which starts the mock backend again from localStorage.
+- **Sign-in and sign-up keep an `errorMessage` each.** They share a name, not a rule: each has its own status and words.
 
 ## Database versions
 

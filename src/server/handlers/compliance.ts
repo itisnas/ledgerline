@@ -42,8 +42,9 @@ import { bySubmission, changesSinceReview, isSubmitted, queueItem, riskOf } from
 import { checksRefusal, unknownFields, withChecks, withVerdict, type Refusal } from '@/domain/compliance/review'
 import { overrideRefusal, riskAssessment, type OverrideRefusal } from '@/domain/compliance/risk'
 import { hitRefusal, screened, withResolution, type HitRefusal } from '@/domain/compliance/screening'
-import { latency, route, routeWithBody } from '../http'
-import { staffOnly } from '../guards'
+import { route, routeWithBody } from '../http'
+import { latency } from '../latency'
+import { withStaff } from '../guards'
 import { problem } from '../responses'
 import { allApplications, published, storeApplication } from '../store/applications'
 import { allAudit, auditOf, recordAudit } from '../store/audit'
@@ -61,20 +62,16 @@ import {
   storeNote,
   storeSentBack,
 } from '../store/reviews'
-import { currentUser, reviewers } from '../store/users'
+import { reviewers } from '../store/users'
 
 /** Runs `then` for compliance staff with a submitted application; otherwise answers why not. */
 function withCase(id: string, then: (reviewer: Me, application: StoredApplication) => Response | QueueItem | CaseFile) {
-  const refused = staffOnly()
-  if (refused) return refused
+  return withStaff((reviewer) => {
+    const application = allApplications().find((candidate) => candidate.id === id)
+    if (!application || !isSubmitted(application)) return problem(404, 'No such application')
 
-  const reviewer = currentUser()
-  if (!reviewer) throw new Error('staffOnly let a signed-out user through')
-
-  const application = allApplications().find((candidate) => candidate.id === id)
-  if (!application || !isSubmitted(application)) return problem(404, 'No such application')
-
-  return then(reviewer, application)
+    return then(reviewer, application)
+  })
 }
 
 /**
@@ -169,7 +166,7 @@ const OVERRIDE_REFUSED: Record<OverrideRefusal, { status: number; title: string 
 }
 
 function overrideRisk(lead: Me, application: StoredApplication, override: OverrideRiskRequest) {
-  if (!lead.title) throw new Error('staffOnly let a user without a staff title through')
+  if (!lead.title) throw new Error('withStaff let a user without a staff title through')
 
   const review = reviewOf(application.id)
   const refusal = overrideRefusal(lead.title, application, review.approvals ?? [])
@@ -286,14 +283,13 @@ export const complianceHandlers = [
   route(endpoints.complianceQueue, async () => {
     await latency('critical')
 
-    const refused = staffOnly()
-    if (refused) return refused
-
-    return allApplications()
-      .map(published)
-      .filter(isSubmitted)
-      .map((application) => queueItem(application, reviewOf(application.id)))
-      .sort(bySubmission)
+    return withStaff(() =>
+      allApplications()
+        .map(published)
+        .filter(isSubmitted)
+        .map((application) => queueItem(application, reviewOf(application.id)))
+        .sort(bySubmission),
+    )
   }),
 
   route(endpoints.complianceCase, async ({ id }) => {
@@ -312,7 +308,7 @@ export const complianceHandlers = [
     await latency()
 
     const review = reviewWithHit(id)
-    if (!review) return staffOnly() ?? problem(404, 'No such screening hit')
+    if (!review) return withStaff(() => problem(404, 'No such screening hit'))
 
     return withCase(review.applicationId, (reviewer, application) => resolveHit(reviewer, application, id, resolution))
   }),
@@ -350,13 +346,13 @@ export const complianceHandlers = [
   route(endpoints.complianceAudit, async () => {
     await latency('critical')
 
-    return staffOnly() ?? allAudit()
+    return withStaff(() => allAudit())
   }),
 
   route(endpoints.complianceReviewers, async () => {
     await latency()
 
-    return staffOnly() ?? reviewers()
+    return withStaff(() => reviewers())
   }),
 
   route(endpoints.claimApplication, async ({ id }) => {

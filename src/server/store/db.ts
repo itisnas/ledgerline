@@ -153,8 +153,3 @@ export function reset() {
   state = seed()
   save(state)
 }
-
-/** Tests: read storage again, as a page refresh would. */
-export function reloadFromStorage() {
-  state = load()
-}

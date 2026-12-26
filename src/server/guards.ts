@@ -1,6 +1,6 @@
 // Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
 // Shared here so each handler file stands alone.
-import type { Application } from '@/contract'
+import type { Application, Me } from '@/contract'
 import { access, type Membership, type Permission } from '@/domain/banking/access'
 import { CODE_PROBLEM, isVerificationCode } from '@/domain/account/accounts'
 import { isEditable } from '@/domain/onboarding/applications'
@@ -9,14 +9,20 @@ import { applicationsOf } from './store/applications'
 import type { StoredApplication } from './store/db'
 import { currentUser } from './store/users'
 
-export const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
+const signedOut = () => problem(401, 'You’re signed out', { detail: 'Sign in to continue.' })
 
-/** A 401 when signed out, a 403 for a client: the compliance console's endpoints are for Ledgerline staff. */
-export function staffOnly() {
+/** Runs `then` with the signed-in user; a 401 when signed out. */
+export function withUser<Result>(then: (user: Me) => Result) {
   const user = currentUser()
-  if (!user) return signedOut()
 
-  return user.kind === 'compliance' ? undefined : problem(403, 'This is for Ledgerline’s compliance team')
+  return user ? then(user) : signedOut()
+}
+
+/** Runs `then` with a member of Ledgerline's compliance team, whose console this is; a 403 for a client. */
+export function withStaff<Result>(then: (reviewer: Me) => Result) {
+  return withUser((user) =>
+    user.kind === 'compliance' ? then(user) : problem(403, 'This is for Ledgerline’s compliance team'),
+  )
 }
 
 /** A 403 saying why, unless the user's role in this entity allows it and the entity is still active. */
@@ -31,16 +37,22 @@ export function codeProblem(code: string) {
   return isVerificationCode(code) ? undefined : problem(422, CODE_PROBLEM)
 }
 
+type ApplicationAction = (application: StoredApplication, user: Me) => Response | Application
+
+/** Runs `then` with one of the signed-in user's applications. */
+export function withApplication(id: string, then: ApplicationAction) {
+  return withUser((user) => {
+    // Someone else's application is answered as missing, so ids can't be probed.
+    const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
+    if (!application) return problem(404, 'No such application')
+
+    return then(application, user)
+  })
+}
+
 /** Runs `then` with the application, if the signed-in user may change it now; otherwise answers why not. */
-export function withEditable(id: string, then: (application: StoredApplication) => Response | Application) {
-  const user = currentUser()
-  if (!user) return signedOut()
-
-  // Someone else's application is answered as missing, so ids can't be probed.
-  const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
-  if (!application) return problem(404, 'No such application')
-
-  if (!isEditable(application)) return problem(409, 'This application can’t be changed now')
-
-  return then(application)
+export function withEditable(id: string, then: ApplicationAction) {
+  return withApplication(id, (application, user) =>
+    isEditable(application) ? then(application, user) : problem(409, 'This application can’t be changed now'),
+  )
 }

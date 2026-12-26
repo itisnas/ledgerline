@@ -1,6 +1,7 @@
 import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Clock } from 'lucide-react'
 import { REQUEST_IBANS } from '@/domain/banking/access'
+import { includesText } from '@/domain/includes-text'
 import { summaryQuery, entityAccountsQuery } from '@/web/api/entities'
 import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
@@ -13,10 +14,11 @@ import { AccountCard, AccountCardSkeleton, TotalEstimate } from './accounts-sect
 import { ibanRequestsQuery } from './api'
 import { RequestIban } from './request-iban'
 
-const compact = (text: string) => text.replace(/\s/g, '').toLowerCase()
+const withoutSpaces = (text: string) => text.replace(/\s/g, '')
 
 /** Whether what was typed is in the name or the IBAN, spaces and case aside, so "7892 56" finds "…7892 56". */
-const matches = (typed: string, ...texts: string[]) => texts.some((text) => compact(text).includes(compact(typed)))
+const matches = (typed: string, ...texts: string[]) =>
+  texts.some((text) => includesText(withoutSpaces(text), withoutSpaces(typed)))
 
 /**
  * The places, in the list, of what matches. Until the list arrives, every place the summary counts, so each card's

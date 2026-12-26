@@ -24,7 +24,7 @@ cross layers.
   a change does. No HTTP, storage, React or framework. A rule changes here, and only here. One
   folder per product area (`onboarding`, `compliance`, `account`, `banking`, `demo`), one module per
   concern inside it (`onboarding/id-checks`, `compliance/queue`…), imported by path with no
-  `index.ts`; what several areas use (`field-problem`, `names`) stays at the root.
+  `index.ts`; what several areas use (`field-problem`, `names`, `includes-text`) stays at the root.
   `onboarding/application-saves` puts a section's result into its application.
 - `src/server`: the mock backend (MSW). `handlers/` turn requests into domain calls and answers,
   one file per area, never importing each other; `guards.ts` holds the checks they share.

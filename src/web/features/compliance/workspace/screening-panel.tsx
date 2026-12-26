@@ -139,12 +139,6 @@ function VerdictField() {
   )
 }
 
-const NOTE_LABEL = (
-  <>
-    Note <span className="font-normal text-ink-muted">· required</span>
-  </>
-)
-
 /** Nothing is chosen at first; submitting holds the answers to the API's own rule, and says so in its words. */
 const ResolveDraft = z.object({ verdict: HitVerdict.optional(), note: z.string() })
 type ResolveDraft = z.infer<typeof ResolveDraft>
@@ -169,7 +163,7 @@ function ResolveForm({ formId, onResolve }: ResolveFormProps) {
       <form.Form id={formId} className="flex flex-col gap-3">
         <form.AppField name="verdict">{() => <VerdictField />}</form.AppField>
         <form.AppField name="note">
-          {(field) => <field.TextareaField label={NOTE_LABEL} className="min-h-16" />}
+          {(field) => <field.TextareaField label="Note" needed="required" className="min-h-16" />}
         </form.AppField>
       </form.Form>
     </form.AppForm>

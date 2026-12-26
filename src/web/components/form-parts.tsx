@@ -25,16 +25,24 @@ export function FormTextField(props: FormTextFieldProps) {
   return <TextField {...props} {...field} onChange={(event) => field.onChange(event.target.value)} />
 }
 
-type FormTextareaFieldProps = { label: ReactNode; help?: string; className?: string }
+type FormTextareaFieldProps = {
+  label: string
+  /** Said after the label, in muted text: "Note · required". */
+  needed?: 'required' | 'optional'
+  help?: string
+  className?: string
+}
 
 /** A few lines of free text bound to its form field, with its help and the error zod found in it. */
-export function FormTextareaField({ label, help, className }: FormTextareaFieldProps) {
+export function FormTextareaField({ label, needed, help, className }: FormTextareaFieldProps) {
   const { value, onChange, error } = useBoundField<string>()
   const id = useId()
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        {label} {needed && <span className="font-normal text-ink-muted">· {needed}</span>}
+      </FieldLabel>
       <Textarea
         id={id}
         value={value}
