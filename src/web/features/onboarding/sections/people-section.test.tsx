@@ -2,9 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
 import { Toaster } from '@/web/components/toaster'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
@@ -14,6 +15,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { PeopleSection } from './people-section'
 import { LAMBDA, MU } from '@/server/seeds/entity-ids'
+import { AMARA } from '@/server/seeds/person-ids'
 
 const server = setupServer(...handlers)
 
@@ -26,13 +28,20 @@ afterEach(() => {
 
 beforeEach(() => reset())
 
+/** The section as its route shows it: whoever its drawer is open for in the address, changed by the section. */
+function People({ application }: { application: Application }) {
+  const [person, setPerson] = useState<string>()
+
+  return <PeopleSection application={application} openPerson={person} onOpenPerson={setPerson} />
+}
+
 /** An application's People section, as seeded: Mu Trading's unless another is named. */
 async function openSection(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id })
   const view = renderApp(
     <>
-      <PeopleSection application={application} />
+      <People application={application} />
       <Toaster />
     </>,
   )
@@ -103,7 +112,7 @@ describe('People', () => {
     await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
-    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId: 'amara' } })
+    await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId: AMARA } })
     vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
 
     // Act

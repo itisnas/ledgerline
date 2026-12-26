@@ -18,11 +18,14 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterAll(() => server.close())
 beforeEach(() => reset())
 
+/** An address that opens nobody's drawer. */
+const NOBODY_OPEN = { openPerson: undefined, onOpenPerson: () => undefined }
+
 /** One of Kappa Logistics' sections: it is in review, so it can only be looked at. */
 async function openKappas(step: string, title: string) {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
-  const view = renderApp(<SectionPage application={application} step={step} />)
+  const view = renderApp(<SectionPage application={application} step={step} {...NOBODY_OPEN} />)
   await screen.findByRole('heading', { level: 1, name: title })
 
   return view
@@ -106,7 +109,7 @@ describe('A section of a rejected application', () => {
     const application = await apiClient.get(endpoints.application, undefined, { id: NU })
 
     // Act
-    renderApp(<SectionPage application={application} step="people" />)
+    renderApp(<SectionPage application={application} step="people" {...NOBODY_OPEN} />)
 
     // Assert
     expect(await screen.findByText(/Read only: this application was rejected\./)).toBeDefined()

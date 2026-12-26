@@ -6,11 +6,14 @@ import { CompanyDetailsSection } from './company-details-section'
 import { DocumentsSection } from './documents-section'
 import { EntityTypeSection } from './entity-type-section'
 import { IdentitySection } from './identity-section'
+import type { OpenPersonProps } from './open-person'
 import { PeopleSection } from './people-section'
 import { ReviewSection } from './review-section'
 
-/** Each section's page. */
-const PAGE: Record<SectionName, (props: { application: Application }) => ReactNode> = {
+type PageProps = OpenPersonProps & { application: Application }
+
+/** Each section's page; only People opens anyone. */
+const PAGE: Record<SectionName, (props: PageProps) => ReactNode> = {
   'Entity type': EntityTypeSection,
   'Company details': CompanyDetailsSection,
   'Business profile': BusinessProfileSection,
@@ -21,11 +24,11 @@ const PAGE: Record<SectionName, (props: { application: Application }) => ReactNo
 }
 
 /** The section at /onboarding/:appId/:step. */
-export function SectionPage({ application, step }: { application: Application; step: string }) {
+export function SectionPage({ step, ...page }: PageProps & { step: string }) {
   const section = sectionAt(step)
   if (!section) throw new Error(`No section is at “${step}”`)
 
   const Page = PAGE[section]
 
-  return <Page key={application.id} application={application} />
+  return <Page key={page.application.id} {...page} />
 }

@@ -18,7 +18,7 @@ export const WorkspaceSection = z.enum([
 export type WorkspaceSection = z.infer<typeof WorkspaceSection>
 
 export const WorkspaceSearch = z.object({
-  section: WorkspaceSection.optional(),
+  section: WorkspaceSection.optional().catch(undefined),
   /** The open side sheet: the section's evidence, or a screening hit's id. One the section doesn't have opens nothing. */
   sheet: z.string().optional().catch(undefined),
 })

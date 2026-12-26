@@ -759,3 +759,14 @@ Decided 21/12/26:
   than closing the sheet. The payment sheet follows the same rule.
 - **Each screening hit has its own sheet,** so a link can open any of them; the panel's one button still opens the first
   hit left to resolve, and takes focus when any of them closes.
+
+## Fix: the person drawer in the address
+
+- **The People section's drawer lives in the address,** as side sheets do: `?person=<id>` for someone on the
+  application, `?person=new` for "Add person". It replaces the address, so Back leaves the section. An id that isn't on
+  the application opens nothing, nor does any link once the application can't be changed.
+- **Only an id shows, never a name.** The seeded people on Andrew's applications had their first names as ids; they now
+  have random ones (`src/server/seeds/person-ids.ts`), like a person added in the app. Mock database version 30.
+- **Closing gives focus to the person's "More" button, or to "Add person",** also when a link opened the drawer.
+- **What is typed in the drawer isn't kept** by a reload or Back, as before: only who it is open for is in the address.
+- **A case's address with an unknown `section` opens its first section,** where it used to fail the page.

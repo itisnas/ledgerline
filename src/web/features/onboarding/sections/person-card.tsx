@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { apiClient } from '@/web/api/client'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
@@ -24,10 +24,18 @@ import {
 } from '@/web/components/dropdown-menu'
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
+import { PersonDrawer } from './person-drawer'
 import { usePeopleChange, useSendIdCheck } from './use-people'
 import { useToggle } from '@/web/lib/use-toggle'
 
-type PersonCardProps = { application: Application; person: ApplicationPerson; onEdit: () => void }
+type PersonCardProps = {
+  application: Application
+  person: ApplicationPerson
+  /** Whether their drawer is open. */
+  editing: boolean
+  onEdit: () => void
+  onClose: () => void
+}
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -112,7 +120,8 @@ function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps)
 }
 
 /** Edit, and Remove for anyone but you. */
-function PersonMenu({ application, person, onEdit }: PersonCardProps) {
+function PersonMenu({ application, person, editing, onEdit, onClose }: PersonCardProps) {
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const [removing, removeDialog] = useToggle()
   const name = personName(person)
 
@@ -120,6 +129,7 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
+          ref={menuButtonRef}
           aria-label={`More for ${name}`}
           className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
         >
@@ -138,14 +148,22 @@ function PersonMenu({ application, person, onEdit }: PersonCardProps) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {/* Always mounted, so once it has closed it can give focus back to the menu's button. */}
+      {/* Both always mounted, so once closed they can give focus back to the menu's button. */}
+      <PersonDrawer
+        application={application}
+        person={person}
+        open={editing}
+        onClose={onClose}
+        finalFocus={menuButtonRef}
+      />
       <RemoveDialog application={application} person={person} open={removing} onClose={removeDialog.off} />
     </>
   )
 }
 
 /** One person on the People section: who they are, their share and where their ID check is (canvas OnbS4People). */
-export function PersonCard({ application, person, onEdit }: PersonCardProps) {
+export function PersonCard(props: PersonCardProps) {
+  const { application, person } = props
   const name = personName(person)
   const nameId = useId()
 
@@ -180,7 +198,7 @@ export function PersonCard({ application, person, onEdit }: PersonCardProps) {
       </div>
       <div className="flex items-center justify-end gap-1">
         <CheckAction application={application} person={person} />
-        <PersonMenu application={application} person={person} onEdit={onEdit} />
+        <PersonMenu {...props} />
       </div>
     </article>
   )

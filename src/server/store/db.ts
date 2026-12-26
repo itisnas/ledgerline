@@ -32,7 +32,7 @@ import { anchoredToToday } from '../seeds/today'
 export const DB_KEY = 'ledgerline-db-v1'
 
 /** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
-export const DB_VERSION = 29
+export const DB_VERSION = 30
 
 export type StoredResponse = { status: number; body: unknown }
 
@@ -125,7 +125,8 @@ function readStored(): Db | null {
     // an account balance in one currency and no payments or trades, version 19 no accounts, payments or trades for
     // the entities other than Acme, version 20 names as entity ids, version 21 no virtual IBAN requests, version 22
     // no ledger, version 23 account numbers as account ids, version 24 SGD in Vendors where the canvas has SEK,
-    // version 28 Acme’s older currencies and trades, and no ledger for the other entities.
+    // version 28 Acme’s older currencies and trades, and no ledger for the other entities, version 29 first
+    // names as person ids.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null
