@@ -3,16 +3,20 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reset } from '@/server/store/db'
 import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
-import { DEMO_EMAIL } from '@/contract'
+import { DEMO_EMAIL, endpoints } from '@/contract'
+import { KAPPA, MU } from '@/server/seeds/entity-ids'
 import { submitMu } from '@/test/finish-mu'
+import { finishReview } from '@/test/finish-review'
 import { signInAs } from '@/test/session'
+import { startApp } from '@/test/start-app'
+import { apiClient } from '@/web/api/client'
 import type { EntityFilter } from './filters'
 import { GlobalDashboard } from './global-dashboard'
 
@@ -186,5 +190,80 @@ describe('Global dashboard', () => {
     // Assert
     expectCard('Live entities', '0', 'Including 0 sub-accounts')
     expect(within(card('Applications in progress')).getByText('0')).toBeDefined()
+  })
+})
+
+describe('Recent activity on the dashboard', () => {
+  const newestLine = async () =>
+    within(await screen.findByRole('list', { name: 'Recent activity' })).getAllByRole('listitem')[0].textContent
+
+  const approve = (id: string) =>
+    apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id } })
+
+  it('coming back to the dashboard shows what was just submitted, without a refresh', async () => {
+    // Arrange
+    startApp('/')
+    expect(await newestLine()).toContain('Payment PAY-10477 failed')
+    await userEvent.click(screen.getByRole('link', { name: 'Applications' }))
+    await screen.findByRole('heading', { level: 1, name: 'Applications' })
+    const leftAt = Date.now()
+    await submitMu()
+    // Submitting moved the clock on, to finish the ID checks. Back within the 30 seconds that other data counts as fresh.
+    vi.setSystemTime(leftAt + 10_000)
+
+    // Act
+    await userEvent.click(screen.getByRole('link', { name: 'Dashboard' }))
+
+    // Assert
+    expect(await screen.findByText('Mu Trading was submitted to compliance')).toBeDefined()
+  })
+
+  it('an approved entity goes live while the dashboard is open: the activity and the table both say so', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    await finishReview(KAPPA)
+    await approve(KAPPA)
+    await signInAs(DEMO_EMAIL.andrew)
+    renderApp(<Dashboard />)
+    expect(await newestLine()).toContain('Compliance approved Kappa Logistics')
+
+    // Act
+    vi.setSystemTime(Date.now() + 5000)
+
+    // Assert
+    expect(await screen.findByText('Kappa Logistics is live', undefined, { timeout: 3000 })).toBeDefined()
+    expect(within(screen.getByRole('row', { name: /Kappa Logistics/ })).getByText('Active')).toBeDefined()
+  })
+
+  it('of two approved entities, the first to go live shows without waiting for the second', async () => {
+    // Arrange: Kappa is approved four seconds after Mu, so it goes live four seconds later.
+    await submitMu()
+    await signInAs(DEMO_EMAIL.nadia)
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: MU } })
+    await finishReview(MU)
+    await finishReview(KAPPA)
+    const muApprovedAt = Date.now()
+    await approve(MU)
+    vi.setSystemTime(muApprovedAt + 4000)
+    await approve(KAPPA)
+    await signInAs(DEMO_EMAIL.andrew)
+    vi.setSystemTime(muApprovedAt + 2000)
+    renderApp(<Dashboard />)
+    expect(await newestLine()).toContain('Compliance approved Kappa Logistics')
+
+    // Act
+    vi.setSystemTime(muApprovedAt + 5100)
+
+    // Assert
+    expect(await screen.findByText('Mu Trading is live', undefined, { timeout: 3000 })).toBeDefined()
+    expect(screen.queryByText('Kappa Logistics is live')).toBeNull()
+  })
+
+  it('reads out a line that arrives while the dashboard is open', async () => {
+    // Act
+    renderApp(<Dashboard />)
+
+    // Assert
+    expect((await screen.findByRole('list', { name: 'Recent activity' })).getAttribute('aria-live')).toBe('polite')
   })
 })
