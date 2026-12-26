@@ -604,7 +604,7 @@ Decided 21/12/26:
   would add a history entry and Back would take two presses. On the canvas's Main board and the design-system page,
   under Buttons.
 - **404 and 403** make their empty state's title the page's h1 (`PanelEmpty`'s `heading`), with no change in look.
-- **Tests:** tab titles, the announcement (focus staying put) and the h1s in `routing.test.tsx`; the outage page's
+- **Tests:** tab titles, the announcement (focus staying put) and the h1s in `src/web/routing`; the outage page's
   title in the presenter journey, as it takes the retries' 7s to show; the checkbox, select and combobox rings and the
   skip link, in both themes, in `e2e/platform/focus.spec.ts`. Checked by hand in Chrome on the production build: in
   dark, one Tab reaches the skip link, Enter lands in the page and the next Tab is its first control ("New trade");
@@ -903,7 +903,7 @@ Decided 26/12/26:
   `pnpm lint` fails on any warning.
 - **`as const` and simple derived types stay** (`keyof typeof`, `Omit`, `Partial`, `ReturnType`; user decision). They
   hide no errors, and writing them out would list names such as the statuses twice.
-- **Values the canvas repeats are tokens** (`src/web/index.css`): `text-compact` (12.5px), `text-tag` (11.5px),
+- **Values the canvas repeats are tokens** (`src/web/styles/tokens.css`): `text-compact` (12.5px), `text-tag` (11.5px),
   `rounded-control` (7px), `rounded-bar` (3px) and `tracking-title` (−0.01em); 10px and 12px corners use `rounded-lg`
   and `rounded-card`. Grid columns, column widths, breakpoints, state selectors and one-off sizes stay as they are
   (user decision), as do values that repeat only within one pattern, such as the segmented control's 9px track and
@@ -936,7 +936,7 @@ Decided 26/12/26:
   window's menu button. A page's `main` needs `id="content"` and `tabIndex={-1}` to take it; the shell's, the signed-out
   pages' and the design system's have them.
 - **Not the outage page:** it replaces the root, and the hook with it. Its alert is still read out.
-- **Tests:** in `routing.test.tsx`, for a link, a menu item, a signed-out page, Back during a slow load, a first load and
+- **Tests:** in `src/web/routing`, for a link, a menu item, a signed-out page, Back during a slow load, a first load and
   a search-only change; #141's test covers the sidebar link. Checked in Chromium on the production build, by mouse and
   keyboard, at 1440px and with the sheet at 800px, and with slice 4.5's transfer dialog. Not checked with a screen
   reader.
@@ -951,6 +951,23 @@ Decided 26/12/26:
   `Can`.
 - **The header's actions work before the page arrives,** so New payment opened in that moment closes when the page
   draws, as the shell's tooltips already do.
+
+## Fix: readability
+
+- **One subject per file, one folder per screen.** Files that held several unrelated components are split, and a
+  feature's files are grouped by the screen or task they serve (`entity/transfer`, `compliance/decision`,
+  `onboarding/people`).
+- **Folders in a feature go one level deep,** because lint lets a feature's file import only from its own folder or one
+  above. So onboarding's sections are folders beside `sections/`, which keeps what they share (the frame, the form and
+  save hooks, the shared fields), not folders inside it. What several of a feature's folders use is at its top.
+- **What a reviewer does to a case is in `server/cases`,** since handler files can't import each other: `case-file` finds,
+  stores and answers with a case, `review` and `decision` change it. `handlers/compliance.ts` holds only the routes.
+- **Styles are one file per area** (`src/web/styles`), imported by `index.css`.
+- **Tests split with the code they cover.** A helper that several test files use is in `src/test`, where lint's
+  components-only rule is off: it serves fast refresh, which tests don't use.
+- **Two routing tests wait for the page before they click.** They took a link from the starting shell, which is replaced
+  as the page loads, and passed only because an earlier test in the same file had loaded that page.
+- **Pure move:** no behaviour changed. The same 1,279 tests pass, and the built CSS rules and `openapi.json` say the same.
 
 ## Database versions
 

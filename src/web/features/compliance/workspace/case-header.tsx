@@ -13,7 +13,7 @@ import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
 import { changesIn } from './field-rows'
-import { CLIENT_SECTIONS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from './review-sections'
+import { CLIENT_SECTIONS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from '../review-sections'
 
 function InQueue({ days }: { days: number }) {
   const over = ageTone(days) === 'danger'

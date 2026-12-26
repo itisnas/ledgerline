@@ -1,0 +1,110 @@
+/* The Compliance console’s review workspace. */
+@layer components {
+  /* Where a workspace section stands, at the end of its nav row (canvas CmpWorkspace, the sections list). */
+  .section-state {
+    @apply ms-auto text-tag font-medium;
+  }
+
+  /* What the client will see, drawn as a dashed sheet of paper inside the console (canvas `.preview`). */
+  .client-preview {
+    @apply flex flex-col gap-2.5 rounded-lg border border-dashed border-control bg-paper p-3.5;
+  }
+
+  /* One of the review workspace's sections in its nav (canvas CmpWorkspace `.sitem`): the open one in the primary tint. */
+  .review-nav-item {
+    @apply flex h-8.5 items-center gap-2.25 rounded-lg px-2.5 text-table font-medium text-ink-muted outline-primary-text hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-primary-tint aria-[current=page]:text-primary-text aria-disabled:hover:bg-transparent aria-disabled:hover:text-ink-muted;
+  }
+
+  /* A group's name in the workspace's nav, e.g. "Client’s sections" (canvas `.grp`). */
+  .review-nav-group {
+    @apply px-2.5 pt-3 pb-1 text-tag font-medium text-ink-muted;
+  }
+
+  /* An evidence list's heading, e.g. "1 difference" (canvas `.ev-sec`). */
+  .evidence-heading {
+    @apply m-0 text-tag font-medium text-ink-muted;
+  }
+
+  /* A field the reviewer checks (canvas `.frow`): label, value, Verify or Flag, and a flag's message below. */
+  .field-row {
+    @apply grid grid-cols-[200px_minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2.5 border-b border-line px-5 py-3.5 last:border-b-0;
+  }
+
+  /* A screening result: what was found, then its badge (canvas `.frow` in CmpScreening). */
+  .screening-row {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 border-b border-line px-5 py-3.5 last:border-b-0;
+  }
+
+  .field-row-flagged {
+    @apply bg-danger-bg;
+  }
+
+  /* A field the client changed when they resubmitted (canvas `.frow.changed`). */
+  .field-row-changed {
+    @apply bg-info-bg;
+  }
+
+  /* What a flag asks of the client, under its field; tinted with the row's tone. */
+  .field-message {
+    @apply col-span-2 col-start-2 rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-2 text-compact leading-4.5;
+  }
+
+  /*
+   * Verify or Flag: the design system's segmented control (`.seg`). The chosen one is raised with its icon in its
+   * tone; the status shows in the icon and the row tint, never a solid fill.
+   */
+  .check-track {
+    @apply inline-flex shrink-0 gap-0.5 rounded-[9px] bg-neutral-bg p-0.5 in-[.field-row-changed]:bg-info/12 in-[.field-row-flagged]:bg-danger/12;
+  }
+
+  /* On a row's tint, muted text is --neutral: --ink-muted falls under 4.5:1 there. */
+  .check-option {
+    @apply inline-flex h-6.5 items-center gap-1.5 rounded-control px-2.5 text-compact font-medium text-ink-muted outline-primary-text in-[.field-row-changed]:text-neutral in-[.field-row-flagged]:text-neutral not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+  }
+
+  .check-verify {
+    @apply aria-pressed:[&>svg]:text-success;
+  }
+
+  .check-flag {
+    @apply aria-pressed:[&>svg]:text-danger;
+  }
+
+  /* A difference between the application and the register (canvas `.diff`). */
+  .evidence-diff {
+    @apply flex flex-col gap-1.5 rounded-lg bg-danger-bg px-3.5 py-3;
+  }
+
+  /* A matching answer in the evidence, under its check (canvas `.same`). */
+  .evidence-match {
+    @apply grid grid-cols-[14px_120px_minmax(0,1fr)] items-center gap-2.5 border-b border-line py-2 text-table last:border-b-0;
+  }
+
+  /* The workspace's two columns (canvas `.ws`). With the sidebar a floating rail they clear it, and the case column
+     gets its start edge, while the decision bar below still spans the panel. */
+  .review-grid {
+    @apply grid flex-1 grid-cols-[288px_minmax(0,1fr)];
+  }
+
+  .review-case-column {
+    @apply flex min-w-0 flex-col border-e border-line bg-surface;
+  }
+
+  [data-sidebar='rail'] .review-grid {
+    @apply ps-23;
+  }
+
+  [data-sidebar='rail'] .review-case-column {
+    @apply border-s border-line;
+  }
+
+  /* The workspace's decision bar (canvas `.dbar`), raised and stuck to the bottom of the page. */
+  .decision-bar {
+    @apply sticky bottom-0 z-4 flex items-center gap-2 border-t border-line bg-raised px-6 py-3;
+  }
+
+  /* A link in a popover's list: icon, two lines, then when (canvas CmpBell). */
+  .notification-row {
+    @apply flex items-center gap-2.5 px-4 py-2 outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2;
+  }
+}

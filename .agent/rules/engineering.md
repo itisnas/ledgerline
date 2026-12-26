@@ -23,8 +23,8 @@ Mandatory for any behaviour change.
 - E2E (Playwright) is for what only a real browser shows. `e2e/journeys/` holds the demo journeys,
   `e2e/layout/` layout shift, skeletons and geometry (light theme only), and `e2e/platform/` the
   production build, theme paint and offline. Everything else is an RTL or server test; route-level
-  behaviour (redirects, 403/404, breadcrumbs) goes in `src/web/routing.test.tsx`. A slice adds an
-  e2e test only when it adds a step to a journey or something only a browser can show, and a new
+  behaviour (redirects, 403/404, breadcrumbs) goes in `src/web/routing/`, files named for the visitor and the subject.
+  A slice adds an e2e test only when it adds a step to a journey or something only a browser can show, and a new
   page's no-shift check is one row in `e2e/layout/no-shift.spec.ts`.
 
 ## Engineering
@@ -130,5 +130,5 @@ The code is written for humans to read and follow.
 - Simple logic: early returns over nested branches, lookup tables over long switch or ternary
   chains, no clever one-liners.
 - Long Tailwind class lists that encode a design rule (the active nav tab, the status banner)
-  get a name in `@layer components` in `src/web/index.css`.
+  get a name in `@layer components`, in its area's file in `src/web/styles`.
 - Comments say why, never what.

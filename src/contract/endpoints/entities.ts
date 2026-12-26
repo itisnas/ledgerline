@@ -1,0 +1,91 @@
+import { z } from 'zod'
+import {
+  AccountListing,
+  InternalTransfer,
+  RequestVirtualIban,
+  SubAccount,
+  Transaction,
+  VirtualIbanRequest,
+} from '../accounts.ts'
+import type { AnyEndpoint } from '../endpoint.ts'
+import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
+import { Payment } from '../payments.ts'
+import { RECENT_ACTIVITY } from '../shared.ts'
+import { Trade } from '../trades.ts'
+
+/** The user’s entities, and each one’s accounts and money. */
+export const entityEndpoints = {
+  entities: {
+    method: 'GET',
+    path: '/entities',
+    summary: 'Every entity the signed-in user can see, in the dashboard’s order.',
+    response: z.array(Entity),
+  } satisfies AnyEndpoint,
+  entityAccounts: {
+    method: 'GET',
+    path: '/entities/:id/accounts',
+    summary: 'A live entity’s bank accounts; none until it goes live. 404 for an entity the user can’t see.',
+    response: z.array(AccountListing),
+  } satisfies AnyEndpoint,
+  entitySummary: {
+    method: 'GET',
+    path: '/entities/:id/summary',
+    summary:
+      'How many accounts a live entity has, so its account frames are drawn from the first frame. Critical data: fast. 404 for an entity the user can’t see.',
+    response: EntitySummary,
+  } satisfies AnyEndpoint,
+  entityPayments: {
+    method: 'GET',
+    path: '/entities/:id/payments',
+    summary:
+      'A live entity’s payments, the last updated first; a bulk batch is one of them. 404 for an entity the user can’t see.',
+    response: z.array(Payment),
+  } satisfies AnyEndpoint,
+  entityTrades: {
+    method: 'GET',
+    path: '/entities/:id/trades',
+    summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
+    response: z.array(Trade),
+  } satisfies AnyEndpoint,
+  entityTransactions: {
+    method: 'GET',
+    path: '/entities/:id/transactions',
+    summary: 'Every ledger line across the entity’s accounts, the latest first.',
+    response: z.array(Transaction),
+  } satisfies AnyEndpoint,
+  virtualIbanRequests: {
+    method: 'GET',
+    path: '/entities/:id/virtual-iban-requests',
+    summary: 'The entity’s virtual IBAN requests still with compliance, oldest first.',
+    response: z.array(VirtualIbanRequest),
+  } satisfies AnyEndpoint,
+  requestVirtualIban: {
+    method: 'POST',
+    path: '/entities/:id/virtual-iban-requests',
+    summary:
+      'Ask for a new account with its own IBAN; it waits as Pending for compliance. 403 unless an Administrator of an active entity.',
+    body: RequestVirtualIban,
+    response: VirtualIbanRequest,
+  } satisfies AnyEndpoint,
+  internalTransfer: {
+    method: 'POST',
+    path: '/internal-transfers',
+    summary:
+      'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. 403 unless the user may make payments on both sides; 404 for an account the user can’t see; 422 for the same account twice, unrelated entities, a currency the sender doesn’t hold or more than it has available.',
+    body: InternalTransfer,
+    response: Transaction,
+  } satisfies AnyEndpoint,
+  entitySubAccounts: {
+    method: 'GET',
+    path: '/entities/:id/sub-accounts',
+    summary:
+      'A parent entity’s sub-accounts, in the order they opened; none for any other. 404 for an entity the user can’t see.',
+    response: z.array(SubAccount),
+  } satisfies AnyEndpoint,
+  activity: {
+    method: 'GET',
+    path: '/activity',
+    summary: `The ${RECENT_ACTIVITY} newest events across the user’s entities.`,
+    response: z.array(ActivityEvent),
+  } satisfies AnyEndpoint,
+}

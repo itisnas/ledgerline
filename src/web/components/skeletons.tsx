@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/web/lib/utils'
-import { Skeleton } from './panel'
+import { Skeleton } from './skeleton'
 
 type LineSize = 'caption' | 'table' | 'body' | 'title' | 'section' | 'page'
 

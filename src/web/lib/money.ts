@@ -1,7 +1,7 @@
 import type { Currency } from '@/contract'
 import { decimalsOf } from '@/domain/banking/balances'
 
-/** The class that draws a currency's flag (src/web/index.css). */
+/** The class that draws a currency's flag (src/web/styles/flags.css). */
 export const currencyFlag = (currency: Currency) => `flag-${currency.toLowerCase()}`
 
 const MINUS = '\u2212'

@@ -14,7 +14,7 @@ import {
   Transaction,
   VirtualIbanRequest,
 } from '@/contract'
-import { ReviewRecord } from '@/domain/compliance/queue'
+import { ReviewRecord } from '@/domain/compliance/review-record'
 import { SignUpDetails } from '@/domain/account/accounts'
 import { TrackedPerson } from '@/domain/onboarding/id-checks'
 import { TrackedIdentity } from '@/domain/onboarding/identity'

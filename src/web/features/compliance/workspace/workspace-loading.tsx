@@ -1,7 +1,7 @@
-import { Skeleton } from '@/web/components/panel'
+import { Skeleton } from '@/web/components/skeleton'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
 import { times } from '@/web/lib/utils'
-import { CLIENT_SECTIONS, REVIEW_TOOLS } from './review-sections'
+import { CLIENT_SECTIONS, REVIEW_TOOLS } from '../review-sections'
 
 /** The case's name, reference, badges and its assignee, queue time and submission, at their sizes. */
 function CaseSummarySkeleton() {

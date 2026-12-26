@@ -1,9 +1,9 @@
 import { createFileRoute, getRouteApi, linkOptions } from '@tanstack/react-router'
 import { z } from 'zod'
 import { entityAccountsQuery } from '@/web/api/entities'
-import { AccountDetail } from '@/web/features/entity/account-detail'
+import { AccountDetail } from '@/web/features/entity/account-detail/account-detail'
 import { accountOf, transactionsQuery } from '@/web/features/entity/api'
-import { DEFAULT_DETAILS, DetailsTab } from '@/web/features/entity/details-tab'
+import { DEFAULT_DETAILS, DetailsTab } from '@/web/features/entity/account-detail/details-tab'
 import type { PageMeta } from '@/web/features/shell/route-meta'
 
 const routeApi = getRouteApi('/entities/$entityId/accounts/$accountId')

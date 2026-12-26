@@ -1,7 +1,7 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { childrenOf, entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
 import { paymentsQuery, subAccountsQuery, tradesQuery } from '@/web/features/entity/api'
-import { DashboardLoading, EntityDashboard } from '@/web/features/entity/entity-dashboard'
+import { DashboardLoading, EntityDashboard } from '@/web/features/entity/overview/entity-dashboard'
 
 const routeApi = getRouteApi('/entities/$entityId/')
 

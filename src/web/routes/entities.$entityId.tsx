@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi, notFound, Outlet } from '@tanstack/react-router'
 import { EntityAccess } from '@/web/components/access'
-import { AppShell, StartingShell } from '@/web/features/shell/app-shell'
+import { AppShell } from '@/web/features/shell/app-shell'
+import { StartingShell } from '@/web/features/shell/starting-shell'
 import { onlyFor } from '@/web/features/shell/only-for'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, summaryQuery } from '@/web/api/entities'

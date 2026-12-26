@@ -1,0 +1,116 @@
+/* The frame round every page: sidebar, top bar, status banner. */
+@layer components {
+  /* The first Tab stop: hidden until focused, then over the sidebar's top start corner. */
+  .skip-link {
+    @apply fixed start-3 top-3 z-50 not-focus-visible:sr-only;
+  }
+
+  /*
+   * The inset shell (canvas App shell): the sidebar sits on the frame, and the page is a panel inset 8px from its
+   * edges. The panel scrolls, so its top bar and action bar stick inside its rounded edges.
+   */
+  .app-frame {
+    @apply flex h-dvh bg-frame p-2;
+  }
+
+  .app-panel {
+    @apply relative flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl border border-line bg-paper shadow-[0_1px_3px_rgb(21_23_28/0.06)];
+  }
+
+  /* The entity's initial on its tile, drawn from `data-initial`: decoration, so not the card's label text. */
+  .entity-tile {
+    @apply grid shrink-0 place-items-center rounded-lg bg-primary-tint text-body font-semibold text-primary-text before:content-[attr(data-initial)];
+  }
+
+  .sidebar {
+    @apply flex h-full w-60 shrink-0 flex-col gap-4 px-3 pt-4 pb-3;
+  }
+
+  /* Collapsed on a large screen: a raised card floating on the start edge, centred down the window.
+     Above the top bar, and it scrolls on a window too short for it. */
+  .sidebar-rail {
+    @apply fixed inset-s-4 top-1/2 z-30 flex max-h-[calc(100dvh-2rem)] w-13 overflow-y-auto -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-line bg-raised px-1.5 py-2 shadow-sheet;
+  }
+
+  /*
+   * The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast.
+   */
+  .compliance-tag {
+    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass bg-brass-tint ps-1.5 pe-1.75 text-tag leading-none font-medium whitespace-nowrap text-warning;
+  }
+
+  /* "Internal · Ledgerline staff only", before the console's breadcrumb. */
+  .internal-pill {
+    @apply inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium whitespace-nowrap text-paper;
+  }
+
+  /* The sidebar's entity card, and its placeholder while the entity loads: one box, so nothing moves. */
+  .entity-card {
+    @apply flex w-full items-center gap-2.5 rounded-lg border border-line bg-surface px-2 py-1.75;
+  }
+
+  .nav-item {
+    @apply relative flex h-8.5 items-center gap-2.25 rounded-lg px-2.5 text-table font-medium whitespace-nowrap text-ink-muted hover:bg-paper hover:text-ink;
+  }
+
+  .nav-item svg {
+    @apply size-4.5 shrink-0;
+  }
+
+  /* Expanded sidebar: the active item is a raised pill on the frame. */
+  .nav-item-tab:is([data-status='active'], [aria-current='page']) {
+    @apply border border-line bg-surface text-ink shadow-card;
+  }
+
+  .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
+    @apply text-primary-text;
+  }
+
+  /* Floating rail: 38px icons; the active one takes the primary tint. */
+  .nav-item-rail {
+    @apply size-9.5 justify-center px-0;
+  }
+
+  .nav-item-rail:is([data-status='active'], [aria-current='page']) {
+    @apply bg-primary-tint text-primary-text;
+  }
+
+  /* The console's active item: brass marks it as the staff tool (canvas .sb.inset.cmp). */
+  .sidebar-console .nav-item-tab:is([data-status='active'], [aria-current='page']) svg {
+    @apply text-warning;
+  }
+
+  .sidebar-console .nav-item-rail:is([data-status='active'], [aria-current='page']) {
+    @apply bg-brass-tint text-warning;
+  }
+
+  .status-banner {
+    --banner-tone: var(--neutral);
+    @apply flex min-h-11 items-center gap-3 px-6 py-2 text-table text-ink shadow-[0_6px_16px_rgb(21_23_28/0.08)];
+  }
+
+  .status-banner-warning {
+    --banner-tone: var(--warning);
+    @apply bg-warning-bg;
+  }
+
+  .status-banner-danger {
+    --banner-tone: var(--danger);
+    @apply bg-danger-bg;
+  }
+
+  /* The dashed "Demo" pill: presenter tools, visibly not part of the product. */
+  .demo-pill {
+    @apply inline-flex items-center rounded-full border border-dashed border-control font-medium text-ink-muted hover:text-ink;
+  }
+
+  /* The top bar's Demo button, and its place while the app starts: one size, so nothing moves. */
+  .demo-trigger {
+    @apply h-8 px-3 text-compact;
+  }
+
+  /* A row in the entity switcher: the board's menu item, paper on hover and for the current entity. */
+  .switcher-item {
+    @apply flex min-h-8 items-center gap-2.5 rounded-control px-2.5 text-table text-ink outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-paper;
+  }
+}

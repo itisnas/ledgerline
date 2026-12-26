@@ -1,2 +1,2 @@
 /** What other features use from entity: they import it from here, never its files. */
-export { AccountCardContent, AccountCardSkeleton } from './accounts-section'
+export { AccountCardContent, AccountCardSkeleton } from './account-card'

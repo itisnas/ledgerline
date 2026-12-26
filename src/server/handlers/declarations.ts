@@ -9,7 +9,7 @@ import {
   submitted,
 } from '@/domain/onboarding/applications'
 import { resubmittedEvent, submittedEvent } from '@/domain/compliance/audit'
-import { changesSinceReview } from '@/domain/compliance/queue'
+import { changesSinceReview } from '@/domain/compliance/review-record'
 import { withEditable } from '../guards'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'

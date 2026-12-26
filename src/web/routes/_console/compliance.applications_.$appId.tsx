@@ -1,7 +1,7 @@
 import { createFileRoute, getRouteApi, linkOptions } from '@tanstack/react-router'
 import { notFoundOn404 } from '@/web/api/not-found'
 import { caseQuery } from '@/web/features/compliance/api'
-import { WorkspaceSearch } from '@/web/features/compliance/workspace/review-sections'
+import { WorkspaceSearch } from '@/web/features/compliance/review-sections'
 import { WorkspaceLoading } from '@/web/features/compliance/workspace/workspace-loading'
 import { WorkspacePage } from '@/web/features/compliance/workspace/workspace-page'
 import type { PageMeta } from '@/web/features/shell/route-meta'

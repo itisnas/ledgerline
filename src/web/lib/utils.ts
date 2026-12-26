@@ -1,6 +1,6 @@
 import { createCn } from 'cn/config'
 
-// Teach the class merger our theme names (src/web/index.css @theme), or it reads
+// Teach the class merger our theme names (src/web/styles/tokens.css @theme), or it reads
 // `text-table` as a colour and drops a real colour such as `text-on-primary`.
 export const cn = createCn({
   extend: {

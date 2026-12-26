@@ -2,7 +2,7 @@ import { createFileRoute, getRouteApi, linkOptions, notFound } from '@tanstack/r
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { applicationQuery } from '@/web/features/onboarding/api'
 import { sectionAt } from '@/web/features/onboarding/section-list'
-import { SectionSearch } from '@/web/features/onboarding/sections/open-person'
+import { SectionSearch } from '@/web/features/onboarding/people/open-person'
 import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-frame'
 import { SectionPage } from '@/web/features/onboarding/sections/section-page'
 import { notFoundOn404 } from '@/web/api/not-found'
