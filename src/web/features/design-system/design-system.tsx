@@ -41,7 +41,7 @@ export function DesignSystemPage() {
   return (
     // `key` re-reads the computed token values when the theme flips. Zoomed in, the page scrolls sideways rather than
     // squash its rows of states: 1000px is the app's narrowest window, 1024px, less room for a scrollbar.
-    <main key={theme} className="flex min-w-250 flex-col gap-12 p-12">
+    <main key={theme} id="content" tabIndex={-1} className="flex min-w-250 flex-col gap-12 p-12 outline-none">
       <PageHeader themeName={themeName} />
       <LogoSection />
       <ColourSection themeName={themeName} />
