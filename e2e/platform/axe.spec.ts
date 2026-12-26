@@ -36,6 +36,10 @@ type AxePage = { path: string; loaded: (page: Page) => Locator }
 
 const CLIENT_PAGES: AxePage[] = [
   { path: `/entities/${ACME}`, loaded: (page) => page.getByRole('list', { name: 'Recent trades' }) },
+  {
+    path: `/entities/${MU}`,
+    loaded: (page) => page.getByRole('progressbar', { name: 'Application progress' }),
+  },
   { path: `/entities/${ACME}/accounts`, loaded: (page) => page.getByRole('article', { name: 'Clients' }) },
   {
     path: `/entities/${ACME}/accounts/${VENDORS}`,

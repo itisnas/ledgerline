@@ -5,7 +5,7 @@ import { useId, type ReactNode } from 'react'
 import type { Entity } from '@/contract'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { includesText } from '@/domain/includes-text'
-import { awaitingOf, childrenOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
+import { awaitingOf, bankingLink, childrenOf, entitiesQuery, onboardingPercent } from '@/web/api/entities'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
@@ -96,7 +96,7 @@ type EntityLinkProps = { entity: Entity; group: Group; childCount: number; onCho
 function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
   return (
     <Link
-      {...entityLink(entity)}
+      {...bankingLink(entity)}
       onClick={onChoose}
       activeOptions={{ exact: true, includeSearch: false }}
       className={cn('switcher-item group', entity.parentId && 'ps-8.5')}

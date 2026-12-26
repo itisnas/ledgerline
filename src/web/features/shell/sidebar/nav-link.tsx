@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { Lock } from 'lucide-react'
 import { CountBadge } from '@/web/components/badges'
 import { cn } from '@/web/lib/utils'
 import type { NavItem, Trail } from '../nav-items'
@@ -24,6 +25,12 @@ export function NavLink({ item, rail, trail, onNavigate }: NavLinkProps) {
         <Icon aria-hidden="true" strokeWidth={1.75} />
         {!rail && <span>{item.label}</span>}
         {item.count ? <CountBadge count={item.count} className={countClass} /> : null}
+        {item.locked && !rail && (
+          <>
+            {' '}
+            <Lock role="img" aria-label="Locked in preview" className="ms-auto size-3 opacity-70" />
+          </>
+        )}
       </Link>
     </RailTip>
   )

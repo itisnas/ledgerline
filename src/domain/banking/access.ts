@@ -1,5 +1,5 @@
 import type { EntityStatus, Role } from '@/contract'
-import { isApplication } from '@/domain/onboarding/applications'
+import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
 export const VIEW_BANKING = 'banking:read'
@@ -22,8 +22,8 @@ export type Permission =
   | typeof REQUEST_SUB_ACCOUNTS
   | typeof REQUEST_IBANS
 
-/** What access asks of an entity: the user's role in it, and whether it's still active. */
-export type Membership = { role: Role; status: EntityStatus }
+/** What access asks of an entity: its name, the user's role in it, and whether it's still active. */
+export type Membership = { name: string; role: Role; status: EntityStatus }
 
 /** Allowed; or still in view but disabled, saying why; or not shown at all. */
 export type Access = { kind: 'allowed' } | { kind: 'disabled'; reason: string } | { kind: 'hidden'; reason: string }
@@ -48,7 +48,7 @@ const RULES: Record<Permission, Rule> = {
 }
 
 /** An inactive entity keeps its history, read-only, with every action hidden (spec: inactive entities). */
-export const isInactive = (membership: Membership) => membership.status === 'Inactive'
+export const isInactive = (membership: { status: EntityStatus }) => membership.status === 'Inactive'
 
 /** Whether the role may, inactive or not: for rules that ask about a role, not an entity. */
 export const roleMay = (role: Role, permission: Permission) => RULES[permission].roles.includes(role)
@@ -57,7 +57,10 @@ export const roleMay = (role: Role, permission: Permission) => RULES[permission]
 export function access(membership: Membership, permission: Permission): Access {
   const { doing, changes } = RULES[permission]
   if (changes && isInactive(membership)) return { kind: 'hidden', reason: 'This entity is no longer active.' }
-  // Before it goes live, an application's banking is a preview: nothing in it can change (spec: preview mode).
+  // Before it goes live an entity's banking is a preview: every action in view, none of them possible (spec: preview mode).
+  if (permission !== VIEW_BANKING && isInPreview(membership)) {
+    return { kind: 'disabled', reason: `Available once ${membership.name} is live` }
+  }
   if (changes && isApplication(membership)) return { kind: 'hidden', reason: 'This entity isn’t live yet.' }
 
   if (roleMay(membership.role, permission)) return { kind: 'allowed' }

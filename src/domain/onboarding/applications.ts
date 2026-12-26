@@ -4,7 +4,6 @@ import {
   SectionName,
   type Application,
   type ApplicationSection,
-  type ApplicationStatus,
   type Entity,
   type SectionStatus,
 } from '@/contract'
@@ -19,6 +18,10 @@ import { NO_IDENTITY } from './identity'
 export const isApplication = (entity: { status: EntityStatus }) =>
   entity.status !== 'Active' && entity.status !== 'Inactive'
 
+/** Whether its banking screens open as a preview: in onboarding, and neither approved nor rejected. */
+export const isInPreview = (entity: { status: EntityStatus }) =>
+  isApplication(entity) && entity.status !== 'Approved' && entity.status !== 'Rejected'
+
 /** Still with the client or compliance: not yet approved or rejected. */
 export type OpenStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed'
 export type OpenApplication = Application & { status: OpenStatus }
@@ -30,23 +33,25 @@ export const sectionsComplete = (application: Application) =>
 export const sectionsPercent = (complete: number) => Math.round((complete / APPLICATION_SECTIONS) * 100)
 
 export function isOpen(application: Application): application is OpenApplication {
-  return application.status !== 'Approved' && application.status !== 'Rejected'
+  return isInPreview(application)
 }
 
 /**
  * Whether the client can change its answers: until it submits, and again when compliance sends something back. Every
  * status is listed, so a new one needs a decision here.
  */
-const EDITABLE: Record<ApplicationStatus, boolean> = {
+const EDITABLE: Record<EntityStatus, boolean> = {
   Draft: true,
   Submitted: false,
   'In review': false,
   'More information needed': true,
   Approved: false,
   Rejected: false,
+  Active: false,
+  Inactive: false,
 }
 
-export const isEditable = (application: Application) => EDITABLE[application.status]
+export const isEditable = ({ status }: { status: EntityStatus }) => EDITABLE[status]
 
 /** The sections not yet complete, in order. Submitting waits for none to be left. */
 export const sectionsLeft = (application: Application) =>

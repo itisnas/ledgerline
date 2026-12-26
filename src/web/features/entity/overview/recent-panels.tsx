@@ -1,5 +1,5 @@
 import type { Entity } from '@/contract'
-import { RecentCard } from './recent-card'
+import { RecentCard, RecentGrid } from './recent-card'
 import { RecentPaymentsList } from './recent-payments'
 import { RecentTradesList } from './recent-trades'
 
@@ -15,8 +15,7 @@ type RecentPanelsProps = {
 /** Recent payments and recent trades, side by side, each streaming in on its own (canvas EntityDash). */
 export function RecentPanels({ entityId, entity, loading = false }: RecentPanelsProps) {
   return (
-    // One above the other under 1280px, where side by side a row's payee and its "Last updated" line no longer fit.
-    <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
+    <RecentGrid>
       <RecentCard
         title="Recent payments"
         id="recent-payments"
@@ -35,6 +34,6 @@ export function RecentPanels({ entityId, entity, loading = false }: RecentPanels
       >
         {entity && <RecentTradesList entity={entity} />}
       </RecentCard>
-    </div>
+    </RecentGrid>
   )
 }

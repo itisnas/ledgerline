@@ -1,5 +1,6 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { buttonVariants } from '@/web/components/button-variants'
 import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
@@ -9,10 +10,10 @@ import { times } from '@/web/lib/utils'
 export const RECENT = 5
 
 /** A recent row while it loads: the icon, two lines, the badge and the amount, at the row's own size. */
-function RecentSkeleton() {
+function RecentSkeleton({ rows }: { rows: number }) {
   return (
     <div aria-hidden="true">
-      {times(RECENT).map((row) => (
+      {times(rows).map((row) => (
         <div key={row} className="recent-row">
           <Skeleton className="size-8 rounded-full" />
           <div className="flex flex-1 flex-col gap-1.5">
@@ -27,6 +28,11 @@ function RecentSkeleton() {
   )
 }
 
+/** The two recent cards: one above the other under 1280px, where a row's payee and "Last updated" no longer fit. */
+export function RecentGrid({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">{children}</div>
+}
+
 type RecentCardProps = {
   title: string
   /** The heading's id, which names the card. */
@@ -34,10 +40,12 @@ type RecentCardProps = {
   viewAll: '/entities/$entityId/payments' | '/entities/$entityId/trades'
   entityId: string
   loading: boolean
-  children: React.ReactNode
+  /** How many rows its skeleton holds. */
+  rows?: number
+  children: ReactNode
 }
 
-export function RecentCard({ title, id, viewAll, entityId, loading, children }: RecentCardProps) {
+export function RecentCard({ title, id, viewAll, entityId, loading, rows = RECENT, children }: RecentCardProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (
@@ -54,7 +62,7 @@ export function RecentCard({ title, id, viewAll, entityId, loading, children }: 
         </div>
       }
       loading={loading}
-      skeleton={<RecentSkeleton />}
+      skeleton={<RecentSkeleton rows={rows} />}
       what={title.toLowerCase()}
       onRetry={reset}
     >

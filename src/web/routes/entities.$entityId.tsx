@@ -2,10 +2,12 @@ import { createFileRoute, getRouteApi, notFound, Outlet } from '@tanstack/react-
 import { EntityAccess } from '@/web/components/access'
 import { AppShell } from '@/web/features/shell/app-shell'
 import { StartingShell } from '@/web/features/shell/starting-shell'
+import { LivePreviewBanner } from '@/web/features/shell/preview-banner'
 import { onlyFor } from '@/web/features/shell/only-for'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, summaryQuery } from '@/web/api/entities'
-import { isApplication } from '@/domain/onboarding/applications'
+import { previewQuery } from '@/web/features/entity/api'
+import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
 const routeApi = getRouteApi('/entities/$entityId')
 
@@ -14,6 +16,7 @@ function EntityLayout() {
 
   return (
     <AppShell entity={entity}>
+      <LivePreviewBanner entityId={entity.id} />
       <EntityAccess entityId={entity.id}>
         <Outlet />
       </EntityAccess>
@@ -29,8 +32,14 @@ export const Route = createFileRoute('/entities/$entityId')({
     void context.queryClient.prefetchQuery(summaryQuery(params.entityId))
     const entities = await context.queryClient.ensureQueryData(entitiesQuery())
     const entity = entities.find((e) => e.id === params.entityId)
-    // Applications have no banking pages until they go live (their preview arrives in slice 4.6).
-    if (!entity || isApplication(entity)) throw notFound()
+    if (!entity) throw notFound()
+    if (isInPreview(entity)) {
+      await context.queryClient.ensureQueryData(previewQuery(entity.id))
+
+      return entity
+    }
+    // Rejected, or approved but not live yet: no banking pages, and no preview of them either.
+    if (isApplication(entity)) throw notFound()
 
     // Critical data (spec): the counts behind its banners and badges, so they're right in the first frame.
     await context.queryClient.ensureQueryData(summaryQuery(entity.id))

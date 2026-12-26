@@ -1,6 +1,6 @@
-import type { Account } from '@/contract'
+import type { Account, SampleAccount } from '@/contract'
 import { Panel } from '@/web/components/panel'
-import { AccountCardContent, AccountCardSkeleton } from '@/web/features/entity'
+import { AccountCardContent, AccountCardSkeleton, SampleAccountCard } from '@/web/features/entity'
 import { Section } from './shared'
 
 /**
@@ -16,12 +16,19 @@ const ACCOUNTS: Account[] = [
   { id: 'acc_8gvot3i0', entityId: 'ent_3r9od99d', name: 'Safeguarding', iban: 'GB90 LDGR 4012 3456 7952 32', beneficiary: 'EPSILON SYSTEMS LTD', currency: 'GBP', balances: [{ currency: 'GBP', amount: 100_000_00 }] },
 ]
 
+/** A preview's account, as on canvas board 0. */
+const SAMPLE: SampleAccount = {
+  id: 'sample',
+  name: 'Main account',
+  balances: [{ currency: 'GBP', amount: 48_200_00 }],
+}
+
 export function AccountCardSection() {
   return (
     <Section
       n="08"
       title="Account cards"
-      note="Small colour square before the account name, one of four in turn, on a plain surface. 1px lift on hover. Loading keeps every box."
+      note="Small colour square before the account name, one of four in turn, on a plain surface. 1px lift on hover. A preview has no bank details, real or fake. Loading keeps every box."
     >
       <div className="@container">
         <div className="account-grid">
@@ -34,6 +41,9 @@ export function AccountCardSection() {
               <AccountCardContent account={account} index={index} display="GBP" />
             </Panel>
           ))}
+          <div className="card">
+            <SampleAccountCard account={SAMPLE} index={1} display="GBP" />
+          </div>
           <Panel label="Account card, loading" skeleton={<AccountCardSkeleton />} loading>
             {null}
           </Panel>

@@ -1,0 +1,177 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_EMAIL } from '@/contract'
+import { ACME, KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
+import { expectNoAxeViolations } from '@/test/a11y'
+import { mainNav } from '@/test/landmarks'
+import { startMockServer } from '@/test/mock-server'
+import { signInAs } from '@/test/session'
+import { startApp } from '@/test/start-app'
+
+startMockServer()
+
+/** The banner, once it says whose preview this is. */
+async function banner(name: string) {
+  const region = await screen.findByRole('region', { name: 'Preview' })
+  expect(region.textContent).toContain(
+    `Preview · ${name} isn’t live yet. This is what you’ll be able to do once compliance approves your application.`,
+  )
+
+  return region
+}
+
+const rowsOf = async (list: string) =>
+  within(await screen.findByRole('list', { name: list }))
+    .getAllByRole('listitem')
+    .map((row) => row.textContent)
+
+describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
+  beforeEach(async () => {
+    await signInAs(DEMO_EMAIL.andrew)
+  })
+
+  it('shows a draft’s dashboard with sample data, each piece tagged Sample', async () => {
+    // Act
+    startApp(`/entities/${MU}`)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
+    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(screen.getByText('Private limited company · In onboarding')).toBeTruthy()
+    expect(screen.getByText('128,400.00 GBP')).toBeTruthy()
+
+    const account = within(screen.getByRole('article', { name: 'Main account' }))
+    expect(account.getByText('Sample')).toBeTruthy()
+    expect(account.getByText('96,200.00')).toBeTruthy()
+    expect(account.getByText('Your IBAN is issued when you’re live.')).toBeTruthy()
+
+    expect(await rowsOf('Recent payments')).toEqual([
+      'Supplier in GuangzhouSampleLast updated —Completed14,500.00CNY',
+      'Retailer in HamburgSampleLast updated —Awaiting approval3,200.00EUR',
+      'Freight forwarderSampleLast updated —Processing1,850.00GBP',
+    ])
+    expect((await rowsOf('Recent trades'))[0]).toBe('Sell GBP • Buy CNYSampleRate 9.1840Settled91,840.00CNY')
+    await expectNoAxeViolations(document.body)
+  })
+
+  it('shows no bank details, and nothing that copies one', async () => {
+    // Act
+    startApp(`/entities/${MU}`)
+    await screen.findByRole('article', { name: 'Main account' })
+
+    // Assert
+    expect(screen.queryByText(/LDGR/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /copy/i })).toBeNull()
+  })
+
+  it('keeps New trade and New payment in view, disabled until the entity is live', async () => {
+    // Act
+    startApp(`/entities/${MU}`)
+
+    // Assert
+    for (const name of ['New trade', 'New payment']) {
+      const action = await screen.findByRole('button', { name, description: 'Available once Mu Trading is live' })
+      expect(action.getAttribute('aria-disabled')).toBe('true')
+    }
+  })
+
+  it.each([
+    ['a draft', MU, 'Continue application', 'Your application · 2 of 7 sections complete', /^Next: /],
+    [
+      'an application sent back',
+      LAMBDA,
+      'Continue application',
+      'Your application · more information needed',
+      /^Resolve 2 requests from compliance, then resubmit your application\.$/,
+    ],
+    [
+      'an application in review',
+      KAPPA,
+      'View application status',
+      'Your application · in compliance review',
+      /^Submitted 08\/12\/26\. Banking unlocks when compliance approves your application\.$/,
+    ],
+  ])('says where %s has got to, and leads back to it', async (_status, id, action, title, next) => {
+    // Act
+    startApp(`/entities/${id}`)
+
+    // Assert
+    const card = within(await screen.findByRole('region', { name: title }))
+    expect(await card.findByText(next)).toBeTruthy()
+    const links = screen.getAllByRole('link', { name: action })
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/onboarding/${id}`, `/onboarding/${id}`])
+  })
+
+  it('marks the entity as a preview in the sidebar, and locks every banking screen but the dashboard', async () => {
+    // Act
+    startApp(`/entities/${MU}`)
+    await banner('Mu Trading')
+
+    // Assert
+    const nav = await mainNav()
+    expect(nav.getByRole('button', { name: 'Mu Trading, Preview, In onboarding, switch entity' })).toBeTruthy()
+    expect(nav.getByRole('link', { name: 'Dashboard' })).toBeTruthy()
+    expect(nav.getAllByRole('img', { name: 'Locked in preview' })).toHaveLength(9)
+    expect(nav.getByRole('link', { name: 'Payments Locked in preview' })).toBeTruthy()
+  })
+
+  it('locks nothing for a live entity', async () => {
+    // Act
+    startApp(`/entities/${ACME}`)
+    await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })
+
+    // Assert
+    const nav = await mainNav()
+    expect(nav.queryByRole('img', { name: 'Locked in preview' })).toBeNull()
+    expect(screen.queryByText(/isn’t live yet/)).toBeNull()
+  })
+
+  it('shows the sample accounts on the Accounts page, findable by name, with no way to request one', async () => {
+    // Arrange
+    startApp(`/entities/${MU}/accounts`)
+    await screen.findByRole('article', { name: 'Main account' })
+
+    // Act
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search accounts or IBANs' }), 'supp')
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('article', { name: 'Main account' })).toBeNull())
+    expect(screen.getByRole('article', { name: 'Suppliers' })).toBeTruthy()
+    expect(await banner('Mu Trading')).toBeTruthy()
+    const request = screen.getByRole('button', {
+      name: 'Request virtual IBAN',
+      description: 'Available once Mu Trading is live',
+    })
+    expect(request.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('says so when no sample account matches the search', async () => {
+    // Act
+    startApp(`/entities/${MU}/accounts?q=zzz`)
+
+    // Assert
+    expect(await screen.findByText('No accounts match “zzz”.')).toBeTruthy()
+  })
+
+  it('starts a page that isn’t built yet with the banner too', async () => {
+    // Act
+    startApp(`/entities/${MU}/payments`)
+
+    // Assert
+    expect(await screen.findByText('Coming soon')).toBeTruthy()
+    expect(await banner('Mu Trading')).toBeTruthy()
+  })
+
+  it('opens from the application’s “Explore what you’ll get”', async () => {
+    // Arrange
+    const { address } = startApp(`/onboarding/${MU}`)
+
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
+
+    // Assert
+    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(address()).toBe(`/entities/${MU}`)
+  })
+})

@@ -118,17 +118,13 @@ describe('Application overview, Draft', () => {
     expect(submit.getAttribute('aria-disabled')).toBe('true')
   })
 
-  it('says the banking preview is coming soon', async () => {
-    // Arrange
-    await openOverview()
-    const explore = screen.getByRole('button', { name: 'Explore what you’ll get' })
-
+  it('leads to the banking preview', async () => {
     // Act
-    await userEvent.hover(explore)
+    await openOverview()
 
     // Assert
-    expect(explore.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('The banking preview is coming soon.')
+    const explore = screen.getByRole('link', { name: 'Explore what you’ll get' })
+    expect(explore.getAttribute('href')).toBe(`/entities/${MU}`)
   })
 
   it('shows the onboarding contact and what happens next', async () => {
@@ -488,7 +484,7 @@ describe('Application overview, Rejected', () => {
       'RejectedRejected 28/11/26',
     ])
     expect(within(sectionCard('People')).getByRole('link', { name: 'View People' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Explore what you’ll get' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Explore what you’ll get' })).toBeNull()
     expect(nextSteps()[0]).toBe('Your application is closed and can’t be edited.')
   })
 })

@@ -93,14 +93,15 @@ describe('First-time dashboard', () => {
     expect(steps.map((s) => s.textContent)).toEqual(['Tell us about your business', 'We review it', 'Banking unlocks'])
   })
 
-  it('the banking preview isn’t open yet', async () => {
-    // Act
+  it('opens the application’s banking preview', async () => {
+    // Arrange
     renderApp(<FirstTimeDashboard />)
 
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Explore a preview of banking' }))
+
     // Assert
-    expect(
-      (await screen.findByRole('button', { name: 'Explore a preview of banking' })).getAttribute('aria-disabled'),
-    ).toBe('true')
+    expect(await screen.findByText(`Page at /entities/${NORTHLIGHT}`)).toBeTruthy()
   })
 
   it('with no application, says so', async () => {

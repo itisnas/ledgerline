@@ -6,6 +6,14 @@ import { apiClient } from '@/web/api/client'
 import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
 
+/** An entity in onboarding's sample data: critical, so awaited by its pages' loader. */
+export function previewQuery(id: string) {
+  return queryOptions({
+    queryKey: entityKeys.preview(id),
+    queryFn: ({ signal }) => apiClient.get(endpoints.entityPreview, signal, { id }),
+  })
+}
+
 export function paymentsQuery(id: string) {
   return queryOptions({
     queryKey: entityKeys.payments(id),

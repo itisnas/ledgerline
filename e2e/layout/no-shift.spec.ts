@@ -38,6 +38,11 @@ const CLIENT_PAGES: PageLoad[] = [
   },
   { path: `/entities/${DELTA}`, lastToArrive: (page) => page.getByRole('list', { name: 'Recent trades' }) },
   {
+    path: `/entities/${MU}`,
+    lastToArrive: (page) => page.getByRole('progressbar', { name: 'Application progress' }),
+  },
+  { path: `/entities/${MU}/accounts`, lastToArrive: (page) => page.getByRole('article', { name: 'Suppliers' }) },
+  {
     path: `/entities/${ACME}/accounts`,
     lastToArrive: (page) => [
       page.getByRole('article', { name: 'Clients' }),

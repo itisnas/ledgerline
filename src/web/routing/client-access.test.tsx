@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, type Service } from '@/contract'
 import { VENDORS } from '@/server/seeds/account-ids'
-import { ACME, KAPPA, MU } from '@/server/seeds/entity-ids'
+import { ACME, KAPPA, MU, NU } from '@/server/seeds/entity-ids'
 import { saveHealth } from '@/server/store/demo'
 import { mainNav } from '@/test/landmarks'
 import { startMockServer } from '@/test/mock-server'
@@ -111,8 +111,8 @@ describe('as a client', () => {
     },
   )
 
-  it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${MU}`, `/entities/${ACME}/accounts/acc-nope`])(
-    'finds nothing at %s, inside the shell (an application has no banking pages yet)',
+  it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${NU}`, `/entities/${ACME}/accounts/acc-nope`])(
+    'finds nothing at %s, inside the shell (a rejected application has no banking pages)',
     async (path) => {
       // Arrange: nothing, the address alone
 

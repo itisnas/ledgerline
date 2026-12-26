@@ -30,6 +30,8 @@ export type NavItem = {
   count?: number
   /** Active only on this exact route, not its children (the dashboards). */
   exact?: boolean
+  /** In a preview: it opens, with nothing in it to change. */
+  locked?: boolean
   /** Also active on pages in this trail. */
   trail?: Trail
 }
@@ -42,18 +44,17 @@ export const GLOBAL_ITEMS: NavItem[] = [
 
 /**
  * Sidebar items at the entity level: one entity's banking screens, in the spec's order, with what waits for the
- * user's approval once it's known.
+ * user's approval once it's known. A preview locks all but its dashboard.
  */
-export function entityItems(entityId: string, approvals: number | undefined): NavItem[] {
+export function entityItems(entityId: string, approvals: number | undefined, preview = false): NavItem[] {
   const params = { entityId }
-
-  return [
-    {
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      link: linkOptions({ to: '/entities/$entityId', params }),
-      exact: true,
-    },
+  const dashboard: NavItem = {
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    link: linkOptions({ to: '/entities/$entityId', params }),
+    exact: true,
+  }
+  const screens: NavItem[] = [
     { label: 'Accounts', icon: Landmark, link: linkOptions({ to: '/entities/$entityId/accounts', params }) },
     { label: 'Payments', icon: ArrowUpRight, link: linkOptions({ to: '/entities/$entityId/payments', params }) },
     {
@@ -69,6 +70,8 @@ export function entityItems(entityId: string, approvals: number | undefined): Na
     { label: 'User admin', icon: Users, link: linkOptions({ to: '/entities/$entityId/users', params }) },
     { label: 'Payees', icon: BookUser, link: linkOptions({ to: '/entities/$entityId/payees', params }) },
   ]
+
+  return [dashboard, ...screens.map((item) => ({ ...item, locked: preview }))]
 }
 
 /**
