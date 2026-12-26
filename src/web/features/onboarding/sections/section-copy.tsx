@@ -3,7 +3,7 @@ import type { SectionName } from '@/contract'
 import { WhyWeAsk } from './why-we-ask'
 
 /** The line under a section's title, and its end column. */
-export type SectionCopy = { intro: string; aside: ReactNode }
+type SectionCopy = { intro: string; aside: ReactNode }
 
 /**
  * What each section says around its form. It needs no answers, so a section's loading view shows it too.

@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
 
-export type Choice = { value: string; label: string }
+type Choice = { value: string; label: string }
 
 type ChoiceMenuProps = {
   /** Before the choice on the button, e.g. "Action: all"; without one the button shows the choice alone. */

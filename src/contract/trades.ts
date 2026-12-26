@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { Currency } from './onboarding.ts'
 import { IsoDateTime } from './shared.ts'
 
-export const TradeStatus = z.enum(['Pending', 'Settled', 'Failed'])
-export type TradeStatus = z.infer<typeof TradeStatus>
+const TradeStatus = z.enum(['Pending', 'Settled', 'Failed'])
 
 export const Trade = z
   .object({

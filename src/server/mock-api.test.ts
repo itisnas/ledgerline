@@ -2,9 +2,15 @@ import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type DemoHealthUpdate, type DemoSettingsUpdate, type Endpoint } from '@/contract'
+import {
+  DEMO_EMAIL,
+  endpoints,
+  SERVICES,
+  type DemoHealthUpdate,
+  type DemoSettingsUpdate,
+  type Endpoint,
+} from '@/contract'
 import { DB_KEY, DB_VERSION, read, reloadFromStorage, reset, write } from './store/db'
-import { serviceOf } from './health'
 import { api, idempotent } from './http'
 import { setRandom } from './random'
 import { startMockServer } from '@/test/mock-server'
@@ -325,14 +331,26 @@ describe('health modes', () => {
     ['/payments/PAY-1/approve', 'payments'],
     [`/entities/${ACME}/approvals`, 'payments'],
     ['/applications/app-1/submit', 'onboarding'],
-    ['/entities', null],
-    [`/entities/${ACME}/accounts`, null],
-  ])('%s belongs to the service %s', (path, service) => {
+  ] as const)('%s fails while %s is out', async (path, partialService) => {
+    // Arrange
+    await setHealth({ mode: 'partial', partialService })
+
     // Act
-    const found = serviceOf(path)
+    const status = await statusOf(path)
 
     // Assert
-    expect(found).toBe(service)
+    expect(status).toBe(503)
+  })
+
+  it.each(SERVICES)('the entity list and its accounts answer while %s is out', async (partialService) => {
+    // Arrange
+    await setHealth({ mode: 'partial', partialService })
+
+    // Act
+    const statuses = [await statusOf('/entities'), await statusOf(`/entities/${ACME}/accounts`)]
+
+    // Assert
+    expect(statuses).toEqual([200, 200])
   })
 
   it('persists the mode', async () => {

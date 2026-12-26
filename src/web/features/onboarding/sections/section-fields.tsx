@@ -19,7 +19,7 @@ export function HelpAndError({ id, help, error }: { id: string; help?: string; e
 }
 
 /** How a text answer looks: everything but its value, which a form field binds. */
-export type TextAnswerLook = {
+type TextAnswerLook = {
   label: string
   help?: string
   /** For numbers and codes, e.g. a company number. */

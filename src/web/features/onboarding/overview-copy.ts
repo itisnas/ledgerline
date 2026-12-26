@@ -126,7 +126,7 @@ export const sentBackNextSteps = (application: Application) => [
 
 /** Why Submit can't be pressed yet, while any section isn't complete. */
 export const COMPLETE_ALL_SECTIONS = 'Complete all sections to submit'
-export const COMPLETE_ALL_SECTIONS_TO_RESUBMIT = 'Complete all sections to resubmit'
+const COMPLETE_ALL_SECTIONS_TO_RESUBMIT = 'Complete all sections to resubmit'
 
 /** Why a sent-back application can't be resubmitted yet, if it can't. */
 export function resubmitReason(application: Application) {

@@ -7,7 +7,7 @@ import type { Application } from '@/contract'
 const AUTOSAVE_DELAY_MS = 800
 
 /** What a section tells the save hook: how its answers are kept, compared and sent. */
-export type SectionAnswers<Answers> = {
+type SectionAnswers<Answers> = {
   /** The answers as the application holds them. */
   savedOf: (application: Application) => Answers
   /** The answers as they are kept, e.g. without those that don't apply. */

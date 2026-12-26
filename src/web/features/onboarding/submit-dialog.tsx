@@ -15,7 +15,7 @@ import { useToggle } from '@/web/lib/use-toggle'
 import { toastOnFailure } from '@/web/api/query-client'
 
 /** Sending it to compliance the first time, or again once compliance's requests are answered. */
-export type Sending = 'submit' | 'resubmit'
+type Sending = 'submit' | 'resubmit'
 
 type SendAction = {
   button: string

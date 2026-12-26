@@ -74,10 +74,9 @@ export const VirtualIbanRequest = RequestVirtualIban.extend({
 }).describe('A virtual IBAN request and where compliance has got to with it.')
 export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
 
-export const TransactionType = z
+const TransactionType = z
   .enum(['Payment out', 'Payment in', 'FX sell', 'FX buy', 'Internal transfer', 'Fee'])
   .describe('What moved the money (spec: glossary).')
-export type TransactionType = z.infer<typeof TransactionType>
 
 export const Transaction = z
   .object({

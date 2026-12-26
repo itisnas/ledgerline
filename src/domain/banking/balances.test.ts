@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { MID_RATES, balanceEstimate, decimalsOf, leftAfterPending } from './balances'
+import { balanceEstimate, decimalsOf, leftAfterPending } from './balances'
 
+// Mid rates (spec: FX): a pound buys 1.1883 euros or 194.5 yen, so €59.42 is £50.
 describe('balanceEstimate (spec: the estimate converts each balance at mid rates)', () => {
   it('adds what each currency is worth in the one asked for, at mid rates, to the minor unit', () => {
     // Act
     const estimate = balanceEstimate(
       [
         { currency: 'GBP', amount: 100_00 },
-        { currency: 'EUR', amount: Math.round(MID_RATES.EUR * 50_00) },
+        { currency: 'EUR', amount: 59_42 },
       ],
       'GBP',
     )
@@ -21,12 +22,12 @@ describe('balanceEstimate (spec: the estimate converts each balance at mid rates
     const estimate = balanceEstimate([{ currency: 'GBP', amount: 1_00 }], 'JPY')
 
     // Assert
-    expect(estimate).toBe(Math.round(MID_RATES.JPY))
+    expect(estimate).toBe(195)
   })
 
   it('reads a balance in a currency with no minor unit as whole units', () => {
     // Act
-    const estimate = balanceEstimate([{ currency: 'JPY', amount: Math.round(MID_RATES.JPY * 2) }], 'GBP')
+    const estimate = balanceEstimate([{ currency: 'JPY', amount: 389 }], 'GBP')
 
     // Assert
     expect(estimate).toBe(2_00)

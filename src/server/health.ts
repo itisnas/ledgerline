@@ -33,7 +33,7 @@ const SERVICE_PATHS: { service: Service; pattern: RegExp }[] = [
 ]
 
 /** Which backend service a request path belongs to, if any. */
-export function serviceOf(path: string): Service | null {
+function serviceOf(path: string): Service | null {
   return SERVICE_PATHS.find((entry) => entry.pattern.test(path))?.service ?? null
 }
 

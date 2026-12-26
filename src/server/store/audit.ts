@@ -3,7 +3,7 @@ import type { AuditEvent } from '@/domain/compliance/audit'
 import { read, write } from './db'
 
 /** What happened to an application, and who did it when. */
-export type AuditTarget = { application: { id: string; entityName: string }; by: string; at: string }
+type AuditTarget = { application: { id: string; entityName: string }; by: string; at: string }
 
 /** Appends to the log; nothing changes or removes an entry once it is there. */
 export function recordAudit({ application, by, at }: AuditTarget, events: AuditEvent[]) {

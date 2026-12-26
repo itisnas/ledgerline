@@ -10,7 +10,7 @@ const OpenEntity = createContext<Entity | undefined>(undefined)
 /** Why the closest Can or Refused said no. Our Button and ButtonLink read it and disable themselves. */
 const Refusal = createContext<string | undefined>(undefined)
 
-/** Answers every Can and useAccess below it for this entity, as the latest entities say (a Demo controls role too). */
+/** Answers every Can below it for this entity, as the latest entities say (a Demo controls role too). */
 export function EntityAccess({ entityId, children }: { entityId: string; children: ReactNode }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const entity = entities.find((candidate) => candidate.id === entityId)
@@ -20,8 +20,8 @@ export function EntityAccess({ entityId, children }: { entityId: string; childre
   return <OpenEntity value={entity}>{children}</OpenEntity>
 }
 
-/** Whether the open entity's user may; for what Can's own controls don't cover. */
-export function useAccess(permission: Permission): Access {
+/** Whether the open entity's user may. */
+function useAccess(permission: Permission): Access {
   const entity = use(OpenEntity)
 
   if (!entity) throw new Error('useAccess needs an EntityAccess above it')

@@ -9,9 +9,9 @@ import { required } from '../required'
 /** How long compliance usually takes, from the spec's "usually within 2 working days". */
 const USUAL_REVIEW_DAYS = 2
 
-export type StageState = 'done' | 'current' | 'next'
+type StageState = 'done' | 'current' | 'next'
 export type Stage = { label: string; caption: string; state: StageState }
-export type WaitingOn = { initials: string; tone: AvatarTone; who: string; detail: string }
+type WaitingOn = { initials: string; tone: AvatarTone; who: string; detail: string }
 
 export const dateOf = (iso: string | undefined, what: string) => formatDate(required(iso, what))
 
