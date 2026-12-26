@@ -923,6 +923,24 @@ Decided 26/12/26:
 - **One list of fields per section,** in `compliance/field-names`: what is checked, in which order, and its name. It is
   keyed by the contract's answers, so a new answer fails the typecheck until it has a field or is left out by name.
 
+## Fix: focus lost when the page changes
+
+- **Focus moves only when it is lost.** #141's choice stands: page changes are announced, and focus stays on the link
+  followed, as in the sidebar. But a link, menu item or button that goes with its page took focus with it, leaving it on
+  `<body>`: dashboard links, account cards, breadcrumbs, New payment and account menu items, the entity switcher, Back,
+  sign-in and "Save and continue". Focus now goes to the new page's `main`, the skip link's target, so the next Tab is
+  the page's first control. `main` draws no ring, for keyboard or mouse, as with the skip link.
+- **Once, at the root** (`shell/use-rescue-lost-focus`), when the router has drawn the new page, or the old one again
+  after Back during a slow load. It does nothing on a first load (the skip link stays the first Tab stop), when only the
+  search changes (`?filter=`, `?q=`, `?details=`), or when something still has focus: a sidebar link, or the narrow
+  window's menu button. A page's `main` needs `id="content"` and `tabIndex={-1}` to take it; the shell's, the signed-out
+  pages' and the design system's have them.
+- **Not the outage page:** it replaces the root, and the hook with it. Its alert is still read out.
+- **Tests:** in `routing.test.tsx`, for a link, a menu item, a signed-out page, Back during a slow load, a first load and
+  a search-only change; #141's test covers the sidebar link. Checked in Chromium on the production build, by mouse and
+  keyboard, at 1440px and with the sheet at 800px, and with slice 4.5's transfer dialog. Not checked with a screen
+  reader.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by

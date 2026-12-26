@@ -7,6 +7,7 @@ import type { Trail } from '@/web/features/shell/nav-items'
 import { isNoAccess } from '@/web/features/shell/only-for'
 import { ForbiddenPage, NotFoundPage } from '@/web/features/shell/placeholders'
 import { UnavailablePage } from '@/web/features/shell/unavailable'
+import { useRescueLostFocus } from '@/web/features/shell/use-rescue-lost-focus'
 import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
 import { PageAnnouncer } from '@/web/components/page-announcer'
 
@@ -40,6 +41,8 @@ function RootLoading() {
 }
 
 function Root() {
+  useRescueLostFocus()
+
   return (
     <>
       <Outlet />

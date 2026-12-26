@@ -53,6 +53,18 @@ describe('signed out', () => {
     await waitFor(() => expect(document.title).toBe(`${title} · Ledgerline`))
   })
 
+  it('moving between signed-out pages moves focus to the new page’s content', async () => {
+    // Arrange
+    startApp('/sign-in')
+
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Create an account' }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Create your account' })
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')))
+  })
+
   it('the design system’s tab says so', async () => {
     // Act
     startApp('/design-system')
@@ -351,6 +363,58 @@ describe('as a client', () => {
       ),
     )
     expect(document.activeElement).toBe(nav.getByRole('link', { name: 'Payments' }))
+  })
+
+  it('following a link that goes with its page moves focus to the new page’s content', async () => {
+    // Arrange
+    startApp(`/entities/${ACME}/accounts`)
+
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Vendors' }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Vendors' })
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')))
+  })
+
+  it('choosing a page from a menu that goes with its page moves focus to the new page’s content', async () => {
+    // Arrange
+    startApp(`/entities/${ACME}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'New payment' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Single payment/ }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'New payment' })
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')))
+  })
+
+  it('Back before a slow page has loaded moves focus to the content of the page it returns to', async () => {
+    // Arrange: the application never loads, and its loading view has replaced the link
+    server.use(http.get(api('/applications/:id'), () => new Promise<never>(() => {})))
+    const { goBack } = startApp('/')
+    await userEvent.click(await screen.findByRole('link', { name: 'Mu Trading' }))
+    await screen.findByRole('heading', { level: 1, name: 'Application' })
+
+    // Act
+    act(goBack)
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')))
+  })
+
+  it('opening the app takes no focus, so its first Tab stop is the skip link', async () => {
+    // Arrange
+    startApp(`/entities/${ACME}/accounts`)
+    await screen.findByRole('link', { name: 'Vendors' })
+
+    // Act
+    await userEvent.tab()
+
+    // Assert
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Skip to content' }))
   })
 
   it('an account opens from its card, under Accounts', async () => {
@@ -811,6 +875,21 @@ describe('in the Compliance console', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 2, name: 'People' })).toBeTruthy()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('Back to another section of the same page leaves focus alone', async () => {
+    // Arrange: clicking the top bar's text leaves nothing focused
+    const { goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
+    await userEvent.click(await screen.findByRole('link', { name: /Company details/ }))
+    await screen.findByRole('heading', { level: 2, name: 'Company details' })
+    await userEvent.click(screen.getByText('Internal · Ledgerline staff only'))
+
+    // Act
+    act(goBack)
+
+    // Assert
+    await screen.findByRole('heading', { level: 2, name: 'People' })
+    expect(document.activeElement).toBe(document.body)
   })
 
   it('resetting the demo keeps the presenter in the console', async () => {

@@ -19,7 +19,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <p className="font-serif text-display font-semibold tracking-[-0.02em]">Every line accounted for.</p>
         </header>
         <div className="flex flex-col bg-surface">
-          <main className="relative flex flex-1 items-center justify-center p-10">
+          <main
+            id="content"
+            tabIndex={-1}
+            className="relative flex flex-1 items-center justify-center p-10 outline-none"
+          >
             <div className="absolute inset-e-6 top-6">
               <ThemeToggle />
             </div>
