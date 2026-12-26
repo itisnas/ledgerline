@@ -417,6 +417,20 @@ describe('as a client', () => {
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Skip to content' }))
   })
 
+  it('an entity opened from the dashboard draws its loading view while its summary is on the way', async () => {
+    // Arrange: the entity list cached by the dashboard, the summary never answered
+    server.use(http.get(api(endpoints.entitySummary.path), () => new Promise<never>(() => {})))
+    startApp('/')
+
+    // Act
+    await userEvent.click(await screen.findByRole('link', { name: 'Acme Corp' }))
+
+    // Assert
+    const main = within(await screen.findByRole('main', { name: 'Loading Ledgerline' }))
+    expect(main.getByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
+    expect(main.getByRole('button', { name: 'New payment' })).toBeTruthy()
+  })
+
   it('an account opens from its card, under Accounts', async () => {
     // Arrange
     startApp(`/entities/${ACME}/accounts`)

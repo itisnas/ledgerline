@@ -10,6 +10,7 @@ import { isApplication } from '@/domain/onboarding/applications'
 import { HOME, rememberedSide, useCachedMe } from '@/web/api/session'
 import { plural } from '@/web/lib/format'
 import type { ShellEntity } from './static-shell'
+import { CachedEntityAccess } from '@/web/components/access'
 import { ActionBarHost } from '@/web/components/action-bar'
 import { SiteFooter } from '@/web/components/site-footer'
 import { Sidebar, type Card } from './sidebar'
@@ -218,7 +219,7 @@ export function PageLoading() {
 /**
  * The shell while a page loads: on a refresh, or opening an entity whose code or data isn't here yet.
  * What needs no API draws at once (logo, nav, bell, theme toggle, footer), and so does what's already
- * cached; the rest (entity card, avatar) holds its place until it arrives. Nothing in it opens.
+ * cached; the rest (entity card, avatar) holds its place until it arrives. Nothing of the shell's own opens.
  */
 export function StartingShell() {
   const { entityId } = useParams({ strict: false })
@@ -243,7 +244,9 @@ export function StartingShell() {
       fillsPanel={page?.options.staticData?.fillsPanel}
       loading={{ name: me?.name }}
     >
-      <PageLoading />
+      <CachedEntityAccess entity={entity}>
+        <PageLoading />
+      </CachedEntityAccess>
     </Shell>
   )
 }
