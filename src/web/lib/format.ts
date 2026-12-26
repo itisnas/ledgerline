@@ -30,6 +30,13 @@ export function formatFullDate(iso: string) {
   return fullDateFormat.format(new Date(iso))
 }
 
+const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'Europe/London' })
+
+/** A month written out, e.g. "November 2026" from "2026-11". */
+export function formatMonth(month: string) {
+  return monthFormat.format(new Date(month))
+}
+
 const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'Europe/London' })
 const longDateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',

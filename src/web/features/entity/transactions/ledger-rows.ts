@@ -37,6 +37,7 @@ export function rowsOf(transactions: Transaction[], accounts: AccountListing[], 
 }
 
 const HEADER = ['Date and time', 'Description', 'Type', 'Account', 'Reference', 'Amount', 'Currency']
+export const BALANCE_HEADER = [...HEADER, 'Running balance']
 
 /** An amount a spreadsheet reads as a number, e.g. "-50000.00". */
 function plainAmount(minor: number, currency: LedgerRow['currency']) {
@@ -45,18 +46,26 @@ function plainAmount(minor: number, currency: LedgerRow['currency']) {
   return (minor / 10 ** decimals).toFixed(decimals)
 }
 
-/** The rows as CSV, each time in full so it sorts and converts cleanly. */
-export function ledgerCsv(rows: LedgerRow[], withBalance: boolean) {
-  const lines = rows.map(({ at = '', description, type, account, reference, amount, currency, balance }) => [
-    at,
-    description,
-    type,
-    account,
-    reference,
-    plainAmount(amount, currency),
-    currency,
-    ...(withBalance ? [balance === undefined ? '' : plainAmount(balance, currency)] : []),
-  ])
+/** A line's cells, its time in full so it sorts and converts cleanly. */
+export function lineCells(row: LedgerRow, withBalance: boolean) {
+  const { at = '', description, type, account, reference, amount, currency, balance } = row
+  const cells = [at, description, type, account, reference, plainAmount(amount, currency), currency]
 
-  return csvOf([withBalance ? [...HEADER, 'Running balance'] : HEADER, ...lines])
+  return withBalance ? [...cells, balance === undefined ? '' : plainAmount(balance, currency)] : cells
 }
+
+/** A balance on its own, e.g. a statement's opening one, in the same columns: only a line has a time or an amount. */
+export const balanceCells = (name: string, account: string, balance: number, currency: LedgerRow['currency']) => [
+  '',
+  name,
+  '',
+  account,
+  '',
+  '',
+  currency,
+  plainAmount(balance, currency),
+]
+
+/** The rows as CSV. */
+export const ledgerCsv = (rows: LedgerRow[], withBalance: boolean) =>
+  csvOf([withBalance ? BALANCE_HEADER : HEADER, ...rows.map((row) => lineCells(row, withBalance))])

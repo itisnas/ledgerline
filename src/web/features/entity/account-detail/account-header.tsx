@@ -1,13 +1,14 @@
-import { ArrowLeftRight, ArrowUpDown, ArrowUpRight, Download } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, ArrowUpRight } from 'lucide-react'
 import { BOOK_TRADES, EXPORT, MAKE_PAYMENTS } from '@/domain/banking/access'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { Can, Refused } from '@/web/components/access'
+import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { ButtonLink } from '@/web/components/button-link'
 import { currencyCount, formatTime } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { useToggle } from '@/web/lib/use-toggle'
+import { DownloadStatement } from '../statement/download-statement'
 import { TransferDialog } from '../transfer/transfer-dialog'
 import { useAccount, useEntityStatus, type AccountProps } from './use-account'
 
@@ -52,11 +53,7 @@ function HeaderActions({ entityId, accountId }: AccountProps) {
         </ButtonLink>
       </Can>
       <Can do={EXPORT}>
-        <Refused reason="Statements are coming soon.">
-          <Button variant="secondary" size="icon" aria-label="Download statement" className="max-sm:size-11">
-            <Download aria-hidden="true" className="size-4" />
-          </Button>
-        </Refused>
+        <DownloadStatement entityId={entityId} accountId={accountId} />
       </Can>
     </div>
   )

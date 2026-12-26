@@ -12,6 +12,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { watchDownload } from '@/test/watch-download'
 import { EntityAccess } from '@/web/components/access'
 import type { LedgerSearch } from './ledger-search'
 import { TransactionsPage } from './transactions-page'
@@ -306,22 +307,6 @@ describe('a transaction’s side sheet (canvas TransactionsSheet)', () => {
 })
 
 describe('Export CSV', () => {
-  /** What the browser is handed to save: the file's name and its rows. */
-  function watchDownload() {
-    const saved: { name: string; file: Blob }[] = []
-    let made = new Blob()
-    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
-      if (file instanceof Blob) made = file
-
-      return 'blob:ledger'
-    })
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function click(this: HTMLAnchorElement) {
-      saved.push({ name: this.download, file: made })
-    })
-
-    return async () => ({ name: saved[0]?.name, rows: (await saved[0]?.file.text())?.split('\r\n') })
-  }
-
   it('saves every line the filters leave, not only the page shown', async () => {
     // Arrange
     const saved = watchDownload()
