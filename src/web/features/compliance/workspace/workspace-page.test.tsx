@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -16,15 +16,10 @@ import { signal } from '@/test/signal'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { Toaster } from '@/web/components/toaster'
-import { toast } from '@/web/lib/toast'
 import type { WorkspaceSection } from '../review-sections'
 
 const server = startMockServer()
 
-afterEach(() => {
-  // Toasts live outside the page, so one test's would still show in the next.
-  toast.dismiss()
-})
 beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })

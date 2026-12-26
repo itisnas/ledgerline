@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
@@ -175,8 +175,6 @@ describe('Application overview, every section done', () => {
     vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
   })
 
-  afterEach(() => vi.useRealTimers())
-
   it('a Draft with every section complete can be submitted, after asking', async () => {
     // Arrange
     const user = userEvent.setup()
@@ -199,8 +197,6 @@ describe('Application overview, Submitted', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
   })
-
-  afterEach(() => vi.useRealTimers())
 
   it('has no accessibility violations', async () => {
     // Arrange
@@ -285,8 +281,6 @@ function onTheBoardsDay() {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
   })
-
-  afterEach(() => vi.useRealTimers())
 }
 
 const stagesShown = () => within(screen.getByRole('list', { name: 'Application stages' })).getAllByRole('listitem')

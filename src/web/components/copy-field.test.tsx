@@ -1,8 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { CopyField } from './copy-field'
-
-afterEach(cleanup)
 
 describe('CopyField', () => {
   // Label in Name (WCAG 2.5.3): someone who says what they see, by voice control, reaches the button.

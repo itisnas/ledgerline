@@ -112,7 +112,7 @@ describe('Entity type section', () => {
     await userEvent.click(business('Sole trader'))
 
     // Assert
-    expect(await screen.findByText(savedJustNow, undefined, { timeout: 3000 })).toBeDefined()
+    expect(await screen.findByText(savedJustNow)).toBeDefined()
   })
 
   it('“Save and continue” goes to the next section that isn’t complete', async () => {
@@ -147,7 +147,7 @@ describe('Entity type section', () => {
     await userEvent.click(business('Sole trader'))
 
     // Assert
-    expect(await screen.findByText('Couldn’t save your changes', undefined, { timeout: 3000 })).toBeDefined()
+    expect(await screen.findByText('Couldn’t save your changes')).toBeDefined()
   })
 
   it('a failed save stays failed until the answers change, rather than retrying in a loop', async () => {
@@ -169,7 +169,7 @@ describe('Entity type section', () => {
     await userEvent.click(business('Sole trader'))
 
     // Assert
-    await screen.findByText('Couldn’t save your changes', undefined, { timeout: 3000 })
+    await screen.findByText('Couldn’t save your changes')
     await act(() => vi.advanceTimersByTimeAsync(2000)) // time for two more autosaves
     expect(attempts).toBe(1)
     expect(screen.getByRole('status').textContent).toBe('Couldn’t save your changes')
@@ -234,14 +234,14 @@ describe('Entity type section', () => {
       }),
     )
     await userEvent.click(business('Sole trader'))
-    await screen.findByText('Saving…', undefined, { timeout: 3000 })
+    await screen.findByText('Saving…')
     await userEvent.click(business('LLP or partnership'))
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
-    await screen.findByText(`Page at /onboarding/${MU}/company-details`, undefined, { timeout: 3000 })
+    await screen.findByText(`Page at /onboarding/${MU}/company-details`)
     await act(() => vi.advanceTimersByTimeAsync(800)) // past the slow save's answer
     const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
     expect(saved.kind).toBe('LLP or partnership')

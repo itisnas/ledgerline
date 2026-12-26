@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { MU } from '@/server/seeds/entity-ids'
 import { failure, getQueue } from '@/test/compliance-calls'
@@ -70,8 +70,6 @@ describe('GET /compliance/queue', () => {
 })
 
 describe('a newly submitted application', () => {
-  afterEach(() => vi.useRealTimers())
-
   it('joins the queue as soon as its client submits it, unassigned', async () => {
     // Arrange
     await submitMuAsAndrew()

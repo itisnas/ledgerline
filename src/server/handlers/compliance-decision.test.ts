@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, type RejectRequest } from '@/contract'
 import { KAPPA } from '@/server/seeds/entity-ids'
 import { approve, claim, entityOf, failure, reject } from '@/test/compliance-calls'
@@ -130,8 +130,6 @@ describe('going live', () => {
     await approve(KAPPA)
     await signInAs(DEMO_EMAIL.andrew)
   }
-
-  afterEach(() => vi.useRealTimers())
 
   it('shows the client Approved, with no accounts yet, until five seconds have passed', async () => {
     // Arrange

@@ -1,17 +1,10 @@
 import { QueryClientProvider, useMutation } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from '@/web/lib/toast'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Toaster } from '@/web/components/toaster'
 import { ApiError } from './client'
 import { createQueryClient, retryDelay, shouldRetry, toastOnFailure } from './query-client'
-
-afterEach(() => {
-  cleanup()
-  // Toasts live in one store for the whole file; each test starts with none.
-  toast.dismiss()
-})
 
 function failing() {
   return Promise.reject(new Error('down'))

@@ -1,12 +1,22 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { SEED_TODAY } from '@/server/seeds/today'
+import { toast } from '@/web/lib/toast'
 
 // The mock backend answers at once in tests, without a real one's wait.
 vi.mock('@/server/latency', () => ({ latency: () => Promise.resolve() }))
 
-afterEach(cleanup)
+// CI's machines are slower than ours, and the usual 1s wait runs out on them. Only a failing test waits this long.
+configure({ asyncUtilTimeout: 3000 })
+
+// Tests run in a random order, so each leaves nothing behind: no page, no toast (they live outside the page), and
+// nothing the browser would remember. What only one file changes, it puts back itself.
+afterEach(() => {
+  cleanup()
+  toast.dismiss()
+  localStorage.clear()
+})
 
 // Every test runs on the seed's own day, so seeded dates stay as written and ages read as on the boards.
 // Only Date is faked, and it keeps moving, so waits and timeouts behave as usual.

@@ -19,6 +19,7 @@ Mandatory for any behaviour change.
 - Arrange / Act / Assert in every test, with the sections marked. **Act is one user-level
   action**, which may be several calls (type, then submit; request, then read the body).
 - Test behaviour through public interfaces, not implementation details.
+- Every test stands alone: unit tests run in a random order. Shared cleanup goes in `src/test/setup.ts`, not in each file.
 - Keep at least one integration test per user-facing flow, through the real entry point.
 - E2E (Playwright) is for what only a real browser shows. `e2e/journeys/` holds the demo journeys,
   `e2e/layout/` layout shift, skeletons and geometry (light theme only), and `e2e/platform/` the

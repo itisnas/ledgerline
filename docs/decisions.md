@@ -969,6 +969,25 @@ Decided 26/12/26:
   as the page loads, and passed only because an earlier test in the same file had loaded that page.
 - **Pure move:** no behaviour changed. The same 1,279 tests pass, and the built CSS rules and `openapi.json` say the same.
 
+## Fix: CI
+
+- **Why:** a refactor that changed no behaviour turned CI red. Some tests passed only after an earlier one in the same
+  file had run, or only on a fast machine.
+- **Unit tests run in a random order** (`vite.config.ts`), so a test that needs another fails where it's written, not in
+  the change that moves it. A run prints its seed, and `pnpm test --sequence.seed=<seed>` repeats the order. The first
+  tries found five such tests.
+- **The cleanup every test needs is in `src/test/setup.ts`:** the page, the toasts, the clock and what the browser would
+  remember. A file puts back only what it alone changes.
+- **Whole-app tests load every page's code before they start** (`src/test/start-app.tsx`). The first test to open a page
+  used to wait for it, and ran out of time on a slow machine.
+- **Component tests wait up to 3s,** not Testing Library's 1s, and a test may take 15s, not 5s. Only a failing test takes
+  that long.
+- **CI's checks run side by side** (static, unit on two machines and e2e on three), and each static check runs
+  whatever the one before it found, so a run shows every failure. The deploy waits for them all. E2E tests are shared
+  out test by test (`fullyParallel`).
+- **A failed e2e test keeps its trace,** which CI uploads for 7 days.
+- **No automatic retries:** they would turn a flaky test green and hide why.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by

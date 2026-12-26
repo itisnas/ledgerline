@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
@@ -22,8 +22,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })
-
-afterEach(() => vi.useRealTimers())
 
 /** Mu Trading's Declarations and review: as seeded, with its other six sections finished first, or submitted. */
 async function openSection({ finished = false, submitted = false, id = MU } = {}) {

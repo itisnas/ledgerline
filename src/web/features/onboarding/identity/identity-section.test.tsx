@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { Toaster } from '@/web/components/toaster'
@@ -14,10 +14,6 @@ import { IdentitySection } from './identity-section'
 import { MU } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
-
-afterEach(() => {
-  vi.useRealTimers()
-})
 
 /** Mu Trading's Verify your identity section, as seeded: his licence chosen, its front uploaded. */
 async function openSection() {

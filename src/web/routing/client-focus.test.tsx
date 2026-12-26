@@ -51,7 +51,9 @@ describe('as a client', () => {
   it('choosing a page from a menu that goes with its page moves focus to the new page’s content', async () => {
     // Arrange
     startApp(`/entities/${ACME}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'New payment' }))
+    // The page's loading view has the button too, and its menu closes when the page arrives.
+    await screen.findByRole('link', { name: 'Vendors' })
+    await userEvent.click(screen.getByRole('button', { name: 'New payment' }))
 
     // Act
     await userEvent.click(await screen.findByRole('menuitem', { name: /Single payment/ }))

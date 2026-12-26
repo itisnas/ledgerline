@@ -1,8 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { toast } from '@/web/lib/toast'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { read } from '@/server/store/db'
 import { api } from '@/server/http'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
@@ -21,11 +20,6 @@ import { ACME } from '@/server/seeds/entity-ids'
 const server = startMockServer()
 
 const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
-
-afterEach(() => {
-  // Toasts outlive the page that raised them.
-  toast.dismiss()
-})
 
 /** The backend refusing, as in an outage. */
 const down = () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })

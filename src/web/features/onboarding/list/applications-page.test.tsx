@@ -1,8 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { toast } from '@/web/lib/toast'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
@@ -15,12 +14,6 @@ import { ApplicationsPage } from './applications-page'
 import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
-
-afterEach(() => {
-  vi.useRealTimers()
-  // Toasts outlive the page that raised them.
-  toast.dismiss()
-})
 
 const loaded = () =>
   screen
@@ -215,7 +208,7 @@ describe('Applications', () => {
 
     // Assert
     await waitFor(() => expect(mu.queryByRole('button', { name: /^Resend/ })).toBeNull(), { timeout: 8_000 })
-  }, 12_000)
+  })
 
   it('if “Resend” fails, it says so', async () => {
     // Arrange

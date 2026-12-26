@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { MU, NU } from '@/server/seeds/entity-ids'
 import { assign, claim, entityOf, failure } from '@/test/compliance-calls'
@@ -9,8 +9,6 @@ import { submitMuAsAndrew } from '@/test/finish-mu'
 startMockServer()
 
 describe('POST /compliance/applications/:id/claim', () => {
-  afterEach(() => vi.useRealTimers())
-
   it('puts an unassigned case in review with whoever claims it', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.owen)

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { KAPPA, LAMBDA } from '../seeds/entity-ids'
@@ -51,8 +51,6 @@ describe('what happens to an application', () => {
 
   // Frozen, so each line's time is exact.
   beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:12:00Z') }))
-  afterEach(() => vi.useRealTimers())
-
   /** Nadia approves Kappa Logistics at 10:12, and Andrew signs back in. */
   async function approveKappa() {
     await signInAs(DEMO_EMAIL.nadia)
