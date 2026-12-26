@@ -24,7 +24,7 @@ import { ScreeningPanel } from './screening-panel'
 import { SectionHeading } from './section-heading'
 import { VerifyOrFlag } from './verify-or-flag'
 import { changesIn, previousValue, sectionRows, type FieldRow } from './field-rows'
-import { clientSection, type ClientSection, type WorkspaceSection } from './review-sections'
+import { clientSection, type ClientSection, type OpenSheetProps, type WorkspaceSection } from './review-sections'
 
 /** How much the section holds, e.g. "7 fields", "1 person" or "4 files" (canvas CmpWorkspace). */
 function sectionSize(section: SectionName, file: CaseFile, rows: FieldRow[]) {
@@ -98,10 +98,10 @@ function Row({ section, row, changed, old, check, locked, onCheck, flagging, onF
   )
 }
 
-type SectionFieldsProps = { file: CaseFile; section: ClientSection; locked: boolean }
+type SectionFieldsProps = OpenSheetProps & { file: CaseFile; section: ClientSection; locked: boolean }
 
 /** The open section: its fields, each verified or flagged (canvas CmpWorkspace, centre). */
-function SectionFields({ file, section: { name: section, label }, locked }: SectionFieldsProps) {
+function SectionFields({ file, section: { name: section, label }, locked, sheet, onSheet }: SectionFieldsProps) {
   const checkFields = useCheckFields(file.application.id)
   // The field whose flag is open, from its row or from the evidence sheet.
   const [flagging, setFlagging] = useState<string>()
@@ -115,7 +115,16 @@ function SectionFields({ file, section: { name: section, label }, locked }: Sect
   return (
     <>
       <SectionHeading title={label} detail={sectionDetail(section, file, rows)}>
-        <EvidenceSheet file={file} section={section} locked={locked} onFlag={setFlagging} />
+        {/* Keyed, so Back to another section takes an open sheet with it, not fading out on that section’s evidence. */}
+        <EvidenceSheet
+          key={section}
+          file={file}
+          section={section}
+          locked={locked}
+          onFlag={setFlagging}
+          sheet={sheet}
+          onSheet={onSheet}
+        />
         <Button variant="tertiary" size="sm" disabled={locked || !unchecked.length} onClick={verifyAll}>
           Verify all unflagged
         </Button>
@@ -201,18 +210,18 @@ function DecisionBar({ file, me }: { file: CaseFile; me: Me }) {
   )
 }
 
-type SectionBodyProps = { file: CaseFile; me: Me; section: WorkspaceSection; locked: boolean }
+type SectionBodyProps = OpenSheetProps & { file: CaseFile; me: Me; section: WorkspaceSection; locked: boolean }
 
 /** The open section: one of the client's, field by field, or one of the reviewer's own. */
-function SectionBody({ file, me, section, locked }: SectionBodyProps) {
-  if (section === 'screening') return <ScreeningPanel file={file} locked={locked} />
+function SectionBody({ file, me, section, locked, sheet, onSheet }: SectionBodyProps) {
+  if (section === 'screening') return <ScreeningPanel file={file} locked={locked} sheet={sheet} onSheet={onSheet} />
   if (section === 'risk') return <RiskPanel file={file} me={me} />
   if (section === 'notes') return <NotesPanel file={file} you={me.name} />
 
   const client = clientSection(section)
   if (!client) throw new Error(`${section} is neither a client’s section nor a reviewer’s`)
 
-  return <SectionFields file={file} section={client} locked={locked} />
+  return <SectionFields file={file} section={client} locked={locked} sheet={sheet} onSheet={onSheet} />
 }
 
 /** Says the client sent the case back changed (canvas CmpWorkspace, Rho). */
@@ -233,10 +242,10 @@ function ResubmittedBanner({ file }: { file: CaseFile }) {
   )
 }
 
-type WorkspacePageProps = { appId: string; section: WorkspaceSection }
+type WorkspacePageProps = OpenSheetProps & { appId: string; section: WorkspaceSection }
 
 /** One case, its sections checked field by field (canvas CmpWorkspace). */
-export function WorkspacePage({ appId, section }: WorkspacePageProps) {
+export function WorkspacePage({ appId, section, sheet, onSheet }: WorkspacePageProps) {
   const { data: file } = useSuspenseQuery(caseQuery(appId))
   const { data: me } = useSuspenseQuery(meQuery())
   const claim = useClaim(file.item)
@@ -256,7 +265,7 @@ export function WorkspacePage({ appId, section }: WorkspacePageProps) {
             </p>
           )}
           <ResubmittedBanner file={file} />
-          <SectionBody file={file} me={me} section={section} locked={locked} />
+          <SectionBody file={file} me={me} section={section} locked={locked} sheet={sheet} onSheet={onSheet} />
         </section>
       </div>
       {!unclaimed && isOpen(file.application) && <DecisionBar file={file} me={me} />}

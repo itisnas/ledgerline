@@ -1,15 +1,16 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, type Service } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Service } from '@/contract'
 import { handlers } from '@/server/handlers'
 import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
+import { apiClient } from '@/web/api/client'
 import { VENDORS } from '@/server/seeds/account-ids'
-import { ACME, KAPPA, MU, THETA } from '@/server/seeds/entity-ids'
+import { ACME, KAPPA, MU, NU, THETA } from '@/server/seeds/entity-ids'
 
 const server = setupServer(...handlers)
 
@@ -513,6 +514,111 @@ describe('in the Compliance console', () => {
     expect(await log.findByRole('row', { name: /Tidewell Seafoods/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Action: Rejected' })).toBeTruthy()
     expect(screen.getByText('1–3 of 3 entries')).toBeTruthy()
+  })
+
+  it.each([
+    [KAPPA, 'company', 'companies-house', 'Companies House'],
+    [KAPPA, 'people', 'identity-results', 'Identity results'],
+    [KAPPA, 'documents', 'proof-of-address', 'Proof of address'],
+    [KAPPA, 'screening', `${KAPPA}-pep`, 'PEP hit'],
+    ['rho', 'screening', 'rho-pep', 'PEP hit'],
+    // Rejected, so locked: it can still be read.
+    [NU, 'people', 'identity-results', 'Identity results'],
+  ])(
+    'the case %s at %s opens the sheet its address holds, %s, as after a reload',
+    async (appId, section, sheet, title) => {
+      // Act
+      startApp(`/compliance/applications/${appId}?section=${section}&sheet=${sheet}`)
+
+      // Assert
+      expect(await screen.findByRole('dialog', { name: title })).toBeTruthy()
+    },
+  )
+
+  it.each([
+    ['evidence that doesn’t exist', 'section=company&sheet=typo'],
+    ['another section’s evidence', 'section=company&sheet=proof-of-address'],
+    ['another case’s hit', 'section=screening&sheet=rho-pep'],
+    ['a number', 'section=company&sheet=42'],
+  ])('a case whose address names %s opens without a sheet', async (_, search) => {
+    // Act
+    startApp(`/compliance/applications/${KAPPA}?${search}`)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([
+    ['company', 'Compare with Companies House', 'companies-house'],
+    ['screening', 'Review PEP hit', `${KAPPA}-pep`],
+  ])('in %s, “%s” puts its sheet in the address', async (section, button, sheet) => {
+    // Arrange
+    const { address } = startApp(`/compliance/applications/${KAPPA}?section=${section}`)
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: button }))
+
+    // Assert
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(address()).toBe(`/compliance/applications/${KAPPA}?section=${section}&sheet=${sheet}`)
+  })
+
+  it.each([
+    ['company', 'companies-house', 'Compare with Companies House'],
+    ['screening', `${KAPPA}-pep`, 'Review PEP hit'],
+  ])('closing a linked sheet in %s, %s, clears the address and focuses its button', async (section, sheet, button) => {
+    // Arrange
+    const { address } = startApp(`/compliance/applications/${KAPPA}?section=${section}&sheet=${sheet}`)
+    const dialog = within(await screen.findByRole('dialog'))
+
+    // Act
+    await userEvent.click(dialog.getAllByRole('button', { name: 'Close' })[0])
+
+    // Assert
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: button })))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(address()).toBe(`/compliance/applications/${KAPPA}?section=${section}`)
+  })
+
+  it('flagging from a linked sheet closes it, then opens the field’s flag', async () => {
+    // Arrange
+    const { address } = startApp(`/compliance/applications/${KAPPA}?section=company&sheet=companies-house`)
+    const sheet = within(await screen.findByRole('dialog', { name: 'Companies House' }))
+
+    // Act
+    await userEvent.click(sheet.getByRole('button', { name: 'Flag Registered address' }))
+
+    // Assert
+    expect(await screen.findByRole('dialog', { name: 'Flag Registered address' })).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: 'Companies House' })).toBeNull()
+    expect(address()).toBe(`/compliance/applications/${KAPPA}?section=company`)
+  })
+
+  it('a link opens the hit it names, not only the first one open', async () => {
+    // Arrange: Omicron has a Sanctions hit and a PEP hit
+    await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'omicron' } })
+
+    // Act
+    startApp('/compliance/applications/omicron?section=screening&sheet=omicron-pep')
+
+    // Assert
+    expect(await screen.findByRole('dialog', { name: 'PEP hit' })).toBeTruthy()
+  })
+
+  it('Back from an open sheet leaves the section', async () => {
+    // Arrange
+    const { goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
+    await userEvent.click(await screen.findByRole('link', { name: /Company details/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Compare with Companies House' }))
+    await screen.findByRole('dialog', { name: 'Companies House' })
+
+    // Act
+    act(goBack)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 2, name: 'People' })).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('resetting the demo keeps the presenter in the console', async () => {

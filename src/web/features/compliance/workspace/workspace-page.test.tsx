@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { setupServer } from 'msw/node'
 import { toast } from 'sonner'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type ResolveHitRequest } from '@/contract'
 import { handlers } from '@/server/handlers'
@@ -35,8 +36,15 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
+/** The page as its route shows it: the open sheet in the address, changed by the page. */
+function Workspace({ appId, section }: { appId: string; section: WorkspaceSection }) {
+  const [sheet, setSheet] = useState<string>()
+
+  return <WorkspacePage appId={appId} section={section} sheet={sheet} onSheet={setSheet} />
+}
+
 const renderCase = (appId = KAPPA, section: WorkspaceSection = 'company') =>
-  renderApp(<WorkspacePage appId={appId} section={section} />)
+  renderApp(<Workspace appId={appId} section={section} />)
 
 const fields = async () => within(await screen.findByRole('list', { name: 'Fields' }))
 const checkOf = async (label: string) => within(await screen.findByRole('group', { name: `Check ${label}` }))
@@ -169,7 +177,7 @@ describe('Review workspace', () => {
     )
     renderApp(
       <>
-        <WorkspacePage appId={KAPPA} section="company" />
+        <Workspace appId={KAPPA} section="company" />
         <Toaster />
       </>,
     )
@@ -220,7 +228,7 @@ describe('Review workspace', () => {
     server.use(http.post(api('/compliance/applications/:id/checks'), () => unavailable('Service unavailable')))
     renderApp(
       <>
-        <WorkspacePage appId={KAPPA} section="company" />
+        <Workspace appId={KAPPA} section="company" />
         <Toaster />
       </>,
     )
