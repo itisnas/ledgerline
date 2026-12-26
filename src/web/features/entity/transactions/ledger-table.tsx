@@ -99,8 +99,9 @@ export function LedgerTable({ rows, withBalance = false, onOpen }: LedgerTablePr
         label="Transactions"
         rows={rows}
         columns={columnsFor(withBalance, onOpen)}
-        // Without Reference, the fixed columns and a 200px description; narrower, the table scrolls sideways.
-        minWidth={withBalance ? 846 : 716}
+        // Without Reference, the fixed columns and a 182px description, which fits a 1024px window whose scrollbar takes
+        // up room (Windows, Linux); narrower, the table scrolls sideways.
+        minWidth={withBalance ? 830 : 700}
       />
     </div>
   )
