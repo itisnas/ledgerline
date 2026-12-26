@@ -45,7 +45,7 @@ export function ChoiceChips<Value extends string>({
     >
       {options.map((option) => (
         <label key={option} className="choice-chip">
-          <RadioGroupItem value={option} className="absolute inset-0 size-full cursor-pointer rounded-full opacity-0" />
+          <RadioGroupItem value={option} className="absolute inset-0 size-full rounded-full opacity-0" />
           {option}
         </label>
       ))}

@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
+import { MonthlyVolume } from '@/contract/onboarding'
 import { drawnRows, expectRowsAligned, layoutShift, trackLayoutShift } from '../support/layout.ts'
 
 const STREAMING = ['Arrives at 150ms', 'Arrives at 600ms', 'Arrives at 1,100ms']
@@ -63,6 +64,18 @@ test('disabled radio cards are dimmed', async ({ page }) => {
   const cards = page.getByRole('radiogroup', { name: 'Radio cards, disabled' })
   await expect(cards.getByRole('radio', { name: /Private limited company/ })).toHaveCSS('opacity', '0.5')
   await expect(cards.getByRole('radio', { name: /Fintech/ })).toHaveCSS('opacity', '0.5')
+})
+
+test('read-only choice chips are dimmed and don’t invite a click', async ({ page }) => {
+  // Act
+  await page.goto('/design-system')
+
+  // Assert
+  const chips = page.getByRole('radiogroup', { name: 'Read-only' })
+  for (const band of MonthlyVolume.options) {
+    await expect(chips.getByText(band)).toHaveCSS('opacity', '0.5')
+    await expect(chips.getByRole('radio', { name: band })).toHaveCSS('cursor', 'not-allowed')
+  }
 })
 
 test('a read-only textarea looks like a read-only text field', async ({ page }) => {

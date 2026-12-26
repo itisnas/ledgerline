@@ -1,9 +1,12 @@
 import { Building2, Wallet } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { MonthlyVolume } from '@/contract/onboarding'
 import { Checkbox } from '@/web/components/checkbox'
+import { ChoiceChips } from '@/web/components/choice-chips'
 import { CodeInput } from '@/web/components/code-input'
 import { FieldError } from '@/web/components/field'
 import { RadioCard, RadioCards, RadioRow } from '@/web/components/radio-cards'
+import { ReadOnly } from '@/web/components/read-only'
 import { SearchInput } from '@/web/components/search-input'
 import { Segmented } from '@/web/components/segmented'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
@@ -199,6 +202,29 @@ function BusinessCards() {
   )
 }
 
+function ChipsDemo({ label }: { label: string }) {
+  const id = useId()
+  const labelId = useId()
+  const [volume, setVolume] = useState<MonthlyVolume>(MonthlyVolume.options[1])
+
+  return (
+    <>
+      <span id={labelId} className={LABEL}>
+        {label}
+      </span>
+      <ChoiceChips
+        id={id}
+        labelId={labelId}
+        options={MonthlyVolume.options}
+        value={volume}
+        onChange={setVolume}
+        describedBy={undefined}
+        invalid={false}
+      />
+    </>
+  )
+}
+
 function RadioGroups() {
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -220,6 +246,12 @@ function RadioGroups() {
         <RadioRow value="risk" label="Outside our risk appetite" />
         <RadioRow value="documents" label="Documents not genuine" />
       </RadioDemo>
+      <Box title="Choice chips">
+        <ChipsDemo label="Default" />
+        <ReadOnly value={true}>
+          <ChipsDemo label="Read-only" />
+        </ReadOnly>
+      </Box>
     </div>
   )
 }

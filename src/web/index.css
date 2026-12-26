@@ -634,7 +634,7 @@
   }
   /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
   .choice-chip {
-    @apply relative inline-flex h-7.5 cursor-pointer items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply relative inline-flex h-7.5 cursor-pointer has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 items-center rounded-full border border-line bg-surface px-3 text-[12px] font-medium whitespace-nowrap text-ink has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-data-checked:text-primary-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* A chosen item with its flag and a remove button (canvas `.chip`, 28px). */
   .pick-chip {
