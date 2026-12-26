@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { setupServer } from 'msw/node'
+import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { apiClient } from '@/web/api/client'
@@ -26,12 +27,19 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
+/** The page as its route shows it: the search in the address, changed by the page. */
+function Accounts({ entityId }: { entityId: string }) {
+  const [typed, setTyped] = useState('')
+
+  return <AccountsPage entityId={entityId} typed={typed} onType={setTyped} />
+}
+
 // As the entity layout draws it: inside the entity's access.
 const renderPage = (entityId = ACME) =>
   renderApp(
     <>
       <EntityAccess entityId={entityId}>
-        <AccountsPage entityId={entityId} />
+        <Accounts entityId={entityId} />
       </EntityAccess>
       <Toaster />
     </>,

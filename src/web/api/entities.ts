@@ -29,6 +29,9 @@ export function awaitingOf(entity: Entity) {
 export const childrenOf = (entities: Entity[], parentId: string) =>
   entities.filter((entity) => entity.parentId === parentId)
 
+/** The entity a sub-account sits under; none for a top-level entity. */
+export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.find((entity) => entity.id === parentId)
+
 export const entityKeys = {
   all: ['entities'],
   summary: (id: string) => ['entities', id, 'summary'],

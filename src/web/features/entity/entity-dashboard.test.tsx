@@ -143,7 +143,9 @@ describe('Entity dashboard (canvas EntityDash)', () => {
     const menu = within(await screen.findByRole('menu'))
     expect(menu.getByRole('menuitem', { name: /Single payment/ })).toBeTruthy()
     expect(menu.getByRole('menuitem', { name: /Bulk payment/ })).toBeTruthy()
-    expect(menu.getByRole('menuitem', { name: /Internal transfer/ }).getAttribute('aria-disabled')).toBe('true')
+    const transfer = menu.getByRole('menuitem', { name: /Internal transfer/ })
+    expect(transfer.getAttribute('aria-disabled')).toBe('true')
+    expect(within(transfer).getByText('Internal transfers are coming soon.')).toBeTruthy()
   })
 })
 
@@ -242,6 +244,16 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
       /^Gamma ServicesSub-account · Client funds · 2 accounts · GB\d\d LDGR…7930 02ActiveBalance estimate612,480.35 GBP$/,
     )
     expect(screen.getByText('Private limited company · You’re an Administrator · (1 child account)')).toBeTruthy()
+  })
+
+  it('a sub-account names its parent, and links to it', async () => {
+    // Act
+    renderDashboard(GAMMA)
+
+    // Assert
+    const parent = await screen.findByRole('link', { name: 'Beta Industries' })
+    expect(parent.getAttribute('href')).toBe(`/entities/${BETA}`)
+    expect(screen.getByText(/^Sub-account of .*· You’re an? \w+$/)).toBeTruthy()
   })
 
   it('offers no new sub-account once the parent is inactive', async () => {

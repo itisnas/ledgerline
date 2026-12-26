@@ -34,7 +34,7 @@ Decided 21/12/26:
 
 Decided 21/12/26:
 
-- **`GET /activity` is a stand-in.** The spec builds Recent activity from a live query across the payments, trades and applications collections, and those arrive in later slices. Until then, a seeded endpoint returns the 8 newest events. Replace it when the collections exist.
+- **`GET /activity` is a stand-in.** The spec builds Recent activity from a live query across the payments, trades and applications collections, and those arrive in later slices. Until then, a seeded endpoint returns the 8 newest events. Replace it when the collections exist (#164).
 - **The entities table fits its columns to their content.** At two thirds of a 1440px page, the canvas's fixed column widths overflow ("More information needed" runs into the progress bar). Every column but Name stays on one line. Name has the canvas's 29%, truncating within it, and never less than 160px. (Slice 2.1 fixed names vanishing on Linux, where wider fonts left Name no room.) Where the columns still don't fit, at 1280px with wide fonts or at 1024px, the table scrolls sideways inside its card rather than clipping as the canvas's card does; the spec asks for the page to be usable down to 1024px. The scrolling area is focusable, so the keyboard can reach the end columns.
 - **Activity messages are one line each**, truncated, so every row matches its skeleton. The full text is still read out. The canvas's bold and monospace runs are left out.
 - **"View all" on Recent activity is left out** until there is a page for it to open.
@@ -302,7 +302,7 @@ Decided 21/12/26:
 - **A newly live entity's accounts are numbered after the seeded ones,** as if the seed weren't there, so the first entity to go live still gets the canvas's numbers.
 - **Each panel has its own endpoint and latency** (accounts 200–400ms, payments 300–700ms, trades 500–900ms), as the spec sets, so they stream in a different order on each visit.
 - **Rates are quoted to 4 decimal places, or 2 when buying yen,** as the canvas writes them (1.2716, 152.38).
-- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3. Internal transfer is in the New payment menu but disabled until slice 4.5.
+- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3. Internal transfer is in the New payment menu but disabled until slice 4.5, and its caption says it is coming soon (#148).
 - **Copyable values stay on one line.** At 1280px the masked IBAN is wider than its column and wrapped, which made the cards taller than their skeletons.
 - **Stored data changed shape** (accounts hold several balances; payments and trades are new), so the database version is now 19 and an older one is seeded again.
 - **The dashboard's loader starts every panel's request** without waiting for it, so the panels load alongside the summary rather than after it.
@@ -729,3 +729,22 @@ Decided 21/12/26:
   finishing.
 - **A demo control that fails says so** in a toast and keeps the old choice: role, time speed, ID checks, Backend health
   and Reset demo data.
+
+## Fix: dashboards and links (#148)
+
+- **The dashboard's stat-card filter and the Accounts search live in the address** (`?filter=live`, `?q=contr`), as the
+  console's queue does. A change replaces the address, so Back leaves the page, and the page doesn't scroll. The
+  search field keeps its own text, or the caret would jump to the end when a letter is typed mid-word; the console's
+  queue and audit log searches had that bug and share the fix. The sidebar and the switcher ignore a page's filters when they mark where you are.
+- **A sub-account names its parent** under its title, "Sub-account of Beta Industries", linked to it (user decision; the
+  board had no sub-account, and now has Gamma).
+- **The disabled "Internal transfer" says why in its caption**, which "Between your own accounts, instant" takes back in
+  slice 4.5: a menu item has no room for a tooltip.
+- **Theta's empty cards have the board's two drawings**, a payment slip and two currencies. "No entities yet" offers
+  "New entity". "No activity yet" has no action: nothing you do there starts activity.
+  "No transactions yet" stays plain, as decided with the account page.
+- **"Your entities" stays a hand-written table** (user decision, over the spec's "TanStack Table for every data table").
+  Our `DataTable` has fixed columns and no expandable rows; this one's parents expand and its columns fit their content.
+- **Applications in review don't poll** (user decision, over the spec). Each tab holds its own copy of the mock database,
+  so nothing another tab does would show.
+- **The design-system page's missing components** are #165.

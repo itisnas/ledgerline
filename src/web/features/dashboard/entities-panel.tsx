@@ -195,9 +195,15 @@ function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
   )
 }
 
-function EntitiesTable({ filter }: { filter: EntityFilter | null }) {
+function EntitiesTable({ filter }: { filter?: EntityFilter }) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
-  if (entities.length === 0) return <PanelEmpty title="No entities yet" />
+  if (entities.length === 0) {
+    return (
+      <PanelEmpty title="No entities yet" action={<NewEntityButton variant="primary" />}>
+        Entities you add will appear here.
+      </PanelEmpty>
+    )
+  }
 
   // Every row stays in the table and a filter only collapses the others, so the columns, which
   // fit their content, keep their widths and nothing jumps sideways.
@@ -263,7 +269,7 @@ function EntitiesSkeleton() {
 }
 
 /** The table, narrowed to the pressed stat card's entities when `filter` is set. */
-export function EntitiesPanel({ filter = null }: { filter?: EntityFilter | null }) {
+export function EntitiesPanel({ filter }: { filter?: EntityFilter }) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (

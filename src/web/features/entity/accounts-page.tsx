@@ -1,6 +1,5 @@
 import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Clock } from 'lucide-react'
-import { useState } from 'react'
 import { REQUEST_IBANS } from '@/domain/banking/access'
 import { summaryQuery, entityAccountsQuery } from '@/web/api/entities'
 import { Can } from '@/web/components/access'
@@ -142,10 +141,15 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
   )
 }
 
-/** Every account of the entity, findable by name or IBAN, and the ones asked for still in review (canvas Accounts). */
-export function AccountsPage({ entityId }: { entityId: string }) {
-  const [typed, setTyped] = useState('')
+type AccountsPageProps = {
+  entityId: string
+  /** The search, as the address holds it. */
+  typed: string
+  onType: (typed: string) => void
+}
 
+/** Every account of the entity, findable by name or IBAN, and the ones asked for still in review (canvas Accounts). */
+export function AccountsPage({ entityId, typed, onType }: AccountsPageProps) {
   return (
     <>
       <PageHeader
@@ -157,7 +161,7 @@ export function AccountsPage({ entityId }: { entityId: string }) {
               placeholder="Search accounts or IBANs"
               className="w-65"
               value={typed}
-              onChange={(event) => setTyped(event.target.value)}
+              onChange={(event) => onType(event.target.value)}
             />
             <Can do={REQUEST_IBANS}>
               <RequestIban entityId={entityId} />

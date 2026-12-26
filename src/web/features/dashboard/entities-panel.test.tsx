@@ -164,7 +164,9 @@ describe('Your entities', () => {
     renderApp(<EntitiesPanel />)
 
     // Assert
-    expect(await screen.findByText('No entities yet')).toBeDefined()
+    const table = within(await screen.findByRole('region', { name: 'Your entities' }))
+    expect(await table.findByText('No entities yet')).toBeDefined()
+    expect(table.getAllByRole('button', { name: 'New entity' })).toHaveLength(2)
   })
 
   it('“New entity” starts a draft and opens its overview', async () => {
