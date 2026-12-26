@@ -1,25 +1,18 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityTypeSection } from './entity-type-section'
 import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-beforeEach(() => reset())
+const server = startMockServer()
 
 async function openSection(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)
@@ -29,6 +22,9 @@ async function openSection(id = MU) {
 
   return view
 }
+
+/** Timers still run by themselves, and a test can also move them on, past an autosave or a slow answer. */
+const holdTimers = () => vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
 
 /** Saving fails until the test ends, as when the backend is down. */
 function failSaves() {
@@ -157,6 +153,7 @@ describe('Entity type section', () => {
   it('a failed save stays failed until the answers change, rather than retrying in a loop', async () => {
     // Arrange
     await openSection()
+    holdTimers()
     let attempts = 0
     server.use(
       // Takes a moment, as the real API does, so the page sees the save in flight.
@@ -173,7 +170,7 @@ describe('Entity type section', () => {
 
     // Assert
     await screen.findByText('Couldn’t save your changes', undefined, { timeout: 3000 })
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await act(() => vi.advanceTimersByTimeAsync(2000)) // time for two more autosaves
     expect(attempts).toBe(1)
     expect(screen.getByRole('status').textContent).toBe('Couldn’t save your changes')
   })
@@ -228,6 +225,7 @@ describe('Entity type section', () => {
   it('“Save and continue” during a slow autosave keeps the newer answers', async () => {
     // Arrange: the first save is slow, so it would land after the one the button sends.
     await openSection()
+    holdTimers()
     let saves = 0
     server.use(
       http.put(api('/applications/:id/sections/entity-type'), async () => {
@@ -244,7 +242,7 @@ describe('Entity type section', () => {
 
     // Assert
     await screen.findByText(`Page at /onboarding/${MU}/company-details`, undefined, { timeout: 3000 })
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    await act(() => vi.advanceTimersByTimeAsync(800)) // past the slow save's answer
     const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
     expect(saved.kind).toBe('LLP or partnership')
   })

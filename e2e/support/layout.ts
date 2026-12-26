@@ -25,7 +25,10 @@ export async function trackLayoutShift(page: Page) {
 
 export const layoutShift = (page: Page) => page.evaluate(() => window.__layoutShift)
 
-/** No layout shift so far, once any late layout work has had its chance to move something. */
+/**
+ * No layout shift so far, once any late layout work has had its chance to move something. The one wait on real time
+ * our tests keep: that nothing moves can only be seen by watching for a while, and polling would pass at once.
+ */
 export async function expectNoLayoutShift(page: Page) {
   await page.waitForTimeout(500)
   expect(await layoutShift(page)).toBe(0)

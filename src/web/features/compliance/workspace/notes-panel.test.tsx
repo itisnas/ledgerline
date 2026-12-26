@@ -1,22 +1,17 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
-import { handlers } from '@/server/handlers'
-import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { WorkspacePage } from './workspace-page'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+startMockServer()
+
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.nadia)
 })
 

@@ -1,26 +1,20 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { delay, http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { signUp, verifyEmail } from '@/web/api/auth'
 import { endpoints } from '@/contract'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { FirstTimeDashboard } from './first-time'
 import { NORTHLIGHT } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(async () => {
-  reset()
   await signUp({
     name: 'Sam Patel',
     email: 'sam@northlightstudio.co.uk',
@@ -64,6 +58,19 @@ describe('First-time dashboard', () => {
     expect(within(card).getByRole('progressbar', { name: 'Application progress' }).getAttribute('aria-valuenow')).toBe(
       '0',
     )
+  })
+
+  it('while his application loads, its card is marked busy and the welcome already shows', async () => {
+    // Arrange: the application never arrives.
+    server.use(http.get(api(endpoints.entities.path), () => delay('infinite')))
+
+    // Act
+    renderApp(<FirstTimeDashboard />)
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Your application', busy: true })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Ledgerline, Sam.' })).toBeDefined()
+    expect(screen.queryByText('No application yet')).toBeNull()
   })
 
   it('Continue application opens the application', async () => {

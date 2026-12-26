@@ -3,16 +3,15 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { delay, http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset, write } from '@/server/store/db'
+import { write } from '@/server/store/db'
 import { SEED_ACCOUNTS } from '@/server/seeds/banking'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { entitiesQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
@@ -22,12 +21,9 @@ import { RoleControl } from '@/web/features/demo/demo-settings'
 import { DashboardLoading, EntityDashboard } from './entity-dashboard'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, MU, THETA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+const server = startMockServer()
+
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
 

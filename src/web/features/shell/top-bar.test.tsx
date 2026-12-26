@@ -1,28 +1,22 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { setRandom } from '@/server/random'
-import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
 import { Toaster } from '@/web/components/toaster'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { setThemePreference } from '@/web/lib/preferences'
 import { TopBar } from './top-bar'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
 afterEach(() => {
-  server.resetHandlers()
   setRandom(Math.random)
   // The theme test picks Dark: back to the light page and no saved choice, as every test starts.
   setThemePreference('light')
@@ -38,6 +32,19 @@ async function showTopBarSignedIn() {
 
 const openAccountMenu = async () =>
   userEvent.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
+
+describe('Top bar while the session loads', () => {
+  it('shows Demo and the initial once the name is known, with nothing to open yet', async () => {
+    // Act
+    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} still={{ name: 'Andrew Mensah' }} />)
+
+    // Assert
+    expect(await screen.findByText('Demo')).toBeDefined()
+    expect(screen.getByText('A')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Demo' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Andrew Mensah, account menu' })).toBeNull()
+  })
+})
 
 describe('Account menu', () => {
   // Label in Name (WCAG 2.5.3): the button shows only Andrew's initial, so its name starts with his name.

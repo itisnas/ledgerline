@@ -1,21 +1,16 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
-import { handlers } from '@/server/handlers'
-import { reset } from '@/server/store/db'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { waitForBackend } from '@/web/api/client'
 import { ACME, DELTA, EPSILON, THETA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 beforeEach(() => {
-  reset()
   // A loading test leaves the backend never answering.
   waitForBackend(Promise.resolve())
 })

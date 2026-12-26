@@ -1,28 +1,22 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL } from '@/contract'
-import { handlers } from '@/server/handlers'
+import { delay, http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { allApplications } from '@/server/store/applications'
-import { reset } from '@/server/store/db'
 import { storeResubmission } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { OverviewPage } from './overview-page'
 import { LAMBDA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.nadia)
 })
 
@@ -39,6 +33,21 @@ describe('Compliance overview', () => {
 
     // Assert
     await expectNoAxeViolations(container)
+  })
+
+  it('while loading, every count and list is marked busy', async () => {
+    // Arrange: the queue never arrives.
+    server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
+
+    // Act
+    renderApp(<OverviewPage />)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+    const panels = ['Unassigned', 'In review', 'Waiting on client', 'SLA breaches', 'Decided this week']
+    for (const name of [...panels, 'My reviews', 'Recently resubmitted']) {
+      expect(screen.getByRole('region', { name, busy: true })).toBeTruthy()
+    }
   })
 
   it('says whose day it is', async () => {

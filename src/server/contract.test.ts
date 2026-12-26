@@ -1,11 +1,9 @@
 import { Validator } from '@seriousme/openapi-schema-validator'
 import { z } from 'zod'
 import { HttpResponse, http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { handlers } from '@/server/handlers'
-import { reset } from '@/server/store/db'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '@/server/http'
+import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
@@ -13,13 +11,9 @@ import { DEMO_EMAIL, DEMO_PASSWORD, endpoints, type Endpoint } from '@/contract'
 import { openApiDocument, openApiPath } from '@/contract/openapi'
 import { ACME } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
 

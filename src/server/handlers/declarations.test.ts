@@ -1,22 +1,16 @@
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { answerLambdasRequests, answerLambdasRequestsWithANewDateOfBirth } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { reset } from '../store/db'
-import { handlers } from './index'
 import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
+startMockServer()
 
 beforeEach(() => {
-  reset()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })

@@ -1,19 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
-import { setupServer } from 'msw/node'
 import { toast } from 'sonner'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type ResolveHitRequest } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset } from '@/server/store/db'
 import { allApplications } from '@/server/store/applications'
 import { storeResubmission } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { everyFieldVerified, finishReview } from '@/test/finish-review'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
@@ -22,17 +20,13 @@ import { WorkspacePage } from './workspace-page'
 import type { WorkspaceSection } from './review-sections'
 import { KAPPA, LAMBDA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 afterEach(() => {
-  server.resetHandlers()
   // Toasts live outside the page, so one test's would still show in the next.
   toast.dismiss()
 })
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.nadia)
 })
 
@@ -195,9 +189,8 @@ describe('Review workspace', () => {
   })
 
   it('when one check is saved while another is saving, keeps showing both', async () => {
-    // Arrange: Website's save goes through once Phone's has been sent; Phone's never answers.
+    // Arrange: Website's save goes through once Phone's has been sent; Phone's never answers; the address's is refused.
     const phoneSent = signal()
-    const websiteSaved = signal()
     server.use(
       http.post(api('/compliance/applications/:id/checks'), async ({ request }) => {
         const body = await request.clone().json()
@@ -205,20 +198,30 @@ describe('Review workspace', () => {
           phoneSent.resolve()
           return new Promise<never>(() => {})
         }
+        if (JSON.stringify(body).includes('"registeredAddress"')) return unavailable('Service unavailable')
         await phoneSent.promise
-        setTimeout(websiteSaved.resolve, 50) // once the workspace has the server's answer
       }),
     )
-    renderCase()
+    renderApp(
+      <>
+        <Workspace appId={KAPPA} section="company" />
+        <Toaster />
+      </>,
+    )
     const website = await checkOf('Website')
     const phone = await checkOf('Phone')
-
-    // Act
     await userEvent.click(website.getByRole('button', { name: 'Verify' }))
     await userEvent.click(phone.getByRole('button', { name: 'Verify' }))
+    await waitFor(async () => {
+      const { checks } = await apiClient.get(endpoints.complianceCase, undefined, { id: KAPPA })
+      expect(checks.map((check) => check.field)).toContain('website')
+    })
+
+    // Act: a check sent after Website's was saved, so its refusal shows once the workspace has Website's answer.
+    await userEvent.click((await checkOf('Registered address')).getByRole('button', { name: 'Verify' }))
 
     // Assert
-    await websiteSaved.promise
+    await screen.findByText('We couldn’t save that check. Try again.')
     expect(website.getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
     expect(phone.getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
   })

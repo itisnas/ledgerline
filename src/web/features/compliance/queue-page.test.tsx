@@ -1,15 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
+import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { reset } from '@/server/store/db'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
@@ -18,13 +16,9 @@ import { QueuePage } from './queue-page'
 import type { QueueSearch } from './queue-search'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.nadia)
 })
 
@@ -57,6 +51,27 @@ describe('Compliance queue', () => {
 
     // Assert
     await expectNoAxeViolations(container)
+  })
+
+  it('while loading, shows the tabs without counts, and neither a table nor “no matches”', async () => {
+    // Arrange: the queue never arrives.
+    server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
+
+    // Act
+    renderQueue()
+
+    // Assert
+    const tabs = await screen.findAllByRole('tab')
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'Unassigned',
+      'My reviews',
+      'All in review',
+      'Waiting on client',
+      'Decided',
+    ])
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByText('No applications match.')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('counts each tab, and opens on all in review, oldest first', async () => {
