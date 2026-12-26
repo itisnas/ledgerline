@@ -6,10 +6,9 @@ type Variant = 'primary' | 'secondary' | 'tertiary' | 'destructive' | 'ghost' | 
 export type Size = 'sm' | 'default' | 'lg' | 'icon' | 'icon-sm'
 type ShadcnVariant = 'default' | 'outline' | 'link' | 'destructive' | 'ghost'
 
-// Canvas board 0: 8px radius, 45% when disabled but not while loading. The focus ring is FOCUS_RING;
-// data-demo-focus shows it on the design-system page without real focus.
+// Canvas board 0: 8px radius, 45% when disabled but not while loading. The focus ring is FOCUS_RING.
 const BASE =
-  'data-demo-focus:outline-2 data-demo-focus:outline-offset-2 data-demo-focus:outline-solid data-demo-focus:outline-primary-text rounded-lg transition-colors duration-180 ease-out active:not-aria-[haspopup]:translate-y-0 focus-visible:border-transparent disabled:pointer-events-auto disabled:opacity-100 disabled:not-aria-busy:opacity-45 aria-disabled:opacity-45'
+  'rounded-lg transition-colors duration-180 ease-out active:not-aria-[haspopup]:translate-y-0 focus-visible:border-transparent disabled:pointer-events-auto disabled:opacity-100 disabled:not-aria-busy:opacity-45 aria-disabled:opacity-45'
 
 /**
  * Each Ledgerline variant: the shadcn variant it builds on, and the board's colours on top. Hover only when enabled.

@@ -203,7 +203,7 @@ export function StatusSection() {
 
 export function MoneySection() {
   return (
-    <Section n="06" title="Money and copy" note="Lucide icons at 18px. Flags and avatars carry a 1px line ring.">
+    <Section n="07" title="Money and copy" note="Lucide icons at 18px. Flags and avatars carry a 1px line ring.">
       <div className="grid grid-cols-3 gap-4">
         <div className={cn(CARD, 'flex flex-col gap-2.5 p-4')}>
           <span className={LABEL}>Money</span>
@@ -261,7 +261,7 @@ const TOASTS: { label: string; show: () => void }[] = [
 
 export function ToastSection() {
   return (
-    <Section n="08" title="Toasts" note="Overlays at the end edge; they never move the page. Announced politely.">
+    <Section n="12" title="Toasts" note="Overlays at the end edge; they never move the page. Announced politely.">
       <div className="flex flex-wrap gap-2">
         {TOASTS.map(({ label, show }) => (
           <Button key={label} variant="secondary" onClick={show}>

@@ -46,6 +46,10 @@ const CLIENT_PAGES: AxePage[] = [
     path: `/onboarding/${MU}/company-details`,
     loaded: (page) => page.getByRole('combobox', { name: 'Country of incorporation' }),
   },
+  {
+    path: '/design-system',
+    loaded: (page) => page.getByRole('region', { name: 'Arrives at 1,100ms' }).getByText('Awaiting approval'),
+  },
 ]
 
 const CONSOLE_PAGES: AxePage[] = [

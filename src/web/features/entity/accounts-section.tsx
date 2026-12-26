@@ -34,14 +34,10 @@ function Detail({ label, copies, value, shown }: DetailProps) {
   )
 }
 
-type CardProps = { index: number; entityId: string; display: Currency }
+type AccountCardContentProps = { account: Account; index: number; display: Currency }
 
-/** One of the entity's accounts, by its place in the list, so its frame can stand before the accounts arrive. */
-export function AccountCard({ index, entityId, display }: CardProps) {
-  const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
-  const account: Account | undefined = accounts[index]
-  if (!account) throw new Error(`The summary counts more accounts than ${entityId} has`)
-
+/** An account as its card draws it, with nothing fetched; `index` is its place in the list, which gives its colour. */
+export function AccountCardContent({ account, index, display }: AccountCardContentProps) {
   const id = `account-${account.id}`
 
   return (
@@ -51,7 +47,7 @@ export function AccountCard({ index, entityId, display }: CardProps) {
           <span aria-hidden="true" className={`account-band ${BANDS[index % BANDS.length]}`} />
           <Link
             to="/entities/$entityId/accounts/$accountId"
-            params={{ entityId, accountId: account.id }}
+            params={{ entityId: account.entityId, accountId: account.id }}
             className="hover:underline"
           >
             {account.name}
@@ -75,6 +71,17 @@ export function AccountCard({ index, entityId, display }: CardProps) {
       </div>
     </article>
   )
+}
+
+type CardProps = { index: number; entityId: string; display: Currency }
+
+/** One of the entity's accounts, by its place in the list, so its frame can stand before the accounts arrive. */
+export function AccountCard({ index, entityId, display }: CardProps) {
+  const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
+  const account: Account | undefined = accounts[index]
+  if (!account) throw new Error(`The summary counts more accounts than ${entityId} has`)
+
+  return <AccountCardContent account={account} index={index} display={display} />
 }
 
 export function AccountCardSkeleton() {

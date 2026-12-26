@@ -13,10 +13,10 @@ export function RadioCards({ className, disabled, ...props }: ComponentProps<typ
 
 /**
  * The canvas's radio: a ring with a dot while chosen, not shadcn's filled disc. Utilities, so they win over shadcn's
- * own.
+ * own. Dimmed by `data-disabled`, as the checkbox is.
  */
 const DOT =
-  'mt-0.5 border-control bg-surface focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
+  'mt-0.5 border-control bg-surface data-disabled:opacity-50 focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
 
 type RadioCardProps = {
   value: string
@@ -47,7 +47,7 @@ export function RadioCard({ value, title, description, icon: Icon }: RadioCardPr
 /** One option in a plain list of choices (canvas `label.row` with `.radio`): the dot, then its label. */
 export function RadioRow({ value, label }: { value: string; label: string }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-table">
+    <label className="flex cursor-pointer items-center gap-2 text-table has-data-disabled:cursor-not-allowed">
       <RadioGroupItem value={value} className={cn(DOT, 'mt-0')} />
       {label}
     </label>

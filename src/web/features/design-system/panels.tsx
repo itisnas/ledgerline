@@ -211,7 +211,7 @@ function LiveStreaming() {
 export function PanelSection() {
   return (
     <Section
-      n="07"
+      n="11"
       title="Panels"
       note="One frame per panel. The frame sets the size; loading, content, empty and error swap inside it. Skeletons match their content box for box."
     >

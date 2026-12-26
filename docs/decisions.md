@@ -747,7 +747,6 @@ Decided 21/12/26:
   Our `DataTable` has fixed columns and no expandable rows; this one's parents expand and its columns fit their content.
 - **Applications in review don't poll** (user decision, over the spec). Each tab holds its own copy of the mock database,
   so nothing another tab does would show.
-- **The design-system page's missing components** are #165.
 
 ## Fix: compliance sheets in the address
 
@@ -779,3 +778,18 @@ Decided 21/12/26:
   window at 400% zoom is that wide too, so this leaves out people who zoom that far, not only phones. 200% zoom stays
   in the target.
 - **Below 1024px the sidebar is a sheet** the top bar opens, not the collapsed rail.
+
+## Fix: the design-system page's missing components (#165)
+
+- **The page shows the form controls, account cards, tables and overlays,** in the order of canvas board 0. States a
+  control really has are shown, and no others: the canvas's mixed checkbox, switch, date picker and selected or dimmed
+  rows wait for the slices that need them. The combobox, phone field, multi-pick, choice chips, menus, popover and
+  progress bar aren't on it: the issue didn't ask for them.
+- **The preview account card waits for preview mode** (slice 4.6).
+- **Focus states are forced with `data-demo-focus`,** which our `focus-visible` variant now matches, as `hover` already
+  matched `data-demo-hover`.
+- **The account cards are written out, not fetched,** since the page opens signed out. A test holds them to the seed.
+- **Showing every state exposed five bugs in the shared components,** fixed with it: disabled checkboxes and radios are
+  dimmed; a read-only textarea looks like a read-only text field; a tab panel shows the focus ring; a field's label stays
+  ink when its answer is wrong, as on the canvas; and the dark danger fill is `#D43E34`, not `#D9443A`, so white text on
+  it reaches 4.5:1.
