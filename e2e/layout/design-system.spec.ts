@@ -139,7 +139,8 @@ for (const width of [1280, 1024]) {
 
     // Assert: the last panel to arrive is in, so every section is measured.
     await expect(page.getByRole('region', { name: 'Arrives at 1,100ms' }).getByText('Awaiting approval')).toBeVisible()
-    const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    // Measured inside the body, as its scrollbar takes width from the page where one is drawn.
+    const spill = await page.evaluate(() => document.body.scrollWidth - document.body.clientWidth)
     expect(spill).toBe(0)
   })
 }

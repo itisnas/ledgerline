@@ -39,9 +39,9 @@ export function DesignSystemPage() {
   useTabTitle(['Design system'])
 
   return (
-    // `key` re-reads the computed token values when the theme flips. Zoomed in, the page scrolls sideways at the app's
-    // narrowest width rather than squash its rows of states.
-    <main key={theme} className="flex min-w-5xl flex-col gap-12 p-12">
+    // `key` re-reads the computed token values when the theme flips. Zoomed in, the page scrolls sideways rather than
+    // squash its rows of states: 1000px is the app's narrowest window, 1024px, less room for a scrollbar.
+    <main key={theme} className="flex min-w-250 flex-col gap-12 p-12">
       <PageHeader themeName={themeName} />
       <LogoSection />
       <ColourSection themeName={themeName} />
