@@ -130,7 +130,7 @@ function DocumentViewer({ document }: { document: UploadedDocument }) {
         className="flex aspect-[1/1.32] flex-col gap-1.75 rounded-md border border-line bg-surface p-5.5"
       >
         {PAGE_LINES.map((line) => (
-          <i key={line} className={`block h-1.5 rounded-[3px] bg-line ${line}`} />
+          <i key={line} className={`block h-1.5 rounded-bar bg-line ${line}`} />
         ))}
       </div>
       <span className="flex flex-col">

@@ -106,6 +106,16 @@
   --elev-card: 0 1px 2px rgb(21 23 28 / 0.04);
   --elev-sheet: 0 16px 40px rgb(21 23 28 / 0.12);
 
+  /* Drawings of real things, the same in both themes (canvas OnbS5Identity): an ID card, and the selfie's portrait. */
+  --id-card: #e9f3ef;
+  --id-card-edge: #cfe3da;
+  --id-card-photo: #b9d3c8;
+  --id-card-name: #9dbdb0;
+  --id-card-text: #c4d9d0;
+  --portrait-backdrop: #8a93a0;
+  --portrait-face: #d8c3a8;
+  --portrait-body: #3d4652;
+
   /* shadcn theme, mapped onto the tokens above */
   --background: var(--paper);
   --foreground: var(--ink);
@@ -197,6 +207,13 @@
   --text-caption--line-height: 16px;
   --text-over: 11px;
   --text-over--line-height: 16px;
+  /* Two sizes with no line height of their own, so each takes its place's: small controls and bank details, then
+     tags and menu labels (canvas `.btn-sm`, `.mono`; `.tag`, `.navlab`). */
+  --text-compact: 12.5px;
+  --text-tag: 11.5px;
+
+  /* Serif titles and big figures sit a little tighter (canvas `.serif`, `.stat`). */
+  --tracking-title: -0.01em;
 
   --shadow-card: var(--elev-card);
   --shadow-sheet: var(--elev-sheet);
@@ -236,6 +253,14 @@
   --color-subrow: var(--subrow);
   --color-scrim: var(--scrim);
   --color-skeleton: var(--skeleton);
+  --color-id-card: var(--id-card);
+  --color-id-card-edge: var(--id-card-edge);
+  --color-id-card-photo: var(--id-card-photo);
+  --color-id-card-name: var(--id-card-name);
+  --color-id-card-text: var(--id-card-text);
+  --color-portrait-backdrop: var(--portrait-backdrop);
+  --color-portrait-face: var(--portrait-face);
+  --color-portrait-body: var(--portrait-body);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -274,6 +299,10 @@
   --radius-card: 12px;
   /* A checkbox's corners: smaller than any step on the --radius scale (canvas `.cb`). */
   --radius-checkbox: 4px;
+  /* A small button's, menu row's or segment's corners (canvas `.btn-sm`, `.mi`, `.seg`). */
+  --radius-control: 7px;
+  /* A bar's or colour chip's corners (canvas `.acct`'s band). */
+  --radius-bar: 3px;
 }
 
 @layer base {
@@ -449,7 +478,7 @@
   /* What waits for the user, in brass, with its action at the end (canvas `.banner.bn-brass`). */
   .brass-banner {
     --banner-tone: var(--brass);
-    @apply flex items-center gap-3 rounded-[10px] border border-brass/35 bg-brass-tint px-3.5 py-2.5 text-table text-ink;
+    @apply flex items-center gap-3 rounded-lg border border-brass/35 bg-brass-tint px-3.5 py-2.5 text-table text-ink;
   }
 
   /* Account cards: three across as on the board, fewer when the page is too narrow for an IBAN beside its account number. */
@@ -459,12 +488,12 @@
 
   /* An account's balance, the card's largest figure (canvas `.acct-bal`). */
   .balance-figure {
-    @apply text-[24px] leading-8 font-semibold tracking-[-0.01em] tabular-nums;
+    @apply text-[24px] leading-8 font-semibold tracking-title tabular-nums;
   }
 
   /* The account's colour, a small square before its name (canvas `.acct .h-card::before`). */
   .account-band {
-    @apply size-2.5 shrink-0 rounded-[3px];
+    @apply size-2.5 shrink-0 rounded-bar;
   }
 
   /* A label above a value, in small capitals (canvas `.over`). */
@@ -489,12 +518,12 @@
 
   /* A quiet box inside a card or sheet: a resolution, a demo control. */
   .inset-box {
-    @apply rounded-[10px] border border-line bg-surface;
+    @apply rounded-lg border border-line bg-surface;
   }
 
   /* Where a workspace section stands, at the end of its nav row (canvas CmpWorkspace, the sections list). */
   .section-state {
-    @apply ms-auto text-[11.5px] font-medium;
+    @apply ms-auto text-tag font-medium;
   }
 
   /* A sheet's or dialog's footer: its actions at the end, on a rule (canvas `.sheet-f`). */
@@ -534,7 +563,7 @@
 
   /* A group's small heading inside a menu: Theme, Demo, Your entities. */
   .menu-label {
-    @apply text-[11.5px] font-medium text-ink-muted;
+    @apply text-tag font-medium text-ink-muted;
   }
 
   /* The segmented control (canvas `.seg`): a grey track, the chosen option raised. Segmented marks it with
@@ -544,14 +573,14 @@
   }
 
   .seg-option {
-    @apply h-full flex-1 rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-active:bg-surface data-active:text-ink data-active:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+    @apply h-full flex-1 rounded-control px-2.5 text-compact font-medium whitespace-nowrap text-ink-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-checked:bg-surface data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(21_23_28/0.08)] data-active:bg-surface data-active:text-ink data-active:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
 
   /*
    * The "Compliance" tag under the console's logo: a brass outline and lock, its text in the warning tone for contrast.
    */
   .compliance-tag {
-    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass bg-brass-tint ps-1.5 pe-1.75 text-[11.5px] leading-none font-medium whitespace-nowrap text-warning;
+    @apply -mt-2 ms-1.5 inline-flex h-5 items-center gap-1 self-start rounded-full border border-brass bg-brass-tint ps-1.5 pe-1.75 text-tag leading-none font-medium whitespace-nowrap text-warning;
   }
 
   /* "Internal · Ledgerline staff only", before the console's breadcrumb. */
@@ -561,7 +590,7 @@
 
   /* The sidebar's entity card, and its placeholder while the entity loads: one box, so nothing moves. */
   .entity-card {
-    @apply flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.75;
+    @apply flex w-full items-center gap-2.5 rounded-lg border border-line bg-surface px-2 py-1.75;
   }
 
   .nav-item {
@@ -617,12 +646,12 @@
   /* Something went wrong that the user can fix, e.g. an identity check that failed. */
   .danger-banner {
     --banner-tone: var(--danger);
-    @apply rounded-[10px] bg-danger-bg px-3.5 py-2.5 text-table text-ink;
+    @apply rounded-lg bg-danger-bg px-3.5 py-2.5 text-table text-ink;
   }
 
   /* A radio card (canvas `.rcard`): the whole card is the label; chosen, it takes the primary tint. */
   .radio-card {
-    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-3 rounded-[10px] border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-3 rounded-lg border border-line bg-surface p-4 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* A radio card in a list of choices, without an icon (canvas `.rcard` in the hit sheet). */
   .radio-card-compact {
@@ -630,7 +659,7 @@
   }
   /* A checkbox card (canvas `.rcard` with `.cb`): smaller than a radio card, three to a row. */
   .check-card {
-    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-2.5 rounded-[10px] border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
+    @apply flex cursor-pointer has-data-disabled:cursor-not-allowed items-start gap-2.5 rounded-lg border border-line bg-surface p-3 has-data-checked:border-primary-text has-data-checked:bg-primary-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text;
   }
   /* One pill of a single choice (canvas `.chip`, 30px): chosen, it takes the primary tint. */
   .choice-chip {
@@ -646,23 +675,23 @@
   /* A banner that waits on someone: the client's, when compliance needs something (canvas `.banner.bn-warn`). */
   .warning-banner {
     --banner-tone: var(--warning);
-    @apply flex items-center gap-3 rounded-[10px] bg-warning-bg px-3.5 py-2.5 text-table text-ink;
+    @apply flex items-center gap-3 rounded-lg bg-warning-bg px-3.5 py-2.5 text-table text-ink;
   }
 
   /* What the client will see, drawn as a dashed sheet of paper inside the console (canvas `.preview`). */
   .client-preview {
-    @apply flex flex-col gap-2.5 rounded-[10px] border border-dashed border-control bg-paper p-3.5;
+    @apply flex flex-col gap-2.5 rounded-lg border border-dashed border-control bg-paper p-3.5;
   }
 
   /* A calm note in a form (canvas `.banner.bn-info`). */
   .info-banner {
     --banner-tone: var(--info);
-    @apply flex items-center gap-3 rounded-[10px] bg-info-bg px-3.5 py-2.5 text-table text-ink;
+    @apply flex items-center gap-3 rounded-lg bg-info-bg px-3.5 py-2.5 text-table text-ink;
   }
 
   /* One of a person's roles (canvas `.tag`). */
   .role-tag {
-    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-[11.5px] font-medium whitespace-nowrap text-neutral;
+    @apply inline-flex h-5 items-center rounded-full bg-neutral-bg px-1.75 text-tag font-medium whitespace-nowrap text-neutral;
   }
   /* A person on the People section: who, born, share, ID check, actions (canvas OnbS4People). */
   .person-card {
@@ -684,7 +713,7 @@
 
   /* A small label in the primary tint beside a heading, e.g. "From Companies House". */
   .chip-primary {
-    @apply rounded-full bg-primary-tint px-1.75 py-px text-[11.5px] font-medium text-primary-text;
+    @apply rounded-full bg-primary-tint px-1.75 py-px text-tag font-medium text-primary-text;
   }
 
   /*
@@ -702,7 +731,7 @@
 
   /* A 36px tile holding a section's, a document's or a note's icon (canvas `.sec-ic`); each use adds its tone. */
   .icon-tile {
-    @apply grid size-9 shrink-0 place-items-center rounded-[10px];
+    @apply grid size-9 shrink-0 place-items-center rounded-lg;
   }
 
   /* One item under a compliance note: what it's about, and what to do (canvas `.rq`). */
@@ -735,7 +764,7 @@
 
   /* The top bar's Demo button, and its place while the app starts: one size, so nothing moves. */
   .demo-trigger {
-    @apply h-8 px-3 text-[12.5px];
+    @apply h-8 px-3 text-compact;
   }
 
   .chip-toggle {
@@ -781,7 +810,7 @@
 
   /* The big number on a stat card (canvas `.stat .v`). */
   .stat-value {
-    @apply text-[28px] leading-9 font-semibold tracking-[-0.01em] tabular-nums;
+    @apply text-[28px] leading-9 font-semibold tracking-title tabular-nums;
   }
 
   /* A status pill: a tone's tint and text, rounded, at caption size (canvas `.badge`). */
@@ -791,7 +820,7 @@
 
   /* A tab's count: neutral, then the primary tint on the tab that's shown (canvas `.tab .n`). */
   .tab-count {
-    @apply rounded-full bg-neutral-bg px-1.75 py-px text-[11.5px] leading-4 text-ink-muted tabular-nums in-data-active:bg-primary-tint in-data-active:text-primary-text;
+    @apply rounded-full bg-neutral-bg px-1.75 py-px text-tag leading-4 text-ink-muted tabular-nums in-data-active:bg-primary-tint in-data-active:text-primary-text;
   }
 
   /* A stat card that opens a view: the whole card is the link, and it lifts on hover (canvas `.stat.lift`). */
@@ -863,7 +892,7 @@
 
   /* A row in the entity switcher: the board's menu item, paper on hover and for the current entity. */
   .switcher-item {
-    @apply flex min-h-8 items-center gap-2.5 rounded-[7px] px-2.5 text-table text-ink outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-paper;
+    @apply flex min-h-8 items-center gap-2.5 rounded-control px-2.5 text-table text-ink outline-primary-text hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-paper;
   }
 
   /* One of the review workspace's sections in its nav (canvas CmpWorkspace `.sitem`): the open one in the primary tint. */
@@ -878,18 +907,18 @@
 
   /* A group's name in the workspace's nav, e.g. "Client’s sections" (canvas `.grp`). */
   .review-nav-group {
-    @apply px-2.5 pt-3 pb-1 text-[11.5px] font-medium text-ink-muted;
+    @apply px-2.5 pt-3 pb-1 text-tag font-medium text-ink-muted;
   }
 
   /* Something to know before acting, in the neutral tone (canvas `.banner.bn-neu`). */
   .neutral-banner {
     --banner-tone: var(--neutral);
-    @apply flex items-center gap-3 rounded-[10px] bg-neutral-bg px-3.5 py-2.5 text-table text-ink;
+    @apply flex items-center gap-3 rounded-lg bg-neutral-bg px-3.5 py-2.5 text-table text-ink;
   }
 
   /* An evidence list's heading, e.g. "1 difference" (canvas `.ev-sec`). */
   .evidence-heading {
-    @apply m-0 text-[11.5px] font-medium text-ink-muted;
+    @apply m-0 text-tag font-medium text-ink-muted;
   }
 
   /* A field the reviewer checks (canvas `.frow`): label, value, Verify or Flag, and a flag's message below. */
@@ -910,7 +939,7 @@
 
   /* What a flag asks of the client, under its field; tinted with the row's tone. */
   .field-message {
-    @apply col-span-2 col-start-2 rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-2 text-[12.5px] leading-4.5;
+    @apply col-span-2 col-start-2 rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-2 text-compact leading-4.5;
   }
 
   /*
@@ -922,7 +951,7 @@
   }
   /* On a row's tint, muted text is --neutral: --ink-muted falls under 4.5:1 there. */
   .check-option {
-    @apply inline-flex h-6.5 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium text-ink-muted outline-primary-text in-[.field-row-changed]:text-neutral in-[.field-row-flagged]:text-neutral not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
+    @apply inline-flex h-6.5 items-center gap-1.5 rounded-control px-2.5 text-compact font-medium text-ink-muted outline-primary-text in-[.field-row-changed]:text-neutral in-[.field-row-flagged]:text-neutral not-aria-disabled:hover:text-ink focus-visible:outline-2 aria-disabled:cursor-not-allowed aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-[0_1px_2px_rgb(21_23_28/0.08)];
   }
   .check-verify {
     @apply aria-pressed:[&>svg]:text-success;
@@ -933,7 +962,7 @@
 
   /* A difference between the application and the register (canvas `.diff`). */
   .evidence-diff {
-    @apply flex flex-col gap-1.5 rounded-[10px] bg-danger-bg px-3.5 py-3;
+    @apply flex flex-col gap-1.5 rounded-lg bg-danger-bg px-3.5 py-3;
   }
 
   /* A matching answer in the evidence, under its check (canvas `.same`). */

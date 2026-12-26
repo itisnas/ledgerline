@@ -28,7 +28,7 @@ export function ComboboxInput({ className, ...props }: ComponentProps<typeof Sha
 export function ComboboxContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
   return (
     <ShadcnContent
-      className={cn('rounded-[12px] border border-line bg-raised p-1.5 shadow-sheet ring-0', className)}
+      className={cn('rounded-card border border-line bg-raised p-1.5 shadow-sheet ring-0', className)}
       {...props}
     />
   )
@@ -38,7 +38,7 @@ export function ComboboxItem({ className, ...props }: ComponentProps<typeof Shad
   return (
     <ShadcnItem
       className={cn(
-        'min-h-13 gap-2.5 rounded-[7px] px-2.5 text-table text-ink data-highlighted:bg-paper data-highlighted:text-ink',
+        'min-h-13 gap-2.5 rounded-control px-2.5 text-table text-ink data-highlighted:bg-paper data-highlighted:text-ink',
         className,
       )}
       {...props}

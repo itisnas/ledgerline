@@ -51,6 +51,14 @@ const TOKENS: { name: string; cssVar: string }[] = [
   { name: 'brass tint', cssVar: '--brass-tint' },
   { name: 'control border', cssVar: '--control' },
   { name: 'skeleton', cssVar: '--skeleton' },
+  { name: 'ID card', cssVar: '--id-card' },
+  { name: 'ID card edge', cssVar: '--id-card-edge' },
+  { name: 'ID card photo', cssVar: '--id-card-photo' },
+  { name: 'ID card name', cssVar: '--id-card-name' },
+  { name: 'ID card text', cssVar: '--id-card-text' },
+  { name: 'portrait backdrop', cssVar: '--portrait-backdrop' },
+  { name: 'portrait face', cssVar: '--portrait-face' },
+  { name: 'portrait body', cssVar: '--portrait-body' },
 ]
 
 const SEMANTIC: { name: string; fg: string; bg: string }[] = [
@@ -68,9 +76,9 @@ function TokenSwatches() {
     <div className="grid grid-cols-8 gap-4">
       {TOKENS.map(({ name, cssVar }) => (
         <div key={cssVar} className="flex flex-col gap-1.5">
-          <div className="h-14 rounded-[10px] border border-line" style={{ background: `var(${cssVar})` }} />
+          <div className="h-14 rounded-lg border border-line" style={{ background: `var(${cssVar})` }} />
           <span className="text-table font-medium">{name}</span>
-          <span className="font-mono text-[11.5px] text-ink-muted">{tokenValue(cssVar)}</span>
+          <span className="font-mono text-tag text-ink-muted">{tokenValue(cssVar)}</span>
         </div>
       ))}
     </div>
@@ -88,7 +96,7 @@ function SemanticCards() {
           >
             {name}
           </div>
-          <span className="block px-3.5 py-2.5 font-mono text-[12.5px] text-ink-muted">
+          <span className="block px-3.5 py-2.5 font-mono text-compact text-ink-muted">
             {tokenValue(fg)} on {tokenValue(bg)}
           </span>
         </div>
@@ -103,14 +111,14 @@ function BandsRow() {
       <span className={cn(LABEL, 'w-35')}>Account card bands</span>
       <div className="flex gap-2">
         {BANDS.map((cssVar) => (
-          <span key={cssVar} className="h-3 w-14 rounded-[3px]" style={{ background: `var(${cssVar})` }} />
+          <span key={cssVar} className="h-3 w-14 rounded-bar" style={{ background: `var(${cssVar})` }} />
         ))}
       </div>
-      <span className="font-mono text-[12.5px] text-ink-muted">{BANDS.map(tokenValue).join(' · ')}</span>
+      <span className="font-mono text-compact text-ink-muted">{BANDS.map(tokenValue).join(' · ')}</span>
       <span className="flex-1" />
       <span className={LABEL}>Compliance sidebar</span>
       <span className="h-6 w-14 rounded-md bg-compliance-sidebar" />
-      <span className="font-mono text-[12.5px] text-ink-muted">{tokenValue('--compliance-sidebar')}</span>
+      <span className="font-mono text-compact text-ink-muted">{tokenValue('--compliance-sidebar')}</span>
     </div>
   )
 }
@@ -128,12 +136,12 @@ export function ColourSection({ themeName }: { themeName: string }) {
 const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
   {
     name: 'Page title',
-    sample: <span className="font-serif text-page font-semibold tracking-[-0.01em]">Payments</span>,
+    sample: <span className="font-serif text-page font-semibold tracking-title">Payments</span>,
     spec: 'Fraunces 600 · 28/36',
   },
   {
     name: 'Greeting, success, big balance',
-    sample: <span className="font-serif text-[36px] leading-11 font-semibold tracking-[-0.01em]">Hello, Andrew.</span>,
+    sample: <span className="font-serif text-[36px] leading-11 font-semibold tracking-title">Hello, Andrew.</span>,
     spec: 'Fraunces 600 · 28–40',
   },
   {
@@ -159,6 +167,16 @@ const TYPE: { name: string; sample: ReactNode; spec: string }[] = [
     name: 'Table text, dense labels',
     sample: <span className="text-table">Northwind Traders Ltd · Invoice NW-2291 · 14/12/26 at 08:22</span>,
     spec: 'Geist 400 · 13/20',
+  },
+  {
+    name: 'Small controls',
+    sample: <span className="text-compact font-medium">Copy link</span>,
+    spec: 'Geist 500 · 12.5',
+  },
+  {
+    name: 'Tags, menu labels',
+    sample: <span className="text-tag font-medium text-ink-muted">Your entities</span>,
+    spec: 'Geist 500 · 11.5',
   },
   {
     name: 'Caption',
@@ -203,7 +221,7 @@ export function TypeSection() {
           >
             <span className={LABEL}>{name}</span>
             {sample}
-            <span className="font-mono text-[12.5px] text-ink-muted">{spec}</span>
+            <span className="font-mono text-compact text-ink-muted">{spec}</span>
           </div>
         ))}
       </div>

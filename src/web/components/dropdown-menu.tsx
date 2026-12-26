@@ -18,11 +18,11 @@ export {
 
 /** shadcn's menu in the board's look: a bordered 12px card with 32px rows. */
 export function DropdownMenuContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
-  return <ShadcnContent className={cn('rounded-[12px] border border-line shadow-sheet ring-0', className)} {...props} />
+  return <ShadcnContent className={cn('rounded-card border border-line shadow-sheet ring-0', className)} {...props} />
 }
 
 /** The board's 32px menu row. */
-const ROW = 'min-h-8 cursor-pointer gap-2.5 rounded-[7px] py-0 pl-2.5 text-table'
+const ROW = 'min-h-8 cursor-pointer gap-2.5 rounded-control py-0 pl-2.5 text-table'
 
 export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof ShadcnItem>) {
   return <ShadcnItem className={cn(ROW, 'pr-2.5', className)} {...props} />
@@ -47,7 +47,7 @@ export function DropdownMenuSeparator({ className, ...props }: ComponentProps<ty
  * it.
  */
 export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof ShadcnLabel>) {
-  return <ShadcnLabel className={cn('menu-label px-2.5 pt-2 pb-1 text-[11.5px]', className)} {...props} />
+  return <ShadcnLabel className={cn('menu-label px-2.5 pt-2 pb-1 text-tag', className)} {...props} />
 }
 
 /** One choice drawn as a segment of the board's segmented control (`.seg`), still a menu item so the menu's arrow keys
@@ -58,7 +58,7 @@ export function DropdownMenuSegment({ className, ...props }: ComponentProps<type
   return (
     <ShadcnRadioItem
       className={cn(
-        'seg-option h-full min-h-0 cursor-pointer justify-center rounded-[7px] px-2.5 py-0 text-[12.5px] focus:bg-transparent focus:text-ink focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-checked:focus:bg-surface [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden',
+        'seg-option h-full min-h-0 cursor-pointer justify-center rounded-control px-2.5 py-0 text-compact focus:bg-transparent focus:text-ink focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-checked:focus:bg-surface [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden',
         className,
       )}
       {...props}

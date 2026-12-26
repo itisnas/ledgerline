@@ -9,7 +9,7 @@ export function DialogContent({ className, ...props }: ComponentProps<typeof Sha
   return (
     <ShadcnContent
       className={cn(
-        'flex max-h-[820px] flex-col gap-0 overflow-hidden rounded-[12px] border border-line bg-raised p-0 text-table text-ink shadow-sheet ring-0 sm:max-w-140 *:data-[slot=dialog-close]:top-3 *:data-[slot=dialog-close]:right-4 *:data-[slot=dialog-close]:bg-transparent',
+        'flex max-h-[820px] flex-col gap-0 overflow-hidden rounded-card border border-line bg-raised p-0 text-table text-ink shadow-sheet ring-0 sm:max-w-140 *:data-[slot=dialog-close]:top-3 *:data-[slot=dialog-close]:right-4 *:data-[slot=dialog-close]:bg-transparent',
         className,
       )}
       {...props}

@@ -100,7 +100,7 @@ function Welcome() {
   return (
     <section aria-labelledby={WELCOME_HEADING_ID} className="card flex flex-col gap-5 p-6">
       <div className="flex flex-col gap-1">
-        <h1 id={WELCOME_HEADING_ID} className="font-serif text-page font-semibold tracking-[-0.01em]">
+        <h1 id={WELCOME_HEADING_ID} className="font-serif text-page font-semibold tracking-title">
           Welcome to Ledgerline, {firstName(me.name)}.
         </h1>
         <p className="text-table text-ink-muted">
@@ -109,7 +109,7 @@ function Welcome() {
       </div>
       <Panel
         label="Your application"
-        className="min-h-37 rounded-[10px] bg-paper shadow-none"
+        className="min-h-37 rounded-lg bg-paper shadow-none"
         skeleton={<ApplicationSkeleton />}
         what="your application"
         onRetry={reset}

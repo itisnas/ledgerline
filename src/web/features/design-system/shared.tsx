@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 
-export const CARD = 'rounded-[12px] border border-line bg-surface shadow-card'
+export const CARD = 'rounded-card border border-line bg-surface shadow-card'
 export const LABEL = 'text-caption font-medium text-ink-muted'
 
 /** A numbered section of the design system page, as on canvas board 0. */
