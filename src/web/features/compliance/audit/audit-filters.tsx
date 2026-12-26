@@ -1,7 +1,8 @@
 import { CalendarDays } from 'lucide-react'
 import { AuditAction, type AuditEntry } from '@/contract'
+import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
-import { ChoiceMenu } from '../choice-menu'
+import { rangeOf } from '@/web/lib/paging'
 import { AuditWithin, DEFAULT_WITHIN, PAGE_SIZE, type AuditSearch } from './audit-search'
 
 const ALL = 'all'
@@ -21,15 +22,6 @@ const whoChoices = (entries: AuditEntry[]) => [
   { value: ANYONE, label: 'anyone' },
   ...[...new Set(entries.map((entry) => entry.by))].sort().map((name) => ({ value: name, label: name })),
 ]
-
-/** The status line: which entries the page shows, of those the filters leave (canvas CmpAudit). */
-function shownRange(page: number, total: number) {
-  if (!total) return 'No entries'
-
-  const first = (page - 1) * PAGE_SIZE + 1
-
-  return `${first}–${Math.min(page * PAGE_SIZE, total)} of ${total} entries`
-}
 
 type AuditFiltersProps = {
   search: AuditSearch
@@ -72,7 +64,8 @@ export function AuditFilters({ search, entries, page, total, onFilter }: AuditFi
       />
       {/* A fixed size, so the row stands the same way before the count arrives as after. */}
       <span role="status" className="ms-auto h-5 w-40 text-end text-table text-ink-muted">
-        {total !== undefined && shownRange(page, total)}
+        {total === 0 && 'No entries'}
+        {total !== undefined && total > 0 && `${rangeOf(page, total, PAGE_SIZE)} entries`}
       </span>
     </div>
   )

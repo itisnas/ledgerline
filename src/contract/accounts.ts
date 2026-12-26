@@ -74,9 +74,20 @@ export const VirtualIbanRequest = RequestVirtualIban.extend({
 }).describe('A virtual IBAN request and where compliance has got to with it.')
 export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
 
-const TransactionType = z
+export const TransactionType = z
   .enum(['Payment out', 'Payment in', 'FX sell', 'FX buy', 'Internal transfer', 'Fee'])
   .describe('What moved the money (spec: glossary).')
+export type TransactionType = z.infer<typeof TransactionType>
+
+export const InboundDetails = z
+  .object({
+    payer: z.string(),
+    payerIban: z.string().describe('Grouped in fours, e.g. "DE89 3704 0044 0532 0130 00".'),
+    payerBank: z.string().describe('With where it is, e.g. "Hanse Handelsbank · Hamburg, Germany".'),
+    rail: z.enum(['Faster Payments', 'SEPA Credit Transfer', 'SWIFT']).describe('How the money travelled.'),
+  })
+  .describe('Who paid in, from where and how (canvas TransactionsSheet).')
+export type InboundDetails = z.infer<typeof InboundDetails>
 
 export const Transaction = z
   .object({
@@ -89,6 +100,7 @@ export const Transaction = z
     reference: z.string(),
     amount: z.number().int().describe('In minor units of `currency`: positive in, negative out.'),
     currency: Currency,
+    inbound: InboundDetails.optional().describe('On every Payment in, and nothing else.'),
   })
   .describe('One line of the ledger, from a movement of money.')
 export type Transaction = z.infer<typeof Transaction>

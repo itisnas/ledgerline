@@ -4,6 +4,7 @@ import type { ShellEntity } from '@/web/features/shell'
 import { BackendHealth } from './backend-health'
 import { ConsoleControl } from './console-control'
 import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
+import { PaymentsControl } from './payments-control'
 import { ResetDemo } from './reset-demo'
 import { useToggle } from '@/web/lib/use-toggle'
 
@@ -13,6 +14,7 @@ function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => vo
     <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-paper px-5 py-4">
       {entity && <RoleControl entity={entity} />}
       <BackendHealth />
+      {entity && <PaymentsControl entityId={entity.id} onDone={onClose} />}
       <TimeSpeedControl />
       <IdChecksControl />
       <ConsoleControl onSwitch={onClose} />

@@ -1,6 +1,7 @@
 import { Assignment, type QueueItem } from '@/contract'
+import { ukDay } from '@/domain/uk-day'
 import { isOverSla, reviewsOf, timeInQueue } from './queue'
-import { lastWorkingMorning, ukDay } from './working-days'
+import { lastWorkingMorning } from './working-days'
 
 /** The console checks the SLA each working morning, so an overdue case is news again each day from then. */
 export const SLA_CHECK_TIME = '08:00'

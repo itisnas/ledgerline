@@ -151,6 +151,11 @@
     @apply flex min-h-13 items-center justify-between gap-3 border-b border-line px-4 py-3;
   }
 
+  /* A DataTable row's own button: its text names the row, and the whole row is what it's pressed by. */
+  .row-button {
+    @apply cursor-pointer text-start outline-none after:absolute after:inset-0 after:outline-primary-text focus-visible:after:outline-2 focus-visible:after:-outline-offset-2;
+  }
+
   /* A list card's column names, and its rows: each list names its grid columns (canvas `.lh`, `.lrow`). */
   .list-head {
     @apply grid items-center gap-x-4 border-b border-line px-4 py-2 text-caption font-medium text-ink-muted;

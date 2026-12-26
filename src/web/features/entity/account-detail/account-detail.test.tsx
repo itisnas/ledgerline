@@ -158,9 +158,41 @@ describe('Account detail (canvas AccountDetail)', () => {
 
     // Assert
     const rows = await rowsOf('Transactions in Vendors')
-    expect(rows).toHaveLength(11)
+    expect(rows).toHaveLength(16)
     expect(rows[0]).toMatch(/Trade TRD-5521 · Sell GBPFX sellTRD-5521−50,000\.00GBP$/)
     expect(rows[1]).toMatch(/Trade TRD-5521 · Buy USDFX buyTRD-5521\+63,580\.00USD$/)
+  })
+
+  it('filters its transactions on the Transactions page, already narrowed to the account', async () => {
+    // Act
+    renderAccount()
+
+    // Assert
+    const panel = within(await screen.findByRole('region', { name: 'Transactions in Vendors' }))
+    const filters = panel.getByRole('link', { name: 'Filters, on the Transactions page' })
+    expect(filters.getAttribute('href')).toBe(`/entities/${ACME}/transactions?account=${VENDORS}`)
+  })
+
+  it('exports the account’s own transactions', async () => {
+    // Arrange
+    let made: Blob | MediaSource = new Blob()
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
+      made = file
+
+      return 'blob:ledger'
+    })
+    const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    renderAccount()
+    await rowsOf('Transactions in Vendors')
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }))
+
+    // Assert
+    expect(save).toHaveBeenCalledOnce()
+    const lines = made instanceof Blob ? (await made.text()).split('\r\n') : []
+    expect(lines).toHaveLength(17)
+    expect(lines.slice(1).every((line) => line.includes(',Vendors,'))).toBe(true)
   })
 
   it('while the transactions load, their panel is marked busy and the rest of the page shows', async () => {

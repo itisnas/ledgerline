@@ -51,12 +51,15 @@ function withAdded(balances: Balance[], currency: Currency, amount: number): Bal
   )
 }
 
+/** The account once an amount has arrived, or left when negative. */
+export const credited = (account: Account, currency: Currency, amount: number): Account => ({
+  ...account,
+  balances: withAdded(account.balances, currency, amount),
+})
+
 /** Both accounts once the money has moved: the sender, then the receiver. */
 export function afterTransfer({ currency, amount }: InternalTransfer, from: Account, to: Account): [Account, Account] {
-  return [
-    { ...from, balances: withAdded(from.balances, currency, -amount) },
-    { ...to, balances: withAdded(to.balances, currency, amount) },
-  ]
+  return [credited(from, currency, -amount), credited(to, currency, amount)]
 }
 
 /** How a line names the other end: its account in the same entity, its entity when it's another's. */
@@ -64,7 +67,7 @@ const otherEnd = (own: Side, other: Side) =>
   own.entity.id === other.entity.id ? other.account.name : other.entity.name
 
 /** What each ledger line is given when the transfer is made. */
-type Made = { id: string; at: string }
+export type Made = { id: string; at: string }
 
 const lineOn = ({ entity, account }: Side, { currency, reference }: InternalTransfer, { id, at }: Made) => ({
   id,

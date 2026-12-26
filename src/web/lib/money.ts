@@ -20,6 +20,10 @@ export function formatAmount(minor: number, currency: Currency, { signed = false
   return signed && minor > 0 ? '+' + abs : abs
 }
 
+/** An amount as a sentence says it, with its symbol, e.g. "£12,500.00". */
+export const formatWithSymbol = (minor: number, currency: Currency) =>
+  new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 10 ** decimalsOf(currency))
+
 /** A rate as markets quote it: to 4 decimal places, or 2 when buying yen (canvas EntityDash: "1.2716", "152.38"). */
 export const formatRate = (rate: number, buy: Currency) => rate.toFixed(buy === 'JPY' ? 2 : 4)
 

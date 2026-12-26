@@ -396,7 +396,7 @@ Decided 21/12/26:
 - **The beneficiary is on the account** ("ACME CORP LTD", as the board has it). Accounts opened when an entity goes live
   take its name in capitals: an application holds no legal name.
 - **One ledger** (`Transaction`, the spec's six types) behind `GET /entities/:id/transactions`; the account page shows its
-  own lines. Slice 4.7 builds the Transactions page on the same endpoint and brings Acme's other lines.
+  own lines. The Transactions page (slice 4.7) reads the same endpoint.
 - **The account names the page.** The route waits for the accounts (usually cached from the dashboard or Accounts), so
   the breadcrumb reads "Acme Corp / Accounts / Vendors" and an unknown account is a 404; the ledger streams in.
 - **No `GET /accounts/:id`.** The page reads the account from the entity's accounts, which the dashboard and Accounts
@@ -404,8 +404,9 @@ Decided 21/12/26:
   needs it alone.
 - **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
   Slice 4.5 keeps it, for both ends of a transfer.
-- **What later slices build** shows disabled, saying it is coming soon (#148): Download statement (4.8),
-  Filters and Export CSV (4.7). Send payment and Convert link to their pages.
+- **What later slices build** shows disabled, saying it is coming soon (#148): Download statement (4.8).
+  Send payment and Convert link to their pages. Filters opens the Transactions page on this account, and Export CSV
+  saves its lines (slice 4.7).
 - **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
   account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
   quote, which slice 7.4 decides along with the trade form.
@@ -1008,7 +1009,35 @@ Decided 26/12/26:
   that is known too; an application has none, so they come back empty and nothing shows them.
 - **It is a panel of its own,** so an onboarding outage stays inside it and the sample data still shows.
 - **The Accounts page has a preview** although no board draws it: the same cards, findable by name. Sample accounts have
-  no page of their own. The other banking pages start with the banner over "Coming soon" until their slices.
+  no page of their own. So does Transactions (slice 4.7). The other banking pages start with the banner over "Coming soon" until their slices.
+
+## Transactions (slice 4.7)
+
+- **Every filter shows in one row:** search, account, currency, type and dates, then Clear. The boards had some of them
+  as chips and the rest behind a Filters button; one row needs no second place to look. A filter in use is tinted and
+  stays a menu, with no ×, so focus never goes with it. The canvas is updated to match.
+- **Any date by default,** not the board's "December 2026", so the count is the whole ledger's.
+- **The view is in the address:** filters, page and the open line, so a view can be shared. A value a link gets wrong is
+  dropped, never an error page.
+- **The running balance is worked back from the account's balance today** over its whole ledger in that currency, so
+  another filter hides lines without changing the figures. The figures follow the seed's balances, not the board's, as on
+  the account page. The balances and the ledger are fetched apart, so for a moment after a payment they can disagree;
+  each account counts its lines, and while the counts differ the column is blank rather than wrong. Vendors has 12 GBP lines: the board leaves out the SWIFT fee it draws on the other board.
+- **The type is "Payment in"** where the board says "Inbound payment" for Corvo: it is the spec's name for the type. The
+  side sheet keeps the board's title.
+- **TRD-5519 and TRD-5516 have no lines,** though settled: the ledger has the trades the Transactions board draws, and
+  its 30 lines. No account holds TRD-5516's NOK either.
+- **Left out of the side sheet:** "This matches invoice INV-0039", which waits for invoices (Milestone 8), and "Download
+  advice", which no slice plans.
+- **Export CSV saves every line the filters leave,** not only the page shown, with times in ISO and amounts as plain
+  numbers, and the running balance when it shows.
+- **A filtered link waits for the ledger** before it draws its rows, as nothing says how many lines a filter leaves; the page's title
+  shows meanwhile. A filter chosen on the page never waits. Without
+  filters, the skeleton draws the lines the accounts count, up to a page of 16.
+- **Descriptions wrap at 1024px** where the board's fit: the fixed columns keep their width, and nothing is cut short. There
+  the skeleton's one-line rows are shorter than the wrapped ones; nothing below them moves in view.
+- **Simulate inbound payment** (Demo controls) shows on an entity with a live account to pay into. The payer's bank
+  details are made up from the currency. It skips the client's permissions, as no client is acting, and adds no activity.
 
 ## Database versions
 
@@ -1043,3 +1072,4 @@ where the stored data breaks the new schema.
 | 28 | Acme's older currencies and trades, and no ledger for the other entities |
 | 29 | First names as person ids |
 | 30 | Seeded checks with none on the country, SIC code, trading and home addresses, currencies and purposes |
+| 31 | Acme's shorter ledger, and payments in that didn't say who paid |

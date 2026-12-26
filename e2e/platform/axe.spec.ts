@@ -31,6 +31,10 @@ async function axeViolations(page: Page) {
   )
 }
 
+/** Waits out an element's own fade, which a side sheet keeps under reduced motion. */
+const settled = (element: Locator) =>
+  element.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished)))
+
 /** A page, and the last part of it to arrive as it loads. */
 type AxePage = { path: string; loaded: (page: Page) => Locator }
 
@@ -44,6 +48,18 @@ const CLIENT_PAGES: AxePage[] = [
   {
     path: `/entities/${ACME}/accounts/${VENDORS}`,
     loaded: (page) => page.getByRole('table', { name: 'Transactions in Vendors' }),
+  },
+  {
+    path: `/entities/${ACME}/transactions?account=${VENDORS}&currency=GBP`,
+    loaded: (page) => page.getByRole('columnheader', { name: 'Running balance' }),
+  },
+  {
+    path: `/entities/${ACME}/transactions?line=INB-77120`,
+    loaded: (page) => page.getByRole('dialog', { name: 'Inbound payment' }),
+  },
+  {
+    path: `/entities/${MU}/transactions`,
+    loaded: (page) => page.getByRole('table', { name: 'Transactions' }),
   },
   { path: '/applications', loaded: (page) => page.getByRole('table', { name: 'Closed' }) },
   {
@@ -106,6 +122,7 @@ for (const viewport of VIEWPORTS) {
           // Arrange
           await page.goto(path)
           await loaded(page).waitFor()
+          await settled(loaded(page))
 
           // Act
           const violations = await axeViolations(page)

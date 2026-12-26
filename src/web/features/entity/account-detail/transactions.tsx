@@ -1,11 +1,9 @@
-import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { Download, ListFilter } from 'lucide-react'
+import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { ListFilter } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import type { Account, Transaction } from '@/contract'
-import { EXPORT } from '@/domain/banking/access'
 import { ledgerOf } from '@/domain/banking/ledger'
-import { Can, Refused } from '@/web/components/access'
-import { Button } from '@/web/components/button'
+import { ButtonLink } from '@/web/components/button-link'
 import { Money } from '@/web/components/money'
 import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
@@ -13,6 +11,8 @@ import { TableCell, TableRow } from '@/web/components/table'
 import { formatLogTime } from '@/web/lib/format'
 import { cn, times } from '@/web/lib/utils'
 import { transactionsQuery } from '../api'
+import { ExportLedger } from '../transactions/export-ledger'
+import { rowsOf } from '../transactions/ledger-rows'
 import { useUnsavedTransfers } from '../transfer/transfers'
 import { COLUMNS, REFERENCE_HIDDEN } from './transaction-columns'
 import { TransactionsTable } from './transactions-table'
@@ -103,6 +103,8 @@ export function Transactions({ entityId, accountId }: AccountProps) {
   const { account } = useAccount({ entityId, accountId })
   const { reset } = useQueryErrorResetBoundary()
   const unsaved = useUnsavedTransfers(accountId)
+  // Watched, not suspended on: only the rows wait for it.
+  const { data: transactions = [] } = useQuery(transactionsQuery(entityId))
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   return (
@@ -115,20 +117,19 @@ export function Transactions({ entityId, accountId }: AccountProps) {
             Transactions in {account.name}
           </h2>
           <div className="flex gap-2">
-            <Refused reason="Filters are coming soon.">
-              <Button variant="secondary" size="sm">
-                <ListFilter aria-hidden="true" className="size-3.5" />
-                Filters
-              </Button>
-            </Refused>
-            <Can do={EXPORT}>
-              <Refused reason="Exports are coming soon.">
-                <Button variant="secondary" size="sm">
-                  <Download aria-hidden="true" className="size-3.5" />
-                  Export CSV
-                </Button>
-              </Refused>
-            </Can>
+            {/* Filtering happens on the entity's whole ledger, opened on this account's lines. */}
+            <ButtonLink
+              to="/entities/$entityId/transactions"
+              params={{ entityId }}
+              search={{ account: accountId }}
+              aria-label="Filters, on the Transactions page"
+              variant="secondary"
+              size="sm"
+            >
+              <ListFilter aria-hidden="true" className="size-3.5" />
+              Filters
+            </ButtonLink>
+            <ExportLedger rows={rowsOf(transactions, [account], { account: accountId })} size="sm" />
           </div>
         </div>
       }

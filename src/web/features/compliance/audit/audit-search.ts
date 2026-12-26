@@ -47,7 +47,3 @@ function matchesAudit(entry: AuditEntry, search: AuditSearch, now = new Date()) 
 /** The entries that pass the search and every filter, newest first as the log holds them. */
 export const shownOf = (entries: AuditEntry[], search: AuditSearch) =>
   entries.filter((entry) => matchesAudit(entry, search))
-
-/** The page to show: an old link's page past the end, or one a narrower filter left behind, shows the last. */
-export const pageOf = (search: AuditSearch, shown: number) =>
-  Math.min(search.page ?? 1, Math.max(1, Math.ceil(shown / PAGE_SIZE)))
