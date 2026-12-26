@@ -2,10 +2,10 @@ import type { Application } from '@/contract'
 import { defaultAccounts, liveEntity } from '@/domain/account/going-live'
 import { isLive } from '@/domain/compliance/approval'
 import { activityLine, wentLive } from '@/domain/onboarding/activity'
-import { isCheckDue, settleIdCheck, type TrackedPerson } from '@/domain/onboarding/id-checks'
+import { isCheckDue, settleIdCheck } from '@/domain/onboarding/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
-import { isIdentityDue, settledIdentity, withYourCheck, type TrackedIdentity } from '@/domain/onboarding/identity'
+import { isIdentityDue, settledIdentity, withYourCheck } from '@/domain/onboarding/identity'
 import { SEED_ACCOUNTS } from '../seeds/banking'
 import { addActivity } from './activity'
 import { read, write, type StoredApplication } from './db'
@@ -16,11 +16,8 @@ import { shortId } from './short-ids'
  * People shows your own check.
  */
 export function published({ userId: _owner, ...application }: StoredApplication): Application {
-  // The intersection types people and identity as both shapes; naming the stored ones lets pendingCheck be taken off.
-  const people: TrackedPerson[] = application.people
-  const { pendingCheck: _pending, ...identity }: TrackedIdentity = application.identity
-
-  const shownPeople = people.map(({ pendingCheck: _personPending, ...person }) => person)
+  const { pendingCheck: _pending, ...identity } = application.identity
+  const shownPeople = application.people.map(({ pendingCheck: _personPending, ...person }) => person)
 
   return { ...application, identity, people: withYourCheck(shownPeople, identity) }
 }

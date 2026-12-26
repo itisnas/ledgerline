@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { afterEach, describe, expect, it } from 'vitest'
 import { read } from '@/server/store/db'
 import { api } from '@/server/http'

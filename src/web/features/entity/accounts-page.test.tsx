@@ -61,6 +61,22 @@ describe('Accounts page (canvas Accounts)', () => {
     await expectNoAxeViolations(container)
   })
 
+  it('names each card while it loads: the accounts, then the requests in review', async () => {
+    // Arrange: neither list arrives.
+    server.use(
+      http.get(api(endpoints.entityAccounts.path), () => delay('infinite')),
+      http.get(api(endpoints.virtualIbanRequests.path), () => delay('infinite')),
+    )
+
+    // Act
+    renderPage()
+
+    // Assert
+    for (const name of ['Account 1 of 3', 'Account 2 of 3', 'Account 3 of 3', 'Account request 1 of 1']) {
+      expect((await screen.findByRole('region', { name })).getAttribute('aria-busy')).toBe('true')
+    }
+  })
+
   it('finds an account by its name', async () => {
     // Arrange
     renderPage()

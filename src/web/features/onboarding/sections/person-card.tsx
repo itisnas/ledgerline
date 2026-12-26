@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useId, useRef, type ReactNode } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { apiClient } from '@/web/api/client'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
 import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/onboarding/id-checks'

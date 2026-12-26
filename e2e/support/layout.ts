@@ -14,9 +14,12 @@ type LayoutShift = PerformanceEntry & { value: number; hadRecentInput: boolean }
  */
 export async function trackLayoutShift(page: Page) {
   await page.addInitScript(() => {
+    // Defined in here because the function runs in the page, where nothing outside it exists.
+    const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShift => entry.entryType === 'layout-shift'
+
     window.__layoutShift = 0
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as LayoutShift[]) {
+      for (const entry of list.getEntries().filter(isLayoutShift)) {
         if (!entry.hadRecentInput) window.__layoutShift += entry.value
       }
     }).observe({ type: 'layout-shift', buffered: true })
@@ -48,7 +51,9 @@ export async function colourAt(page: Page, x: number, y: number) {
   return page.evaluate(async (base64) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
     const canvas = new OffscreenCanvas(1, 1)
-    const context = canvas.getContext('2d')!
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('This browser has no 2D canvas')
+
     context.drawImage(image, 0, 0)
     const [r, g, b] = context.getImageData(0, 0, 1, 1).data
     return `rgb(${r}, ${g}, ${b})`
@@ -71,7 +76,9 @@ export async function drawnRows(page: Page, first: Buffer, second: Buffer): Prom
     async ([firstPng, secondPng]) => {
       async function pixelsOf(base64: string) {
         const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
-        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')
+        if (!context) throw new Error('This browser has no 2D canvas')
+
         context.drawImage(image, 0, 0)
         return context.getImageData(0, 0, image.width, image.height)
       }

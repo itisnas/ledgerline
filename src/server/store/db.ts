@@ -1,4 +1,5 @@
-import type {
+import { z } from 'zod'
+import {
   Account,
   ActivityTone,
   Application,
@@ -6,16 +7,17 @@ import type {
   DemoHealth,
   DemoSettings,
   Entity,
+  IsoDateTime,
   Me,
   Payment,
   Trade,
   Transaction,
   VirtualIbanRequest,
 } from '@/contract'
-import type { ReviewRecord } from '@/domain/compliance/queue'
-import type { SignUpDetails } from '@/domain/account/accounts'
-import type { TrackedPerson } from '@/domain/onboarding/id-checks'
-import type { TrackedIdentity } from '@/domain/onboarding/identity'
+import { ReviewRecord } from '@/domain/compliance/queue'
+import { SignUpDetails } from '@/domain/account/accounts'
+import { TrackedPerson } from '@/domain/onboarding/id-checks'
+import { TrackedIdentity } from '@/domain/onboarding/identity'
 import { SEED_ACTIVITY, SEED_ENTITIES, SEED_USERS } from '../seeds/accounts'
 import { SEED_APPLICATIONS } from '../seeds/applications'
 import { SEED_AUDIT } from '../seeds/audit'
@@ -37,48 +39,67 @@ export const DB_KEY = 'ledgerline-db-v1'
  */
 export const DB_VERSION = 30
 
-export type StoredResponse = { status: number; body: unknown }
+const StoredResponse = z.object({ status: z.number(), body: z.unknown() })
+export type StoredResponse = z.infer<typeof StoredResponse>
 
 /** An activity event as stored: by entity id, so a renamed entity shows its new name. */
-export type StoredActivity = { id: string; entityId: string; message: string; at: string; tone: ActivityTone }
+const StoredActivity = z.object({
+  id: z.string(),
+  entityId: z.string(),
+  message: z.string(),
+  at: IsoDateTime,
+  tone: ActivityTone,
+})
+export type StoredActivity = z.infer<typeof StoredActivity>
 
 /** An application as stored: with the one user who sees it, and each person's ID check end while it is under way. */
-export type StoredApplication = Application & { userId: string; people: TrackedPerson[]; identity: TrackedIdentity }
+const StoredApplication = Application.extend({
+  userId: z.string(),
+  people: z.array(TrackedPerson),
+  identity: TrackedIdentity,
+})
+export type StoredApplication = z.infer<typeof StoredApplication>
 
 /**
  * Compliance's own record of a submitted application, apart from the application itself, which its client
  * receives: the risk rating, and what the client changed when they last resubmitted.
  */
-export type StoredReview = ReviewRecord & { applicationId: string }
+const StoredReview = ReviewRecord.extend({ applicationId: z.string() })
+export type StoredReview = z.infer<typeof StoredReview>
 
 /** An entity as stored: with the one user who sees it. */
-export type StoredEntity = Entity & { userId: string }
+const StoredEntity = Entity.extend({ userId: z.string() })
+export type StoredEntity = z.infer<typeof StoredEntity>
 
-export type Db = {
-  version: typeof DB_VERSION
-  seededAt: string
-  sessionUserId: string | null
+const Db = z.object({
+  version: z.literal(DB_VERSION),
+  seededAt: IsoDateTime,
+  sessionUserId: z.string().nullable(),
   /** Signed in with a password, waiting for the code. */
-  pendingSignInUserId: string | null
+  pendingSignInUserId: z.string().nullable(),
   /** Signed up, waiting for the email code. Nothing is created until the code is entered. */
-  pendingSignUp: SignUpDetails | null
-  users: Me[]
-  entities: StoredEntity[]
-  applications: StoredApplication[]
-  reviews: StoredReview[]
+  pendingSignUp: SignUpDetails.nullable(),
+  users: z.array(Me),
+  entities: z.array(StoredEntity),
+  applications: z.array(StoredApplication),
+  reviews: z.array(StoredReview),
   /** Append-only: every action on every case. */
-  audit: AuditEntry[]
-  activity: StoredActivity[]
-  accounts: Account[]
-  virtualIbanRequests: VirtualIbanRequest[]
-  transactions: Transaction[]
-  payments: Payment[]
-  trades: Trade[]
-  health: DemoHealth
-  demo: DemoSettings
+  audit: z.array(AuditEntry),
+  activity: z.array(StoredActivity),
+  accounts: z.array(Account),
+  virtualIbanRequests: z.array(VirtualIbanRequest),
+  transactions: z.array(Transaction),
+  payments: z.array(Payment),
+  trades: z.array(Trade),
+  health: DemoHealth,
+  demo: DemoSettings,
   /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
-  idempotency: Record<string, StoredResponse>
-}
+  idempotency: z.record(z.string(), StoredResponse),
+})
+export type Db = z.infer<typeof Db>
+
+/** Any database of this version, whatever else it holds. */
+const CurrentVersion = z.looseObject({ version: z.literal(DB_VERSION) })
 
 /**
  * A fresh database, its dates moved to today. A deep copy, so writes never reach the seed arrays and a reset really
@@ -114,22 +135,32 @@ function save(db: Db) {
   localStorage.setItem(DB_KEY, JSON.stringify(db))
 }
 
-/** The stored database, or null if there is none or it can't be read. */
-function readStored(): Db | null {
+/** What the browser has stored, or null if there is nothing or it isn't JSON. */
+function readStorage(): unknown {
   try {
-    const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
-
-    // An older shape is reseeded rather than patched.
-    return parsed?.version === DB_VERSION ? parsed : null
+    return JSON.parse(localStorage.getItem(DB_KEY) ?? 'null')
   } catch {
     return null
   }
 }
 
+/** The stored database, or null if there is none, its shape is an older one, or it breaks the schema. */
+function readStored(): Db | null {
+  const stored = CurrentVersion.safeParse(readStorage())
+  if (!stored.success) return null
+
+  // Spread over the seed so a database saved by an older slice gains any new fields.
+  const db = Db.safeParse({ ...seed(), ...stored.data })
+  if (db.success) return db.data
+
+  console.error(`The stored demo database is not valid, so it was seeded again.\n${z.prettifyError(db.error)}`)
+
+  return null
+}
+
 function load(): Db {
-  const existing = readStored()
-  // Spread over the seed so a database saved by an older slice gains any new fields, then saved so they stay put.
-  const db = existing ? { ...seed(), ...existing } : seed()
+  // Saved at once, so what the seed fills in stays the same on the next load.
+  const db = readStored() ?? seed()
   save(db)
 
   return db

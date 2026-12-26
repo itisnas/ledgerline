@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { DEMO_PASSWORD, type SignUpRequest } from '@/contract'
 import { firstName } from '../names'
 
@@ -14,7 +15,8 @@ export const CODE_PROBLEM = 'Enter the 6-digit code.'
 export const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 /** A sign-up's details as kept until the email code is entered. */
-export type SignUpDetails = { name: string; email: string; phone: string }
+export const SignUpDetails = z.object({ name: z.string(), email: z.string(), phone: z.string() })
+export type SignUpDetails = z.infer<typeof SignUpDetails>
 
 export function signUpDetails({ name, email, phone }: SignUpRequest): SignUpDetails {
   return { name: name.trim(), email: email.trim(), phone: phone.trim() }

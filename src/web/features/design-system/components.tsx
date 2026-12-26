@@ -1,5 +1,5 @@
 import { ArrowLeftRight, ChevronDown, Ellipsis, Plus } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { CountBadge, RoleBadge, StatusBadge, Tag } from '@/web/components/badges'
 import { CopyField } from '@/web/components/copy-field'
 import { CurrencyFlag, Money } from '@/web/components/money'

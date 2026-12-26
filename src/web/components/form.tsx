@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- this is the wrapper
 import { createFormHook, revalidateLogic } from '@tanstack/react-form'
 import { fieldContext, formContext } from '@/web/components/form-context'
 import { Form, FormCodeField, FormTextareaField, FormTextField, SubmitButton } from '@/web/components/form-parts'

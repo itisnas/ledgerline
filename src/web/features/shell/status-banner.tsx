@@ -1,6 +1,6 @@
 import { CircleX, TriangleAlert, WifiOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { HEALTH_POLL_MS, useConnection, type ConnectionStatus } from './connection-status'
 import { useNewestDataAt, useRefreshData, useRetryData } from '@/web/api/session'
 import { Button } from '@/web/components/button'

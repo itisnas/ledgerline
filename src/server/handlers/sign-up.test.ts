@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resendEmailCode, signUp, verifyEmail } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type SignUpRequest } from '@/contract'
+import { DEMO_EMAIL, endpoints, Problem, type SignUpRequest } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 
@@ -61,8 +61,8 @@ describe('sign up', () => {
 
     // Assert
     expect(response.status).toBe(400)
-    const { errors } = (await response.json()) as { errors: Record<string, string> }
-    expect(Object.keys(errors).toSorted()).toEqual(['acceptedTerms', 'password'])
+    const { errors } = Problem.parse(await response.json())
+    expect(Object.keys(errors ?? {}).toSorted()).toEqual(['acceptedTerms', 'password'])
   })
 })
 

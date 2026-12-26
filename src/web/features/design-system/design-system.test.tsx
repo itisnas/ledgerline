@@ -94,7 +94,9 @@ describe('the design-system page', () => {
     // Assert
     const cards = section('Account cards')
     for (const name of ['Vendors', 'Contractors', 'Clients', 'Safeguarding']) {
-      const seeded = SEED_ACCOUNTS.find((account) => account.name === name)!
+      const seeded = SEED_ACCOUNTS.find((account) => account.name === name)
+      if (!seeded) throw new Error(`No seeded account is called ${name}`)
+
       const card = within(cards.getByRole('article', { name }))
       expect(card.getByRole('link', { name }).getAttribute('href')).toBe(
         `/entities/${seeded.entityId}/accounts/${seeded.id}`,

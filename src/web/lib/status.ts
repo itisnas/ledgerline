@@ -57,11 +57,13 @@ export type Status = keyof typeof STATUS_TONE
 
 export const TONES: Tone[] = ['success', 'info', 'warning', 'danger', 'neutral']
 
+const isStatus = (name: string): name is Status => name in STATUS_TONE
+
 /** Every status shown in one tone, in the order listed above. */
 export function statusesWithTone(tone: Tone): Status[] {
-  const all = Object.keys(STATUS_TONE) as Status[]
-
-  return all.filter((status) => STATUS_TONE[status] === tone)
+  return Object.keys(STATUS_TONE)
+    .filter(isStatus)
+    .filter((status) => STATUS_TONE[status] === tone)
 }
 
 /** A risk rating's tone, wherever it shows: its meter and its badge. */

@@ -292,6 +292,19 @@ describe('Entity dashboard while loading, or failing', () => {
     expect(panel.getAttribute('aria-busy')).toBe('true')
   })
 
+  it('names each account’s card while it loads, so a screen reader can tell which is still coming', async () => {
+    // Arrange: the accounts never arrive.
+    server.use(http.get(api(endpoints.entityAccounts.path), () => delay('infinite')))
+
+    // Act
+    renderDashboard()
+
+    // Assert
+    for (const name of ['Account 1 of 3', 'Account 2 of 3', 'Account 3 of 3']) {
+      expect((await screen.findByRole('region', { name })).getAttribute('aria-busy')).toBe('true')
+    }
+  })
+
   it('keeps a failing panel to itself, with a way to try again', async () => {
     // Arrange
     server.use(http.get(api(endpoints.entityPayments.path), () => unavailable('Down')))

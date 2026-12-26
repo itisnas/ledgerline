@@ -1,5 +1,9 @@
-import { createFormHookContexts } from '@tanstack/react-form'
+// oxlint-disable-next-line no-restricted-imports -- this is the wrapper
+import { createFormHookContexts, useStore } from '@tanstack/react-form'
 import type { FieldProblem } from '@/domain/field-problem'
+
+/** Part of a form's state, kept up to date: `useStore(form.store, (state) => state.values.email)`. */
+export { useStore }
 
 /** A field component reads its field, and the form it is in, from these. Features bind their own fields with them. */
 export const { fieldContext, formContext, useFieldContext, useFormContext } = createFormHookContexts()

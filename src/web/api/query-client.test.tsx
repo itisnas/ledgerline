@@ -1,7 +1,7 @@
 import { QueryClientProvider, useMutation } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Toaster } from '@/web/components/toaster'
 import { ApiError } from './client'

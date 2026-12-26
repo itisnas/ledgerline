@@ -1,4 +1,5 @@
 import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react'
+// oxlint-disable-next-line no-restricted-imports -- this is the wrapper
 import { Toaster as Sonner } from 'sonner'
 import { useResolvedTheme } from '@/web/lib/preferences'
 

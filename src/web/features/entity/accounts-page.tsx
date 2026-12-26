@@ -115,9 +115,10 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
       <h2 className="sr-only">Your accounts</h2>
       <div className="@container">
         <div className="account-grid">
-          {accountPlaces.map((index) => (
+          {accountPlaces.map((index, position) => (
             <Panel
               key={`account-${index}`}
+              label={`Account ${position + 1} of ${accountPlaces.length}`}
               className="transition-transform duration-150 hover:-translate-y-px"
               skeleton={<AccountCardSkeleton />}
               what="this account"
@@ -126,9 +127,10 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
               <AccountCard index={index} entityId={entityId} display="GBP" />
             </Panel>
           ))}
-          {requestPlaces.map((index) => (
+          {requestPlaces.map((index, position) => (
             <Panel
               key={`request-${index}`}
+              label={`Account request ${position + 1} of ${requestPlaces.length}`}
               className="pending-card"
               skeleton={<PendingCardSkeleton />}
               what="this request"
