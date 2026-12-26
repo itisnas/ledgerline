@@ -1,24 +1,20 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { signUp } from '@/web/api/auth'
 import { endpoints } from '@/contract'
 import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { VerifyEmailPage } from './verify-email'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 beforeEach(async () => {
-  reset()
   await signUp({
     name: 'Sam Patel',
     email: 'sam@northlightstudio.co.uk',
@@ -27,8 +23,6 @@ beforeEach(async () => {
     acceptedTerms: true,
   })
 })
-
-afterEach(() => server.resetHandlers())
 
 const loaded = () => screen.findByText('sam@northlightstudio.co.uk')
 const verify = () => screen.getByRole('button', { name: 'Verify email' })

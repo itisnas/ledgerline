@@ -1,9 +1,15 @@
 import { expect, test } from 'vitest'
 import { cn } from './utils'
 
-test('custom type sizes and colours both survive a merge', () => {
-  expect(cn('text-table text-on-primary')).toBe('text-table text-on-primary')
-  expect(cn('text-caption', 'text-body')).toBe('text-body')
-  expect(cn('text-ink', 'text-success')).toBe('text-success')
-  expect(cn('shadow-card', 'shadow-sheet')).toBe('shadow-sheet')
+test.each([
+  ['a custom type size and a colour both stay', ['text-table text-on-primary'], 'text-table text-on-primary'],
+  ['the last type size wins', ['text-caption', 'text-body'], 'text-body'],
+  ['the last colour wins', ['text-ink', 'text-success'], 'text-success'],
+  ['the last shadow wins', ['shadow-card', 'shadow-sheet'], 'shadow-sheet'],
+])('merging classes, %s', (_rule, classes, merged) => {
+  // Act
+  const className = cn(...classes)
+
+  // Assert
+  expect(className).toBe(merged)
 })

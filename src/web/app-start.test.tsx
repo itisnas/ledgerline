@@ -1,24 +1,18 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
-import { reset } from '@/server/store/db'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { apiClient, waitForBackend } from '@/web/api/client'
 import { ACME, KAPPA, MU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(() => {
-  reset()
   waitForBackend(Promise.resolve())
 })
 
@@ -36,6 +30,7 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(within(nav).getByRole('link', { name: 'Ledgerline home' })).toBeDefined()
     // Its count waits for the entity list, so it never shows a number the page then contradicts.
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: /account menu$/ })).toBeNull()
     expect(screen.getByRole('main', { name: 'Loading Ledgerline', busy: true })).toBeDefined()
     expect(screen.getByText('Portfolio recreation. All data is fictional.')).toBeDefined()
   })
@@ -106,6 +101,15 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(screen.getByRole('button', { name: 'New entity' })).toBeDefined()
     expect(screen.getByRole('heading', { name: 'In progress' })).toBeDefined()
     expect(screen.getByRole('region', { name: 'Loading applications', busy: true })).toBeDefined()
+  })
+
+  it('on the live page, holds the place of the accounts that are opening', async () => {
+    // Arrange: none, the app starts from nothing
+    // Act
+    startApp(`/onboarding/${KAPPA}/live`, neverListening())
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Loading your accounts', busy: true })).toBeDefined()
   })
 
   it('on two-step verification, draws the page with nothing to type into until the code is sent', async () => {

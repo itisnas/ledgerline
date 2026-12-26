@@ -1,32 +1,26 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
 import { toast } from 'sonner'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { Toaster } from '@/web/components/toaster'
 import { ApplicationsPage } from './applications-page'
 import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 afterEach(() => {
-  server.resetHandlers()
   vi.useRealTimers()
   // Toasts outlive the page that raised them.
   toast.dismiss()
 })
-beforeEach(() => reset())
 
 const loaded = () =>
   screen

@@ -1,12 +1,11 @@
 import { onlineManager, type QueryClient } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Endpoint } from '@/contract'
-import { reset } from '@/server/store/db'
 import { api, idempotent } from '@/server/http'
+import { startMockServer } from '@/test/mock-server'
 import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
 import { createQueryClient } from './query-client'
 
@@ -30,7 +29,7 @@ const createNote: Endpoint<Note, Note> = {
 let stored: Note[] = []
 let keysSeen: string[] = []
 
-const server = setupServer(
+const server = startMockServer(
   http.get(api('/__test/notes'), () => HttpResponse.json(stored)),
   http.post(
     api('/__test/notes'),
@@ -61,11 +60,7 @@ function failNextPost() {
 let notes: OptimisticCollection<Note>
 let queryClient: QueryClient
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 beforeEach(async () => {
-  // The mock server remembers every Idempotency-Key it has seen; start each test with none.
-  reset()
   stored = []
   keysSeen = []
   queryClient = createQueryClient()

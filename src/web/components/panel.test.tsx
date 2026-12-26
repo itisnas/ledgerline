@@ -19,13 +19,17 @@ const panel = (children: React.ReactNode, props: Partial<React.ComponentProps<ty
 const renderPanel = (children: React.ReactNode) => render(panel(children))
 
 test('data already there: content at once, never a skeleton', () => {
+  // Act
   renderPanel(<span>content</span>)
+
+  // Assert
   expect(screen.getByText('content')).toBeDefined()
   expect(screen.queryByText('skeleton')).toBeNull()
   expect(screen.getByRole('region', { name: 'Payments' }).getAttribute('aria-busy')).toBe('false')
 })
 
-test('a shown skeleton stays at least 300ms, even when data comes sooner', async () => {
+/** A panel whose data arrives when `resolve` is called, already showing its skeleton. */
+async function renderWaitingPanel() {
   let resolve!: () => void
   const p = new Promise<void>((r) => (resolve = r))
   function Slow() {
@@ -38,21 +42,51 @@ test('a shown skeleton stays at least 300ms, even when data comes sooner', async
     renderPanel(<Slow />)
   })
 
-  expect(screen.getByText('skeleton')).toBeDefined()
+  return { resolve }
+}
 
+test('while its data is on the way, shows the skeleton and is marked busy', async () => {
+  // Act
+  await renderWaitingPanel()
+
+  // Assert
+  expect(screen.getByText('skeleton')).toBeDefined()
+  expect(screen.getByRole('region', { name: 'Payments' }).getAttribute('aria-busy')).toBe('true')
+})
+
+test('a shown skeleton stays when data comes within 300ms', async () => {
+  // Arrange
+  const { resolve } = await renderWaitingPanel()
+
+  // Act
   await act(async () => {
     await vi.advanceTimersByTimeAsync(50)
     resolve()
   })
 
-  expect(screen.getByText('skeleton')).toBeDefined() // 50ms in: still held
+  // Assert
+  expect(screen.getByText('skeleton')).toBeDefined()
+  expect(screen.queryByText('content')).toBeNull()
+})
 
+test('once the skeleton has shown for 300ms, the content takes its place', async () => {
+  // Arrange
+  const { resolve } = await renderWaitingPanel()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50)
+    resolve()
+  })
+
+  // Act
   await act(() => vi.advanceTimersByTimeAsync(260))
+
+  // Assert
   expect(screen.getByText('content')).toBeDefined()
   expect(screen.getByRole('region', { name: 'Payments' }).getAttribute('aria-busy')).toBe('false')
 })
 
-test('errors stay in the frame, and Retry renders again', async () => {
+/** A panel whose first render fails and whose next, after Retry, doesn’t; React's report of the failure is silenced. */
+function renderFailingPanel() {
   vi.useRealTimers() // nothing here waits on time, and user-event needs a real clock
   vi.spyOn(console, 'error').mockImplementation(() => {})
   function Demo() {
@@ -67,9 +101,25 @@ test('errors stay in the frame, and Retry renders again', async () => {
   }
 
   render(<Demo />)
+}
+
+test('errors stay in the frame', () => {
+  // Act
+  renderFailingPanel()
+
+  // Assert
   expect(screen.getByRole('alert').textContent).toContain('We couldn’t load payments.')
   expect(screen.getByRole('region', { name: 'Payments' }).getAttribute('aria-busy')).toBe('false')
+})
+
+test('Retry renders again', async () => {
+  // Arrange
+  renderFailingPanel()
+
+  // Act
   await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+  // Assert
   expect(screen.getByText('content')).toBeDefined()
 })
 

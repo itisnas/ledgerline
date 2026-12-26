@@ -1,15 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
 import { toast } from 'sonner'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { read, reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
+import { afterEach, describe, expect, it } from 'vitest'
+import { read } from '@/server/store/db'
 import { api } from '@/server/http'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { Toaster } from '@/web/components/toaster'
 import { DEMO_EMAIL } from '@/contract'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
@@ -19,14 +18,11 @@ import { DemoControls } from './demo-controls'
 import { ResetDemo } from './reset-demo'
 import { ACME } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
+
 const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
 afterEach(() => {
-  server.resetHandlers()
   // Toasts outlive the page that raised them.
   toast.dismiss()
 })
@@ -186,6 +182,8 @@ describe('Reset demo data', () => {
     // Arrange
     await renderReset()
     await userEvent.click(screen.getByRole('button', { name: 'Reset demo data' }))
+
+    // Act
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }))
 
     // Assert

@@ -1,18 +1,13 @@
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type IdentityAnswers } from '@/contract'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { reset } from '../store/db'
-import { handlers } from './index'
 import { KAPPA, MU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
+startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
 beforeEach(() => {
-  reset()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })

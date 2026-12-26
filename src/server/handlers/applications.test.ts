@@ -1,5 +1,4 @@
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { businessProfileStatus } from '@/domain/onboarding/business-profile'
 import {
@@ -12,16 +11,12 @@ import {
 } from '@/contract'
 import { companyDetailsProblems, companyDetailsStatus } from '@/domain/onboarding/company-details'
 import { completeKind } from '@/domain/onboarding/entity-type'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { reset } from '../store/db'
-import { handlers } from './index'
 import { KAPPA, LAMBDA, MU, NORTHLIGHT } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 const getApplications = () => apiClient.get(endpoints.applications)
 

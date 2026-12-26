@@ -1,13 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, http } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { http } from 'msw'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Service } from '@/contract'
-import { handlers } from '@/server/handlers'
 import { api } from '@/server/http'
-import { reset } from '@/server/store/db'
 import { saveHealth } from '@/server/store/demo'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
 import { apiClient } from '@/web/api/client'
@@ -15,12 +13,7 @@ import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, KAPPA, LAMBDA, MU, NU, THETA } from '@/server/seeds/entity-ids'
 import { ANDREW_PERSON, BEN, DANIEL, KENJI } from '@/server/seeds/person-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-beforeEach(() => reset())
+const server = startMockServer()
 
 const mainNav = async () => within(await screen.findByRole('navigation', { name: 'Main' }))
 const breadcrumb = async () => (await screen.findByRole('navigation', { name: 'Breadcrumb' })).textContent
@@ -555,9 +548,9 @@ describe('as a client', () => {
 
     // Act
     answerSave()
-    await act(() => delay(100))
 
-    // Assert
+    // Assert: the overview has the save, and is still the page
+    expect(await screen.findByText(/Last saved 15\/12\/26/)).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
     expect(address()).toBe(`/onboarding/${MU}`)
   })

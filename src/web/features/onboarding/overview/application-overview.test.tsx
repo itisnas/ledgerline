@@ -1,12 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
 import { expectNoAxeViolations } from '@/test/a11y'
 import {
   answerLambdasDocumentsRequest,
@@ -14,16 +11,13 @@ import {
   answerLambdasRequestsWithANewDateOfBirth,
 } from '@/test/answer-lambda'
 import { finishMuSections } from '@/test/finish-mu'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { ApplicationOverview } from './application-overview'
 import { KAPPA, LAMBDA, MU, NU } from '@/server/seeds/entity-ids'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 async function openOverview(id = MU) {
   await signInAs(DEMO_EMAIL.andrew)

@@ -1,18 +1,13 @@
-import { setupServer } from 'msw/node'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { signIn as signInRequest, signOut, verifyCode as verify } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
 import { endpoints } from '@/contract'
-import { reloadFromStorage, reset } from '../store/db'
+import { reloadFromStorage } from '../store/db'
 import { api } from '../http'
-import { handlers } from './index'
+import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 const failure = (request: Promise<unknown>) =>
   request.then(
