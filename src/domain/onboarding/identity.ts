@@ -1,18 +1,20 @@
+import type { z } from 'zod'
 import {
+  Identity,
   IdentityAnswers,
   type ApplicationPerson,
-  type Identity,
   type IdentityCheck,
   type IdentityDocument,
   type IdCheckStatus,
   type SectionStatus,
 } from '@/contract'
 import type { FieldProblem } from '../field-problem'
-import { FAILURE, FINDINGS, pendingCheckFrom, type CheckOptions, type PendingCheck } from './id-checks'
+import { FAILURE, FINDINGS, PendingCheck, pendingCheckFrom, type CheckOptions } from './id-checks'
 import { fileProblems } from './uploads'
 
 /** Your identity check, with when it will finish while it is under way. */
-export type TrackedIdentity = Identity & { pendingCheck?: PendingCheck }
+export const TrackedIdentity = Identity.extend({ pendingCheck: PendingCheck.optional() })
+export type TrackedIdentity = z.infer<typeof TrackedIdentity>
 
 export type IdentityField = 'document' | 'front' | 'back' | 'selfieAt'
 

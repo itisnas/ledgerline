@@ -206,6 +206,7 @@ export function AccountsSection({ entityId, count, loading = false }: AccountsSe
           {times(count).map((index) => (
             <Panel
               key={index}
+              label={`Account ${index + 1} of ${count}`}
               className="transition-transform duration-150 hover:-translate-y-px"
               loading={loading}
               skeleton={<AccountCardSkeleton />}

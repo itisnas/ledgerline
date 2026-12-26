@@ -53,7 +53,7 @@ describe('Compliance queue', () => {
     await expectNoAxeViolations(container)
   })
 
-  it('while loading, shows the tabs without counts, and neither a table nor “no matches”', async () => {
+  it('while loading, shows the tabs without counts and a busy panel named after its tab, and neither a table nor “no matches”', async () => {
     // Arrange: the queue never arrives.
     server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
 
@@ -72,6 +72,7 @@ describe('Compliance queue', () => {
     expect(screen.queryByRole('table')).toBeNull()
     expect(screen.queryByText('No applications match.')).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('region', { name: 'All in review' }).getAttribute('aria-busy')).toBe('true')
   })
 
   it('counts each tab, and opens on all in review, oldest first', async () => {

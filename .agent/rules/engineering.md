@@ -30,7 +30,8 @@ Mandatory for any behaviour change.
 ## Engineering
 - Fix root causes at the boundary where bad data enters, not in each consumer. Prefer failing
   loudly to passing on silently wrong results.
-- Keep types strict: no escape hatches that hide real errors.
+- Keep types strict: no escape hatches that hide real errors. Lint refuses `as X` and `!`; parse with a schema or narrow
+  with a check instead. `as const` is fine.
 - Anything shared across components (API contracts, schemas, constants) has one source of
   truth, never hand-copied.
 - Prefer the standard library and platform features to new dependencies.

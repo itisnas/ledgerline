@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { Button as ShadcnButton } from '@/web/components/ui/button'
 import { buttonVariants, shadcnVariantOf, type Look } from '@/web/components/button-variants'
 import { cn } from '@/web/lib/utils'
-import { useRefusal } from './access'
+import { useRefusal } from './refusal'
 import { WhyDisabled } from './why-disabled'
 
 type ButtonProps = Omit<ComponentProps<typeof ShadcnButton>, 'variant' | 'size'> &

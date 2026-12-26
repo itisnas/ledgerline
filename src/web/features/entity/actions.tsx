@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowUpDown, ArrowUpRight, ChevronDown, Layers, Plus, type LucideIcon } from 'lucide-react'
-import { useRefusal } from '@/web/components/access'
+import { useRefusal } from '@/web/components/refusal'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
 import {

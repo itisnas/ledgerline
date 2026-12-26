@@ -1,15 +1,17 @@
-import type {
+import { z } from 'zod'
+import {
   Application,
   Approval,
   Assignment,
   FieldCheck,
-  FieldRef,
+  IsoDateTime,
   Note,
-  QueueItem,
-  QueueStatus,
   RiskOverride,
   RiskRating,
   Screening,
+  type FieldRef,
+  type QueueItem,
+  type QueueStatus,
 } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { changedFields, withoutChecksOn } from './changes'
@@ -17,24 +19,25 @@ import { ratingOf, riskAssessment } from './risk'
 import { DAY_MS, lastWorkingMorning, ukDay, workingDaysSince } from './working-days'
 
 /** What compliance holds about an application apart from the application itself. */
-export type ReviewRecord = {
+export const ReviewRecord = z.object({
   /** The application as its reviewer last saw it, when they sent it back to the client. */
-  previous?: Application
+  previous: Application.optional(),
   /** When the client sent it back to compliance, until the reviewer sends it to them again. */
-  resubmittedAt?: string
+  resubmittedAt: IsoDateTime.optional(),
   /** Absent for a case its reviewer claimed. */
-  assignment?: Assignment
-  checks: FieldCheck[]
+  assignment: Assignment.optional(),
+  checks: z.array(FieldCheck),
   /** Absent until the case is first claimed. */
-  screening?: Screening
-  riskOverride?: RiskOverride
+  screening: Screening.optional(),
+  riskOverride: RiskOverride.optional(),
   /** Absent until someone approves; a High risk case holds one while it waits for the second. */
-  approvals?: Approval[]
+  approvals: z.array(Approval).optional(),
   /** A decided case keeps the rating it was decided at, whatever the factors say later. */
-  decidedRisk?: RiskRating
+  decidedRisk: RiskRating.optional(),
   /** Internal, oldest first; absent until someone writes one. */
-  notes?: Note[]
-}
+  notes: z.array(Note).optional(),
+})
+export type ReviewRecord = z.infer<typeof ReviewRecord>
 
 /** Compliance's record of a case it has just received. */
 export const newReview = (): ReviewRecord => ({ checks: [] })

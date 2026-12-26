@@ -846,6 +846,27 @@ Decided 21/12/26:
   `Math.random` itself, and refresh the page with `refreshPage`, which starts the mock backend again from localStorage.
 - **Sign-in and sign-up keep an `errorMessage` each.** They share a name, not a rule: each has its own status and words.
 
+## Fix: house rules and boundary checks (#145)
+
+Decided 26/12/26:
+
+- **The stored database is checked against a schema when the app loads** (`src/server/store/db.ts`), built from the
+  contract's schemas and the domain's own records, whose types come from the same schemas. One of this version that
+  breaks it is seeded again and the reason goes to the console (user decision): the presenter starts signed out on
+  fresh demo data, as with an older or corrupt one, and no message shows on screen. Missing top-level fields are still
+  filled in from the seed. Fields no schema declares are dropped: a case's earlier copy loses whose it was, which
+  nothing reads.
+- **Loading panels are named.** The queue's panel is named after its tab ("All in review") and an account's card by its
+  place ("Account 1 of 3", "Account request 1 of 1"), since its account isn't known until it loads. The name stays once loaded, around
+  the card's own ("Vendors"), and under a search it counts the cards found.
+- **Toasts and form state go through our own files:** `toast` from `src/web/lib/toast.ts`, with an interface of our own,
+  and `useStore` from `src/web/components/form-context.ts`. Lint refuses `sonner` and `@tanstack/react-form` anywhere
+  else in `src/web` but the wrappers and tests.
+- **Lint refuses type assertions (`as X`) and non-null `!`,** tests included; stock shadcn files are left as shipped.
+  `pnpm lint` fails on any warning.
+- **`as const` and simple derived types stay** (`keyof typeof`, `Omit`, `Partial`, `ReturnType`; user decision). They
+  hide no errors, and writing them out would list names such as the statuses twice.
+
 ## Fix: client changes reviewers weren't told about
 
 - **A resubmission reports a change to any answer.** Country, SIC code, trading address, currencies, payment purposes and
@@ -859,7 +880,8 @@ Decided 21/12/26:
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by
-one, an older database is seeded again, and the change is added here.
+one, an older database is seeded again, and the change is added here. A shape changed without it is caught on load only
+where the stored data breaks the new schema.
 
 | Up to version | What it had, or lacked |
 | --- | --- |

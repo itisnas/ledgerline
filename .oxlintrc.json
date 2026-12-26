@@ -4,7 +4,7 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": [
-      "warn",
+      "error",
       {
         "allowConstantExport": true
       }
@@ -13,6 +13,13 @@
       "error",
       {
         "ignoreTypeReferences": false
+      }
+    ],
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
       }
     ]
   },
@@ -26,7 +33,8 @@
     {
       "files": ["src/web/components/ui/**"],
       "rules": {
-        "no-use-before-define": "off"
+        "no-use-before-define": "off",
+        "typescript/consistent-type-assertions": "off"
       }
     },
     {
@@ -129,6 +137,16 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "sonner",
+                "message": "Show a toast with @/web/lib/toast."
+              },
+              {
+                "name": "@tanstack/react-form",
+                "message": "Forms go through @/web/components/form and form-context."
+              }
+            ],
             "patterns": [
               {
                 "group": ["**/server/**", "msw", "msw/*"],
@@ -145,6 +163,16 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "sonner",
+                "message": "Show a toast with @/web/lib/toast."
+              },
+              {
+                "name": "@tanstack/react-form",
+                "message": "Forms go through @/web/components/form and form-context."
+              }
+            ],
             "patterns": [
               {
                 "group": ["**/server/**", "msw", "msw/*"],
@@ -155,9 +183,11 @@
                   "@/web/features/*/**",
                   "../../**",
                   "../auth/**",
+                  "../compliance/**",
                   "../dashboard/**",
                   "../demo/**",
                   "../design-system/**",
+                  "../entity/**",
                   "../onboarding/**",
                   "../settings/**",
                   "../shell/**"
@@ -175,6 +205,16 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [
+              {
+                "name": "sonner",
+                "message": "Show a toast with @/web/lib/toast."
+              },
+              {
+                "name": "@tanstack/react-form",
+                "message": "Forms go through @/web/components/form and form-context."
+              }
+            ],
             "patterns": [
               {
                 "group": ["**/server/**", "msw", "msw/*"],

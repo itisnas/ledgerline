@@ -1,5 +1,5 @@
 import { useIsMutating, useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { applicationQuery, applicationsQuery, useStoreSavedApplication } from '../api'

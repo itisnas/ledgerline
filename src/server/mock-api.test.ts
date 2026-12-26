@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import {
+  Application,
   DEMO_EMAIL,
   endpoints,
   SERVICES,
@@ -10,7 +11,7 @@ import {
   type DemoSettingsUpdate,
   type Endpoint,
 } from '@/contract'
-import { DB_KEY, DB_VERSION, read, reset, write } from './store/db'
+import { DB_KEY, DB_VERSION, read, reset, write, type StoredReview } from './store/db'
 import { api, idempotent } from './http'
 import { refreshPage, startMockServer } from '@/test/mock-server'
 import { sendRaw, statusOf } from '@/test/raw-request'
@@ -139,12 +140,12 @@ describe('mock API', () => {
 
     // Assert
     expect(err).toBeInstanceOf(ApiError)
-    expect((err as ApiError).problem?.errors).toEqual({ amount: 'Enter an amount' })
+    expect(err).toMatchObject({ problem: { errors: { amount: 'Enter an amount' } } })
   })
 })
 
 describe('mock database', () => {
-  const stored = () => JSON.parse(localStorage.getItem(DB_KEY)!)
+  const stored = () => JSON.parse(localStorage.getItem(DB_KEY) ?? 'null')
 
   it('persists every write to ledgerline-db-v1', () => {
     // Act
@@ -209,6 +210,44 @@ describe('mock database', () => {
 
     // Assert
     expect(stored().users).toHaveLength(4)
+  })
+
+  it('reseeds when what is stored breaks the contract, and logs what was wrong', async () => {
+    // Arrange: this version's database, holding a user with no name.
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const [{ name: _missing, ...nameless }, ...others] = stored().users
+    localStorage.setItem(DB_KEY, JSON.stringify({ ...stored(), users: [nameless, ...others] }))
+
+    // Act
+    await refreshPage(server)
+
+    // Assert
+    expect(stored().users[0].name).toBe('Andrew Mensah')
+    expect(stored().sessionUserId).toBeNull()
+    expect(logged).toHaveBeenCalledWith(expect.stringMatching(/seeded again[\s\S]*users\[0\]\.name/))
+  })
+
+  it('a refresh keeps what is stored, a case’s earlier copy as the contract has it', async () => {
+    // Arrange: beside the seed, what only appears as the demo is used.
+    const pendingCheck = { endsAt: Date.now() + 60_000, outcome: 'Verified' as const }
+    write((db) => {
+      db.pendingSignUp = { name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '7700 900123' }
+      db.applications[0].people[0].pendingCheck = pendingCheck
+      db.applications[0].identity.pendingCheck = pendingCheck
+      db.idempotency.sent = { status: 201, body: { id: 'added' } }
+      db.demo.roles = { [ACME]: 'Viewer' }
+      db.health.schedule = { downAt: 1, upAt: 2 }
+    })
+    const before = stored()
+
+    // Act
+    await refreshPage(server)
+
+    // Assert: the earlier copy goes without the store's own additions, such as whose it is; nothing reads them.
+    const reviews = before.reviews.map((review: StoredReview) =>
+      review.previous ? { ...review, previous: Application.parse(review.previous) } : review,
+    )
+    expect(stored()).toEqual({ ...before, reviews })
   })
 })
 

@@ -1,7 +1,8 @@
+import { z } from 'zod'
 import {
+  ApplicationPerson,
   ID_CHECK_SECONDS,
   type CheckFindings,
-  type ApplicationPerson,
   type IdCheckOutcome,
   type IdCheckStatus,
   type PersonDetails,
@@ -11,10 +12,12 @@ import { applicablePerson, type PersonField } from './people'
 import { TIME_SCALE } from '../demo/time-speed'
 
 /** An ID check whose link has been sent: when the person finishes it, and how it ends. */
-export type PendingCheck = { endsAt: number; outcome: 'Verified' | 'Failed' }
+export const PendingCheck = z.object({ endsAt: z.number(), outcome: z.enum(['Verified', 'Failed']) })
+export type PendingCheck = z.infer<typeof PendingCheck>
 
 /** A person whose ID check may be under way. */
-export type TrackedPerson = ApplicationPerson & { pendingCheck?: PendingCheck }
+export const TrackedPerson = ApplicationPerson.extend({ pendingCheck: PendingCheck.optional() })
+export type TrackedPerson = z.infer<typeof TrackedPerson>
 
 /** Why a link can't be sent: you verify yourself in Section 5, and a check under way or passed needs no other. */
 export type SendRefusal = 'yourself' | 'under way' | 'verified'

@@ -1,12 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useStore } from '@tanstack/react-form'
 import { signIn } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
 import { z } from 'zod'
 import { DEMO_EMAIL, DEMO_PASSWORD, type SignInRequest } from '@/contract'
 import { Button } from '@/web/components/button'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
+import { useStore } from '@/web/components/form-context'
 import { AuthLayout } from './auth-layout'
 
 /** Wrong credentials say so; anything else (an outage) asks to try again. */

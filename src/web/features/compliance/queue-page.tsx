@@ -72,7 +72,12 @@ export function QueuePage({ search, onSearch }: QueuePageProps) {
         />
         {TABS.map((queueTab) => (
           <TabsContent key={queueTab} value={queueTab} className="flex flex-col gap-4">
-            <Panel skeleton={<TableSkeleton rowHeights={LOADING_ROW_HEIGHTS} />} what="the queue" onRetry={reset}>
+            <Panel
+              label={TAB_LABEL[queueTab]}
+              skeleton={<TableSkeleton rowHeights={LOADING_ROW_HEIGHTS} />}
+              what="the queue"
+              onRetry={reset}
+            >
               <TabTable tab={queueTab} search={search} />
             </Panel>
             <p className="-mt-2 text-caption text-ink-muted">{`Time in queue counts working days since submission: amber after ${SLA_DAYS - 1}, red after ${SLA_DAYS}, the SLA.`}</p>

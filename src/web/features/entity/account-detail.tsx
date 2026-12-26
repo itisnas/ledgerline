@@ -1,7 +1,7 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, notFound } from '@tanstack/react-router'
 import { ArrowLeftRight, ArrowUpDown, ArrowUpRight, ChevronLeft, Download, ListFilter, Share } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import type { ReactNode } from 'react'
 import type { Account, Balance, Transaction } from '@/contract'
 import { accountNumberOf, BANK_ADDRESS, BANK_NAME, BIC, sortCodeOf } from '@/domain/banking/account-details'

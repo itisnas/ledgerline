@@ -1,4 +1,3 @@
-import { useStore } from '@tanstack/react-form'
 import {
   Building2,
   CalendarDays,
@@ -26,7 +25,7 @@ import { endpoints, type Application, type CompanyDetailsAnswers, type Country }
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { Checkbox } from '@/web/components/checkbox'
 import { withForm } from '@/web/components/form'
-import { fieldErrorOf, useBoundField } from '@/web/components/form-context'
+import { fieldErrorOf, useBoundField, useStore } from '@/web/components/form-context'
 import { PhoneField } from '@/web/components/phone-field'
 import { FromRegister } from './company-details-fields'
 import { CompanySearch } from './company-search'

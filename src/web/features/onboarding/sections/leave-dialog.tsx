@@ -1,5 +1,5 @@
 import { useBlocker } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { toast } from '@/web/lib/toast'
 import type { SectionName } from '@/contract'
 import {
   AlertDialog,

@@ -4,11 +4,9 @@ import type { Entity } from '@/contract'
 import { access, type Access, type Permission } from '@/domain/banking/access'
 import { entitiesQuery } from '@/web/api/entities'
 import { ReadOnly } from './read-only'
+import { Refusal } from './refusal'
 
 const OpenEntity = createContext<Entity | undefined>(undefined)
-
-/** Why the closest Can or Refused said no. Our Button and ButtonLink read it and disable themselves. */
-const Refusal = createContext<string | undefined>(undefined)
 
 /** Answers every Can below it for this entity, as the latest entities say (a Demo controls role too). */
 export function EntityAccess({ entityId, children }: { entityId: string; children: ReactNode }) {
@@ -28,8 +26,6 @@ function useAccess(permission: Permission): Access {
 
   return access(entity, permission)
 }
-
-export const useRefusal = () => use(Refusal)
 
 /**
  * Disables what's inside, saying why: for what the role may do but isn't built yet. A reason from above wins, so a

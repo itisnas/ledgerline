@@ -35,7 +35,7 @@ const server = startMockServer(
     api('/__test/notes'),
     idempotent(async ({ request }) => {
       keysSeen.push(request.headers.get('Idempotency-Key') ?? 'missing')
-      const note = (await request.json()) as Note
+      const note = Note.parse(await request.json())
       stored.push(note)
 
       return HttpResponse.json(note, { status: 201 })

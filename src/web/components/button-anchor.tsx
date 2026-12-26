@@ -1,14 +1,13 @@
-import { createLink } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
-import { useRefusal } from './access'
+import { useRefusal } from './refusal'
 import { Button } from './button'
 import { buttonVariants, type Look } from './button-variants'
 import { cn } from '@/web/lib/utils'
 
 type ButtonAnchorProps = ComponentProps<'a'> & Look
 
-/** Under a Can that says no there's nowhere to go, so it's the same button, disabled. */
-function ButtonAnchor({ variant, size, className, children, ...props }: ButtonAnchorProps) {
+/** An anchor that looks like a button. Under a Can that says no there's nowhere to go, so it's the button, disabled. */
+export function ButtonAnchor({ variant, size, className, children, ...props }: ButtonAnchorProps) {
   const refused = useRefusal()
 
   if (refused) {
@@ -25,6 +24,3 @@ function ButtonAnchor({ variant, size, className, children, ...props }: ButtonAn
     </a>
   )
 }
-
-/** A router link that looks like a button. */
-export const ButtonLink = createLink(ButtonAnchor)

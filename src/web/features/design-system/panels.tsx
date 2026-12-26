@@ -88,8 +88,9 @@ const RECENT_FRAME = 'h-46.5'
 /** Suspends the first time it renders for a given id, for `ms`. Demo only. */
 const delays = new Map<string, Promise<void>>()
 function Delayed({ id, ms, children }: { id: string; ms: number; children: ReactNode }) {
-  if (!delays.has(id)) delays.set(id, new Promise((resolve) => setTimeout(resolve, ms)))
-  use(delays.get(id)!)
+  const delay = delays.get(id) ?? new Promise<void>((resolve) => setTimeout(resolve, ms))
+  delays.set(id, delay)
+  use(delay)
 
   return children
 }
