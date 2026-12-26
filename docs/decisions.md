@@ -34,7 +34,7 @@ Decided 21/12/26:
 
 Decided 21/12/26:
 
-- **`GET /activity` is a stand-in.** The spec builds Recent activity from a live query across the payments, trades and applications collections, and those arrive in later slices. Until then, a seeded endpoint returns the 8 newest events. Replace it when the collections exist (#164).
+- **`GET /activity` returns the 8 newest events.** The spec built Recent activity from a live query across the payments, trades and applications collections. Applications now record theirs as they happen (see "Fix: live activity"); the seeded payment and trade events stand in until their slices record theirs.
 - **The entities table fits its columns to their content.** At two thirds of a 1440px page, the canvas's fixed column widths overflow ("More information needed" runs into the progress bar). Every column but Name stays on one line. Name has the canvas's 29%, truncating within it, and never less than 160px. (Slice 2.1 fixed names vanishing on Linux, where wider fonts left Name no room.) Where the columns still don't fit, at 1280px with wide fonts or at 1024px, the table scrolls sideways inside its card rather than clipping as the canvas's card does; the spec asks for the page to be usable down to 1024px. The scrolling area is focusable, so the keyboard can reach the end columns.
 - **Activity messages are one line each**, truncated, so every row matches its skeleton. The full text is still read out. The canvas's bold and monospace runs are left out.
 - **"View all" on Recent activity is left out** until there is a page for it to open.
@@ -190,7 +190,7 @@ Decided 21/12/26:
 - **Lifecycles are tables listing every status:** which ID check statuses a link can be sent from, and which application statuses can still be edited. A new status won't compile until the table says what happens to it. The web asks the same rules (`canSendIdCheck`, `canRemove`) to decide which buttons to show, so the page and the API can't disagree.
 - **The clock and Demo settings are passed into the domain**, so a rule never reads the time or storage itself.
 - **An entity takes its application's name on every save**, so the two can't drift apart. Company details is the section that names a new one.
-- **Repositories:** only `server/store` reads or writes the database (users, session, entities, applications, activity, demo, idempotency); lint stops the rest of the server importing it. The store applies two domain rules at its single write point, so no caller can skip them: an entity matches its application on every save, and ID checks that are due settle when applications are read.
+- **Repositories:** only `server/store` reads or writes the database (users, session, entities, applications, activity, demo, idempotency); lint stops the rest of the server importing it. The store applies three domain rules itself, so no caller can skip them: an entity matches its application on every save, a change of status adds its line to the client's activity (#164), and ID checks that are due settle when applications are read.
 - **Handler files stand alone:** each covers one area, and lint stops them importing each other. The checks they share (signed out, an application you may change, a six-digit code) live in `server/guards.ts`.
 - **Demo controls follow the same split:** how an update changes the settings or health, and when a scheduled outage is down or over, are domain rules (`demo-controls`). How the mock fails while down, degraded or flaky stays in `server/health.ts`, since it's the fake backend's behaviour, not the bank's.
 - **Sam may sign up again** (the scripted sign-up journey) stays in the sign-up handler: it's about the demo's seed data, not a banking rule.
@@ -779,3 +779,21 @@ Decided 21/12/26:
   window at 400% zoom is that wide too, so this leaves out people who zoom that far, not only phones. 200% zoom stays
   in the target.
 - **Below 1024px the sidebar is a sheet** the top bar opens, not the collapsed rail.
+
+## Fix: live activity (#164)
+
+- **An application's activity is recorded where its status is stored.** `storeApplication` compares the application before
+  and after each change, and `src/domain/onboarding/activity.ts` says what the change reads as, if anything. No handler
+  has to remember it, and the first of two approvals adds nothing, as the status doesn't change.
+- **A line says only what the client's own application shows:** never the risk, screening, notes, reviewer or reason for
+  a rejection. A reviewer taking a case adds no line, as #164 doesn't list it, though the seed has the
+  canvas's "Kappa Logistics went into compliance review" for one.
+- **Going live adds its line when the accounts open,** timed then, whichever request the backend's clock is noticed by.
+- **The wording:** "Compliance asked Kappa Logistics for 2 more items" is the canvas's (GlobalDash). The canvas has none for
+  the others, so these are a user decision: "… was submitted to compliance", "… was resubmitted to compliance",
+  "Compliance approved …", "Compliance rejected …" and "… is live", the last as its OnbApproved board's title.
+- **The dashboard fetches its activity each time it opens,** and asks for its entities every second only while one is
+  Approved, the few seconds until it goes live. Nothing else changes there by itself, so nothing else polls.
+  A new line is read out to screen readers.
+- **Payments and trades** add theirs when their slices ship. The stored shape is the same, so the mock database keeps its
+  version.

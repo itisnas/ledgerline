@@ -45,7 +45,8 @@ function ActivityList() {
   if (events.length === 0) return <PanelEmpty title="No activity yet" />
 
   return (
-    <ol aria-labelledby={HEADING_ID} className="flex flex-col p-4">
+    // Live, so a line that arrives while the dashboard is open is read out.
+    <ol aria-labelledby={HEADING_ID} aria-live="polite" className="flex flex-col p-4">
       {events.map((event) => (
         <ActivityItem key={event.id} event={event} />
       ))}
