@@ -348,16 +348,24 @@ describe('health modes', () => {
 })
 
 describe('demo settings', () => {
-  it('stores the role in each entity, and it survives a refresh', async () => {
-    // Arrange
-    const update: DemoSettingsUpdate = { role: { entityId: ACME, role: 'Viewer' } }
+  const viewerAtAcme: DemoSettingsUpdate = { role: { entityId: ACME, role: 'Viewer' } }
 
+  it('answers with the role now held in the entity', async () => {
     // Act
-    const settings = await apiClient.send(endpoints.updateDemoSettings, update)
-    reloadFromStorage()
+    const settings = await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
 
     // Assert
     expect(settings.roles[ACME]).toBe('Viewer')
+  })
+
+  it('the role survives a refresh', async () => {
+    // Arrange
+    await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
+
+    // Act
+    reloadFromStorage()
+
+    // Assert
     expect(read().demo.roles[ACME]).toBe('Viewer')
   })
 
@@ -379,14 +387,15 @@ describe('demo settings', () => {
     expect(after).toBe(200)
   })
 
-  it('rejects a role or time speed it doesn’t know', async () => {
+  it.each([
+    ['role', { role: { entityId: ACME, role: 'Owner' } }],
+    ['time speed', { timeSpeed: 'warp' }],
+  ])('rejects a %s it doesn’t know', async (_setting, update) => {
     // Act
-    const badRole = await sendRaw('PUT', '/__demo/settings', { role: { entityId: ACME, role: 'Owner' } })
-    const badSpeed = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp' })
+    const answer = await sendRaw('PUT', '/__demo/settings', update)
 
     // Assert
-    expect(badRole.status).toBe(400)
-    expect(badSpeed.status).toBe(400)
+    expect(answer.status).toBe(400)
     expect(read().demo).toEqual({ roles: {}, timeSpeed: 'normal', idChecks: 'pass' })
   })
 

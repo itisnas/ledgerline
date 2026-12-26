@@ -1,20 +1,14 @@
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { reset } from '../store/db'
-import { handlers } from './index'
 import { KAPPA, LAMBDA } from '../seeds/entity-ids'
 import { answerLambdasRequests } from '@/test/answer-lambda'
 import { submitMu } from '@/test/finish-mu'
 import { finishReview } from '@/test/finish-review'
+import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-beforeEach(() => reset())
+startMockServer()
 
 const getActivity = () => apiClient.get(endpoints.activity)
 

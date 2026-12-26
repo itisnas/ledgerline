@@ -1,14 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
+import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { reset } from '@/server/store/db'
-import { handlers } from '@/server/handlers'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { KAPPA, MU } from '@/server/seeds/entity-ids'
@@ -20,13 +18,9 @@ import { apiClient } from '@/web/api/client'
 import type { EntityFilter } from './filters'
 import { GlobalDashboard } from './global-dashboard'
 
-const server = setupServer(...handlers)
+const server = startMockServer()
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 beforeEach(async () => {
-  reset()
   await signInAs(DEMO_EMAIL.andrew)
 })
 
@@ -60,6 +54,22 @@ describe('Global dashboard', () => {
 
     // Assert
     await expectNoAxeViolations(container)
+  })
+
+  it('while the entities load, greets Andrew and marks every count and the table busy', async () => {
+    // Arrange: the entities never arrive.
+    server.use(http.get(api(endpoints.entities.path), () => delay('infinite')))
+
+    // Act
+    renderApp(<Dashboard />)
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeDefined()
+    expect(screen.queryByText(/Last updated/)).toBeNull()
+    const counts = ['Live entities', 'Applications in progress', 'In compliance review', 'Action required']
+    for (const name of [...counts, 'Your entities']) {
+      expect(screen.getByRole('region', { name, busy: true })).toBeDefined()
+    }
   })
 
   it('greets Andrew and says when the figures were last updated', async () => {
