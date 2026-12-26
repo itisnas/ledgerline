@@ -302,7 +302,7 @@ Decided 21/12/26:
 - **A newly live entity's accounts are numbered after the seeded ones,** as if the seed weren't there, so the first entity to go live still gets the canvas's numbers.
 - **Each panel has its own endpoint and latency** (accounts 200–400ms, payments 300–700ms, trades 500–900ms), as the spec sets, so they stream in a different order on each visit.
 - **Rates are quoted to 4 decimal places, or 2 when buying yen,** as the canvas writes them (1.2716, 152.38).
-- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3. Internal transfer is in the New payment menu but disabled until slice 4.5, and its caption says it is coming soon (#148).
+- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3.
 - **Copyable values stay on one line.** At 1280px the masked IBAN is wider than its column and wrapped, which made the cards taller than their skeletons.
 - **Stored data changed shape** (accounts hold several balances; payments and trades are new), so the database version is now 19 and an older one is seeded again.
 - **The dashboard's loader starts every panel's request** without waiting for it, so the panels load alongside the summary rather than after it.
@@ -403,8 +403,8 @@ Decided 21/12/26:
   page have usually fetched already, so it opens with no wait; one account's own endpoint can come when something
   needs it alone.
 - **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
-  Slice 4.5 confirms it.
-- **What later slices build** shows disabled, saying it is coming soon (#148): Transfer (4.5), Download statement (4.8),
+  Slice 4.5 keeps it, for both ends of a transfer.
+- **What later slices build** shows disabled, saying it is coming soon (#148): Download statement (4.8),
   Filters and Export CSV (4.7). Send payment and Convert link to their pages.
 - **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
   account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
@@ -414,6 +414,46 @@ Decided 21/12/26:
 - **Share details** copies every detail, Local and International, one per line, and says so in a toast.
 - **Local and International** are tabs drawn as the board's segmented control (`SegmentTabsList`), opening on
   International as on the board. The tab is in the address (`?details=local`), as the spec asks of tabs.
+
+## Slice 4.5: internal transfer
+
+- **The receiving account gains a currency it doesn't hold** (user decision). Only the sender must hold it, and nothing
+  converts.
+- **The most it can move is Available,** before pending payments (user decision), as the board shows it.
+- **Both ends need permission to make payments.** Accounts the user's role can't pay into are listed disabled, saying why
+  (user decision); an inactive entity's are left out. The server refuses either way.
+- **A transfer stays in the entity, or goes between a parent and its sub-account.** Two sub-accounts of one parent can't
+  send to each other: that takes two transfers, through the parent.
+- **The reference is required,** up to 140 characters: the board doesn't mark it optional.
+- **It shows in the sending account's ledger.** Sent from the dashboard, or from another account, it opens that account's page
+  (user decision). The row reads "Just now" and "Saving…"; if it fails, it stays at the same height with "Not saved",
+  Retry and Dismiss beside the description. Balances change only once the server has saved it. The board now draws both.
+- **A transfer the server turns down has no Retry,** only Dismiss, and the toast gives its reason: the same request with
+  the same key would get the same answer.
+- **Unsaved rows live until the page is reloaded,** the session ends or the demo is reset. One still being sent at that
+  moment isn't cancelled, so if it then fails, its row and toast still show; accepted.
+- **A retried row keeps its place while it saves,** by the time it was first sent. Once saved it has the server's time, so
+  it moves above any line made since.
+- **The form sends once per opening.** The dialog fades out for a moment, and a double click used to land in it and move
+  the money twice; an e2e test covers it.
+- **The summary counts `relatedAccounts`,** the parent's or sub-accounts' accounts, so the dialog's skeleton has the rows its
+  form will have.
+- **The optimistic-writes collection from slice 0.8 changed shape.** It assumed one new row in one list the server
+  returns whole; a transfer writes two lines and two balances, and its list may not have loaded. It now holds only the
+  rows the server hasn't saved, and `create` puts the saved one in the screen's own list. `@tanstack/react-db` stays.
+- **`@tanstack/query-db-collection` is removed until something needs it** (user decision). It fills a TanStack DB collection
+  from a list endpoint, and nothing did that any more. Install it, at an exact version that matches `react-db`, when a
+  screen would otherwise hand-write what it does:
+  - **Install it** when one screen joins or filters several lists live in the browser, such as payments with their payees and
+    accounts, or an approvals count that follows each approval, and `useMemo` over the queries has become hard to follow.
+  - **Install it** when a list of thousands of rows is filtered or sorted on every key press and is measurably slow: live
+    queries update only what changed.
+  - **Install it** when several screens edit rows of one list in place and each needs the same optimistic update and
+    rollback, such as payees or users, and the endpoint returns that whole list.
+  - **Don't** for a list one screen reads, a filter or sort the server does, or a count the summary already has: TanStack
+    Query is enough.
+  - **Don't** for a write that touches several lists, or can happen before its list has loaded, as a transfer does: the
+    package expects one list and throws on a write before its first load. Use `createOptimisticCollection`.
 
 ## Fix: resubmit needs every section complete (#129)
 
@@ -513,8 +553,8 @@ Decided 21/12/26:
   Database version 27.
 - **An account counts its ledger.** `GET /entities/:id/accounts` returns `AccountListing`: the account and
   `transactions`, how many lines its ledger has, counted when asked, never stored; `ledgerOf` in `domain/banking/ledger`
-  is the one rule for an account's lines, which the page lists and the endpoint counts. Whatever adds lines later (an
-  internal transfer, slice 4.6) must refresh the accounts list too, or the skeleton draws the old count. The transactions skeleton draws that
+  is the one rule for an account's lines, which the page lists and the endpoint counts. Whatever adds lines (an
+  internal transfer does) must refresh the accounts list too, or the skeleton draws the old count. The transactions skeleton draws that
   many rows, so Contractors' and Clients' 2 no longer arrive into a 6-row frame; an empty ledger draws one blank row as
   tall as "No transactions yet". The count is the spec's "last known count", known before the ledger comes.
 - **Frame tests** (skeleton held with `?state=loading`, then content): the transactions panel on a full, a short and
@@ -717,7 +757,7 @@ Decided 21/12/26:
 ## Fix: what the audience sees first (#148)
 
 - **No slice numbers in the app** (user decision, over the spec's "a tooltip naming it"). Tooltips say what is coming
-  ("Internal transfers are coming soon."), and a page not built yet says "Coming soon". The delivery plan keeps which
+  ("Statements are coming soon."), and a page not built yet says "Coming soon". The delivery plan keeps which
   slice builds what.
 - **The console has no Screening page** (user decision, over the spec and the canvas's sidebar). Screening happens inside
   each case, and no board draws a page across cases. The old address is a 404.
@@ -738,8 +778,6 @@ Decided 21/12/26:
   queue and audit log searches had that bug and share the fix. The sidebar and the switcher ignore a page's filters when they mark where you are.
 - **A sub-account names its parent** under its title, "Sub-account of Beta Industries", linked to it (user decision; the
   board had no sub-account, and now has Gamma).
-- **The disabled "Internal transfer" says why in its caption**, which "Between your own accounts, instant" takes back in
-  slice 4.5: a menu item has no room for a tooltip.
 - **Theta's empty cards have the board's two drawings**, a payment slip and two currencies. "No entities yet" offers
   "New entity". "No activity yet" has no action: nothing you do there starts activity.
   "No transactions yet" stays plain, as decided with the account page.
@@ -831,9 +869,8 @@ Decided 21/12/26:
 
 ## Fix: dead code and unused dependencies (#147)
 
-- **The optimistic-writes collection stays, unused for now** (user decision). `src/web/api/optimistic-collection.ts` is the
-  spec's "Writes are optimistic mutations", built and tested in slice 0.8. Slices 4.5 (internal transfer) and 5.7 (new
-  payment) are its first screens, so it, `@tanstack/react-db` and `@tanstack/query-db-collection` wait for them.
+- **The optimistic-writes collection stayed, unused, for slice 4.5** (user decision), which is its first screen and
+  reshaped it (see Slice 4.5).
 - **`VIEW_BANKING` and `MANAGE_USERS` stay exported** (user decision). Only tests use them yet, but they are two rows of the
   spec's permissions table, which the access test checks whole.
 - **`cn` is a real dependency,** though the audit listed it as unused: `src/web/lib/utils.ts` builds our class merger from

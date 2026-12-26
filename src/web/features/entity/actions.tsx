@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowUpDown, ArrowUpRight, ChevronDown, Layers, Plus, type LucideIcon } from 'lucide-react'
+import { useRef } from 'react'
 import { useRefusal } from '@/web/components/refusal'
 import { Button } from '@/web/components/button'
 import { buttonVariants } from '@/web/components/button-variants'
@@ -9,6 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
+import { useToggle } from '@/web/lib/use-toggle'
+import { TransferDialog } from './transfer-dialog'
 
 type PaymentKindItem = { title: string; caption: string; icon: LucideIcon }
 
@@ -40,6 +43,8 @@ function NewPaymentLabel() {
  */
 export function NewPaymentMenu({ entityId }: { entityId: string }) {
   const params = { entityId }
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const [transferring, transferDialog] = useToggle()
   const refused = useRefusal()
 
   if (refused) {
@@ -51,22 +56,35 @@ export function NewPaymentMenu({ entityId }: { entityId: string }) {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={buttonVariants({ variant: 'primary' })}>
-        <NewPaymentLabel />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-65 p-1.5">
-        <DropdownMenuItem className="min-h-12" render={<Link to="/entities/$entityId/payments/new" params={params} />}>
-          <MenuEntry title="Single payment" caption="One payee, any currency" icon={ArrowUpRight} />
-        </DropdownMenuItem>
-        <DropdownMenuItem className="min-h-12" render={<Link to="/entities/$entityId/payments/bulk" params={params} />}>
-          <MenuEntry title="Bulk payment" caption="Upload a CSV of many payments" icon={Layers} />
-        </DropdownMenuItem>
-        {/* ponytail: disabled until internal transfers arrive in slice 4.5. */}
-        <DropdownMenuItem className="min-h-12" disabled>
-          <MenuEntry title="Internal transfer" caption="Internal transfers are coming soon." icon={ArrowUpDown} />
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger ref={menuButtonRef} className={buttonVariants({ variant: 'primary' })}>
+          <NewPaymentLabel />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-65 p-1.5">
+          <DropdownMenuItem
+            className="min-h-12"
+            render={<Link to="/entities/$entityId/payments/new" params={params} />}
+          >
+            <MenuEntry title="Single payment" caption="One payee, any currency" icon={ArrowUpRight} />
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="min-h-12"
+            render={<Link to="/entities/$entityId/payments/bulk" params={params} />}
+          >
+            <MenuEntry title="Bulk payment" caption="Upload a CSV of many payments" icon={Layers} />
+          </DropdownMenuItem>
+          <DropdownMenuItem className="min-h-12" onClick={transferDialog.on}>
+            <MenuEntry title="Internal transfer" caption="Between your own accounts, instant" icon={ArrowUpDown} />
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <TransferDialog
+        entityId={entityId}
+        open={transferring}
+        onOpenChange={transferDialog.set}
+        finalFocus={menuButtonRef}
+      />
+    </>
   )
 }

@@ -11,6 +11,7 @@ import { REQUEST_IBANS } from '@/domain/banking/access'
 import { newIbanRequest } from '@/domain/banking/iban-requests'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
+import { transferRelatives } from '@/domain/banking/transfers'
 import { isApplication, progressOf } from '@/domain/onboarding/applications'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'
@@ -101,7 +102,12 @@ export const entityHandlers = [
   route(endpoints.entitySummary, async ({ id }) => {
     await latency('critical')
 
-    return withEntity(id, () => ({ accounts: accountsOf(id).length, ibanRequests: pendingIbanRequestsOf(id).length }))
+    return withEntity(id, (entity, user) => ({
+      accounts: accountsOf(id).length,
+      ibanRequests: pendingIbanRequestsOf(id).length,
+      relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
+        .length,
+    }))
   }),
 
   route(endpoints.entityAccounts, async ({ id }) => {

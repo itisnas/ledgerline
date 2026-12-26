@@ -6,18 +6,18 @@ import { z } from 'zod'
 import type { Endpoint } from '@/contract'
 import { api, idempotent } from '@/server/http'
 import { startMockServer } from '@/test/mock-server'
-import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
+import { apiClient } from './client'
+import {
+  createOptimisticCollection,
+  forgetFailedWrites,
+  useOptimisticRows,
+  type OptimisticCollection,
+} from './optimistic-collection'
 import { createQueryClient } from './query-client'
 
 // A throwaway, test-only resource: notes on a server that remembers what it was sent.
 const Note = z.object({ id: z.string(), text: z.string() })
 type Note = z.infer<typeof Note>
-const listNotes: Endpoint<Note[]> = {
-  method: 'GET',
-  path: '/__test/notes',
-  summary: 'Test notes.',
-  response: z.array(Note),
-}
 const createNote: Endpoint<Note, Note> = {
   method: 'POST',
   path: '/__test/notes',
@@ -30,7 +30,6 @@ let stored: Note[] = []
 let keysSeen: string[] = []
 
 const server = startMockServer(
-  http.get(api('/__test/notes'), () => HttpResponse.json(stored)),
   http.post(
     api('/__test/notes'),
     idempotent(async ({ request }) => {
@@ -43,38 +42,43 @@ const server = startMockServer(
   ),
 )
 
-function failNextPost() {
+function failNextPost(status = 503) {
   server.use(
     http.post(
       api('/__test/notes'),
       ({ request }) => {
         keysSeen.push(request.headers.get('Idempotency-Key') ?? 'missing')
 
-        return HttpResponse.json({ title: 'Service unavailable', status: 503 }, { status: 503 })
+        return HttpResponse.json({ title: 'Not this time', status }, { status })
       },
       { once: true },
     ),
   )
 }
 
+/** The screen's own list, which a saved note joins. */
+let list: Note[] = []
+/** What the screen was told about writes that failed. */
+let reasons: unknown[] = []
 let notes: OptimisticCollection<Note>
 let queryClient: QueryClient
 
-beforeEach(async () => {
+beforeEach(() => {
   stored = []
   keysSeen = []
+  list = []
+  reasons = []
   queryClient = createQueryClient()
   // The app's QueryClientProvider does this; it is what resumes paused writes when the browser comes back online.
   queryClient.mount()
   notes = createOptimisticCollection<Note>({
     name: 'test-notes',
-    list: listNotes,
-    create: createNote,
+    create: async (note) => {
+      list.push(await apiClient.send(createNote, note, { idempotencyKey: note.id }))
+    },
+    onNotSaved: (error) => reasons.push(error),
     queryClient,
-    order: (a, b) => a.text.localeCompare(b.text),
   })
-
-  await notes.collection.preload()
 })
 
 afterEach(() => {
@@ -82,19 +86,22 @@ afterEach(() => {
   onlineManager.setOnline(true)
 })
 
-const statusOf = (id: string) => notes.rows().find((row) => row.id === id)?.status
+/** The unsaved rows a screen shows, kept up to date. */
+const showRows = (collection = notes) => renderHook(() => useOptimisticRows(collection)).result
 
 describe('optimistic writes', () => {
-  it('success: the row shows at once as saving, then as saved once the server has it', async () => {
+  it('success: the row shows at once as saving, then leaves for the screen’s own list', async () => {
+    // Arrange
+    const drawn: string[][] = []
+    renderHook(() => drawn.push(useOptimisticRows(notes).map((row) => row.status)))
+
     // Act
-    const saved = notes.insert({ id: 'n1', text: 'Call the bank' })
-    const statusWhileSending = statusOf('n1')
-    await saved
+    await notes.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    expect(statusWhileSending).toBe('saving')
-    expect(statusOf('n1')).toBe('saved')
-    expect(stored).toEqual([{ id: 'n1', text: 'Call the bank' }])
+    await waitFor(() => expect(drawn.at(-1)).toEqual([]))
+    expect(drawn).toContainEqual(['saving'])
+    expect(list).toEqual([{ id: 'n1', text: 'Call the bank' }])
   })
 
   it('failure: the row stays in place as not saved, and nothing is stored', async () => {
@@ -105,9 +112,9 @@ describe('optimistic writes', () => {
     await notes.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    expect(notes.rows()).toHaveLength(1)
-    expect(notes.rows()[0]).toMatchObject({ id: 'n1', text: 'Call the bank', status: 'failed' })
+    expect(showRows().current).toMatchObject([{ id: 'n1', text: 'Call the bank', status: 'failed' }])
     expect(stored).toEqual([])
+    expect(reasons).toEqual([expect.objectContaining({ status: 503 })])
   })
 
   it('retry sends the same Idempotency-Key, and the row ends up saved once', async () => {
@@ -121,8 +128,7 @@ describe('optimistic writes', () => {
     // Assert
     expect(keysSeen).toHaveLength(2)
     expect(keysSeen[1]).toBe(keysSeen[0])
-    expect(statusOf('n1')).toBe('saved')
-    expect(notes.rows()).toHaveLength(1)
+    expect(showRows().current).toEqual([])
     expect(stored).toHaveLength(1)
   })
 
@@ -135,7 +141,7 @@ describe('optimistic writes', () => {
     notes.dismiss('n1')
 
     // Assert
-    expect(notes.rows()).toEqual([])
+    expect(showRows().current).toEqual([])
   })
 
   it('offline: the write waits as saving, then sends when the browser is back online', async () => {
@@ -144,7 +150,7 @@ describe('optimistic writes', () => {
     const saved = notes.insert({ id: 'n1', text: 'Call the bank' })
     // TanStack Query holds the write back while offline; it is what resumes it later.
     await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.isPaused).toBe(true))
-    const statusWhileOffline = statusOf('n1')
+    const whileOffline = showRows().current
     const sentWhileOffline = keysSeen.length
 
     // Act
@@ -152,62 +158,80 @@ describe('optimistic writes', () => {
     await saved
 
     // Assert
-    expect(statusWhileOffline).toBe('saving')
+    expect(whileOffline).toMatchObject([{ id: 'n1', status: 'saving' }])
     expect(sentWhileOffline).toBe(0)
-    expect(statusOf('n1')).toBe('saved')
+    expect(showRows().current).toEqual([])
     expect(stored).toHaveLength(1)
   })
 
-  it('a failed row keeps its place among the others', async () => {
+  it('a refusal is marked apart: sent again with its key, it would get the same answer', async () => {
     // Arrange
-    await notes.insert({ id: 'a', text: 'A: pay rent' })
-    failNextPost()
-    await notes.insert({ id: 'b', text: 'B: pay supplier' })
+    failNextPost(422)
 
     // Act
-    await notes.insert({ id: 'c', text: 'C: pay tax' })
+    await notes.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    expect(notes.rows().map((row) => `${row.id} ${row.status}`)).toEqual(['a saved', 'b failed', 'c saved'])
+    expect(showRows().current).toMatchObject([{ id: 'n1', status: 'refused' }])
+  })
+
+  it('failed rows are forgotten with the session or the demo data they came from', async () => {
+    // Arrange
+    failNextPost()
+    await notes.insert({ id: 'n1', text: 'Call the bank' })
+
+    // Act
+    forgetFailedWrites(queryClient)
+
+    // Assert
+    expect(showRows().current).toEqual([])
   })
 
   it('a failing row never leaves the list, not even for a moment', async () => {
     // Arrange
     failNextPost()
     const present: boolean[] = []
-    const record = () => present.push(notes.rows().some((row) => row.id === 'n1'))
-    notes.collection.subscribeChanges(record)
-    notes.failed.subscribeChanges(record)
+    renderHook(() => present.push(useOptimisticRows(notes).some((row) => row.id === 'n1')))
 
     // Act
     await notes.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    expect(present.length).toBeGreaterThan(0)
-    expect(present.every(Boolean)).toBe(true)
+    await waitFor(() => expect(present.length).toBeGreaterThan(2))
+    // Every time the screen drew after the first, before the row was added.
+    expect(present.slice(present.indexOf(true)).every(Boolean)).toBe(true)
   })
 
-  it('a saved row stays saved even if the list can’t be fetched again', async () => {
+  it('a saved row is never in neither place, not even for a moment', async () => {
     // Arrange
-    server.use(http.get(api('/__test/notes'), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })))
+    const present: boolean[] = []
+    renderHook(() => present.push([...useOptimisticRows(notes), ...list].some((row) => row.id === 'n1')))
 
     // Act
     await notes.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    expect(statusOf('n1')).toBe('saved')
+    await waitFor(() => expect(present.length).toBeGreaterThan(2))
+    // Every time the screen drew after the first, before the row was added.
+    expect(present.slice(present.indexOf(true)).every(Boolean)).toBe(true)
   })
 
   it('a programming error is thrown, not shown as “Not saved”', async () => {
     // Arrange
-    await notes.insert({ id: 'n1', text: 'Call the bank' })
+    const broken = createOptimisticCollection<Note>({
+      name: 'broken-notes',
+      create: () => Promise.reject(new Error('A bug')),
+      onNotSaved: (error) => reasons.push(error),
+      queryClient,
+    })
 
     // Act
-    const duplicate = notes.insert({ id: 'n1', text: 'Same id again' })
+    const inserted = broken.insert({ id: 'n1', text: 'Call the bank' })
 
     // Assert
-    await expect(duplicate).rejects.toThrow()
-    expect(notes.rows().filter((row) => row.status === 'failed')).toEqual([])
+    await expect(inserted).rejects.toThrow('A bug')
+    expect(showRows(broken).current).toEqual([])
+    expect(reasons).toEqual([])
   })
 })
 

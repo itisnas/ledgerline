@@ -8,7 +8,8 @@ export function retryDelay(attempt: number) {
   return Math.min(1000 * 2 ** attempt, 10_000)
 }
 
-function isClientError(error: unknown) {
+/** A 4xx: the server understood and said no, so the same request would get the same answer. */
+export function isClientError(error: unknown): error is ApiError {
   return error instanceof ApiError && error.status >= 400 && error.status < 500
 }
 

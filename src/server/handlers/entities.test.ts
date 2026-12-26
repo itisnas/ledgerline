@@ -247,7 +247,18 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
 
     // Assert
-    expect(summary).toEqual({ accounts: 3, ibanRequests: 1 })
+    expect(summary).toEqual({ accounts: 3, ibanRequests: 1, relatedAccounts: 0 })
+  })
+
+  it.each([
+    ['a parent’s sub-account’s two accounts', BETA],
+    ['a sub-account’s parent’s two accounts', GAMMA],
+  ])('counts the accounts a transfer could also use: %s', async (_whose, id) => {
+    // Act
+    const summary = await apiClient.get(endpoints.entitySummary, undefined, { id })
+
+    // Assert
+    expect(summary.relatedAccounts).toBe(2)
   })
 
   it('lists Acme’s accounts in the spec’s currencies, each worth the canvas’s balance estimate in pounds', async () => {

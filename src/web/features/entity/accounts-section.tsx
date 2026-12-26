@@ -13,9 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { currencyCount, maskedIban } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
-
-/** Each account's colour, in the order they opened (canvas `.acct.b1`…`.b4`). */
-const BANDS = ['bg-band-1', 'bg-band-2', 'bg-band-3', 'bg-band-4']
+import { bandOf } from './account-bands'
 
 type DetailProps = {
   label: string
@@ -44,7 +42,7 @@ export function AccountCardContent({ account, index, display }: AccountCardConte
     <article aria-labelledby={id} className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
         <h3 id={id} className="flex items-center gap-2 text-card-title font-semibold">
-          <span aria-hidden="true" className={`account-band ${BANDS[index % BANDS.length]}`} />
+          <span aria-hidden="true" className={`account-band ${bandOf(index)}`} />
           <Link
             to="/entities/$entityId/accounts/$accountId"
             params={{ entityId: account.entityId, accountId: account.id }}
