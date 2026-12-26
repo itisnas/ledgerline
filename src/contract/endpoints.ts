@@ -222,7 +222,8 @@ export const endpoints = {
   startApplication: {
     method: 'POST',
     path: '/applications',
-    summary: 'Start a Draft application for a new entity, called “New entity” until its details are filled in.',
+    summary:
+      'Start a Draft application for a new entity, called “New entity” until its details are filled in. 403 for compliance staff.',
     response: Application,
   } satisfies AnyEndpoint,
   saveEntityType: {

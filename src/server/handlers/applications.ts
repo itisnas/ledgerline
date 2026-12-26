@@ -90,6 +90,7 @@ export const applicationHandlers = [
 
     const user = currentUser()
     if (!user) return signedOut()
+    if (user.kind !== 'client') return problem(403, 'Only clients can start an application')
 
     return published(startDraft(user.id, NEW_ENTITY))
   }),

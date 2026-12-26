@@ -2,10 +2,18 @@ import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { authKeys } from './auth'
 import { apiClient } from './client'
-import { endpoints, type DemoHealth, type DemoSettings, type Me, type UserKind } from '@/contract'
+import { endpoints, type DemoHealth, type DemoSettings, type Me, UserKind } from '@/contract'
 
 /** Where each kind of user starts: compliance staff in the console, clients on the global dashboard (spec: flows). */
 export const HOME: Record<UserKind, '/' | '/compliance'> = { client: '/', compliance: '/compliance' }
+
+const SIDE_KEY = 'ledgerline-side'
+
+/** Remembers which side was signed in, so the next cold load draws that shell before the session is known. */
+export const rememberSide = (side: UserKind) => localStorage.setItem(SIDE_KEY, side)
+
+/** The side last signed in here, if any: a guess to draw with, never what decides access. */
+export const rememberedSide = () => UserKind.safeParse(localStorage.getItem(SIDE_KEY)).data
 
 export const sessionKeys = {
   me: ['me'],

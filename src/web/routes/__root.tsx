@@ -1,9 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet, useLocation } from '@tanstack/react-router'
-import { meQuery } from '@/web/api/session'
+import type { UserKind } from '@/contract'
+import { meQuery, rememberSide } from '@/web/api/session'
 import { AppShell, PageLoading, StartingShell } from '@/web/features/shell/app-shell'
 import type { Trail } from '@/web/features/shell/nav-items'
-import { NotFoundPage } from '@/web/features/shell/placeholders'
+import { isNoAccess } from '@/web/features/shell/only-for'
+import { ForbiddenPage, NotFoundPage } from '@/web/features/shell/placeholders'
 import { UnavailablePage } from '@/web/features/shell/unavailable'
 import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
 import { PageAnnouncer } from '@/web/components/page-announcer'
@@ -46,20 +48,38 @@ function Root() {
   )
 }
 
+/** The 404 page, or the 403 where `onlyFor` stopped a page that belongs to the other side. */
+function NotFoundOrForbidden({ data }: { data?: unknown }) {
+  if (isNoAccess(data)) {
+    return (
+      <AppShell title="No access">
+        <ForbiddenPage />
+      </AppShell>
+    )
+  }
+
+  return (
+    <AppShell title="Page not found">
+      <NotFoundPage />
+    </AppShell>
+  )
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Critical data: the session decides the shell, so it is in cache before the first frame.
-  beforeLoad: async ({ context, location }) => {
-    if (!PUBLIC_PATHS.includes(location.pathname))
-      await redirectOn401(context.queryClient.ensureQueryData(meQuery()), '/sign-in')
+  // The side goes in the context, so the shell and every `onlyFor` read the same answer.
+  beforeLoad: async ({ context, location }): Promise<{ side?: UserKind }> => {
+    if (PUBLIC_PATHS.includes(location.pathname)) return {}
+
+    const me = await redirectOn401(context.queryClient.ensureQueryData(meQuery()), '/sign-in')
+    rememberSide(me.kind)
+
+    return { side: me.kind }
   },
   pendingComponent: RootLoading,
   // No minimum: the starting shell is the shell itself, so going as soon as it's ready can't flicker.
   pendingMinMs: 0,
   component: Root,
   errorComponent: UnavailablePage,
-  notFoundComponent: () => (
-    <AppShell title="Page not found">
-      <NotFoundPage />
-    </AppShell>
-  ),
+  notFoundComponent: NotFoundOrForbidden,
 })

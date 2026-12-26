@@ -131,13 +131,10 @@ function AvatarMenu({ entity }: { entity?: ShellEntity }) {
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {/* Settings is the client app's page; the console has none of its own yet. */}
-        {me.kind === 'client' && (
-          <DropdownMenuItem render={<Link to="/settings" />}>
-            <Settings aria-hidden="true" className="text-ink-muted" />
-            Settings
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem render={<Link to="/settings" />}>
+          <Settings aria-hidden="true" className="text-ink-muted" />
+          Settings
+        </DropdownMenuItem>
         <ThemeChoice />
         <DropdownMenuItem onClick={signOut}>
           <LogOut aria-hidden="true" className="text-ink-muted" />

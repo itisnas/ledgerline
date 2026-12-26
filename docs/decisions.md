@@ -811,3 +811,20 @@ Decided 21/12/26:
   choice chips are dimmed; a read-only textarea looks like a read-only text field; a tab and its panel show the standard focus ring; a field's label stays
   ink when its answer is wrong, as on the canvas; and the dark danger fill is `#D43E34`, not `#D9443A`, so white text on
   it reaches 4.5:1.
+
+## Fix: staff on client addresses
+
+- **One shell per side, chosen in one place.** `AppShell` draws the console for compliance staff and the client app for
+  clients, from the side (`me.kind`) the root puts in the route context, which the 403 check reads too.
+- **Settings, Help & Support and Legal are both sides' pages** (`routes/_shared`): staff get them in the console, and the
+  staff account menu now has Settings, which it hid while the console had no such page (user decision).
+- **Every other client address is a 403 for staff, in the console** (user decision): applications, onboarding and
+  entities, whether or not the id exists, as clients get on console addresses. `/` still opens the console. The 403 tells
+  staff the page is for clients. `onlyFor` checks both ways before any loader runs, so no data is asked for.
+- **A 404 is in the console too**, a case that doesn't exist included; both had been in the client's shell.
+- **The last side signed in is remembered** (`ledgerline-side` in localStorage, user decision), so a refresh draws the
+  right shell before the session is known. It picks the loading shell only; the session decides access. With nothing
+  remembered, the address decides, as before. With both sides open in two tabs, a refresh can draw the other tab's
+  side for a moment; accepted.
+- **`POST /applications` answers 403 for staff** (user decision). It took anyone signed in, so staff could have started a
+  client application of their own. Every read was already limited to the signed-in user's own data.
