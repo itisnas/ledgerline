@@ -347,7 +347,7 @@ Decided 21/12/26:
 - **Screens ask through `<Can do={…}>`** (`src/web/components/access.tsx`). It disables by default, as the spec's
   "stay visible but disabled" says; `otherwise="read"` makes a form read-only and `otherwise="hide"` removes it. Our
   `Button` and `ButtonLink` read its refusal and disable themselves with the reason, so a wrapped tree needs no
-  props; anything else asks `useAccess`. Nested, the stricter answer wins.
+  props. Nested, the stricter answer wins.
 - **`<Refused reason>` disables what a role may do but isn't built yet** (New sub-account until slice 4.9), through
   the same path, and a role's own reason comes first.
 - **`EntityAccess` sits on the entity layout and reads the live entity list**, so a role picked in Demo controls
@@ -828,3 +828,46 @@ Decided 21/12/26:
   side for a moment; accepted.
 - **`POST /applications` answers 403 for staff** (user decision). It took anyone signed in, so staff could have started a
   client application of their own. Every read was already limited to the signed-in user's own data.
+
+## Fix: dead code and unused dependencies (#147)
+
+- **The optimistic-writes collection stays, unused for now** (user decision). `src/web/api/optimistic-collection.ts` is the
+  spec's "Writes are optimistic mutations", built and tested in slice 0.8. Slices 4.5 (internal transfer) and 5.7 (new
+  payment) are its first screens, so it, `@tanstack/react-db` and `@tanstack/query-db-collection` wait for them.
+- **`VIEW_BANKING` and `MANAGE_USERS` stay exported** (user decision). Only tests use them yet, but they are two rows of the
+  spec's permissions table, which the access test checks whole.
+- **`cn` is a real dependency,** though the audit listed it as unused: `src/web/lib/utils.ts` builds our class merger from
+  `cn/config`. The alias covers only a bare `cn`, which shadcn's files import, and sends it to ours.
+- **`shadcn` and `tailwindcss` are devDependencies:** only the build reads them, for `index.css`.
+
+## Database versions
+
+The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by
+one, an older database is seeded again, and the change is added here.
+
+| Up to version | What it had, or lacked |
+| --- | --- |
+| 1 | No per-user entities |
+| 2 | No applications |
+| 3 | No save times |
+| 4 | No section answers |
+| 5 | No Company details |
+| 6 | No Business profile |
+| 7 | No people's details |
+| 8 | No identity check |
+| 9 | No documents |
+| 10 | No declarations |
+| 11 | The older Lambda Pay and Nu Ventures seeds |
+| 12 | No compliance reviews, and fixed seed dates |
+| 14 | A stored risk rating in place of screening and the automatic one |
+| 16 | Live applications with no time they went live |
+| 17 | Seeded cases with no history in the audit log |
+| 18 | An account balance in one currency, and no payments or trades |
+| 19 | No accounts, payments or trades for the entities other than Acme |
+| 20 | Names as entity ids |
+| 21 | No virtual IBAN requests |
+| 22 | No ledger |
+| 23 | Account numbers as account ids |
+| 24 | SGD in Vendors where the canvas has SEK |
+| 28 | Acme's older currencies and trades, and no ledger for the other entities |
+| 29 | First names as person ids |

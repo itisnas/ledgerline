@@ -135,7 +135,7 @@ function screeningRisk(screening: Screening | undefined): RiskFactor {
 }
 
 /** Low 0–34, Medium 35–64, High 65 and over (canvas CmpRisk). */
-export function ratingFor(score: number): RiskRating {
+function ratingFor(score: number): RiskRating {
   if (score >= 65) return 'High'
   if (score >= 35) return 'Medium'
 

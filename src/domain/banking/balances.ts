@@ -1,7 +1,7 @@
 import type { Balance, Currency } from '@/contract'
 
 /** Static mid rates, as units of each currency one pound buys (spec: FX). */
-export const MID_RATES: Record<Currency, number> = {
+const MID_RATES: Record<Currency, number> = {
   GBP: 1,
   EUR: 1.1883,
   USD: 1.2761,

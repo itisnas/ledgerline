@@ -36,7 +36,7 @@ export type DataColumn<Row> = {
 export type DataTableSort = { column: string; descending: boolean }
 
 /** Which page of the sorted rows to show, counted from 0, and how many rows a page holds. */
-export type DataTablePage = { index: number; size: number }
+type DataTablePage = { index: number; size: number }
 
 type DataTableProps<Row> = {
   label: string

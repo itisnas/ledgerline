@@ -93,7 +93,7 @@ export const NEW_ENTITY = 'New entity'
  * An entity's onboarding progress, shown on the dashboard: sections done while it's open, and requests while compliance
  * waits.
  */
-export type Progress = { sectionsComplete?: number; openRequests?: number }
+type Progress = { sectionsComplete?: number; openRequests?: number }
 
 export function progressOf(application: Application | undefined): Progress {
   if (!application || !isOpen(application)) return {}

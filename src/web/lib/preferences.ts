@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react'
 
 // Must match the inline script in index.html.
-export type ThemePreference = 'light' | 'dark' | 'system'
+type ThemePreference = 'light' | 'dark' | 'system'
 
 const THEME_KEY = 'ledgerline-theme'
 const darkQuery = () => matchMedia('(prefers-color-scheme: dark)')
 
-export function getThemePreference(): ThemePreference {
+function getThemePreference(): ThemePreference {
   const t = localStorage.getItem(THEME_KEY)
 
   return t === 'light' || t === 'dark' ? t : 'system'
@@ -57,7 +57,7 @@ export function useThemePreference() {
   return useSyncExternalStore(subscribeToChoice, getThemePreference)
 }
 
-export type ThemeOption = { value: ThemePreference; label: string }
+type ThemeOption = { value: ThemePreference; label: string }
 
 export const THEME_OPTIONS: ThemeOption[] = [
   { value: 'light', label: 'Light' },

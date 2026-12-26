@@ -38,7 +38,7 @@ const ENTITY_TYPE: Record<BusinessKind, Entity['type']> = {
 }
 
 /** The questions this business answers: what kind it is, then its follow-ups. */
-export function questionsFor(business: BusinessKind | undefined): Field[] {
+function questionsFor(business: BusinessKind | undefined): Field[] {
   return business ? ['business', ...FOLLOW_UPS[business]] : ['business']
 }
 

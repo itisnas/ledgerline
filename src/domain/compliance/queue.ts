@@ -199,7 +199,7 @@ export function resubmitted(items: QueueItem[]) {
     .sort((a, b) => (b.resubmittedAt ?? '').localeCompare(a.resubmittedAt ?? ''))
 }
 
-export type ReviewerCount = { reviewer: string; count: number }
+type ReviewerCount = { reviewer: string; count: number }
 
 export type OverviewStats = {
   unassigned: { count: number; oldestDays: number }

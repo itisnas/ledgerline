@@ -31,7 +31,10 @@ import { anchoredToToday } from '../seeds/today'
 
 export const DB_KEY = 'ledgerline-db-v1'
 
-/** The shape's version, stored inside it; the key keeps its name so old databases are found and replaced. */
+/**
+ * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
+ * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
+ */
 export const DB_VERSION = 30
 
 export type StoredResponse = { status: number; body: unknown }
@@ -116,17 +119,7 @@ function readStored(): Db | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) ?? 'null') as Db | null
 
-    // An older shape is reseeded rather than patched: version 1 had no per-user entities, version 2 no applications,
-    // version 3 no save times, version 4 no section answers, version 5 no Company details, version 6 no Business
-    // profile, version 7 no people’s details, version 8 no identity check, version 9 no documents, version 10 no
-    // declarations, version 11 the older Lambda Pay and Nu Ventures seeds, version 12 no compliance reviews and fixed
-    // seed dates, version 14 a stored risk rating in place of screening and the automatic one, version 16 live
-    // applications with no time they went live, version 17 seeded cases with no history in the audit log, version 18
-    // an account balance in one currency and no payments or trades, version 19 no accounts, payments or trades for
-    // the entities other than Acme, version 20 names as entity ids, version 21 no virtual IBAN requests, version 22
-    // no ledger, version 23 account numbers as account ids, version 24 SGD in Vendors where the canvas has SEK,
-    // version 28 Acme’s older currencies and trades, and no ledger for the other entities, version 29 first
-    // names as person ids.
+    // An older shape is reseeded rather than patched.
     return parsed?.version === DB_VERSION ? parsed : null
   } catch {
     return null

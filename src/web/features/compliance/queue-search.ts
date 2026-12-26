@@ -5,7 +5,7 @@ import { inTab, withinDays, type QueueTab } from '@/domain/compliance/queue'
 export const TABS: QueueTab[] = ['unassigned', 'mine', 'review', 'client', 'decided']
 
 /** The tab a queue opens on: every case in review. */
-export const DEFAULT_TAB: QueueTab = 'review'
+const DEFAULT_TAB: QueueTab = 'review'
 
 /** "Unassigned" in the Assignee filter: the cases nobody has claimed. */
 export const NOBODY = 'Unassigned'

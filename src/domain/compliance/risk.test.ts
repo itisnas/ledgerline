@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import type { Application, RiskOverride, Screening, ScreeningHit } from '@/contract'
+import type {
+  Application,
+  Approval,
+  EntityKind,
+  Industry,
+  MonthlyVolume,
+  RiskOverride,
+  RiskRating,
+  Screening,
+  ScreeningHit,
+  StaffTitle,
+} from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
-import type { Approval, StaffTitle } from '@/contract'
-import {
-  overrideRefusal,
-  ratingFor,
-  ratingOf,
-  riskAssessment,
-  whatResolvingWouldDo,
-  type OverrideRefusal,
-} from './risk'
+import { overrideRefusal, ratingOf, riskAssessment, whatResolvingWouldDo, type OverrideRefusal } from './risk'
 
 /** Kappa Logistics, as on the canvas's Risk assessment board. */
 const KAPPA: Application = {
@@ -45,6 +48,15 @@ const resolvedAs = (hit: ScreeningHit, verdict: 'False positive' | 'True match')
 })
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: '2026-12-08T10:00:00Z', hits })
+
+const PEP_MATCH = resolvedAs(PEP_HIT, 'True match')
+const PRESS_MATCH = resolvedAs({ ...PEP_HIT, list: 'Adverse media' }, 'True match')
+
+/** A UK business's answers, which with its country's 4 points decide its score before screening. */
+const scoring = (kind: EntityKind, industry: Industry, monthlyVolume: MonthlyVolume): Partial<Application> => ({
+  kind,
+  businessProfile: { industry, countries: ['United Kingdom'], monthlyVolume },
+})
 
 const OVERRIDE: RiskOverride = {
   rating: 'Low',
@@ -90,7 +102,7 @@ describe('riskAssessment', () => {
     ['not run yet', undefined, 'Not run', 0],
     ['without hits', screening(), 'No hits', 0],
     ['with its hit a false positive', screening(resolvedAs(PEP_HIT, 'False positive')), 'No open hits', 0],
-    ['with a true PEP match', screening(resolvedAs(PEP_HIT, 'True match')), 'True PEP match', 25],
+    ['with a true PEP match', screening(PEP_MATCH), 'True PEP match', 25],
     [
       'with a true sanctions match',
       screening(resolvedAs({ ...PEP_HIT, list: 'Sanctions' }, 'True match')),
@@ -105,14 +117,20 @@ describe('riskAssessment', () => {
     expect(factors[4]).toEqual({ name: 'Screening', value, adds })
   })
 
-  it.each([
-    [34, 'Low'],
-    [35, 'Medium'],
-    [64, 'Medium'],
-    [65, 'High'],
-  ])('rates a score of %i %s', (score, rating) => {
-    // Act, Assert
-    expect(ratingFor(score)).toBe(rating)
+  // Each side of the canvas's two boundaries, reached by what the client answered and what screening found.
+  const BOUNDARIES: [number, RiskRating, Partial<Application>, Screening][] = [
+    [34, 'Low', scoring('Fund or holding company', 'Retail', '100k–500k'), screening()],
+    [35, 'Medium', scoring('Private limited company', 'Wholesale trade', 'Under 100k'), screening(PRESS_MATCH)],
+    [64, 'Medium', scoring('Fintech (MSB)', 'Wholesale trade', '2m–10m'), screening()],
+    [65, 'High', scoring('Fintech (EMI)', 'Wholesale trade', 'Under 100k'), screening(PEP_MATCH)],
+  ]
+
+  it.each(BOUNDARIES)('rates a score of %i %s', (score, rating, answers, screened) => {
+    // Act
+    const assessment = riskAssessment({ ...KAPPA, ...answers }, screened)
+
+    // Assert
+    expect(assessment).toMatchObject({ score, automatic: rating })
   })
 
   it('keeps a lead’s override beside the automatic rating', () => {

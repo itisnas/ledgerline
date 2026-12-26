@@ -211,15 +211,9 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
-      shadcn:
-        specifier: ^4.24.1
-        version: 4.24.1
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
@@ -266,6 +260,12 @@ importers:
       prettier:
         specifier: 3.10.3
         version: 3.10.3
+      shadcn:
+        specifier: ^4.24.1
+        version: 4.24.1
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
       typescript:
         specifier: ~7.0.2
         version: 7.0.2
