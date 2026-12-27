@@ -180,7 +180,9 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     const { asked, answer } = holdNext(endpoints.entities.path, beforeOpening)
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
 
-    const { user, heading } = setup()
+    // His application sends him on to the live page, inside the shell that has just asked for the entities. Opened
+    // directly, the live page is drawn with its shell, which then asks too late.
+    const { user, heading } = setup(`/onboarding/${KAPPA}`)
     await asked
 
     await vi.advanceTimersByTimeAsync(4000)
@@ -242,6 +244,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
     await summary.asked
     entities.answer()
+    // A round trip of our own, so the page has its entities before the summary is answered.
     await apiClient.get(endpoints.entities)
     summary.answer()
 
