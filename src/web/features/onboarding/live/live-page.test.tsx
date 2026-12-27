@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Entity } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
@@ -27,20 +27,19 @@ async function approveKappa(later: number) {
   await signInAs(DEMO_EMAIL.andrew)
 }
 
-/** The first request for the entities is answered late, with what they were when it was asked. */
-async function holdEntities() {
+/** The next request for `path` waits for `answer`, then gets `late` if it's given, or what the API says by then. */
+function holdNext(path: string, late?: Entity[]) {
   const asked = signal()
   const answered = signal()
-  const entities = await apiClient.get(endpoints.entities)
 
   server.use(
     http.get(
-      api(endpoints.entities.path),
+      api(path),
       async () => {
         asked.resolve()
         await answered.promise
 
-        return HttpResponse.json(entities)
+        return late && HttpResponse.json(late)
       },
       { once: true },
     ),
@@ -52,12 +51,37 @@ async function holdEntities() {
 /** An account row: its name, a UK IBAN of Ledgerline's grouped in fours, and an empty balance. */
 const IBAN_ROW = (name: string) => new RegExp(`^${name}GB\\d{2} LDGR 4012 3456 \\d{4} \\d{2}.*0\\.00 GBP$`)
 
-function setup() {
-  const { user } = startApp(`/onboarding/${KAPPA}/live`)
+/**
+ * Andrew signs in 20 seconds before the approval. What he opens now is old enough to be asked for again once the
+ * accounts are open; what he opens a second before the approval isn't.
+ */
+async function signInBeforeApproval() {
+  vi.setSystemTime(APPROVED_AT.getTime() - 20_000)
+  await signInAs(DEMO_EMAIL.andrew)
+}
+
+function setup(path = `/onboarding/${KAPPA}/live`) {
+  const { user, goBack } = startApp(path)
 
   const heading = () => screen.findByRole('heading', { level: 1, name: 'Kappa Logistics is live' })
 
-  return { user, heading }
+  /** From the application, he opens the preview, and is still on it when the accounts open. */
+  const goLiveDuringPreview = async () => {
+    const explore = await screen.findByRole('link', { name: 'Explore what you’ll get' })
+    vi.setSystemTime(APPROVED_AT.getTime() - 1000)
+    await user.click(explore)
+    await screen.findByRole('article', { name: 'Main account' })
+
+    await approveKappa(11_000)
+  }
+
+  const backToApplication = () => {
+    const banner = within(screen.getByRole('region', { name: 'Preview' }))
+
+    return user.click(banner.getByRole('link', { name: 'View application status' }))
+  }
+
+  return { user, goBack, heading, goLiveDuringPreview, backToApplication }
 }
 
 describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
@@ -152,7 +176,8 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
   it('goes to the dashboard even if the entities were already being asked for as the accounts opened', async () => {
     // Arrange
     await approveKappa(1000)
-    const { asked, answer } = await holdEntities()
+    const beforeOpening = await apiClient.get(endpoints.entities)
+    const { asked, answer } = holdNext(endpoints.entities.path, beforeOpening)
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
 
     const { user, heading } = setup()
@@ -167,5 +192,61 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()
+  })
+
+  it('lists the accounts even if the client saw the preview just before the approval', async () => {
+    // Arrange
+    await signInBeforeApproval()
+    const { heading, goLiveDuringPreview, backToApplication } = setup(`/onboarding/${KAPPA}`)
+    await goLiveDuringPreview()
+
+    // Act
+    await backToApplication()
+
+    // Assert
+    await heading()
+    expect(screen.getAllByRole('button', { name: /, copy .* IBAN$/ })).toHaveLength(3)
+  })
+
+  it('goes to a dashboard with the accounts even if the client saw the preview just before the approval', async () => {
+    // Arrange
+    await signInBeforeApproval()
+    const { user, heading, goLiveDuringPreview, backToApplication } = setup(`/onboarding/${KAPPA}`)
+    await goLiveDuringPreview()
+    await backToApplication()
+    await heading()
+
+    // Act
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+  })
+
+  it('goes to the dashboard even if the live page was still being loaded again', async () => {
+    // Arrange
+    await approveKappa(5000)
+    const { user, goBack, heading } = setup()
+    await heading()
+    await user.click(screen.getByRole('link', { name: 'Ledgerline home' }))
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Go to dashboard' })).toBeNull())
+
+    const entities = holdNext(endpoints.entities.path)
+    const summary = holdNext(endpoints.entitySummary.path)
+    goBack()
+    await heading()
+    await entities.asked
+
+    // Act: leave for the dashboard, whose summary is on its way as the live page's entities arrive.
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+    await summary.asked
+    entities.answer()
+    await apiClient.get(endpoints.entities)
+    summary.answer()
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Your accounts' })).toBeTruthy()
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
   })
 })

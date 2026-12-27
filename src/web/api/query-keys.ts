@@ -9,6 +9,7 @@ function entity(id: string) {
   const all = [...entities, id]
 
   return {
+    all,
     summary: [...all, 'summary'],
     preview: [...all, 'preview'],
     accounts: [...all, 'accounts'],
