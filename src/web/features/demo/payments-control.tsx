@@ -5,8 +5,9 @@ import { Currency, endpoints, SimulateInbound, type AccountListing, type Transac
 import { isInactive } from '@/domain/banking/access'
 import { amountIn } from '@/domain/banking/transfers'
 import { apiClient } from '@/web/api/client'
-import { entitiesQuery, entityAccountsQuery, entityKeys } from '@/web/api/entities'
+import { entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
+import { queryKeys } from '@/web/api/query-keys'
 import { Button } from '@/web/components/button'
 import { Field, FieldLabel } from '@/web/components/field'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
@@ -90,7 +91,7 @@ function InboundForm({ accounts, onDone }: InboundFormProps) {
     onDone()
 
     // Its balance, its ledger, and everything that adds them up.
-    return queryClient.invalidateQueries({ queryKey: entityKeys.all })
+    return queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
   }
   const payIn = useMutation({
     mutationFn: (asked: SimulateInbound) => apiClient.send(endpoints.simulateInbound, asked),

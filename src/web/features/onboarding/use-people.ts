@@ -1,17 +1,20 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
 import { apiClient } from '@/web/api/client'
+import { queryKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
 import { useStoreSavedApplication } from './api'
 import type { SectionSave } from './sections/use-section-save'
-
-const peopleChanges = (appId: string) => ['people', appId]
 
 /** A change to the application's people, sent now. Each use is its own, so only its button shows it working. */
 export function usePeopleChange<Input>(appId: string, send: (input: Input) => Promise<Application>) {
   const storeSaved = useStoreSavedApplication()
 
-  return useMutation({ mutationKey: peopleChanges(appId), mutationFn: send, onSuccess: storeSaved })
+  return useMutation({
+    mutationKey: queryKeys.peopleChanges(appId),
+    mutationFn: send,
+    onSuccess: storeSaved,
+  })
 }
 
 /** Send a person their ID check link, or send it again; a toast says where it went, or that it didn't. */
@@ -34,7 +37,7 @@ export function useSendIdCheck(appId: string, person: ApplicationPerson) {
  * left unsaved; "Saving…" shows while one is on its way.
  */
 export function usePeopleSave(application: Application): SectionSave {
-  const saving = useIsMutating({ mutationKey: peopleChanges(application.id) }) > 0
+  const saving = useIsMutating({ mutationKey: queryKeys.peopleChanges(application.id) }) > 0
 
   return { saved: application, unsaved: 0, saving, failed: false, flush: () => Promise.resolve(application) }
 }

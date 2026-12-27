@@ -1,7 +1,7 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { authKeys } from './auth'
 import { apiClient } from './client'
+import { queryKeys } from './query-keys'
 import { forgetFailedWrites } from './optimistic-collection'
 import { endpoints, type DemoHealth, type DemoSettings, type Me, UserKind } from '@/contract'
 
@@ -16,48 +16,41 @@ export const rememberSide = (side: UserKind) => localStorage.setItem(SIDE_KEY, s
 /** The side last signed in here, if any: a guess to draw with, never what decides access. */
 export const rememberedSide = () => UserKind.safeParse(localStorage.getItem(SIDE_KEY)).data
 
-export const sessionKeys = {
-  me: ['me'],
-  health: ['health'],
-  demoHealth: ['__demo', 'health'],
-  demoSettings: ['__demo', 'settings'],
-}
-
 export function meQuery() {
   return queryOptions({
-    queryKey: sessionKeys.me,
+    queryKey: queryKeys.me,
     queryFn: ({ signal }) => apiClient.get(endpoints.me, signal),
   })
 }
 
 export function healthQuery() {
   return queryOptions({
-    queryKey: sessionKeys.health,
+    queryKey: queryKeys.health,
     queryFn: ({ signal }) => apiClient.get(endpoints.health, signal),
   })
 }
 
 export function demoHealthQuery() {
   return queryOptions({
-    queryKey: sessionKeys.demoHealth,
+    queryKey: queryKeys.demo.health,
     queryFn: () => apiClient.get(endpoints.demoHealth),
   })
 }
 
 export function demoSettingsQuery() {
   return queryOptions({
-    queryKey: sessionKeys.demoSettings,
+    queryKey: queryKeys.demo.settings,
     queryFn: () => apiClient.get(endpoints.demoSettings),
   })
 }
 
 /** Everything except the health check: the data the user is looking at. */
 export function isDataQuery(query: { queryKey: readonly unknown[] }) {
-  return query.queryKey[0] !== sessionKeys.health[0]
+  return query.queryKey[0] !== queryKeys.health[0]
 }
 
 function isSignInStep(query: { queryKey: readonly unknown[] }) {
-  return query.queryKey[0] === authKeys.all[0]
+  return query.queryKey[0] === queryKeys.auth.all[0]
 }
 
 /**
@@ -136,7 +129,7 @@ export function useStoreDemoHealth() {
 
   return (next: DemoHealth) => {
     queryClient.setQueryData(demoHealthQuery().queryKey, next)
-    void queryClient.refetchQueries({ queryKey: sessionKeys.health })
+    void queryClient.refetchQueries({ queryKey: queryKeys.health })
   }
 }
 

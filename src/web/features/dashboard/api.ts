@@ -2,13 +2,12 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { apiClient } from '@/web/api/client'
 import { entitiesQuery } from '@/web/api/entities'
+import { queryKeys } from '@/web/api/query-keys'
 import { endpoints, type Entity } from '@/contract'
-
-const activityKeys = { all: ['activity'] }
 
 export function activityQuery() {
   return queryOptions({
-    queryKey: activityKeys.all,
+    queryKey: queryKeys.activity,
     queryFn: ({ signal }) => apiClient.get(endpoints.activity, signal),
     // Submitting and compliance's decisions add to it from other pages, so it's fetched afresh each time it opens.
     staleTime: 0,
@@ -34,7 +33,7 @@ export function useDashboardEntities() {
     if (!opening) return
 
     // Run when the count changes: one is live, and the activity has its line by then.
-    return () => void queryClient.invalidateQueries({ queryKey: activityKeys.all })
+    return () => void queryClient.invalidateQueries({ queryKey: queryKeys.activity })
   }, [opening, queryClient])
 
   return entities

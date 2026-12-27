@@ -1,6 +1,7 @@
 import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
+import { queryKeys } from '@/web/api/query-keys'
 import {
   endpoints,
   type AddNoteRequest,
@@ -16,18 +17,9 @@ import {
 import { isUnassigned } from '@/domain/compliance/queue'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
-const complianceKeys = {
-  all: ['compliance'],
-  queue: ['compliance', 'queue'],
-  reviewers: ['compliance', 'reviewers'],
-  audit: ['compliance', 'audit'],
-  case: (id: string) => ['compliance', 'case', id],
-  checks: (id: string) => ['compliance', 'case', id, 'checks'],
-}
-
 export function queueQuery() {
   return queryOptions({
-    queryKey: complianceKeys.queue,
+    queryKey: queryKeys.compliance.queue,
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceQueue, signal),
   })
 }
@@ -43,7 +35,7 @@ export function useUnassigned() {
 /** Every action in the console, newest first (canvas CmpAudit). */
 export function auditQuery() {
   return queryOptions({
-    queryKey: complianceKeys.audit,
+    queryKey: queryKeys.compliance.audit,
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceAudit, signal),
     // Every action anywhere adds to it, a client's included, so it's fetched afresh each time it opens.
     staleTime: 0,
@@ -53,7 +45,7 @@ export function auditQuery() {
 /** The compliance team, for “Assign to…”. */
 export function reviewersQuery() {
   return queryOptions({
-    queryKey: complianceKeys.reviewers,
+    queryKey: queryKeys.compliance.reviewers,
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceReviewers, signal),
   })
 }
@@ -65,13 +57,13 @@ export function reviewersQuery() {
 function useRefreshQueue() {
   const queryClient = useQueryClient()
 
-  return () => queryClient.invalidateQueries({ queryKey: complianceKeys.all })
+  return () => queryClient.invalidateQueries({ queryKey: queryKeys.compliance.all })
 }
 
 /** One case; the workspace's every part reads it, so a check's answer replaces it whole. */
 export function caseQuery(id: string) {
   return queryOptions({
-    queryKey: complianceKeys.case(id),
+    queryKey: queryKeys.compliance.case(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.complianceCase, signal, { id }),
   })
 }
@@ -83,7 +75,7 @@ export function caseQuery(id: string) {
 export function useCheckFields(id: string) {
   const queryClient = useQueryClient()
   const { queryKey } = caseQuery(id)
-  const mutationKey = complianceKeys.checks(id)
+  const mutationKey = queryKeys.compliance.checks(id)
 
   return useMutation({
     mutationKey,
@@ -110,7 +102,7 @@ export function useCheckFields(id: string) {
 }
 
 /** Whether any of the case's checks are still on their way to the server, though already shown. */
-export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: complianceKeys.checks(id) }) > 0
+export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: queryKeys.compliance.checks(id) }) > 0
 
 /** Take the case: In review, yours. */
 export function useClaim(item: QueueItem) {
@@ -141,7 +133,7 @@ function useCaseAnswer(id: string) {
 
   return (file: CaseFile) => {
     queryClient.setQueryData(caseQuery(id).queryKey, file)
-    void queryClient.invalidateQueries({ queryKey: complianceKeys.queue })
+    void queryClient.invalidateQueries({ queryKey: queryKeys.compliance.queue })
   }
 }
 
