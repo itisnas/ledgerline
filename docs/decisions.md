@@ -374,8 +374,8 @@ Decided 21/12/26:
 - **What it's for.** The board shows one example ("Paying staff salaries"); the list is ours: paying suppliers, paying
   staff salaries, holding client money, treasury and reserves, something else.
 - **Currency names** ("GBP · Pound sterling") live in `CURRENCY_NAMES` in `web/lib/money.ts`. Only the picker uses them.
-- **A request stays Pending.** Compliance's requests queue is a later slice; until then nothing approves or rejects one.
-  The summary counts requests in review, so the page draws a frame for each card in its first paint.
+- **A request stays Pending** until compliance decides it (slice 4.9). The summary counts the requests the page lists, so
+  it draws a frame for each card in its first paint.
 - **Search** runs in the browser, over names and IBANs, ignoring spaces and case, so "7892 56" finds Clients.
 - **A hidden h2** ("Your accounts") sits over the grid: the board has no heading there, and the cards' h3s need one.
 
@@ -1084,7 +1084,7 @@ Decided 26/12/26:
   ("Monthly salaries, kept apart from trading"), but the dialog's board offers a list, so they are Subsidiary and
   Payroll from that list (user decision).
 - **A sub-account can't have sub-accounts of its own.** The API answers 422: the tables and the switcher draw one level.
-- **A request is a Pending row under its parent in Your entities,** on the tinted sub-row, with no link and no role: it
+- **A request is a Pending or Rejected row under its parent in Your entities,** on the tinted sub-row, with no link and no role: it
   has no page, and nobody has a role in it yet. "(1 child account)" and the stat cards still count entities only, so a
   stat card's filter leaves requests out. A parent with only a request can be collapsed too (canvas GlobalDash updated).
 - **"New sub-account" is disabled with a reason when there is no parent to offer:** "You need to be an Administrator of a
@@ -1094,13 +1094,13 @@ Decided 26/12/26:
   make a request just sent look lost, and be sent again.
 - **Dialogs are never taller than the window.** Their height was capped at 820px only, so at 200% zoom a tall one ran off
   both ends and its buttons couldn't be reached.
-- **An entity's Sub-accounts card lists its requests too,** after the live ones: a Pending row with its purpose and the
+- **An entity's Sub-accounts card lists its requests too,** after the live ones: a row with its status, its purpose and the
   day it was asked for, opening nothing (canvas EntityDash updated). Its "New sub-account" opens the same dialog with
   the entity already chosen, as any single possible parent is.
 - **The card still needs a sub-account to appear.** Acme, with only a request, has no card; that request shows on the
   global dashboard.
-- **The entity's summary counts its requests in review,** as it does virtual IBANs', so the card's skeleton has a row for
-  each and nothing moves when they load.
+- **The entity's summary counts the requests its card lists,** as it does virtual IBANs', so the card's skeleton has a
+  row for each and nothing moves when they load, bar a long reason (below).
 - **Compliance has one list of requests, `GET /compliance/requests`,** with both kinds in it, newest first, each marked
   Sub-account or Virtual IBAN. Decided ones stay in it, as the board has a Status column. `POST …/:id/approve` and
   `…/:id/reject` decide either kind.
@@ -1112,6 +1112,15 @@ Decided 26/12/26:
 - **A decision is a line in the parent's Recent activity,** "Sub-account Beta Payroll is now active" or "Compliance
   rejected the sub-account Beta Payroll", and an entry in the audit log under the parent's name. The entry has no
   application, so it is in no case's own log.
+- **A rejected request stays where it was asked for, with compliance's reason in full** (spec: "stays as Rejected"): a
+  second line under its row in Your entities, in its row on the entity's card, and on its card on the Accounts page.
+  An approved one leaves the lists, as the account it opened is there instead. The client can't dismiss a rejected one;
+  the spec has no way to. The boards show no rejected request, so its look is ours.
+- **"N requests in review" on the Accounts page leaves rejected ones out,** so the summary has that count
+  (`ibanRequestsInReview`) beside the number of cards.
+- **A long reason can move the entity's page as it loads.** Two lines fit the row the skeleton draws. A longer one makes
+  the row taller, as nothing knows its length before it arrives. Your entities also grows by a
+  line for each rejected request, as it does by a row for each new one: its skeleton draws a fresh demo's rows.
 
 ## Database versions
 

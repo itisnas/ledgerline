@@ -12,6 +12,7 @@ import { write } from '@/server/store/db'
 import { SEED_ACCOUNTS } from '@/server/seeds/banking'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
+import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { entitiesQuery, summaryQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
@@ -265,17 +266,32 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     expect(within(rows[1]).queryByRole('link')).toBeNull()
   })
 
+  it('keeps a rejected sub-account in the list, with compliance’s reason', async () => {
+    // Arrange
+    rejectRequest('sub-beta-payroll', 'Payroll needs its own signatory list.')
+
+    // Act
+    const { container } = renderDashboard(BETA)
+
+    // Assert
+    const list = await screen.findByRole('list', { name: 'Sub-accounts' })
+    expect(within(list).getAllByRole('listitem')[1].textContent).toMatch(
+      /^Beta PayrollSub-account · Payroll · Compliance’s reason: Payroll needs its own signatory list\.RejectedRequested\d\d\/\d\d\/\d\d$/,
+    )
+    await expectNoAxeViolations(container)
+  })
+
   it('asks for a sub-account under the entity it is on, which then waits as Pending', async () => {
     // Arrange: the count the card's skeleton is drawn from, in words, as a skeleton says nothing.
-    function InReview() {
+    function RequestCount() {
       const { data: summary } = useSuspenseQuery(summaryQuery(BETA))
 
-      return <p>{summary.subAccountRequests} in review</p>
+      return <p>{summary.subAccountRequests} requested</p>
     }
     renderApp(
       <EntityAccess entityId={BETA}>
         <EntityDashboard entityId={BETA} />
-        <InReview />
+        <RequestCount />
       </EntityAccess>,
     )
     await screen.findByRole('list', { name: 'Sub-accounts' })
@@ -293,7 +309,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     expect(parent).toMatch(/^Beta Industries/)
     expect(await screen.findByText('Beta Treasury')).toBeTruthy()
     expect(await rowsOf('Sub-accounts')).toHaveLength(3)
-    expect(await screen.findByText('2 in review')).toBeTruthy()
+    expect(await screen.findByText('2 requested')).toBeTruthy()
   })
 
   it('says why a role that can’t ask for a sub-account can’t', async () => {

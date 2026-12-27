@@ -1,6 +1,6 @@
 /* The dashboards, and an entity’s accounts, payments and trades. */
 @layer components {
-  /* What's asked for but not there yet, e.g. an account in review: a dashed outline, no fill (canvas Accounts). */
+  /* What's asked for but not there yet, e.g. an account in review or rejected: a dashed outline, no fill (canvas Accounts). */
   .pending-card {
     @apply border-[1.5px] border-dashed border-control bg-transparent shadow-none;
   }
@@ -56,6 +56,11 @@
 
   .entities-name {
     @apply h-11 w-[29%] min-w-40 max-w-0 border-b border-line ps-4 pe-2 text-start font-medium;
+  }
+
+  /* Why compliance rejected it, wrapping under its name. No width of its own, so the columns keep theirs. */
+  .entities-row > .request-reason {
+    @apply h-auto max-w-0 ps-15.5 pe-4 pb-3 text-caption wrap-break-word whitespace-normal text-ink-muted;
   }
 
   /* A global dashboard stat card: the whole card is the filter button; pressed gets the primary tint. */

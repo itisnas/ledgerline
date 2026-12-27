@@ -21,7 +21,7 @@ type DashboardBodyProps = {
   /** Unknown only while the page loads with nothing cached. */
   entity?: Entity
   subAccounts: number
-  /** Sub-accounts asked for, still with compliance. */
+  /** Sub-accounts asked for, in review or rejected. */
   requested: number
   accounts: number
   loading?: boolean

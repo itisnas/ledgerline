@@ -67,19 +67,25 @@ function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
 
 /** One asked for: not an entity until compliance approves it, so its row opens nothing and has no balance. */
 function RequestRow({ request }: { request: SubAccountRequest }) {
+  const { name, purpose, status, requestedAt, rejectionReason } = request
+
   return (
-    <li className="recent-row h-16 hover:bg-transparent">
+    // Two lines of reason fit the skeleton row's height, so only a longer one moves what is below.
+    <li className="recent-row h-auto min-h-16 py-1.25 hover:bg-transparent">
       <span className="recent-icon rounded-lg">
         <CornerDownRight aria-hidden="true" className="size-4" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-table font-semibold">{request.name}</span>
-        <span className="truncate text-caption text-ink-muted">Sub-account · {request.purpose}</span>
+        <span className="text-table font-semibold">{name}</span>
+        <span className="text-caption wrap-break-word text-ink-muted">
+          Sub-account · {purpose}
+          {rejectionReason && ` · Compliance’s reason: ${rejectionReason}`}
+        </span>
       </span>
-      <StatusBadge status={request.status} />
+      <StatusBadge status={status} />
       <span className="flex w-50 flex-col items-end">
         <span className="text-caption text-ink-muted">Requested</span>
-        <span className="text-table tabular-nums">{formatDate(request.requestedAt)}</span>
+        <span className="text-table tabular-nums">{formatDate(requestedAt)}</span>
       </span>
       {/* The other rows' chevron, so the columns line up. */}
       <span className="size-4" />

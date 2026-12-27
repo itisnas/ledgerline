@@ -51,7 +51,7 @@ export function entitiesQuery() {
   })
 }
 
-/** The sub-accounts asked for under any of the user's entities and still with compliance. */
+/** The sub-accounts asked for under any of the user's entities and not opened: with compliance, or rejected. */
 export function subAccountRequestsQuery() {
   return queryOptions({
     queryKey: queryKeys.entities.subAccountRequests,

@@ -6,6 +6,7 @@ import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
+import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { EntitiesPanel } from './entities-panel'
 import { DEMO_EMAIL } from '@/contract'
@@ -89,7 +90,26 @@ describe('Your entities', () => {
     expect(screen.queryByRole('link', { name: 'Beta Payroll' })).toBeNull()
   })
 
+  it('a rejected sub-account stays under its parent as Rejected, with compliance’s reason below it', async () => {
+    // Arrange
+    rejectRequest('sub-beta-payroll', 'Payroll needs its own signatory list.')
+
+    // Act
+    const { container } = renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    const rows = screen.getAllByRole('row').map((r) => r.textContent)
+    const rejected = rows.findIndex((r) => r?.startsWith('Beta Payroll'))
+    expect(cells('Beta Payroll')).toEqual(['Sub-account', 'Rejected', '—', '—', '14/12/26'])
+    expect(rows[rejected + 1]).toBe('Compliance’s reason for Beta Payroll: Payroll needs its own signatory list.')
+    await expectNoAxeViolations(container)
+  })
+
   it('a filter leaves requests out, as they aren’t entities yet', async () => {
+    // Arrange
+    rejectRequest('sub-acme-europe', 'We can’t support this structure.')
+
     // Act
     renderApp(<EntitiesPanel filter="live" />)
     await table()
@@ -97,6 +117,7 @@ describe('Your entities', () => {
     // Assert
     expect(screen.getByRole('status').textContent).toBe('Showing 6 of 13 entities')
     expect(screen.queryByRole('row', { name: /^Beta Payroll/ })).toBeNull()
+    expect(screen.queryByRole('row', { name: /Acme Europe/ })).toBeNull()
   })
 
   it('a parent can hide its child accounts', async () => {
