@@ -43,8 +43,11 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
   const rowsOf = async (table: string) => tableRows(await screen.findByRole('table', { name: table }))
   const openTab = async (tab: string) => user.click(await screen.findByRole('tab', { name: tab }))
   const sortBy = async (column: string) => user.click(await screen.findByRole('button', { name: column }))
+  const findBatchToggle = () => screen.findByRole('button', { name: 'Payments in BATCH-2207' })
+  const toggleBatch = async () => user.click(await findBatchToggle())
+  const batchRows = async () => (await rowsOf('All payments')).filter((row) => row.ID.startsWith('#'))
 
-  return { user, container, rowsOf, openTab, sortBy }
+  return { user, container, rowsOf, openTab, sortBy, findBatchToggle, toggleBatch, batchRows }
 }
 
 describe('Payments (canvas Payments)', () => {
@@ -88,6 +91,97 @@ describe('Payments (canvas Payments)', () => {
       Status: 'Awaiting approval',
       Created: '13/12/2612:30',
     })
+  })
+
+  it('keeps a batch closed until it is opened', async () => {
+    // Act
+    const { findBatchToggle, batchRows } = setup()
+
+    // Assert
+    expect((await findBatchToggle()).getAttribute('aria-expanded')).toBe('false')
+    expect(await batchRows()).toEqual([])
+  })
+
+  it('opens a batch to its first three payments, right under it', async () => {
+    // Arrange
+    const { container, rowsOf, findBatchToggle, toggleBatch } = setup()
+
+    // Act
+    await toggleBatch()
+
+    // Assert
+    expect((await findBatchToggle()).getAttribute('aria-expanded')).toBe('true')
+    const rows = await rowsOf('All payments')
+    const batch = rows.findIndex((row) => row.ID === 'BATCH-2207')
+    expect(rows.slice(batch + 1, batch + 6).map((row) => row.ID)).toEqual(['#01', '#02', '#03', '', 'PAY-10478'])
+    expect(rows[batch + 3]).toEqual({
+      ID: '#03',
+      Payee: 'Viera Atelier SL',
+      'IBAN or account': 'ES91 2100…1332',
+      Amount: '2,150.00EUR',
+      Address: 'ValenciaES',
+      'From → To': 'VendorsEUR → EUR',
+      Reference: 'VA-0931',
+      Status: 'In batch',
+      Created: '',
+    })
+    expect(screen.getByText('Showing 1–25 of 26 · BATCH-2207 counts as one item')).toBeTruthy()
+    await expectNoAxeViolations(container)
+  })
+
+  it('shows all of a batch’s payments, and moves to what closes them', async () => {
+    // Arrange
+    const { user, findBatchToggle, toggleBatch, batchRows } = setup()
+    await toggleBatch()
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Show all 22 payments' }))
+
+    // Assert
+    const rows = await batchRows()
+    expect(rows).toHaveLength(22)
+    expect(rows[21]).toMatchObject({ ID: '#22', Payee: 'Wren & Dale' })
+    expect(screen.queryByRole('button', { name: 'Show all 22 payments' })).toBeNull()
+    expect(document.activeElement).toBe(await findBatchToggle())
+  })
+
+  it('closes a batch again', async () => {
+    // Arrange
+    const { toggleBatch, batchRows } = setup()
+    await toggleBatch()
+
+    // Act
+    await toggleBatch()
+
+    // Assert
+    expect(await batchRows()).toEqual([])
+  })
+
+  it('opens a batch to its first three again, after showing all and closing', async () => {
+    // Arrange
+    const { user, toggleBatch, batchRows } = setup()
+    await toggleBatch()
+    await user.click(screen.getByRole('button', { name: 'Show all 22 payments' }))
+    await toggleBatch()
+
+    // Act
+    await toggleBatch()
+
+    // Assert
+    expect(await batchRows()).toHaveLength(3)
+  })
+
+  it('keeps a batch’s payments under it when the table is sorted', async () => {
+    // Arrange
+    const { rowsOf, sortBy, toggleBatch } = setup()
+    await toggleBatch()
+
+    // Act
+    await sortBy('Amount')
+
+    // Assert
+    const rows = await rowsOf('All payments')
+    expect(rows.slice(0, 4).map((row) => row.ID)).toEqual(['BATCH-2207', '#01', '#02', '#03'])
   })
 
   it('counts what each tab holds', async () => {
