@@ -50,12 +50,6 @@ const CARDS: CardSpec[] = [
   },
 ]
 
-/** The dashboard's filter, and how a card changes it: none shows every entity. */
-export interface FilterProps {
-  filter?: EntityFilter
-  onFilter: (filter?: EntityFilter) => void
-}
-
 interface StatCardProps {
   card: CardSpec
   pressed: boolean
@@ -81,6 +75,12 @@ function StatCard({ card, pressed, onToggle }: StatCardProps) {
       <span className="h-4 truncate text-caption text-ink-muted">{card.caption(counted)}</span>
     </button>
   )
+}
+
+/** The dashboard's filter, and how a card changes it: none shows every entity. */
+export interface FilterProps {
+  filter?: EntityFilter
+  onFilter: (filter?: EntityFilter) => void
 }
 
 export function StatCards({ filter, onFilter }: FilterProps) {

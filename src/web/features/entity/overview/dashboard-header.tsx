@@ -14,12 +14,6 @@ import { formatDate, plural } from '@/web/lib/format'
 import { TYPE_LABEL } from '../type-label'
 import { NewPaymentMenu } from './new-payment-menu'
 
-interface DashboardHeaderProps {
-  entity: Entity
-  parent?: Entity
-  subAccounts: number
-}
-
 const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
 
 /** "You're an Administrator · (1 child account)"; an inactive entity's role is past. */
@@ -27,6 +21,12 @@ function roleLine(entity: Entity, subAccounts: number) {
   const role = `${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`
 
   return subAccounts > 0 ? `${role} · (${plural(subAccounts, 'child account')})` : role
+}
+
+interface DashboardHeaderProps {
+  entity: Entity
+  parent?: Entity
+  subAccounts: number
 }
 
 /** What the entity is, then your role; a sub-account names its parent, and links to it. */

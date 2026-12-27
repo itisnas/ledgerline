@@ -141,7 +141,8 @@ The code is written for humans to read and follow.
 - A component with three or more props names them, one prop per line, directly above it and its doc comment in
   the same file, never inline in the parameters. Props several components share sit above the first. One or
   two short props may stay inline.
-- Destructure props in the parameters, where their names and defaults show at once, not inside the body. At
+- Destructure props in the parameters, where their names and defaults show at once, not inside the body. A
+  component that hands them all on takes `props` whole, and picks out in its body the few it reads. At
   around eight or more, ask whether the component should be split; a shared building block may need them.
 - Simple logic: early returns over nested branches, lookup tables over long switch or ternary
   chains, no clever one-liners.

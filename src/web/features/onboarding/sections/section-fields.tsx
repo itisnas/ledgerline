@@ -119,13 +119,13 @@ export function ChoiceField({ label, options }: { label: string; options: readon
   )
 }
 
+const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: country }))
+
 interface CountryFieldProps {
   label: string
   /** How each country reads in the list, e.g. its people: "British". The country's own name if not given. */
   nameOf?: (country: Country) => string
 }
-
-const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: country }))
 
 /** A country from the app's list, with its flag so it's found at a glance. */
 export function CountryField({ label, nameOf = (country) => country }: CountryFieldProps) {

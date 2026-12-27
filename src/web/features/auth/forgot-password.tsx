@@ -11,21 +11,16 @@ import { AuthLayout } from './auth-layout'
 /** Back from "Try another", the form is shown again: focus goes to the email, where the change is made. */
 type Step = 'form' | 'sent' | 'another-email'
 
+/**
+ * Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body.
+ */
+const focusOnMount = (element: HTMLElement | null) => element?.focus()
+
 interface ResetFormProps {
   email: string
   focusEmail: boolean
   onSent: (email: string) => void
 }
-
-interface LinkSentProps {
-  email: string
-  onTryAnother: () => void
-}
-
-/**
- * Focus follows the swap of form and confirmation, so keyboard and screen reader users aren't left on the page body.
- */
-const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
 function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {
   const { mutateAsync, isError } = useMutation({ mutationFn: sendResetLink })
@@ -75,6 +70,11 @@ function ResetForm({ email, focusEmail, onSent }: ResetFormProps) {
       </p>
     </>
   )
+}
+
+interface LinkSentProps {
+  email: string
+  onTryAnother: () => void
 }
 
 function LinkSent({ email, onTryAnother }: LinkSentProps) {

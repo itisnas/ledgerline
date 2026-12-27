@@ -30,7 +30,7 @@ function batchNote(rows: PaymentRow[]) {
   return ` · ${formatList(batches)} ${batches.length === 1 ? 'counts' : 'each count'} as one item`
 }
 
-type PaymentsProps = {
+interface PaymentsProps {
   entityId: string
   tab: PaymentTab
   label: string
@@ -75,8 +75,13 @@ function PaymentsSkeleton({ count, page }: { count: number; page?: number }) {
   )
 }
 
-/** One tab's payments, a page at a time. `count` is the summary's, known before they are here. */
-export function PaymentsPanel({ count, ...props }: PaymentsProps & { count: number }) {
+interface PaymentsPanelProps extends PaymentsProps {
+  /** The summary's, known before the payments are here. */
+  count: number
+}
+
+/** One tab's payments, a page at a time. */
+export function PaymentsPanel({ count, ...props }: PaymentsPanelProps) {
   const { reset } = useQueryErrorResetBoundary()
 
   return (

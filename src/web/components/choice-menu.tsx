@@ -13,6 +13,8 @@ import { ACTIVE_FILTER } from './active-filter'
 
 type Choice = { value: string; label: string }
 
+const sentenceCase = (label: string) => label.charAt(0).toUpperCase() + label.slice(1)
+
 interface ChoiceMenuProps {
   /** Before the choice on the button, e.g. "Action: all"; without one the button shows the choice alone. */
   name?: string
@@ -23,8 +25,6 @@ interface ChoiceMenuProps {
   active?: boolean
   onChoose: (value: string) => void
 }
-
-const sentenceCase = (label: string) => label.charAt(0).toUpperCase() + label.slice(1)
 
 /** A filter that picks one of its choices, the button saying which (canvas CmpQueue's Submitted, CmpAudit's). */
 export function ChoiceMenu({ name, icon: Icon, value, choices, active = false, onChoose }: ChoiceMenuProps) {

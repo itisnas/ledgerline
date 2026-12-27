@@ -18,12 +18,6 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/component
 import { formatFullDate } from '@/web/lib/format'
 import { fieldId } from '../sections/field-id'
 
-interface CompanySearchProps {
-  error: string | undefined
-  onPick: (company: RegisteredCompany) => void
-  onEnterYourself: () => void
-}
-
 const id = fieldId('source')
 const HELP = `Type at least ${COMPANY_SEARCH_MIN} letters of its name, or its number.`
 
@@ -54,6 +48,12 @@ function CompanyOption({ company }: { company: RegisteredCompany }) {
       <ToneBadge tone={company.status === 'Active' ? 'success' : 'neutral'}>{company.status}</ToneBadge>
     </>
   )
+}
+
+interface CompanySearchProps {
+  error: string | undefined
+  onPick: (company: RegisteredCompany) => void
+  onEnterYourself: () => void
 }
 
 /** "Find your company": Companies House matches from 3 letters, and a way out for a company it can't find. */

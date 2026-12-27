@@ -11,16 +11,6 @@ import { ReviewerAvatar } from '../reviewer-avatar'
 import { ListMenu } from './list-menu'
 import { NOBODY, SubmittedWithin, type ListFilter, type QueueSearch } from './queue-search'
 
-interface ToolbarProps {
-  items: QueueItem[]
-  search: QueueSearch
-  onSearch: (search: QueueSearch) => void
-  /** How many cases the tab shows after the filters; unknown until the queue loads. */
-  shown: number | undefined
-  /** The signed-in reviewer, whose avatar is in primary. */
-  you: string
-}
-
 const ANY_DATE = 'any'
 
 const SUBMITTED_CHOICES = [
@@ -74,6 +64,16 @@ const LIST_FILTERS: ListFilterSpec[] = [
     mark: assigneeMark,
   },
 ]
+
+interface ToolbarProps {
+  items: QueueItem[]
+  search: QueueSearch
+  onSearch: (search: QueueSearch) => void
+  /** How many cases the tab shows after the filters; unknown until the queue loads. */
+  shown: number | undefined
+  /** The signed-in reviewer, whose avatar is in primary. */
+  you: string
+}
 
 /** The queue's search, filters and the count they leave (canvas CmpQueue). */
 export function QueueToolbar({ items, search, onSearch, shown, you }: ToolbarProps) {

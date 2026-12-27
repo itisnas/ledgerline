@@ -28,15 +28,6 @@ import { PersonDrawer } from './person-drawer'
 import { usePeopleChange, useSendIdCheck } from '../use-people'
 import { useToggle } from '@/web/lib/use-toggle'
 
-interface PersonCardProps {
-  application: Application
-  person: ApplicationPerson
-  /** Whether their drawer is open. */
-  editing: boolean
-  onEdit: () => void
-  onClose: () => void
-}
-
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col">
@@ -122,6 +113,15 @@ function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps)
       </AlertDialogContent>
     </AlertDialog>
   )
+}
+
+interface PersonCardProps {
+  application: Application
+  person: ApplicationPerson
+  /** Whether their drawer is open. */
+  editing: boolean
+  onEdit: () => void
+  onClose: () => void
 }
 
 /** Edit, and Remove for anyone but you. */
