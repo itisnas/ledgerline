@@ -2,8 +2,10 @@ import { z } from 'zod'
 import {
   AccountListing,
   InternalTransfer,
+  RequestSubAccount,
   RequestVirtualIban,
   SubAccount,
+  SubAccountRequest,
   Transaction,
   VirtualIbanRequest,
 } from '../accounts.ts'
@@ -89,6 +91,21 @@ export const entityEndpoints = {
     summary:
       'A parent entity’s sub-accounts, in the order they opened; none for any other. 404 for an entity the user can’t see.',
     response: z.array(SubAccount),
+  } satisfies AnyEndpoint,
+  subAccountRequests: {
+    method: 'GET',
+    path: '/sub-account-requests',
+    summary:
+      'The sub-accounts asked for under any of the user’s entities and still with compliance, oldest first, for the dashboard’s Pending rows.',
+    response: z.array(SubAccountRequest),
+  } satisfies AnyEndpoint,
+  requestSubAccount: {
+    method: 'POST',
+    path: '/entities/:id/sub-accounts',
+    summary:
+      'Ask for a sub-account under this entity; it waits as Pending for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
+    body: RequestSubAccount,
+    response: SubAccountRequest,
   } satisfies AnyEndpoint,
   activity: {
     method: 'GET',

@@ -1,6 +1,6 @@
 import { roleIn } from '@/domain/demo/demo-controls'
-import type { Account, Transaction, VirtualIbanRequest } from '@/contract'
-import { inReview } from '@/domain/banking/iban-requests'
+import type { Account, SubAccountRequest, Transaction, VirtualIbanRequest } from '@/contract'
+import { inReview } from '@/domain/banking/requests'
 import { read, write, type StoredEntity } from './db'
 
 /** The entities this user can see, in the dashboard's order, each with the role Demo controls chose. */
@@ -57,6 +57,19 @@ export const pendingIbanRequestsOf = (entityId: string) =>
 export function storeIbanRequest(request: VirtualIbanRequest) {
   write((db) => {
     db.virtualIbanRequests.push(request)
+  })
+}
+
+/** The sub-accounts asked for under any of the user's entities, still with compliance, in the order they were made. */
+export function pendingSubAccountRequestsOf(userId: string) {
+  const parents = new Set(entitiesOf(userId).map((entity) => entity.id))
+
+  return read().subAccountRequests.filter((request) => parents.has(request.entityId) && inReview(request))
+}
+
+export function storeSubAccountRequest(request: SubAccountRequest) {
+  write((db) => {
+    db.subAccountRequests.push(request)
   })
 }
 

@@ -4,11 +4,13 @@ import {
   type AccountListing,
   type Entity,
   type Me,
+  type RequestSubAccount,
   type RequestVirtualIban,
   type SubAccount,
 } from '@/contract'
-import { REQUEST_IBANS } from '@/domain/banking/access'
-import { newIbanRequest } from '@/domain/banking/iban-requests'
+import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
+import { newRequest } from '@/domain/banking/requests'
+import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
 import { transferRelatives } from '@/domain/banking/transfers'
@@ -24,7 +26,9 @@ import {
   entitiesOf,
   paymentsOf,
   pendingIbanRequestsOf,
+  pendingSubAccountRequestsOf,
   storeIbanRequest,
+  storeSubAccountRequest,
   tradesOf,
   transactionsOf,
 } from '../store/entities'
@@ -64,16 +68,27 @@ function toSubAccount({ id, name, status, purpose }: StoredEntity): SubAccount {
   }
 }
 
-/** Records the request, made now by the signed-in user. */
+/** Made now, for this entity, by the signed-in user. */
+const madeNow = (entity: StoredEntity, user: Me) => ({
+  id: crypto.randomUUID(),
+  entityId: entity.id,
+  requestedBy: user.name,
+  requestedAt: new Date().toISOString(),
+})
+
 function requestIban(entity: StoredEntity, asked: RequestVirtualIban, user: Me) {
-  const made = {
-    id: crypto.randomUUID(),
-    entityId: entity.id,
-    requestedBy: user.name,
-    requestedAt: new Date().toISOString(),
-  }
-  const request = newIbanRequest(asked, made)
+  const request = newRequest(asked, madeNow(entity, user))
   storeIbanRequest(request)
+
+  return request
+}
+
+function requestSubAccount(parent: StoredEntity, asked: RequestSubAccount, user: Me) {
+  const refusal = parentProblem(parent)
+  if (refusal) return problem(422, refusal)
+
+  const request = newRequest(asked, madeNow(parent, user))
+  storeSubAccountRequest(request)
 
   return request
 }
@@ -135,6 +150,21 @@ export const entityHandlers = [
     await latency('subAccounts')
 
     return withEntity(id, () => childrenOf(id).map(toSubAccount))
+  }),
+
+  route(endpoints.subAccountRequests, async () => {
+    await latency()
+
+    return withUser((user) => pendingSubAccountRequestsOf(user.id))
+  }),
+
+  routeWithBody(endpoints.requestSubAccount, async (asked, { id }) => {
+    await latency()
+
+    return withEntity(
+      id,
+      (entity, user) => refused(entity, REQUEST_SUB_ACCOUNTS) ?? requestSubAccount(entity, asked, user),
+    )
   }),
 
   route(endpoints.entityTransactions, async ({ id }) => {

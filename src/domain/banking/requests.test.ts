@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { inReview, newIbanRequest } from './iban-requests'
+import type { VirtualIbanRequest } from '@/contract'
+import { inReview, newRequest } from './requests'
 
 const MADE = {
   id: 'viban-1',
@@ -8,10 +9,10 @@ const MADE = {
   requestedAt: '2026-12-24T09:00:00Z',
 }
 
-describe('virtual IBAN requests (spec: lifecycles)', () => {
+describe('requests to compliance (spec: lifecycles)', () => {
   it('starts a request as Pending, with compliance', () => {
     // Act
-    const request = newIbanRequest({ name: 'Payroll', purpose: 'Paying staff salaries', currency: 'GBP' }, MADE)
+    const request = newRequest({ name: 'Payroll', purpose: 'Paying staff salaries', currency: 'GBP' }, MADE)
 
     // Assert
     expect(request).toEqual({
@@ -26,7 +27,13 @@ describe('virtual IBAN requests (spec: lifecycles)', () => {
 
   it.each(['Active', 'Rejected'] as const)('is out of review once %s', (status) => {
     // Arrange
-    const decided = { ...newIbanRequest({ name: 'Payroll', purpose: 'Something else', currency: 'EUR' }, MADE), status }
+    const decided: VirtualIbanRequest = {
+      ...MADE,
+      name: 'Payroll',
+      purpose: 'Something else',
+      currency: 'EUR',
+      status,
+    }
 
     // Act
     const reviewing = inReview(decided)
