@@ -149,7 +149,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'bank',
     header: 'IBAN or account',
-    width: 148,
+    width: 150,
     className: BANK_AND_CREATED_HIDDEN,
     cell: (row) => <BankAccount row={row} />,
   },
