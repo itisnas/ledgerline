@@ -47,7 +47,7 @@ export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.f
 export function entitiesQuery() {
   return queryOptions({
     queryKey: queryKeys.entities.all,
-    queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
+    queryFn: () => apiClient.get(endpoints.entities),
   })
 }
 
@@ -55,7 +55,7 @@ export function entitiesQuery() {
 export function subAccountRequestsQuery() {
   return queryOptions({
     queryKey: queryKeys.entities.subAccountRequests,
-    queryFn: ({ signal }) => apiClient.get(endpoints.subAccountRequests, signal),
+    queryFn: () => apiClient.get(endpoints.subAccountRequests),
   })
 }
 
@@ -66,14 +66,14 @@ export function subAccountRequestsQuery() {
 export function summaryQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.summary(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entitySummary, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entitySummary, undefined, { id }),
   })
 }
 
 export function entityAccountsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.accounts(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entityAccounts, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entityAccounts, undefined, { id }),
   })
 }
 

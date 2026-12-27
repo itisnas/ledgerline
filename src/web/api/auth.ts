@@ -7,7 +7,7 @@ import { endpoints, type SignInRequest, type SignUpRequest } from '@/contract'
 export function mfaChallengeQuery() {
   return queryOptions({
     queryKey: queryKeys.auth.mfa,
-    queryFn: ({ signal }) => apiClient.get(endpoints.mfaChallenge, signal),
+    queryFn: () => apiClient.get(endpoints.mfaChallenge),
   })
 }
 
@@ -27,7 +27,7 @@ export function signOut() {
 export function emailChallengeQuery() {
   return queryOptions({
     queryKey: queryKeys.auth.verifyEmail,
-    queryFn: ({ signal }) => apiClient.get(endpoints.emailChallenge, signal),
+    queryFn: () => apiClient.get(endpoints.emailChallenge),
   })
 }
 

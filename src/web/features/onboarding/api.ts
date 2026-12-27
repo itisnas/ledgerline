@@ -6,14 +6,14 @@ import { queryKeys } from '@/web/api/query-keys'
 export function applicationsQuery() {
   return queryOptions({
     queryKey: queryKeys.applications.all,
-    queryFn: ({ signal }) => apiClient.get(endpoints.applications, signal),
+    queryFn: () => apiClient.get(endpoints.applications),
   })
 }
 
 export function applicationQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.applications.one(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.application, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.application, undefined, { id }),
   })
 }
 

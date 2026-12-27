@@ -43,7 +43,7 @@ export function PageLoading() {
  */
 export function StartingShell() {
   const { entityId } = useParams({ strict: false })
-  // Read, never watched: a watcher's unmount cancels a request in flight, and the loader waiting on it fails.
+  // Read, never watched: a watcher's unmount ends a request's retries, and a loader may be waiting on it.
   const me = useCachedMe()
   const entities = useCachedEntities()
   const entity = entities?.find((e) => e.id === entityId)

@@ -10,42 +10,42 @@ import { queryKeys } from '@/web/api/query-keys'
 export function previewQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.preview(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entityPreview, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entityPreview, undefined, { id }),
   })
 }
 
 export function paymentsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.payments(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entityPayments, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entityPayments, undefined, { id }),
   })
 }
 
 export function tradesQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.trades(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entityTrades, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entityTrades, undefined, { id }),
   })
 }
 
 export function subAccountsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.subAccounts(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entitySubAccounts, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entitySubAccounts, undefined, { id }),
   })
 }
 
 export function transactionsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.transactions(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.entityTransactions, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.entityTransactions, undefined, { id }),
   })
 }
 
 export function ibanRequestsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entities.ibanRequests(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.virtualIbanRequests, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.virtualIbanRequests, undefined, { id }),
   })
 }
 

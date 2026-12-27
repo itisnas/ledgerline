@@ -24,7 +24,7 @@ import { undoChecks, withChecks } from '@/domain/compliance/review'
 export function queueQuery() {
   return queryOptions({
     queryKey: queryKeys.compliance.queue,
-    queryFn: ({ signal }) => apiClient.get(endpoints.complianceQueue, signal),
+    queryFn: () => apiClient.get(endpoints.complianceQueue),
   })
 }
 
@@ -40,7 +40,7 @@ export function useUnassigned() {
 export function requestsQuery() {
   return queryOptions({
     queryKey: queryKeys.compliance.requests,
-    queryFn: ({ signal }) => apiClient.get(endpoints.complianceRequests, signal),
+    queryFn: () => apiClient.get(endpoints.complianceRequests),
   })
 }
 
@@ -53,7 +53,7 @@ export function useRequestsInReview() {
 export function auditQuery() {
   return queryOptions({
     queryKey: queryKeys.compliance.audit,
-    queryFn: ({ signal }) => apiClient.get(endpoints.complianceAudit, signal),
+    queryFn: () => apiClient.get(endpoints.complianceAudit),
     // Every action anywhere adds to it, a client's included, so it's fetched afresh each time it opens.
     staleTime: 0,
   })
@@ -63,7 +63,7 @@ export function auditQuery() {
 export function reviewersQuery() {
   return queryOptions({
     queryKey: queryKeys.compliance.reviewers,
-    queryFn: ({ signal }) => apiClient.get(endpoints.complianceReviewers, signal),
+    queryFn: () => apiClient.get(endpoints.complianceReviewers),
   })
 }
 
@@ -81,7 +81,7 @@ function useRefreshConsole() {
 export function caseQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.compliance.case(id),
-    queryFn: ({ signal }) => apiClient.get(endpoints.complianceCase, signal, { id }),
+    queryFn: () => apiClient.get(endpoints.complianceCase, undefined, { id }),
   })
 }
 

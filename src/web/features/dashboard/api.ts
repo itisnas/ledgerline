@@ -8,7 +8,7 @@ import { endpoints, type Entity } from '@/contract'
 export function activityQuery() {
   return queryOptions({
     queryKey: queryKeys.activity,
-    queryFn: ({ signal }) => apiClient.get(endpoints.activity, signal),
+    queryFn: () => apiClient.get(endpoints.activity),
     // Submitting and compliance's decisions add to it from other pages, so it's fetched afresh each time it opens.
     staleTime: 0,
   })

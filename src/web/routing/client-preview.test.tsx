@@ -1,15 +1,18 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
+import { api } from '@/server/http'
 import { ACME, KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { mainNav } from '@/test/landmarks'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { signal } from '@/test/signal'
 import { startApp } from '@/test/start-app'
 
-startMockServer()
+const server = startMockServer()
 
 /** The banner, once it says whose preview this is. */
 async function banner(name: string) {
@@ -196,5 +199,20 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
     // Assert
     expect(await banner('Mu Trading')).toBeTruthy()
     expect(address()).toBe(`/entities/${MU}`)
+  })
+
+  it('opens from an application whose shell is still loading', async () => {
+    // Arrange
+    const entitiesReady = signal()
+    server.use(http.get(api('/entities'), () => entitiesReady.promise))
+    startApp(`/onboarding/${MU}`)
+
+    // Act: leave while the entities, which both pages show, are on their way.
+    await userEvent.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Explore what you’ll get' })).toBeNull())
+    entitiesReady.resolve()
+
+    // Assert
+    expect(await banner('Mu Trading')).toBeTruthy()
   })
 })
