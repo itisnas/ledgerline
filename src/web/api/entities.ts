@@ -1,4 +1,4 @@
-import { queryOptions, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
 import { queryKeys } from './query-keys'
@@ -44,10 +44,27 @@ export const childrenOf = (entities: Entity[], parentId: string) =>
 /** The entity a sub-account sits under; none for a top-level entity. */
 export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.find((entity) => entity.id === parentId)
 
+/**
+ * Drops what's cached for each application that `latest` says has gone live. Its preview may have loaded its banking
+ * while it had none. Dropped, not refetched, as a loader takes any cached summary, however old.
+ */
+function dropPreviewBanking(queryClient: QueryClient, latest: Entity[]) {
+  const known = queryClient.getQueryData<Entity[]>(queryKeys.entities.all) ?? []
+  const wasApplication = (id: string) => known.some((entity) => entity.id === id && isApplication(entity))
+  const wentLive = latest.filter((entity) => !isApplication(entity) && wasApplication(entity.id))
+
+  for (const { id } of wentLive) queryClient.removeQueries({ queryKey: queryKeys.entity(id).all })
+}
+
 export function entitiesQuery() {
   return queryOptions({
     queryKey: queryKeys.entities.all,
-    queryFn: () => apiClient.get(endpoints.entities),
+    queryFn: async ({ client }) => {
+      const entities = await apiClient.get(endpoints.entities)
+      dropPreviewBanking(client, entities)
+
+      return entities
+    },
   })
 }
 

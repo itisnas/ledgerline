@@ -6,6 +6,7 @@ import { LivePreviewBanner } from '@/web/features/shell/preview-banner'
 import { onlyFor } from '@/web/features/shell/only-for'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
 import { entitiesQuery, summaryQuery } from '@/web/api/entities'
+import { queryKeys } from '@/web/api/query-keys'
 import { previewQuery } from '@/web/features/entity/api'
 import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
@@ -42,7 +43,12 @@ export const Route = createFileRoute('/entities/$entityId')({
     if (isApplication(entity)) throw notFound()
 
     // Critical data (spec): the counts behind its banners and badges, so they're right in the first frame.
-    await context.queryClient.ensureQueryData(summaryQuery(entity.id))
+    const summary = await context.queryClient.ensureQueryData(summaryQuery(entity.id))
+    // A live entity always has an account. With none, these answers left just before its accounts opened, and the
+    // entities just after, so they're asked for again.
+    if (summary.accounts === 0) {
+      await context.queryClient.refetchQueries({ queryKey: queryKeys.entity(entity.id).all }, { throwOnError: true })
+    }
 
     return entity
   },
