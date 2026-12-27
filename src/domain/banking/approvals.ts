@@ -1,16 +1,26 @@
-import type { AwaitingApproval, Payment, PaymentKind, Role } from '@/contract'
+import type { AwaitingApproval, Payment, Role } from '@/contract'
 import { APPROVE_PAYMENTS, roleMay } from './access'
 
 /** How many items wait, for a count badge: a bulk batch is one item, however many payments it holds. */
 export const itemsAwaiting = ({ payments, batches }: AwaitingApproval) => payments + batches
 
-const waiting = (payments: Payment[], kind: PaymentKind) =>
-  payments.filter((payment) => payment.kind === kind && payment.status === 'Awaiting approval').length
+/** Who might approve: their name, and their role in the payments' entity. */
+type Approver = { name: string; role: Role }
 
-// ponytail: counts every payment awaiting approval; approval limits and "not your own" arrive with Approvals (6.x).
-/** What waits for this role's approval: single payments and bulk batches, each batch counted once. */
-export function awaitingApproval(payments: Payment[], role: Role): AwaitingApproval {
-  if (!roleMay(role, APPROVE_PAYMENTS)) return { payments: 0, batches: 0 }
+// ponytail: counts payments above the approver's limit too; approval limits arrive with Approvals (6.x).
+/**
+ * What waits for this person's approval: single payments and bulk batches, each batch counted once. Never one they
+ * created, which someone else must approve.
+ */
+export function awaitingApproval(payments: Payment[], approver: Approver): AwaitingApproval {
+  if (!roleMay(approver.role, APPROVE_PAYMENTS)) return { payments: 0, batches: 0 }
 
-  return { payments: waiting(payments, 'Single'), batches: waiting(payments, 'Bulk') }
+  const waiting = payments.filter(
+    ({ status, createdBy }) => status === 'Awaiting approval' && createdBy !== approver.name,
+  )
+
+  return {
+    payments: waiting.filter(({ kind }) => kind === 'Single').length,
+    batches: waiting.filter(({ kind }) => kind === 'Bulk').length,
+  }
 }

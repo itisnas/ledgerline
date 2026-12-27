@@ -301,7 +301,7 @@ Decided 21/12/26:
 
 ## Slice 4.1: entity dashboard
 
-- **What waits for approval travels with the entity list** (`awaitingApproval` on each live entity), rather than in the summary as the spec has it. The list is often in the cache already, after the global dashboard, so the dashboard's loading view can draw the approvals banner where it will be and nothing moves when the page arrives. The banner, the sidebar's Approvals badge and the entity switcher all read this one count. The badge counts a bulk batch as one item: Acme's 3 payments and 1 batch make 4. Only Administrators and Approvers have anything waiting; for other roles the count is 0, so they see no banner. Approval limits and "not your own payment" arrive with Approvals (6.1).
+- **What waits for approval travels with the entity list** (`awaitingApproval` on each live entity), rather than in the summary as the spec has it. The list is often in the cache already, after the global dashboard, so the dashboard's loading view can draw the approvals banner where it will be and nothing moves when the page arrives. The banner, the sidebar's Approvals badge and the entity switcher all read this one count. The badge counts a bulk batch as one item: Acme's 3 payments and 1 batch make 4. Only Administrators and Approvers have anything waiting; for other roles the count is 0, so they see no banner. "Not your own payment" came with slice 5.1; approval limits arrive with Approvals (6.1).
 - **The dashboard has a loading view,** drawn by the starting shell while the entity's loader runs: the header with its actions, the accounts row and both recent cards in their skeletons. What's cached draws as it will be (the name, the banner, the number of accounts). On a cold browser refresh nothing is cached yet, so the loading view has no banner, and on Acme the page below the header moves down once when the page arrives. That one move is accepted. Its skeletons guess 3 accounts, which a new entity opens with, until the summary says. The no-shift check still reads 0, because the page replaces the loading view rather than moving it. The view is a route's loading view (`pendingComponent`), as on the other pages here, though the spec says pages don't use one.
 - **The summary counts the entity's accounts,** so the accounts row draws a card skeleton for each before the accounts arrive, and the page doesn't move when they do.
 - **An account holds a balance in each currency it uses,** and its estimate converts them all at fixed mid rates (`banking/balances`). Acme's seeded balances are set so that the estimates in pounds come out at the canvas's figures to the penny: Vendors 1,245,987.50, Contractors 842,350.00 and Clients 2,015,234.20, which total 4,103,571.70. A test checks this.
@@ -394,10 +394,10 @@ Decided 21/12/26:
   cards go three, two, then one across by the grid's own width, so an IBAN never runs into the account number.
 - **Account ids follow entity ids:** `acc_` and eight random characters (`shortId` in `server/store/short-ids`, which makes
   both), so an address shows no account number. Seeded ones are constants in `seeds/account-ids.ts`.
-- **Pending is stored per balance** (`pending`, in minor units, absent when none), not worked out from payments: a
-  payment doesn't yet say which account it leaves. The Balances table's Total is available less pending, as the board
-  shows it. Vendors' pending figures are the board's (−12,500.00 GBP, −2,100.00 EUR); tying them to approved payments
-  waits for payments to name their account (slice 5.x).
+- **Pending is stored per balance** (`pending`, in minor units, absent when none), not worked out from payments,
+  until approving one can change it (6.x). The Balances table's Total is available less pending, as the board
+  shows it. Vendors' pending figures are the board's (−12,500.00 GBP, −2,100.00 EUR); a test checks them against
+  the approved payments that leave Vendors.
 - **The seed's balances, not the board's.** AccountDetail's per-currency figures don't add up to EntityDash's estimate
   (1,245,987.50 GBP); the seed keeps the balances that do, so every page agrees. Vendors holds the board's currencies (GBP, EUR,
   USD, CHF, SEK); its SEK is what its old SGD was worth, so the estimate stayed the same.
@@ -557,7 +557,7 @@ Decided 21/12/26:
 - **Pending is made of approved payments.** The canvas's caption ("Pending = payments approved but not yet sent") and
   figures stay. They were PAY-10482 and PAY-10481, which are awaiting approval; two older Acme payments, Approved and
   not yet sent, now make them up (12,500.00 GBP and 2,100.00 EUR), dated before the dashboard's recent list so it
-  doesn't change. Payments don't name an account yet, so a test checks Acme's approved payments against Vendors' pending.
+  doesn't change. A test checks Acme's approved payments against Vendors' pending.
   Database version 27.
 - **An account counts its ledger.** `GET /entities/:id/accounts` returns `AccountListing`: the account and
   `transactions`, how many lines its ledger has, counted when asked, never stored; `ledgerOf` in `domain/banking/ledger`
@@ -1153,6 +1153,30 @@ Decided 26/12/26:
 - **In a narrower card Requester goes first (under 1088px), then Requested (under 940px)** and the other columns
   tighten, so a 1024px window shows the names, purpose, currency and status whole. Long names wrap rather than being cut.
 
+## Payments table (slice 5.1)
+
+- **The tab counts are in the entity's summary** (`payments`: 26, 5, 2, 2 and 3 for Acme), as the spec has it, so the tabs
+  are right from the first frame. A bulk batch counts as one. They count whoever created a payment; what waits for the
+  user's own approval stays on the entity list.
+- **What waits for you leaves out what you created.** Acme has 4 single payments awaiting approval and Andrew made one of them,
+  so the rule moves here from Approvals (6.1): without it, the banner and badge would say 5 rather than 4.
+  It compares names, as the seeded colleagues have no user accounts.
+- **A single payment and a batch are two shapes** (`kind`). A batch carries its payments, each with its own payee and
+  currency but no status or id: until it is approved they stand or fall together. Its `amount` is its pounds alone;
+  other currencies are added up from its payments.
+- **BATCH-2207 pays in three currencies,** 48,920.00 GBP, 6,300.00 EUR and 2,840.00 USD, as the canvas has it, where the
+  spec had GBP and EUR. It is "December suppliers", after the board's reference DEC-SUPPLIERS.
+- **Acme has 2 Approved payments and 6 Completed,** where the spec had 8 Completed. The account page's board shows 12,500.00
+  GBP and 2,100.00 EUR approved but not yet sent from Vendors, and these are those. The total and the tabs are the spec's.
+- **Three payments are created earlier on 13/12/26 than their boards had them:** PAY-10480 at 14:02 (was 18:02), PAY-10479 at 13:45
+  (was 17:45) and BATCH-2207 at 12:30 (was 16:30). At the old times they would have been among the five last updated,
+  which the dashboard's board doesn't show. The canvas is updated to match.
+- **PAY-10466 is Sent with no ledger line.** The spec has 2 Sent payments, and the ledger's 30 lines hold one. Every
+  payment out in the ledger has its payment.
+- **Left for the slices that show them:** why a payment failed and its timeline (5.3), and who has approved it so far, Priya
+  Shah's first approval of PAY-10482 among them (5.3, 6.1). The board's failed sheet says PAY-10477 came back on 12/12/26
+  at 16:20; the ledger, the dashboard and Recent activity say 14/12/26 at 09:41, so 5.3 follows those.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by
@@ -1189,3 +1213,4 @@ where the stored data breaks the new schema.
 | 31 | Acme's shorter ledger, and payments in that didn't say who paid |
 | 32 | No sub-account requests |
 | 33 | No reason on a rejected request |
+| 34 | Payments with no account, payee details, reference or creator, and only 9 of Acme's 26 |

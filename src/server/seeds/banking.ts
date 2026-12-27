@@ -1,12 +1,4 @@
-import type {
-  Account,
-  InboundDetails,
-  Payment,
-  SubAccountRequest,
-  Trade,
-  Transaction,
-  VirtualIbanRequest,
-} from '@/contract'
+import type { Account, InboundDetails, SubAccountRequest, Trade, Transaction, VirtualIbanRequest } from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
 import {
   BETA_OPERATIONS,
@@ -107,52 +99,6 @@ export const SEED_ACCOUNTS: Account[] = [
   ...OTHER_ACCOUNTS,
 ]
 
-/**
- * Acme's recent payments (canvas EntityDash), plus the older ones still waiting for approval that make up the
- * banner's "3 payments and 1 bulk batch". Slice 5.1 brings the rest of the spec's 26.
- */
-// One row per line, so the seed reads as a table.
-// prettier-ignore
-export const SEED_PAYMENTS: Payment[] = [
-  { id: 'PAY-10477', entityId: ACME, kind: 'Single', payee: 'Marlow & Finch LLP', status: 'Failed', amount: 1_200_00, currency: 'GBP', updatedAt: '2026-12-14T09:41:00Z' },
-  { id: 'PAY-10482', entityId: ACME, kind: 'Single', payee: 'Northwind Traders Ltd', status: 'Awaiting approval', amount: 12_500_00, currency: 'GBP', updatedAt: '2026-12-14T08:22:00Z' },
-  { id: 'PAY-10481', entityId: ACME, kind: 'Single', payee: 'Corvo Logistics GmbH', status: 'Awaiting approval', amount: 2_100_00, currency: 'EUR', updatedAt: '2026-12-14T08:10:00Z' },
-  { id: 'PAY-10479', entityId: ACME, kind: 'Single', payee: 'Bluefin Software Inc', status: 'Processing', amount: 4_750_00, currency: 'USD', updatedAt: '2026-12-13T17:20:00Z' },
-  { id: 'PAY-10476', entityId: ACME, kind: 'Single', payee: 'Straits Marine Pte Ltd', status: 'Sent', amount: 5_420_00, currency: 'SGD', updatedAt: '2026-12-13T15:05:00Z' },
-  { id: 'PAY-10474', entityId: ACME, kind: 'Single', payee: 'Halden Print Ltd', status: 'Awaiting approval', amount: 880_00, currency: 'GBP', updatedAt: '2026-12-12T11:30:00Z' },
-  { id: 'BATCH-2207', entityId: ACME, kind: 'Bulk', payee: 'December contractors', status: 'Awaiting approval', amount: 48_600_00, currency: 'GBP', updatedAt: '2026-12-12T09:00:00Z' },
-  // Approved and not yet sent: Vendors' pending GBP and EUR (canvas AccountDetail).
-  { id: 'PAY-10471', entityId: ACME, kind: 'Single', payee: 'Kestrel Freight Ltd', status: 'Approved', amount: 12_500_00, currency: 'GBP', updatedAt: '2026-12-11T16:30:00Z' },
-  { id: 'PAY-10470', entityId: ACME, kind: 'Single', payee: 'Brandt Verpackung GmbH', status: 'Approved', amount: 2_100_00, currency: 'EUR', updatedAt: '2026-12-11T14:15:00Z' },
-  // Beta, Gamma, Epsilon, Zeta and Delta (canvas EntityDash's variants; Gamma and Zeta follow the spec's seed notes).
-  // Money between Beta and its sub-account Gamma moves as internal transfers, in the ledger below, not as payments.
-  { id: 'PAY-20118', entityId: BETA, kind: 'Single', payee: 'Kelso Engineering Ltd', status: 'Completed', amount: 18_400_00, currency: 'GBP', updatedAt: '2026-12-14T10:02:00Z' },
-  { id: 'PAY-20117', entityId: BETA, kind: 'Single', payee: 'Ostra Metals SA', status: 'Sent', amount: 9_250_00, currency: 'EUR', updatedAt: '2026-12-13T16:40:00Z' },
-  { id: 'PAY-20114', entityId: BETA, kind: 'Single', payee: 'Pinecrest Payroll', status: 'Completed', amount: 126_300_00, currency: 'GBP', updatedAt: '2026-12-12T08:00:00Z' },
-  { id: 'PAY-20112', entityId: BETA, kind: 'Single', payee: 'Lindqvist AB', status: 'Processing', amount: 72_000_00, currency: 'SEK', updatedAt: '2026-12-11T14:22:00Z' },
-  { id: 'PAY-20110', entityId: BETA, kind: 'Single', payee: 'Harrow Steel Ltd', status: 'Completed', amount: 21_600_00, currency: 'GBP', updatedAt: '2026-12-10T11:20:00Z' },
-  { id: 'PAY-20210', entityId: GAMMA, kind: 'Single', payee: 'Harbour Client Trust', status: 'Completed', amount: 12_000_00, currency: 'GBP', updatedAt: '2026-12-13T15:30:00Z' },
-  { id: 'PAY-20209', entityId: GAMMA, kind: 'Single', payee: 'Vasquez & Ortega SL', status: 'Sent', amount: 8_400_00, currency: 'EUR', updatedAt: '2026-12-13T11:05:00Z' },
-  { id: 'PAY-20205', entityId: GAMMA, kind: 'Single', payee: 'Fenwick Advisory Ltd', status: 'Completed', amount: 3_750_00, currency: 'GBP', updatedAt: '2026-12-10T16:20:00Z' },
-  { id: 'PAY-20204', entityId: GAMMA, kind: 'Single', payee: 'Moreau Conseil SARL', status: 'Processing', amount: 1_980_00, currency: 'EUR', updatedAt: '2026-12-10T10:12:00Z' },
-  { id: 'PAY-20202', entityId: GAMMA, kind: 'Single', payee: 'Calder Legal LLP', status: 'Completed', amount: 2_200_00, currency: 'GBP', updatedAt: '2026-12-09T15:10:00Z' },
-  { id: 'PAY-20330', entityId: EPSILON, kind: 'Single', payee: 'Client 40218 · Halvorsen', status: 'Completed', amount: 2_450_00, currency: 'GBP', updatedAt: '2026-12-14T11:05:00Z' },
-  { id: 'PAY-20329', entityId: EPSILON, kind: 'Single', payee: 'Client 40112 · Ruiz Prado', status: 'Completed', amount: 780_00, currency: 'EUR', updatedAt: '2026-12-14T10:48:00Z' },
-  { id: 'PAY-20327', entityId: EPSILON, kind: 'Single', payee: 'Client 39987 · Nakamura', status: 'Sent', amount: 1_200_00, currency: 'USD', updatedAt: '2026-12-14T09:30:00Z' },
-  { id: 'PAY-20326', entityId: EPSILON, kind: 'Single', payee: 'Client 40301 · O’Neill', status: 'Processing', amount: 3_900_00, currency: 'GBP', updatedAt: '2026-12-13T18:12:00Z' },
-  { id: 'PAY-20324', entityId: EPSILON, kind: 'Single', payee: 'Card scheme settlement', status: 'Completed', amount: 412_880_00, currency: 'GBP', updatedAt: '2026-12-13T06:00:00Z' },
-  { id: 'PAY-20415', entityId: ZETA, kind: 'Single', payee: 'Northgate Fund Admin', status: 'Completed', amount: 24_000_00, currency: 'GBP', updatedAt: '2026-12-09T14:20:00Z' },
-  { id: 'PAY-20414', entityId: ZETA, kind: 'Single', payee: 'Kestrel Partners LP', status: 'Completed', amount: 150_000_00, currency: 'USD', updatedAt: '2026-12-08T10:00:00Z' },
-  { id: 'PAY-20412', entityId: ZETA, kind: 'Single', payee: 'Alder Custody AG', status: 'Sent', amount: 18_500_00, currency: 'CHF', updatedAt: '2026-12-05T15:45:00Z' },
-  { id: 'PAY-20411', entityId: ZETA, kind: 'Single', payee: 'HMRC', status: 'Completed', amount: 36_210_00, currency: 'GBP', updatedAt: '2026-12-01T09:00:00Z' },
-  { id: 'PAY-20409', entityId: ZETA, kind: 'Single', payee: 'Wexford Audit LLP', status: 'Completed', amount: 9_600_00, currency: 'GBP', updatedAt: '2026-11-28T11:30:00Z' },
-  { id: 'PAY-19876', entityId: DELTA, kind: 'Single', payee: 'Arden Supplies Ltd', status: 'Completed', amount: 6_240_00, currency: 'GBP', updatedAt: '2026-10-28T15:10:00Z' },
-  { id: 'PAY-19875', entityId: DELTA, kind: 'Single', payee: 'Final balance transfer', status: 'Completed', amount: 81_955_40, currency: 'GBP', updatedAt: '2026-10-27T12:00:00Z' },
-  { id: 'PAY-19871', entityId: DELTA, kind: 'Single', payee: 'Rhine Tools GmbH', status: 'Completed', amount: 3_100_00, currency: 'EUR', updatedAt: '2026-10-22T09:44:00Z' },
-  { id: 'PAY-19866', entityId: DELTA, kind: 'Single', payee: 'Arden Supplies Ltd', status: 'Completed', amount: 5_980_00, currency: 'GBP', updatedAt: '2026-10-14T11:31:00Z' },
-  { id: 'PAY-19860', entityId: DELTA, kind: 'Single', payee: 'Halcyon Office Ltd', status: 'Completed', amount: 1_450_00, currency: 'GBP', updatedAt: '2026-10-07T08:52:00Z' },
-]
-
 /** Acme's trades as the canvas's Trades board has them; TRD-5521 is the one Recent activity says settled. */
 // One row per line, so the seed reads as a table.
 // prettier-ignore
@@ -167,7 +113,7 @@ export const SEED_TRADES: Trade[] = [
   { id: 'TRD-5514', entityId: ACME, sell: 'GBP', buy: 'AED', rate: 4.671, bought: 56_052_00, status: 'Settled', bookedAt: '2026-12-05T08:55:00Z' },
   { id: 'TRD-5513', entityId: ACME, sell: 'GBP', buy: 'CNY', rate: 9.184, bought: 275_520_00, status: 'Settled', bookedAt: '2026-12-02T15:41:00Z' },
   { id: 'TRD-5512', entityId: ACME, sell: 'USD', buy: 'CAD', rate: 1.377, bought: 11_016_00, status: 'Settled', bookedAt: '2026-11-28T10:02:00Z' },
-  // Beta, Gamma, Epsilon, Zeta and Delta, as above.
+  // Beta, Gamma, Epsilon, Zeta and Delta (canvas EntityDash's variants).
   { id: 'TRD-6118', entityId: BETA, sell: 'GBP', buy: 'EUR', rate: 1.1838, bought: 59_190_00, status: 'Settled', bookedAt: '2026-12-14T09:20:00Z' },
   { id: 'TRD-6117', entityId: BETA, sell: 'EUR', buy: 'SEK', rate: 11.162, bought: 111_620_00, status: 'Settled', bookedAt: '2026-12-13T14:05:00Z' },
   { id: 'TRD-6115', entityId: BETA, sell: 'GBP', buy: 'USD', rate: 1.2702, bought: 25_404_00, status: 'Settled', bookedAt: '2026-12-12T11:40:00Z' },
