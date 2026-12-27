@@ -348,8 +348,9 @@ Decided 21/12/26:
   "stay visible but disabled" says; `otherwise="read"` makes a form read-only and `otherwise="hide"` removes it. Our
   `Button` and `ButtonLink` read its refusal and disable themselves with the reason, so a wrapped tree needs no
   props. Nested, the stricter answer wins.
-- **`<Refused reason>` disables what a role may do but isn't built yet** (New sub-account until slice 4.9), through
-  the same path, and a role's own reason comes first.
+- **`<Refused reason>` disables what a role may do but isn't built yet** (New sub-account until slice 4.9), or has
+  nothing to act on (no live entity to put a sub-account under), through the same path, and a role's own reason comes
+  first.
 - **`EntityAccess` sits on the entity layout and reads the live entity list**, so a role picked in Demo controls
   shows at once.
 - **`otherwise="read"` makes fields read-only, not disabled**, so they stay readable and in the tab order, and a
@@ -1081,6 +1082,15 @@ Decided 26/12/26:
   ("Monthly salaries, kept apart from trading"), but the dialog's board offers a list, so they are Subsidiary and
   Payroll from that list (user decision).
 - **A sub-account can't have sub-accounts of its own.** The API answers 422: the tables and the switcher draw one level.
+- **A request is a Pending row under its parent in Your entities,** on the tinted sub-row, with no link and no role: it
+  has no page, and nobody has a role in it yet. "(1 child account)" and the stat cards still count entities only, so a
+  stat card's filter leaves requests out. A parent with only a request can be collapsed too (canvas GlobalDash updated).
+- **"New sub-account" is disabled with a reason when there is no parent to offer:** "You need to be an Administrator of a
+  live entity." The dialog opens with no parent or purpose chosen, so neither is sent by accident.
+- **If only the requests fail to load, the whole table says so, with Retry.** Showing the entities without them would
+  make a request just sent look lost, and be sent again.
+- **Dialogs are never taller than the window.** Their height was capped at 820px only, so at 200% zoom a tall one ran off
+  both ends and its buttons couldn't be reached.
 
 ## Database versions
 

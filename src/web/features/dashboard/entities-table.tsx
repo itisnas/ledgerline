@@ -1,10 +1,10 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Entity } from '@/contract'
+import type { Entity, SubAccountRequest } from '@/contract'
 import { isApplication } from '@/domain/onboarding/applications'
-import { childrenOf, entitiesQuery, entityLink, onboardingPercent } from '@/web/api/entities'
+import { childrenOf, entitiesQuery, entityLink, onboardingPercent, subAccountRequestsQuery } from '@/web/api/entities'
 import { RoleBadge, StatusBadge } from '@/web/components/badges'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { NewEntityButton } from '@/web/features/onboarding'
@@ -111,16 +111,18 @@ type ParentNameProps = {
   entity: Entity
   /** How many child accounts sit under it; 0 for most. */
   childCount: number
+  /** Whether any rows sit under it: child accounts, or ones asked for. */
+  expandable: boolean
   expanded: boolean
   onToggle: () => void
 }
 
-function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps) {
+function ParentName({ entity, childCount, expandable, expanded, onToggle }: ParentNameProps) {
   const Icon = isApplication(entity) ? ClipboardList : Building2
 
   return (
     <span className="flex items-center gap-2.5">
-      {childCount > 0 ? (
+      {expandable ? (
         <ExpandToggle name={entity.name} expanded={expanded} onToggle={onToggle} />
       ) : (
         <span className="w-3.5" />
@@ -138,26 +140,58 @@ function ParentName({ entity, childCount, expanded, onToggle }: ParentNameProps)
   )
 }
 
-function ChildName({ entity }: { entity: Entity }) {
+function ChildName({ children }: { children: ReactNode }) {
   return (
     <span className="flex items-center gap-2 ps-6">
       <CornerDownRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" strokeWidth={1.75} />
-      <NameLink entity={entity} />
+      {children}
     </span>
+  )
+}
+
+/** A sub-account asked for: not an entity until compliance approves it, so its row opens nothing. */
+function RequestRow({ request, shown }: { request: SubAccountRequest; shown: boolean }) {
+  return (
+    <tr
+      aria-hidden={!shown || undefined}
+      className={cn('entities-row cursor-default bg-subrow hover:bg-subrow', !shown && 'collapse')}
+    >
+      <th scope="row" className="entities-name">
+        <ChildName>
+          <span className="truncate">{request.name}</span>
+        </ChildName>
+      </th>
+      <td className="text-ink-muted">Sub-account</td>
+      <td>
+        <StatusBadge status={request.status} />
+      </td>
+      <td className="text-ink-muted">—</td>
+      <td className={cn('text-ink-muted', ROLE_HIDDEN)}>—</td>
+      <td className="text-ink-muted tabular-nums">{formatDate(request.requestedAt)}</td>
+    </tr>
   )
 }
 
 type ParentRowsProps = {
   entity: Entity
   childAccounts: Entity[]
+  requests: SubAccountRequest[]
   isShown: (entity: Entity) => boolean
+  /** False under any filter: each stat card counts entities, which a request isn't yet. */
+  requestsShown: boolean
 }
 
-/** A top-level entity's row, then its child accounts' rows while expanded. */
-function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
+/** A top-level entity's row, then its child accounts' and requested ones' rows while expanded. */
+function ParentRows({ entity, childAccounts, requests, isShown, requestsShown }: ParentRowsProps) {
   const [expanded, rows] = useToggle(true)
   const name = (
-    <ParentName entity={entity} childCount={childAccounts.length} expanded={expanded} onToggle={rows.toggle} />
+    <ParentName
+      entity={entity}
+      childCount={childAccounts.length}
+      expandable={childAccounts.length + requests.length > 0}
+      expanded={expanded}
+      onToggle={rows.toggle}
+    />
   )
 
   return (
@@ -165,8 +199,18 @@ function ParentRows({ entity, childAccounts, isShown }: ParentRowsProps) {
       <EntityRow entity={entity} name={name} shown={isShown(entity)} />
       {expanded &&
         childAccounts.map((child) => (
-          <EntityRow key={child.id} entity={child} name={<ChildName entity={child} />} shown={isShown(child)} />
+          <EntityRow
+            key={child.id}
+            entity={child}
+            name={
+              <ChildName>
+                <NameLink entity={child} />
+              </ChildName>
+            }
+            shown={isShown(child)}
+          />
         ))}
+      {expanded && requests.map((request) => <RequestRow key={request.id} request={request} shown={requestsShown} />)}
     </>
   )
 }
@@ -178,7 +222,9 @@ type EntitiesTableProps = {
 }
 
 export function EntitiesTable({ labelledBy, filter }: EntitiesTableProps) {
-  const { data: entities } = useSuspenseQuery(entitiesQuery())
+  const [{ data: entities }, { data: requests }] = useSuspenseQueries({
+    queries: [entitiesQuery(), subAccountRequestsQuery()],
+  })
   if (entities.length === 0) {
     return (
       <PanelEmpty title="No entities yet" action={<NewEntityButton variant="primary" />}>
@@ -192,7 +238,6 @@ export function EntitiesTable({ labelledBy, filter }: EntitiesTableProps) {
   const isShown = (entity: Entity) => !filter || matches(entity, filter)
   const shownCount = entities.filter(isShown).length
   const topLevel = entities.filter((entity) => !entity.parentId)
-  const childrenOfParent = (parent: Entity) => childrenOf(entities, parent.id)
 
   return (
     <>
@@ -204,7 +249,14 @@ export function EntitiesTable({ labelledBy, filter }: EntitiesTableProps) {
           <TableHead />
           <tbody>
             {topLevel.map((entity) => (
-              <ParentRows key={entity.id} entity={entity} childAccounts={childrenOfParent(entity)} isShown={isShown} />
+              <ParentRows
+                key={entity.id}
+                entity={entity}
+                childAccounts={childrenOf(entities, entity.id)}
+                requests={requests.filter((request) => request.entityId === entity.id)}
+                isShown={isShown}
+                requestsShown={!filter}
+              />
             ))}
           </tbody>
         </table>

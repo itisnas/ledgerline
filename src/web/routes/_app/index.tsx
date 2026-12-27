@@ -4,7 +4,7 @@ import { activityQuery } from '@/web/features/dashboard/api'
 import { EntityFilter } from '@/web/features/dashboard/filters'
 import { FirstTimeDashboard } from '@/web/features/dashboard/first-time'
 import { GlobalDashboard } from '@/web/features/dashboard/global-dashboard'
-import { entitiesQuery } from '@/web/api/entities'
+import { entitiesQuery, subAccountRequestsQuery } from '@/web/api/entities'
 
 const routeApi = getRouteApi('/_app/')
 
@@ -35,7 +35,10 @@ export const Route = createFileRoute('/_app/')({
   // Start every panel's request now, not when its panel mounts; nothing waits on them (spec: loading).
   loader: ({ context, deps }) => {
     void context.queryClient.prefetchQuery(entitiesQuery())
-    if (deps.view !== 'new-user') void context.queryClient.prefetchQuery(activityQuery())
+    if (deps.view === 'new-user') return
+
+    void context.queryClient.prefetchQuery(subAccountRequestsQuery())
+    void context.queryClient.prefetchQuery(activityQuery())
   },
   component: Dashboard,
 })

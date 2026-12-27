@@ -45,6 +45,8 @@ export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.f
 
 export const entityKeys = {
   all: ['entities'],
+  /** Across every entity. Under `all`, as an approved request becomes one of them. */
+  subAccountRequests: ['entities', 'sub-account-requests'],
   summary: (id: string) => ['entities', id, 'summary'],
   preview: (id: string) => ['entities', id, 'preview'],
   accounts: (id: string) => ['entities', id, 'accounts'],
@@ -59,6 +61,14 @@ export function entitiesQuery() {
   return queryOptions({
     queryKey: entityKeys.all,
     queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
+  })
+}
+
+/** The sub-accounts asked for under any of the user's entities and still with compliance. */
+export function subAccountRequestsQuery() {
+  return queryOptions({
+    queryKey: entityKeys.subAccountRequests,
+    queryFn: ({ signal }) => apiClient.get(endpoints.subAccountRequests, signal),
   })
 }
 

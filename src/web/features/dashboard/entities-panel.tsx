@@ -1,14 +1,29 @@
-import { useQueryErrorResetBoundary } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
-import { Button } from '@/web/components/button'
-import { IconTip } from '@/web/components/icon-tip'
+import { useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { mayHaveSubAccount } from '@/domain/banking/sub-accounts'
+import { entitiesQuery } from '@/web/api/entities'
+import { Refused } from '@/web/components/access'
 import { Panel } from '@/web/components/panel'
+import { RequestSubAccount } from '@/web/features/entity'
 import { NewEntityButton } from '@/web/features/onboarding'
 import { EntitiesSkeleton } from './entities-skeleton'
 import { EntitiesTable } from './entities-table'
 import type { EntityFilter } from './filters'
 
 const HEADING_ID = 'your-entities'
+
+/** Disabled until the entities arrive, then with a reason if they never do or none of them can be a parent. */
+function NewSubAccount() {
+  const { data: entities, isPending, isError } = useQuery(entitiesQuery())
+  const parents = entities?.filter(mayHaveSubAccount) ?? []
+  const button = <RequestSubAccount parents={parents} />
+
+  if (isPending || parents.length > 0) return button
+
+  const reason =
+    isError && !entities ? 'We couldn’t load your entities.' : 'You need to be an Administrator of a live entity.'
+
+  return <Refused reason={reason}>{button}</Refused>
+}
 
 function EntitiesHeader() {
   return (
@@ -18,12 +33,7 @@ function EntitiesHeader() {
       </h2>
       <div className="flex items-center gap-2">
         <NewEntityButton variant="secondary" />
-        <IconTip label="New sub-accounts are coming soon.">
-          <Button disabled focusableWhenDisabled>
-            <Plus aria-hidden="true" className="size-4" />
-            New sub-account
-          </Button>
-        </IconTip>
+        <NewSubAccount />
       </div>
     </div>
   )
