@@ -20,7 +20,7 @@ const BANK_AND_CREATED_HIDDEN = '@max-[880px]:hidden'
 
 const NONE = <span className="text-ink-muted">—</span>
 
-type TwoLinesProps = {
+interface TwoLinesProps {
   below: ReactNode
   className?: string
   children: ReactNode
@@ -181,7 +181,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
 /** A preview's few samples have no order to change. */
 const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortBy: undefined }))
 
-type PaymentsTableProps = {
+interface PaymentsTableProps {
   label: string
   rows: PaymentRow[]
   /** Which page of the rows to show, counted from 0, and how many a page holds. Left out, every row, as a sample. */

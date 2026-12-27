@@ -38,20 +38,6 @@ export type DataTableSort = { column: string; descending: boolean }
 /** Which page of the sorted rows to show, counted from 0, and how many rows a page holds. */
 type DataTablePage = { index: number; size: number }
 
-type DataTableProps<Row> = {
-  label: string
-  rows: Row[]
-  columns: DataColumn<Row>[]
-  /** Left out, the rows keep the order they came in. */
-  initialSort?: DataTableSort
-  /** Below this the table scrolls sideways, so no cell is clipped. */
-  minWidth: number
-  /** Left out, every row shows. */
-  page?: DataTablePage
-  /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
-  tall?: boolean
-}
-
 /** Runs of digits compared as numbers, and case ignored: "PAY-9" comes before "pay-10". */
 const naturalText = new Intl.Collator('en-GB', { numeric: true, sensitivity: 'base' })
 
@@ -121,6 +107,20 @@ function HeadCell<Row extends object>({ column, sort }: { column: DataColumn<Row
       )}
     </TableHead>
   )
+}
+
+interface DataTableProps<Row> {
+  label: string
+  rows: Row[]
+  columns: DataColumn<Row>[]
+  /** Left out, the rows keep the order they came in. */
+  initialSort?: DataTableSort
+  /** Below this the table scrolls sideways, so no cell is clipped. */
+  minWidth: number
+  /** Left out, every row shows. */
+  page?: DataTablePage
+  /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
+  tall?: boolean
 }
 
 /** A table of `rows`, one column per DataColumn; any column with a sort value sorts by it from its header. */

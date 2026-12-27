@@ -16,16 +16,6 @@ import { StatusBanner } from './status-banner'
 /** The top bar's sidebar toggle: whether the sidebar shows in full (or its sheet is open), and what flips it. */
 type SidebarToggle = { expanded: boolean; toggle: () => void }
 
-interface TopBarProps {
-  crumbs: Crumb[]
-  /** The Compliance console's top bar: it says it is internal, and its bell counts new cases. */
-  inConsole?: boolean
-  entity?: ShellEntity
-  /** In the loading shell: Demo and the avatar only show, with the signed-in name once it's known. */
-  still?: { name?: string }
-  sidebar: SidebarToggle
-}
-
 /** Demo controls and the account menu: both act on the entity and the session. */
 function SessionControls({ entity }: { entity?: ShellEntity }) {
   return (
@@ -100,6 +90,16 @@ function TopBarBell({ inConsole, still, entityId }: TopBarBellProps) {
   if (still) return <NotificationBell count={0} />
 
   return <ConsoleBell />
+}
+
+interface TopBarProps {
+  crumbs: Crumb[]
+  /** The Compliance console's top bar: it says it is internal, and its bell counts new cases. */
+  inConsole?: boolean
+  entity?: ShellEntity
+  /** In the loading shell: Demo and the avatar only show, with the signed-in name once it's known. */
+  still?: { name?: string }
+  sidebar: SidebarToggle
 }
 
 export function TopBar({ crumbs, inConsole = false, entity, still, sidebar }: TopBarProps) {

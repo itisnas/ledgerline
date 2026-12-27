@@ -32,12 +32,6 @@ function overWarning(owners: Owner[], total: number) {
   return `Ownership adds up to ${total}%. Check ${formatList(owners.map(({ name }) => `${name}’s`))} shares, then save.`
 }
 
-interface OwnershipCardProps {
-  people: readonly ApplicationPerson[]
-  /** The warning over 100%, which "Save and continue" moves focus to. */
-  warningRef: Ref<HTMLParagraphElement>
-}
-
 /** Each owner's share added to everyone's before them, e.g. 70, 110. */
 function runningTotalsOf(owners: Owner[]) {
   const totals: number[] = []
@@ -67,6 +61,12 @@ function OwnershipBar({ owners, total }: { owners: Owner[]; total: number }) {
       ))}
     </div>
   )
+}
+
+interface OwnershipCardProps {
+  people: readonly ApplicationPerson[]
+  /** The warning over 100%, which "Save and continue" moves focus to. */
+  warningRef: Ref<HTMLParagraphElement>
 }
 
 /** How much of the business the owners declared, warning when it adds up to more than 100%. */

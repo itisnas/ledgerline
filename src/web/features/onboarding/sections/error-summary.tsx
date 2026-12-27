@@ -11,11 +11,6 @@ type SummaryItem = {
   icon: LucideIcon
 }
 
-interface ErrorSummaryProps {
-  items: SummaryItem[]
-  ref: RefObject<HTMLElement | null>
-}
-
 function headingFor(count: number) {
   return count === 1
     ? '1 thing needs fixing before you can continue'
@@ -50,6 +45,11 @@ function SummaryLink({ item }: { item: SummaryItem }) {
       <ArrowDown aria-hidden="true" className="size-4 text-ink-muted" />
     </a>
   )
+}
+
+interface ErrorSummaryProps {
+  items: SummaryItem[]
+  ref: RefObject<HTMLElement | null>
 }
 
 /**

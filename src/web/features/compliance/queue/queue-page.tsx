@@ -13,11 +13,6 @@ import { matchesSearch, shownTab, TABS, type QueueSearch } from './queue-search'
 import { QueueTable } from './queue-table'
 import { QueueToolbar } from './queue-toolbar'
 
-interface QueuePageProps {
-  search: QueueSearch
-  onSearch: (search: QueueSearch) => void
-}
-
 const TAB_LABEL: Record<QueueTab, string> = {
   unassigned: 'Unassigned',
   mine: 'My reviews',
@@ -41,6 +36,11 @@ function TabTable({ tab, search }: { tab: QueueTab; search: QueueSearch }) {
   if (!shown.length) return <PanelEmpty title="No applications match." />
 
   return <QueueTable items={shown} label={TAB_LABEL[tab]} me={me} />
+}
+
+interface QueuePageProps {
+  search: QueueSearch
+  onSearch: (search: QueueSearch) => void
 }
 
 /** The console's queue (canvas CmpQueue): a tab per stage, then search and filters over the tab's cases. */

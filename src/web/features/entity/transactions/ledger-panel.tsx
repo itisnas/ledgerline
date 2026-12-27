@@ -11,18 +11,18 @@ import { accountIn, hasBalance, rowsOf } from './ledger-rows'
 import { PAGE_SIZE, type LedgerSearch } from './ledger-search'
 import { LedgerTable } from './ledger-table'
 
-type LedgerProps = {
-  entityId: string
-  accounts: AccountListing[]
-  search: LedgerSearch
-  onSearch: (change: LedgerSearch) => void
-}
-
 /** "1–16 of 30 · newest first", or what a running balance runs over (canvas TransactionsRunning). */
 function shownLines(range: string, accounts: AccountListing[], search: LedgerSearch) {
   if (!hasBalance(accounts, search)) return `Showing ${range} · newest first`
 
   return `Showing ${range} ${accountIn(accounts, search)?.name} ${search.currency} lines · running balance after each line`
+}
+
+interface LedgerProps {
+  entityId: string
+  accounts: AccountListing[]
+  search: LedgerSearch
+  onSearch: (change: LedgerSearch) => void
 }
 
 function Ledger({ entityId, accounts, search, onSearch }: LedgerProps) {

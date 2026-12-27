@@ -52,7 +52,7 @@ function PaymentsActions({ entityId }: { entityId: string }) {
   )
 }
 
-type PaymentsPageProps = {
+interface PaymentsPageProps {
   entityId: string
   search: PaymentsSearch
   onSearch: (search: PaymentsSearch) => void
@@ -100,8 +100,12 @@ function PaymentTabs({ entityId, search, onSearch }: PaymentsPageProps) {
   )
 }
 
+interface PaymentsBodyProps extends PaymentsPageProps {
+  entity: Entity
+}
+
 /** A live entity's payments under their tabs, or a way to make the first one. */
-function PaymentsBody({ entity, ...page }: PaymentsPageProps & { entity: Entity }) {
+function PaymentsBody({ entity, ...page }: PaymentsBodyProps) {
   const { data: summary } = useSuspenseQuery(summaryQuery(entity.id))
 
   return summary.payments.all ? <PaymentTabs {...page} /> : <NoPayments entity={entity} />

@@ -13,11 +13,6 @@ import { AuditFilters } from './audit-filters'
 import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
 import { AuditTable } from './audit-table'
 
-interface AuditPageProps {
-  search: AuditSearch
-  onSearch: (search: AuditSearch) => void
-}
-
 /** A page of rows, each 36px and its border, as the table draws them. */
 const LOADING_ROW_HEIGHTS = times(PAGE_SIZE).map(() => 'h-[37px]')
 
@@ -38,6 +33,11 @@ function Pager({ page, pages, onPage }: PagerProps) {
       </Button>
     </div>
   )
+}
+
+interface AuditPageProps {
+  search: AuditSearch
+  onSearch: (search: AuditSearch) => void
 }
 
 /** Every action in the console, newest first, append-only (canvas CmpAudit). */
