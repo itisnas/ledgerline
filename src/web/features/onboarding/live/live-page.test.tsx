@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Entity } from '@/contract'
@@ -83,7 +83,10 @@ function setup(path = `/onboarding/${KAPPA}/live`) {
     return user.click(banner.getByRole('link', { name: 'View application status' }))
   }
 
-  return { user, goBack, heading, goLiveDuringPreview, backToApplication }
+  /** He comes back to the app from another browser tab. */
+  const comeBack = () => act(() => window.dispatchEvent(new Event('visibilitychange')))
+
+  return { user, goBack, heading, goLiveDuringPreview, backToApplication, comeBack }
 }
 
 describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
@@ -249,6 +252,36 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     // Assert
     await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
     expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+  })
+
+  it('opens a dashboard with the accounts from the entities, even if the client saw the preview just before the approval', async () => {
+    // Arrange
+    await signInBeforeApproval()
+    const { user, goLiveDuringPreview } = setup(`/onboarding/${KAPPA}`)
+    await goLiveDuringPreview()
+    await user.click(screen.getByRole('link', { name: 'Ledgerline home' }))
+    const kappa = await screen.findByRole('row', { name: /^Kappa Logistics.*Active/ })
+
+    // Act
+    await user.click(within(kappa).getByRole('link', { name: 'Kappa Logistics' }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+  })
+
+  it('shows the accounts on a preview that is still open when the client comes back to it', async () => {
+    // Arrange
+    await signInBeforeApproval()
+    const { goLiveDuringPreview, comeBack } = setup(`/onboarding/${KAPPA}`)
+    await goLiveDuringPreview()
+
+    // Act
+    comeBack()
+
+    // Assert
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+    expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
   })
 
   it('goes to the dashboard even if the live page was still being loaded again', async () => {
