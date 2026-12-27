@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PaymentCounts } from './payments.ts'
 import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared.ts'
 
 export const EntityStatus = z.enum([
@@ -18,7 +19,9 @@ export type EntityType = z.infer<typeof EntityType>
 
 export const AwaitingApproval = z
   .object({ payments: z.number().int(), batches: z.number().int() })
-  .describe('What waits for the signed-in user’s approval: none for a role that can’t approve.')
+  .describe(
+    'What waits for the signed-in user’s approval, leaving out what they created: none for a role that can’t approve.',
+  )
 export type AwaitingApproval = z.infer<typeof AwaitingApproval>
 
 export const Entity = z
@@ -78,6 +81,7 @@ export const EntitySummary = z
       .number()
       .int()
       .describe('How many accounts its parent or sub-accounts hold, so the transfer dialog draws a row for each.'),
+    payments: PaymentCounts,
   })
   .describe('Every count that decides one of an entity’s banners, badges or tab labels, fetched before its pages draw.')
 export type EntitySummary = z.infer<typeof EntitySummary>

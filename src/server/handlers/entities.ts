@@ -13,6 +13,7 @@ import { inReview, newRequest } from '@/domain/banking/requests'
 import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
+import { paymentCounts } from '@/domain/banking/payments'
 import { transferRelatives } from '@/domain/banking/transfers'
 import { isApplication, isInPreview, progressOf } from '@/domain/onboarding/applications'
 import { route, routeWithBody } from '../http'
@@ -39,12 +40,14 @@ import { problem } from '../responses'
  * An entity's onboarding progress comes from its application, and what waits for approval from its payments, so
  * neither can disagree with what it counts.
  */
-function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: StoredApplication[]): Entity {
+function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: StoredApplication[], user: Me): Entity {
   if (isApplication(entity)) {
     return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
   }
 
-  return { ...entity, awaitingApproval: awaitingApproval(paymentsOf(entity.id), entity.role) }
+  const waiting = awaitingApproval(paymentsOf(entity.id), { name: user.name, role: entity.role })
+
+  return { ...entity, awaitingApproval: waiting }
 }
 
 /** An account as its entity lists it: its ledger counted. */
@@ -111,7 +114,7 @@ export const entityHandlers = [
     return withUser((user) => {
       const applications = applicationsOf(user.id)
 
-      return entitiesOf(user.id).map((entity) => toEntity(entity, applications))
+      return entitiesOf(user.id).map((entity) => toEntity(entity, applications, user))
     })
   }),
 
@@ -125,6 +128,7 @@ export const entityHandlers = [
       subAccountRequests: subAccountRequestsOf(user.id).filter(({ entityId }) => entityId === id).length,
       relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
         .length,
+      payments: paymentCounts(paymentsOf(id)),
     }))
   }),
 

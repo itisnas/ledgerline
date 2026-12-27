@@ -174,6 +174,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       ibanRequestsInReview: 1,
       subAccountRequests: 1,
       relatedAccounts: 0,
+      payments: { all: 26, awaitingApproval: 5, scheduled: 2, drafts: 2, failed: 3 },
     })
   })
 
@@ -340,8 +341,8 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     const approved = payments.filter((payment) => payment.status === 'Approved')
     const vendors = accounts.find((account) => account.name === 'Vendors')
     const pending = vendors?.balances.filter((balance) => balance.pending)
-    expect(approved.map((payment) => [payment.currency, payment.amount])).toEqual(
-      pending?.map((balance) => [balance.currency, balance.pending]),
+    expect(approved.map((payment) => [payment.accountId, payment.currency, payment.amount])).toEqual(
+      pending?.map((balance) => [VENDORS, balance.currency, balance.pending]),
     )
   })
 

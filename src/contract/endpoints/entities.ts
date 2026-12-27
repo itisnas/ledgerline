@@ -34,7 +34,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/summary',
     summary:
-      'How many accounts a live entity has, so its account frames are drawn from the first frame. Critical data: fast. 404 for an entity the user can’t see.',
+      'How many accounts a live entity has, so its account frames are drawn from the first frame, and how many payments each Payments tab shows. Critical data: fast. 404 for an entity the user can’t see.',
     response: EntitySummary,
   } satisfies AnyEndpoint,
   entityPreview: {
@@ -48,7 +48,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/payments',
     summary:
-      'A live entity’s payments, the last updated first; a bulk batch is one of them. 404 for an entity the user can’t see.',
+      'A live entity’s payments, the last updated first; a bulk batch is one of them, holding its own. 404 for an entity the user can’t see.',
     response: z.array(Payment),
   } satisfies AnyEndpoint,
   entityTrades: {

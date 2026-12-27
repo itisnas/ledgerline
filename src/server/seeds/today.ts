@@ -10,19 +10,24 @@ function moved(timestamp: string, days: number) {
   return new Date(Date.parse(timestamp) + days * DAY_MS).toISOString()
 }
 
-/** A document's date moves with its upload, so "under 3 months old" reads as on the boards. */
 const movedDay = (date: string, days: number) => moved(`${date}T00:00:00Z`, days).slice(0, 10)
+
+/**
+ * The dates without a time that move: a document's with its upload, so "under 3 months old" reads as on the boards, and
+ * the day a payment is scheduled for, so it stays ahead.
+ */
+const MOVING_DAYS = ['datedOn', 'scheduledFor']
 
 function movedValue(key: string, value: unknown, days: number) {
   if (typeof value !== 'string') return value
   if (TIMESTAMP.test(value)) return moved(value, days)
-  if (key === 'datedOn') return movedDay(value, days)
+  if (MOVING_DAYS.includes(key)) return movedDay(value, days)
 
   return value
 }
 
 /**
- * The seed with every timestamp, and every document's date, moved by whole days, so SEED_TODAY lands on `now`'s date:
+ * The seed with every timestamp, document's date and scheduled day moved by whole days, so SEED_TODAY lands on `now`'s date:
  * ages, the SLA and "this week" read as on the boards whenever the demo is seeded. Times of day stay as written.
  */
 export function anchoredToToday<Seed>(seed: Seed, now = new Date()): Seed {

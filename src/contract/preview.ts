@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Account, Transaction } from './accounts.ts'
-import { Payment } from './payments.ts'
+import { SinglePayment } from './payments.ts'
 import { Trade } from './trades.ts'
 
 export const SampleAccount = Account.pick({ id: true, name: true, balances: true }).describe(
@@ -8,7 +8,7 @@ export const SampleAccount = Account.pick({ id: true, name: true, balances: true
 )
 export type SampleAccount = z.infer<typeof SampleAccount>
 
-export const SamplePayment = Payment.pick({ id: true, payee: true, status: true, amount: true, currency: true })
+export const SamplePayment = SinglePayment.pick({ id: true, payee: true, status: true, amount: true, currency: true })
 export type SamplePayment = z.infer<typeof SamplePayment>
 
 export const SampleTrade = Trade.pick({ id: true, sell: true, buy: true, rate: true, bought: true, status: true })
