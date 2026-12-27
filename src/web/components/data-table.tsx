@@ -1,10 +1,10 @@
 // The only file that knows the table library: features describe tables with DataColumn, so changing the library
 // changes nothing outside this file.
 import {
+  constructSortFn,
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFn_alphanumeric,
   tableFeatures,
   useTable,
   type Column,
@@ -48,13 +48,25 @@ type DataTableProps<Row> = {
   minWidth: number
   /** Left out, every row shows. */
   page?: DataTablePage
+  /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
+  tall?: boolean
 }
 
-// Natural order for every column: numbers as numbers, text without regard to case.
+/** Runs of digits compared as numbers, and case ignored: "PAY-9" comes before "pay-10". */
+const naturalText = new Intl.Collator('en-GB', { numeric: true, sensitivity: 'base' })
+
+/**
+ * Natural order for every column: numbers by value, anything else as text. The library's own reads a number as text too,
+ * so 1200.5 would come below 1200.25.
+ */
+const inNaturalOrder = constructSortFn({
+  sort: (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : naturalText.compare(String(a), String(b))),
+})
+
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  sortFns: { alphanumeric: sortFn_alphanumeric },
+  sortFns: { natural: inNaturalOrder },
 })
 
 type SortColumn<Row extends object> = Column<typeof features, Row, unknown>
@@ -68,7 +80,7 @@ function sortDefsOf<Row extends object>(columns: DataColumn<Row>[]) {
       helper.accessor(column.sortBy ?? (() => ''), {
         id: column.id,
         enableSorting: Boolean(column.sortBy),
-        sortFn: 'alphanumeric',
+        sortFn: 'natural',
         sortDescFirst: column.descendingFirst ?? false,
       }),
     ),
@@ -119,6 +131,7 @@ export function DataTable<Row extends object>({
   initialSort,
   minWidth,
   page,
+  tall = false,
 }: DataTableProps<Row>) {
   const sortDefs = useMemo(() => sortDefsOf(columns), [columns])
 
@@ -152,9 +165,11 @@ export function DataTable<Row extends object>({
                 <TableCell
                   key={column.id}
                   // The flexible column may wrap onto two lines; a fixed one stays one line high unless its cell wraps and pads.
+                  // A tall row has room for two lines in either.
                   className={cn(
-                    'h-9 overflow-hidden px-2.5 py-0 first:ps-2.5',
-                    !column.width && 'py-2',
+                    'overflow-hidden px-2.5 py-0 first:ps-2.5',
+                    tall ? 'h-11' : 'h-9',
+                    !column.width && !tall && 'py-2',
                     column.className,
                   )}
                 >

@@ -91,6 +91,26 @@ for (const width of WIDTHS) {
       ])
     })
 
+    test('the payments show their columns whole, and the longest payee', async ({ page }) => {
+      // Act
+      await page.goto(`/entities/${ACME}/payments`)
+
+      // Assert
+      const table = page.getByRole('table', { name: 'All payments' })
+      for (const name of ['Southern Cross Supplies Pty Ltd', 'BATCH-2207', 'Awaiting approval']) {
+        await expectFits(table.getByRole('cell', { name, exact: true }).first())
+      }
+      await expectColumns(table, [
+        'ID',
+        'Payee',
+        'Amount',
+        'From → To',
+        'Status',
+        ...shownFrom(width, 1280, ['IBAN or account', 'Created']),
+        ...shownFrom(width, 1440, ['Address', 'Reference']),
+      ])
+    })
+
     test.describe('in the compliance console', () => {
       test('the overview shows every row of its lists whole', async ({ page }) => {
         // Arrange

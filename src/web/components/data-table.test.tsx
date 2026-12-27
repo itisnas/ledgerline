@@ -72,6 +72,21 @@ describe('DataTable', () => {
     expect(ariaSort('Payee')).toBeNull()
   })
 
+  it('sorts numbers by their value, pence included', () => {
+    // Arrange
+    const rows = [
+      { payee: 'Acorn Ltd', amount: 1200.25 },
+      { payee: 'Bramble Foods', amount: 1200.5 },
+      { payee: 'Cobalt Co', amount: 1200.05 },
+    ]
+
+    // Act
+    const { payees } = setup({ rows, initialSort: BY_AMOUNT })
+
+    // Assert
+    expect(payees()).toEqual(['Bramble Foods', 'Acorn Ltd', 'Cobalt Co'])
+  })
+
   it('sorts text without regard to case', () => {
     // Act
     const { payees, ariaSort } = setup()

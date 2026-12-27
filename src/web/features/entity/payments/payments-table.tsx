@@ -1,0 +1,202 @@
+import { Layers } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { decimalsOf } from '@/domain/banking/balances'
+import { otherTotals, payeeCount } from '@/domain/banking/payments'
+import { StatusBadge, Tag } from '@/web/components/badges'
+import { DataTable, type DataColumn } from '@/web/components/data-table'
+import { Money } from '@/web/components/money'
+import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/web/lib/format'
+import { formatAmount } from '@/web/lib/money'
+import { cn } from '@/web/lib/utils'
+import type { BatchRow, PaymentRow } from './payment-rows'
+
+/*
+ * The card's widths at which a column gives way (canvas Payments, `hide-lg` and `hide-md`), so what is left shows whole.
+ * Tailwind reads a class only when it is written out whole, so each is spelled in full.
+ */
+const ADDRESS_HIDDEN = '@max-[1120px]:hidden'
+const REFERENCE_HIDDEN = '@max-[1000px]:hidden'
+const BANK_AND_CREATED_HIDDEN = '@max-[880px]:hidden'
+
+const NONE = <span className="text-ink-muted">—</span>
+
+/** A cell's two lines, the second muted (canvas `.two`). */
+function TwoLines({ below, className, children }: { below: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <span className={cn('flex flex-col leading-4', className)}>
+      {children}
+      <span className="truncate text-caption text-ink-muted">{below}</span>
+    </span>
+  )
+}
+
+function Payee({ row }: { row: PaymentRow }) {
+  if (row.kind === 'Single') return <span className="block leading-4 font-medium whitespace-normal">{row.payee}</span>
+
+  return (
+    <TwoLines below={`Bulk batch · ${row.createdBy}`}>
+      <span className="flex items-center gap-1.5 font-medium">
+        <Layers aria-hidden="true" className="size-3.5 text-ink-muted" />
+        {plural(row.payments.length, 'payment')}
+      </span>
+    </TwoLines>
+  )
+}
+
+const IBAN = /^[A-Z]{2}\d{2} /
+
+/** A payee's bank details: an IBAN by its ends, a shorter account number whole. */
+function BankAccount({ row }: { row: PaymentRow }) {
+  if (row.kind === 'Bulk' || !row.payeeAccount) return NONE
+
+  const account = IBAN.test(row.payeeAccount) ? maskedIban(row.payeeAccount) : row.payeeAccount
+
+  return <span className="font-mono text-caption text-ink-muted">{account}</span>
+}
+
+/** "+ 6,300.00 EUR · 2,840.00 USD": what a batch pays besides its main currency. */
+const otherAmounts = (row: BatchRow) =>
+  `+ ${otherTotals(row)
+    .map(({ amount, currency }) => `${formatAmount(amount, currency)} ${currency}`)
+    .join(' · ')}`
+
+function Amount({ row }: { row: PaymentRow }) {
+  if (row.kind === 'Single') return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
+
+  const total = <Money amount={row.amount} currency={row.currency} flag={false} />
+  if (!otherTotals(row).length) return total
+
+  return (
+    <TwoLines below={<span className="tabular-nums">{otherAmounts(row)}</span>} className="items-end">
+      {total}
+    </TwoLines>
+  )
+}
+
+function Address({ row }: { row: PaymentRow }) {
+  if (row.kind === 'Bulk') return <span className="text-ink-muted">{plural(payeeCount(row), 'payee')}</span>
+
+  return (
+    <TwoLines below={row.country}>
+      <span className="truncate">{row.city}</span>
+    </TwoLines>
+  )
+}
+
+const conversionOf = (row: PaymentRow) =>
+  row.kind === 'Bulk' ? currencyCount(otherTotals(row).length + 1) : `${row.fromCurrency} → ${row.currency}`
+
+function FromTo({ row }: { row: PaymentRow }) {
+  return (
+    <TwoLines below={conversionOf(row)}>
+      <span className="truncate">{row.account}</span>
+    </TwoLines>
+  )
+}
+
+function Status({ row }: { row: PaymentRow }) {
+  const badge = <StatusBadge status={row.status} className="self-start" />
+  if (row.kind === 'Bulk' || !row.scheduledFor) return badge
+
+  return <TwoLines below={`for ${formatDate(row.scheduledFor)}`}>{badge}</TwoLines>
+}
+
+function Created({ row }: { row: PaymentRow }) {
+  if (!row.createdAt) return NONE
+
+  return (
+    <TwoLines below={formatUkTime(row.createdAt)} className="tabular-nums">
+      {formatDate(row.createdAt)}
+    </TwoLines>
+  )
+}
+
+/** Everything but the payee is as wide as its longest content; the payee takes what they leave, on up to two lines. */
+const COLUMNS: DataColumn<PaymentRow>[] = [
+  {
+    id: 'id',
+    header: 'ID',
+    width: 104,
+    sortBy: ({ id }) => id,
+    cell: ({ id, createdAt }) => (createdAt ? <span className="font-mono text-caption">{id}</span> : <Tag>Sample</Tag>),
+  },
+  { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} /> },
+  {
+    id: 'bank',
+    header: 'IBAN or account',
+    width: 148,
+    className: BANK_AND_CREATED_HIDDEN,
+    cell: (row) => <BankAccount row={row} />,
+  },
+  {
+    id: 'amount',
+    header: 'Amount',
+    width: 144,
+    // A batch's second line runs up to 40px into the column before it: a dash under IBAN or account or, in a narrow
+    // card, the end of the payee's, which `minWidth` keeps clear.
+    className: 'overflow-visible text-end',
+    sortBy: ({ amount, currency }) => amount / 10 ** decimalsOf(currency),
+    descendingFirst: true,
+    cell: (row) => <Amount row={row} />,
+  },
+  {
+    id: 'address',
+    header: 'Address',
+    width: 104,
+    className: ADDRESS_HIDDEN,
+    cell: (row) => <Address row={row} />,
+  },
+  { id: 'from', header: 'From → To', width: 104, cell: (row) => <FromTo row={row} /> },
+  {
+    id: 'reference',
+    header: 'Reference',
+    width: 124,
+    className: REFERENCE_HIDDEN,
+    cell: ({ reference }) => <span className="block truncate text-ink-muted">{reference}</span>,
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    width: 150,
+    sortBy: ({ status }) => status,
+    cell: (row) => <Status row={row} />,
+  },
+  {
+    id: 'created',
+    header: 'Created',
+    width: 84,
+    className: BANK_AND_CREATED_HIDDEN,
+    sortBy: ({ createdAt = '' }) => createdAt,
+    descendingFirst: true,
+    cell: (row) => <Created row={row} />,
+  },
+]
+
+/** A preview's few samples have no order to change. */
+const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortBy: undefined }))
+
+type PaymentsTableProps = {
+  label: string
+  rows: PaymentRow[]
+  /** Which page of the rows to show, counted from 0, and how many a page holds. Left out, every row, as a sample. */
+  page?: { index: number; size: number }
+}
+
+/** An entity's payments, the newest first until a column sorts them (canvas Payments). */
+export function PaymentsTable({ label, rows, page }: PaymentsTableProps) {
+  return (
+    <div className={cn(!page && 'text-ink-muted')}>
+      <DataTable
+        label={label}
+        rows={rows}
+        columns={page ? COLUMNS : SAMPLE_COLUMNS}
+        initialSort={page && { column: 'created', descending: true }}
+        page={page}
+        tall
+        // The columns that always show, and 184px for a batch's uploader and the amounts beside it; narrower, the table
+        // scrolls sideways.
+        minWidth={686}
+      />
+    </div>
+  )
+}

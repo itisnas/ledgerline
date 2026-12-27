@@ -76,8 +76,14 @@ const CLIENT_PAGES: PageLoad[] = [
   },
   {
     path: `/entities/${ACME}/payments`,
-    lastToArrive: (page) => page.getByRole('heading', { level: 1, name: 'Payments' }),
+    lastToArrive: (page) => page.getByRole('table', { name: 'All payments' }),
   },
+  {
+    path: `/entities/${ACME}/payments?tab=failed`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Failed' }),
+  },
+  { path: `/entities/${THETA}/payments`, lastToArrive: (page) => page.getByText('No payments yet') },
+  { path: `/entities/${MU}/payments`, lastToArrive: (page) => page.getByRole('table', { name: 'Payments' }) },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },
   { path: '/applications', lastToArrive: (page) => page.getByRole('table', { name: 'Closed' }) },
   { path: `/onboarding/${MU}`, lastToArrive: whatHappensNext },

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { ArrowUpRight } from 'lucide-react'
-import type { Entity, SamplePayment } from '@/contract'
+import type { Entity, Payment } from '@/contract'
 import { MAKE_PAYMENTS } from '@/domain/banking/access'
 import { Can } from '@/web/components/access'
 import { StatusBadge, Tag } from '@/web/components/badges'
@@ -12,8 +12,11 @@ import { cn } from '@/web/lib/utils'
 import { paymentsQuery } from '../api'
 import { RECENT } from './recent-card'
 
+/** What a row shows of a payment, or of a preview's sample of one. */
+type RecentPayment = Pick<Payment, 'payee' | 'status' | 'amount' | 'currency'> & { updatedAt?: string }
+
 /** A payment, or a preview's sample of one: tagged so, and never updated. */
-export function PaymentRow({ payment }: { payment: SamplePayment & { updatedAt?: string } }) {
+export function PaymentRow({ payment }: { payment: RecentPayment }) {
   const { updatedAt } = payment
 
   return (

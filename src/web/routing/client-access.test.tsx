@@ -136,10 +136,10 @@ describe('as a client', () => {
 
   it('a page that isn’t built yet says so, without the slice that brings it', async () => {
     // Act
-    startApp(`/entities/${ACME}/payments`)
+    startApp(`/entities/${ACME}/trades`)
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Payments' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Trades' })).toBeTruthy()
     expect(screen.getByText('Coming soon')).toBeTruthy()
     expect(screen.getByText('We’re still building this page.')).toBeTruthy()
   })

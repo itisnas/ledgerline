@@ -80,6 +80,9 @@ export function formatDateTime(when: string | number) {
 
 const isToday = (date: Date) => dateFormat.format(date) === dateFormat.format(new Date())
 
+/** UK time on its own, e.g. "08:22", under its date (canvas Payments). */
+export const formatUkTime = (when: string) => ukTime.format(new Date(when))
+
 /** When something was saved: the UK time today ("14:20"), or the date and time before then. */
 export function formatSavedAt(iso: string) {
   const date = new Date(iso)
@@ -136,8 +139,17 @@ export function sentenceList([first = '', ...rest]: string[]) {
   return formatList([first, ...rest.map(lowerFirst)])
 }
 
-/** The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). */
-export const maskedIban = (iban: string) => `${iban.slice(0, 9)}…${iban.slice(-7)}`
+/**
+ * The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). Whole groups only:
+ * a short last one has the one before it too.
+ */
+export function maskedIban(iban: string) {
+  const groups = iban.split(' ')
+  const lastIsWhole = groups[groups.length - 1].length === 4
+  const end = groups.slice(lastIsWhole ? -1 : -2)
 
-/** "5 currencies", as an account card's chip says it. */
+  return `${groups.slice(0, 2).join(' ')}…${end.join(' ')}`
+}
+
+/** "5 currencies", as an account card's chip and a bulk batch say it. */
 export const currencyCount = (count: number) => `${count} ${count === 1 ? 'currency' : 'currencies'}`

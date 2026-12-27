@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatFileSize, initialsOf } from './format'
+import { formatDate, formatFileSize, initialsOf, maskedIban } from './format'
 
 describe('formatDate', () => {
   it('shows the UK date, wherever the viewer is', () => {
@@ -28,5 +28,19 @@ describe('formatFileSize', () => {
 
     // Assert
     expect(sizes).toEqual(['1.8 MB', '10 MB', '47 KB'])
+  })
+})
+
+describe('maskedIban', () => {
+  it.each([
+    ['GB33 NRTH 2045 7741 2398 76', 'GB33 NRTH…2398 76'],
+    ['ES91 2100 0418 4502 0005 1332', 'ES91 2100…1332'],
+    ['FR76 3000 6000 0112 3456 7890 189', 'FR76 3000…7890 189'],
+  ])('shows whole groups at the start and end of %s', (iban, shown) => {
+    // Act
+    const masked = maskedIban(iban)
+
+    // Assert
+    expect(masked).toBe(shown)
   })
 })

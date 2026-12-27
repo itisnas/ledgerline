@@ -1,5 +1,5 @@
 /**
- * A filter button that is narrowing what shows (canvas TransactionsRunning). Utilities, not a named class: only they
+ * A button for what shows now: a filter that is narrowing it (canvas TransactionsRunning), or its page (canvas Payments). Utilities, not a named class: only they
  * can override the secondary button's own.
  */
 export const ACTIVE_FILTER =

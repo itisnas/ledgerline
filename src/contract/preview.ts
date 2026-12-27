@@ -8,7 +8,20 @@ export const SampleAccount = Account.pick({ id: true, name: true, balances: true
 )
 export type SampleAccount = z.infer<typeof SampleAccount>
 
-export const SamplePayment = SinglePayment.pick({ id: true, payee: true, status: true, amount: true, currency: true })
+export const SamplePayment = SinglePayment.pick({
+  id: true,
+  kind: true,
+  payee: true,
+  city: true,
+  country: true,
+  fromCurrency: true,
+  amount: true,
+  currency: true,
+  reference: true,
+  status: true,
+})
+  .extend({ account: z.string().describe('The sample account’s name.') })
+  .describe('A payment as the preview shows it: no date, and no payee’s bank details.')
 export type SamplePayment = z.infer<typeof SamplePayment>
 
 export const SampleTrade = Trade.pick({ id: true, sell: true, buy: true, rate: true, bought: true, status: true })
