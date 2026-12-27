@@ -7,7 +7,9 @@ import {
   CaseFile,
   ChecksRequest,
   OverrideRiskRequest,
+  QueuedRequest,
   QueueItem,
+  RejectQueuedRequest,
   RejectRequest,
   ResolveHitRequest,
   Reviewer,
@@ -90,6 +92,28 @@ export const complianceEndpoints = {
     path: '/compliance/audit',
     summary: 'Every action on every case, newest first, for the Audit log page. 403 for clients.',
     response: z.array(AuditEntry),
+  } satisfies AnyEndpoint,
+  complianceRequests: {
+    method: 'GET',
+    path: '/compliance/requests',
+    summary:
+      'Every live entity’s requests for a sub-account or a virtual IBAN, decided ones too, newest first. 403 for clients.',
+    response: z.array(QueuedRequest),
+  } satisfies AnyEndpoint,
+  approveRequest: {
+    method: 'POST',
+    path: '/compliance/requests/:id/approve',
+    summary:
+      'Open what was asked for at once: a sub-account with an empty Main account, or an account with a new IBAN. 409 once decided; 404 for no such request; 403 for clients.',
+    response: QueuedRequest,
+  } satisfies AnyEndpoint,
+  rejectRequest: {
+    method: 'POST',
+    path: '/compliance/requests/:id/reject',
+    summary:
+      'Turn a request down for good, with a reason for the client. 400 without a reason; 409 once decided; 404 for no such request; 403 for clients.',
+    body: RejectQueuedRequest,
+    response: QueuedRequest,
   } satisfies AnyEndpoint,
   complianceReviewers: {
     method: 'GET',

@@ -2,6 +2,7 @@ import { endpoints } from '@/contract'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { caseFile, withCase } from '../cases/case-file'
 import { approve, reject, requestInfo } from '../cases/decision'
+import { approveRequest, rejectRequest } from '../cases/requests'
 import { addNote, assign, claim, overrideRisk, recordChecks, resolveHit } from '../cases/review'
 import { withStaff } from '../guards'
 import { route, routeWithBody } from '../http'
@@ -9,6 +10,7 @@ import { latency } from '../latency'
 import { problem } from '../responses'
 import { allApplications, published } from '../store/applications'
 import { allAudit } from '../store/audit'
+import { allRequests } from '../store/requests'
 import { reviewOf, reviewWithHit } from '../store/reviews'
 import { reviewers } from '../store/users'
 
@@ -81,6 +83,24 @@ export const complianceHandlers = [
     await latency('critical')
 
     return withStaff(() => allAudit())
+  }),
+
+  route(endpoints.complianceRequests, async () => {
+    await latency('critical')
+
+    return withStaff(() => allRequests())
+  }),
+
+  route(endpoints.approveRequest, async ({ id }) => {
+    await latency()
+
+    return approveRequest(id)
+  }),
+
+  routeWithBody(endpoints.rejectRequest, async ({ reason }, { id }) => {
+    await latency()
+
+    return rejectRequest(id, reason)
   }),
 
   route(endpoints.complianceReviewers, async () => {

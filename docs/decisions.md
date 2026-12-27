@@ -1101,6 +1101,17 @@ Decided 26/12/26:
   global dashboard.
 - **The entity's summary counts its requests in review,** as it does virtual IBANs', so the card's skeleton has a row for
   each and nothing moves when they load.
+- **Compliance has one list of requests, `GET /compliance/requests`,** with both kinds in it, newest first, each marked
+  Sub-account or Virtual IBAN. Decided ones stay in it, as the board has a Status column. `POST …/:id/approve` and
+  `…/:id/reject` decide either kind.
+- **Anyone on the compliance team may decide a request, once.** Nobody claims it first, as they do a case: the board has
+  no reviewer on it.
+- **Approving opens the account at once,** with no wait as when an application goes live. A sub-account gets one empty
+  "Main account" in the currency asked for, and its requester administers it. A virtual IBAN becomes an account of the
+  entity's, under the beneficiary name its other accounts have.
+- **A decision is a line in the parent's Recent activity,** "Sub-account Beta Payroll is now active" or "Compliance
+  rejected the sub-account Beta Payroll", and an entry in the audit log under the parent's name. The entry has no
+  application, so it is in no case's own log.
 
 ## Database versions
 
@@ -1137,3 +1148,4 @@ where the stored data breaks the new schema.
 | 30 | Seeded checks with none on the country, SIC code, trading and home addresses, currencies and purposes |
 | 31 | Acme's shorter ledger, and payments in that didn't say who paid |
 | 32 | No sub-account requests |
+| 33 | No reason on a rejected request |
