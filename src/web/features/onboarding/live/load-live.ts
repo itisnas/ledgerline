@@ -17,7 +17,9 @@ export async function loadLive(queryClient: QueryClient, appId: string) {
 
   await untilTime(application.liveAt)
 
-  // Fresh, so the dashboard's list shows it Active too.
+  // Fresh, so the dashboard's list shows it Active too. The shell may still be waiting for a list from before the
+  // accounts opened, and fetchQuery would join that request, so it's dropped first.
+  await queryClient.cancelQueries({ queryKey: entitiesQuery().queryKey, exact: true })
   const entities = await queryClient.fetchQuery({ ...entitiesQuery(), staleTime: 0 })
   const entity = entities.find((candidate) => candidate.id === appId)
   if (!entity) throw notFound()

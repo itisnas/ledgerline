@@ -1,15 +1,18 @@
 import { screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { signal } from '@/test/signal'
 import { startApp } from '@/test/start-app'
 import { apiClient } from '@/web/api/client'
+import { api } from '@/server/http'
 import { KAPPA } from '@/server/seeds/entity-ids'
 
-startMockServer()
+const server = startMockServer()
 
 const APPROVED_AT = new Date('2026-12-15T10:12:00Z')
 
@@ -22,6 +25,28 @@ async function approveKappa(later: number) {
   await apiClient.send(endpoints.approveApplication, { note: 'All checked.' }, { params: { id: KAPPA } })
   vi.setSystemTime(APPROVED_AT.getTime() + later)
   await signInAs(DEMO_EMAIL.andrew)
+}
+
+/** The first request for the entities is answered late, with what they were when it was asked. */
+async function holdEntities() {
+  const asked = signal()
+  const answered = signal()
+  const entities = await apiClient.get(endpoints.entities)
+
+  server.use(
+    http.get(
+      api(endpoints.entities.path),
+      async () => {
+        asked.resolve()
+        await answered.promise
+
+        return HttpResponse.json(entities)
+      },
+      { once: true },
+    ),
+  )
+
+  return { asked: asked.promise, answer: answered.resolve }
 }
 
 /** An account row: its name, a UK IBAN of Ledgerline's grouped in fours, and an empty balance. */
@@ -116,6 +141,26 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
     const { user, heading } = setup()
     await heading()
+
+    // Act
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()
+  })
+
+  it('goes to the dashboard even if the entities were already being asked for as the accounts opened', async () => {
+    // Arrange
+    await approveKappa(1000)
+    const { asked, answer } = await holdEntities()
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
+
+    const { user, heading } = setup()
+    await asked
+
+    await vi.advanceTimersByTimeAsync(4000)
+    await heading()
+    answer()
 
     // Act
     await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
