@@ -42,22 +42,25 @@ function matches(line: Transaction, { q = '', accountId, currency, type, from, t
 export const matchingLines = (transactions: Transaction[], filter: LedgerFilter) =>
   transactions.filter((line) => matches(line, filter))
 
+/** What an account's balances are worked back from: what it holds now, and how many lines that counts. */
+export type LedgerAccount = Pick<AccountListing, 'id' | 'balances' | 'transactions'>
+
+/** Whether the account and the ledger are from the same moment: they count the same lines. */
+export const inStep = (transactions: Transaction[], { id, transactions: count }: LedgerAccount) =>
+  ledgerOf(transactions, id).length === count
+
 /**
  * What the account held in a currency after each of its lines, by line id. Worked back from what it holds now, over
  * the whole ledger, latest first: a search or a date range hides lines but never changes what they left. None while
- * the account and the ledger are from different moments, which count different lines: every figure would be wrong.
+ * the account and the ledger are from different moments: every figure would be wrong.
  */
-export function runningBalances(
-  transactions: Transaction[],
-  { id, balances, transactions: count }: Pick<AccountListing, 'id' | 'balances' | 'transactions'>,
-  currency: Currency,
-) {
+export function runningBalances(transactions: Transaction[], account: LedgerAccount, currency: Currency) {
   const after = new Map<string, number>()
-  const held = balances.find((balance) => balance.currency === currency)
-  if (!held || ledgerOf(transactions, id).length !== count) return after
+  const held = account.balances.find((balance) => balance.currency === currency)
+  if (!held || !inStep(transactions, account)) return after
 
   let balance = held.amount
-  for (const line of matchingLines(transactions, { accountId: id, currency })) {
+  for (const line of matchingLines(transactions, { accountId: account.id, currency })) {
     after.set(line.id, balance)
     balance -= line.amount
   }

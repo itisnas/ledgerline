@@ -3,7 +3,7 @@ import { Skeleton } from '@/web/components/skeleton'
 import { times } from '@/web/lib/utils'
 
 /** A field's label and control, then its help if it has any. */
-function FieldSkeleton({ help = false }: { help?: boolean }) {
+export function FieldSkeleton({ help = false }: { help?: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Skeleton className="my-1 h-3 w-20" />

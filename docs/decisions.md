@@ -404,8 +404,8 @@ Decided 21/12/26:
   needs it alone.
 - **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
   Slice 4.5 keeps it, for both ends of a transfer.
-- **What later slices build** shows disabled, saying it is coming soon (#148): Download statement (4.8).
-  Send payment and Convert link to their pages. Filters opens the Transactions page on this account, and Export CSV
+- **What later slices build** shows disabled, saying it is coming soon (#148): a statement's PDF format (4.8, its
+  second part). Send payment and Convert link to their pages. Filters opens the Transactions page on this account, and Export CSV
   saves its lines (slice 4.7).
 - **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
   account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
@@ -1038,6 +1038,31 @@ Decided 26/12/26:
   the skeleton's one-line rows are shorter than the wrapped ones; nothing below them moves in view.
 - **Simulate inbound payment** (Demo controls) shows on an entity with a live account to pay into. The payer's bank
   details are made up from the currency. It skips the client's permissions, as no client is acting, and adds no activity.
+
+## Statements (slice 4.8)
+
+- **The dialog is the AccountStatement board's,** which has more than the spec's month and format: the account, opening on
+  the page's own, and "All 5 currencies in one statement". Unticked, a Currency field appears under it, which the
+  board doesn't draw; an account with one currency has neither.
+- **PDF shows disabled, "PDF statements are coming soon.",** and CSV is chosen, until the second part of the slice prints it.
+- **Months run back from this one to the account's first transaction,** in UK time. Nothing says when an account opened
+  or what it held before its ledger starts. It opens on the last full month, as on the board, or on this month when the
+  account has no other: Vendors' ledger starts in December on the seed's day, so it opens there, not on "November 2026".
+- **This month can be downloaded before it ends:** the list says "(so far)" and the file's name ends in "so-far", so it
+  isn't taken for a whole month.
+- **A month with no transactions still has a statement,** as a bank's does: each currency opens and closes on the same
+  balance. The line under Month says so before the download, and counts the transactions otherwise.
+- **Pending payments aren't in a statement.** They have no line in the ledger until they are sent, so this month closes on
+  Available, not on the Balances table's Total. A transfer still saving isn't in it either.
+- **The CSV has Export CSV's columns with the running balance,** grouped by currency and the oldest line first, between an
+  "Opening balance" and a "Closing balance" row. Those two have no time or amount, so summing Amount gives the month's
+  movement. Times are UTC, as in Export CSV, while the month is the UK's: in summer, a line in the first hour of a month
+  reads as the day before.
+- **The file is `statement-<account>-<month>.csv`,** e.g. `statement-vendors-2026-11.csv`, with the currency after the
+  month when only one of several was asked for.
+- **While the balances and the ledger are from different moments,** Download is disabled and the dialog says it is updating:
+  as with the running balance, every figure would be wrong.
+- **A chosen radio card's description is `neutral`,** not `ink-muted`, which was 4.38:1 on its tint in a dark dialog.
 
 ## Database versions
 

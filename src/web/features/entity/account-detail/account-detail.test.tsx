@@ -12,6 +12,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { watchDownload } from '@/test/watch-download'
 import { EntityAccess } from '@/web/components/access'
 import { Toaster } from '@/web/components/toaster'
 import { AccountDetail } from './account-detail'
@@ -175,13 +176,7 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('exports the account’s own transactions', async () => {
     // Arrange
-    let made: Blob | MediaSource = new Blob()
-    vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => {
-      made = file
-
-      return 'blob:ledger'
-    })
-    const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const saved = watchDownload()
     renderAccount()
     await rowsOf('Transactions in Vendors')
 
@@ -189,10 +184,9 @@ describe('Account detail (canvas AccountDetail)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }))
 
     // Assert
-    expect(save).toHaveBeenCalledOnce()
-    const lines = made instanceof Blob ? (await made.text()).split('\r\n') : []
+    const { rows: lines } = await saved()
     expect(lines).toHaveLength(17)
-    expect(lines.slice(1).every((line) => line.includes(',Vendors,'))).toBe(true)
+    expect(lines?.slice(1).every((line) => line.includes(',Vendors,'))).toBe(true)
   })
 
   it('while the transactions load, their panel is marked busy and the rest of the page shows', async () => {

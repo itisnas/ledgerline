@@ -24,16 +24,25 @@ type RadioCardProps = {
   description: string
   /** Left out, the card is the compact one a list of choices uses (canvas `.rcard`, 13px). */
   icon?: LucideIcon
+  disabled?: boolean
 }
 
 /** One option: the whole card is its label, tinted while chosen (canvas `.rcard`). */
-export function RadioCard({ value, title, description, icon: Icon }: RadioCardProps) {
+export function RadioCard({ value, title, description, icon: Icon, disabled }: RadioCardProps) {
   return (
-    <label className={cn('radio-card', !Icon && 'radio-card-compact')}>
-      <RadioGroupItem value={value} className={DOT} />
+    <label className={cn('group/card radio-card', !Icon && 'radio-card-compact')}>
+      <RadioGroupItem value={value} disabled={disabled} className={DOT} />
       <span className={cn('flex min-w-0 flex-1 flex-col', Icon && 'gap-1')}>
         <span className={Icon ? 'text-card-title font-semibold' : 'text-table font-medium'}>{title}</span>
-        <span className={Icon ? 'text-table text-ink-muted' : 'text-caption text-ink-muted'}>{description}</span>
+        {/* Muted text falls under 4.5:1 on the chosen card's tint in a dark dialog. */}
+        <span
+          className={cn(
+            'text-ink-muted group-has-data-checked/card:text-neutral',
+            Icon ? 'text-table' : 'text-caption',
+          )}
+        >
+          {description}
+        </span>
       </span>
       {Icon && (
         <span aria-hidden="true" className="icon-tile bg-paper text-primary-text">
