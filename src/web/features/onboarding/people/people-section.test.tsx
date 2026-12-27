@@ -116,7 +116,8 @@ describe('People', () => {
     await userEvent.clear(ownership)
     await userEvent.type(ownership, '70')
     await userEvent.click(within(drawer()).getByRole('button', { name: 'Save changes' }))
-    await within(card('Kenji Mori')).findByText('70%')
+    // The page is hidden until the drawer has closed, so this waits for the card.
+    await within(await screen.findByRole('article', { name: 'Kenji Mori' })).findByText('70%')
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))

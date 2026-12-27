@@ -272,8 +272,9 @@ describe('Review workspace', () => {
 
     // Assert
     const legalName = await checkOf('Legal name')
-    expect(await legalName.findByRole('button', { name: 'Verify' })).toBeTruthy()
-    expect(legalName.getByRole('button', { name: 'Verify' }).getAttribute('aria-disabled')).toBeNull()
+    await waitFor(() =>
+      expect(legalName.getByRole('button', { name: 'Verify' }).getAttribute('aria-disabled')).toBeNull(),
+    )
     expect(screen.getByRole('complementary', { name: 'Application' }).textContent).toContain('Nadia Karim (you)')
   })
 })

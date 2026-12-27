@@ -49,6 +49,7 @@ test('on a wide screen the workspace fills the panel edge to edge, as the canvas
   await page.goto(`/compliance/applications/${KAPPA}?section=company`)
 
   // Assert
+  await expect(page.getByRole('region', { name: 'Decision' })).toBeVisible()
   const panel = await boxOf(page.getByRole('main'))
   const start = await boxOf(page.getByRole('complementary', { name: 'Application' }))
   const section = await boxOf(page.getByRole('region', { name: 'Company details' }))
@@ -66,6 +67,7 @@ test('with the sidebar collapsed to the rail, the workspace columns clear the ra
   await page.setViewportSize({ width: 2000, height: 1200 })
   await openConsole(page)
   await page.goto(`/compliance/applications/${KAPPA}?section=company`)
+  await expect(page.getByRole('region', { name: 'Decision' })).toBeVisible()
 
   // Act
   await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()

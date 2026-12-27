@@ -999,6 +999,9 @@ Decided 26/12/26:
   (`MIN_PENDING_MS`) in `src/test/setup.ts`; the panel's own tests keep it. The browser tests run the real thing.
 - **A test that needs a request to fail keeps it failing until it has seen the error,** then puts the server back. The
   ledger page asks again by itself if the failure comes before the page is up, so failing only once was a race.
+- **`API_WAIT=40 pnpm test` finds tests that read a page before its data is in.** Without the 300ms, such a test fails
+  only now and then, as `main` did after #199; with every answer 40ms late, most of them fail every time. Run it when adding or
+  converting page tests.
 - **`renderApp` gives each test its `user` and the app's toasts,** and `tableRows` reads a table by its column headings,
   so moving a column changes no test.
 - **E2E uses every core of CI's machines,** where Playwright's default is half, and CI downloads only the headless

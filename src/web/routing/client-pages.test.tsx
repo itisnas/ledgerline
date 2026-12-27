@@ -109,7 +109,7 @@ describe('as a client', () => {
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Entity type' })).toBeTruthy()
-    expect(await breadcrumb()).toMatch(/^Applications.*Mu Trading.*Entity type$/)
+    await waitFor(async () => expect(await breadcrumb()).toMatch(/^Applications.*Mu Trading.*Entity type$/))
     const nav = await mainNav()
     expect(nav.getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBe('page')
   })

@@ -25,7 +25,7 @@ describe('in the Compliance console', () => {
     expect(screen.getByText('Internal · Ledgerline staff only')).toBeTruthy()
     const nav = await mainNav()
     expect(nav.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
-    expect(nav.getByRole('link', { name: /^Applications/ }).textContent).toBe('Applications2')
+    expect(await nav.findByRole('link', { name: /^Applications\s*2$/ })).toBeTruthy()
     expect(await nav.findByRole('link', { name: /^Sub-account requests\s*3$/ })).toBeTruthy()
     expect(nav.queryByRole('button', { name: /switch entity$/ })).toBeNull()
   })

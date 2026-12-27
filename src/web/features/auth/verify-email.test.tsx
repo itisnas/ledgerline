@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -73,7 +73,9 @@ describe('Verify email', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Resend code' }))
 
     // Assert
-    expect((await screen.findByRole('status')).textContent).toBe('We sent a new code. The old one no longer works.')
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('We sent a new code. The old one no longer works.'),
+    )
   })
 
   it('a failed resend says so', async () => {
