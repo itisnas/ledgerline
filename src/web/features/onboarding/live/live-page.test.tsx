@@ -28,7 +28,14 @@ async function approveKappa(later: number) {
 /** An account row: its name, a UK IBAN of Ledgerline's grouped in fours, and an empty balance. */
 const IBAN_ROW = (name: string) => new RegExp(`^${name}GB\\d{2} LDGR 4012 3456 \\d{4} \\d{2}.*0\\.00 GBP$`)
 
-const heading = () => screen.findByRole('heading', { level: 1, name: 'Kappa Logistics is live' })
+function setup() {
+  const user = userEvent.setup()
+  startApp(`/onboarding/${KAPPA}/live`)
+
+  const heading = () => screen.findByRole('heading', { level: 1, name: 'Kappa Logistics is live' })
+
+  return { user, heading }
+}
 
 describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
   it('says when compliance approved it, and that its accounts are open', async () => {
@@ -36,7 +43,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp(`/onboarding/${KAPPA}/live`)
+    const { heading } = setup()
 
     // Assert
     await heading()
@@ -52,7 +59,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp(`/onboarding/${KAPPA}/live`)
+    setup()
 
     // Assert
     const accounts = within(await screen.findByRole('list', { name: 'Accounts' }))
@@ -70,7 +77,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp(`/onboarding/${KAPPA}/live`)
+    const { heading } = setup()
 
     // Assert
     await heading()
@@ -85,7 +92,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     await approveKappa(5000)
 
     // Act
-    startApp(`/onboarding/${KAPPA}/live`)
+    const { heading } = setup()
 
     // Assert
     await heading()
@@ -98,7 +105,7 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], shouldAdvanceTime: true })
 
     // Act
-    startApp(`/onboarding/${KAPPA}/live`)
+    const { heading } = setup()
     await vi.advanceTimersByTimeAsync(4000)
 
     // Assert
@@ -109,11 +116,11 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
   it('goes to the entity’s dashboard', async () => {
     // Arrange
     await approveKappa(5000)
-    startApp(`/onboarding/${KAPPA}/live`)
+    const { user, heading } = setup()
     await heading()
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+    await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()

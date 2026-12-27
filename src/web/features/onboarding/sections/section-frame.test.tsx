@@ -1,6 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
@@ -15,20 +14,21 @@ startMockServer()
 /** An address that opens nobody's drawer. */
 const NOBODY_OPEN = { openPerson: undefined, onOpenPerson: () => undefined }
 
-/** One of Kappa Logistics' sections: it is in review, so it can only be looked at. */
-async function openKappas(step: string, title: string) {
-  await signInAs(DEMO_EMAIL.andrew)
-  const application = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
-  const view = renderApp(<SectionPage application={application} step={step} {...NOBODY_OPEN} />)
+beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+/** One section of an application: Kappa Logistics', which is in review, unless another is named. */
+async function setup(step: string, title: string, id = KAPPA) {
+  const application = await apiClient.get(endpoints.application, undefined, { id })
+  const { user, container } = renderApp(<SectionPage application={application} step={step} {...NOBODY_OPEN} />)
   await screen.findByRole('heading', { level: 1, name: title })
 
-  return view
+  return { user, container }
 }
 
 describe('A section of an application with compliance', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = await openKappas('company-details', 'Company details')
+    const { container } = await setup('company-details', 'Company details')
 
     // Assert
     await expectNoAxeViolations(container)
@@ -36,8 +36,7 @@ describe('A section of an application with compliance', () => {
 
   it('shows its answers, but typing changes none of them', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openKappas('company-details', 'Company details')
+    const { user } = await setup('company-details', 'Company details')
     const tradingName = screen.getByRole('textbox', { name: 'Trading name' })
 
     // Act
@@ -52,8 +51,7 @@ describe('A section of an application with compliance', () => {
 
   it('opens no picker to change the country', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openKappas('company-details', 'Company details')
+    const { user } = await setup('company-details', 'Company details')
 
     // Act
     await user.click(screen.getByRole('combobox', { name: 'Country of incorporation' }))
@@ -64,7 +62,7 @@ describe('A section of an application with compliance', () => {
 
   it('keeps its choices, but none can be picked', async () => {
     // Act
-    await openKappas('business-profile', 'Business profile')
+    await setup('business-profile', 'Business profile')
 
     // Assert
     const volume = screen.getByRole('radiogroup', { name: 'Expected monthly volume, in GBP' })
@@ -74,7 +72,7 @@ describe('A section of an application with compliance', () => {
 
   it('has nothing to save, and says why', async () => {
     // Act
-    await openKappas('people', 'People')
+    await setup('people', 'People')
 
     // Assert
     const actions = within(screen.getByRole('region', { name: 'Page actions' }))
@@ -85,8 +83,7 @@ describe('A section of an application with compliance', () => {
 
   it('adds nobody: Add person opens nothing', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openKappas('people', 'People')
+    const { user } = await setup('people', 'People')
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Add person' }))
@@ -98,14 +95,10 @@ describe('A section of an application with compliance', () => {
 
 describe('A section of a rejected application', () => {
   it('says it is read only because the application was rejected', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-    const application = await apiClient.get(endpoints.application, undefined, { id: NU })
-
     // Act
-    renderApp(<SectionPage application={application} step="people" {...NOBODY_OPEN} />)
+    await setup('people', 'People', NU)
 
     // Assert
-    expect(await screen.findByText(/Read only: this application was rejected\./)).toBeDefined()
+    expect(screen.getByText(/Read only: this application was rejected\./)).toBeDefined()
   })
 })
