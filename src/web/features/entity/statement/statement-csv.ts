@@ -1,4 +1,3 @@
-import type { Currency } from '@/contract'
 import type { CurrencyStatement } from '@/domain/banking/statements'
 import { csvOf } from '@/web/lib/csv'
 import { BALANCE_HEADER, balanceCells, lineCells } from '../transactions/ledger-rows'
@@ -12,14 +11,4 @@ export function statementCsv(statement: CurrencyStatement[], account: string) {
   ])
 
   return csvOf([BALANCE_HEADER, ...rows])
-}
-
-type FileParts = { account: string; month: string; currency?: Currency; soFar: boolean }
-
-/** The file's name, e.g. "statement-vendors-2026-11.csv"; a part of a month, or of an account, says so. */
-export function statementFileName({ account, month, currency, soFar }: FileParts) {
-  const name = account.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, '-')
-  const parts = ['statement', name, month, currency?.toLowerCase(), soFar && 'so-far']
-
-  return `${parts.filter(Boolean).join('-')}.csv`
 }

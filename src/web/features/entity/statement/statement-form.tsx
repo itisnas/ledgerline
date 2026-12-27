@@ -12,8 +12,10 @@ import { downloadCsv } from '@/web/lib/csv'
 import { formatMonth, maskedIban, plural } from '@/web/lib/format'
 import { accountOf, transactionsQuery } from '../api'
 import { CurrencyField } from '../transfer/transfer-fields'
-import { statementCsv, statementFileName } from './statement-csv'
-import { AllCurrenciesField, ChoiceField, FormatChoice } from './statement-fields'
+import { statementCsv } from './statement-csv'
+import { AllCurrenciesField, ChoiceField, FormatField, type StatementFormat } from './statement-fields'
+import { statementName } from './statement-name'
+import type { StatementPaperProps } from './statement-paper'
 
 const accountItem = ({ id, name, iban }: AccountListing) => ({
   value: id,
@@ -34,20 +36,32 @@ function contentsOf(statement: CurrencyStatement[] | undefined) {
   return `${plural(lines, 'transaction')}.`
 }
 
-type Answers = { accountId: string; month: string; allCurrencies: boolean; currency: Currency }
+const isThisMonth = (month: string) => month === ukMonth(new Date())
+
+const monthLabel = (month: string) => (isThisMonth(month) ? `${formatMonth(month)} (so far)` : formatMonth(month))
+
+type Answers = {
+  accountId: string
+  month: string
+  format: StatementFormat
+  allCurrencies: boolean
+  currency: Currency
+}
 
 type StatementFormProps = {
   entityId: string
   /** The account the dialog was opened on. */
   accountId: string
+  /** Prints the statement, under the name its PDF takes. */
+  onPrint: (paper: StatementPaperProps, name: string) => void
   onSaved: () => void
 }
 
-export function StatementForm({ entityId, accountId: openedOn, onSaved }: StatementFormProps) {
+export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved }: StatementFormProps) {
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
   const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
 
-  const savedRef = useRef(false)
+  const submittedRef = useRef(false)
 
   const monthsOf = (accountId: string) => statementMonths(transactions, accountId, new Date())
 
@@ -64,6 +78,7 @@ export function StatementForm({ entityId, accountId: openedOn, onSaved }: Statem
   const defaultValues: Answers = {
     accountId: openedOn,
     month: usualMonth(openedOn),
+    format: 'pdf',
     allCurrencies: true,
     currency: accountOf(accounts, openedOn).currency,
   }
@@ -72,18 +87,24 @@ export function StatementForm({ entityId, accountId: openedOn, onSaved }: Statem
     defaultValues,
     onSubmit: ({ value }) => {
       const statement = statementFor(value)
-      // The dialog takes a moment to fade out, when a second click would save the file again.
-      if (!statement || savedRef.current) return
+      // The dialog takes a moment to fade out, when a second click would save or print it again.
+      if (!statement || submittedRef.current) return
 
-      const { name } = accountOf(accounts, value.accountId)
-      const file = statementFileName({
-        account: name,
+      const account = accountOf(accounts, value.accountId)
+      const name = statementName({
+        account: account.name,
         month: value.month,
         currency: value.allCurrencies ? undefined : value.currency,
-        soFar: value.month === ukMonth(new Date()),
+        soFar: isThisMonth(value.month),
       })
-      savedRef.current = true
-      downloadCsv(file, statementCsv(statement, name))
+      submittedRef.current = true
+      if (value.format === 'pdf') {
+        const issuedAt = new Date().toISOString()
+
+        return onPrint({ account, month: monthLabel(value.month), issuedAt, statement }, name)
+      }
+
+      downloadCsv(`${name}.csv`, statementCsv(statement, account.name))
       onSaved()
     },
   })
@@ -91,7 +112,6 @@ export function StatementForm({ entityId, accountId: openedOn, onSaved }: Statem
   const answers = useStore(form.store, (state) => state.values)
   const account = accountOf(accounts, answers.accountId)
   const held = account.balances.map((balance) => balance.currency)
-  const [thisMonth, ...earlierMonths] = monthsOf(account.id)
   const statement = statementFor(answers)
 
   /** What the new account doesn't have is dropped: a month before its first transaction, a currency it doesn't hold. */
@@ -114,15 +134,12 @@ export function StatementForm({ entityId, accountId: openedOn, onSaved }: Statem
           {() => (
             <ChoiceField
               label="Month"
-              items={[
-                { value: thisMonth, label: `${formatMonth(thisMonth)} (so far)` },
-                ...earlierMonths.map((month) => ({ value: month, label: formatMonth(month) })),
-              ]}
+              items={monthsOf(account.id).map((month) => ({ value: month, label: monthLabel(month) }))}
               help={contentsOf(statement)}
             />
           )}
         </form.AppField>
-        <FormatChoice />
+        <form.AppField name="format">{() => <FormatField />}</form.AppField>
         {held.length > 1 && (
           <form.AppField name="allCurrencies">{() => <AllCurrenciesField count={held.length} />}</form.AppField>
         )}

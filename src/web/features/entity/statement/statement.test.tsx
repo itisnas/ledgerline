@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -62,10 +62,27 @@ const chosen = (dialog: Dialog, field: string) => dialog.getByRole('combobox', {
 
 const download = (dialog: Dialog) => userEvent.click(dialog.getByRole('button', { name: 'Download' }))
 
+async function downloadCsv(dialog: Dialog) {
+  await userEvent.click(dialog.getByRole('radio', { name: /^CSV/ }))
+  await download(dialog)
+}
+
+/** Stands in for the browser's print dialog, which jsdom lacks; the test says when it closes. */
+function watchPrint() {
+  const opened = vi.spyOn(window, 'print').mockImplementation(() => {})
+  const close = () => act(() => window.dispatchEvent(new Event('afterprint')))
+  onTestFinished(() => {
+    close()
+    opened.mockRestore()
+  })
+
+  return { opened, close }
+}
+
 const HEADER = 'Date and time,Description,Type,Account,Reference,Amount,Currency,Running balance'
 
 describe('Download statement (canvas AccountStatement)', () => {
-  it('opens on the account and its last full month, as a CSV of every currency', async () => {
+  it('opens on the account and its last full month, as a PDF of every currency', async () => {
     // Arrange
     renderHeader(ACME, CONTRACTORS)
 
@@ -75,21 +92,64 @@ describe('Download statement (canvas AccountStatement)', () => {
     // Assert
     expect(chosen(dialog, 'Account')).toContain('Contractors · GB30 LDGR…7891 34')
     expect(chosen(dialog, 'Month')).toContain('November 2026')
-    expect(dialog.getByRole('radio', { name: /^CSV/, checked: true })).toBeDefined()
+    expect(dialog.getByRole('radio', { name: /^PDF/, checked: true })).toBeDefined()
     expect(dialog.getByRole('checkbox', { name: 'All 6 currencies in one statement', checked: true })).toBeDefined()
     await expectNoAxeViolations(screen.getByRole('dialog'))
   })
 
-  it('shows PDF as coming soon', async () => {
+  it('prints the month as a PDF: each currency’s lines between its opening and closing balances', async () => {
     // Arrange
-    renderHeader()
-
-    // Act
+    const print = watchPrint()
+    renderHeader(ACME, CONTRACTORS)
     const dialog = await openStatement()
 
+    // Act
+    await download(dialog)
+
     // Assert
-    const pdf = dialog.getByRole('radio', { name: /PDF statements are coming soon\.$/ })
-    expect(pdf.getAttribute('aria-disabled')).toBe('true')
+    await waitFor(() => expect(print.opened).toHaveBeenCalledOnce())
+    const paper = screen.getByRole('article', { name: 'Statement' })
+    expect(within(paper).getByText('November 2026')).toBeDefined()
+    expect(within(paper).getByText('ACME CORP LTD')).toBeDefined()
+    expect(within(paper).getAllByRole('table')).toHaveLength(6)
+    const pounds = within(within(paper).getByRole('table', { name: 'GBP · Pound sterling' }))
+    expect(pounds.getAllByRole('row').map((row) => row.textContent)).toEqual([
+      'DateDescriptionReferenceAmountBalance',
+      'Opening balance595,832.75',
+      '30/11/26Fernhill Design StudioFDS-1098−3,900.00591,932.75',
+      'Closing balance591,932.75',
+    ])
+    await expectNoAxeViolations(paper)
+  })
+
+  it('names the PDF after the statement, and puts the page back once it’s printed', async () => {
+    // Arrange
+    document.title = 'Contractors · Ledgerline'
+    const print = watchPrint()
+    renderHeader(ACME, CONTRACTORS)
+    await download(await openStatement())
+    await waitFor(() => expect(document.title).toBe('statement-contractors-2026-11'))
+
+    // Act
+    print.close()
+
+    // Assert
+    expect(document.title).toBe('Contractors · Ledgerline')
+    expect(screen.queryByRole('article')).toBeNull()
+  })
+
+  it('prints this month so far as such', async () => {
+    // Arrange
+    const print = watchPrint()
+    renderHeader()
+    const dialog = await openStatement()
+
+    // Act
+    await download(dialog)
+
+    // Assert
+    await waitFor(() => expect(print.opened).toHaveBeenCalledOnce())
+    expect(within(screen.getByRole('article')).getByText('December 2026 (so far)')).toBeDefined()
   })
 
   it('saves the month as a CSV: each currency’s lines between its opening and closing balances', async () => {
@@ -99,7 +159,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     const dialog = await openStatement()
 
     // Act
-    await download(dialog)
+    await downloadCsv(dialog)
 
     // Assert
     const { name, rows } = await saved()
@@ -133,7 +193,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     await choose(dialog, 'Month', 'December 2026 (so far)')
 
     // Act
-    await download(dialog)
+    await downloadCsv(dialog)
 
     // Assert
     const { name, rows } = await saved()
@@ -150,7 +210,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     await choose(dialog, 'Currency', /^USD/)
 
     // Act
-    await download(dialog)
+    await downloadCsv(dialog)
 
     // Assert
     const { name, rows } = await saved()
@@ -221,7 +281,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     expect(dialog.getByRole('combobox', { name: 'Month', description: onlyBalances })).toBeDefined()
 
     // Act
-    await download(dialog)
+    await downloadCsv(dialog)
 
     // Assert
     const { rows } = await saved()

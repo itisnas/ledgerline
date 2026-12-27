@@ -12,6 +12,7 @@
 @import './styles/accounts.css';
 @import './styles/onboarding.css';
 @import './styles/compliance.css';
+@import './styles/print.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 /* hover also matches [data-demo-hover], so /design-system can show hover states side by side. */

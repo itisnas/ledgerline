@@ -1,5 +1,7 @@
 /* ---------- Colour tokens (canvas, see docs/decisions.md) ---------- */
-:root {
+/* White paper keeps the light theme's colours in both (spec: invoice, statement and confirmation previews). */
+:root,
+.white-paper {
   --paper: #faf9f6;
   --surface: #ffffff;
   --surface-raised: #ffffff;

@@ -40,6 +40,7 @@ test('a double click on Download saves one file: the dialog takes a moment to fa
   page.on('download', (download) => files.push(download.suggestedFilename()))
   await page.goto(`/entities/${ACME}/accounts/${CONTRACTORS}`)
   await openStatement(page)
+  await statementDialog(page).getByRole('radio', { name: /^CSV/ }).click()
 
   // Act
   await statementDialog(page).getByRole('button', { name: 'Download' }).dblclick()

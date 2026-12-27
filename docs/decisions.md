@@ -404,8 +404,7 @@ Decided 21/12/26:
   needs it alone.
 - **Transfer is gated like a payment** (`MAKE_PAYMENTS`): the spec's roles table has no row for internal transfers.
   Slice 4.5 keeps it, for both ends of a transfer.
-- **What later slices build** shows disabled, saying it is coming soon (#148): a statement's PDF format (4.8, its
-  second part). Send payment and Convert link to their pages. Filters opens the Transactions page on this account, and Export CSV
+- **Send payment and Convert link to their pages.** Filters opens the Transactions page on this account, and Export CSV
   saves its lines (slice 4.7).
 - **Convert opens New trade, not yet "with this account".** New trade is still a placeholder (slice 7.4), so it takes no
   account yet. Convert is gated like the dashboard's New trade, on booking trades; the spec lets Reviewers ask for a
@@ -1044,7 +1043,15 @@ Decided 26/12/26:
 - **The dialog is the AccountStatement board's,** which has more than the spec's month and format: the account, opening on
   the page's own, and "All 5 currencies in one statement". Unticked, a Currency field appears under it, which the
   board doesn't draw; an account with one currency has neither.
-- **PDF shows disabled, "PDF statements are coming soon.",** and CSV is chosen, until the second part of the slice prints it.
+- **PDF is chosen first, as on the board,** and prints the statement through the browser's print dialog, where "Save as
+  PDF" is one of the printers. The app draws no PDF itself.
+- **No board draws the printed statement,** so it follows NewInvoice's A4 page: the logo and "Statement" at the top, the
+  account's holder and bank details, a table for each currency between its opening and closing balances, and the bank's
+  address at the foot. It also has the day it was issued, and the app's "All data is fictional." line. It has the CSV's lines without their type, status and time.
+- **White paper keeps the light theme's colours in both themes** (`.white-paper`), and the sheet's margins are white in dark
+  too, when the browser prints backgrounds.
+- **The tab takes the statement's name while it prints,** e.g. `statement-vendors-2026-11`, as browsers name a saved PDF after
+  it. The dialog closes first, and the page comes back when the print dialog does.
 - **Months run back from this one to the account's first transaction,** in UK time. Nothing says when an account opened
   or what it held before its ledger starts. It opens on the last full month, as on the board, or on this month when the
   account has no other: Vendors' ledger starts in December on the seed's day, so it opens there, not on "November 2026".
@@ -1058,7 +1065,7 @@ Decided 26/12/26:
   "Opening balance" and a "Closing balance" row. Those two have no time or amount, so summing Amount gives the month's
   movement. Times are UTC, as in Export CSV, while the month is the UK's: in summer, a line in the first hour of a month
   reads as the day before.
-- **The file is `statement-<account>-<month>.csv`,** e.g. `statement-vendors-2026-11.csv`, with the currency after the
+- **The CSV file is `statement-<account>-<month>.csv`,** e.g. `statement-vendors-2026-11.csv`, with the currency after the
   month when only one of several was asked for.
 - **While the balances and the ledger are from different moments,** Download is disabled and the dialog says it is updating:
   as with the running balance, every figure would be wrong.
