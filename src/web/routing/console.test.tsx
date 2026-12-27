@@ -26,7 +26,7 @@ describe('in the Compliance console', () => {
     const nav = await mainNav()
     expect(nav.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
     expect(nav.getByRole('link', { name: /^Applications/ }).textContent).toBe('Applications2')
-    expect(nav.getByRole('link', { name: /^Sub-account requests/ }).textContent).toBe('Sub-account requests3')
+    expect(await nav.findByRole('link', { name: /^Sub-account requests\s*3$/ })).toBeTruthy()
     expect(nav.queryByRole('button', { name: /switch entity$/ })).toBeNull()
   })
 
@@ -141,6 +141,16 @@ describe('in the Compliance console', () => {
     expect(await decided.findByRole('row', { name: /Nu Ventures/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: /Decided/ }).getAttribute('aria-selected')).toBe('true')
     expect(screen.getByText('3 applications')).toBeTruthy()
+  })
+
+  it('opens the requests on the tab its address holds, as after a reload', async () => {
+    // Act
+    startApp('/compliance/requests?tab=virtual-ibans')
+
+    // Assert
+    const requests = within(await screen.findByRole('table', { name: 'Virtual IBANs' }))
+    expect(await requests.findByRole('row', { name: /Treasury/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Virtual IBANs/ }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('opens the audit log on the view its address holds, and drops what it can’t read', async () => {

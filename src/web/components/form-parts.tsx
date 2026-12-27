@@ -30,10 +30,12 @@ type FormTextareaFieldProps = {
   needed?: 'required' | 'optional'
   help?: string
   className?: string
+  /** Takes the focus as it appears, where a button has just asked for it. */
+  autoFocus?: boolean
 }
 
 /** A few lines of free text bound to its form field, with its help and the error zod found in it. */
-export function FormTextareaField({ label, needed, help, className }: FormTextareaFieldProps) {
+export function FormTextareaField({ label, needed, help, className, autoFocus }: FormTextareaFieldProps) {
   const { value, onChange, error } = useBoundField<string>()
   const id = useId()
 
@@ -49,6 +51,7 @@ export function FormTextareaField({ label, needed, help, className }: FormTextar
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, help, error)}
         className={className}
+        autoFocus={autoFocus}
       />
       {help && <FieldDescription id={`${id}-help`}>{help}</FieldDescription>}
       <FieldError id={`${id}-error`}>{error}</FieldError>

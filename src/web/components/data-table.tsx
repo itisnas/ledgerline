@@ -151,7 +151,7 @@ export function DataTable<Row extends object>({
               {columns.map((column) => (
                 <TableCell
                   key={column.id}
-                  // The flexible column may wrap onto two lines; the fixed ones stay one line high.
+                  // The flexible column may wrap onto two lines; a fixed one stays one line high unless its cell wraps and pads.
                   className={cn(
                     'h-9 overflow-hidden px-2.5 py-0 first:ps-2.5',
                     !column.width && 'py-2',

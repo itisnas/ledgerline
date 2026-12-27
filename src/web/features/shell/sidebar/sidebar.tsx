@@ -1,4 +1,4 @@
-import { useUnassigned } from '@/web/features/compliance'
+import { useRequestsInReview, useUnassigned } from '@/web/features/compliance'
 import { cn } from '@/web/lib/utils'
 import { useApprovals } from '../approvals'
 import { useConnection, type ConnectionStatus } from '../connection-status'
@@ -40,8 +40,9 @@ function HealthLine({ rail }: { rail: boolean }) {
 function useItems(inConsole: boolean, entityId: string | undefined, preview?: boolean) {
   const approvals = useApprovals(entityId)
   const unassigned = useUnassigned()
+  const requests = useRequestsInReview()
 
-  if (inConsole) return consoleItems(unassigned)
+  if (inConsole) return consoleItems(unassigned, requests)
   if (entityId) return entityItems(entityId, approvals, preview)
 
   return GLOBAL_ITEMS

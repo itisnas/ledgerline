@@ -124,6 +124,29 @@ for (const width of WIDTHS) {
         ])
       })
 
+      test('the requests show what a reviewer decides on, whole', async ({ page }) => {
+        // Arrange
+        await openConsole(page)
+
+        // Act
+        await page.goto('/compliance/requests?tab=virtual-ibans')
+
+        // Assert
+        const table = page.getByRole('table', { name: 'Virtual IBANs' })
+        await expectColumns(table, [
+          'Parent entity',
+          'Requested name',
+          'Purpose',
+          'Currency',
+          'Status',
+          'Actions',
+          ...shownFrom(width, 1280, ['Requested']),
+          ...shownFrom(width, 1440, ['Requester']),
+        ])
+        await expectFits(table.getByRole('cell', { name: 'Treasury and reserves' }))
+        await expectFits(table.getByRole('cell', { name: 'Approve Treasury' }))
+      })
+
       test('the audit log shows its columns whole', async ({ page }) => {
         // Arrange
         await openConsole(page)
