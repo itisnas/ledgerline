@@ -20,8 +20,14 @@ const BANK_AND_CREATED_HIDDEN = '@max-[880px]:hidden'
 
 const NONE = <span className="text-ink-muted">—</span>
 
+type TwoLinesProps = {
+  below: ReactNode
+  className?: string
+  children: ReactNode
+}
+
 /** A cell's two lines, the second muted (canvas `.two`). */
-function TwoLines({ below, className, children }: { below: ReactNode; className?: string; children: ReactNode }) {
+function TwoLines({ below, className, children }: TwoLinesProps) {
   return (
     <span className={cn('flex flex-col leading-4', className)}>
       {children}
