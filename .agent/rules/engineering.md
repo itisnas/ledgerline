@@ -41,7 +41,8 @@ Mandatory for any behaviour change.
   with a check instead. `as const` is fine.
 - Anything shared across components (API contracts, schemas, constants) has one source of
   truth, never hand-copied.
-- Every query and mutation key comes from `queryKeys` (`src/web/api/query-keys.ts`), never written where it's used.
+- Every query key comes from `queryKeys` and every mutation key from `mutationKeys` (`src/web/api/query-keys.ts`), never written where
+  it's used.
 - Prefer the standard library and platform features to new dependencies.
 - **Done** = the full test suite and static checks pass, run once (no watch mode).
 

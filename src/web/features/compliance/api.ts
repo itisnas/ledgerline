@@ -1,7 +1,7 @@
 import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
-import { queryKeys } from '@/web/api/query-keys'
+import { mutationKeys, queryKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
 import {
   endpoints,
@@ -92,7 +92,7 @@ export function caseQuery(id: string) {
 export function useCheckFields(id: string) {
   const queryClient = useQueryClient()
   const { queryKey } = caseQuery(id)
-  const mutationKey = queryKeys.compliance.checks(id)
+  const mutationKey = mutationKeys.caseChecks(id)
 
   return useMutation({
     mutationKey,
@@ -119,7 +119,7 @@ export function useCheckFields(id: string) {
 }
 
 /** Whether any of the case's checks are still on their way to the server, though already shown. */
-export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: queryKeys.compliance.checks(id) }) > 0
+export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: mutationKeys.caseChecks(id) }) > 0
 
 /** Take the case: In review, yours. */
 export function useClaim(item: QueueItem) {
@@ -145,7 +145,7 @@ export function useAssign(item: QueueItem) {
 }
 
 /** Whether a request's decision is on its way, from its row or its card, so nothing else can decide it meanwhile. */
-export const useDeciding = (id: string) => useIsMutating({ mutationKey: queryKeys.compliance.decision(id) }) > 0
+export const useDeciding = (id: string) => useIsMutating({ mutationKey: mutationKeys.requestDecision(id) }) > 0
 
 /** The server's answer is the request as decided: shown at once, so its buttons and card go before the list is fetched. */
 function useRequestAnswer() {
@@ -163,7 +163,7 @@ export function useApproveRequest({ id, kind, name }: QueuedRequest) {
   const refreshConsole = useRefreshConsole()
 
   return useMutation({
-    mutationKey: queryKeys.compliance.decision(id),
+    mutationKey: mutationKeys.requestDecision(id),
     mutationFn: () => apiClient.send(endpoints.approveRequest, undefined, { params: { id } }),
     meta: toastOnFailure(`We couldn’t approve ${name}. Try again.`),
     onSuccess: (decided) => {
@@ -180,7 +180,7 @@ export function useRejectRequest({ id, kind, name }: QueuedRequest) {
   const refreshConsole = useRefreshConsole()
 
   return useMutation({
-    mutationKey: queryKeys.compliance.decision(id),
+    mutationKey: mutationKeys.requestDecision(id),
     mutationFn: (rejection: RejectQueuedRequest) =>
       apiClient.send(endpoints.rejectRequest, rejection, { params: { id } }),
     meta: toastOnFailure(`We couldn’t reject ${name}. Try again.`),
