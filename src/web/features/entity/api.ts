@@ -9,42 +9,42 @@ import { queryKeys } from '@/web/api/query-keys'
 /** An entity in onboarding's sample data: critical, so awaited by its pages' loader. */
 export function previewQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.preview(id),
+    queryKey: queryKeys.entity(id).preview,
     queryFn: () => apiClient.get(endpoints.entityPreview, undefined, { id }),
   })
 }
 
 export function paymentsQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.payments(id),
+    queryKey: queryKeys.entity(id).payments,
     queryFn: () => apiClient.get(endpoints.entityPayments, undefined, { id }),
   })
 }
 
 export function tradesQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.trades(id),
+    queryKey: queryKeys.entity(id).trades,
     queryFn: () => apiClient.get(endpoints.entityTrades, undefined, { id }),
   })
 }
 
 export function subAccountsQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.subAccounts(id),
+    queryKey: queryKeys.entity(id).subAccounts,
     queryFn: () => apiClient.get(endpoints.entitySubAccounts, undefined, { id }),
   })
 }
 
 export function transactionsQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.transactions(id),
+    queryKey: queryKeys.entity(id).transactions,
     queryFn: () => apiClient.get(endpoints.entityTransactions, undefined, { id }),
   })
 }
 
 export function ibanRequestsQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.ibanRequests(id),
+    queryKey: queryKeys.entity(id).ibanRequests,
     queryFn: () => apiClient.get(endpoints.virtualIbanRequests, undefined, { id }),
   })
 }
@@ -86,8 +86,8 @@ export function useRequestIban(id: string) {
       retryKey.forget()
 
       return Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.entities.ibanRequests(id) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.entities.summary(id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entity(id).ibanRequests }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entity(id).summary }),
       ])
     },
   })
@@ -116,7 +116,7 @@ export function useRequestSubAccount() {
 
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.entities.subAccountRequests }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.entities.summary(parentId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entity(parentId).summary }),
       ])
     },
   })

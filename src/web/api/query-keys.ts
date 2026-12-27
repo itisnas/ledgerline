@@ -1,51 +1,67 @@
+// What several keys start with.
+const demo = ['__demo']
+const auth = ['auth']
+const entities = ['entities']
+const applications = ['applications']
+const compliance = ['compliance']
+
+function entity(id: string) {
+  const all = [...entities, id]
+
+  return {
+    summary: [...all, 'summary'],
+    preview: [...all, 'preview'],
+    accounts: [...all, 'accounts'],
+    payments: [...all, 'payments'],
+    trades: [...all, 'trades'],
+    subAccounts: [...all, 'sub-accounts'],
+    ibanRequests: [...all, 'iban-requests'],
+    transactions: [...all, 'transactions'],
+  }
+}
+
 /**
- * Every query and mutation key, in one place, so what a refetch reaches can be read off here: a key takes in those that
- * start with it. A mutation has a key only where something watches for it.
+ * Every query key, in one place, so what a refetch reaches can be read off here: refetching a key reaches every key that
+ * starts with it.
  */
 export const queryKeys = {
   me: ['me'],
   health: ['health'],
   demo: {
-    health: ['__demo', 'health'],
-    settings: ['__demo', 'settings'],
+    health: [...demo, 'health'],
+    settings: [...demo, 'settings'],
   },
   /** Every sign-in step's key starts with `auth`, so starting a session can keep them. */
   auth: {
-    all: ['auth'],
-    mfa: ['auth', 'mfa'],
-    verifyEmail: ['auth', 'verify-email'],
+    all: auth,
+    mfa: [...auth, 'mfa'],
+    verifyEmail: [...auth, 'verify-email'],
   },
   activity: ['activity'],
   entities: {
-    all: ['entities'],
+    all: entities,
     /** Across every entity. Under `all`, as an approved request becomes one of them. */
-    subAccountRequests: ['entities', 'sub-account-requests'],
-    summary: (id: string) => ['entities', id, 'summary'],
-    preview: (id: string) => ['entities', id, 'preview'],
-    accounts: (id: string) => ['entities', id, 'accounts'],
-    payments: (id: string) => ['entities', id, 'payments'],
-    trades: (id: string) => ['entities', id, 'trades'],
-    subAccounts: (id: string) => ['entities', id, 'sub-accounts'],
-    ibanRequests: (id: string) => ['entities', id, 'iban-requests'],
-    transactions: (id: string) => ['entities', id, 'transactions'],
+    subAccountRequests: [...entities, 'sub-account-requests'],
   },
+  entity,
   applications: {
-    all: ['applications'],
-    one: (id: string) => ['applications', id],
+    all: applications,
+    one: (id: string) => [...applications, id],
   },
-  /** Mutations: the changes to an application's people. */
-  peopleChanges: (applicationId: string) => ['people', applicationId],
   companiesHouse: (q: string) => ['companies-house', q.toLowerCase()],
   compliance: {
-    all: ['compliance'],
-    queue: ['compliance', 'queue'],
-    requests: ['compliance', 'requests'],
-    reviewers: ['compliance', 'reviewers'],
-    audit: ['compliance', 'audit'],
-    case: (id: string) => ['compliance', 'case', id],
-    /** Mutations: a case's checks being saved. */
-    checks: (id: string) => ['compliance', 'case', id, 'checks'],
-    /** Mutations: a request being approved or rejected. */
-    decision: (id: string) => ['compliance', 'requests', id, 'decision'],
+    all: compliance,
+    queue: [...compliance, 'queue'],
+    requests: [...compliance, 'requests'],
+    reviewers: [...compliance, 'reviewers'],
+    audit: [...compliance, 'audit'],
+    case: (id: string) => [...compliance, 'case', id],
   },
+}
+
+/** The changes a page watches, to know one is still being saved. A refetch never reaches these. */
+export const mutationKeys = {
+  peopleChanges: (applicationId: string) => ['people', applicationId],
+  caseChecks: (id: string) => ['case-checks', id],
+  requestDecision: (id: string) => ['request-decision', id],
 }

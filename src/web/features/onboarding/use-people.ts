@@ -1,7 +1,7 @@
 import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { endpoints, type Application, type ApplicationPerson } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { queryKeys } from '@/web/api/query-keys'
+import { mutationKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
 import { useStoreSavedApplication } from './api'
 import type { SectionSave } from './sections/use-section-save'
@@ -11,7 +11,7 @@ export function usePeopleChange<Input>(appId: string, send: (input: Input) => Pr
   const storeSaved = useStoreSavedApplication()
 
   return useMutation({
-    mutationKey: queryKeys.peopleChanges(appId),
+    mutationKey: mutationKeys.peopleChanges(appId),
     mutationFn: send,
     onSuccess: storeSaved,
   })
@@ -37,7 +37,7 @@ export function useSendIdCheck(appId: string, person: ApplicationPerson) {
  * left unsaved; "Saving…" shows while one is on its way.
  */
 export function usePeopleSave(application: Application): SectionSave {
-  const saving = useIsMutating({ mutationKey: queryKeys.peopleChanges(application.id) }) > 0
+  const saving = useIsMutating({ mutationKey: mutationKeys.peopleChanges(application.id) }) > 0
 
   return { saved: application, unsaved: 0, saving, failed: false, flush: () => Promise.resolve(application) }
 }

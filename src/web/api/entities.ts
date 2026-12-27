@@ -65,14 +65,14 @@ export function subAccountRequestsQuery() {
  */
 export function summaryQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.summary(id),
+    queryKey: queryKeys.entity(id).summary,
     queryFn: () => apiClient.get(endpoints.entitySummary, undefined, { id }),
   })
 }
 
 export function entityAccountsQuery(id: string) {
   return queryOptions({
-    queryKey: queryKeys.entities.accounts(id),
+    queryKey: queryKeys.entity(id).accounts,
     queryFn: () => apiClient.get(endpoints.entityAccounts, undefined, { id }),
   })
 }
