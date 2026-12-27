@@ -83,9 +83,9 @@ describe('Compliance queue', () => {
     // Act
     const { names } = setup()
 
-    // Assert
-    const tabs = await screen.findAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
+    // Assert: the rows first, as the tabs are there, without counts, while the queue loads.
+    expect(await names()).toEqual(['Kappa Logistics', 'Rho Analytics'])
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Unassigned2',
       'My reviews1',
       'All in review2',
@@ -93,7 +93,6 @@ describe('Compliance queue', () => {
       'Decided15',
     ])
     expect(screen.getByRole('tab', { name: /All in review/ }).getAttribute('aria-selected')).toBe('true')
-    expect(await names()).toEqual(['Kappa Logistics', 'Rho Analytics'])
     expect(screen.getByRole('columnheader', { name: /Time in queue/ }).getAttribute('aria-sort')).toBe('descending')
   })
 
@@ -189,9 +188,9 @@ describe('Compliance queue', () => {
     // Act
     const { names } = setup({ q: 'sigma' })
 
-    // Assert
-    expect((await screen.findByRole('tab', { name: /Unassigned/ })).getAttribute('aria-selected')).toBe('true')
+    // Assert: the row first, as the tab is chosen only once the queue is in.
     expect(await names()).toEqual(['Sigma Remit'])
+    expect(screen.getByRole('tab', { name: /Unassigned/ }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('says so when nothing matches', async () => {

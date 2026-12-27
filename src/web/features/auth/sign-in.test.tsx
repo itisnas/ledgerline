@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -97,7 +97,7 @@ describe('Sign in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
     // Assert
-    expect((await screen.findByRole('alert')).textContent).toBe('That email and password don’t match.')
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('That email and password don’t match.'))
     expect(email()).toHaveProperty('value', 'andrew@acmecorp.co.uk')
     expect(password()).toHaveProperty('value', 'wrong')
     expect(screen.getByRole('button', { name: 'Sign in' })).toHaveProperty('disabled', false)

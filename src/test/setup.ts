@@ -4,8 +4,12 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { SEED_TODAY } from '@/server/seeds/today'
 import { toast } from '@/web/lib/toast'
 
-// The mock backend answers at once in tests, without a real one's wait.
-vi.mock('@/server/latency', () => ({ latency: () => Promise.resolve() }))
+// The mock backend answers at once in tests, without a real one's wait. `API_WAIT=40 pnpm test` makes every answer take
+// 40ms, so most tests that read a page before its data is in fail every time, not just now and then.
+const wait = Number(import.meta.env.API_WAIT ?? 0)
+vi.mock('@/server/latency', () => ({
+  latency: () => (wait ? new Promise((answer) => setTimeout(answer, wait)) : Promise.resolve()),
+}))
 
 // Loading views go as soon as the data comes: a page test needn't sit through the 300ms they stay for people. The
 // panel's own tests put it back (vi.unmock).
