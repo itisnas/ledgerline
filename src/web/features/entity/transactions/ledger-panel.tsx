@@ -2,12 +2,11 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import type { AccountListing } from '@/contract'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
-import { Skeleton } from '@/web/components/skeleton'
 import { TableSkeleton } from '@/web/components/skeletons'
-import { pageOf, pagesOf, rangeOf } from '@/web/lib/paging'
+import { countOnPage, pageOf, pagesOf, rangeOf } from '@/web/lib/paging'
 import { times } from '@/web/lib/utils'
 import { transactionsQuery } from '../api'
-import { LedgerFooter } from './ledger-footer'
+import { TableFooter, TableFooterSkeleton } from '../table-footer'
 import { accountIn, hasBalance, rowsOf } from './ledger-rows'
 import { PAGE_SIZE, type LedgerSearch } from './ledger-search'
 import { LedgerTable } from './ledger-table'
@@ -49,26 +48,23 @@ function Ledger({ entityId, accounts, search, onSearch }: LedgerProps) {
           Try another search, or clear the filters.
         </PanelEmpty>
       )}
-      <LedgerFooter page={page} pages={pagesOf(rows.length, PAGE_SIZE)} onPage={(next) => onSearch({ page: next })}>
+      <TableFooter page={page} pages={pagesOf(rows.length, PAGE_SIZE)} onPage={(next) => onSearch({ page: next })}>
         {rows.length ? shownLines(rangeOf(page, rows.length, PAGE_SIZE), accounts, search) : 'No lines to show'}
-      </LedgerFooter>
+      </TableFooter>
     </>
   )
 }
 
 /** The page as the accounts count its lines: each row 40px and its border, half of one under the last, then the footer. */
-function LedgerSkeleton({ lines, page: asked }: { lines: number; page?: number }) {
+function LedgerSkeleton({ lines, page }: { lines: number; page?: number }) {
   if (!lines) return <div className="min-h-75" />
 
-  const before = (pageOf(asked, lines, PAGE_SIZE) - 1) * PAGE_SIZE
-  const shown = Math.min(lines - before, PAGE_SIZE)
+  const shown = countOnPage(page, lines, PAGE_SIZE)
 
   return (
     <>
       <TableSkeleton rowHeights={[...times(shown - 1).map(() => 'h-[41px]'), 'h-[40.5px]']} />
-      <div aria-hidden="true" className="flex h-12.25 items-center border-t border-line px-4">
-        <Skeleton className="h-2.5 w-44" />
-      </div>
+      <TableFooterSkeleton />
     </>
   )
 }

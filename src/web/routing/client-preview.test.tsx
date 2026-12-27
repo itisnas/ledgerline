@@ -10,6 +10,7 @@ import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { signal } from '@/test/signal'
 import { startApp } from '@/test/start-app'
+import { tableRows } from '@/test/table-rows'
 
 const server = startMockServer()
 
@@ -177,6 +178,36 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
     await expectNoAxeViolations(document.body)
   })
 
+  it('shows sample payments in the real table, with no bank details, and nothing to export or make', async () => {
+    // Act
+    const { banner } = setup(`/entities/${MU}/payments`)
+
+    // Assert
+    const table = await screen.findByRole('table', { name: 'Payments' })
+    expect(tableRows(table)).toEqual([
+      {
+        ID: 'Sample',
+        Payee: 'Supplier in Guangzhou',
+        'IBAN or account': '—',
+        Amount: '14,500.00CNY',
+        Address: 'GuangzhouCN',
+        'From → To': 'SuppliersGBP → CNY',
+        Reference: 'PO-1184',
+        Status: 'Completed',
+        Created: '—',
+      },
+      expect.objectContaining({ Payee: 'Retailer in Hamburg', Status: 'Awaiting approval' }),
+      expect.objectContaining({ Payee: 'Freight forwarder', Status: 'Processing' }),
+    ])
+    expect(within(table).queryByRole('button')).toBeNull()
+    expect(await banner()).toBeTruthy()
+    for (const name of ['Export CSV', 'Bulk upload', 'New payment']) {
+      const action = screen.getByRole('button', { name, description: 'Available once Mu Trading is live' })
+      expect(action.getAttribute('aria-disabled')).toBe('true')
+    }
+    await expectNoAxeViolations(document.body)
+  })
+
   it('says so when no sample account matches the search', async () => {
     // Act
     setup(`/entities/${MU}/accounts?q=zzz`)
@@ -187,7 +218,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('starts a page that isn’t built yet with the banner too', async () => {
     // Act
-    const { banner } = setup(`/entities/${MU}/payments`)
+    const { banner } = setup(`/entities/${MU}/trades`)
 
     // Assert
     expect(await screen.findByText('Coming soon')).toBeTruthy()

@@ -1034,7 +1034,7 @@ Decided 26/12/26:
   that is known too; an application has none, so they come back empty and nothing shows them.
 - **It is a panel of its own,** so an onboarding outage stays inside it and the sample data still shows.
 - **The Accounts page has a preview** although no board draws it: the same cards, findable by name. Sample accounts have
-  no page of their own. So does Transactions (slice 4.7). The other banking pages start with the banner over "Coming soon" until their slices.
+  no page of their own. So do Transactions (slice 4.7) and Payments (5.1). The other banking pages start with the banner over "Coming soon" until their slices.
 
 ## Transactions (slice 4.7)
 
@@ -1176,6 +1176,24 @@ Decided 26/12/26:
 - **Left for the slices that show them:** why a payment failed and its timeline (5.3), and who has approved it so far, Priya
   Shah's first approval of PAY-10482 among them (5.3, 6.1). The board's failed sheet says PAY-10477 came back on 12/12/26
   at 16:20; the ledger, the dashboard and Recent activity say 14/12/26 at 09:41, so 5.3 follows those.
+- **25 rows a page,** as the spec and plan have it. The board's "Showing 1–15 of 26" counts the rows it had room to draw.
+- **Newest created first,** as on the board. ID, amount, status and created sort, as the spec has it, over every page.
+  Amounts sort by their number, whatever the currency.
+- **The tab and page are in the address,** as in Transactions; the filters join them in 5.2. A new tab starts from its
+  first page.
+- **From → To is the account, then the currencies** ("Vendors", "GBP → GBP"), as on the board, where the spec had the payee's
+  bank country. The country is under Address.
+- **Columns give way by the card's width:** Address and Reference at 1280px, then IBAN and Created at 1024px. The board
+  keeps Reference at 1280px, where payees' names would then need three lines.
+- **A bulk batch is one row** with what it comes to in each currency. It opens to show its payments in this slice's third
+  pull request.
+- **A preview has no tabs or Filters:** they sort real payments, and its samples are three. Its other actions show disabled, with the reason.
+- **Not drawn yet:** the board's checkboxes and selection bar come with 6.4. Export CSV and Filters are in place but disabled,
+  saying they are coming soon, until 5.2.
+- **A failed load is as tall as its message,** not its rows: 25 rows' height would put Retry off the screen. The payments
+  and the account names load together, so if either fails the table says so, rather than leave From blank.
+- **Only an IBAN is shortened:** a sort code and account number, or a short foreign account number, fits whole.
+- **An IBAN is shortened to whole groups,** so a 24-character one ends "…1332", not "…05 1332".
 
 ## Database versions
 
