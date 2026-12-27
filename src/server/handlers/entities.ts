@@ -121,6 +121,7 @@ export const entityHandlers = [
     return withEntity(id, (entity, user) => ({
       accounts: accountsOf(id).length,
       ibanRequests: pendingIbanRequestsOf(id).length,
+      subAccountRequests: pendingSubAccountRequestsOf(user.id).filter(({ entityId }) => entityId === id).length,
       relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
         .length,
     }))

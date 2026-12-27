@@ -2,6 +2,7 @@ import { Info, Plus } from 'lucide-react'
 import { z } from 'zod'
 import { Currency, RequestSubAccount as SubAccountAsked, SubAccountPurpose, type Entity } from '@/contract'
 import { Button } from '@/web/components/button'
+import type { Look } from '@/web/components/button-variants'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { useStore } from '@/web/components/form-context'
@@ -13,7 +14,7 @@ import { ChoiceField, DefaultCurrencyField } from './choice-field'
 const PURPOSE_ITEMS = SubAccountPurpose.options.map((purpose) => ({ value: purpose, label: purpose }))
 const PURPOSE_HELP = `${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(SubAccountPurpose.options)}.`
 
-/** Nothing is chosen for its parent or purpose at first; submitting holds the answers to the API's own rule. */
+/** No purpose is chosen at first, nor a parent among several; submitting holds the answers to the API's own rule. */
 const SubAccountDraft = z.object({
   parentId: z.string().optional(),
   name: z.string(),
@@ -26,7 +27,12 @@ const SubAccountFields = SubAccountDraft.pipe(
   SubAccountAsked.extend({ parentId: z.string({ error: 'Choose the parent entity' }) }),
 )
 
-const NOTHING_YET: SubAccountDraft = { parentId: undefined, name: '', purpose: undefined, currency: 'GBP' }
+const blankDraft = (parents: Entity[]): SubAccountDraft => ({
+  parentId: parents.length === 1 ? parents[0].id : undefined,
+  name: '',
+  purpose: undefined,
+  currency: 'GBP',
+})
 
 type SubAccountFormProps = {
   parents: Entity[]
@@ -36,7 +42,7 @@ type SubAccountFormProps = {
 
 function SubAccountForm({ parents, sending, onRequest }: SubAccountFormProps) {
   const form = useAppForm({
-    defaultValues: NOTHING_YET,
+    defaultValues: blankDraft(parents),
     validationLogic: VALIDATE_AFTER_SUBMIT,
     validators: { onDynamic: SubAccountFields },
     onSubmit: ({ value }) => {
@@ -89,17 +95,19 @@ function RequestLabel() {
   )
 }
 
+type RequestSubAccountProps = Pick<Look, 'variant' | 'size'> & { parents: Entity[] }
+
 /**
  * "New sub-account" and its dialog: a parent, a name, a purpose and a currency, then a Pending row until compliance
- * decides (canvas GlobalDash). With no parent to offer, the same button, disabled.
+ * decides (canvas GlobalDash). With no parent to offer, the same button, disabled; with one, it's already chosen.
  */
-export function RequestSubAccount({ parents }: { parents: Entity[] }) {
+export function RequestSubAccount({ parents, variant, size }: RequestSubAccountProps) {
   const [open, dialog] = useToggle()
   const request = useRequestSubAccount()
 
   if (parents.length === 0) {
     return (
-      <Button variant="primary" disabled>
+      <Button variant={variant} size={size} disabled>
         <RequestLabel />
       </Button>
     )
@@ -121,7 +129,7 @@ export function RequestSubAccount({ parents }: { parents: Entity[] }) {
 
   return (
     <Dialog open={open} onOpenChange={dialog.set}>
-      <DialogTrigger render={<Button variant="primary" />}>
+      <DialogTrigger render={<Button variant={variant} size={size} />}>
         <RequestLabel />
       </DialogTrigger>
       <DialogContent className="gap-3.5 overflow-y-auto p-5 sm:max-w-115">

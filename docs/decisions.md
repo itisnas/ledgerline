@@ -1088,11 +1088,19 @@ Decided 26/12/26:
   has no page, and nobody has a role in it yet. "(1 child account)" and the stat cards still count entities only, so a
   stat card's filter leaves requests out. A parent with only a request can be collapsed too (canvas GlobalDash updated).
 - **"New sub-account" is disabled with a reason when there is no parent to offer:** "You need to be an Administrator of a
-  live entity." The dialog opens with no parent or purpose chosen, so neither is sent by accident.
+  live entity." The dialog opens with no purpose chosen, nor a parent when there are several, so
+  neither is sent by accident.
 - **If only the requests fail to load, the whole table says so, with Retry.** Showing the entities without them would
   make a request just sent look lost, and be sent again.
 - **Dialogs are never taller than the window.** Their height was capped at 820px only, so at 200% zoom a tall one ran off
   both ends and its buttons couldn't be reached.
+- **An entity's Sub-accounts card lists its requests too,** after the live ones: a Pending row with its purpose and the
+  day it was asked for, opening nothing (canvas EntityDash updated). Its "New sub-account" opens the same dialog with
+  the entity already chosen, as any single possible parent is.
+- **The card still needs a sub-account to appear.** Acme, with only a request, has no card; that request shows on the
+  global dashboard.
+- **The entity's summary counts its requests in review,** as it does virtual IBANs', so the card's skeleton has a row for
+  each and nothing moves when they load.
 
 ## Database versions
 

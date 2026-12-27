@@ -1,18 +1,20 @@
-import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryErrorResetBoundary, useSuspenseQueries } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, CornerDownRight, Plus } from 'lucide-react'
-import type { Entity, SubAccount } from '@/contract'
+import { ChevronRight, CornerDownRight } from 'lucide-react'
+import type { Entity, SubAccount, SubAccountRequest } from '@/contract'
+import { REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { Can, Refused } from '@/web/components/access'
+import { mayHaveSubAccount } from '@/domain/banking/sub-accounts'
+import { subAccountRequestsQuery } from '@/web/api/entities'
+import { Can } from '@/web/components/access'
 import { StatusBadge } from '@/web/components/badges'
-import { Button } from '@/web/components/button'
 import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
-import { maskedIban, plural } from '@/web/lib/format'
+import { formatDate, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 import { subAccountsQuery } from '../api'
-import { REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
+import { RequestSubAccount } from '../request-sub-account'
 
 /** A sub-account's row while it loads, at the row's own height. */
 function SubAccountsSkeleton({ count }: { count: number }) {
@@ -38,8 +40,9 @@ function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
   const details = ['Sub-account', purpose, plural(accounts, 'account')].filter((part) => part !== undefined)
 
   return (
-    <li>
-      <Link to="/entities/$entityId" params={{ entityId: id }} className="recent-row h-16">
+    // The rule between rows is the item's: the link is its only child, so it always counts as the last.
+    <li className="h-16 border-b border-line last:border-b-0">
+      <Link to="/entities/$entityId" params={{ entityId: id }} className="recent-row h-full">
         <span className="recent-icon rounded-lg bg-primary-tint text-primary-text">
           <CornerDownRight aria-hidden="true" className="size-4" />
         </span>
@@ -62,42 +65,59 @@ function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
   )
 }
 
+/** One asked for: not an entity until compliance approves it, so its row opens nothing and has no balance. */
+function RequestRow({ request }: { request: SubAccountRequest }) {
+  return (
+    <li className="recent-row h-16 hover:bg-transparent">
+      <span className="recent-icon rounded-lg">
+        <CornerDownRight aria-hidden="true" className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-table font-semibold">{request.name}</span>
+        <span className="truncate text-caption text-ink-muted">Sub-account · {request.purpose}</span>
+      </span>
+      <StatusBadge status={request.status} />
+      <span className="flex w-50 flex-col items-end">
+        <span className="text-caption text-ink-muted">Requested</span>
+        <span className="text-table tabular-nums">{formatDate(request.requestedAt)}</span>
+      </span>
+      {/* The other rows' chevron, so the columns line up. */}
+      <span className="size-4" />
+    </li>
+  )
+}
+
 function SubAccountsList({ entityId }: { entityId: string }) {
-  const { data: subAccounts } = useSuspenseQuery(subAccountsQuery(entityId))
+  const [{ data: subAccounts }, { data: requests }] = useSuspenseQueries({
+    queries: [subAccountsQuery(entityId), subAccountRequestsQuery()],
+  })
 
   return (
     <ul aria-label="Sub-accounts">
       {subAccounts.map((subAccount) => (
         <SubAccountRow key={subAccount.id} subAccount={subAccount} />
       ))}
+      {requests
+        .filter((request) => request.entityId === entityId)
+        .map((request) => (
+          <RequestRow key={request.id} request={request} />
+        ))}
     </ul>
-  )
-}
-
-function NewSubAccount() {
-  return (
-    <Can do={REQUEST_SUB_ACCOUNTS}>
-      {/* ponytail: disabled until the request dialog arrives in slice 4.9. */}
-      <Refused reason="New sub-accounts are coming soon.">
-        <Button variant="secondary" size="sm">
-          <Plus aria-hidden="true" className="size-4" />
-          New sub-account
-        </Button>
-      </Refused>
-    </Can>
   )
 }
 
 type SubAccountsCardProps = {
   entity: Entity
-  /** How many it holds, known from the entity list, so the skeleton has a row for each. */
+  /** How many it holds and has asked for, known before they load, so the skeleton has a row for each. */
   count: number
   loading?: boolean
 }
 
-/** A parent entity's child entities, each with its balance estimate (canvas EntityDash, Beta). */
+/** A parent's child entities, each with its balance estimate, then the ones asked for (canvas EntityDash, Beta). */
 export function SubAccountsCard({ entity, count, loading = false }: SubAccountsCardProps) {
   const { reset } = useQueryErrorResetBoundary()
+  // The loading view is replaced when the page arrives, and a dialog opened in it would close.
+  const parents = !loading && mayHaveSubAccount(entity) ? [entity] : []
 
   return (
     <Panel
@@ -110,7 +130,9 @@ export function SubAccountsCard({ entity, count, loading = false }: SubAccountsC
             </h2>
             <span className="text-caption text-ink-muted">Child entities {entity.name} holds money for</span>
           </div>
-          <NewSubAccount />
+          <Can do={REQUEST_SUB_ACCOUNTS}>
+            <RequestSubAccount parents={parents} variant="secondary" size="sm" />
+          </Can>
         </div>
       }
       loading={loading}
