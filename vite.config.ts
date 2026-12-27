@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -47,10 +48,13 @@ export default defineConfig({
   resolve: {
     alias: [
       // shadcn components import each other from here and are never edited, so the path stays theirs.
-      { find: /^@\/components\/ui\//, replacement: new URL('./src/web/components/ui/', import.meta.url).pathname },
-      { find: '@', replacement: new URL('./src', import.meta.url).pathname },
+      {
+        find: /^@\/components\/ui\//,
+        replacement: fileURLToPath(new URL('./src/web/components/ui/', import.meta.url)),
+      },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
       // shadcn components import `cn` from the package; ours knows the theme's names (text-table, shadow-card).
-      { find: /^cn$/, replacement: new URL('./src/web/lib/utils.ts', import.meta.url).pathname },
+      { find: /^cn$/, replacement: fileURLToPath(new URL('./src/web/lib/utils.ts', import.meta.url)) },
     ],
   },
   test: {
