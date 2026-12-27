@@ -4,7 +4,7 @@ import { useId, type ReactNode } from 'react'
 /** What a control says when the backend refuses its change. */
 export const CHANGE_FAILED = 'We couldn’t change that demo setting. Try again.'
 
-type ControlCardProps = {
+interface ControlCardProps {
   icon: LucideIcon
   title: string
   action?: ReactNode

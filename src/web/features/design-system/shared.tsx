@@ -3,8 +3,15 @@ import { useId, type ReactNode } from 'react'
 export const CARD = 'rounded-card border border-line bg-surface shadow-card'
 export const LABEL = 'text-caption font-medium text-ink-muted'
 
+interface SectionProps {
+  n: string
+  title: string
+  note: string
+  children: ReactNode
+}
+
 /** A numbered section of the design system page, as on canvas board 0. */
-export function Section({ n, title, note, children }: { n: string; title: string; note: string; children: ReactNode }) {
+export function Section({ n, title, note, children }: SectionProps) {
   const titleId = useId()
 
   return (

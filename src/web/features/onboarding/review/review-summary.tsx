@@ -71,7 +71,12 @@ const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> 
   'Declarations and review': null,
 }
 
-type SummaryCardProps = { appId: string; section: ApplicationSection; facts: Fact[]; action: 'Edit' | 'View' }
+interface SummaryCardProps {
+  appId: string
+  section: ApplicationSection
+  facts: Fact[]
+  action: 'Edit' | 'View'
+}
 
 function SummaryCard({ appId, section, facts, action }: SummaryCardProps) {
   const headingId = useId()

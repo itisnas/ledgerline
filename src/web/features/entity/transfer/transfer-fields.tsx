@@ -47,7 +47,12 @@ export function FromField({ own, currency }: { own: Choice[]; currency: Currency
   )
 }
 
-type ToGroupProps = { title: string; choices: Choice[]; none: string; nameOf: (choice: Choice) => string }
+interface ToGroupProps {
+  title: string
+  choices: Choice[]
+  none: string
+  nameOf: (choice: Choice) => string
+}
 
 /** One heading's accounts, or a line saying it has none (canvas: "No sub-accounts under Acme Corp"). */
 function ToGroup({ title, choices, none, nameOf }: ToGroupProps) {

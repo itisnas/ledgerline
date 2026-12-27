@@ -9,7 +9,7 @@ import { Shell } from './shell-frame'
 import type { ShellEntity } from './static-shell'
 import { breadcrumbFor, consoleBreadcrumb } from './top-bar/crumbs'
 
-type AppShellProps = {
+interface AppShellProps {
   entity?: ShellEntity
   /** A page no route names, as the 404 and 403 pages show wherever the address led. */
   title?: string

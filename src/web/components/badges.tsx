@@ -11,16 +11,14 @@ const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-neutral-bg text-neutral',
 }
 
-/** A dot and a few words in a tone, e.g. "2 to fix" in danger. */
-export function ToneBadge({
-  tone,
-  children,
-  className,
-}: {
+interface ToneBadgeProps {
   tone: Tone
   children: React.ReactNode
   className?: string
-}) {
+}
+
+/** A dot and a few words in a tone, e.g. "2 to fix" in danger. */
+export function ToneBadge({ tone, children, className }: ToneBadgeProps) {
   return (
     <span
       className={cn(
@@ -35,8 +33,14 @@ export function ToneBadge({
   )
 }
 
+interface StatusBadgeProps {
+  status: Status
+  label?: string
+  className?: string
+}
+
 /** The status in its tone. `label` replaces the text, e.g. "Draft · 43%". */
-export function StatusBadge({ status, label, className }: { status: Status; label?: string; className?: string }) {
+export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   return (
     <ToneBadge tone={STATUS_TONE[status]} className={className}>
       {label ?? status}
@@ -64,8 +68,14 @@ const ROLE_ICON: Record<Role, LucideIcon> = {
   Viewer: Eye,
 }
 
+interface RoleBadgeProps {
+  role: Role
+  label?: string
+  className?: string
+}
+
 /** The role's icon and name. `label` replaces the text, e.g. "Administrator in Acme Corp". */
-export function RoleBadge({ role, label, className }: { role: Role; label?: string; className?: string }) {
+export function RoleBadge({ role, label, className }: RoleBadgeProps) {
   const Icon = ROLE_ICON[role]
 
   return (

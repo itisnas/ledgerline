@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type PageHeaderProps = {
+interface PageHeaderProps {
   title: string
   /** Beside the title, e.g. a status badge. */
   badge?: ReactNode

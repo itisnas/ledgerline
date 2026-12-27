@@ -58,7 +58,10 @@ function AccountRow({ account }: { account: Account }) {
   )
 }
 
-type LivePageProps = { application: Application; accounts: Account[] }
+interface LivePageProps {
+  application: Application
+  accounts: Account[]
+}
 
 /** “<entity> is live”: what going live opened and switched on (canvas OnbApproved; spec: becoming Active). */
 export function LivePage({ application, accounts }: LivePageProps) {

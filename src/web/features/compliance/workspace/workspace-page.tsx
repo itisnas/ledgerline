@@ -16,7 +16,12 @@ import { clientSection, type OpenSheetProps, type WorkspaceSection } from '../re
 import { RiskPanel } from './risk-panel'
 import { SectionFields } from './section-fields'
 
-type SectionBodyProps = OpenSheetProps & { file: CaseFile; me: Me; section: WorkspaceSection; locked: boolean }
+interface SectionBodyProps extends OpenSheetProps {
+  file: CaseFile
+  me: Me
+  section: WorkspaceSection
+  locked: boolean
+}
 
 /** The open section: one of the client's, field by field, or one of the reviewer's own. */
 function SectionBody({ file, me, section, locked, sheet, onSheet }: SectionBodyProps) {
@@ -48,7 +53,10 @@ function ResubmittedBanner({ file }: { file: CaseFile }) {
   )
 }
 
-type WorkspacePageProps = OpenSheetProps & { appId: string; section: WorkspaceSection }
+interface WorkspacePageProps extends OpenSheetProps {
+  appId: string
+  section: WorkspaceSection
+}
 
 /** One case, its sections checked field by field (canvas CmpWorkspace). */
 export function WorkspacePage({ appId, section, sheet, onSheet }: WorkspacePageProps) {

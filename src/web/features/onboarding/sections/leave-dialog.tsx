@@ -11,7 +11,7 @@ import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
 import { useToggle } from '@/web/lib/use-toggle'
 
-type LeaveDialogProps = {
+interface LeaveDialogProps {
   section: SectionName
   /** How many answers aren't saved yet. Leaving is asked about only while there are some. */
   unsaved: number

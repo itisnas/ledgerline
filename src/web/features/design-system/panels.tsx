@@ -87,9 +87,16 @@ function RecentHeader() {
 const STAT_FRAME = 'h-28.5'
 const RECENT_FRAME = 'h-46.5'
 
-/** Suspends the first time it renders for a given id, for `ms`. Demo only. */
 const delays = new Map<string, Promise<void>>()
-function Delayed({ id, ms, children }: { id: string; ms: number; children: ReactNode }) {
+
+interface DelayedProps {
+  id: string
+  ms: number
+  children: ReactNode
+}
+
+/** Suspends the first time it renders for a given id, for `ms`. Demo only. */
+function Delayed({ id, ms, children }: DelayedProps) {
   const delay = delays.get(id) ?? new Promise<void>((resolve) => setTimeout(resolve, ms))
   delays.set(id, delay)
   use(delay)

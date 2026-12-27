@@ -36,12 +36,18 @@ export function CaseTime({ item }: { item: QueueItem }) {
   return <SlaClock days={timeInQueue(item)} />
 }
 
+interface ScrollListProps {
+  label: string
+  minWidth: string
+  children: ReactNode
+}
+
 /**
  * A list as wide as its columns need: narrower panels scroll it sideways rather than clip a column, and the keyboard
  * can scroll it too. It is the container its columns' queries read, so a column gives way by the card's width,
  * whatever the window's.
  */
-export function ScrollList({ label, minWidth, children }: { label: string; minWidth: string; children: ReactNode }) {
+export function ScrollList({ label, minWidth, children }: ScrollListProps) {
   return (
     <div role="region" aria-label={`${label} list`} tabIndex={0} className="scroll-region @container">
       <div className={minWidth}>{children}</div>
@@ -65,18 +71,15 @@ export function ListHead({ grid, columns }: { grid: string; columns: ListColumn[
   )
 }
 
-/** A list card's header. The count arrives with the list, so it never holds the header back. */
-export function CardHeader({
-  id,
-  title,
-  count,
-  children,
-}: {
+interface CardHeaderProps {
   id: string
   title: string
   count?: number
   children: ReactNode
-}) {
+}
+
+/** A list card's header. The count arrives with the list, so it never holds the header back. */
+export function CardHeader({ id, title, count, children }: CardHeaderProps) {
   return (
     <div className="card-header">
       <h2 id={id} className="flex items-center gap-2 text-section font-semibold">

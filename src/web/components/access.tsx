@@ -48,7 +48,11 @@ export function Refused({ reason, children }: { reason: string; children: ReactN
 /** What a refusal looks like: actions disabled with their reason, a form read-only, or nothing at all. */
 type Otherwise = 'disable' | 'read' | 'hide'
 
-type CanProps = { do: Permission; otherwise?: Otherwise; children: ReactNode }
+interface CanProps {
+  do: Permission
+  otherwise?: Otherwise
+  children: ReactNode
+}
 
 /**
  * Shows what's inside as the permission allows (spec: roles and permissions). An inactive entity hides its actions

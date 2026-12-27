@@ -31,7 +31,13 @@ function useSide(): UserKind {
 /** What each kind of user's home page is called. */
 const HOME_NAME: Record<UserKind, string> = { client: 'dashboard', compliance: 'overview' }
 
-function StatusPage({ code, title, children }: { code: string; title: string; children: React.ReactNode }) {
+interface StatusPageProps {
+  code: string
+  title: string
+  children: React.ReactNode
+}
+
+function StatusPage({ code, title, children }: StatusPageProps) {
   const side = useSide()
 
   return (

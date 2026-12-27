@@ -23,7 +23,7 @@ function Resolution({ hit }: { hit: ScreeningHit }) {
   )
 }
 
-type HitSheetProps = {
+interface HitSheetProps {
   file: CaseFile
   hit: ScreeningHit
   locked: boolean

@@ -2,7 +2,7 @@ import { use } from 'react'
 import { RadioGroup, RadioGroupItem } from '@/web/components/ui/radio-group'
 import { ReadOnly } from './read-only'
 
-type ChoiceChipsProps<Value extends string> = {
+interface ChoiceChipsProps<Value extends string> {
   id: string
   labelId: string
   options: readonly Value[]

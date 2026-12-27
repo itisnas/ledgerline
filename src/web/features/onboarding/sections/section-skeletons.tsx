@@ -31,8 +31,14 @@ function SkeletonChips({ widths, height = 'h-8' }: { widths: string[]; height?: 
   )
 }
 
+interface CardLinesProps {
+  className?: string
+  lines?: number
+  children?: ReactNode
+}
+
 /** A card with a title and a line or two under it, e.g. an entity type choice or a document row. */
-function CardLines({ className, lines = 2, children }: { className?: string; lines?: number; children?: ReactNode }) {
+function CardLines({ className, lines = 2, children }: CardLinesProps) {
   return (
     <div className={cn('card flex gap-3 p-4 shadow-none', className)}>
       {children}

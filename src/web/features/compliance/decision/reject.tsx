@@ -53,7 +53,10 @@ const RejectFields = RejectDraft.pipe(RejectRequest)
 
 const NOTHING_YET: RejectDraft = { reason: undefined, message: '', note: '' }
 
-type RejectFormProps = { formId: string; onReject: (rejection: RejectRequest) => void }
+interface RejectFormProps {
+  formId: string
+  onReject: (rejection: RejectRequest) => void
+}
 
 function RejectForm({ formId, onReject }: RejectFormProps) {
   const form = useAppForm({
@@ -90,7 +93,10 @@ function RejectForm({ formId, onReject }: RejectFormProps) {
 
 const LABEL = 'Reject…'
 
-type RejectProps = { file: CaseFile; me: Me }
+interface RejectProps {
+  file: CaseFile
+  me: Me
+}
 
 /** The decision bar's Reject: a reason, the client's explanation and a note, then Rejected for good (canvas CmpWorkspace). */
 export function Reject({ file, me }: RejectProps) {

@@ -19,15 +19,7 @@ function LedgerIllustration() {
   )
 }
 
-/** Empty state, inside the same frame at the same height as the content would have. */
-export function PanelEmpty({
-  title,
-  illustration = <LedgerIllustration />,
-  heading = 'p',
-  children,
-  action,
-  className,
-}: {
+interface PanelEmptyProps {
   title: string
   /** The panel's own drawing, where its board has one. */
   illustration?: ReactNode
@@ -36,7 +28,17 @@ export function PanelEmpty({
   children?: ReactNode
   action?: ReactNode
   className?: string
-}) {
+}
+
+/** Empty state, inside the same frame at the same height as the content would have. */
+export function PanelEmpty({
+  title,
+  illustration = <LedgerIllustration />,
+  heading = 'p',
+  children,
+  action,
+  className,
+}: PanelEmptyProps) {
   const Title = heading
 
   return (

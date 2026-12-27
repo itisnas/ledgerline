@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/web/components/dropdown-menu'
 
-type ListMenuProps = {
+interface ListMenuProps {
   label: string
   options: string[]
   chosen: string[]

@@ -61,7 +61,7 @@ const CURRENCIES = [
   { value: 'USD', label: 'USD · US dollar' },
 ]
 
-type SelectDemoProps = Pick<ComponentProps<typeof SelectTrigger>, 'size' | 'disabled' | 'aria-invalid'> & {
+interface SelectDemoProps extends Pick<ComponentProps<typeof SelectTrigger>, 'size' | 'disabled' | 'aria-invalid'> {
   state: string
   chosen?: string
   'data-demo-focus'?: string

@@ -28,7 +28,7 @@ import { PersonDrawer } from './person-drawer'
 import { usePeopleChange, useSendIdCheck } from '../use-people'
 import { useToggle } from '@/web/lib/use-toggle'
 
-type PersonCardProps = {
+interface PersonCardProps {
   application: Application
   person: ApplicationPerson
   /** Whether their drawer is open. */
@@ -91,7 +91,12 @@ function CheckAction({ application, person }: { application: Application; person
   )
 }
 
-type RemoveDialogProps = { application: Application; person: ApplicationPerson; open: boolean; onClose: () => void }
+interface RemoveDialogProps {
+  application: Application
+  person: ApplicationPerson
+  open: boolean
+  onClose: () => void
+}
 
 function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps) {
   const remove = usePeopleChange(application.id, () =>

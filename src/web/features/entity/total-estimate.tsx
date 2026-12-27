@@ -7,8 +7,13 @@ import { formatAmount } from '@/web/lib/money'
 
 export const TotalSkeleton = () => <Skeleton className="inline-block h-2.5 w-24 align-middle" />
 
+interface TotalProps {
+  accounts: { balances: Balance[] }[]
+  display: Currency
+}
+
 /** What every account holds together, in the chosen currency. */
-export function Total({ accounts, display }: { accounts: { balances: Balance[] }[]; display: Currency }) {
+export function Total({ accounts, display }: TotalProps) {
   const total = balanceEstimate(
     accounts.flatMap((account) => account.balances),
     display,

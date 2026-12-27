@@ -48,7 +48,7 @@ function useItems(inConsole: boolean, entityId: string | undefined, preview?: bo
   return GLOBAL_ITEMS
 }
 
-type SidebarProps = {
+interface SidebarProps {
   /** The Compliance console's sidebar: its own items, a brass tag and no entity card. */
   inConsole?: boolean
   /** The entity whose banking screens are open, known from the address; none at the global level. */

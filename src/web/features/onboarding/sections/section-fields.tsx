@@ -8,8 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { fieldId } from './field-id'
 
+interface HelpAndErrorProps {
+  id: string
+  help?: string
+  error?: string
+}
+
 /** A field's help, and its error once there is one, each with the id the field's aria-describedby names. */
-export function HelpAndError({ id, help, error }: { id: string; help?: string; error?: string }) {
+export function HelpAndError({ id, help, error }: HelpAndErrorProps) {
   return (
     <>
       {help && <FieldDescription id={`${id}-help`}>{help}</FieldDescription>}
@@ -19,7 +25,7 @@ export function HelpAndError({ id, help, error }: { id: string; help?: string; e
 }
 
 /** How a text answer looks: everything but its value, which a form field binds. */
-type TextAnswerLook = {
+interface TextAnswerLook {
   label: string
   help?: string
   /** For numbers and codes, e.g. a company number. */
@@ -31,7 +37,7 @@ type TextAnswerLook = {
   className?: string
 }
 
-type TextAnswerProps = TextAnswerLook & {
+interface TextAnswerProps extends TextAnswerLook {
   field: string
   error?: string
   value: string | undefined
@@ -113,7 +119,7 @@ export function ChoiceField({ label, options }: { label: string; options: readon
   )
 }
 
-type CountryFieldProps = {
+interface CountryFieldProps {
   label: string
   /** How each country reads in the list, e.g. its people: "British". The country's own name if not given. */
   nameOf?: (country: Country) => string

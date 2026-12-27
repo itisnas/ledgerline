@@ -3,7 +3,7 @@ import type { Application, ApplicationPerson } from '@/contract'
 import { Sheet, SheetContent } from '@/web/components/sheet'
 import { PersonForm } from './person-form'
 
-type PersonDrawerProps = {
+interface PersonDrawerProps {
   application: Application
   /** Nobody when adding someone. */
   person?: ApplicationPerson

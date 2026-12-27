@@ -112,7 +112,7 @@ function SubAccountsList({ entityId }: { entityId: string }) {
   )
 }
 
-type SubAccountsCardProps = {
+interface SubAccountsCardProps {
   entity: Entity
   /** How many it holds and has asked for, known before they load, so the skeleton has a row for each. */
   count: number

@@ -13,7 +13,7 @@ import { ACTIVE_FILTER } from './active-filter'
 
 type Choice = { value: string; label: string }
 
-type ChoiceMenuProps = {
+interface ChoiceMenuProps {
   /** Before the choice on the button, e.g. "Action: all"; without one the button shows the choice alone. */
   name?: string
   icon?: LucideIcon

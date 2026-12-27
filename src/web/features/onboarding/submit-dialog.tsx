@@ -45,7 +45,7 @@ const SENDING: Record<Sending, SendAction> = {
   },
 }
 
-type SubmitApplicationProps = {
+interface SubmitApplicationProps {
   application: Application
   /** Defaults to submit: only a sent-back application resubmits. */
   sending?: Sending
@@ -69,7 +69,7 @@ function useSendApplication(id: string, action: SendAction) {
   })
 }
 
-type SubmitDialogProps = {
+interface SubmitDialogProps {
   application: Application
   action: SendAction
   open: boolean

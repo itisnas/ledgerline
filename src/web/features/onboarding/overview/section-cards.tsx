@@ -11,7 +11,12 @@ import { SECTION_ACTION, VIEW_ACTION } from '../overview-copy'
 const requestFor = (application: Application, section: ApplicationSection) =>
   openRequests(application).find((request) => request.section === section.name)?.message
 
-type SectionLinkProps = { appId: string; section: ApplicationSection; step: string; viewOnly: boolean }
+interface SectionLinkProps {
+  appId: string
+  section: ApplicationSection
+  step: string
+  viewOnly: boolean
+}
 
 /** What to do with the section: by its status, or only view it once the application is with compliance. */
 function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
@@ -29,7 +34,7 @@ function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
   )
 }
 
-type SectionCardProps = {
+interface SectionCardProps {
   appId: string
   section: ApplicationSection
   number: number

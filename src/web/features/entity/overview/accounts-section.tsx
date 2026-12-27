@@ -43,7 +43,7 @@ function DisplayCurrency({ value, onChange }: { value: Currency; onChange: (curr
   )
 }
 
-type SectionFrameProps = {
+interface SectionFrameProps {
   entityId: string
   display: Currency
   onDisplay: (currency: Currency) => void
@@ -81,7 +81,7 @@ function SectionFrame({ entityId, display, onDisplay, total, children }: Section
   )
 }
 
-type AccountsSectionProps = {
+interface AccountsSectionProps {
   entityId: string
   /** How many accounts there are, so a card frame stands for each before they arrive. */
   count: number

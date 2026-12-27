@@ -32,7 +32,7 @@ function overWarning(owners: Owner[], total: number) {
   return `Ownership adds up to ${total}%. Check ${formatList(owners.map(({ name }) => `${name}’s`))} shares, then save.`
 }
 
-type OwnershipCardProps = {
+interface OwnershipCardProps {
   people: readonly ApplicationPerson[]
   /** The warning over 100%, which "Save and continue" moves focus to. */
   warningRef: Ref<HTMLParagraphElement>

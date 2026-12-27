@@ -45,7 +45,7 @@ function NothingRow({ children }: { children?: ReactNode }) {
   )
 }
 
-type TransactionRowsProps = {
+interface TransactionRowsProps {
   entityId: string
   account: Account
   unsaved: UnsavedRowProps['transfer'][]

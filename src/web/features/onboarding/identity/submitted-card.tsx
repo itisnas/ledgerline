@@ -10,7 +10,10 @@ const SENT: Record<IdentityDocument, string> = {
   'National ID card': 'National ID card · front and back',
 }
 
-type SubmittedCardProps = { identity: Identity; firstName: string }
+interface SubmittedCardProps {
+  identity: Identity
+  firstName: string
+}
 
 /** "Identity submitted" (canvas OnbS5Done), and the same card once the check has passed. */
 export function SubmittedCard({ identity, firstName }: SubmittedCardProps) {

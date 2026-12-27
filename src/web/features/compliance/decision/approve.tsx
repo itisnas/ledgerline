@@ -57,7 +57,11 @@ function Checked({ file }: { file: CaseFile }) {
   )
 }
 
-type ApproveFormProps = { file: CaseFile; formId: string; onApprove: (approval: ApproveRequest) => void }
+interface ApproveFormProps {
+  file: CaseFile
+  formId: string
+  onApprove: (approval: ApproveRequest) => void
+}
 
 function ApproveForm({ file, formId, onApprove }: ApproveFormProps) {
   const form = useAppForm({
@@ -90,7 +94,10 @@ function ApproveForm({ file, formId, onApprove }: ApproveFormProps) {
   )
 }
 
-type ApproveProps = { file: CaseFile; me: Me }
+interface ApproveProps {
+  file: CaseFile
+  me: Me
+}
 
 /** The decision bar's Approve: a decision note, then Approved (canvas CmpWorkspace, `open="approve"`). */
 export function Approve({ file, me }: ApproveProps) {

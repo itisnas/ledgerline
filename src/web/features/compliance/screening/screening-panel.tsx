@@ -24,7 +24,13 @@ function HitBadge({ hit }: { hit: ScreeningHit }) {
   return <ToneBadge tone={verdict === 'True match' ? 'danger' : 'neutral'}>{verdict}</ToneBadge>
 }
 
-function HitRow({ file, screening, hit }: { file: CaseFile; screening: Screening; hit: ScreeningHit }) {
+interface HitRowProps {
+  file: CaseFile
+  screening: Screening
+  hit: ScreeningHit
+}
+
+function HitRow({ file, screening, hit }: HitRowProps) {
   const person = personOf(file, hit)
   const caption = [
     personName(person),
@@ -58,7 +64,10 @@ function ClearRow({ list, subjects }: { list: ScreeningList; subjects: string[] 
 
 const SCREENING_DETAIL = 'Sanctions, PEP and adverse media'
 
-type ScreeningPanelProps = OpenSheetProps & { file: CaseFile; locked: boolean }
+interface ScreeningPanelProps extends OpenSheetProps {
+  file: CaseFile
+  locked: boolean
+}
 
 /** The case's screening: hits first, then what each list cleared (canvas CmpScreening). */
 export function ScreeningPanel({ file, locked, sheet, onSheet }: ScreeningPanelProps) {

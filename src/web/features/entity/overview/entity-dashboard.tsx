@@ -16,7 +16,7 @@ import { DashboardHeader, HeaderSkeleton } from './dashboard-header'
 import { RecentPanels } from './recent-panels'
 import { SubAccountsCard } from './sub-accounts-card'
 
-type DashboardBodyProps = {
+interface DashboardBodyProps {
   entityId: string
   /** Unknown only while the page loads with nothing cached. */
   entity?: Entity

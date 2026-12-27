@@ -15,7 +15,7 @@ import type { ShellEntity } from './static-shell'
 import { tabTitlePartsOf } from './top-bar/crumbs'
 import { TopBar } from './top-bar/top-bar'
 
-type ShellProps = {
+interface ShellProps {
   /** The Compliance console's shell: its own sidebar and an internal top bar. */
   inConsole?: boolean
   entity?: ShellEntity

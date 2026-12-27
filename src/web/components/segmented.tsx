@@ -1,5 +1,15 @@
 import { cn } from '@/web/lib/utils'
 
+interface SegmentedProps<T extends string> {
+  label: string
+  /** The ids of what describes the choice, e.g. its error. */
+  describedBy?: string
+  value: T | undefined
+  options: { value: T; label: string }[]
+  onChange: (value: T) => void
+  className?: string
+}
+
 /** A row of mutually exclusive options (canvas `.seg`). */
 export function Segmented<T extends string>({
   label,
@@ -8,15 +18,7 @@ export function Segmented<T extends string>({
   onChange,
   describedBy,
   className,
-}: {
-  label: string
-  /** The ids of what describes the choice, e.g. its error. */
-  describedBy?: string
-  value: T | undefined
-  options: { value: T; label: string }[]
-  onChange: (value: T) => void
-  className?: string
-}) {
+}: SegmentedProps<T>) {
   return (
     <div role="group" aria-label={label} aria-describedby={describedBy} className={cn('seg-track', className)}>
       {options.map((o) => (

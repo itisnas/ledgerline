@@ -26,7 +26,10 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-type LedgerProps = { entityId: string; initial: LedgerSearch }
+interface LedgerProps {
+  entityId: string
+  initial: LedgerSearch
+}
 
 /** The page as its route shows it: the search in the address, changed by the page. */
 function Ledger({ entityId, initial }: LedgerProps) {

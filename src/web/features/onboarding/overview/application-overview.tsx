@@ -63,7 +63,7 @@ function ExploreBanking({ entityId }: { entityId: string }) {
  */
 type OverviewView = { when: string; stages: Stage[]; nextSteps: string[]; explore: boolean }
 
-type OverviewLayoutProps = {
+interface OverviewLayoutProps {
   application: Application
   view: OverviewView
   /** Under the header: what the status means for the client. */
@@ -106,7 +106,9 @@ function SubmitRow({ application }: { application: Application }) {
   )
 }
 
-type OverviewProps = { application: Application }
+interface OverviewProps {
+  application: Application
+}
 
 function DraftOverview({ application }: OverviewProps) {
   const view: OverviewView = {

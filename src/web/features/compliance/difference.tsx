@@ -1,6 +1,10 @@
 import { Check } from 'lucide-react'
 
-type DifferenceProps = { label: string; ours: [string, string]; theirs: [string, string] }
+interface DifferenceProps {
+  label: string
+  ours: [string, string]
+  theirs: [string, string]
+}
 
 /** One answer that doesn't match its evidence: ours, then theirs in danger (canvas `.diff`). */
 export function Difference({ label, ours: [oursLabel, ours], theirs: [theirsLabel, theirs] }: DifferenceProps) {
@@ -17,8 +21,14 @@ export function Difference({ label, ours: [oursLabel, ours], theirs: [theirsLabe
   )
 }
 
+interface MatchProps {
+  label: string
+  value: string
+  mono?: boolean
+}
+
 /** One answer that matches its evidence (canvas `.same`). */
-export function Match({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+export function Match({ label, value, mono }: MatchProps) {
   return (
     <li className="evidence-match">
       <Check aria-hidden="true" className="size-3.5 text-success" />

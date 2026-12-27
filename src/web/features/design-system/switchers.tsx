@@ -15,7 +15,13 @@ import { LABEL } from './shared'
 
 const ROLES = ['Administrator', 'Approver', 'Reviewer', 'Viewer'].map((role) => ({ value: role, label: role }))
 
-function SegmentedDemo({ label, initial, error }: { label: string; initial?: string; error?: string }) {
+interface SegmentedDemoProps {
+  label: string
+  initial?: string
+  error?: string
+}
+
+function SegmentedDemo({ label, initial, error }: SegmentedDemoProps) {
   const [role, setRole] = useState(initial)
   const errorId = useId()
 

@@ -49,7 +49,7 @@ type Answers = {
   currency: Currency
 }
 
-type StatementFormProps = {
+interface StatementFormProps {
   entityId: string
   /** The account the dialog was opened on. */
   accountId: string

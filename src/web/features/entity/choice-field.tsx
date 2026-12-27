@@ -6,7 +6,11 @@ import { useBoundField } from '@/web/components/form-context'
 import { NamedCurrency } from '@/web/components/money'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/web/components/select'
 
-type ChoiceFieldProps = { label: string; items: { value: string; label: ReactNode }[]; help?: string }
+interface ChoiceFieldProps {
+  label: string
+  items: { value: string; label: ReactNode }[]
+  help?: string
+}
 
 /** One choice from a list, which may start with none made; its help is read out when a choice changes it. */
 export function ChoiceField({ label, items, help }: ChoiceFieldProps) {

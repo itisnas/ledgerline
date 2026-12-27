@@ -14,7 +14,7 @@ const TONE: Record<AvatarTone, string> = {
   compliance: 'bg-primary-text text-on-primary!',
 }
 
-type AvatarProps = {
+interface AvatarProps {
   initials: string
   tone?: AvatarTone
   /** 24px, or the canvas's full 32px `.avatar`. */ size?: 'sm' | 'default'

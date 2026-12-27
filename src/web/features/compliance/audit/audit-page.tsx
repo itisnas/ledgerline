@@ -13,7 +13,7 @@ import { AuditFilters } from './audit-filters'
 import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
 import { AuditTable } from './audit-table'
 
-type AuditPageProps = {
+interface AuditPageProps {
   search: AuditSearch
   onSearch: (search: AuditSearch) => void
 }
@@ -21,7 +21,11 @@ type AuditPageProps = {
 /** A page of rows, each 36px and its border, as the table draws them. */
 const LOADING_ROW_HEIGHTS = times(PAGE_SIZE).map(() => 'h-[37px]')
 
-type PagerProps = { page: number; pages: number; onPage: (page: number) => void }
+interface PagerProps {
+  page: number
+  pages: number
+  onPage: (page: number) => void
+}
 
 function Pager({ page, pages, onPage }: PagerProps) {
   return (

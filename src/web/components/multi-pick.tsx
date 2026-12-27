@@ -10,7 +10,7 @@ import { Flag } from '@/web/components/flag'
 
 export type PickOption<Value extends string> = { value: Value; label: string; flag: string }
 
-type MultiPickProps<Value extends string> = {
+interface MultiPickProps<Value extends string> {
   id: string
   labelId: string
   options: PickOption<Value>[]

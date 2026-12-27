@@ -60,7 +60,12 @@ function AlertDialogDemo() {
   )
 }
 
-type SheetDemoProps = { title: string; width: string; action: string; children: ReactNode }
+interface SheetDemoProps {
+  title: string
+  width: string
+  action: string
+  children: ReactNode
+}
 
 /** A sheet from the end edge, as the app draws one: its title, its body, then its actions on a rule. */
 function SheetDemo({ title, width, action, children }: SheetDemoProps) {

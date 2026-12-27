@@ -28,7 +28,7 @@ function sectionDetail(section: SectionName, file: CaseFile, rows: FieldRow[]) {
   return changed ? `${size} · ${changed} changed` : size
 }
 
-type RowProps = {
+interface RowProps {
   section: SectionName
   row: FieldRow
   /** Changed when the client resubmitted; `old` is what it held before, if it was there then. */
@@ -83,7 +83,11 @@ function Row({ section, row, changed, old, check, locked, onCheck, flagging, onF
   )
 }
 
-type SectionFieldsProps = OpenSheetProps & { file: CaseFile; section: ClientSection; locked: boolean }
+interface SectionFieldsProps extends OpenSheetProps {
+  file: CaseFile
+  section: ClientSection
+  locked: boolean
+}
 
 /** The open section: its fields, each verified or flagged (canvas CmpWorkspace, centre). */
 export function SectionFields({ file, section: { name: section, label }, locked, sheet, onSheet }: SectionFieldsProps) {

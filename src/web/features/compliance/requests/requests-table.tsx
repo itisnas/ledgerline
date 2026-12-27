@@ -119,7 +119,11 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
   },
 ]
 
-type RequestsTableProps = { requests: QueuedRequest[]; label: string; onReject: OnReject }
+interface RequestsTableProps {
+  requests: QueuedRequest[]
+  label: string
+  onReject: OnReject
+}
 
 /** One kind of request, newest first; the ones in review can be decided from their row (canvas CmpRequests). */
 export function RequestsTable({ requests, label, onReject }: RequestsTableProps) {

@@ -17,7 +17,11 @@ const TILE: Record<Group, string> = {
   Inactive: 'bg-neutral-bg text-neutral',
 }
 
-type GroupListProps = { group: Group; count: number; children: ReactNode }
+interface GroupListProps {
+  group: Group
+  count: number
+  children: ReactNode
+}
 
 function GroupList({ group, count, children }: GroupListProps) {
   const labelId = useId()
@@ -91,7 +95,12 @@ function Trailing({ entity, group }: { entity: Entity; group: Group }) {
   return <LiveTrailing entity={entity} />
 }
 
-type EntityLinkProps = { entity: Entity; group: Group; childCount: number; onChoose: () => void }
+interface EntityLinkProps {
+  entity: Entity
+  group: Group
+  childCount: number
+  onChoose: () => void
+}
 
 function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
   return (
@@ -114,9 +123,16 @@ function EntityLink({ entity, group, childCount, onChoose }: EntityLinkProps) {
   )
 }
 
-type ListProps = { query: string; onChoose: () => void }
+interface ListProps {
+  query: string
+  onChoose: () => void
+}
 
-function Groups({ entities, query, onChoose }: ListProps & { entities: Entity[] }) {
+interface GroupsProps extends ListProps {
+  entities: Entity[]
+}
+
+function Groups({ entities, query, onChoose }: GroupsProps) {
   const found = entities.filter((entity) => includesText(entity.name, query))
   // A parent stays in view when only its sub-account matches, so the sub-account isn't indented under nothing.
   const shown = childrenUnderParents(entities)

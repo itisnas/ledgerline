@@ -106,7 +106,7 @@ function RequestsOn({ tab }: { tab: RequestsTab }) {
   )
 }
 
-type RequestsPageProps = {
+interface RequestsPageProps {
   search: RequestsSearch
   onSearch: (search: RequestsSearch) => void
 }

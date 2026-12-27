@@ -24,7 +24,7 @@ export function FormTextField(props: FormTextFieldProps) {
   return <TextField {...props} {...field} onChange={(event) => field.onChange(event.target.value)} />
 }
 
-type FormTextareaFieldProps = {
+interface FormTextareaFieldProps {
   label: string
   /** Said after the label, in muted text: "Note · required". */
   needed?: 'required' | 'optional'
@@ -75,7 +75,7 @@ export function FormCodeField({ label, disabled = false }: { label: string; disa
   )
 }
 
-type SubmitButtonProps = {
+interface SubmitButtonProps {
   children: ReactNode
   busy: ReactNode
   /** Large on the auth pages, the default in drawers. */
@@ -96,11 +96,17 @@ export function SubmitButton({ children, busy, size = 'lg', disabled, pending = 
   )
 }
 
+interface FormProps {
+  id?: string
+  className?: string
+  children: ReactNode
+}
+
 /**
  * The form element: submitting runs the form's validation and then its onSubmit. zod speaks, not the browser. Its
  * `id` lets a submit button outside it, e.g. in a sheet's footer, send it.
  */
-export function Form({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+export function Form({ id, className, children }: FormProps) {
   const form = useFormContext()
 
   return (

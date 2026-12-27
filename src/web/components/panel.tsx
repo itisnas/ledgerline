@@ -25,7 +25,7 @@ import { cn } from '@/web/lib/utils'
 /** `?state=loading` on any screen holds every panel in its skeleton (spec: layout stability checks). */
 const forcedLoading = () => new URLSearchParams(window.location.search).get('state') === 'loading'
 
-type PanelProps = {
+interface PanelProps {
   /** Frame size and look. Defaults to a card. */
   className?: string
   /** Rendered in the frame, above the swapping body, from the first frame. */
@@ -90,15 +90,13 @@ function Ready({ fade, children }: { fade: boolean; children: ReactNode }) {
   )
 }
 
-function Reveal({
-  shownAtRef,
-  skeleton,
-  children,
-}: {
+interface RevealProps {
   shownAtRef: RefObject<number | null>
   skeleton: ReactNode
   children: ReactNode
-}) {
+}
+
+function Reveal({ shownAtRef, skeleton, children }: RevealProps) {
   // Read once, in the initializer, on the render where data first arrives: was a skeleton shown, and when?
   // oxlint-disable-next-line react/refs
   const [skeletonSince] = useState(() => shownAtRef.current)
@@ -136,7 +134,11 @@ function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
   )
 }
 
-type BoundaryProps = { what: string; onRetry?: () => void; children: ReactNode }
+interface BoundaryProps {
+  what: string
+  onRetry?: () => void
+  children: ReactNode
+}
 
 class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
   state = { failed: false }

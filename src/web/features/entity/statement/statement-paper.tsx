@@ -7,7 +7,7 @@ import { Logo } from '@/web/components/logo'
 import { formatDate } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
 
-export type StatementPaperProps = {
+export interface StatementPaperProps {
   account: Account
   /** As the paper says it, e.g. "November 2026". */
   month: string
@@ -44,7 +44,13 @@ function Holder({ account }: { account: Account }) {
   )
 }
 
-function BalanceRow({ name, balance, currency }: { name: string; balance: number; currency: Currency }) {
+interface BalanceRowProps {
+  name: string
+  balance: number
+  currency: Currency
+}
+
+function BalanceRow({ name, balance, currency }: BalanceRowProps) {
   return (
     <tr className="font-medium">
       <th scope="row" colSpan={4}>

@@ -24,7 +24,10 @@ export const WorkspaceSearch = z.object({
 })
 
 /** The side sheet the address names, if any, and how to change it. */
-export type OpenSheetProps = { sheet: string | undefined; onSheet: (sheet?: string) => void }
+export interface OpenSheetProps {
+  sheet: string | undefined
+  onSheet: (sheet?: string) => void
+}
 
 export type ClientSection = { key: WorkspaceSection; name: SectionName; label: string }
 

@@ -11,7 +11,7 @@ import { ReviewerAvatar } from '../reviewer-avatar'
 import { ListMenu } from './list-menu'
 import { NOBODY, SubmittedWithin, type ListFilter, type QueueSearch } from './queue-search'
 
-type ToolbarProps = {
+interface ToolbarProps {
   items: QueueItem[]
   search: QueueSearch
   onSearch: (search: QueueSearch) => void

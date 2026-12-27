@@ -13,7 +13,9 @@ import { useLiveApplication } from '../use-live-application'
 import { usePeopleSave } from '../use-people'
 import { useLeaveAfterSaving, useOpenNext } from '../sections/use-section-form'
 
-type PeopleSectionProps = OpenPersonProps & { application: Application }
+interface PeopleSectionProps extends OpenPersonProps {
+  application: Application
+}
 
 /** Section 4: everyone the business must name, each with their own ID check. */
 export function PeopleSection({ application: loaded, openPerson, onOpenPerson }: PeopleSectionProps) {

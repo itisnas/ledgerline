@@ -136,6 +136,13 @@ The code is written for humans to read and follow.
   split it into named steps instead.
 - Plain types: named object types and string unions. No conditional, mapped or deeply generic
   types in app code.
+- A component's named props are an `interface` (`interface SegmentedProps { … }`), and `extends` adds to another's.
+  Use `type` only for a union, an intersection whose parts clash, or an alias that adds nothing.
+- A component with three or more props names them, one prop per line, directly above it and its doc comment in
+  the same file, never inline in the parameters. Props several components share sit above the first. One or
+  two short props may stay inline.
+- Destructure props in the parameters, where their names and defaults show at once, not inside the body. At
+  around eight or more, ask whether the component should be split; a shared building block may need them.
 - Simple logic: early returns over nested branches, lookup tables over long switch or ternary
   chains, no clever one-liners.
 - Long Tailwind class lists that encode a design rule (the active nav tab, the status banner)

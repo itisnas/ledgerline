@@ -3,7 +3,7 @@ import type { ReactNode, RefObject } from 'react'
 import { Button } from '@/web/components/button'
 import { SheetClose, SheetContent, SheetTitle } from '@/web/components/sheet'
 
-type EvidenceFrameProps = {
+interface EvidenceFrameProps {
   icon: LucideIcon
   title: string
   sub: string

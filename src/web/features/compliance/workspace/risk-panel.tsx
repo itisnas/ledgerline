@@ -21,7 +21,10 @@ function RatingField() {
   return <Segmented label="Rating" value={value} options={RATINGS} onChange={onChange} className="self-start" />
 }
 
-type OverrideFormProps = { file: CaseFile; onDone: () => void }
+interface OverrideFormProps {
+  file: CaseFile
+  onDone: () => void
+}
 
 /** A lead's rating and why (canvas CmpRisk, the override card), held to the API's own rule. */
 function OverrideForm({ file, onDone }: OverrideFormProps) {
@@ -94,7 +97,10 @@ function FactorTable({ factors }: { factors: RiskFactor[] }) {
   )
 }
 
-type RiskPanelProps = { file: CaseFile; me: Me }
+interface RiskPanelProps {
+  file: CaseFile
+  me: Me
+}
 
 /** The automatic rating and its factors, and a lead's override (canvas CmpRisk). */
 export function RiskPanel({ file, me }: RiskPanelProps) {

@@ -29,7 +29,7 @@ export function RowIcon({ state }: { state: RowIconState }) {
   )
 }
 
-type UploadProgressProps = {
+interface UploadProgressProps {
   ref: Ref<HTMLButtonElement>
   titleId: string
   title: string
@@ -63,7 +63,7 @@ export function UploadProgress({ ref, titleId, title, uploading, onCancel }: Upl
   )
 }
 
-type UploadedFileLineProps = {
+interface UploadedFileLineProps {
   ref: Ref<HTMLButtonElement>
   titleId: string
   title: string
@@ -99,7 +99,7 @@ export type DocumentCopy = {
   uploadLabel: string
 }
 
-type ChooseFileProps = {
+interface ChooseFileProps {
   ref: Ref<HTMLInputElement>
   inputId: string
   titleId: string

@@ -4,7 +4,10 @@ import { Button } from '@/web/components/button'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { useDeciding, useRejectRequest } from '../api'
 
-type RejectCardProps = { request: QueuedRequest; onCancel: () => void }
+interface RejectCardProps {
+  request: QueuedRequest
+  onCancel: () => void
+}
 
 /** The card under the table that asks why, in words for the client (canvas CmpRequests). */
 export function RejectCard({ request, onCancel }: RejectCardProps) {
