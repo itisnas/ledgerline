@@ -2,6 +2,7 @@ import { notFound, redirect } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
 import { notFoundOn404 } from '@/web/api/not-found'
+import { queryKeys } from '@/web/api/query-keys'
 import { applicationQuery } from '../api'
 
 const untilTime = (iso: string) =>
@@ -16,6 +17,10 @@ export async function loadLive(queryClient: QueryClient, appId: string) {
   if (!application.liveAt) throw redirect({ to: '/onboarding/$appId', params: { appId } })
 
   await untilTime(application.liveAt)
+
+  // The preview may have loaded the entity's banking while it had none. Dropped, not refetched, so the dashboard, which
+  // takes any cached summary, asks again too.
+  queryClient.removeQueries({ queryKey: queryKeys.entity(appId).all })
 
   // Fresh, so the dashboard's list shows it Active too. The shell may still be waiting for a list from before the
   // accounts opened, and fetchQuery would join that request, so it's dropped first.
