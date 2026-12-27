@@ -42,8 +42,9 @@ function RequestActions({ request, onReject }: { request: QueuedRequest; onRejec
 }
 
 /*
- * The card's widths at which columns give way, so the purpose keeps at least 156px. Every column needs 1088px; without
- * Requester, 940px. Narrower, Requested goes too and the rest tighten, to fit the 716px card of a 1024px window.
+ * The card's widths at which columns give way, so a seeded purpose stays on one line. Every column needs 1088px; without
+ * Requester, 940px. Narrower, Requested goes too and the rest tighten, to fit a 1024px window, whose card is
+ * 701px beside a scrollbar.
  * DataTable sets each width inline, so the narrow ones must win.
  */
 const REQUESTER_HIDDEN = '@max-[1088px]:hidden'
@@ -66,26 +67,27 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     id: 'entityName',
     header: 'Parent entity',
     width: 156,
-    className: '@max-[940px]:w-29!',
+    className: '@max-[940px]:w-28! @max-[940px]:px-2',
     cell: (request) => <span className={WHOLE_NAME}>{request.entityName}</span>,
   },
   {
     id: 'name',
     header: 'Requested name',
     width: 168,
-    className: '@max-[940px]:w-29!',
+    className: '@max-[940px]:w-28! @max-[940px]:px-2',
     cell: (request) => <span className={cn(WHOLE_NAME, 'font-medium')}>{request.name}</span>,
   },
   {
     id: 'purpose',
     header: 'Purpose',
+    className: '@max-[940px]:px-2',
     cell: (request) => <span className={cn(WHOLE, 'text-ink-muted')}>{request.purpose}</span>,
   },
   {
     id: 'currency',
     header: 'Currency',
     width: 88,
-    className: '@max-[940px]:w-18!',
+    className: '@max-[940px]:w-17! @max-[940px]:px-2',
     cell: (request) => (
       <span className="flex items-center gap-1.5">
         <CurrencyFlag currency={request.currency} />
@@ -104,7 +106,7 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     id: 'status',
     header: 'Status',
     width: 112,
-    className: '@max-[940px]:w-25!',
+    className: '@max-[940px]:w-24! @max-[940px]:px-2',
     cell: (request) => <StatusBadge status={request.status} />,
   },
   {
@@ -112,7 +114,7 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     header: 'Actions',
     headerHidden: true,
     width: 168,
-    className: '@max-[940px]:w-39!',
+    className: '@max-[940px]:w-40! @max-[940px]:px-2',
     cell: (request) => inReview(request) && <RequestActions request={request} onReject={onReject} />,
   },
 ]
@@ -122,5 +124,5 @@ type RequestsTableProps = { requests: QueuedRequest[]; label: string; onReject: 
 /** One kind of request, newest first; the ones in review can be decided from their row (canvas CmpRequests). */
 export function RequestsTable({ requests, label, onReject }: RequestsTableProps) {
   // Every column shown in a 1024px window, at its narrowest; a narrower card scrolls sideways.
-  return <DataTable label={label} rows={requests} columns={columnsFor(onReject)} minWidth={716} />
+  return <DataTable label={label} rows={requests} columns={columnsFor(onReject)} minWidth={700} />
 }
