@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { endpoints } from '@/contract'
@@ -12,16 +11,22 @@ import { SignUpPage } from './sign-up'
 
 const server = startMockServer()
 
-const field = (label: string) => screen.getByLabelText(label)
-const terms = () => screen.getByRole('checkbox', { name: /I agree to the Terms of service/ })
-const createAccount = () => screen.getByRole('button', { name: 'Create account' })
-const loaded = () => screen.findByRole('heading', { name: 'Create your account' })
+async function setup() {
+  const { user, container } = renderApp(<SignUpPage />)
+  await screen.findByRole('heading', { name: 'Create your account' })
+
+  const field = (label: string) => screen.getByLabelText(label)
+  const terms = () => screen.getByRole('checkbox', { name: /I agree to the Terms of service/ })
+  const acceptTerms = () => user.click(terms())
+  const createAccount = () => user.click(screen.getByRole('button', { name: 'Create account' }))
+
+  return { user, container, field, terms, acceptTerms, createAccount }
+}
 
 describe('Sign up', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<SignUpPage />)
-    await loaded()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -29,8 +34,7 @@ describe('Sign up', () => {
 
   it('is filled in as Sam Patel, with the terms left for him to accept', async () => {
     // Act
-    renderApp(<SignUpPage />)
-    await loaded()
+    const { field, terms } = await setup()
 
     // Assert
     expect(field('Full name')).toHaveProperty('value', 'Sam Patel')
@@ -42,13 +46,12 @@ describe('Sign up', () => {
 
   it('lets Sam pick another country code from the list', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
+    const { user } = await setup()
     const countryCode = screen.getByRole('combobox', { name: 'Country code' })
 
     // Act
-    await userEvent.click(countryCode)
-    await userEvent.click(await screen.findByRole('option', { name: '+353 IE' }))
+    await user.click(countryCode)
+    await user.click(await screen.findByRole('option', { name: '+353 IE' }))
 
     // Assert
     expect(within(countryCode).getByText('+353')).toBeDefined()
@@ -56,13 +59,12 @@ describe('Sign up', () => {
 
   it('rates the password as it is typed, in words', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
+    const { user, field } = await setup()
     expect(screen.getByText('Strong password')).toBeDefined()
 
     // Act
-    await userEvent.clear(field('Password'))
-    await userEvent.type(field('Password'), 'abc')
+    await user.clear(field('Password'))
+    await user.type(field('Password'), 'abc')
 
     // Assert
     expect(screen.getByText('Weak password')).toBeDefined()
@@ -70,12 +72,11 @@ describe('Sign up', () => {
 
   it('Create account sends a code to Sam’s email and asks for it', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
-    await userEvent.click(terms())
+    const { acceptTerms, createAccount } = await setup()
+    await acceptTerms()
 
     // Act
-    await userEvent.click(createAccount())
+    await createAccount()
 
     // Assert
     expect(await screen.findByText('Page at /verify-email')).toBeDefined()
@@ -83,31 +84,29 @@ describe('Sign up', () => {
 
   it('without the terms accepted, nothing is sent', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
+    const { createAccount } = await setup()
 
     // Act
-    await userEvent.click(createAccount())
+    await createAccount()
 
     // Assert: still on the form, saying what's needed, with nothing sending.
     expect(await screen.findByText('Accept the terms to continue')).toBeDefined()
-    expect(createAccount()).toHaveProperty('disabled', false)
+    expect(screen.getByRole('button', { name: 'Create account' })).toHaveProperty('disabled', false)
     expect(screen.queryByText('Page at /verify-email')).toBeNull()
   })
 
   it('each field left wrong says what it needs', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
-    await userEvent.clear(field('Full name'))
-    await userEvent.clear(field('Work email'))
-    await userEvent.type(field('Work email'), 'sam')
-    await userEvent.clear(field('Mobile number'))
-    await userEvent.clear(field('Password'))
-    await userEvent.type(field('Password'), 'short')
+    const { user, field, createAccount } = await setup()
+    await user.clear(field('Full name'))
+    await user.clear(field('Work email'))
+    await user.type(field('Work email'), 'sam')
+    await user.clear(field('Mobile number'))
+    await user.clear(field('Password'))
+    await user.type(field('Password'), 'short')
 
     // Act
-    await userEvent.click(createAccount())
+    await createAccount()
 
     // Assert
     expect(await screen.findByText('Enter your full name')).toBeDefined()
@@ -119,14 +118,13 @@ describe('Sign up', () => {
 
   it('an email that already has an account says so, and keeps what was typed', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
-    await userEvent.clear(field('Work email'))
-    await userEvent.type(field('Work email'), 'andrew@acmecorp.co.uk')
-    await userEvent.click(terms())
+    const { user, field, acceptTerms, createAccount } = await setup()
+    await user.clear(field('Work email'))
+    await user.type(field('Work email'), 'andrew@acmecorp.co.uk')
+    await acceptTerms()
 
     // Act
-    await userEvent.click(createAccount())
+    await createAccount()
 
     // Assert
     expect(await screen.findByText('An account with this email already exists. Sign in instead.')).toBeDefined()
@@ -136,12 +134,11 @@ describe('Sign up', () => {
   it('an outage asks to try again', async () => {
     // Arrange
     server.use(http.post(api(endpoints.signUp.path), () => unavailable('Service unavailable')))
-    renderApp(<SignUpPage />)
-    await loaded()
-    await userEvent.click(terms())
+    const { acceptTerms, createAccount } = await setup()
+    await acceptTerms()
 
     // Act
-    await userEvent.click(createAccount())
+    await createAccount()
 
     // Assert
     expect(await screen.findByText('We couldn’t create your account. Try again.')).toBeDefined()
@@ -149,11 +146,10 @@ describe('Sign up', () => {
 
   it('people who already have an account can go to sign in', async () => {
     // Arrange
-    renderApp(<SignUpPage />)
-    await loaded()
+    const { user } = await setup()
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }))
+    await user.click(screen.getByRole('link', { name: 'Sign in' }))
 
     // Assert
     expect(await screen.findByText('Sign-in page')).toBeDefined()

@@ -1,5 +1,4 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ACME, KAPPA, NU } from '@/server/seeds/entity-ids'
@@ -32,10 +31,10 @@ describe('in the Compliance console', () => {
 
   it('the account menu says who the presenter is now, and offers the client app', async () => {
     // Arrange
-    startApp('/compliance')
+    const { user } = startApp('/compliance')
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
+    await user.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
 
     // Assert
     const menu = within(await screen.findByRole('menu'))
@@ -45,11 +44,11 @@ describe('in the Compliance console', () => {
 
   it('Settings opens from the account menu, still in the console', async () => {
     // Arrange
-    startApp('/compliance')
-    await userEvent.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
+    const { user } = startApp('/compliance')
+    await user.click(await screen.findByRole('button', { name: 'Nadia Karim, account menu' }))
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Settings' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
@@ -122,11 +121,11 @@ describe('in the Compliance console', () => {
 
   it('a page that doesn’t exist offers the way back to the console’s overview', async () => {
     // Arrange
-    startApp('/compliance/nowhere')
+    const { user } = startApp('/compliance/nowhere')
     await screen.findByRole('heading', { level: 1, name: 'We can’t find that page' })
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Back to overview' }))
+    await user.click(screen.getByRole('link', { name: 'Back to overview' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
@@ -210,10 +209,10 @@ describe('in the Compliance console', () => {
     ['screening', 'Review PEP hit', `${KAPPA}-pep`],
   ])('in %s, “%s” puts its sheet in the address', async (section, button, sheet) => {
     // Arrange
-    const { address } = startApp(`/compliance/applications/${KAPPA}?section=${section}`)
+    const { user, address } = startApp(`/compliance/applications/${KAPPA}?section=${section}`)
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: button }))
+    await user.click(await screen.findByRole('button', { name: button }))
 
     // Assert
     expect(await screen.findByRole('dialog')).toBeTruthy()
@@ -225,11 +224,11 @@ describe('in the Compliance console', () => {
     ['screening', `${KAPPA}-pep`, 'Review PEP hit'],
   ])('closing a linked sheet in %s, %s, clears the address and focuses its button', async (section, sheet, button) => {
     // Arrange
-    const { address } = startApp(`/compliance/applications/${KAPPA}?section=${section}&sheet=${sheet}`)
+    const { user, address } = startApp(`/compliance/applications/${KAPPA}?section=${section}&sheet=${sheet}`)
     const dialog = within(await screen.findByRole('dialog'))
 
     // Act
-    await userEvent.click(dialog.getAllByRole('button', { name: 'Close' })[0])
+    await user.click(dialog.getAllByRole('button', { name: 'Close' })[0])
 
     // Assert
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: button })))
@@ -239,11 +238,11 @@ describe('in the Compliance console', () => {
 
   it('flagging from a linked sheet closes it, then opens the field’s flag', async () => {
     // Arrange
-    const { address } = startApp(`/compliance/applications/${KAPPA}?section=company&sheet=companies-house`)
+    const { user, address } = startApp(`/compliance/applications/${KAPPA}?section=company&sheet=companies-house`)
     const sheet = within(await screen.findByRole('dialog', { name: 'Companies House' }))
 
     // Act
-    await userEvent.click(sheet.getByRole('button', { name: 'Flag Registered address' }))
+    await user.click(sheet.getByRole('button', { name: 'Flag Registered address' }))
 
     // Assert
     expect(await screen.findByRole('dialog', { name: 'Flag Registered address' })).toBeTruthy()
@@ -264,9 +263,9 @@ describe('in the Compliance console', () => {
 
   it('Back from an open sheet leaves the section', async () => {
     // Arrange
-    const { goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
-    await userEvent.click(await screen.findByRole('link', { name: /Company details/ }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Compare with Companies House' }))
+    const { user, goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
+    await user.click(await screen.findByRole('link', { name: /Company details/ }))
+    await user.click(await screen.findByRole('button', { name: 'Compare with Companies House' }))
     await screen.findByRole('dialog', { name: 'Companies House' })
 
     // Act
@@ -279,10 +278,10 @@ describe('in the Compliance console', () => {
 
   it('Back to another section of the same page leaves focus alone', async () => {
     // Arrange: clicking the top bar's text leaves nothing focused
-    const { goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
-    await userEvent.click(await screen.findByRole('link', { name: /Company details/ }))
+    const { user, goBack } = startApp(`/compliance/applications/${KAPPA}?section=people`)
+    await user.click(await screen.findByRole('link', { name: /Company details/ }))
     await screen.findByRole('heading', { level: 2, name: 'Company details' })
-    await userEvent.click(screen.getByText('Internal · Ledgerline staff only'))
+    await user.click(screen.getByText('Internal · Ledgerline staff only'))
 
     // Act
     act(goBack)
@@ -294,14 +293,14 @@ describe('in the Compliance console', () => {
 
   it('resetting the demo keeps the presenter in the console', async () => {
     // Arrange
-    startApp('/compliance/audit')
-    await userEvent.click(await screen.findByRole('button', { name: 'Demo' }))
+    const { user } = startApp('/compliance/audit')
+    await user.click(await screen.findByRole('button', { name: 'Demo' }))
     const sheet = within(await screen.findByRole('dialog', { name: 'Demo controls' }))
-    await userEvent.click(sheet.getByRole('button', { name: 'Reset demo data' }))
+    await user.click(sheet.getByRole('button', { name: 'Reset demo data' }))
 
     // Act
     const confirm = within(sheet.getByRole('group', { name: 'Reset all demo data?' }))
-    await userEvent.click(confirm.getByRole('button', { name: 'Reset' }))
+    await user.click(confirm.getByRole('button', { name: 'Reset' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()

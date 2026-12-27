@@ -1,5 +1,4 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -52,10 +51,10 @@ describe('as a client', () => {
 
   it('“Add person” puts its drawer in the address', async () => {
     // Arrange
-    const { address } = startApp(`/onboarding/${MU}/people`)
+    const { user, address } = startApp(`/onboarding/${MU}/people`)
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Add person' }))
+    await user.click(await screen.findByRole('button', { name: 'Add person' }))
 
     // Assert
     expect(await screen.findByRole('dialog', { name: 'Add person' })).toBeTruthy()
@@ -64,11 +63,11 @@ describe('as a client', () => {
 
   it('editing someone puts their id in the address', async () => {
     // Arrange
-    const { address } = startApp(`/onboarding/${MU}/people`)
-    await userEvent.click(await screen.findByRole('button', { name: 'More for Kenji Mori' }))
+    const { user, address } = startApp(`/onboarding/${MU}/people`)
+    await user.click(await screen.findByRole('button', { name: 'More for Kenji Mori' }))
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
 
     // Assert
     expect(await screen.findByRole('dialog', { name: 'Edit Kenji Mori' })).toBeTruthy()
@@ -83,11 +82,11 @@ describe('as a client', () => {
     'leaving a linked drawer, %s, with “%s” clears the address and focuses its button',
     async (person, leave, button) => {
       // Arrange
-      const { address } = startApp(`/onboarding/${MU}/people?person=${person}`)
+      const { user, address } = startApp(`/onboarding/${MU}/people?person=${person}`)
       const drawer = within(await screen.findByRole('dialog'))
 
       // Act
-      await userEvent.click(drawer.getByRole('button', { name: leave }))
+      await user.click(drawer.getByRole('button', { name: leave }))
 
       // Assert
       await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: button })))
@@ -110,9 +109,9 @@ describe('as a client', () => {
 
   it('Back from an open drawer leaves the section', async () => {
     // Arrange
-    const { goBack } = startApp(`/onboarding/${MU}`)
-    await userEvent.click(await screen.findByRole('link', { name: 'Continue People' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Add person' }))
+    const { user, goBack } = startApp(`/onboarding/${MU}`)
+    await user.click(await screen.findByRole('link', { name: 'Continue People' }))
+    await user.click(await screen.findByRole('button', { name: 'Add person' }))
     await screen.findByRole('dialog', { name: 'Add person' })
 
     // Act
@@ -128,12 +127,12 @@ describe('as a client', () => {
     let answerSave = () => {}
     const held = new Promise<void>((resolve) => (answerSave = resolve))
     server.use(http.put(api('/applications/:id/people/:personId'), () => held))
-    const { address, goBack } = startApp(`/onboarding/${MU}`)
-    await userEvent.click(await screen.findByRole('link', { name: 'Continue People' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'More for Kenji Mori' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    const { user, address, goBack } = startApp(`/onboarding/${MU}`)
+    await user.click(await screen.findByRole('link', { name: 'Continue People' }))
+    await user.click(await screen.findByRole('button', { name: 'More for Kenji Mori' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
     const drawer = within(await screen.findByRole('dialog', { name: 'Edit Kenji Mori' }))
-    await userEvent.click(drawer.getByRole('button', { name: 'Save changes' }))
+    await user.click(drawer.getByRole('button', { name: 'Save changes' }))
     act(goBack)
     await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })
 

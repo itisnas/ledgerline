@@ -24,13 +24,18 @@ function Save({ failure }: { failure?: string }) {
   )
 }
 
-function renderSave(failure?: string) {
+function setup(failure?: string) {
+  const user = userEvent.setup()
   render(
     <QueryClientProvider client={createQueryClient()}>
       <Save failure={failure} />
       <Toaster />
     </QueryClientProvider>,
   )
+
+  const save = () => user.click(screen.getByRole('button', { name: 'Save' }))
+
+  return { save }
 }
 
 describe('query defaults', () => {
@@ -60,10 +65,10 @@ describe('query defaults', () => {
 describe('query client', () => {
   it('says a failed write failed, in the words the mutation declares', async () => {
     // Arrange
-    renderSave('We couldn’t save. Try again.')
+    const { save } = setup('We couldn’t save. Try again.')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await save()
 
     // Assert
     expect(await screen.findByText('We couldn’t save. Try again.')).toBeDefined()
@@ -71,10 +76,10 @@ describe('query client', () => {
 
   it('leaves a write that declares nothing to say its own failure', async () => {
     // Arrange
-    renderSave()
+    const { save } = setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await save()
 
     // Assert
     expect(await screen.findByText('Not saved')).toBeDefined()

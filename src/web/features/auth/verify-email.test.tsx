@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { signUp } from '@/web/api/auth'
@@ -24,15 +23,21 @@ beforeEach(async () => {
   })
 })
 
-const loaded = () => screen.findByText('sam@northlightstudio.co.uk')
-const verify = () => screen.getByRole('button', { name: 'Verify email' })
-const codeField = () => screen.getByRole('textbox', { name: 'Email code' })
+async function setup() {
+  const { user, container } = renderApp(<VerifyEmailPage />)
+  await screen.findByText('sam@northlightstudio.co.uk')
+
+  const codeField = () => screen.getByRole('textbox', { name: 'Email code' })
+  const typeCode = (code: string) => user.type(codeField(), code)
+  const resend = () => user.click(screen.getByRole('button', { name: 'Resend code' }))
+
+  return { user, container, codeField, typeCode, resend }
+}
 
 describe('Verify email', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<VerifyEmailPage />)
-    await loaded()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -40,25 +45,21 @@ describe('Verify email', () => {
 
   it('Verify email waits for all six digits', async () => {
     // Arrange
-    renderApp(<VerifyEmailPage />)
-    await loaded()
-    await userEvent.click(codeField())
+    const { typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('123')
+    await typeCode('123')
 
     // Assert
-    expect(verify()).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Verify email' })).toHaveProperty('disabled', true)
   })
 
   it('six digits sign Sam in to his first-time dashboard', async () => {
     // Arrange
-    renderApp(<VerifyEmailPage />)
-    await loaded()
-    await userEvent.click(codeField())
+    const { typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('123456')
+    await typeCode('123456')
 
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
@@ -66,11 +67,10 @@ describe('Verify email', () => {
 
   it('Resend code says a new code is on its way', async () => {
     // Arrange
-    renderApp(<VerifyEmailPage />)
-    await loaded()
+    const { resend } = await setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Resend code' }))
+    await resend()
 
     // Assert
     await waitFor(() =>
@@ -81,11 +81,10 @@ describe('Verify email', () => {
   it('a failed resend says so', async () => {
     // Arrange
     server.use(http.post(api(endpoints.resendEmailCode.path), () => unavailable('Service unavailable')))
-    renderApp(<VerifyEmailPage />)
-    await loaded()
+    const { resend } = await setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Resend code' }))
+    await resend()
 
     // Assert
     expect(await screen.findByText('We couldn’t send a new code. Try again.')).toBeDefined()
@@ -94,12 +93,10 @@ describe('Verify email', () => {
   it('an outage while checking the code asks to try again', async () => {
     // Arrange
     server.use(http.post(api(endpoints.verifyEmail.path), () => unavailable('Service unavailable')))
-    renderApp(<VerifyEmailPage />)
-    await loaded()
-    await userEvent.click(codeField())
+    const { typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('123456')
+    await typeCode('123456')
 
     // Assert
     expect(await screen.findByText('We couldn’t check the code. Try again.')).toBeDefined()
@@ -107,13 +104,12 @@ describe('Verify email', () => {
 
   it('if the sign-up has gone (Reset demo data), it goes back to sign up', async () => {
     // Arrange
-    renderApp(<VerifyEmailPage />)
-    await loaded()
+    const { user, codeField } = await setup()
     reset()
-    await userEvent.click(codeField())
 
     // Act
-    await userEvent.paste('123456')
+    await user.click(codeField())
+    await user.paste('123456')
 
     // Assert
     expect(await screen.findByText('Page at /sign-up')).toBeDefined()

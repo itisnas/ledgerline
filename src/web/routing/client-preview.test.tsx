@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
@@ -14,20 +13,26 @@ import { startApp } from '@/test/start-app'
 
 const server = startMockServer()
 
-/** The banner, once it says whose preview this is. */
-async function banner(name: string) {
-  const region = await screen.findByRole('region', { name: 'Preview' })
-  expect(region.textContent).toContain(
-    `Preview · ${name} isn’t live yet. This is what you’ll be able to do once compliance approves your application.`,
-  )
+/** The app on Mu Trading's preview, unless another page is named. */
+function setup(path = `/entities/${MU}`) {
+  const { user, address } = startApp(path)
 
-  return region
+  /** The banner, once it says this is Mu Trading's preview. */
+  const banner = async () => {
+    const region = await screen.findByRole('region', { name: 'Preview' })
+    expect(region.textContent).toContain(
+      'Preview · Mu Trading isn’t live yet. This is what you’ll be able to do once compliance approves your application.',
+    )
+
+    return region
+  }
+  const rowsOf = async (list: string) =>
+    within(await screen.findByRole('list', { name: list }))
+      .getAllByRole('listitem')
+      .map((row) => row.textContent)
+
+  return { user, address, banner, rowsOf }
 }
-
-const rowsOf = async (list: string) =>
-  within(await screen.findByRole('list', { name: list }))
-    .getAllByRole('listitem')
-    .map((row) => row.textContent)
 
 describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
   beforeEach(async () => {
@@ -36,11 +41,11 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('shows a draft’s dashboard with sample data, each piece tagged Sample', async () => {
     // Act
-    startApp(`/entities/${MU}`)
+    const { banner, rowsOf } = setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
     expect(screen.getByText('Private limited company · In onboarding')).toBeTruthy()
     expect(screen.getByText('128,400.00 GBP')).toBeTruthy()
 
@@ -60,7 +65,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('shows no bank details, and nothing that copies one', async () => {
     // Act
-    startApp(`/entities/${MU}`)
+    setup()
     await screen.findByRole('article', { name: 'Main account' })
 
     // Assert
@@ -70,7 +75,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('keeps New trade and New payment in view, disabled until the entity is live', async () => {
     // Act
-    startApp(`/entities/${MU}`)
+    setup()
 
     // Assert
     for (const name of ['New trade', 'New payment']) {
@@ -97,7 +102,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
     ],
   ])('says where %s has got to, and leads back to it', async (_status, id, action, title, next) => {
     // Act
-    startApp(`/entities/${id}`)
+    setup(`/entities/${id}`)
 
     // Assert
     const card = within(await screen.findByRole('region', { name: title }))
@@ -108,8 +113,8 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('marks the entity as a preview in the sidebar, and locks every banking screen but the dashboard', async () => {
     // Act
-    startApp(`/entities/${MU}`)
-    await banner('Mu Trading')
+    const { banner } = setup()
+    await banner()
 
     // Assert
     const nav = await mainNav()
@@ -121,7 +126,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('locks nothing for a live entity', async () => {
     // Act
-    startApp(`/entities/${ACME}`)
+    setup(`/entities/${ACME}`)
     await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })
 
     // Assert
@@ -132,16 +137,16 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('shows the sample accounts on the Accounts page, findable by name, with no way to request one', async () => {
     // Arrange
-    startApp(`/entities/${MU}/accounts`)
+    const { user, banner } = setup(`/entities/${MU}/accounts`)
     await screen.findByRole('article', { name: 'Main account' })
 
     // Act
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search accounts or IBANs' }), 'supp')
+    await user.type(screen.getByRole('searchbox', { name: 'Search accounts or IBANs' }), 'supp')
 
     // Assert
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Main account' })).toBeNull())
     expect(screen.getByRole('article', { name: 'Suppliers' })).toBeTruthy()
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
     const request = screen.getByRole('button', {
       name: 'Request virtual IBAN',
       description: 'Available once Mu Trading is live',
@@ -151,7 +156,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('shows sample transactions in the real table, with no bank details, and nothing to filter or export', async () => {
     // Act
-    startApp(`/entities/${MU}/transactions`)
+    const { banner } = setup(`/entities/${MU}/transactions`)
 
     // Assert
     const table = within(await screen.findByRole('table', { name: 'Transactions' }))
@@ -163,7 +168,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
       'SampleMonthly account feeFeeMain accountFEE-2026-11−25.00GBP',
     ])
     expect(table.queryByRole('button')).toBeNull()
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
     expect(screen.queryByText(/LDGR/)).toBeNull()
     for (const name of ['Export CSV', 'All accounts', 'All currencies', 'All types', 'Any date']) {
       const action = screen.getByRole('button', { name, description: 'Available once Mu Trading is live' })
@@ -174,7 +179,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('says so when no sample account matches the search', async () => {
     // Act
-    startApp(`/entities/${MU}/accounts?q=zzz`)
+    setup(`/entities/${MU}/accounts?q=zzz`)
 
     // Assert
     expect(await screen.findByText('No accounts match “zzz”.')).toBeTruthy()
@@ -182,22 +187,22 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
 
   it('starts a page that isn’t built yet with the banner too', async () => {
     // Act
-    startApp(`/entities/${MU}/payments`)
+    const { banner } = setup(`/entities/${MU}/payments`)
 
     // Assert
     expect(await screen.findByText('Coming soon')).toBeTruthy()
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
   })
 
   it('opens from the application’s “Explore what you’ll get”', async () => {
     // Arrange
-    const { address } = startApp(`/onboarding/${MU}`)
+    const { user, address, banner } = setup(`/onboarding/${MU}`)
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
+    await user.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
 
     // Assert
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
     expect(address()).toBe(`/entities/${MU}`)
   })
 
@@ -205,14 +210,14 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
     // Arrange
     const entitiesReady = signal()
     server.use(http.get(api('/entities'), () => entitiesReady.promise))
-    startApp(`/onboarding/${MU}`)
+    const { user, banner } = setup(`/onboarding/${MU}`)
 
     // Act: leave while the entities, which both pages show, are on their way.
-    await userEvent.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
+    await user.click(await screen.findByRole('link', { name: 'Explore what you’ll get' }))
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Explore what you’ll get' })).toBeNull())
     entitiesReady.resolve()
 
     // Assert
-    expect(await banner('Mu Trading')).toBeTruthy()
+    expect(await banner()).toBeTruthy()
   })
 })

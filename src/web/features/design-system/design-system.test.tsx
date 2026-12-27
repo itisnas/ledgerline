@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { SEED_ACCOUNTS } from '@/server/seeds/banking'
@@ -10,20 +9,20 @@ import { formatAmount } from '@/web/lib/money'
 import { DesignSystemPage } from './design-system'
 
 /** The page once its slowest panel has arrived. */
-async function openPage() {
-  const { container } = renderApp(<DesignSystemPage />)
+async function setup() {
+  const { user, container } = renderApp(<DesignSystemPage />)
   const slowest = await screen.findByRole('region', { name: 'Arrives at 1,100ms' })
   await waitFor(() => expect(slowest.getAttribute('aria-busy')).toBe('false'))
 
-  return container
-}
+  const section = (name: string) => within(screen.getByRole('region', { name }))
 
-const section = (name: string) => within(screen.getByRole('region', { name }))
+  return { user, container, section }
+}
 
 describe('the design-system page', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const container = await openPage()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -31,7 +30,7 @@ describe('the design-system page', () => {
 
   it('shows the drawings’ colours and the two half-pixel text sizes with the other tokens', async () => {
     // Act
-    await openPage()
+    const { section } = await setup()
 
     // Assert
     expect(section('Colour tokens').getByText('ID card photo')).toBeTruthy()
@@ -42,7 +41,7 @@ describe('the design-system page', () => {
 
   it('shows a text field in every state', async () => {
     // Act
-    await openPage()
+    const { section } = await setup()
 
     // Assert
     const fields = section('Form controls')
@@ -55,7 +54,7 @@ describe('the design-system page', () => {
 
   it('shows the select, checkbox and radio cards in every state', async () => {
     // Act
-    await openPage()
+    const { section } = await setup()
 
     // Assert
     const fields = section('Form controls')
@@ -74,8 +73,7 @@ describe('the design-system page', () => {
 
   it('switches a tab', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openPage()
+    const { user, section } = await setup()
     const fields = section('Form controls')
 
     // Act
@@ -87,8 +85,7 @@ describe('the design-system page', () => {
 
   it('switches a segment', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openPage()
+    const { user, section } = await setup()
     const roles = within(section('Form controls').getByRole('group', { name: 'Role' }))
 
     // Act
@@ -100,7 +97,7 @@ describe('the design-system page', () => {
 
   it('shows account cards live and loading, without asking the API', async () => {
     // Act: nobody is signed in, so a card that asked for its account would fail
-    await openPage()
+    const { section } = await setup()
 
     // Assert
     const cards = section('Account cards')
@@ -121,7 +118,7 @@ describe('the design-system page', () => {
 
   it('shows the preview account card, with no bank details', async () => {
     // Act
-    await openPage()
+    const { section } = await setup()
 
     // Assert
     const card = within(section('Account cards').getByRole('article', { name: 'Main account' }))
@@ -133,8 +130,7 @@ describe('the design-system page', () => {
 
   it('sorts the console table', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openPage()
+    const { user, section } = await setup()
     const table = within(section('Tables').getByRole('table', { name: 'Sortable' }))
 
     // Act
@@ -153,8 +149,7 @@ describe('the design-system page', () => {
   ])('the %s', (trigger, role, name) => {
     it('opens with no accessibility violations', async () => {
       // Arrange
-      const user = userEvent.setup()
-      await openPage()
+      const { user, section } = await setup()
 
       // Act
       await user.click(section('Overlays').getByRole('button', { name: trigger }))
@@ -165,8 +160,7 @@ describe('the design-system page', () => {
 
     it('gives focus back once closed', async () => {
       // Arrange
-      const user = userEvent.setup()
-      await openPage()
+      const { user, section } = await setup()
       const button = section('Overlays').getByRole('button', { name: trigger })
       await user.click(button)
       await screen.findByRole(role, { name })
@@ -182,8 +176,7 @@ describe('the design-system page', () => {
 
   it('shows each tooltip as focus reaches its button', async () => {
     // Arrange
-    const user = userEvent.setup()
-    await openPage()
+    const { user, section } = await setup()
     const overlays = section('Overlays')
     await user.click(overlays.getByRole('button', { name: 'Navigation sheet' }))
     await user.click(await screen.findByRole('button', { name: 'Close' }))

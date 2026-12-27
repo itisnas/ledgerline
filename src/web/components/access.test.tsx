@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
@@ -14,20 +15,17 @@ import { MAKE_PAYMENTS, VIEW_BANKING } from '@/domain/banking/access'
 
 startMockServer()
 
-beforeEach(async () => {
-  await signInAs(DEMO_EMAIL.andrew)
-})
+beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-// Acme: Andrew is its Administrator. Epsilon: a Viewer. Delta: inactive.
-const renderIn = (entityId: string, ui: React.ReactNode) =>
-  renderApp(<EntityAccess entityId={entityId}>{ui}</EntityAccess>)
+/** `ui` in an entity. Acme: Andrew is its Administrator. Epsilon: a Viewer. Delta: inactive. */
+const setup = (entityId: string, ui: ReactNode) => renderApp(<EntityAccess entityId={entityId}>{ui}</EntityAccess>)
 
 const NO_PAYMENTS = 'Your role (Viewer) can’t make payments.'
 
 describe('Can', () => {
   it('leaves an action as it is for a role that may', async () => {
     // Act
-    renderIn(
+    setup(
       ACME,
       <Can do={MAKE_PAYMENTS}>
         <Button>Pay</Button>
@@ -41,7 +39,7 @@ describe('Can', () => {
 
   it('keeps an action in view for a role that may not, disabled and saying why', async () => {
     // Act
-    const { container } = renderIn(
+    const { container } = setup(
       EPSILON,
       <Can do={MAKE_PAYMENTS}>
         <Button>Pay</Button>
@@ -61,7 +59,7 @@ describe('Can', () => {
 
   it('shows nothing on an inactive entity', async () => {
     // Act
-    renderIn(
+    setup(
       DELTA,
       <>
         <p>History</p>
@@ -78,7 +76,7 @@ describe('Can', () => {
 
   it('hides, rather than disables, when asked to', async () => {
     // Act
-    renderIn(
+    setup(
       EPSILON,
       <>
         <p>Users</p>
@@ -95,7 +93,7 @@ describe('Can', () => {
 
   it('turns a form read-only: fields shown but not editable, its actions still reachable to say why', async () => {
     // Act
-    renderIn(
+    setup(
       EPSILON,
       <Can do={MAKE_PAYMENTS} otherwise="read">
         <Input aria-label="Reference" defaultValue="INV-1" />
@@ -113,7 +111,7 @@ describe('Can', () => {
 
   it('shows an inactive entity’s form read-only, as its history is', async () => {
     // Act
-    renderIn(
+    setup(
       DELTA,
       <Can do={MAKE_PAYMENTS} otherwise="read">
         <Input aria-label="Reference" defaultValue="INV-1" />
@@ -126,7 +124,7 @@ describe('Can', () => {
 
   it('lets the stricter answer win when nested', async () => {
     // Act
-    renderIn(
+    setup(
       EPSILON,
       <Can do={MAKE_PAYMENTS}>
         <Can do={VIEW_BANKING}>
@@ -143,7 +141,7 @@ describe('Can', () => {
 describe('Refused', () => {
   it('disables what isn’t built yet, saying so', async () => {
     // Act
-    renderIn(
+    setup(
       ACME,
       <Refused reason="Arrives soon.">
         <Button>Request</Button>
@@ -156,7 +154,7 @@ describe('Refused', () => {
 
   it('gives the role’s reason first, when the role can’t either', async () => {
     // Act
-    renderIn(
+    setup(
       EPSILON,
       <Can do={MAKE_PAYMENTS}>
         <Refused reason="Arrives soon.">
