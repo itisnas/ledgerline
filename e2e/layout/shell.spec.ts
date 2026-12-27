@@ -77,7 +77,7 @@ test('below 1024px the sidebar opens as a sheet from the top bar', async ({ page
   await page.setViewportSize({ width: 900, height: 800 })
   await page.goto(`/entities/${ACME}/payments`)
   // The page, not the shell drawn while it starts: that one is replaced, sheet and all, when the page arrives.
-  await page.getByRole('heading', { level: 1, name: 'Payments' }).waitFor()
+  await page.getByRole('tablist', { name: 'Payments' }).waitFor()
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 
   // Act
