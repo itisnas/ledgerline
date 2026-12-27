@@ -4,14 +4,14 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it } from 'vitest'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { tableRows } from '@/test/table-rows'
-import { DataTable, type DataColumn, type DataTableSort } from './data-table'
+import { DataTable, type DataColumn, type DataTableSort, type SubRows } from './data-table'
 
-type Payment = { payee: string; amount: number }
+type Payment = { id: string; payee: string; amount: number }
 
 const PAYMENTS: Payment[] = [
-  { payee: 'bramble foods', amount: 20 },
-  { payee: 'Acorn Ltd', amount: 300 },
-  { payee: 'Cobalt Co', amount: 5 },
+  { id: 'bramble', payee: 'bramble foods', amount: 20 },
+  { id: 'acorn', payee: 'Acorn Ltd', amount: 300 },
+  { id: 'cobalt', payee: 'Cobalt Co', amount: 5 },
 ]
 
 const COLUMNS: DataColumn<Payment>[] = [
@@ -33,15 +33,18 @@ const BY_AMOUNT: DataTableSort = { column: 'amount', descending: true }
 
 function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
   const user = userEvent.setup()
-  const { container } = render(
-    <DataTable label="Payments" rows={PAYMENTS} columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} {...props} />,
+  const table = (rows: Payment[]) => (
+    <DataTable label="Payments" columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} {...props} rows={rows} />
   )
+  const { container, rerender } = render(table(props.rows ?? PAYMENTS))
 
   const payees = () => tableRows(screen.getByRole('table', { name: 'Payments' })).map((row) => row.Payee)
   const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
   const pressHeader = (name: string) => user.click(screen.getByRole('button', { name }))
 
-  return { user, container, payees, ariaSort, pressHeader }
+  const giveRows = (rows: Payment[]) => rerender(table(rows))
+
+  return { user, container, payees, ariaSort, pressHeader, giveRows }
 }
 
 describe('DataTable', () => {
@@ -75,9 +78,9 @@ describe('DataTable', () => {
   it('sorts numbers by their value, pence included', () => {
     // Arrange
     const rows = [
-      { payee: 'Acorn Ltd', amount: 1200.25 },
-      { payee: 'Bramble Foods', amount: 1200.5 },
-      { payee: 'Cobalt Co', amount: 1200.05 },
+      { id: 'acorn', payee: 'Acorn Ltd', amount: 1200.25 },
+      { id: 'bramble', payee: 'Bramble Foods', amount: 1200.5 },
+      { id: 'cobalt', payee: 'Cobalt Co', amount: 1200.05 },
     ]
 
     // Act
@@ -166,5 +169,22 @@ describe('DataTable', () => {
 
     // Assert
     expect(payees()).toEqual(['Cobalt Co'])
+  })
+
+  it('keeps the same row open when a new one arrives before it', async () => {
+    // Arrange
+    const instalments: SubRows<Payment> = {
+      of: ({ id }) => (id === 'part' ? [] : [{ id: 'part', payee: `Part of ${id}`, amount: 1 }]),
+      labelOf: ({ payee }) => `Instalments of ${payee}`,
+      showAll: (count) => `Show all ${count}`,
+    }
+    const { user, payees, giveRows } = setup({ subRows: instalments })
+    await user.click(screen.getByRole('button', { name: 'Instalments of Cobalt Co' }))
+
+    // Act
+    giveRows([{ id: 'dune', payee: 'Dune Ltd', amount: 40 }, ...PAYMENTS])
+
+    // Assert
+    expect(payees()).toEqual(['Acorn Ltd', 'bramble foods', 'Cobalt Co', 'Part of cobalt', 'Dune Ltd'])
   })
 })

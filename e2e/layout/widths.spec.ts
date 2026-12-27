@@ -107,7 +107,8 @@ for (const width of WIDTHS) {
 
       // Assert
       const table = page.getByRole('table', { name: 'All payments' })
-      for (const name of ['Southern Cross Supplies Pty Ltd', 'BATCH-2207', 'Awaiting approval']) {
+      await expectFits(table.getByRole('cell', { name: /BATCH-2207$/ }))
+      for (const name of ['Southern Cross Supplies Pty Ltd', 'Awaiting approval']) {
         await expectFits(table.getByRole('cell', { name, exact: true }).first())
       }
 
@@ -126,6 +127,23 @@ for (const width of WIDTHS) {
         ...shownFrom(width, 1280, ['IBAN or account', 'Created']),
         ...shownFrom(width, 1440, ['Address', 'Reference']),
       ])
+    })
+
+    test('an open batch shows each of its payments whole', async ({ page }) => {
+      // Arrange
+      await page.goto(`/entities/${ACME}/payments`)
+      await page.getByRole('button', { name: 'Payments in BATCH-2207' }).click()
+
+      // Act
+      await page.getByRole('button', { name: 'Show all 22 payments' }).click()
+
+      // Assert
+      const table = page.getByRole('table', { name: 'All payments' })
+      const inBatch = table.getByRole('row', { name: /^#\d\d / })
+      await expect(inBatch).toHaveCount(22)
+      for (const row of await inBatch.all()) {
+        for (const cell of await row.getByRole('cell').all()) await expectFits(cell)
+      }
     })
 
     test.describe('in the compliance console', () => {

@@ -790,7 +790,8 @@ Decided 21/12/26:
   "New entity". "No activity yet" has no action: nothing you do there starts activity.
   "No transactions yet" stays plain, as decided with the account page.
 - **"Your entities" stays a hand-written table** (user decision, over the spec's "TanStack Table for every data table").
-  Our `DataTable` has fixed columns and no expandable rows; this one's parents expand and its columns fit their content.
+  Our `DataTable` has fixed columns and, until slice 5.1, had no expandable rows; this one's parents expand and its
+  columns fit their content.
 - **Applications in review don't poll** (user decision, over the spec). Each tab holds its own copy of the mock database,
   so nothing another tab does would show.
 
@@ -1185,8 +1186,13 @@ Decided 26/12/26:
   bank country. The country is under Address.
 - **Columns give way by the card's width:** Address and Reference at 1280px, then IBAN and Created at 1024px. The board
   keeps Reference at 1280px, where payees' names would then need three lines.
-- **A bulk batch is one row** with what it comes to in each currency. It opens to show its payments in this slice's third
-  pull request.
+- **A bulk batch is one row** with what it comes to in each currency. It starts closed, so the table loads at the height
+  its skeleton has; the board draws it open. Opened, it shows its first three payments, then "Show all 22 payments", as on
+  the board; closed and opened again, it is back to three. They stay under it however the table is sorted, and count for
+  nothing in the pages or the footer.
+- **A payment in a batch has no status or date of its own:** "In batch", and its batch's row says when. Its number (#01) is
+  its place in the uploaded file.
+- **After "Show all" the focus goes to the batch's own button,** as the one pressed is gone. It closes what was opened.
 - **A preview has no tabs or Filters:** they sort real payments, and its samples are three. Its other actions show disabled, with the reason.
 - **Not drawn yet:** the board's checkboxes and selection bar come with 6.4. Export CSV and Filters are in place but disabled,
   saying they are coming soon, until 5.2.

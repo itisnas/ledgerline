@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { decimalsOf } from '@/domain/banking/balances'
 import { otherTotals, payeeCount } from '@/domain/banking/payments'
 import { StatusBadge, Tag } from '@/web/components/badges'
-import { DataTable, type DataColumn } from '@/web/components/data-table'
+import { DataTable, type DataColumn, type SubRows } from '@/web/components/data-table'
 import { Money } from '@/web/components/money'
 import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
-import type { BatchRow, PaymentRow } from './payment-rows'
+import { rowsInBatch, type BatchRow, type PaymentRow } from './payment-rows'
 
 /*
  * The card's widths at which a column gives way (canvas Payments, `hide-lg` and `hide-md`), so what is left shows whole.
@@ -20,7 +20,7 @@ const BANK_AND_CREATED_HIDDEN = '@max-[880px]:hidden'
 
 const NONE = <span className="text-ink-muted">—</span>
 
-type TwoLinesProps = {
+interface TwoLinesProps {
   below: ReactNode
   className?: string
   children: ReactNode
@@ -36,8 +36,22 @@ function TwoLines({ below, className, children }: TwoLinesProps) {
   )
 }
 
+function Id({ row }: { row: PaymentRow }) {
+  if (row.kind === 'Single' && !row.createdAt) return <Tag>Sample</Tag>
+
+  return (
+    <span className={cn('font-mono text-caption', row.kind === 'In batch' && 'ps-2.5 text-ink-muted')}>{row.id}</span>
+  )
+}
+
 function Payee({ row }: { row: PaymentRow }) {
-  if (row.kind === 'Single') return <span className="block leading-4 font-medium whitespace-normal">{row.payee}</span>
+  if (row.kind !== 'Bulk') {
+    return (
+      <span className={cn('block leading-4 whitespace-normal', row.kind === 'Single' && 'font-medium')}>
+        {row.payee}
+      </span>
+    )
+  }
 
   return (
     <TwoLines below={`Bulk batch · ${row.createdBy}`}>
@@ -67,7 +81,7 @@ const otherAmounts = (row: BatchRow) =>
     .join(' · ')}`
 
 function Amount({ row }: { row: PaymentRow }) {
-  if (row.kind === 'Single') return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
+  if (row.kind !== 'Bulk') return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
 
   const total = <Money amount={row.amount} currency={row.currency} flag={false} />
   if (!otherTotals(row).length) return total
@@ -101,6 +115,9 @@ function FromTo({ row }: { row: PaymentRow }) {
 }
 
 function Status({ row }: { row: PaymentRow }) {
+  // Approved with its batch, so it has no status of its own yet.
+  if (row.kind === 'In batch') return <span className="text-caption text-ink-muted">In batch</span>
+
   const badge = <StatusBadge status={row.status} className="self-start" />
   if (row.kind === 'Bulk' || !row.scheduledFor) return badge
 
@@ -108,6 +125,8 @@ function Status({ row }: { row: PaymentRow }) {
 }
 
 function Created({ row }: { row: PaymentRow }) {
+  // Its batch's row says when.
+  if (row.kind === 'In batch') return null
   if (!row.createdAt) return NONE
 
   return (
@@ -122,9 +141,9 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'id',
     header: 'ID',
-    width: 100,
+    width: 102,
     sortBy: ({ id }) => id,
-    cell: ({ id, createdAt }) => (createdAt ? <span className="font-mono text-caption">{id}</span> : <Tag>Sample</Tag>),
+    cell: (row) => <Id row={row} />,
   },
   { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} /> },
   {
@@ -137,7 +156,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'amount',
     header: 'Amount',
-    width: 144,
+    width: 142,
     // A batch's second line runs up to 40px into the column before it: a dash under IBAN or account or, in a narrow
     // card, the end of the payee's, which `minWidth` keeps clear.
     className: 'overflow-visible text-end',
@@ -178,10 +197,17 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   },
 ]
 
+/** A batch opens to its payments (canvas Payments). */
+const IN_BATCH: SubRows<PaymentRow> = {
+  of: rowsInBatch,
+  labelOf: ({ id }) => `Payments in ${id}`,
+  showAll: (count) => `Show all ${plural(count, 'payment')}`,
+}
+
 /** A preview's few samples have no order to change. */
 const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortBy: undefined }))
 
-type PaymentsTableProps = {
+interface PaymentsTableProps {
   label: string
   rows: PaymentRow[]
   /** Which page of the rows to show, counted from 0, and how many a page holds. Left out, every row, as a sample. */
@@ -196,6 +222,7 @@ export function PaymentsTable({ label, rows, page }: PaymentsTableProps) {
         label={label}
         rows={rows}
         columns={page ? COLUMNS : SAMPLE_COLUMNS}
+        subRows={IN_BATCH}
         initialSort={page && { column: 'created', descending: true }}
         page={page}
         tall
