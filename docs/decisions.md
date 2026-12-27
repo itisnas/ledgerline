@@ -708,8 +708,8 @@ Decided 21/12/26:
 
 - **The console's Applications badge counts the queue's unassigned cases**, the same rule as the queue's Unassigned tab
   (`isUnassigned`), so a claim or an assignment brings it down at once. The console's shell watches the queue, as the
-  client's shell watches the entity list, and the sidebar reads it. Sub-account requests keeps its static 3 until the
-  requests queue (4.9).
+  client's shell watches the entity list, and the sidebar reads it. The Sub-account requests badge counts the
+  requests in review the same way (slice 4.9).
 - **The client's bell counts what waits for your approval until notifications arrive (6.4)**, from the entity list, as
   the banner, the Approvals badge and the switcher do: in the open entity it is that entity's count, and on the All
   entities level the sum across every entity, applications aside (user decision; an inactive one counts what its
@@ -1121,6 +1121,14 @@ Decided 26/12/26:
 - **A long reason can move the entity's page as it loads.** Two lines fit the row the skeleton draws. A longer one makes
   the row taller, as nothing knows its length before it arrives. Your entities also grows by a
   line for each rejected request, as it does by a row for each new one: its skeleton draws a fresh demo's rows.
+- **The requests page's tabs count what is still in review,** as the sidebar's badge does. Decided requests stay in the
+  table, newest first with the rest, with their status and no buttons.
+- **Approve acts at once, with no dialog,** as the board has it; its line under the table says what it does. Rejecting
+  asks for the reason in a card under the table. One card at a time: another row's Reject… or the other tab starts afresh.
+- **After a decision, the keyboard goes to the tab's panel,** as the button it was on is gone; Cancel returns it to
+  Reject…. It stays put if the reviewer has already moved on to another request.
+- **In a narrower card Requester goes first (under 1088px), then Requested (under 940px)** and the other columns
+  tighten, so a 1024px window shows the names, purpose, currency and status whole. Long names wrap rather than being cut.
 
 ## Database versions
 

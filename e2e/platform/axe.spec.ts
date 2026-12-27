@@ -86,6 +86,7 @@ const CONSOLE_PAGES: AxePage[] = [
     path: `/compliance/applications/${KAPPA}?section=notes`,
     loaded: (page) => page.getByRole('table', { name: 'Audit' }),
   },
+  { path: '/compliance/requests', loaded: (page) => page.getByRole('table', { name: 'Sub-accounts' }) },
   { path: '/compliance/audit', loaded: (page) => page.getByRole('table', { name: 'Audit log' }) },
 ]
 

@@ -2,6 +2,7 @@ import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanst
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import { queryKeys } from '@/web/api/query-keys'
+import { toast } from '@/web/lib/toast'
 import {
   endpoints,
   type AddNoteRequest,
@@ -9,11 +10,14 @@ import {
   type CaseFile,
   type FieldCheck,
   type OverrideRiskRequest,
+  type QueuedRequest,
   type QueueItem,
+  type RejectQueuedRequest,
   type RejectRequest,
   type ResolveHitRequest,
   type SendInfoRequest,
 } from '@/contract'
+import { inReview } from '@/domain/banking/requests'
 import { isUnassigned } from '@/domain/compliance/queue'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
@@ -30,6 +34,19 @@ export function queueQuery() {
  */
 export function useUnassigned() {
   return useQueryClient().getQueryData(queueQuery().queryKey)?.filter(isUnassigned).length
+}
+
+/** Every request for a sub-account or a virtual IBAN, decided ones too, newest first (canvas CmpRequests). */
+export function requestsQuery() {
+  return queryOptions({
+    queryKey: queryKeys.compliance.requests,
+    queryFn: ({ signal }) => apiClient.get(endpoints.complianceRequests, signal),
+  })
+}
+
+/** How many requests wait to be decided, once known; read, never watched, as `useUnassigned` is. */
+export function useRequestsInReview() {
+  return useQueryClient().getQueryData(requestsQuery().queryKey)?.filter(inReview).length
 }
 
 /** Every action in the console, newest first (canvas CmpAudit). */
@@ -51,10 +68,10 @@ export function reviewersQuery() {
 }
 
 /**
- * A case changed hands, or a refusal says it already had: the queue, its tabs, the overview and the open case are
- * fetched again.
+ * A case changed hands, a request was decided, or a refusal says it already had: the queue, the requests, the overview
+ * and the open case are fetched again.
  */
-function useRefreshQueue() {
+function useRefreshConsole() {
   const queryClient = useQueryClient()
 
   return () => queryClient.invalidateQueries({ queryKey: queryKeys.compliance.all })
@@ -106,24 +123,72 @@ export const useChecksSaving = (id: string) => useIsMutating({ mutationKey: quer
 
 /** Take the case: In review, yours. */
 export function useClaim(item: QueueItem) {
-  const refreshQueue = useRefreshQueue()
+  const refreshConsole = useRefreshConsole()
 
   return useMutation({
     mutationFn: () => apiClient.send(endpoints.claimApplication, undefined, { params: { id: item.id } }),
     meta: toastOnFailure(`We couldn’t claim ${item.entityName}. Try again.`),
-    onSettled: refreshQueue,
+    onSettled: refreshConsole,
   })
 }
 
 /** Give the case to a reviewer (leads only). */
 export function useAssign(item: QueueItem) {
-  const refreshQueue = useRefreshQueue()
+  const refreshConsole = useRefreshConsole()
 
   return useMutation({
     mutationFn: (reviewer: string) =>
       apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id: item.id } }),
     meta: toastOnFailure(`We couldn’t assign ${item.entityName}. Try again.`),
-    onSettled: refreshQueue,
+    onSettled: refreshConsole,
+  })
+}
+
+/** Whether a request's decision is on its way, from its row or its card, so nothing else can decide it meanwhile. */
+export const useDeciding = (id: string) => useIsMutating({ mutationKey: queryKeys.compliance.decision(id) }) > 0
+
+/** The server's answer is the request as decided: shown at once, so its buttons and card go before the list is fetched. */
+function useRequestAnswer() {
+  const queryClient = useQueryClient()
+
+  return (decided: QueuedRequest) =>
+    queryClient.setQueryData(requestsQuery().queryKey, (requests) =>
+      requests?.map((request) => (request.id === decided.id ? decided : request)),
+    )
+}
+
+/** Open what was asked for, at once. */
+export function useApproveRequest({ id, kind, name }: QueuedRequest) {
+  const showDecided = useRequestAnswer()
+  const refreshConsole = useRefreshConsole()
+
+  return useMutation({
+    mutationKey: queryKeys.compliance.decision(id),
+    mutationFn: () => apiClient.send(endpoints.approveRequest, undefined, { params: { id } }),
+    meta: toastOnFailure(`We couldn’t approve ${name}. Try again.`),
+    onSuccess: (decided) => {
+      showDecided(decided)
+      toast.success(`${kind} ${name} is now active`)
+    },
+    onSettled: refreshConsole,
+  })
+}
+
+/** Turn a request down for good, with a reason for the client. */
+export function useRejectRequest({ id, kind, name }: QueuedRequest) {
+  const showDecided = useRequestAnswer()
+  const refreshConsole = useRefreshConsole()
+
+  return useMutation({
+    mutationKey: queryKeys.compliance.decision(id),
+    mutationFn: (rejection: RejectQueuedRequest) =>
+      apiClient.send(endpoints.rejectRequest, rejection, { params: { id } }),
+    meta: toastOnFailure(`We couldn’t reject ${name}. Try again.`),
+    onSuccess: (decided) => {
+      showDecided(decided)
+      toast.success(`${kind} ${name} rejected`)
+    },
+    onSettled: refreshConsole,
   })
 }
 

@@ -17,7 +17,6 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { PENDING_REQUESTS } from './static-shell'
 
 /** A section of the app that pages belong under, e.g. an application's overview is under Applications. */
 export type Trail = 'applications'
@@ -75,10 +74,10 @@ export function entityItems(entityId: string, approvals: number | undefined, pre
 }
 
 /**
- * The Compliance console's sidebar, with the queue's unassigned cases once they're known (spec: Compliance shell;
- * canvas Sidebar, compliance level).
+ * The Compliance console's sidebar, with the queue's unassigned cases and the requests in review once they're
+ * known (spec: Compliance shell; canvas Sidebar, compliance level).
  */
-export function consoleItems(unassigned: number | undefined): NavItem[] {
+export function consoleItems(unassigned: number | undefined, requests: number | undefined): NavItem[] {
   return [
     { label: 'Overview', icon: LayoutDashboard, link: linkOptions({ to: '/compliance' }), exact: true },
     {
@@ -91,7 +90,7 @@ export function consoleItems(unassigned: number | undefined): NavItem[] {
       label: 'Sub-account requests',
       icon: GitBranch,
       link: linkOptions({ to: '/compliance/requests' }),
-      count: PENDING_REQUESTS,
+      count: requests,
     },
     { label: 'Audit log', icon: Clock, link: linkOptions({ to: '/compliance/audit' }) },
   ]

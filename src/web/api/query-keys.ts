@@ -39,10 +39,13 @@ export const queryKeys = {
   compliance: {
     all: ['compliance'],
     queue: ['compliance', 'queue'],
+    requests: ['compliance', 'requests'],
     reviewers: ['compliance', 'reviewers'],
     audit: ['compliance', 'audit'],
     case: (id: string) => ['compliance', 'case', id],
     /** Mutations: a case's checks being saved. */
     checks: (id: string) => ['compliance', 'case', id, 'checks'],
+    /** Mutations: a request being approved or rejected. */
+    decision: (id: string) => ['compliance', 'requests', id, 'decision'],
   },
 }

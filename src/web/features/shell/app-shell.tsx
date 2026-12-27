@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { entitiesQuery } from '@/web/api/entities'
-import { queueQuery } from '@/web/features/compliance'
+import { queueQuery, requestsQuery } from '@/web/features/compliance'
 import { cardOf } from './card-of'
 import { useRouteMeta } from './route-meta'
 import { Shell } from './shell-frame'
@@ -39,8 +39,9 @@ function ClientShell({ entity: layoutEntity, title: pageTitle, children }: AppSh
 /** The Compliance console's shell, for Ledgerline staff (spec: Compliance shell). */
 function ConsoleShell({ title: pageTitle, children }: { title?: string; children: ReactNode }) {
   const { title: routeTitle, parent, fillsPanel } = useRouteMeta()
-  // Watched so the sidebar's Applications count follows a claim.
+  // Watched so the sidebar's counts follow a claim and a decided request.
   useQuery(queueQuery())
+  useQuery(requestsQuery())
 
   return (
     <Shell inConsole crumbs={consoleBreadcrumb(pageTitle ?? routeTitle, parent)} fillsPanel={fillsPanel && !pageTitle}>

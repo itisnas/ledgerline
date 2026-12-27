@@ -60,3 +60,19 @@ test('a reviewer sends the flagged fields as one request, and the client sees it
   await expect(requests.getByText(`“${KAPPA_NOTE}”`)).toBeVisible()
   await expect(page.getByRole('article', { name: 'Company details' }).getByText('Action required')).toBeVisible()
 })
+
+test('a reviewer approves a sub-account, and the client sees it Active straight away', async ({ page }) => {
+  // Arrange
+  await openConsole(page)
+  await page.getByRole('link', { name: /^Sub-account requests/ }).click()
+  await page.getByRole('button', { name: 'Approve Beta Payroll' }).click()
+  await expect(page.getByText('Sub-account Beta Payroll is now active')).toBeVisible()
+
+  // Act
+  await switchToClient(page)
+
+  // Assert
+  const row = page.getByRole('table', { name: 'Your entities' }).getByRole('row', { name: /Beta Payroll/ })
+  await expect(row).toContainText('Active')
+  await expect(row.getByRole('link', { name: 'Beta Payroll' })).toBeVisible()
+})

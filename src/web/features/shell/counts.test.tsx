@@ -132,3 +132,20 @@ describe('the console’s Applications badge', () => {
     await waitFor(() => expect(applications.textContent).toBe('Applications1'))
   })
 })
+
+describe('the console’s Sub-account requests badge', () => {
+  it('counts the requests in review, and drops when one is decided', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.nadia)
+    startApp('/compliance/requests')
+    const approve = await screen.findByRole('button', { name: 'Approve Beta Payroll' })
+    const requests = (await mainNav()).getByRole('link', { name: /^Sub-account requests/ })
+    await waitFor(() => expect(requests.textContent).toBe('Sub-account requests3'))
+
+    // Act
+    await userEvent.click(approve)
+
+    // Assert
+    await waitFor(() => expect(requests.textContent).toBe('Sub-account requests2'))
+  })
+})

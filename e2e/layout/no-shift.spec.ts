@@ -138,6 +138,14 @@ const CONSOLE_PAGES: PageLoad[] = [
     path: `/compliance/applications/${KAPPA}?section=notes`,
     lastToArrive: (page) => page.getByRole('table', { name: 'Audit' }),
   },
+  {
+    path: '/compliance/requests',
+    lastToArrive: (page) => page.getByRole('table', { name: 'Sub-accounts' }),
+  },
+  {
+    path: '/compliance/requests?tab=virtual-ibans',
+    lastToArrive: (page) => page.getByRole('table', { name: 'Virtual IBANs' }),
+  },
   { path: '/compliance/audit', lastToArrive: (page) => page.getByRole('table', { name: 'Audit log' }) },
 ]
 
