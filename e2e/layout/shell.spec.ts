@@ -61,7 +61,8 @@ test('a new page opens at its top, though the last one was scrolled', async ({ p
   await page.goto('/')
   await page.getByRole('heading', { level: 1, name: 'Hello, Andrew.' }).waitFor()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Applications' }).click()
-  await page.getByRole('heading', { level: 1, name: 'Applications' }).waitFor()
+  // The list, not its loading view, which has the same heading and gives way to the page, scroll and all.
+  await page.getByRole('list', { name: 'Summary' }).waitFor()
   await page.getByText('Portfolio recreation. All data is fictional.').scrollIntoViewIfNeeded()
   await expect(page.getByRole('heading', { level: 1, name: 'Applications' })).not.toBeInViewport()
 
