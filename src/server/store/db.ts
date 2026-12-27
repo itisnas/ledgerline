@@ -39,7 +39,7 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 33
+export const DB_VERSION = 34
 
 const StoredResponse = z.object({ status: z.number(), body: z.unknown() })
 export type StoredResponse = z.infer<typeof StoredResponse>
@@ -100,6 +100,11 @@ const Db = z.object({
   idempotency: z.record(z.string(), StoredResponse),
 })
 export type Db = z.infer<typeof Db>
+
+/**
+ * How many accounts have opened since the seed. New ones are numbered on from it, so the first gets the canvas's number.
+ */
+export const openedSinceSeed = (db: Db) => db.accounts.length - SEED_ACCOUNTS.length
 
 /** Any database of this version, whatever else it holds. */
 const CurrentVersion = z.looseObject({ version: z.literal(DB_VERSION) })

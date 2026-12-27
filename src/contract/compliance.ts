@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SubAccountRequest, VirtualIbanRequest } from './accounts.ts'
 import { Application, ApplicationStatus, EntityKind } from './applications.ts'
 import { Country, RegisteredCompany } from './onboarding.ts'
 import { StaffTitle } from './session.ts'
@@ -122,6 +123,26 @@ export const RejectRequest = z.object({
 })
 export type RejectRequest = z.infer<typeof RejectRequest>
 
+/** What the queue adds to a request: whose it is. */
+const Queued = { entityName: z.string().describe('The entity that asked; a sub-account’s parent.') }
+
+export const QueuedRequest = z
+  .discriminatedUnion('kind', [
+    SubAccountRequest.extend({ ...Queued, kind: z.literal('Sub-account') }),
+    VirtualIbanRequest.extend({ ...Queued, kind: z.literal('Virtual IBAN') }),
+  ])
+  .describe('A live entity’s request for a sub-account or a virtual IBAN, as compliance’s queue lists it.')
+export type QueuedRequest = z.infer<typeof QueuedRequest>
+
+export const RejectQueuedRequest = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Explain the decision to the client.')
+    .describe('Shown to the client with the request, word for word.'),
+})
+export type RejectQueuedRequest = z.infer<typeof RejectQueuedRequest>
+
 export const ScreeningList = z.enum(['Sanctions', 'Adverse media', 'PEP']).describe('PEP: politically exposed persons.')
 export type ScreeningList = z.infer<typeof ScreeningList>
 
@@ -205,7 +226,7 @@ export const AuditEntry = z
     at: IsoDateTime,
     by: z.string().describe('Who did it: a member of the compliance team, or the client.'),
     action: AuditAction,
-    applicationId: z.string(),
+    applicationId: z.string().optional().describe('Absent for a decision on a live entity’s request.'),
     entityName: z.string().describe('As it was named then.'),
     detail: z.string().describe('What it touched, for the Audit log page, e.g. "Company details · Legal name".'),
     summary: z.string().describe('The same as a sentence, for the case’s own log, e.g. "Verified Legal name".'),

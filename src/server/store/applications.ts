@@ -6,9 +6,8 @@ import { isCheckDue, settleIdCheck } from '@/domain/onboarding/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
 import { isIdentityDue, settledIdentity, withYourCheck } from '@/domain/onboarding/identity'
-import { SEED_ACCOUNTS } from '../seeds/banking'
 import { addActivity } from './activity'
-import { read, write, type StoredApplication } from './db'
+import { openedSinceSeed, read, write, type StoredApplication } from './db'
 import { shortId } from './short-ids'
 
 /**
@@ -81,10 +80,8 @@ function openDueAccounts() {
       addActivity(db, id, wentLive(entityName), liveAt)
     }
 
-    // Numbered on from the accounts opened since the seed, so the first entity to go live gets the canvas's numbers.
-    const opened = () => db.accounts.length - SEED_ACCOUNTS.length
     for (const { id, entityName } of needingAccounts) {
-      db.accounts.push(...defaultAccounts({ id, name: entityName }, opened(), () => shortId('acc')))
+      db.accounts.push(...defaultAccounts({ id, name: entityName }, openedSinceSeed(db), () => shortId('acc')))
     }
   })
 }

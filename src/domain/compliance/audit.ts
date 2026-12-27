@@ -6,10 +6,12 @@ import {
   type FieldCheck,
   type FieldRef,
   type HitVerdict,
+  type QueuedRequest,
   type RejectionCategory,
   type RiskRating,
   type ScreeningHit,
 } from '@/contract'
+import type { Decision } from '../banking/requests'
 import { plural } from '../names'
 import { fieldName, fieldNameInSentence } from './field-names'
 import { withVerdict } from './review'
@@ -138,3 +140,15 @@ export const rejectedEvent = (category: RejectionCategory, note?: string): Audit
   detail: joined([category, note && quoted(note)]),
   summary: 'Rejected the application',
 })
+
+/** A decision on a live entity's request, with what the client was told if it was turned down. */
+export function requestDecidedEvent({ kind, name }: QueuedRequest, decision: Decision): AuditEvent {
+  const request = `${kind} ${name}`
+  if (decision.status === 'Active') return { action: 'Approved', detail: request, summary: `Approved ${request}` }
+
+  return {
+    action: 'Rejected',
+    detail: joined([request, quoted(decision.rejectionReason)]),
+    summary: `Rejected ${request}`,
+  }
+}

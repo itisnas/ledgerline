@@ -72,6 +72,7 @@ const RequestRecord = z.object({
   status: z.enum(['Pending', 'Active', 'Rejected']).describe('Compliance decides (spec: lifecycles).'),
   requestedBy: z.string().describe('The requester’s name.'),
   requestedAt: IsoDateTime,
+  rejectionReason: z.string().optional().describe('Rejected only: compliance’s words to the client.'),
 })
 
 export const VirtualIbanRequest = RequestVirtualIban.extend(RequestRecord.shape).describe(
