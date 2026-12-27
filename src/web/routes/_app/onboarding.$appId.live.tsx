@@ -18,7 +18,7 @@ function LiveRoute() {
 
 export const Route = createFileRoute('/_app/onboarding/$appId/live')({
   staticData: { title: 'Welcome' },
-  loader: ({ context, params, abortController }) => loadLive(context.queryClient, params.appId, abortController.signal),
+  loader: ({ context, params }) => loadLive(context.queryClient, params.appId),
   pendingComponent: LiveLoading,
   component: LiveRoute,
 })

@@ -68,6 +68,8 @@ function setup(path = `/onboarding/${KAPPA}/live`) {
   /** From the application, he opens the preview, and is still on it when the accounts open. */
   const goLiveDuringPreview = async () => {
     const explore = await screen.findByRole('link', { name: 'Explore what you’ll get' })
+    // The sidebar has the entities too, so they're as old as the application.
+    await screen.findByRole('button', { name: /^All entities, \d+ entities/ })
     vi.setSystemTime(APPROVED_AT.getTime() - 1000)
     await user.click(explore)
     await screen.findByRole('article', { name: 'Main account' })
@@ -220,6 +222,29 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
 
     // Act
     await user.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+  })
+
+  it('opens a dashboard with the accounts even if the client left the live page before it had loaded', async () => {
+    // Arrange
+    await signInBeforeApproval()
+    const { user, goLiveDuringPreview, backToApplication } = setup(`/onboarding/${KAPPA}`)
+    await goLiveDuringPreview()
+
+    // The shell asks for the entities, then the live page does. The hold set last gets the first request.
+    const livePage = holdNext(endpoints.entities.path)
+    const shell = holdNext(endpoints.entities.path)
+    await backToApplication()
+    await Promise.all([shell.asked, livePage.asked])
+    await user.click(screen.getByRole('link', { name: 'Ledgerline home' }))
+    shell.answer()
+    livePage.answer()
+
+    // Act
+    await user.click(await screen.findByRole('link', { name: 'Kappa Logistics' }))
 
     // Assert
     await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
