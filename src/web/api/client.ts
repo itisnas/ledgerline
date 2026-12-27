@@ -120,6 +120,10 @@ async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: 
 
 /** The app's only way to talk to the backend: every call names an endpoint from the contract. */
 export const apiClient = {
+  /**
+   * Pass a query's `signal` only for data one component alone asks for, like a search. Taking it cancels the request when
+   * the last component using it goes, even while the next page's loader waits for the same data, and that page then fails.
+   */
   get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal, params?: PathParams) {
     return request(endpoint, { signal, params })
   },

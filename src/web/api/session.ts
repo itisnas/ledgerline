@@ -19,14 +19,14 @@ export const rememberedSide = () => UserKind.safeParse(localStorage.getItem(SIDE
 export function meQuery() {
   return queryOptions({
     queryKey: queryKeys.me,
-    queryFn: ({ signal }) => apiClient.get(endpoints.me, signal),
+    queryFn: () => apiClient.get(endpoints.me),
   })
 }
 
 export function healthQuery() {
   return queryOptions({
     queryKey: queryKeys.health,
-    queryFn: ({ signal }) => apiClient.get(endpoints.health, signal),
+    queryFn: () => apiClient.get(endpoints.health),
   })
 }
 

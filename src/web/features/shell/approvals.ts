@@ -5,8 +5,8 @@ import { awaitingOf, useCachedEntities } from '@/web/api/entities'
 /**
  * What waits for the user's approval, from the entity list as everywhere: in the entity whose screens are open, or
  * across all their entities at the global level. Nothing until the list is known, so no count shows that the page
- * then contradicts. Read, never watched: the starting shell draws this too, and a watcher's unmount there cancels a
- * request a loader waits on. The app shell watches the list, so the count follows it.
+ * then contradicts. Read, never watched: the starting shell draws this too, and a watcher's unmount there ends the
+ * retries of a request a loader waits on. The app shell watches the list, so the count follows it.
  */
 export function useApprovals(entityId: string | undefined) {
   const entities = useCachedEntities()

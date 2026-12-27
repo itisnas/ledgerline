@@ -20,7 +20,7 @@ export function EntityAccess({ entityId, children }: { entityId: string; childre
 
 /**
  * The same for a page's loading view, from the entity as the cache has it: read, never watched, as a watcher's unmount
- * would cancel the request the loader waits on. With none known yet, nothing below may ask.
+ * would end the retries of the request the loader waits on. With none known yet, nothing below may ask.
  */
 export function CachedEntityAccess({ entity, children }: { entity?: Entity; children: ReactNode }) {
   return <OpenEntity value={entity}>{children}</OpenEntity>
