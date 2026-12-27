@@ -10,6 +10,7 @@ import {
   IsoDateTime,
   Me,
   Payment,
+  SubAccountRequest,
   Trade,
   Transaction,
   VirtualIbanRequest,
@@ -24,6 +25,7 @@ import { SEED_AUDIT } from '../seeds/audit'
 import {
   SEED_ACCOUNTS,
   SEED_PAYMENTS,
+  SEED_SUB_ACCOUNT_REQUESTS,
   SEED_TRADES,
   SEED_TRANSACTIONS,
   SEED_VIRTUAL_IBAN_REQUESTS,
@@ -37,7 +39,7 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 32
+export const DB_VERSION = 33
 
 const StoredResponse = z.object({ status: z.number(), body: z.unknown() })
 export type StoredResponse = z.infer<typeof StoredResponse>
@@ -88,6 +90,7 @@ const Db = z.object({
   activity: z.array(StoredActivity),
   accounts: z.array(Account),
   virtualIbanRequests: z.array(VirtualIbanRequest),
+  subAccountRequests: z.array(SubAccountRequest),
   transactions: z.array(Transaction),
   payments: z.array(Payment),
   trades: z.array(Trade),
@@ -121,6 +124,7 @@ function seed(): Db {
       activity: SEED_ACTIVITY,
       accounts: SEED_ACCOUNTS,
       virtualIbanRequests: SEED_VIRTUAL_IBAN_REQUESTS,
+      subAccountRequests: SEED_SUB_ACCOUNT_REQUESTS,
       transactions: SEED_TRANSACTIONS,
       payments: SEED_PAYMENTS,
       trades: SEED_TRADES,

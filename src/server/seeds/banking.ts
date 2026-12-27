@@ -1,4 +1,12 @@
-import type { Account, InboundDetails, Payment, Trade, Transaction, VirtualIbanRequest } from '@/contract'
+import type {
+  Account,
+  InboundDetails,
+  Payment,
+  SubAccountRequest,
+  Trade,
+  Transaction,
+  VirtualIbanRequest,
+} from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
 import {
   BETA_OPERATIONS,
@@ -198,6 +206,30 @@ export const SEED_VIRTUAL_IBAN_REQUESTS: VirtualIbanRequest[] = [
     status: 'Pending',
     requestedBy: 'Andrew Mensah',
     requestedAt: '2026-12-12T10:40:00Z',
+  },
+]
+
+/** With compliance (canvas CmpRequests), oldest first. */
+export const SEED_SUB_ACCOUNT_REQUESTS: SubAccountRequest[] = [
+  {
+    id: 'sub-acme-europe',
+    entityId: ACME,
+    name: 'Acme Europe',
+    purpose: 'Subsidiary',
+    currency: 'EUR',
+    status: 'Pending',
+    requestedBy: 'Andrew Mensah',
+    requestedAt: '2026-12-13T14:25:00Z',
+  },
+  {
+    id: 'sub-beta-payroll',
+    entityId: BETA,
+    name: 'Beta Payroll',
+    purpose: 'Payroll',
+    currency: 'GBP',
+    status: 'Pending',
+    requestedBy: 'Andrew Mensah',
+    requestedAt: '2026-12-14T09:15:00Z',
   },
 ]
 

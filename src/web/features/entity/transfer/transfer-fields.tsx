@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId } from 'react'
 import { Currency } from '@/contract'
+import { isSubAccount } from '@/domain/banking/sub-accounts'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { useBoundField } from '@/web/components/form-context'
@@ -88,7 +89,6 @@ export function ToField({ family, fromAccountId }: { family: Family; fromAccount
   const { value, onChange, error } = useBoundField<string>()
   const id = useId()
   const { entity, own, related } = family
-  const isSubAccount = entity.parentId !== undefined
 
   return (
     <Field>
@@ -110,9 +110,9 @@ export function ToField({ family, fromAccountId }: { family: Family; fromAccount
           nameOf={({ account }) => account.name}
         />
         <ToGroup
-          title={isSubAccount ? 'Parent entity' : 'Sub-accounts'}
+          title={isSubAccount(entity) ? 'Parent entity' : 'Sub-accounts'}
           choices={related}
-          none={isSubAccount ? 'No parent accounts to transfer to' : `No sub-accounts under ${entity.name}`}
+          none={isSubAccount(entity) ? 'No parent accounts to transfer to' : `No sub-accounts under ${entity.name}`}
           nameOf={(choice) => `${choice.entity.name} · ${choice.account.name}`}
         />
       </RadioGroup>

@@ -65,14 +65,38 @@ export const RequestVirtualIban = z
   .describe('A new account with its own IBAN, as an Administrator asks for it.')
 export type RequestVirtualIban = z.infer<typeof RequestVirtualIban>
 
-export const VirtualIbanRequest = RequestVirtualIban.extend({
+/** What the server adds to anything an entity asks compliance for. */
+const RequestRecord = z.object({
   id: z.string(),
-  entityId: z.string(),
+  entityId: z.string().describe('The entity that asked; a sub-account’s parent.'),
   status: z.enum(['Pending', 'Active', 'Rejected']).describe('Compliance decides (spec: lifecycles).'),
   requestedBy: z.string().describe('The requester’s name.'),
-  requestedAt: z.string().describe('ISO 8601.'),
-}).describe('A virtual IBAN request and where compliance has got to with it.')
+  requestedAt: IsoDateTime,
+})
+
+export const VirtualIbanRequest = RequestVirtualIban.extend(RequestRecord.shape).describe(
+  'A virtual IBAN request and where compliance has got to with it.',
+)
 export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
+
+export const SubAccountPurpose = z
+  .enum(['Client funds', 'Subsidiary', 'Payroll', 'Treasury', 'Other'], { error: 'Choose what it’s for' })
+  .describe('What a requested sub-account holds money for (canvas GlobalDash).')
+export type SubAccountPurpose = z.infer<typeof SubAccountPurpose>
+
+export const RequestSubAccount = z
+  .object({
+    name: z.string().trim().min(1, 'Enter a name for the sub-account').max(40, 'Keep the name to 40 characters'),
+    purpose: SubAccountPurpose,
+    currency: Currency.describe('The currency its first account opens in.'),
+  })
+  .describe('A child entity under a live one, as its Administrator asks for it.')
+export type RequestSubAccount = z.infer<typeof RequestSubAccount>
+
+export const SubAccountRequest = RequestSubAccount.extend(RequestRecord.shape).describe(
+  'A sub-account request and where compliance has got to with it.',
+)
+export type SubAccountRequest = z.infer<typeof SubAccountRequest>
 
 export const TransactionType = z
   .enum(['Payment out', 'Payment in', 'FX sell', 'FX buy', 'Internal transfer', 'Fee'])
