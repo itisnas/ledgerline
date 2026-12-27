@@ -1,11 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
 import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
@@ -23,28 +23,32 @@ function People({ application }: { application: Application }) {
   return <PeopleSection application={application} openPerson={person} onOpenPerson={setPerson} />
 }
 
+beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
 /** An application's People section, as seeded: Mu Trading's unless another is named. */
-async function openSection(id = MU) {
-  await signInAs(DEMO_EMAIL.andrew)
+async function setup(id = MU) {
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const view = renderApp(<People application={application} />)
+  const { user, container } = renderApp(<People application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'People' })
 
-  return view
-}
+  const card = (name: string) => within(screen.getByRole('article', { name }))
+  const drawer = () => within(screen.getByRole('dialog', { name: /person|Edit/ }))
+  const addPerson = () => user.click(screen.getByRole('button', { name: 'Add person' }))
+  const openMenu = (name: string) => user.click(card(name).getByRole('button', { name: `More for ${name}` }))
+  const chooseFromMenu = async (name: string, item: string) => {
+    await openMenu(name)
+    await user.click(await screen.findByRole('menuitem', { name: item }))
+  }
+  const sendBensLink = () =>
+    user.click(card('Ben Adeyemi').getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }))
 
-const card = (name: string) => screen.getByRole('article', { name })
-const drawer = () => screen.getByRole('dialog', { name: /person|Edit/ })
-
-async function openMenuItem(name: string, item: string) {
-  await userEvent.click(within(card(name)).getByRole('button', { name: `More for ${name}` }))
-  await userEvent.click(await screen.findByRole('menuitem', { name: item }))
+  return { user, container, card, drawer, addPerson, openMenu, chooseFromMenu, sendBensLink }
 }
 
 describe('People', () => {
   it('has no accessibility violations', async () => {
     // Arrange
-    const { container } = await openSection()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -52,7 +56,7 @@ describe('People', () => {
 
   it('shows Mu Trading’s people as on the canvas, you first', async () => {
     // Act
-    await openSection()
+    const { card } = await setup()
 
     // Assert
     expect(screen.getAllByRole('article').map((article) => within(article).getByRole('heading').textContent)).toEqual([
@@ -61,12 +65,12 @@ describe('People', () => {
       'Amara Kowalski',
       'Ben Adeyemi',
     ])
-    const kenji = within(card('Kenji Mori'))
+    const kenji = card('Kenji Mori')
     expect(kenji.getByRole('list', { name: 'Roles' }).textContent).toBe('DirectorOwner')
     expect(kenji.getByText('14/08/1981')).toBeDefined()
     expect(kenji.getByText('60%')).toBeDefined()
     expect(kenji.getByText('Verified')).toBeDefined()
-    expect(within(card('Ben Adeyemi')).getByText('—')).toBeDefined()
+    expect(card('Ben Adeyemi').getByText('—')).toBeDefined()
     expect(screen.getByText('100% of 100%')).toBeDefined()
     expect(
       screen.getByText('Kenji Mori 60% · Amara Kowalski 40%. Add anyone who owns or controls 25% or more.'),
@@ -76,33 +80,30 @@ describe('People', () => {
   it('sends Ben his ID check link; it is verified once he finishes', async () => {
     // Arrange
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
-    await openSection()
+    const { card, sendBensLink } = await setup()
 
     // Act
-    await userEvent.click(
-      within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }),
-    )
-    await within(card('Ben Adeyemi')).findByText('Link sent')
+    await sendBensLink()
+    await card('Ben Adeyemi').findByText('Link sent')
     vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
 
     // Assert
     expect(await screen.findByText('ID check link sent to ben.adeyemi@mutrading.co.uk')).toBeDefined()
-    expect(await within(card('Ben Adeyemi')).findByText('Verified', undefined, { timeout: 5_000 })).toBeDefined()
+    expect(await card('Ben Adeyemi').findByText('Verified', undefined, { timeout: 5_000 })).toBeDefined()
   })
 
   it('a failed check says why, and offers a new link', async () => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.updateDemoSettings, { idChecks: 'fail' })
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
     await apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: MU, personId: AMARA } })
     vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
 
     // Act
-    await openSection()
+    const { card } = await setup()
 
     // Assert
-    const amara = within(card('Amara Kowalski'))
+    const amara = card('Amara Kowalski')
     expect(amara.getByText('Failed')).toBeDefined()
     expect(amara.getByText('Photo didn’t match the ID')).toBeDefined()
     expect(amara.getByRole('button', { name: 'Send new link to Amara Kowalski' })).toBeDefined()
@@ -110,17 +111,17 @@ describe('People', () => {
 
   it('warns when ownership adds up to more than 100%, and won’t move on', async () => {
     // Arrange
-    await openSection()
-    await openMenuItem('Kenji Mori', 'Edit')
-    const ownership = within(drawer()).getByRole('spinbutton', { name: 'Ownership (%)' })
-    await userEvent.clear(ownership)
-    await userEvent.type(ownership, '70')
-    await userEvent.click(within(drawer()).getByRole('button', { name: 'Save changes' }))
+    const { user, drawer, chooseFromMenu } = await setup()
+    await chooseFromMenu('Kenji Mori', 'Edit')
+    const ownership = drawer().getByRole('spinbutton', { name: 'Ownership (%)' })
+    await user.clear(ownership)
+    await user.type(ownership, '70')
+    await user.click(drawer().getByRole('button', { name: 'Save changes' }))
     // The page is hidden until the drawer has closed, so this waits for the card.
     await within(await screen.findByRole('article', { name: 'Kenji Mori' })).findByText('70%')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    await user.click(screen.getByRole('button', { name: 'Save and continue' }))
 
     // Assert
     expect(screen.getByText('110% of 100%')).toBeDefined()
@@ -133,21 +134,21 @@ describe('People', () => {
 
   it('adds a person from the drawer', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Add person' }))
-    const form = within(drawer())
+    const { user, drawer, addPerson } = await setup()
+    await addPerson()
+    const form = drawer()
 
     // Act
-    await userEvent.click(form.getByRole('checkbox', { name: 'Director' }))
-    await userEvent.type(form.getByRole('textbox', { name: 'First name' }), 'Daniel')
-    await userEvent.type(form.getByRole('textbox', { name: 'Last name' }), 'Hale')
-    await userEvent.type(form.getByLabelText('Date of birth'), '1985-06-02')
-    await userEvent.click(form.getByRole('combobox', { name: 'Nationality' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'British' }))
-    await userEvent.type(form.getByRole('textbox', { name: 'Email' }), 'daniel.hale@mutrading.co.uk')
-    await userEvent.type(form.getByRole('textbox', { name: 'Mobile' }), '7700 900817')
-    await userEvent.type(form.getByRole('textbox', { name: 'Home address' }), '14 Wharf Road, London N1 7GR')
-    await userEvent.click(form.getByRole('button', { name: 'Save person' }))
+    await user.click(form.getByRole('checkbox', { name: 'Director' }))
+    await user.type(form.getByRole('textbox', { name: 'First name' }), 'Daniel')
+    await user.type(form.getByRole('textbox', { name: 'Last name' }), 'Hale')
+    await user.type(form.getByLabelText('Date of birth'), '1985-06-02')
+    await user.click(form.getByRole('combobox', { name: 'Nationality' }))
+    await user.click(await screen.findByRole('option', { name: 'British' }))
+    await user.type(form.getByRole('textbox', { name: 'Email' }), 'daniel.hale@mutrading.co.uk')
+    await user.type(form.getByRole('textbox', { name: 'Mobile' }), '7700 900817')
+    await user.type(form.getByRole('textbox', { name: 'Home address' }), '14 Wharf Road, London N1 7GR')
+    await user.click(form.getByRole('button', { name: 'Save person' }))
 
     // Assert
     const daniel = within(await screen.findByRole('article', { name: 'Daniel Hale' }))
@@ -158,27 +159,26 @@ describe('People', () => {
 
   it('an owner is asked for their share', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Add person' }))
+    const { user, drawer, addPerson } = await setup()
+    await addPerson()
 
     // Act
-    await userEvent.click(within(drawer()).getByRole('checkbox', { name: 'Owner (25% or more)' }))
+    await user.click(drawer().getByRole('checkbox', { name: 'Owner (25% or more)' }))
 
     // Assert
-    expect(within(drawer()).getByRole('spinbutton', { name: 'Ownership (%)' })).toBeDefined()
+    expect(drawer().getByRole('spinbutton', { name: 'Ownership (%)' })).toBeDefined()
   })
 
   it('offers a sole trader the roles a sole trader has: proprietor and signatory', async () => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
-    await openSection()
+    const { drawer, addPerson } = await setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Add person' }))
+    await addPerson()
 
     // Assert
-    const roles = within(within(drawer()).getByRole('group', { name: 'Their role at Mu Trading' }))
+    const roles = within(drawer().getByRole('group', { name: 'Their role at Mu Trading' }))
     expect(roles.getAllByRole('checkbox')).toEqual([
       roles.getByRole('checkbox', { name: 'Proprietor' }),
       roles.getByRole('checkbox', { name: 'Signatory' }),
@@ -187,17 +187,16 @@ describe('People', () => {
 
   it('editing someone on what is now a sole trader keeps only the roles a sole trader has', async () => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
     await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
-    await openSection()
-    await openMenuItem('Amara Kowalski', 'Edit')
+    const { user, card, drawer, chooseFromMenu } = await setup()
+    await chooseFromMenu('Amara Kowalski', 'Edit')
 
     // Act
-    await userEvent.click(within(drawer()).getByRole('button', { name: 'Save changes' }))
+    await user.click(drawer().getByRole('button', { name: 'Save changes' }))
 
     // Assert
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    const amara = within(card('Amara Kowalski'))
+    const amara = card('Amara Kowalski')
     expect(amara.getByText('Signatory')).toBeDefined()
     expect(amara.queryByText('Director')).toBeNull()
     expect(amara.queryByText('Owner')).toBeNull()
@@ -205,14 +204,14 @@ describe('People', () => {
 
   it('says what to fix when the drawer is saved empty, starting with the roles', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(screen.getByRole('button', { name: 'Add person' }))
+    const { user, drawer, addPerson } = await setup()
+    await addPerson()
 
     // Act
-    await userEvent.click(within(drawer()).getByRole('button', { name: 'Save person' }))
+    await user.click(drawer().getByRole('button', { name: 'Save person' }))
 
     // Assert
-    const form = within(drawer())
+    const form = drawer()
     expect(form.getByRole('group', { name: 'Their role at Mu Trading' })).toBe(document.activeElement)
     expect(form.getByText('Choose at least one role')).toBeDefined()
     expect(form.getByRole('textbox', { name: 'First name', description: 'Enter their first name' })).toBeDefined()
@@ -221,26 +220,26 @@ describe('People', () => {
 
   it('removes a person after asking', async () => {
     // Arrange
-    await openSection()
+    const { user, chooseFromMenu } = await setup()
 
     // Act
-    await openMenuItem('Ben Adeyemi', 'Remove')
-    await userEvent.click(
+    await chooseFromMenu('Ben Adeyemi', 'Remove')
+    await user.click(
       within(await screen.findByRole('alertdialog', { name: 'Remove Ben Adeyemi?' })).getByRole('button', {
         name: 'Remove',
       }),
     )
 
     // Assert
-    await vi.waitFor(() => expect(screen.queryByRole('article', { name: 'Ben Adeyemi' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('article', { name: 'Ben Adeyemi' })).toBeNull())
   })
 
   it('your own card goes to Section 5, where you verify yourself', async () => {
     // Arrange
-    await openSection()
+    const { user, card } = await setup()
 
     // Act
-    await userEvent.click(within(card('Andrew Mensah')).getByRole('link', { name: 'Go to section 5' }))
+    await user.click(card('Andrew Mensah').getByRole('link', { name: 'Go to section 5' }))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}/verify-identity`)).toBeDefined()
@@ -248,18 +247,18 @@ describe('People', () => {
 
   it('once you’re verified, your card has nothing left to do', async () => {
     // Act
-    await openSection(LAMBDA)
+    const { card } = await setup(LAMBDA)
 
     // Assert
-    expect(within(card('Andrew Mensah')).queryByRole('link', { name: 'Go to section 5' })).toBeNull()
+    expect(card('Andrew Mensah').queryByRole('link', { name: 'Go to section 5' })).toBeNull()
   })
 
   it('you can be edited but not removed', async () => {
     // Arrange
-    await openSection()
+    const { openMenu } = await setup()
 
     // Act
-    await userEvent.click(within(card('Andrew Mensah')).getByRole('button', { name: 'More for Andrew Mensah' }))
+    await openMenu('Andrew Mensah')
 
     // Assert
     expect(await screen.findByRole('menuitem', { name: 'Edit' })).toBeDefined()
@@ -268,20 +267,14 @@ describe('People', () => {
 
   it('a link that can’t be sent says so', async () => {
     // Arrange
-    server.use(
-      http.post(api('/applications/:id/people/:personId/id-check'), () =>
-        HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
-      ),
-    )
-    await openSection()
+    server.use(http.post(api('/applications/:id/people/:personId/id-check'), () => unavailable('Unavailable')))
+    const { card, sendBensLink } = await setup()
 
     // Act
-    await userEvent.click(
-      within(card('Ben Adeyemi')).getByRole('button', { name: 'Send ID check link to Ben Adeyemi' }),
-    )
+    await sendBensLink()
 
     // Assert
     expect(await screen.findByText('We couldn’t send the link. Try again.')).toBeDefined()
-    expect(within(card('Ben Adeyemi')).getByText('Not sent')).toBeDefined()
+    expect(card('Ben Adeyemi').getByText('Not sent')).toBeDefined()
   })
 })

@@ -1,10 +1,10 @@
 import { act, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { delay, http } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
@@ -14,34 +14,36 @@ import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
 
-async function openSection(id = MU) {
-  await signInAs(DEMO_EMAIL.andrew)
-  const application = await apiClient.get(endpoints.application, undefined, { id })
-  const view = renderApp(<EntityTypeSection application={application} />)
-  await screen.findByRole('heading', { level: 1, name: 'Entity type' })
-
-  return view
-}
+beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
 /** Timers still run by themselves, and a test can also move them on, past an autosave or a slow answer. */
 const holdTimers = () => vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
 
 /** Saving fails until the test ends, as when the backend is down. */
 function failSaves() {
-  server.use(
-    http.put(api('/applications/:id/sections/entity-type'), () =>
-      HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 }),
-    ),
-  )
+  server.use(http.put(api('/applications/:id/sections/entity-type'), () => unavailable('Unavailable')))
 }
 
 const savedJustNow = /^Last saved \d\d:\d\d$/
-const business = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) })
+
+async function setup(id = MU) {
+  const application = await apiClient.get(endpoints.application, undefined, { id })
+  const { user, container } = renderApp(<EntityTypeSection application={application} />)
+  await screen.findByRole('heading', { level: 1, name: 'Entity type' })
+
+  const business = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) })
+  const choose = (name: string) => user.click(business(name))
+  const save = () => user.click(screen.getByRole('button', { name: 'Save and continue' }))
+  const leave = () => user.click(screen.getByRole('link', { name: 'Back to application overview' }))
+  const toFix = async () => within(await screen.findByRole('alert', { name: /fixing before you can continue/ }))
+
+  return { user, container, business, choose, save, leave, toFix }
+}
 
 describe('Entity type section', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = await openSection()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -49,7 +51,7 @@ describe('Entity type section', () => {
 
   it('frames the form: back link, section, entity, what it asks and when it was saved', async () => {
     // Act
-    await openSection()
+    const { business } = await setup()
 
     // Assert
     expect(screen.getByRole('link', { name: 'Back to application overview' }).getAttribute('href')).toBe(
@@ -63,7 +65,7 @@ describe('Entity type section', () => {
 
   it('says a later change checks People and Documents again', async () => {
     // Act
-    await openSection()
+    await setup()
 
     // Assert
     expect(
@@ -73,7 +75,7 @@ describe('Entity type section', () => {
 
   it('a fintech also gives its licence, as Lambda Pay has', async () => {
     // Act
-    await openSection(LAMBDA)
+    await setup(LAMBDA)
 
     // Assert
     const licence = screen.getByRole('region', { name: 'Your licence' })
@@ -92,10 +94,10 @@ describe('Entity type section', () => {
 
   it('choosing a fund asks for its administrator and investors, and drops the licence questions', async () => {
     // Arrange
-    await openSection(LAMBDA)
+    const { choose } = await setup(LAMBDA)
 
     // Act
-    await userEvent.click(business('Fund or holding company'))
+    await choose('Fund or holding company')
 
     // Assert
     const fund = screen.getByRole('region', { name: 'Your fund' })
@@ -106,10 +108,10 @@ describe('Entity type section', () => {
 
   it('saves an answer on its own, and says when', async () => {
     // Arrange
-    await openSection()
+    const { choose } = await setup()
 
     // Act
-    await userEvent.click(business('Sole trader'))
+    await choose('Sole trader')
 
     // Assert
     expect(await screen.findByText(savedJustNow)).toBeDefined()
@@ -117,11 +119,11 @@ describe('Entity type section', () => {
 
   it('“Save and continue” goes to the next section that isn’t complete', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(business('Sole trader'))
+    const { choose, save } = await setup()
+    await choose('Sole trader')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    await save()
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}/company-details`)).toBeDefined()
@@ -129,10 +131,10 @@ describe('Entity type section', () => {
 
   it('“Save and exit” goes back to the overview', async () => {
     // Arrange
-    await openSection()
+    const { user } = await setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and exit' }))
+    await user.click(screen.getByRole('button', { name: 'Save and exit' }))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
@@ -140,11 +142,11 @@ describe('Entity type section', () => {
 
   it('says when a change couldn’t be saved', async () => {
     // Arrange
-    await openSection()
+    const { choose } = await setup()
     failSaves()
 
     // Act
-    await userEvent.click(business('Sole trader'))
+    await choose('Sole trader')
 
     // Assert
     expect(await screen.findByText('Couldn’t save your changes')).toBeDefined()
@@ -152,7 +154,7 @@ describe('Entity type section', () => {
 
   it('a failed save stays failed until the answers change, rather than retrying in a loop', async () => {
     // Arrange
-    await openSection()
+    const { choose } = await setup()
     holdTimers()
     let attempts = 0
     server.use(
@@ -161,12 +163,12 @@ describe('Entity type section', () => {
         attempts += 1
         await delay(100)
 
-        return HttpResponse.json({ title: 'Unavailable', status: 503 }, { status: 503 })
+        return unavailable('Unavailable')
       }),
     )
 
     // Act
-    await userEvent.click(business('Sole trader'))
+    await choose('Sole trader')
 
     // Assert
     await screen.findByText('Couldn’t save your changes')
@@ -177,27 +179,27 @@ describe('Entity type section', () => {
 
   it('“Save and continue” with answers missing stays, and says what to fix', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(business('Fintech'))
+    const { choose, save, toFix } = await setup()
+    await choose('Fintech')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    await save()
 
     // Assert
-    const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
-    expect(within(summary).getByRole('heading', { name: '4 things need fixing before you can continue' })).toBeDefined()
-    expect(document.activeElement).toBe(summary)
+    const summary = await toFix()
+    expect(summary.getByRole('heading', { name: '4 things need fixing before you can continue' })).toBeDefined()
+    expect(document.activeElement).toBe(screen.getByRole('alert', { name: /fixing before you can continue/ }))
     expect(screen.getByRole('combobox', { name: 'Licence type' }).getAttribute('aria-invalid')).toBe('true')
     expect(screen.queryByText(/^Page at/)).toBeNull()
   })
 
   it('a question answered with buttons is described by its error', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(business('Fintech'))
+    const { choose, save } = await setup()
+    await choose('Fintech')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    await save()
 
     // Assert
     expect(
@@ -210,13 +212,13 @@ describe('Entity type section', () => {
 
   it('a link in the error summary puts the cursor in its field', async () => {
     // Arrange
-    await openSection()
-    await userEvent.click(business('Fintech'))
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
-    const summary = await screen.findByRole('alert', { name: /fixing before you can continue/ })
+    const { user, choose, save, toFix } = await setup()
+    await choose('Fintech')
+    await save()
+    const summary = await toFix()
 
     // Act
-    await userEvent.click(within(summary).getByRole('link', { name: /Licence or firm reference number/ }))
+    await user.click(summary.getByRole('link', { name: /Licence or firm reference number/ }))
 
     // Assert
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Licence or firm reference number' }))
@@ -224,7 +226,7 @@ describe('Entity type section', () => {
 
   it('“Save and continue” during a slow autosave keeps the newer answers', async () => {
     // Arrange: the first save is slow, so it would land after the one the button sends.
-    await openSection()
+    const { choose, save } = await setup()
     holdTimers()
     let saves = 0
     server.use(
@@ -233,12 +235,12 @@ describe('Entity type section', () => {
         if (saves === 1) await delay(600)
       }),
     )
-    await userEvent.click(business('Sole trader'))
+    await choose('Sole trader')
     await screen.findByText('Saving…')
-    await userEvent.click(business('LLP or partnership'))
+    await choose('LLP or partnership')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }))
+    await save()
 
     // Assert
     await screen.findByText(`Page at /onboarding/${MU}/company-details`)
@@ -249,12 +251,12 @@ describe('Entity type section', () => {
 
   it('leaving with unsaved changes asks first, counting the answers changed', async () => {
     // Arrange
-    await openSection()
+    const { choose, leave } = await setup()
     failSaves()
-    await userEvent.click(business('Sole trader'))
+    await choose('Sole trader')
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Back to application overview' }))
+    await leave()
 
     // Assert
     const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' })
@@ -263,12 +265,12 @@ describe('Entity type section', () => {
 
   it('switching a fintech to a company counts as one changed answer, not one per dropped licence detail', async () => {
     // Arrange
-    await openSection(LAMBDA)
+    const { choose, leave } = await setup(LAMBDA)
     failSaves()
-    await userEvent.click(business('Private limited company'))
+    await choose('Private limited company')
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Back to application overview' }))
+    await leave()
 
     // Assert
     const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' })
@@ -277,13 +279,13 @@ describe('Entity type section', () => {
 
   it('“Stay on this page” stays', async () => {
     // Arrange
-    await openSection()
+    const { user, choose, leave } = await setup()
     failSaves()
-    await userEvent.click(business('Sole trader'))
-    await userEvent.click(screen.getByRole('link', { name: 'Back to application overview' }))
+    await choose('Sole trader')
+    await leave()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Stay on this page' }))
+    await user.click(await screen.findByRole('button', { name: 'Stay on this page' }))
 
     // Assert
     expect(screen.queryByRole('alertdialog')).toBeNull()
@@ -292,13 +294,13 @@ describe('Entity type section', () => {
 
   it('“Leave without saving” leaves', async () => {
     // Arrange
-    await openSection()
+    const { user, choose, leave } = await setup()
     failSaves()
-    await userEvent.click(business('Sole trader'))
-    await userEvent.click(screen.getByRole('link', { name: 'Back to application overview' }))
+    await choose('Sole trader')
+    await leave()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }))
+    await user.click(await screen.findByRole('button', { name: 'Leave without saving' }))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
@@ -306,14 +308,14 @@ describe('Entity type section', () => {
 
   it('“Save and leave” saves, then leaves', async () => {
     // Arrange
-    await openSection()
+    const { user, choose, leave } = await setup()
     failSaves()
-    await userEvent.click(business('Sole trader'))
-    await userEvent.click(screen.getByRole('link', { name: 'Back to application overview' }))
+    await choose('Sole trader')
+    await leave()
     server.resetHandlers()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Save and leave' }))
+    await user.click(await screen.findByRole('button', { name: 'Save and leave' }))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
