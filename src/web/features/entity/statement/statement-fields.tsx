@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { z } from 'zod'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldLabel } from '@/web/components/field'
@@ -48,8 +49,11 @@ export function AllCurrenciesField({ count }: { count: number }) {
   )
 }
 
-/** PDF is the board's first choice; it can't be chosen until it can be printed. */
-export function FormatChoice() {
+const StatementFormat = z.enum(['pdf', 'csv'])
+export type StatementFormat = z.infer<typeof StatementFormat>
+
+export function FormatField() {
+  const { value, onChange } = useBoundField<StatementFormat>()
   const id = useId()
 
   return (
@@ -57,8 +61,13 @@ export function FormatChoice() {
       <span id={id} className="text-table font-medium">
         Format
       </span>
-      <RadioCards aria-labelledby={id} defaultValue="csv" className="gap-2">
-        <RadioCard value="pdf" title="PDF" description="PDF statements are coming soon." disabled />
+      <RadioCards
+        aria-labelledby={id}
+        value={value}
+        onValueChange={(format) => onChange(StatementFormat.parse(format))}
+        className="gap-2"
+      >
+        <RadioCard value="pdf" title="PDF" description="For your records and auditors" />
         <RadioCard value="csv" title="CSV" description="For reconciliation in your ledger" />
       </RadioCards>
     </div>

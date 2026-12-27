@@ -1,0 +1,56 @@
+/* What only the printer sees: a document on white paper, in place of the page it is printed from. */
+@page document {
+  size: A4;
+  margin: 16mm;
+}
+
+@layer components {
+  .print-only {
+    page: document;
+    @apply hidden bg-surface text-ink;
+  }
+
+  /* A document's table: a rule under its header, then hairlines, with its last two columns' figures at the end (canvas NewInvoice). */
+  .paper-table {
+    @apply w-full table-fixed border-collapse text-start tabular-nums;
+  }
+
+  .paper-table :is(th, td) {
+    @apply border-b border-line py-1.5 pe-3 text-start align-top wrap-anywhere;
+  }
+
+  .paper-table thead th {
+    @apply border-ink font-semibold;
+  }
+
+  .paper-table :is(th, td):nth-last-child(-n + 2):not([scope='row']) {
+    @apply pe-0 text-end;
+  }
+
+  .paper-table tr {
+    @apply break-inside-avoid;
+  }
+}
+
+/* Unlayered, so no utility on the page's own elements wins over it. */
+@media print {
+  .print-only {
+    display: flex;
+  }
+
+  body:has(> .print-only) > :not(.print-only) {
+    display: none;
+  }
+
+  /* The closing dialog may still hold the page to one screen, inline, which would cut a long statement short. */
+  body:has(> .print-only) {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* The page's own background, and a dark scheme's canvas behind it, would fill the sheet's margins. */
+  html:has(> body > .print-only) {
+    color-scheme: light;
+    background: none;
+  }
+}
