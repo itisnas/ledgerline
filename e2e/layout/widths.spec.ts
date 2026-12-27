@@ -30,6 +30,16 @@ async function expectColumns(table: Locator, names: string[]) {
   }
 }
 
+/** Where the text itself starts and ends, however wide the box around it. */
+const textEdges = (locator: Locator) =>
+  locator.evaluate((box) => {
+    const text = document.createRange()
+    text.selectNodeContents(box)
+    const { left, right } = text.getBoundingClientRect()
+
+    return { left, right }
+  })
+
 /** `names` when the window is at least `min` wide: a narrower card hides those columns, so the rest show whole. */
 const shownFrom = (width: number, min: number, names: string[]) => (width >= min ? names : [])
 
@@ -100,6 +110,13 @@ for (const width of WIDTHS) {
       for (const name of ['Southern Cross Supplies Pty Ltd', 'BATCH-2207', 'Awaiting approval']) {
         await expectFits(table.getByRole('cell', { name, exact: true }).first())
       }
+
+      // A batch's other amounts may run out of their column, but never into who uploaded it.
+      const uploader = table.getByText('Bulk batch · Sara Okafor')
+      await expectFits(uploader)
+      const otherAmounts = await textEdges(table.getByText('+ 6,300.00 EUR · 2,840.00 USD'))
+      expect(otherAmounts.left).toBeGreaterThan((await textEdges(uploader)).right)
+
       await expectColumns(table, [
         'ID',
         'Payee',

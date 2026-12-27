@@ -14,7 +14,7 @@ import type { BatchRow, PaymentRow } from './payment-rows'
  * The card's widths at which a column gives way (canvas Payments, `hide-lg` and `hide-md`), so what is left shows whole.
  * Tailwind reads a class only when it is written out whole, so each is spelled in full.
  */
-const ADDRESS_HIDDEN = '@max-[1120px]:hidden'
+const ADDRESS_HIDDEN = '@max-[1100px]:hidden'
 const REFERENCE_HIDDEN = '@max-[1000px]:hidden'
 const BANK_AND_CREATED_HIDDEN = '@max-[880px]:hidden'
 
@@ -116,7 +116,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'id',
     header: 'ID',
-    width: 104,
+    width: 100,
     sortBy: ({ id }) => id,
     cell: ({ id, createdAt }) => (createdAt ? <span className="font-mono text-caption">{id}</span> : <Tag>Sample</Tag>),
   },
@@ -142,11 +142,11 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'address',
     header: 'Address',
-    width: 104,
+    width: 102,
     className: ADDRESS_HIDDEN,
     cell: (row) => <Address row={row} />,
   },
-  { id: 'from', header: 'From → To', width: 104, cell: (row) => <FromTo row={row} /> },
+  { id: 'from', header: 'From → To', width: 100, cell: (row) => <FromTo row={row} /> },
   {
     id: 'reference',
     header: 'Reference',
@@ -157,7 +157,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'status',
     header: 'Status',
-    width: 150,
+    width: 152,
     sortBy: ({ status }) => status,
     cell: (row) => <Status row={row} />,
   },
@@ -195,7 +195,7 @@ export function PaymentsTable({ label, rows, page }: PaymentsTableProps) {
         tall
         // The columns that always show, and 184px for a batch's uploader and the amounts beside it; narrower, the table
         // scrolls sideways.
-        minWidth={686}
+        minWidth={680}
       />
     </div>
   )
