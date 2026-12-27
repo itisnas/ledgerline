@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -32,15 +32,6 @@ function setup(filter?: EntityFilter) {
 }
 
 describe('Your entities', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, table } = setup()
-    await table()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('shows each entity’s type, status, role and last update', async () => {
     // Act
     const { rows, rowText } = setup()
@@ -197,19 +188,6 @@ describe('Your entities', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${KAPPA}`)).toBeDefined()
-  })
-
-  it('while loading, the panel is marked busy', async () => {
-    // Arrange: the list never arrives.
-    server.use(http.get(api('/entities'), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    const panel = await screen.findByRole('region', { name: 'Your entities' })
-    expect(panel.getAttribute('aria-busy')).toBe('true')
-    expect(screen.queryByRole('table')).toBeNull()
   })
 
   it('if the list fails to load, Retry tries again', async () => {

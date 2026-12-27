@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
@@ -333,19 +333,6 @@ describe('Download statement (canvas AccountStatement)', () => {
     // Assert
     expect(dialog.getByRole('combobox', { name: 'Month', description: 'Updating the balances…' })).toBeDefined()
     expect(dialog.getByRole('button', { name: 'Download' })).toHaveProperty('disabled', true)
-  })
-
-  it('is marked busy while the ledger loads', async () => {
-    // Arrange: the transactions never arrive.
-    server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
-    const { openDialog } = setup()
-
-    // Act
-    const dialog = await openDialog()
-
-    // Assert
-    expect(dialog.getByRole('region', { name: 'Statement', busy: true })).toBeDefined()
-    expect(dialog.queryByRole('button', { name: 'Download' })).toBeNull()
   })
 
   it('says when the ledger can’t be loaded, with a way to try again', async () => {

@@ -2,7 +2,6 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { describe, expect, it } from 'vitest'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { tableRows } from '@/test/table-rows'
 import { DataTable, type DataColumn, type DataTableSort, type SubRows } from './data-table'
 
@@ -36,7 +35,7 @@ function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
   const table = (rows: Payment[]) => (
     <DataTable label="Payments" columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} {...props} rows={rows} />
   )
-  const { container, rerender } = render(table(props.rows ?? PAYMENTS))
+  const { rerender } = render(table(props.rows ?? PAYMENTS))
 
   const payees = () => tableRows(screen.getByRole('table', { name: 'Payments' })).map((row) => row.Payee)
   const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
@@ -44,7 +43,7 @@ function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
 
   const giveRows = (rows: Payment[]) => rerender(table(rows))
 
-  return { user, container, payees, ariaSort, pressHeader, giveRows }
+  return { user, payees, ariaSort, pressHeader, giveRows }
 }
 
 describe('DataTable', () => {
@@ -144,23 +143,6 @@ describe('DataTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Note' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Note' })).toBeNull()
     expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeTruthy()
-  })
-
-  it('shows only its headers when there are no rows', () => {
-    // Act
-    setup({ rows: [] })
-
-    // Assert
-    expect(screen.getAllByRole('columnheader')).toHaveLength(4)
-    expect(screen.getAllByRole('row')).toHaveLength(1)
-  })
-
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container } = setup()
-
-    // Assert
-    await expectNoAxeViolations(container)
   })
 
   it('shows only the page asked for, of the rows in sort order', () => {

@@ -42,15 +42,6 @@ describe('First-time dashboard', () => {
     await expectNoAxeViolations(container)
   })
 
-  it('welcomes Sam', async () => {
-    // Act
-    setup()
-
-    // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to Ledgerline, Sam.' })).toBeDefined()
-    expect(screen.getByText(/^Let’s get your business set up\./)).toBeDefined()
-  })
-
   it('shows his Draft application, 0 of 7 sections complete', async () => {
     // Act
     const { application } = setup()
@@ -87,15 +78,6 @@ describe('First-time dashboard', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${NORTHLIGHT}`)).toBeDefined()
-  })
-
-  it('explains the three steps, in order', async () => {
-    // Act
-    setup()
-
-    // Assert
-    const steps = within(await screen.findByRole('list', { name: 'How it works' })).getAllByRole('heading')
-    expect(steps.map((s) => s.textContent)).toEqual(['Tell us about your business', 'We review it', 'Banking unlocks'])
   })
 
   it('opens the application’s banking preview', async () => {

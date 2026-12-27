@@ -143,15 +143,4 @@ describe('Sign up', () => {
     // Assert
     expect(await screen.findByText('We couldn’t create your account. Try again.')).toBeDefined()
   })
-
-  it('people who already have an account can go to sign in', async () => {
-    // Arrange
-    const { user } = await setup()
-
-    // Act
-    await user.click(screen.getByRole('link', { name: 'Sign in' }))
-
-    // Assert
-    expect(await screen.findByText('Sign-in page')).toBeDefined()
-  })
 })

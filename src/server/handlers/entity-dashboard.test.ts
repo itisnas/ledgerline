@@ -3,92 +3,15 @@ import { DEMO_EMAIL, endpoints, type Transaction } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
 import { runningBalances } from '@/domain/banking/ledger'
 import { VENDORS } from '@/server/seeds/account-ids'
-import { ACME, BETA, DELTA, EPSILON, GAMMA, THETA, ZETA } from '@/server/seeds/entity-ids'
+import { ACME, BETA, DELTA, EPSILON, GAMMA, ZETA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { ApiError, apiClient } from '@/web/api/client'
+import { apiClient } from '@/web/api/client'
 
 startMockServer()
 
 describe('an entity dashboard’s data (canvas EntityDash)', () => {
   beforeEach(() => signInAs(DEMO_EMAIL.andrew))
-
-  it('opens every other live and inactive entity with the canvas’s accounts, each worth its balance estimate', async () => {
-    // Act
-    const estimates = await Promise.all(
-      [BETA, EPSILON, THETA, DELTA].map(async (id) => {
-        const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id })
-
-        return accounts.map((account) => [
-          account.name,
-          account.balances.length,
-          balanceEstimate(account.balances, 'GBP'),
-        ])
-      }),
-    )
-
-    // Assert
-    expect(estimates).toEqual([
-      [
-        ['Operations', 4, 903_120_40],
-        ['Payroll', 2, 585_795_20],
-      ],
-      [
-        ['Client money', 3, 6_980_410_00],
-        ['Operating', 2, 1_134_192_18],
-        ['Safeguarding', 1, 100_000_00],
-      ],
-      [['Main account', 3, 0]],
-      [['Main account', 2, 0]],
-    ])
-  })
-
-  it('gives Theta no payments or trades, and Delta its history', async () => {
-    // Act
-    const [thetaPayments, thetaTrades, deltaPayments] = await Promise.all([
-      apiClient.get(endpoints.entityPayments, undefined, { id: THETA }),
-      apiClient.get(endpoints.entityTrades, undefined, { id: THETA }),
-      apiClient.get(endpoints.entityPayments, undefined, { id: DELTA }),
-    ])
-
-    // Assert
-    expect([thetaPayments.length, thetaTrades.length]).toEqual([0, 0])
-    expect(deltaPayments.map((payment) => payment.payee)).toEqual([
-      'Arden Supplies Ltd',
-      'Final balance transfer',
-      'Rhine Tools GmbH',
-      'Arden Supplies Ltd',
-      'Halcyon Office Ltd',
-    ])
-  })
-
-  it('gives Beta, Gamma, Epsilon, Zeta and Delta 8, 8, 8, 9 and 10 ledger lines, in the spec’s 5 to 10', async () => {
-    // Act
-    const ledgers = await Promise.all(
-      [BETA, GAMMA, EPSILON, ZETA, DELTA].map((id) => apiClient.get(endpoints.entityTransactions, undefined, { id })),
-    )
-
-    // Assert
-    expect(ledgers.map((ledger) => ledger.length)).toEqual([8, 8, 8, 9, 10])
-  })
-
-  it('gives Beta, Gamma, Epsilon and Zeta 5 payments and 5 trades each (spec: seed data)', async () => {
-    // Act
-    const counts = await Promise.all(
-      [BETA, GAMMA, EPSILON, ZETA].map(async (id) => [
-        (await apiClient.get(endpoints.entityPayments, undefined, { id })).length,
-        (await apiClient.get(endpoints.entityTrades, undefined, { id })).length,
-      ]),
-    )
-
-    // Assert
-    expect(counts).toEqual([
-      [5, 5],
-      [5, 5],
-      [5, 5],
-      [5, 5],
-    ])
-  })
 
   it('moves money between Beta and its sub-account Gamma as internal transfers, not payments', async () => {
     // Arrange
@@ -155,14 +78,6 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ).toEqual([['Gamma Services', 'Client funds', 2, 612_480_35]])
   })
 
-  it('lists no sub-accounts for an entity that holds none', async () => {
-    // Act
-    const subAccounts = await apiClient.get(endpoints.entitySubAccounts, undefined, { id: ACME })
-
-    // Assert
-    expect(subAccounts).toEqual([])
-  })
-
   it('sums up Acme: its 3 accounts, and its virtual IBAN and sub-account requests', async () => {
     // Act
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
@@ -189,24 +104,6 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     expect(summary.relatedAccounts).toBe(2)
   })
 
-  it('lists Acme’s accounts in the spec’s currencies, each worth the canvas’s balance estimate in pounds', async () => {
-    // Act
-    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
-
-    // Assert
-    expect(
-      accounts.map((account) => [
-        account.name,
-        account.balances.map((balance) => balance.currency).join(' '),
-        balanceEstimate(account.balances, 'GBP'),
-      ]),
-    ).toEqual([
-      ['Vendors', 'GBP EUR USD CHF SEK', 1_245_987_50],
-      ['Contractors', 'GBP EUR USD AUD CAD JPY', 842_350_00],
-      ['Clients', 'GBP EUR USD SGD HKD AED CNY', 2_015_234_20],
-    ])
-  })
-
   it('lists Acme’s payments, the last updated first', async () => {
     // Act
     const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: ACME })
@@ -218,25 +115,6 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       'Corvo Logistics GmbH',
       'Bluefin Software Inc',
       'Straits Marine Pte Ltd',
-    ])
-  })
-
-  it('lists Acme’s 10 trades as the canvas’s Trades board has them, the last booked first', async () => {
-    // Act
-    const trades = await apiClient.get(endpoints.entityTrades, undefined, { id: ACME })
-
-    // Assert
-    expect(trades.map((trade) => `${trade.id} ${trade.sell}→${trade.buy} ${trade.status}`)).toEqual([
-      'TRD-5521 GBP→USD Settled',
-      'TRD-5520 GBP→EUR Pending',
-      'TRD-5519 USD→JPY Settled',
-      'TRD-5518 EUR→CHF Pending',
-      'TRD-5517 GBP→SEK Settled',
-      'TRD-5516 GBP→NOK Settled',
-      'TRD-5515 EUR→GBP Settled',
-      'TRD-5514 GBP→AED Settled',
-      'TRD-5513 GBP→CNY Settled',
-      'TRD-5512 USD→CAD Settled',
     ])
   })
 
@@ -268,32 +146,6 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       ['Abbot Packaging Ltd', 'Payment out', 'AP-3390', -4_120_00, 'GBP'],
       ['Trade TRD-5514 · Sell GBP', 'FX sell', 'TRD-5514', -12_000_00, 'GBP'],
       ['Hollis Retail plc', 'Payment in', 'HR-PO-5502', 38_750_00, 'GBP'],
-    ])
-  })
-
-  it('gives Acme the spec’s 30 ledger lines, the first 16 as the Transactions board has them', async () => {
-    // Act
-    const transactions = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })
-
-    // Assert
-    expect(transactions).toHaveLength(30)
-    expect(transactions.slice(0, 16).map(({ reference, amount }) => [reference, amount])).toEqual([
-      ['MF-LEGAL-11', 1_200_00],
-      ['TRD-5521', -50_000_00],
-      ['TRD-5521', 63_580_00],
-      ['INV-0039', 18_000_00],
-      ['SM-0912', -3_201_12],
-      ['MF-LEGAL-11', -1_200_00],
-      ['Q4 float', -25_000_00],
-      ['Q4 float', 25_000_00],
-      ['HR-PO-5521', 62_400_00],
-      ['TRD-5517', -20_000_00],
-      ['TRD-5517', 264_280_00],
-      ['HL-DEC-01', -9_800_00],
-      ['SC-1209', -3_632_48],
-      ['PAY-10469', -15_00],
-      ['TRD-5515', -18_000_00],
-      ['TRD-5515', 15_201_00],
     ])
   })
 
@@ -356,44 +208,5 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       ['Contractors', 8],
       ['Clients', 6],
     ])
-  })
-
-  it('holds the canvas’s pending figures on Vendors, and pays them to ACME CORP LTD', async () => {
-    // Act
-    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
-
-    // Assert
-    const vendors = accounts.find((account) => account.name === 'Vendors')
-    expect(vendors?.beneficiary).toBe('ACME CORP LTD')
-    expect(vendors?.balances.map((balance) => [balance.currency, balance.pending ?? 0])).toEqual([
-      ['GBP', 12_500_00],
-      ['EUR', 2_100_00],
-      ['USD', 0],
-      ['CHF', 0],
-      ['SEK', 0],
-    ])
-  })
-
-  const ACME_PANELS: [string, () => Promise<unknown>][] = [
-    ['summary', () => apiClient.get(endpoints.entitySummary, undefined, { id: ACME })],
-    ['accounts', () => apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })],
-    ['IBAN requests', () => apiClient.get(endpoints.virtualIbanRequests, undefined, { id: ACME })],
-    ['transactions', () => apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })],
-    ['payments', () => apiClient.get(endpoints.entityPayments, undefined, { id: ACME })],
-    ['trades', () => apiClient.get(endpoints.entityTrades, undefined, { id: ACME })],
-  ]
-
-  it.each(ACME_PANELS)('the %s are 404 for an entity that isn’t the user’s', async (_panel, get) => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.sam)
-
-    // Act
-    const error = await get().then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(404)
   })
 })

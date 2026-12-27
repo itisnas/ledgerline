@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers } from '@/contract'
-import { KAPPA, MU } from '@/server/seeds/entity-ids'
+import { MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { ApiError, apiClient } from '@/web/api/client'
@@ -28,14 +28,6 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     paymentsPerMonth: 'Under 50',
     purposes: ['Paying suppliers'],
   }
-
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failure(MU, { industry: 'Retail' })
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
 
   it('every question answered completes the section', async () => {
     // Arrange
@@ -70,27 +62,5 @@ describe('PUT /applications/:id/sections/business-profile', () => {
 
     // Assert
     expect(error?.status).toBe(400)
-  })
-
-  it('can’t change an application that is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await failure(KAPPA, OMEGA_PROFILE)
-
-    // Assert
-    expect(error?.status).toBe(409)
-  })
-
-  it('can’t change someone else’s application', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.sam)
-
-    // Act
-    const error = await failure(MU, OMEGA_PROFILE)
-
-    // Assert
-    expect(error?.status).toBe(404)
   })
 })

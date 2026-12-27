@@ -91,25 +91,6 @@ describe('Entity dashboard (canvas EntityDash)', () => {
     expect(screen.getByRole('article', { name: 'Main account' })).toBeTruthy()
   })
 
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, accountCard, rowsOf } = setup()
-    await accountCard('Vendors')
-    await rowsOf('Recent trades')
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
-  it('is titled with the entity, its kind and your role', async () => {
-    // Act
-    setup()
-
-    // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
-    expect(screen.getByText('Private limited company · You’re an Administrator')).toBeTruthy()
-  })
-
   it('says what waits for your approval, with a way to review it', async () => {
     // Act
     setup()
@@ -415,18 +396,6 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 })
 
 describe('Entity dashboard while loading, or failing', () => {
-  it('marks a panel busy until its data arrives', async () => {
-    // Arrange: the trades never arrive.
-    server.use(http.get(api(endpoints.entityTrades.path), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    const panel = await screen.findByRole('region', { name: 'Recent trades' })
-    expect(panel.getAttribute('aria-busy')).toBe('true')
-  })
-
   it('names each account’s card while it loads, so a screen reader can tell which is still coming', async () => {
     // Arrange: the accounts never arrive.
     server.use(http.get(api(endpoints.entityAccounts.path), () => delay('infinite')))

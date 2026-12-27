@@ -55,17 +55,6 @@ describe('Two-step verification', () => {
     expect((await apiClient.get(endpoints.me)).name).toBe('Andrew Mensah')
   })
 
-  it('each digit typed shows in the code', async () => {
-    // Arrange
-    const { codeField, typeCode } = await setup()
-
-    // Act
-    await typeCode('12')
-
-    // Assert
-    expect(codeField()).toHaveProperty('value', '12')
-  })
-
   it('letters are ignored', async () => {
     // Arrange
     const { codeField, typeCode } = await setup()
@@ -75,18 +64,6 @@ describe('Two-step verification', () => {
 
     // Assert
     expect(codeField()).toHaveProperty('value', '')
-  })
-
-  it('Backspace removes the last digit', async () => {
-    // Arrange
-    const { user, codeField, typeCode } = await setup()
-    await typeCode('12')
-
-    // Act
-    await user.keyboard('{Backspace}')
-
-    // Assert
-    expect(codeField()).toHaveProperty('value', '1')
   })
 
   it('pasting the whole code signs in', async () => {

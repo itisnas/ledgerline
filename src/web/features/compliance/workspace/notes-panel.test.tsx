@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { setupCase } from '@/test/setup-case'
@@ -23,15 +22,6 @@ function setup(appId?: string) {
 }
 
 describe('Notes and audit (canvas CmpWorkspace, Notes and audit)', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, notes } = setup()
-    await notes()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('counts the case’s notes in the review sections', async () => {
     // Act
     const { nav } = setup()

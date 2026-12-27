@@ -13,7 +13,6 @@ import { tableRows } from '@/test/table-rows'
 import { apiClient } from '@/web/api/client'
 import { QueuePage } from './queue-page'
 import type { QueueSearch } from './queue-search'
-import { KAPPA } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
 
@@ -129,19 +128,6 @@ describe('Compliance queue', () => {
     expect(await names()).toEqual(['Sigma Remit', 'Omicron Freight'])
     expect(await rowText('Sigma Remit')).toMatchObject({ Assignee: 'Unassigned' })
     expect((await row('Sigma Remit')).getByRole('button', { name: 'Claim' })).toBeTruthy()
-  })
-
-  it('sorts by a column when its header is pressed', async () => {
-    // Arrange
-    const { user, table, names } = setup({ tab: 'decided' })
-    await table()
-
-    // Act
-    await user.click(screen.getByRole('button', { name: 'Entity name' }))
-
-    // Assert
-    expect(screen.getByRole('columnheader', { name: 'Entity name' }).getAttribute('aria-sort')).toBe('ascending')
-    expect((await names()).slice(0, 3)).toEqual(['Ashby Rowe Consulting', 'Brightwater Solar', 'Copperleaf Studios'])
   })
 
   it('sorts by risk highest first on the first press', async () => {
@@ -307,18 +293,6 @@ describe('Compliance queue', () => {
 
     // Assert
     expect(await screen.findByText('No applications match.')).toBeTruthy()
-  })
-
-  it('opens a held case in the review workspace', async () => {
-    // Arrange
-    const { user, row } = setup()
-    const kappa = await row('Kappa Logistics')
-
-    // Act
-    await user.click(kappa.getByRole('link', { name: 'Open Kappa Logistics' }))
-
-    // Assert
-    expect(await screen.findByText(`Page at /compliance/applications/${KAPPA}`)).toBeTruthy()
   })
 
   it('opens an unclaimed case without claiming it', async () => {

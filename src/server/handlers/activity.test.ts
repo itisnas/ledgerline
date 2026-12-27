@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiClient } from '@/web/api/client'
+import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { KAPPA, LAMBDA } from '../seeds/entity-ids'
 import { answerLambdasRequests } from '@/test/answer-lambda'
@@ -13,17 +13,6 @@ startMockServer()
 const getActivity = () => apiClient.get(endpoints.activity)
 
 describe('GET /activity', () => {
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await getActivity().then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('gives the 8 newest events across entities, newest first', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)

@@ -1,6 +1,7 @@
 import { MutationObserver, type QueryClient } from '@tanstack/react-query'
 import { createCollection, localOnlyCollectionOptions, useLiveQuery } from '@tanstack/react-db'
 import { ApiError } from './client'
+import { onForgetFailedWrites } from './failed-writes'
 import { isClientError } from './query-client'
 
 /**
@@ -96,14 +97,6 @@ function mergeRows<T extends Row>(sending: T[], failed: FailedWrite<T>[]) {
   ]
 }
 
-/** How to empty each collection's failed rows, by the client whose cached answers they belong beside. */
-const forgetters = new WeakMap<QueryClient, (() => void)[]>()
-
-/** The session ended or the demo was reset: failed rows go with the rest of what the user was shown. */
-export function forgetFailedWrites(queryClient: QueryClient) {
-  forgetters.get(queryClient)?.forEach((forget) => forget())
-}
-
 export function createOptimisticCollection<T extends Row>(options: Options<T>) {
   const failed = createFailedWrites<T>(options.name)
   const sending = createSending<T>(options, failed)
@@ -134,8 +127,7 @@ export function createOptimisticCollection<T extends Row>(options: Options<T>) {
     if (failed.has(id)) failed.delete(id)
   }
 
-  const forget = () => failed.toArray.forEach((write) => dismiss(write.id))
-  forgetters.set(options.queryClient, [...(forgetters.get(options.queryClient) ?? []), forget])
+  onForgetFailedWrites(options.queryClient, () => failed.toArray.forEach((write) => dismiss(write.id)))
 
   return { sending, failed, insert, retry, dismiss }
 }

@@ -40,10 +40,12 @@ cross layers.
   feature; a feature uses another only through its `index.ts`. `routes/` are thin files that import a
   feature's files directly.
 - `src/main.tsx` is the only file that brings `server` and `web` together.
+- `scripts`: the performance checks behind `check:size` and `measure:load`. Node runs them as they are.
 
 **Commands:** `pnpm dev` · `pnpm typecheck` · `pnpm lint` · `pnpm test` (Vitest, runs once) ·
-`pnpm test:e2e` (Playwright on the production build) · `pnpm format` (Prettier, `.prettierrc.json`). A
-pre-commit hook in `.githooks` formats the staged files; `pnpm install` turns it on, and CI checks the formatting.
+`pnpm test:e2e` (Playwright on the production build) · `pnpm check:size` (a build's first load against its budget) ·
+`pnpm measure:load` (load times of the live site) · `pnpm format` (Prettier, `.prettierrc.json`). A pre-commit hook in
+`.githooks` formats the staged files; `pnpm install` turns it on, and CI checks the formatting.
 
 **Rules:** `.agent/rules/engineering.md`. Every piece of code gets `/ponytail:ponytail-review`,
 and every commit gets `/code-review` first.

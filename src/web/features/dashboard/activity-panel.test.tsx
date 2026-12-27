@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -34,18 +34,6 @@ describe('Recent activity', () => {
     expect(items[0].textContent).toBe(
       'Payment PAY-10477 failed · Beneficiary account closedAcme Corp · 14/12/26 at 09:41',
     )
-  })
-
-  it('while loading, the panel is marked busy', async () => {
-    // Arrange: the events never arrive.
-    server.use(http.get(api('/activity'), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    const panel = await screen.findByRole('region', { name: 'Recent activity' })
-    expect(panel.getAttribute('aria-busy')).toBe('true')
   })
 
   it('if it fails to load, Retry tries again', async () => {

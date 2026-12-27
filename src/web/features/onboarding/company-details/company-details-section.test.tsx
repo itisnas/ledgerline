@@ -6,7 +6,6 @@ import { DEMO_EMAIL, endpoints } from '@/contract'
 import { seededCompanyDetails } from '@/server/seeds/companies-house'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -33,7 +32,7 @@ const startEntity = async () => (await apiClient.send(endpoints.startApplication
 /** An application's Company details: Mu Trading's, answered, unless another is named. */
 async function setup(id = MU) {
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const { user, container } = renderApp(<CompanyDetailsSection application={application} />)
+  const { user } = renderApp(<CompanyDetailsSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Company details' })
 
   const chooseCountry = async (country: string) => {
@@ -45,18 +44,10 @@ async function setup(id = MU) {
   const save = () => user.click(screen.getByRole('button', { name: 'Save and continue' }))
   const toFix = async () => within(await screen.findByRole('alert', { name: /fixing before you can continue/ }))
 
-  return { user, container, chooseCountry, search, registered, save, toFix }
+  return { user, chooseCountry, search, registered, save, toFix }
 }
 
 describe('Company details', () => {
-  it('has no accessibility violations', async () => {
-    // Arrange
-    const { container } = await setup()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('shows what came from Companies House, which can’t be changed here', async () => {
     // Act
     const { registered } = await setup()

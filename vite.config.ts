@@ -35,12 +35,9 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          // Keeps every chunk under the 500 kB warning: MSW gets its own, and the mock backend another, with the code
-          // (zod, the contract) it shares with the app. Both still preload with the page.
-          groups: [
-            { name: 'msw', test: /[\\/]node_modules[\\/](msw|@mswjs)[\\/]/ },
-            { name: 'mock-api', test: /[\\/]src[\\/]server[\\/]/ },
-          ],
+          // Keeps every chunk under the 500 kB warning. The mock backend loads after the app (src/main.tsx), so never group
+          // it with code they share (zod, the contract): the page would wait for all of it again.
+          groups: [{ name: 'msw', test: /[\\/]node_modules[\\/](msw|@mswjs)[\\/]/ }],
         },
       },
     },

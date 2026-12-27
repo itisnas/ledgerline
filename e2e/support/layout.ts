@@ -26,7 +26,7 @@ export async function trackLayoutShift(page: Page) {
   })
 }
 
-export const layoutShift = (page: Page) => page.evaluate(() => window.__layoutShift)
+const layoutShift = (page: Page) => page.evaluate(() => window.__layoutShift)
 
 /**
  * No layout shift so far, once any late layout work has had its chance to move something. The one wait on real time

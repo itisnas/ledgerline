@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { delay, http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/server/http'
@@ -187,19 +187,6 @@ describe('Global dashboard', () => {
     // Assert
     expect(await screen.findAllByText('We couldn’t load this count.')).toHaveLength(4)
     expect(screen.queryByText(/Last updated/)).toBeNull()
-  })
-
-  it('with no entities, every card counts 0', async () => {
-    // Arrange
-    server.use(http.get(api('/entities'), () => HttpResponse.json([])))
-
-    // Act
-    const { card, expectCard } = setup()
-    await screen.findByText('No entities yet')
-
-    // Assert
-    expectCard('Live entities', '0', 'Including 0 sub-accounts')
-    expect(within(card('Applications in progress')).getByText('0')).toBeDefined()
   })
 })
 

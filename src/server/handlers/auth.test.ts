@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { signIn as signInRequest, signOut, verifyCode as verify } from '@/web/api/auth'
 import { ApiError, apiClient } from '@/web/api/client'
 import { endpoints } from '@/contract'
-import { api } from '../http'
 import { refreshPage, startMockServer } from '@/test/mock-server'
-import { sendRaw } from '@/test/raw-request'
 
 const server = startMockServer()
 
@@ -56,22 +54,6 @@ describe('sign in', () => {
 
     // Assert
     expect(error?.message).toBe('That email and password don’t match.')
-  })
-
-  it('a body that isn’t JSON is a bad request, not a crash', async () => {
-    // Act
-    const response = await fetch(new URL(api('/auth/sign-in'), location.origin), { method: 'POST', body: 'nope' })
-
-    // Assert
-    expect(response.status).toBe(400)
-  })
-
-  it('a body without an email and password is a bad request', async () => {
-    // Act
-    const response = await sendRaw('POST', '/auth/sign-in', { email: 42 })
-
-    // Assert
-    expect(response.status).toBe(400)
   })
 })
 

@@ -47,52 +47,17 @@ describe('the first moments after a refresh, before the mock backend answers', (
     expect(screen.getByRole('region', { name: 'Loading Company details', busy: true })).toBeDefined()
   })
 
-  it('on Verify your identity, which names the applicant, holds the place of its intro and end column', async () => {
+  it.each([
+    [`/onboarding/${MU}`, 'Application', 'Loading application'],
+    [`/onboarding/${MU}/verify-identity`, 'Verify your identity', 'Loading Verify your identity'],
+    ['/applications', 'Applications', 'Loading applications'],
+  ])('at %s, draws its heading and holds the place of what is loading', async (path, title, loading) => {
     // Act
-    startApp(`/onboarding/${MU}/verify-identity`, neverListening())
+    startApp(path, neverListening())
 
     // Assert
-    expect(await screen.findByRole('region', { name: 'Loading Verify your identity', busy: true })).toBeDefined()
-    expect(screen.getByRole('heading', { name: 'Verify your identity' })).toBeDefined()
-    expect(screen.queryByRole('complementary')).toBeNull()
-  })
-
-  it('on an application’s overview, keeps a heading while the application loads', async () => {
-    // Act
-    startApp(`/onboarding/${MU}`, neverListening())
-
-    // Assert
-    expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
-    expect(screen.getByRole('heading', { name: 'Application', level: 1 })).toBeDefined()
-  })
-
-  it('on a case in the review workspace, holds the place of the case column, the fields and the decision bar', async () => {
-    // Act
-    startApp(`/compliance/applications/${KAPPA}`, neverListening())
-
-    // Assert
-    expect(await screen.findByRole('region', { name: 'Loading case', busy: true })).toBeDefined()
-    expect(screen.getByRole('heading', { name: 'Application', level: 1 })).toBeDefined()
-  })
-
-  it('on a section page, draws what it says around the form, which needs no answers', async () => {
-    // Act
-    startApp(`/onboarding/${MU}/company-details`, neverListening())
-
-    // Assert
-    expect(await screen.findByText(/^Search Companies House and we’ll fill in what it holds/)).toBeDefined()
-    expect(screen.getByRole('complementary', { name: 'Why we ask' })).toBeDefined()
-  })
-
-  it('on Applications, draws its title, New entity and the In progress heading', async () => {
-    // Act
-    startApp('/applications', neverListening())
-
-    // Assert
-    expect(await screen.findByRole('heading', { name: 'Applications', level: 1 })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'New entity' })).toBeDefined()
-    expect(screen.getByRole('heading', { name: 'In progress' })).toBeDefined()
-    expect(screen.getByRole('region', { name: 'Loading applications', busy: true })).toBeDefined()
+    expect(await screen.findByRole('region', { name: loading, busy: true })).toBeDefined()
+    expect(screen.getByRole('heading', { name: title, level: 1 })).toBeDefined()
   })
 
   it('on the live page, holds the place of the accounts that are opening', async () => {

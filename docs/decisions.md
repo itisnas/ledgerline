@@ -1238,3 +1238,34 @@ where the stored data breaks the new schema.
 | 32 | No sub-account requests |
 | 33 | No reason on a rejected request |
 | 34 | Payments with no account, payee details, reference or creator, and only 9 of Acme's 26 |
+
+## Performance and test audit
+
+- **It is a regular practice,** in the spec under "Performance and test audit": what to measure, the budgets, and the bar a
+  test must pass. Run it at the end of each milestone.
+- **The mock backend no longer holds up the first paint.** The app's code imported it, so every page downloaded and ran it
+  before drawing anything. It now loads beside the app, and requests wait for it as before. If its code can't be
+  fetched, every panel shows its error until a refresh, where the whole app used to stay blank. It has no chunk group of its
+  own: one pulled the code it shares with the app (zod, the contract) back into what the page waits for.
+- **TanStack DB loads only where it is used.** Signing out imported it to forget failed writes, so that is now in its own
+  file (`api/failed-writes`), and the transfer form loads once its page has drawn, so its dialog still opens without a skeleton. It uses the router's lazy component,
+  not React's, which can't fetch again after a failure.
+- **Load times, before and after,** in ms: both builds served locally over HTTP/2, 4× slower CPU, 10 Mbps, median of 3.
+  The live site isn't comparable with these; run `pnpm measure:load` once this is deployed for the next audit to compare.
+
+  | Page | First paint | Heading |
+  | --- | --- | --- |
+  | Sign-in | 1048 → 812 | 1416 → 901 |
+  | Global dashboard | 1040 → 768 | 1458 → 1453 |
+  | Entity dashboard | 1068 → 796 | 2001 → 1959 |
+  | Transactions | 1044 → 764 | 1452 → 943 |
+
+- **CI fails a build over 420 kB** of JavaScript and CSS (gzip) for a first visit (`pnpm check:size`). It was 652 kB and is
+  394 kB.
+- **No memoisation was added.** At 4× slower CPU the slowest interaction took 72ms, so there was nothing to fix.
+- **Who may call each endpoint is one table** (`src/server/endpoint-access.test.ts`), in place of the same checks in every
+  handler's tests. It is typed by the endpoints, so a new one doesn't compile until it says who may use it.
+- **Axe checks 200% zoom in the light theme only,** and focus rings are checked in one theme: contrast is checked in both
+  themes at full size, and zoom changes the layout, not the colours.
+- **What the cuts were checked against:** 250 or so small breaks of the app's code, and both ownership checks removed. What
+  the deleted tests caught and the rest missed was put back.

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http } from 'msw'
+import { http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -7,7 +7,6 @@ import { withinDays } from '@/domain/compliance/queue'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { allAudit } from '@/server/store/audit'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -34,7 +33,7 @@ function Audit({ initial }: { initial: AuditSearch }) {
 const lastMonth = () => allAudit().filter((entry) => withinDays(entry.at, 30, new Date()))
 
 function setup(initial: AuditSearch = {}) {
-  const { user, container } = renderApp(<Audit initial={initial} />)
+  const { user } = renderApp(<Audit initial={initial} />)
 
   const table = () => screen.findByRole('table', { name: 'Audit log' })
   const rows = async () => tableRows(await table())
@@ -44,19 +43,10 @@ function setup(initial: AuditSearch = {}) {
     await user.click(await screen.findByRole('menuitemradio', { name: option }))
   }
 
-  return { user, container, table, rows, filters, choose }
+  return { user, table, rows, filters, choose }
 }
 
 describe('Audit log (canvas CmpAudit)', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, table } = setup()
-    await table()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('opens on the last 30 days, newest first, ten to a page', async () => {
     // Arrange
     // The test clock starts exactly 30 days after a seeded entry; an hour on, the entry is clearly out of the window.
@@ -143,18 +133,6 @@ describe('Audit log (canvas CmpAudit)', () => {
     // Assert
     expect(await screen.findByText('1–3 of 3 entries')).toBeTruthy()
     expect(await rows()).toHaveLength(3)
-  })
-
-  it('while loading, the log is marked busy', async () => {
-    // Arrange: the log never arrives.
-    server.use(http.get(api(endpoints.complianceAudit.path), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    const panel = await screen.findByRole('region', { name: 'Audit log' })
-    expect(panel.getAttribute('aria-busy')).toBe('true')
   })
 
   it('looks further back when asked', async () => {

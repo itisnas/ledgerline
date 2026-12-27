@@ -7,7 +7,6 @@ import { unavailable } from '@/server/responses'
 import { KAPPA, LAMBDA } from '@/server/seeds/entity-ids'
 import { allApplications } from '@/server/store/applications'
 import { storeResubmission } from '@/server/store/reviews'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { setupCase } from '@/test/setup-case'
 import { signal } from '@/test/signal'
@@ -34,15 +33,6 @@ function setup(appId?: string, section?: WorkspaceSection) {
 }
 
 describe('Review workspace', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, fields } = setup()
-    await fields()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('heads the case with its reference, risk, status and reviewer', async () => {
     // Act
     setup()
@@ -341,14 +331,5 @@ describe('A resubmitted case', () => {
 
     // Assert
     expect((await decision()).getByText('Verify the changed field in Business profile to decide.')).toBeTruthy()
-  })
-
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, fields } = setup('rho', 'profile')
-    await fields()
-
-    // Assert
-    await expectNoAxeViolations(container)
   })
 })

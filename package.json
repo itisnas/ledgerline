@@ -9,6 +9,8 @@
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:size": "node scripts/check-load-size.ts",
+    "measure:load": "node scripts/measure-load.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",

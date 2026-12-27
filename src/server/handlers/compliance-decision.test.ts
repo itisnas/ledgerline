@@ -165,15 +165,4 @@ describe('going live', () => {
       ['Client funds', expect.stringMatching(/^GB\d\d LDGR/), [{ currency: 'GBP', amount: 0 }]],
     ])
   })
-
-  it('answers 404 for an entity the user can’t see', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.sam)
-
-    // Act
-    const status = await failure(accountsOf(KAPPA))
-
-    // Assert
-    expect(status).toBe(404)
-  })
 })

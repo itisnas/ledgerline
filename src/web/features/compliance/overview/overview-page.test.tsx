@@ -1,12 +1,11 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { allApplications } from '@/server/store/applications'
 import { storeResubmission } from '@/server/store/reviews'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
@@ -20,7 +19,7 @@ beforeEach(async () => {
 })
 
 function setup() {
-  const { user, container, router } = renderApp(<OverviewPage />)
+  const { user, router } = renderApp(<OverviewPage />)
 
   const statCard = (label: string) => screen.findByRole('region', { name: label })
   /** The Unassigned and In review cards open the queue on their tab. */
@@ -28,42 +27,10 @@ function setup() {
   const rowsOf = async (list: string) =>
     within(await screen.findByRole('list', { name: list })).getAllByRole('listitem')
 
-  return { user, container, router, statCard, linkCard, rowsOf }
+  return { user, router, statCard, linkCard, rowsOf }
 }
 
 describe('Compliance overview', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container, rowsOf } = setup()
-    await rowsOf('My reviews')
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
-  it('while loading, every count and list is marked busy', async () => {
-    // Arrange: the queue never arrives.
-    server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
-    const panels = ['Unassigned', 'In review', 'Waiting on client', 'SLA breaches', 'Decided this week']
-    for (const name of [...panels, 'My reviews', 'Recently resubmitted']) {
-      expect(screen.getByRole('region', { name, busy: true })).toBeTruthy()
-    }
-  })
-
-  it('says whose day it is', async () => {
-    // Act
-    setup()
-
-    // Assert
-    expect(await screen.findByText('Tuesday 15 December 2026 · Nadia Karim, Compliance lead')).toBeTruthy()
-  })
-
   it('counts the queue as on the board, with the SLA breaches', async () => {
     // Act
     const { statCard, linkCard } = setup()

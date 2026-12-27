@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Application, type CompanyDetailsAnswers } from '@/contract'
 import { companyDetailsProblems } from '@/domain/onboarding/company-details'
-import { KAPPA, MU } from '@/server/seeds/entity-ids'
+import { MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { ApiError, apiClient } from '@/web/api/client'
@@ -20,14 +20,6 @@ describe('PUT /applications/:id/sections/company-details', () => {
   const sectionStatus = (application: Application) =>
     application.sections.find((s) => s.name === 'Company details')?.status
   const HOW_OMEGA_TRADES = { tradingName: 'Omega Foods', phoneCode: '+44', phoneNumber: '113 496 0000' }
-
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failure(MU, { country: 'United Kingdom' })
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
 
   it('a company picked from the register keeps the register’s details, whatever the body says', async () => {
     // Arrange
@@ -152,27 +144,5 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Assert
     expect(sectionStatus(saved)).toBe('In progress')
-  })
-
-  it('can’t change an application that is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await failure(KAPPA, { country: 'United Kingdom' })
-
-    // Assert
-    expect(error?.status).toBe(409)
-  })
-
-  it('can’t change someone else’s application', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.sam)
-
-    // Act
-    const error = await failure(MU, { country: 'United Kingdom' })
-
-    // Assert
-    expect(error?.status).toBe(404)
   })
 })

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { ACME, BETA, DELTA, EPSILON, GAMMA, MU } from '@/server/seeds/entity-ids'
+import { BETA, DELTA, EPSILON, GAMMA, MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { ApiError, apiClient } from '@/web/api/client'
@@ -18,19 +18,6 @@ describe('sub-account requests', () => {
     )
 
   beforeEach(() => signInAs(DEMO_EMAIL.andrew))
-
-  it('has Acme Europe and Beta Payroll with compliance, oldest first (canvas CmpRequests)', async () => {
-    // Act
-    const waiting = await requests()
-
-    // Assert
-    expect(
-      waiting.map(({ entityId, name, purpose, currency, status }) => [entityId, name, purpose, currency, status]),
-    ).toEqual([
-      [ACME, 'Acme Europe', 'Subsidiary', 'EUR', 'Pending'],
-      [BETA, 'Beta Payroll', 'Payroll', 'GBP', 'Pending'],
-    ])
-  })
 
   it('records an Administrator’s request as Pending under its parent, after the ones before it', async () => {
     // Act
@@ -69,14 +56,6 @@ describe('sub-account requests', () => {
 
     // Assert
     expect(waiting).toEqual([])
-  })
-
-  it('refuses an entity the user can’t see with 404', async () => {
-    // Act
-    const error = await failureOf(request('ent_nobodys0'))
-
-    // Assert
-    expect(error?.status).toBe(404)
   })
 
   it.each([

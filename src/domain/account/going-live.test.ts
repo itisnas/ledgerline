@@ -23,14 +23,6 @@ describe('defaultAccounts', () => {
     expect(accounts.every((account) => account.entityId === 'kappa')).toBe(true)
   })
 
-  it('names each account with a new id from the store', () => {
-    // Act
-    const accounts = defaultAccounts({ id: 'kappa', name: 'Kappa Logistics' }, 0, counter())
-
-    // Assert
-    expect(accounts.map((account) => account.id)).toEqual(['acc_1', 'acc_2', 'acc_3'])
-  })
-
   it('pays each to the entity’s name in capitals, as the bank holds it', () => {
     // Act
     const accounts = defaultAccounts({ id: 'kappa', name: 'Kappa Logistics' }, 0, counter())

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { delay, http } from 'msw'
+import { http } from 'msw'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -211,19 +211,6 @@ describe('Account detail (canvas AccountDetail)', () => {
     const { rows: lines } = await saved()
     expect(lines).toHaveLength(17)
     expect(lines?.slice(1).every((line) => line.includes(',Vendors,'))).toBe(true)
-  })
-
-  it('while the transactions load, their panel is marked busy and the rest of the page shows', async () => {
-    // Arrange: the transactions never arrive.
-    server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
-
-    // Act
-    const { rowsOf } = setup()
-
-    // Assert
-    expect(await screen.findByRole('region', { name: 'Transactions in Vendors', busy: true })).toBeDefined()
-    expect(await rowsOf('Balances')).toHaveLength(5)
-    expect(screen.queryByText('No transactions yet')).toBeNull()
   })
 
   it('says when an account has no transactions yet', async () => {

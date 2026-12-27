@@ -6,17 +6,16 @@ import { Toaster } from '@/web/components/toaster'
 import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
 import { watchSystemTheme } from '@/web/lib/preferences'
-import { startMockApi } from '@/server/browser'
 import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from './web/routeTree.gen'
 import './web/index.css'
 
 watchSystemTheme()
 
-// Requests wait for the mock backend; the page draws without it. Only the fonts hold the first frame:
-// a face starts loading when text needs it, so text would paint in the fallback font and visibly
-// repaint a moment later. A font that fails to load must not keep the app from rendering.
-waitForBackend(startMockApi().then(() => undefined))
+// Requests wait for the mock backend; the page draws without it, so its code (MSW, the seed data) loads apart from the
+// app's. Only the fonts hold the first frame: a face starts loading when text needs it, so text would paint in the
+// fallback font and visibly repaint a moment later. A font that fails to load must not keep the app from rendering.
+waitForBackend(import('@/server/browser').then(({ startMockApi }) => startMockApi()))
 await Promise.allSettled([...document.fonts].map((face) => face.load()))
 
 const queryClient = createQueryClient()
