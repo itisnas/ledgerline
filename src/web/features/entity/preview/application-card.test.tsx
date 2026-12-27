@@ -34,6 +34,10 @@ async function finished(id: string, changes: Partial<Application>): Promise<Appl
   return { ...application, id: MU, sections, ...changes }
 }
 
+function setup(status: EntityStatus) {
+  renderApp(<ApplicationCard entity={entityWith(status)} loading={false} />)
+}
+
 describe('the application card of a preview', () => {
   it.each<[EntityStatus, string, Partial<Application>, string]>([
     ['Draft', MU, {}, 'Every section is done. Submit your application when you’re ready.'],
@@ -50,7 +54,7 @@ describe('the application card of a preview', () => {
     server.use(http.get(api(endpoints.application.path), () => HttpResponse.json(application)))
 
     // Act
-    renderApp(<ApplicationCard entity={entityWith(status)} loading={false} />)
+    setup(status)
 
     // Assert
     expect(await screen.findByText(next)).toBeTruthy()

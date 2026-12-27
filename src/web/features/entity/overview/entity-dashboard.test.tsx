@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import userEvent from '@testing-library/user-event'
-import { Suspense } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -28,20 +27,53 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
+type PageProps = { entityId: string }
+
 // As the entity layout draws it: inside the entity's access.
-const renderDashboard = (entityId = ACME) =>
-  renderApp(
+function Dashboard({ entityId }: PageProps) {
+  return (
     <EntityAccess entityId={entityId}>
       <EntityDashboard entityId={entityId} />
-    </EntityAccess>,
+    </EntityAccess>
   )
+}
 
-const accountCard = async (name: string) => within(await screen.findByRole('article', { name }))
+function EntityListFirst({ children }: { children: ReactNode }) {
+  useSuspenseQuery(entitiesQuery())
 
-const rowsOf = async (list: string) =>
-  within(await screen.findByRole('list', { name: list }))
-    .getAllByRole('listitem')
-    .map((row) => row.textContent)
+  return children
+}
+
+/** With the entity list in the cache, as after the global dashboard; the entity's own data still to come. */
+function AfterEntityList({ children }: { children: ReactNode }) {
+  return (
+    <Suspense>
+      <EntityListFirst>{children}</EntityListFirst>
+    </Suspense>
+  )
+}
+
+function LoadingAfterEntityList({ entityId }: PageProps) {
+  return (
+    <AfterEntityList>
+      <EntityAccess entityId={entityId}>
+        <DashboardLoading entityId={entityId} />
+      </EntityAccess>
+    </AfterEntityList>
+  )
+}
+
+function setup(page = <Dashboard entityId={ACME} />) {
+  const { user, container } = renderApp(page)
+
+  const accountCard = async (name: string) => within(await screen.findByRole('article', { name }))
+  const rowsOf = async (list: string) =>
+    within(await screen.findByRole('list', { name: list }))
+      .getAllByRole('listitem')
+      .map((row) => row.textContent)
+
+  return { user, container, accountCard, rowsOf }
+}
 
 describe('Entity dashboard (canvas EntityDash)', () => {
   it('keeps an onboarding outage in a preview’s application card, with a way to try again', async () => {
@@ -49,7 +81,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
     server.use(http.get(api(endpoints.application.path), () => unavailable('Service unavailable')))
 
     // Act
-    renderDashboard(MU)
+    setup(<Dashboard entityId={MU} />)
 
     // Assert
     expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load your application.')
@@ -59,7 +91,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderDashboard()
+    const { container, accountCard, rowsOf } = setup()
     await accountCard('Vendors')
     await rowsOf('Recent trades')
 
@@ -69,7 +101,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('is titled with the entity, its kind and your role', async () => {
     // Act
-    renderDashboard()
+    setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
@@ -78,7 +110,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('says what waits for your approval, with a way to review it', async () => {
     // Act
-    renderDashboard()
+    setup()
 
     // Assert
     expect(await screen.findByText('3 payments and 1 bulk batch are waiting for your approval')).toBeTruthy()
@@ -87,7 +119,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('shows each account’s balance estimate, its currencies and its details', async () => {
     // Act
-    renderDashboard()
+    const { accountCard } = setup()
 
     // Assert
     const vendors = await accountCard('Vendors')
@@ -108,12 +140,12 @@ describe('Entity dashboard (canvas EntityDash)', () => {
       acmes.flatMap((account) => account.balances),
       'EUR',
     )
-    renderDashboard()
+    const { user, accountCard } = setup()
     await accountCard('Vendors')
 
     // Act
-    await userEvent.click(screen.getByRole('combobox', { name: 'Display total estimated balance in' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'EUR' }))
+    await user.click(screen.getByRole('combobox', { name: 'Display total estimated balance in' }))
+    await user.click(await screen.findByRole('option', { name: 'EUR' }))
 
     // Assert
     expect((await accountCard('Vendors')).getByText(vendorsInEuros)).toBeTruthy()
@@ -122,7 +154,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('lists the five latest payments, with who, when, status and amount', async () => {
     // Act
-    renderDashboard()
+    const { rowsOf } = setup()
 
     // Assert
     const rows = await rowsOf('Recent payments')
@@ -132,7 +164,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('lists the five latest trades, with the pair, rate, status and what was bought', async () => {
     // Act
-    renderDashboard()
+    const { rowsOf } = setup()
 
     // Assert
     const rows = await rowsOf('Recent trades')
@@ -143,10 +175,10 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 
   it('offers a new trade, and a new payment of each kind', async () => {
     // Arrange
-    renderDashboard()
+    const { user } = setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'New payment' }))
+    await user.click(await screen.findByRole('button', { name: 'New payment' }))
 
     // Assert
     expect(screen.getByRole('link', { name: 'New trade' }).getAttribute('href')).toBe(`/entities/${ACME}/trades/new`)
@@ -160,7 +192,7 @@ describe('Entity dashboard (canvas EntityDash)', () => {
 describe('Entity dashboard with nothing yet', () => {
   it('has no approvals banner, and says the recent cards are empty', async () => {
     // Act
-    renderDashboard(THETA)
+    setup(<Dashboard entityId={THETA} />)
 
     // Assert
     expect(await screen.findByText('No payments yet')).toBeTruthy()
@@ -173,7 +205,7 @@ describe('Entity dashboard with nothing yet', () => {
 describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
   it('keeps New trade and New payment in view, disabled, each saying why', async () => {
     // Act
-    renderDashboard(EPSILON)
+    setup(<Dashboard entityId={EPSILON} />)
 
     // Assert
     const trade = await screen.findByRole('button', {
@@ -190,18 +222,16 @@ describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
 
   it('follows the role Demo controls picks: as a Viewer, Acme has nothing to approve or pay', async () => {
     // Arrange
-    renderApp(
+    const { user } = setup(
       <>
         <RoleControl entity={{ id: ACME, name: 'Acme Corp', role: 'Administrator' }} />
-        <EntityAccess entityId={ACME}>
-          <EntityDashboard entityId={ACME} />
-        </EntityAccess>
+        <Dashboard entityId={ACME} />
       </>,
     )
     await screen.findByText(/waiting for your approval/)
 
     // Act
-    await userEvent.click(
+    await user.click(
       within(screen.getByRole('group', { name: 'Role in Acme Corp' })).getByRole('button', { name: 'Viewer' }),
     )
 
@@ -215,7 +245,7 @@ describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
 describe('Entity dashboard for an inactive entity (canvas EntityDash, Delta)', () => {
   it('says it is no longer active, and since when, with every action hidden', async () => {
     // Act
-    const { container } = renderDashboard(DELTA)
+    const { container, rowsOf } = setup(<Dashboard entityId={DELTA} />)
 
     // Assert
     expect(await screen.findByText('This entity is no longer active. You can view its history.')).toBeTruthy()
@@ -230,7 +260,7 @@ describe('Entity dashboard for an inactive entity (canvas EntityDash, Delta)', (
 
   it('still shows its history', async () => {
     // Act
-    renderDashboard(DELTA)
+    const { rowsOf } = setup(<Dashboard entityId={DELTA} />)
 
     // Assert
     const rows = await rowsOf('Recent payments')
@@ -241,7 +271,7 @@ describe('Entity dashboard for an inactive entity (canvas EntityDash, Delta)', (
 describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () => {
   it('lists its sub-accounts, each opening its own dashboard', async () => {
     // Act
-    renderDashboard(BETA)
+    setup(<Dashboard entityId={BETA} />)
 
     // Assert
     const card = within(await screen.findByRole('region', { name: 'Sub-accounts' }))
@@ -256,7 +286,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
   it('lists a sub-account still with compliance as Pending, under the live ones and opening nothing', async () => {
     // Act
-    renderDashboard(BETA)
+    setup(<Dashboard entityId={BETA} />)
 
     // Assert
     const list = await screen.findByRole('list', { name: 'Sub-accounts' })
@@ -271,7 +301,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     rejectRequest('sub-beta-payroll', 'Payroll needs its own signatory list.')
 
     // Act
-    const { container } = renderDashboard(BETA)
+    const { container } = setup(<Dashboard entityId={BETA} />)
 
     // Assert
     const list = await screen.findByRole('list', { name: 'Sub-accounts' })
@@ -288,22 +318,22 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
       return <p>{summary.subAccountRequests} requested</p>
     }
-    renderApp(
-      <EntityAccess entityId={BETA}>
-        <EntityDashboard entityId={BETA} />
+    const { user, rowsOf } = setup(
+      <>
+        <Dashboard entityId={BETA} />
         <RequestCount />
-      </EntityAccess>,
+      </>,
     )
     await screen.findByRole('list', { name: 'Sub-accounts' })
-    await userEvent.click(screen.getByRole('button', { name: 'New sub-account' }))
+    await user.click(screen.getByRole('button', { name: 'New sub-account' }))
     const dialog = within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
     const parent = dialog.getByRole('combobox', { name: 'Parent entity' }).textContent
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Purpose' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Treasury' }))
+    await user.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
+    await user.click(dialog.getByRole('combobox', { name: 'Purpose' }))
+    await user.click(await screen.findByRole('option', { name: 'Treasury' }))
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    await user.click(dialog.getByRole('button', { name: 'Send request' }))
 
     // Assert
     expect(parent).toMatch(/^Beta Industries/)
@@ -319,7 +349,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     })
 
     // Act
-    renderDashboard(BETA)
+    setup(<Dashboard entityId={BETA} />)
 
     // Assert
     const button = await screen.findByRole('button', {
@@ -332,13 +362,13 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
   it('says so when the requests can’t load, and lists them after Retry', async () => {
     // Arrange
     server.use(http.get(api(endpoints.subAccountRequests.path), () => unavailable('Service unavailable')))
-    renderDashboard(BETA)
+    const { user } = setup(<Dashboard entityId={BETA} />)
     const card = within(await screen.findByRole('region', { name: 'Sub-accounts' }))
     const error = await card.findByRole('alert')
     server.resetHandlers()
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Retry' }))
+    await user.click(card.getByRole('button', { name: 'Retry' }))
 
     // Assert
     expect(error.textContent).toContain('sub-accounts')
@@ -347,7 +377,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
   it('a sub-account names its parent, and links to it', async () => {
     // Act
-    renderDashboard(GAMMA)
+    setup(<Dashboard entityId={GAMMA} />)
 
     // Assert
     const parent = await screen.findByRole('link', { name: 'Beta Industries' })
@@ -363,7 +393,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     })
 
     // Act
-    renderDashboard(BETA)
+    setup(<Dashboard entityId={BETA} />)
 
     // Assert
     await screen.findByRole('link', { name: /Gamma Services/ })
@@ -372,7 +402,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
   it('has no Sub-accounts card for an entity without any', async () => {
     // Arrange
-    renderDashboard()
+    const { accountCard } = setup()
 
     // Act
     await accountCard('Vendors')
@@ -388,7 +418,7 @@ describe('Entity dashboard while loading, or failing', () => {
     server.use(http.get(api(endpoints.entityTrades.path), () => delay('infinite')))
 
     // Act
-    renderDashboard()
+    setup()
 
     // Assert
     const panel = await screen.findByRole('region', { name: 'Recent trades' })
@@ -400,7 +430,7 @@ describe('Entity dashboard while loading, or failing', () => {
     server.use(http.get(api(endpoints.entityAccounts.path), () => delay('infinite')))
 
     // Act
-    renderDashboard()
+    setup()
 
     // Assert
     for (const name of ['Account 1 of 3', 'Account 2 of 3', 'Account 3 of 3']) {
@@ -413,7 +443,7 @@ describe('Entity dashboard while loading, or failing', () => {
     server.use(http.get(api(endpoints.entityPayments.path), () => unavailable('Down')))
 
     // Act
-    renderDashboard()
+    const { rowsOf } = setup()
 
     // Assert
     const payments = within(await screen.findByRole('region', { name: 'Recent payments' }))
@@ -427,7 +457,7 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
     // Arrange: nothing in the cache, as on a cold refresh.
 
     // Act
-    const { container } = renderApp(<DashboardLoading entityId={ACME} />)
+    const { container } = setup(<DashboardLoading entityId={ACME} />)
 
     // Assert
     const page = await screen.findByRole('region', { name: 'Loading the dashboard' })
@@ -441,23 +471,8 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
   })
 
   it('draws the entity’s name and its approvals banner as they will be, once the entity list is known', async () => {
-    // Arrange: the entity list in the cache, as after the global dashboard; this entity's own data still to come.
-    function AfterEntityList() {
-      useSuspenseQuery(entitiesQuery())
-
-      return (
-        <EntityAccess entityId={ACME}>
-          <DashboardLoading entityId={ACME} />
-        </EntityAccess>
-      )
-    }
-
     // Act
-    renderApp(
-      <Suspense>
-        <AfterEntityList />
-      </Suspense>,
-    )
+    setup(<LoadingAfterEntityList entityId={ACME} />)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
@@ -465,46 +480,16 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
   })
 
   it('opens no sub-account dialog yet, as the page replacing this view would close it', async () => {
-    // Arrange: the entity list in the cache; the summary still to come.
-    function AfterEntityList() {
-      useSuspenseQuery(entitiesQuery())
-
-      return (
-        <EntityAccess entityId={BETA}>
-          <DashboardLoading entityId={BETA} />
-        </EntityAccess>
-      )
-    }
-
     // Act
-    renderApp(
-      <Suspense>
-        <AfterEntityList />
-      </Suspense>,
-    )
+    setup(<LoadingAfterEntityList entityId={BETA} />)
 
     // Assert
     expect(await screen.findByRole('button', { name: 'New sub-account' })).toHaveProperty('disabled', true)
   })
 
   it('draws a preview as it will be, with no sample data yet, once the entity list is known', async () => {
-    // Arrange: the entity list in the cache; the preview itself still to come.
-    function AfterEntityList() {
-      useSuspenseQuery(entitiesQuery())
-
-      return (
-        <EntityAccess entityId={MU}>
-          <DashboardLoading entityId={MU} />
-        </EntityAccess>
-      )
-    }
-
     // Act
-    renderApp(
-      <Suspense>
-        <AfterEntityList />
-      </Suspense>,
-    )
+    setup(<LoadingAfterEntityList entityId={MU} />)
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Mu Trading' })).toBeTruthy()
@@ -513,18 +498,11 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
   })
 
   it('draws a rejected application’s address as unknown, since only the loader can say it has no dashboard', async () => {
-    // Arrange: the entity list in the cache, Nu Ventures rejected.
-    function AfterEntityList() {
-      useSuspenseQuery(entitiesQuery())
-
-      return <DashboardLoading entityId={NU} />
-    }
-
     // Act
-    renderApp(
-      <Suspense>
-        <AfterEntityList />
-      </Suspense>,
+    setup(
+      <AfterEntityList>
+        <DashboardLoading entityId={NU} />
+      </AfterEntityList>,
     )
 
     // Assert

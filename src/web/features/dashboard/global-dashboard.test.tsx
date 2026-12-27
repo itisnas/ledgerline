@@ -13,6 +13,7 @@ import { KAPPA, MU } from '@/server/seeds/entity-ids'
 import { submitMu } from '@/test/finish-mu'
 import { finishReview } from '@/test/finish-review'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { startApp } from '@/test/start-app'
 import { apiClient } from '@/web/api/client'
 import type { EntityFilter } from './filters'
@@ -31,25 +32,25 @@ function Dashboard() {
   return <GlobalDashboard filter={filter} onFilter={setFilter} />
 }
 
-const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
+function setup() {
+  const { user, container } = renderApp(<Dashboard />)
 
-function expectCard(name: string, count: string, caption: string | RegExp) {
-  expect(within(card(name)).getByText(count)).toBeDefined()
-  expect(within(card(name)).getByText(caption)).toBeDefined()
+  const table = () => screen.findByRole('table', { name: 'Your entities' })
+  const card = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
+  const expectCard = (name: string, count: string, caption: string | RegExp) => {
+    expect(within(card(name)).getByText(count)).toBeDefined()
+    expect(within(card(name)).getByText(caption)).toBeDefined()
+  }
+  const entityNames = async () => tableRows(await table()).map((each) => each.Name)
+
+  return { user, container, table, card, expectCard, entityNames }
 }
-
-const entityRows = () =>
-  within(screen.getByRole('table', { name: 'Your entities' }))
-    .getAllByRole('row')
-    .slice(1)
-const entityNames = () => entityRows().map((r) => within(r).getByRole('link').textContent)
-const loaded = () => screen.findByRole('table', { name: 'Your entities' })
 
 describe('Global dashboard', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<Dashboard />)
-    await loaded()
+    const { container, table } = setup()
+    await table()
     await screen.findByRole('list', { name: 'Recent activity' })
 
     // Assert
@@ -61,7 +62,7 @@ describe('Global dashboard', () => {
     server.use(http.get(api(endpoints.entities.path), () => delay('infinite')))
 
     // Act
-    renderApp(<Dashboard />)
+    setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeDefined()
@@ -74,8 +75,8 @@ describe('Global dashboard', () => {
 
   it('greets Andrew and says when the figures were last updated', async () => {
     // Act
-    renderApp(<Dashboard />)
-    await loaded()
+    const { table } = setup()
+    await table()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeDefined()
@@ -84,8 +85,8 @@ describe('Global dashboard', () => {
 
   it('the stat cards count the seed data: 6, 3, 1 and 1', async () => {
     // Act
-    renderApp(<Dashboard />)
-    await loaded()
+    const { table, expectCard } = setup()
+    await table()
 
     // Assert
     expectCard('Live entities', '6', 'Including 1 sub-account')
@@ -99,8 +100,8 @@ describe('Global dashboard', () => {
     await submitMu()
 
     // Act
-    renderApp(<Dashboard />)
-    await loaded()
+    const { table, expectCard } = setup()
+    await table()
 
     // Assert
     expectCard('Applications in progress', '3', 'Kappa Logistics, Lambda Pay, Mu Trading')
@@ -110,20 +111,20 @@ describe('Global dashboard', () => {
   it('In compliance review shows a submitted application', async () => {
     // Arrange
     await submitMu()
-    renderApp(<Dashboard />)
-    await loaded()
+    const { user, table, card, entityNames } = setup()
+    await table()
 
     // Act
-    await userEvent.click(card('In compliance review'))
+    await user.click(card('In compliance review'))
 
     // Assert
-    expect(entityNames()).toEqual(['Kappa Logistics', 'Mu Trading'])
+    expect(await entityNames()).toEqual(['Kappa Logistics', 'Mu Trading'])
   })
 
   it('the Action required badge is only seen, not read out a second time', async () => {
     // Act
-    renderApp(<Dashboard />)
-    await loaded()
+    const { table } = setup()
+    await table()
 
     // Assert
     expect(screen.queryByRole('button', { name: /Action required.*Action required/ })).toBeNull()
@@ -131,30 +132,30 @@ describe('Global dashboard', () => {
 
   it('a card filters the table to its entities, and says how many show', async () => {
     // Arrange
-    renderApp(<Dashboard />)
-    await loaded()
+    const { user, table, card, entityNames } = setup()
+    await table()
 
     // Act
-    await userEvent.click(card('Applications in progress'))
+    await user.click(card('Applications in progress'))
 
     // Assert
     expect(card('Applications in progress').getAttribute('aria-pressed')).toBe('true')
-    expect(entityNames()).toEqual(['Kappa Logistics', 'Lambda Pay', 'Mu Trading'])
+    expect(await entityNames()).toEqual(['Kappa Logistics', 'Lambda Pay', 'Mu Trading'])
     expect(screen.getByRole('status').textContent).toBe('Showing 3 of 13 entities')
   })
 
   it('the live filter keeps Gamma Services under Beta Industries', async () => {
     // Arrange
-    renderApp(<Dashboard />)
-    await loaded()
+    const { user, table, card, entityNames } = setup()
+    await table()
 
     // Act
-    await userEvent.click(card('Live entities'))
+    await user.click(card('Live entities'))
 
     // Assert
-    expect(entityNames()).toEqual([
+    expect(await entityNames()).toEqual([
       'Acme Corp',
-      'Beta Industries',
+      'Beta Industries(1 child account)',
       'Gamma Services',
       'Epsilon Systems',
       'Zeta Holdings',
@@ -164,16 +165,16 @@ describe('Global dashboard', () => {
 
   it('clicking the pressed card again shows every entity', async () => {
     // Arrange
-    renderApp(<Dashboard />)
-    await loaded()
-    await userEvent.click(card('Action required'))
+    const { user, table, card, entityNames } = setup()
+    await table()
+    await user.click(card('Action required'))
 
     // Act
-    await userEvent.click(card('Action required'))
+    await user.click(card('Action required'))
 
     // Assert
     expect(card('Action required').getAttribute('aria-pressed')).toBe('false')
-    expect(entityRows()).toHaveLength(15) // 13 entities and 2 requests
+    expect(await entityNames()).toHaveLength(15) // 13 entities and 2 requests
     expect(screen.getByRole('status').textContent).toBe('')
   })
 
@@ -182,7 +183,7 @@ describe('Global dashboard', () => {
     server.use(http.get(api('/entities'), () => unavailable('Service unavailable')))
 
     // Act
-    renderApp(<Dashboard />)
+    setup()
 
     // Assert
     expect(await screen.findAllByText('We couldn’t load this count.')).toHaveLength(4)
@@ -194,7 +195,7 @@ describe('Global dashboard', () => {
     server.use(http.get(api('/entities'), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<Dashboard />)
+    const { card, expectCard } = setup()
     await screen.findByText('No entities yet')
 
     // Assert
@@ -234,7 +235,7 @@ describe('Recent activity on the dashboard', () => {
     await finishReview(KAPPA)
     await approve(KAPPA)
     await signInAs(DEMO_EMAIL.andrew)
-    renderApp(<Dashboard />)
+    setup()
     expect(await newestLine()).toContain('Compliance approved Kappa Logistics')
 
     // Act
@@ -258,7 +259,7 @@ describe('Recent activity on the dashboard', () => {
     await approve(KAPPA)
     await signInAs(DEMO_EMAIL.andrew)
     vi.setSystemTime(muApprovedAt + 2000)
-    renderApp(<Dashboard />)
+    setup()
     expect(await newestLine()).toContain('Compliance approved Kappa Logistics')
 
     // Act
@@ -271,7 +272,7 @@ describe('Recent activity on the dashboard', () => {
 
   it('reads out a line that arrives while the dashboard is open', async () => {
     // Act
-    renderApp(<Dashboard />)
+    setup()
 
     // Assert
     expect((await screen.findByRole('list', { name: 'Recent activity' })).getAttribute('aria-live')).toBe('polite')

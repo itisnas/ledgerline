@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '@/server/http'
@@ -9,8 +8,10 @@ import { startMockServer } from '@/test/mock-server'
 import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { EntitiesPanel } from './entities-panel'
+import type { EntityFilter } from './filters'
 import { DEMO_EMAIL } from '@/contract'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { BETA, KAPPA, MU } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
@@ -19,18 +20,21 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
-/** The row's cells after the name: type, status, onboarding, role, updated. */
-const cells = (name: string) =>
-  within(row(name))
-    .getAllByRole('cell')
-    .map((cell) => cell.textContent)
-const table = () => screen.findByRole('table', { name: 'Your entities' })
+function setup(filter?: EntityFilter) {
+  const { user, container } = renderApp(<EntitiesPanel filter={filter} />)
+
+  const table = () => screen.findByRole('table', { name: 'Your entities' })
+  const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
+  const rows = async () => tableRows(await table())
+  const rowText = async (name: string) => (await rows()).find((each) => each.Name === name)
+
+  return { user, container, table, row, rows, rowText }
+}
 
 describe('Your entities', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<EntitiesPanel />)
+    const { container, table } = setup()
     await table()
 
     // Assert
@@ -39,54 +43,68 @@ describe('Your entities', () => {
 
   it('shows each entity’s type, status, role and last update', async () => {
     // Act
-    renderApp(<EntitiesPanel />)
-    await table()
+    const { rows, rowText } = setup()
 
     // Assert
-    expect(screen.getAllByRole('row')).toHaveLength(16) // a header row, 13 entities and 2 requests
-    expect(cells('Acme Corp')).toEqual(['Company', 'Active', '—', 'Administrator', '14/12/26'])
-    expect(cells('Delta Solutions')).toEqual(['Company', 'Inactive', '—', 'Approver', '30/10/26'])
+    expect(await rows()).toHaveLength(15) // 13 entities and 2 requests
+    expect(await rowText('Acme Corp')).toEqual({
+      Name: 'Acme Corp',
+      Type: 'Company',
+      Status: 'Active',
+      Onboarding: '—',
+      Role: 'Administrator',
+      Updated: '14/12/26',
+    })
+    expect(await rowText('Delta Solutions')).toEqual({
+      Name: 'Delta Solutions',
+      Type: 'Company',
+      Status: 'Inactive',
+      Onboarding: '—',
+      Role: 'Approver',
+      Updated: '30/10/26',
+    })
   })
 
   it('applications in progress show how far onboarding has got', async () => {
     // Act
-    renderApp(<EntitiesPanel />)
-    await table()
+    const { rowText } = setup()
 
     // Assert
-    expect(cells('Mu Trading')[2]).toBe('29%')
-    expect(cells('Lambda Pay')[2]).toBe('71%')
-    expect(cells('Kappa Logistics')[2]).toBe('100%')
-    expect(cells('Nu Ventures')[2]).toBe('—')
+    expect((await rowText('Mu Trading'))?.Onboarding).toBe('29%')
+    expect((await rowText('Lambda Pay'))?.Onboarding).toBe('71%')
+    expect((await rowText('Kappa Logistics'))?.Onboarding).toBe('100%')
+    expect((await rowText('Nu Ventures'))?.Onboarding).toBe('—')
   })
 
   it('a parent shows its child accounts under it', async () => {
     // Act
-    renderApp(<EntitiesPanel />)
-    await table()
+    const { rows } = setup()
 
     // Assert
-    const rows = screen.getAllByRole('row').map((r) => r.textContent ?? '')
-    expect(rows.findIndex((r) => r.includes('Gamma Services'))).toBe(
-      rows.findIndex((r) => r.includes('Beta Industries')) + 1,
-    )
+    const names = (await rows()).map((each) => each.Name)
+    expect(names[names.indexOf('Beta Industries(1 child account)') + 1]).toBe('Gamma Services')
   })
 
   it('a requested sub-account waits as Pending under its parent, with no page to open', async () => {
     // Act
-    renderApp(<EntitiesPanel />)
-    await table()
+    const { rows, rowText } = setup()
 
     // Assert
-    const names = screen.getAllByRole('rowheader').map((name) => name.textContent)
-    expect(names.slice(0, 5)).toEqual([
+    expect((await rows()).slice(0, 5).map((each) => each.Name)).toEqual([
       'Acme Corp',
       'Acme Europe',
       'Beta Industries(1 child account)',
       'Gamma Services',
       'Beta Payroll',
     ])
-    expect(cells('Beta Payroll')).toEqual(['Sub-account', 'Pending', '—', '—', '14/12/26'])
+    expect(await rowText('Beta Payroll')).toEqual({
+      Name: 'Beta Payroll',
+      Type: 'Sub-account',
+      Status: 'Pending',
+      Onboarding: '—',
+      Role: '—',
+      Updated: '14/12/26',
+    })
     expect(screen.queryByRole('link', { name: 'Beta Payroll' })).toBeNull()
   })
 
@@ -95,14 +113,21 @@ describe('Your entities', () => {
     rejectRequest('sub-beta-payroll', 'Payroll needs its own signatory list.')
 
     // Act
-    const { container } = renderApp(<EntitiesPanel />)
-    await table()
+    const { container, rows, rowText } = setup()
 
     // Assert
-    const rows = screen.getAllByRole('row').map((r) => r.textContent)
-    const rejected = rows.findIndex((r) => r?.startsWith('Beta Payroll'))
-    expect(cells('Beta Payroll')).toEqual(['Sub-account', 'Rejected', '—', '—', '14/12/26'])
-    expect(rows[rejected + 1]).toBe('Compliance’s reason for Beta Payroll: Payroll needs its own signatory list.')
+    expect(await rowText('Beta Payroll')).toEqual({
+      Name: 'Beta Payroll',
+      Type: 'Sub-account',
+      Status: 'Rejected',
+      Onboarding: '—',
+      Role: '—',
+      Updated: '14/12/26',
+    })
+    const names = (await rows()).map((each) => each.Name)
+    expect(names[names.indexOf('Beta Payroll') + 1]).toBe(
+      'Compliance’s reason for Beta Payroll: Payroll needs its own signatory list.',
+    )
     await expectNoAxeViolations(container)
   })
 
@@ -111,7 +136,7 @@ describe('Your entities', () => {
     rejectRequest('sub-acme-europe', 'We can’t support this structure.')
 
     // Act
-    renderApp(<EntitiesPanel filter="live" />)
+    const { table } = setup('live')
     await table()
 
     // Assert
@@ -122,11 +147,11 @@ describe('Your entities', () => {
 
   it('a parent can hide its child accounts', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table, row } = setup()
     await table()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Child accounts of Beta Industries' }))
+    await user.click(screen.getByRole('button', { name: 'Child accounts of Beta Industries' }))
 
     // Assert
     expect(within(row('Beta Industries')).getByText('(1 child account)')).toBeDefined()
@@ -139,11 +164,11 @@ describe('Your entities', () => {
 
   it('clicking a live entity’s row opens its dashboard', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table, row } = setup()
     await table()
 
     // Act
-    await userEvent.click(within(row('Beta Industries')).getByText('Active'))
+    await user.click(within(row('Beta Industries')).getByText('Active'))
 
     // Assert
     expect(await screen.findByText(`Page at /entities/${BETA}`)).toBeDefined()
@@ -151,11 +176,11 @@ describe('Your entities', () => {
 
   it('clicking an application’s row opens its overview', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table, row } = setup()
     await table()
 
     // Act
-    await userEvent.click(within(row('Mu Trading')).getByText('Draft'))
+    await user.click(within(row('Mu Trading')).getByText('Draft'))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
@@ -163,12 +188,12 @@ describe('Your entities', () => {
 
   it('each name is a link, so a keyboard can open it too', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table } = setup()
     await table()
 
     // Act
     screen.getByRole('link', { name: 'Kappa Logistics' }).focus()
-    await userEvent.keyboard('{Enter}')
+    await user.keyboard('{Enter}')
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${KAPPA}`)).toBeDefined()
@@ -179,7 +204,7 @@ describe('Your entities', () => {
     server.use(http.get(api('/entities'), () => delay('infinite')))
 
     // Act
-    renderApp(<EntitiesPanel />)
+    setup()
 
     // Assert
     const panel = await screen.findByRole('region', { name: 'Your entities' })
@@ -190,12 +215,12 @@ describe('Your entities', () => {
   it('if the list fails to load, Retry tries again', async () => {
     // Arrange
     server.use(http.get(api('/entities'), () => unavailable('Service unavailable')))
-    renderApp(<EntitiesPanel />)
+    const { user, table } = setup()
     expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load your entities.')
     server.resetHandlers()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     // Assert
     expect(await table()).toBeDefined()
@@ -204,12 +229,12 @@ describe('Your entities', () => {
   it('if only the requests fail to load, it says so rather than leave them out', async () => {
     // Arrange
     server.use(http.get(api('/sub-account-requests'), () => unavailable('Service unavailable')))
-    renderApp(<EntitiesPanel />)
+    const { user, table, row } = setup()
     await screen.findByRole('alert')
     server.resetHandlers()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     // Assert
     await table()
@@ -221,21 +246,21 @@ describe('Your entities', () => {
     server.use(http.get(api('/entities'), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<EntitiesPanel />)
+    setup()
 
     // Assert
-    const table = within(await screen.findByRole('region', { name: 'Your entities' }))
-    expect(await table.findByText('No entities yet')).toBeDefined()
-    expect(table.getAllByRole('button', { name: 'New entity' })).toHaveLength(2)
+    const panel = within(await screen.findByRole('region', { name: 'Your entities' }))
+    expect(await panel.findByText('No entities yet')).toBeDefined()
+    expect(panel.getAllByRole('button', { name: 'New entity' })).toHaveLength(2)
   })
 
   it('“New entity” starts a draft and opens its overview', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table } = setup()
     await table()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+    await user.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
     expect(await screen.findByText(/^Page at \/onboarding\/ent_[a-z0-9]{8}$/)).toBeDefined()
@@ -243,18 +268,15 @@ describe('Your entities', () => {
 
   it('a new draft shows no type until its Entity type section is done', async () => {
     // Arrange
-    renderApp(<EntitiesPanel />)
+    const { user, table, rowText } = setup()
     await table()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'New entity' }))
+    await user.click(screen.getByRole('button', { name: 'New entity' }))
 
     // Assert
     await screen.findByText(/^Page at \/onboarding\//)
-    expect(
-      (await screen.findAllByRole('row', { name: /^New entity/ })).map(
-        (newRow) => within(newRow).getAllByRole('cell')[0].textContent,
-      ),
-    ).toEqual(['—'])
+    await screen.findByRole('row', { name: /^New entity/ })
+    expect((await rowText('New entity'))?.Type).toBe('—')
   })
 })

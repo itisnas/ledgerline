@@ -1,5 +1,4 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -18,6 +17,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { watchDownload } from '@/test/watch-download'
 import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
@@ -26,46 +26,6 @@ import { AccountHeader } from '../account-detail/account-header'
 const server = startMockServer()
 
 beforeEach(() => signInAs(DEMO_EMAIL.andrew))
-
-const renderHeader = (entityId = ACME, accountId = VENDORS) =>
-  renderApp(
-    <EntityAccess entityId={entityId}>
-      <AccountHeader entityId={entityId} accountId={accountId} />
-    </EntityAccess>,
-  )
-
-const openButton = () => screen.findByRole('button', { name: 'Download statement' })
-
-/** The dialog opened from the account's header, whatever it holds yet. */
-async function openDialog() {
-  await userEvent.click(await openButton())
-
-  return within(await screen.findByRole('dialog', { name: 'Download statement' }))
-}
-
-type Dialog = Awaited<ReturnType<typeof openDialog>>
-
-/** The dialog once its ledger is in. */
-async function openStatement() {
-  const dialog = await openDialog()
-  await dialog.findByRole('combobox', { name: 'Month' })
-
-  return dialog
-}
-
-async function choose(dialog: Dialog, field: string, option: string | RegExp) {
-  await userEvent.click(dialog.getByRole('combobox', { name: field }))
-  await userEvent.click(await screen.findByRole('option', { name: option }))
-}
-
-const chosen = (dialog: Dialog, field: string) => dialog.getByRole('combobox', { name: field }).textContent
-
-const download = (dialog: Dialog) => userEvent.click(dialog.getByRole('button', { name: 'Download' }))
-
-async function downloadCsv(dialog: Dialog) {
-  await userEvent.click(dialog.getByRole('radio', { name: /^CSV/ }))
-  await download(dialog)
-}
 
 /** Stands in for the browser's print dialog, which jsdom lacks; the test says when it closes. */
 function watchPrint() {
@@ -81,10 +41,47 @@ function watchPrint() {
 
 const HEADER = 'Date and time,Description,Type,Account,Reference,Amount,Currency,Running balance'
 
+function setup(entityId = ACME, accountId = VENDORS) {
+  const { user } = renderApp(
+    <EntityAccess entityId={entityId}>
+      <AccountHeader entityId={entityId} accountId={accountId} />
+    </EntityAccess>,
+  )
+
+  const openButton = () => screen.findByRole('button', { name: 'Download statement' })
+  /** The dialog opened from the account's header, whatever it holds yet. */
+  const openDialog = async () => {
+    await user.click(await openButton())
+
+    return within(await screen.findByRole('dialog', { name: 'Download statement' }))
+  }
+  /** The dialog once its ledger is in. */
+  const openStatement = async () => {
+    const dialog = await openDialog()
+    await dialog.findByRole('combobox', { name: 'Month' })
+
+    return dialog
+  }
+  type Dialog = Awaited<ReturnType<typeof openDialog>>
+
+  const choose = async (dialog: Dialog, field: string, option: string | RegExp) => {
+    await user.click(dialog.getByRole('combobox', { name: field }))
+    await user.click(await screen.findByRole('option', { name: option }))
+  }
+  const chosen = (dialog: Dialog, field: string) => dialog.getByRole('combobox', { name: field }).textContent
+  const download = (dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Download' }))
+  const downloadCsv = async (dialog: Dialog) => {
+    await user.click(dialog.getByRole('radio', { name: /^CSV/ }))
+    await download(dialog)
+  }
+
+  return { user, openButton, openDialog, openStatement, choose, chosen, download, downloadCsv }
+}
+
 describe('Download statement (canvas AccountStatement)', () => {
   it('opens on the account and its last full month, as a PDF of every currency', async () => {
     // Arrange
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement, chosen } = setup(ACME, CONTRACTORS)
 
     // Act
     const dialog = await openStatement()
@@ -100,7 +97,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('prints the month as a PDF: each currency’s lines between its opening and closing balances', async () => {
     // Arrange
     const print = watchPrint()
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement, download } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
 
     // Act
@@ -112,12 +109,16 @@ describe('Download statement (canvas AccountStatement)', () => {
     expect(within(paper).getByText('November 2026')).toBeDefined()
     expect(within(paper).getByText('ACME CORP LTD')).toBeDefined()
     expect(within(paper).getAllByRole('table')).toHaveLength(6)
-    const pounds = within(within(paper).getByRole('table', { name: 'GBP · Pound sterling' }))
-    expect(pounds.getAllByRole('row').map((row) => row.textContent)).toEqual([
-      'DateDescriptionReferenceAmountBalance',
-      'Opening balance595,832.75',
-      '30/11/26Fernhill Design StudioFDS-1098−3,900.00591,932.75',
-      'Closing balance591,932.75',
+    expect(tableRows(within(paper).getByRole('table', { name: 'GBP · Pound sterling' }))).toEqual([
+      { Date: 'Opening balance', Balance: '595,832.75' },
+      {
+        Date: '30/11/26',
+        Description: 'Fernhill Design Studio',
+        Reference: 'FDS-1098',
+        Amount: '−3,900.00',
+        Balance: '591,932.75',
+      },
+      { Date: 'Closing balance', Balance: '591,932.75' },
     ])
     await expectNoAxeViolations(paper)
   })
@@ -126,7 +127,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     // Arrange
     document.title = 'Contractors · Ledgerline'
     const print = watchPrint()
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement, download } = setup(ACME, CONTRACTORS)
     await download(await openStatement())
     await waitFor(() => expect(document.title).toBe('statement-contractors-2026-11'))
 
@@ -141,7 +142,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('prints this month so far as such', async () => {
     // Arrange
     const print = watchPrint()
-    renderHeader()
+    const { openStatement, download } = setup()
     const dialog = await openStatement()
 
     // Act
@@ -155,7 +156,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('saves the month as a CSV: each currency’s lines between its opening and closing balances', async () => {
     // Arrange
     const saved = watchDownload()
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement, downloadCsv } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
 
     // Act
@@ -188,7 +189,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('saves this month so far, and says it isn’t over', async () => {
     // Arrange
     const saved = watchDownload()
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement, choose, downloadCsv } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
     await choose(dialog, 'Month', 'December 2026 (so far)')
 
@@ -204,9 +205,9 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('saves one currency when asked for only that', async () => {
     // Arrange
     const saved = watchDownload()
-    renderHeader(ACME, CONTRACTORS)
+    const { user, openStatement, choose, downloadCsv } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
-    await userEvent.click(dialog.getByRole('checkbox', { name: /^All 6 currencies/ }))
+    await user.click(dialog.getByRole('checkbox', { name: /^All 6 currencies/ }))
     await choose(dialog, 'Currency', /^USD/)
 
     // Act
@@ -221,7 +222,7 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('has nothing to choose in an account with one currency', async () => {
     // Arrange
-    renderHeader(GAMMA, GAMMA_CLIENT_FUNDS)
+    const { openStatement } = setup(GAMMA, GAMMA_CLIENT_FUNDS)
 
     // Act
     const dialog = await openStatement()
@@ -233,9 +234,9 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('moves to a month and a currency the newly chosen account has', async () => {
     // Arrange: Contractors has November and Australian dollars; Vendors has neither.
-    renderHeader(ACME, CONTRACTORS)
+    const { user, openStatement, choose, chosen } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
-    await userEvent.click(dialog.getByRole('checkbox', { name: /^All 6 currencies/ }))
+    await user.click(dialog.getByRole('checkbox', { name: /^All 6 currencies/ }))
     await choose(dialog, 'Currency', /^AUD/)
 
     // Act
@@ -249,9 +250,9 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('goes back to the whole account when the newly chosen one has a single currency', async () => {
     // Arrange
-    renderHeader(GAMMA, GAMMA_OPERATING)
+    const { user, openStatement, choose } = setup(GAMMA, GAMMA_OPERATING)
     const dialog = await openStatement()
-    await userEvent.click(dialog.getByRole('checkbox', { name: /^All 2 currencies/ }))
+    await user.click(dialog.getByRole('checkbox', { name: /^All 2 currencies/ }))
 
     // Act
     await choose(dialog, 'Account', /^Client funds/)
@@ -263,7 +264,7 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('says how many transactions the statement has', async () => {
     // Arrange
-    renderHeader(ACME, CONTRACTORS)
+    const { openStatement } = setup(ACME, CONTRACTORS)
 
     // Act
     const dialog = await openStatement()
@@ -275,7 +276,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('has only balances for a month with no transactions, and says so', async () => {
     // Arrange
     const saved = watchDownload()
-    renderHeader(THETA, THETA_MAIN)
+    const { openStatement, downloadCsv } = setup(THETA, THETA_MAIN)
     const dialog = await openStatement()
     const onlyBalances = 'No transactions: the statement has only balances.'
     expect(dialog.getByRole('combobox', { name: 'Month', description: onlyBalances })).toBeDefined()
@@ -294,7 +295,7 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('is open to a Viewer', async () => {
     // Arrange
-    renderHeader(EPSILON, EPSILON_CLIENT_MONEY)
+    const { openStatement } = setup(EPSILON, EPSILON_CLIENT_MONEY)
 
     // Act
     const dialog = await openStatement()
@@ -305,14 +306,14 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('opens and closes from the keyboard, and gives focus back when closed', async () => {
     // Arrange
-    renderHeader()
+    const { user, openButton } = setup()
     const button = await openButton()
     button.focus()
-    await userEvent.keyboard('{Enter}')
+    await user.keyboard('{Enter}')
     await screen.findByRole('dialog', { name: 'Download statement' })
 
     // Act
-    await userEvent.keyboard('{Escape}')
+    await user.keyboard('{Escape}')
 
     // Assert
     await waitFor(() => expect(document.activeElement).toBe(button))
@@ -324,7 +325,7 @@ describe('Download statement (canvas AccountStatement)', () => {
     const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
     const ahead = accounts.map((account) => ({ ...account, transactions: account.transactions + 1 }))
     server.use(http.get(api(endpoints.entityAccounts.path), () => HttpResponse.json(ahead)))
-    renderHeader()
+    const { openStatement } = setup()
 
     // Act
     const dialog = await openStatement()
@@ -337,7 +338,7 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('is marked busy while the ledger loads', async () => {
     // Arrange: the transactions never arrive.
     server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
-    renderHeader()
+    const { openDialog } = setup()
 
     // Act
     const dialog = await openDialog()
@@ -350,13 +351,13 @@ describe('Download statement (canvas AccountStatement)', () => {
   it('says when the ledger can’t be loaded, with a way to try again', async () => {
     // Arrange
     server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
-    renderHeader()
+    const { user, openDialog } = setup()
     const dialog = await openDialog()
     expect((await dialog.findByRole('alert')).textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
     server.resetHandlers()
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Retry' }))
+    await user.click(dialog.getByRole('button', { name: 'Retry' }))
 
     // Assert
     expect(await dialog.findByRole('combobox', { name: 'Month' })).toBeDefined()

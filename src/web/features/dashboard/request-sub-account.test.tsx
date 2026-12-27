@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -19,34 +18,35 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-const newSubAccount = () => screen.getByRole('button', { name: 'New sub-account' })
+function setup() {
+  const { user } = renderApp(<EntitiesPanel />)
 
-async function openDialog() {
-  renderApp(<EntitiesPanel />)
-  await screen.findByRole('table', { name: 'Your entities' })
-  await userEvent.click(newSubAccount())
+  const openDialog = async () => {
+    await screen.findByRole('table', { name: 'Your entities' })
+    await user.click(screen.getByRole('button', { name: 'New sub-account' }))
 
-  return within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
+    return within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
+  }
+  type OpenDialog = Awaited<ReturnType<typeof openDialog>>
+
+  const choose = async (dialog: OpenDialog, field: string, option: string) => {
+    await user.click(dialog.getByRole('combobox', { name: field }))
+    await user.click(await screen.findByRole('option', { name: option }))
+  }
+  const fillIn = async (dialog: OpenDialog) => {
+    await choose(dialog, 'Parent entity', 'Beta Industries')
+    await user.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
+    await choose(dialog, 'Purpose', 'Treasury')
+  }
+  const send = (dialog: OpenDialog) => user.click(dialog.getByRole('button', { name: 'Send request' }))
+
+  return { user, openDialog, choose, fillIn, send }
 }
-
-type OpenDialog = Awaited<ReturnType<typeof openDialog>>
-
-async function choose(dialog: OpenDialog, field: string, option: string) {
-  await userEvent.click(dialog.getByRole('combobox', { name: field }))
-  await userEvent.click(await screen.findByRole('option', { name: option }))
-}
-
-async function fillIn(dialog: OpenDialog) {
-  await choose(dialog, 'Parent entity', 'Beta Industries')
-  await userEvent.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
-  await choose(dialog, 'Purpose', 'Treasury')
-}
-
-const send = (dialog: OpenDialog) => userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
 
 describe('New sub-account (canvas GlobalDash, dialog)', () => {
   it('sends the request, and it waits as Pending under its parent', async () => {
     // Arrange
+    const { openDialog, choose, fillIn, send } = setup()
     const dialog = await openDialog()
     await fillIn(dialog)
     await choose(dialog, 'Default currency', 'EUR · Euro')
@@ -66,10 +66,11 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
 
   it('offers only live, top-level entities you administer as the parent', async () => {
     // Arrange
+    const { user, openDialog } = setup()
     const dialog = await openDialog()
 
     // Act
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Parent entity' }))
+    await user.click(dialog.getByRole('combobox', { name: 'Parent entity' }))
 
     // Assert
     await screen.findByRole('option', { name: 'Acme Corp' })
@@ -82,6 +83,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
 
   it('says where the request will wait once a parent is chosen', async () => {
     // Arrange
+    const { openDialog, choose } = setup()
     const dialog = await openDialog()
 
     // Act
@@ -93,6 +95,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
 
   it('asks for what’s missing before sending', async () => {
     // Arrange
+    const { openDialog, send } = setup()
     const dialog = await openDialog()
 
     // Act
@@ -118,6 +121,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
         { once: true },
       ),
     )
+    const { openDialog, fillIn, send } = setup()
     const dialog = await openDialog()
     await fillIn(dialog)
     await send(dialog)
@@ -136,14 +140,15 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
     const fading = { finished: new Promise(() => {}) }
     Object.assign(Element.prototype, { getAnimations: () => [fading] })
     onTestFinished(() => void Reflect.deleteProperty(Element.prototype, 'getAnimations'))
+    const { user, openDialog, fillIn } = setup()
     const dialog = await openDialog()
     await fillIn(dialog)
     const button = dialog.getByRole('button', { name: 'Send request' })
-    await userEvent.click(button)
+    await user.click(button)
     await screen.findByText('Beta Treasury requested')
 
     // Act
-    await userEvent.click(button)
+    await user.click(button)
 
     // Assert
     await delay(500) // longer than the mock API takes to answer
@@ -156,7 +161,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
     server.use(http.get(api('/entities'), () => unavailable('Service unavailable')))
 
     // Act
-    renderApp(<EntitiesPanel />)
+    setup()
 
     // Assert
     const button = await screen.findByRole('button', {
@@ -173,7 +178,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
     }
 
     // Act
-    renderApp(<EntitiesPanel />)
+    setup()
     await screen.findByRole('table', { name: 'Your entities' })
 
     // Assert
@@ -185,6 +190,9 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
   })
 
   it('has no accessibility violations', async () => {
+    // Arrange
+    const { openDialog } = setup()
+
     // Act
     await openDialog()
 
