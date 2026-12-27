@@ -3,48 +3,48 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { notFound } from '@tanstack/react-router'
 import { endpoints, type AccountListing, type RequestSubAccount, type RequestVirtualIban } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
+import { queryKeys } from '@/web/api/query-keys'
 
 /** An entity in onboarding's sample data: critical, so awaited by its pages' loader. */
 export function previewQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.preview(id),
+    queryKey: queryKeys.entities.preview(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entityPreview, signal, { id }),
   })
 }
 
 export function paymentsQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.payments(id),
+    queryKey: queryKeys.entities.payments(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entityPayments, signal, { id }),
   })
 }
 
 export function tradesQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.trades(id),
+    queryKey: queryKeys.entities.trades(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entityTrades, signal, { id }),
   })
 }
 
 export function subAccountsQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.subAccounts(id),
+    queryKey: queryKeys.entities.subAccounts(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entitySubAccounts, signal, { id }),
   })
 }
 
 export function transactionsQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.transactions(id),
+    queryKey: queryKeys.entities.transactions(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entityTransactions, signal, { id }),
   })
 }
 
 export function ibanRequestsQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.ibanRequests(id),
+    queryKey: queryKeys.entities.ibanRequests(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.virtualIbanRequests, signal, { id }),
   })
 }
@@ -86,8 +86,8 @@ export function useRequestIban(id: string) {
       retryKey.forget()
 
       return Promise.all([
-        queryClient.invalidateQueries({ queryKey: entityKeys.ibanRequests(id) }),
-        queryClient.invalidateQueries({ queryKey: entityKeys.summary(id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entities.ibanRequests(id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entities.summary(id) }),
       ])
     },
   })
@@ -111,7 +111,7 @@ export function useRequestSubAccount() {
     onSuccess: () => {
       retryKey.forget()
 
-      return queryClient.invalidateQueries({ queryKey: entityKeys.subAccountRequests })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.entities.subAccountRequests })
     },
   })
 }

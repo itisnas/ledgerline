@@ -1,18 +1,12 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiClient } from './client'
+import { queryKeys } from './query-keys'
 import { endpoints, type SignInRequest, type SignUpRequest } from '@/contract'
-
-/** Every sign-in step's key starts with `auth`, so starting a session can keep them. */
-export const authKeys = {
-  all: ['auth'],
-  mfa: ['auth', 'mfa'],
-  verifyEmail: ['auth', 'verify-email'],
-}
 
 /** The code waiting to be entered after a password sign-in. A 401 means there isn't one. */
 export function mfaChallengeQuery() {
   return queryOptions({
-    queryKey: authKeys.mfa,
+    queryKey: queryKeys.auth.mfa,
     queryFn: ({ signal }) => apiClient.get(endpoints.mfaChallenge, signal),
   })
 }
@@ -32,7 +26,7 @@ export function signOut() {
 /** The email code waiting to be entered after sign-up. A 401 means there isn't one. */
 export function emailChallengeQuery() {
   return queryOptions({
-    queryKey: authKeys.verifyEmail,
+    queryKey: queryKeys.auth.verifyEmail,
     queryFn: ({ signal }) => apiClient.get(endpoints.emailChallenge, signal),
   })
 }

@@ -1,6 +1,7 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
+import { queryKeys } from './query-keys'
 import { isApplication, isEditable, isInPreview, sectionsPercent } from '@/domain/onboarding/applications'
 import { endpoints, type Entity } from '@/contract'
 
@@ -43,23 +44,9 @@ export const childrenOf = (entities: Entity[], parentId: string) =>
 /** The entity a sub-account sits under; none for a top-level entity. */
 export const parentOf = (entities: Entity[], { parentId }: Entity) => entities.find((entity) => entity.id === parentId)
 
-export const entityKeys = {
-  all: ['entities'],
-  /** Across every entity. Under `all`, as an approved request becomes one of them. */
-  subAccountRequests: ['entities', 'sub-account-requests'],
-  summary: (id: string) => ['entities', id, 'summary'],
-  preview: (id: string) => ['entities', id, 'preview'],
-  accounts: (id: string) => ['entities', id, 'accounts'],
-  payments: (id: string) => ['entities', id, 'payments'],
-  trades: (id: string) => ['entities', id, 'trades'],
-  subAccounts: (id: string) => ['entities', id, 'sub-accounts'],
-  ibanRequests: (id: string) => ['entities', id, 'iban-requests'],
-  transactions: (id: string) => ['entities', id, 'transactions'],
-}
-
 export function entitiesQuery() {
   return queryOptions({
-    queryKey: entityKeys.all,
+    queryKey: queryKeys.entities.all,
     queryFn: ({ signal }) => apiClient.get(endpoints.entities, signal),
   })
 }
@@ -67,7 +54,7 @@ export function entitiesQuery() {
 /** The sub-accounts asked for under any of the user's entities and still with compliance. */
 export function subAccountRequestsQuery() {
   return queryOptions({
-    queryKey: entityKeys.subAccountRequests,
+    queryKey: queryKeys.entities.subAccountRequests,
     queryFn: ({ signal }) => apiClient.get(endpoints.subAccountRequests, signal),
   })
 }
@@ -78,14 +65,14 @@ export function subAccountRequestsQuery() {
  */
 export function summaryQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.summary(id),
+    queryKey: queryKeys.entities.summary(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entitySummary, signal, { id }),
   })
 }
 
 export function entityAccountsQuery(id: string) {
   return queryOptions({
-    queryKey: entityKeys.accounts(id),
+    queryKey: queryKeys.entities.accounts(id),
     queryFn: ({ signal }) => apiClient.get(endpoints.entityAccounts, signal, { id }),
   })
 }

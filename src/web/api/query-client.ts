@@ -1,7 +1,8 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { toast } from '@/web/lib/toast'
 import { ApiError } from './client'
-import { isDataQuery, sessionKeys } from './session'
+import { isDataQuery } from './session'
+import { queryKeys } from './query-keys'
 
 /** Exponential backoff: 1s, 2s, 4s… capped at 10s. */
 export function retryDelay(attempt: number) {
@@ -59,7 +60,7 @@ function sayWhatFailed(meta: Record<string, unknown> | undefined) {
 export function createQueryClient() {
   // The watcher and the client need each other; the watcher calls the client only after it exists.
   // oxlint-disable-next-line no-use-before-define
-  const watcher = outageWatcher(() => void client.refetchQueries({ queryKey: sessionKeys.health }))
+  const watcher = outageWatcher(() => void client.refetchQueries({ queryKey: queryKeys.health }))
 
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({

@@ -1,13 +1,13 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { endpoints, type InternalTransfer, type Transaction } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { entityKeys } from '@/web/api/entities'
 import {
   createOptimisticCollection,
   useOptimisticRows,
   type OptimisticCollection,
 } from '@/web/api/optimistic-collection'
 import { isClientError } from '@/web/api/query-client'
+import { queryKeys } from '@/web/api/query-keys'
 import { formatAmount } from '@/web/lib/money'
 import { toast } from '@/web/lib/toast'
 import { transactionsQuery } from '../api'
@@ -35,7 +35,7 @@ function createTransfers(queryClient: QueryClient) {
       queryClient.setQueryData(transactionsQuery(line.entityId).queryKey, (ledger) => ledger && [line, ...ledger])
       sayItMoved(line)
       // Both sides' balances, ledgers and counts, and the parent's estimate of a sub-account: all under one key.
-      void queryClient.invalidateQueries({ queryKey: entityKeys.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
     },
     onNotSaved: sayWhyNot,
   })

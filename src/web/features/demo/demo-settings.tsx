@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, ScanFace, Shield } from 'lucide-react'
 import { roleIn } from '@/domain/demo/demo-controls'
 import { apiClient } from '@/web/api/client'
-import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
+import { queryKeys } from '@/web/api/query-keys'
 import { demoSettingsQuery, useStoreDemoSettings } from '@/web/api/session'
 import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/contract'
 import { Segmented } from '@/web/components/segmented'
@@ -29,7 +29,7 @@ function useDemoSettings() {
     onSuccess: (settings, update) => {
       storeSettings(settings)
       // A role changes what the user's entities say: their actions, banners and badges.
-      if (update.role) void queryClient.invalidateQueries({ queryKey: entityKeys.all })
+      if (update.role) void queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
     },
     meta: toastOnFailure(CHANGE_FAILED),
   })
