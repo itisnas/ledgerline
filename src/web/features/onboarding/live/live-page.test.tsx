@@ -284,6 +284,24 @@ describe('“Kappa Logistics is live” (canvas OnbApproved)', () => {
     expect(screen.queryByRole('region', { name: 'Preview' })).toBeNull()
   })
 
+  it('opens a dashboard with the accounts even if they opened while its page was first loading', async () => {
+    // Arrange
+    await approveKappa(1000)
+    const { asked, answer } = holdNext(endpoints.entities.path)
+    setup(`/entities/${KAPPA}`)
+    await asked
+    // A round trip of our own, so the dashboard has been told of no accounts before they open.
+    await apiClient.get(endpoints.entityAccounts, undefined, { id: KAPPA })
+    vi.setSystemTime(APPROVED_AT.getTime() + 5000)
+
+    // Act
+    answer()
+
+    // Assert
+    await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })
+    expect(await screen.findAllByRole('button', { name: /copy .*IBAN/i })).toHaveLength(3)
+  })
+
   it('goes to the dashboard even if the live page was still being loaded again', async () => {
     // Arrange
     await approveKappa(5000)
