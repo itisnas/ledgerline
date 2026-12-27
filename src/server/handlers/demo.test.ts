@@ -114,12 +114,4 @@ describe('Demo controls: simulate inbound payment', () => {
     // Assert
     expect(error?.status).toBe(404)
   })
-
-  it('is 401 signed out', async () => {
-    // Act
-    const error = await failure(pay())
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
 })

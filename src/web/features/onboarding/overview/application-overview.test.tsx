@@ -136,19 +136,6 @@ describe('Application overview, Draft', () => {
     expect(explore.getAttribute('href')).toBe(`/entities/${MU}`)
   })
 
-  it('shows the onboarding contact and what happens next', async () => {
-    // Act
-    const { nextSteps } = await setup()
-
-    // Assert
-    const contact = screen.getByRole('region', { name: 'Your onboarding contact' })
-    expect(within(contact).getByText('Elena Varga')).toBeDefined()
-    expect(within(contact).getByRole('link', { name: 'onboarding@ledgerline.io' }).getAttribute('href')).toBe(
-      'mailto:onboarding@ledgerline.io',
-    )
-    expect(nextSteps()[0]).toBe('Finish the remaining 5 sections. Your progress is saved as you go.')
-  })
-
   it('a new entity starts at nothing done, with no type yet', async () => {
     // Arrange
     const { id } = await apiClient.send(endpoints.startApplication, undefined)

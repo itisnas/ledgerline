@@ -37,6 +37,7 @@ jobs:
       - run: pnpm format:check
         if: ${{ !cancelled() }}
       - run: pnpm build
+      - run: pnpm check:size
       # SPA fallback so deep links survive a refresh on GitHub Pages.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

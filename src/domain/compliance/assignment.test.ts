@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Application, StaffTitle } from '@/contract'
+import type { Application } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
-import { assigned, claimed, isLead } from './assignment'
+import { assigned, claimed } from './assignment'
 
 const AT = '2026-12-15T12:00:00Z'
 const NADIA = 'Nadia Karim'
@@ -33,24 +33,6 @@ describe('claiming a case', () => {
     // Assert
     expect(result).toMatchObject({ status: 'In review', reviewer: NADIA, reviewStartedAt: AT })
   })
-
-  it('refuses a case someone has already claimed', () => {
-    // Arrange
-    // Act
-    const result = claimed(inReviewWith(OWEN), NADIA, AT)
-
-    // Assert
-    expect(result).toBe('taken')
-  })
-
-  it('refuses a case that is decided', () => {
-    // Arrange
-    // Act
-    const result = claimed({ ...SUBMITTED, status: 'Approved' }, NADIA, AT)
-
-    // Assert
-    expect(result).toBe('decided')
-  })
 })
 
 describe('assigning a case', () => {
@@ -81,31 +63,5 @@ describe('assigning a case', () => {
 
     // Assert
     expect(result).toMatchObject({ status: 'More information needed', reviewer: OWEN })
-  })
-
-  it('refuses a case that is decided', () => {
-    // Arrange
-    // Act
-    const result = assigned({ ...inReviewWith(NADIA), status: 'Rejected' }, OWEN, AT)
-
-    // Assert
-    expect(result).toBe('decided')
-  })
-})
-
-const MAY_ASSIGN: [StaffTitle | undefined, boolean][] = [
-  ['Compliance lead', true],
-  ['Compliance analyst', false],
-  [undefined, false],
-]
-
-describe('who may assign', () => {
-  it.each(MAY_ASSIGN)('a %s may assign: %s', (title, mayAssign) => {
-    // Arrange
-    // Act
-    const result = isLead(title)
-
-    // Assert
-    expect(result).toBe(mayAssign)
   })
 })

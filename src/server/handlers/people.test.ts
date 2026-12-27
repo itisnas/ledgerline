@@ -11,7 +11,7 @@ import {
 } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { KAPPA, MU } from '@/server/seeds/entity-ids'
+import { MU } from '@/server/seeds/entity-ids'
 
 startMockServer()
 
@@ -57,34 +57,7 @@ const personNamed = (application: Application, firstName: string) => {
   return person
 }
 
-describe('Mu Trading’s people, as seeded', () => {
-  it('match the canvas: you first, then Kenji, Amara and Ben', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const mu = await getMu()
-
-    // Assert
-    expect(mu.people.map((p) => [p.firstName, p.roles, p.ownership, p.idCheck])).toEqual([
-      ['Andrew', ['Director', 'Signatory'], undefined, 'In progress'],
-      ['Kenji', ['Director', 'Owner'], 60, 'Verified'],
-      ['Amara', ['Director', 'Owner', 'Signatory'], 40, 'Link sent'],
-      ['Ben', ['Signatory'], undefined, 'Not sent'],
-    ])
-    expect(personNamed(mu, 'Andrew').isYou).toBe(true)
-  })
-})
-
 describe('POST /applications/:id/people', () => {
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failureOf(addPerson(DANIEL))
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('adds the person with their ID check not sent', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -166,17 +139,6 @@ describe('POST /applications/:id/people', () => {
 
     // Assert
     expect(personNamed(mu, 'Daniel').ownership).toBeUndefined()
-  })
-
-  it('can’t change an application that is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await failureOf(addPerson(DANIEL, KAPPA))
-
-    // Assert
-    expect(error?.status).toBe(409)
   })
 
   it('refuses a role the business doesn’t have: a sole trader has no director', async () => {

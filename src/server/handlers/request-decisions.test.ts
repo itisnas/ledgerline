@@ -251,19 +251,4 @@ describe('any decision on a request', () => {
     // Assert
     expect(status).toBe(404)
   })
-
-  it.each([
-    ['the list', queue],
-    ['approving', () => approve(BETA_PAYROLL)],
-    ['rejecting', () => reject(BETA_PAYROLL)],
-  ])('is for compliance only: a client is refused %s with 403', async (_what, call) => {
-    // Arrange
-    await asClient()
-
-    // Act
-    const status = await failure(call())
-
-    // Assert
-    expect(status).toBe(403)
-  })
 })

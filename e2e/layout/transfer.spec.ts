@@ -44,6 +44,19 @@ for (const [family, entity, account] of [
   })
 }
 
+test('the transfer dialog opens on its form, with no skeleton, once the page has loaded', async ({ page }) => {
+  // Arrange
+  await page.goto(`/entities/${ACME}/accounts/${VENDORS}`, { waitUntil: 'networkidle' })
+  await page.getByRole('table', { name: 'Balances' }).waitFor()
+
+  // Act
+  await page.getByRole('button', { name: 'Transfer', exact: true }).click()
+
+  // Assert: at once, as a skeleton would stay for 300ms.
+  await transferDialog(page).waitFor()
+  expect(await transferDialog(page).getByRole('textbox', { name: 'Amount' }).isVisible()).toBe(true)
+})
+
 test('a transfer’s row is saved without moving anything', async ({ page }) => {
   // Arrange
   await trackLayoutShift(page)

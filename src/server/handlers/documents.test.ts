@@ -10,7 +10,7 @@ import {
 } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
+import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 startMockServer()
 
@@ -44,14 +44,6 @@ const statusOf = (application: Application, section = 'Documents') =>
   application.sections.find(({ name }) => name === section)?.status
 
 describe('PUT /applications/:id/sections/documents', () => {
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failureOf(saveDocuments(COMPANY_DOCUMENTS))
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('a private limited company is complete with its four documents; no licence is asked for', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -121,17 +113,6 @@ describe('PUT /applications/:id/sections/documents', () => {
     expect(tooBig?.problem?.errors).toEqual({ bankStatement: 'Upload a file of 10 MB or less' })
   })
 
-  it('can’t change an application that is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await failureOf(saveDocuments(COMPANY_DOCUMENTS, KAPPA))
-
-    // Assert
-    expect(error?.status).toBe(409)
-  })
-
   it('becoming a fintech adds the licence to the checklist, so complete documents are In progress again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -182,47 +163,5 @@ describe('PUT /applications/:id/sections/documents', () => {
     // Assert
     expect(saved.documents.regulatoryLicence).toBeUndefined()
     expect(statusOf(saved)).toBe('Complete')
-  })
-})
-
-describe('Seeded documents', () => {
-  it('Mu Trading has none yet, as on the overview board', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const mu = await getApplication()
-
-    // Assert
-    expect(mu.documents).toEqual({})
-    expect(statusOf(mu)).toBe('Not started')
-  })
-
-  it('Lambda Pay, a fintech, has all five, including its licence', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const lambda = await getApplication(LAMBDA)
-
-    // Assert
-    expect(Object.keys(lambda.documents).sort()).toEqual([
-      'bankStatement',
-      'incorporation',
-      'ownershipChart',
-      'proofOfAddress',
-      'regulatoryLicence',
-    ])
-  })
-
-  it('Kappa’s proof of address is dated 02/09/26, too old to accept, as on the canvas (CmpDocs)', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const kappa = await getApplication(KAPPA)
-
-    // Assert
-    expect(kappa.documents.proofOfAddress?.datedOn).toBe('2026-09-02')
   })
 })

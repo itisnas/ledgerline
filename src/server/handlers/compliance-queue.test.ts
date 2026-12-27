@@ -1,29 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL } from '@/contract'
 import { MU } from '@/server/seeds/entity-ids'
-import { failure, getQueue } from '@/test/compliance-calls'
+import { getQueue } from '@/test/compliance-calls'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { submitMuAsAndrew } from '@/test/finish-mu'
-import { ApiError, apiClient } from '@/web/api/client'
 
 startMockServer()
 
 describe('GET /compliance/queue', () => {
-  it('is for compliance staff: a client gets 403', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await getQueue().then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(403)
-  })
-
   it('lists the open cases as the spec seeds them, oldest first, with their risk and reviewer', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
@@ -82,32 +67,5 @@ describe('a newly submitted application', () => {
     const mu = queue.find((item) => item.id === MU)
     expect(mu?.status).toBe('Submitted')
     expect(mu?.reviewer).toBeUndefined()
-  })
-})
-
-describe('GET /compliance/reviewers', () => {
-  it('lists the compliance team with their roles', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.nadia)
-
-    // Act
-    const reviewers = await apiClient.get(endpoints.complianceReviewers)
-
-    // Assert
-    expect(reviewers).toEqual([
-      { name: 'Nadia Karim', title: 'Compliance lead' },
-      { name: 'Owen Price', title: 'Compliance analyst' },
-    ])
-  })
-
-  it('is for compliance staff: a client gets 403', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const status = await failure(apiClient.get(endpoints.complianceReviewers))
-
-    // Assert
-    expect(status).toBe(403)
   })
 })

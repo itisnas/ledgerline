@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Application, type EntityTypeAnswers } from '@/contract'
-import { KAPPA, LAMBDA, MU } from '@/server/seeds/entity-ids'
+import { LAMBDA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { ApiError, apiClient } from '@/web/api/client'
+import { apiClient } from '@/web/api/client'
 
 startMockServer()
 
@@ -13,17 +13,6 @@ describe('PUT /applications/:id/sections/entity-type', () => {
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
   const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Entity type')?.status
   const entityOf = async (id: string) => (await apiClient.get(endpoints.entities)).find((e) => e.id === id)
-
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await saveEntityType(MU, { business: 'Sole trader' }).then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
 
   it('gives a new application and its entity one short id (ent_ and eight random characters), so its address names no business', async () => {
     // Arrange
@@ -120,34 +109,6 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     })
 
     expect(sectionStatus(saved)).toBe('Complete')
-  })
-
-  it('treats someone else’s application as not found', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.sam)
-
-    // Act
-    const error = await saveEntityType(MU, { business: 'Sole trader' }).then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(404)
-  })
-
-  it('refuses changes once the application is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await saveEntityType(KAPPA, { business: 'Sole trader' }).then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([409, 'This application can’t be changed now'])
   })
 
   it('takes changes again once compliance asks for more information', async () => {

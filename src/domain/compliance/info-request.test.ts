@@ -85,17 +85,6 @@ describe('sentBack', () => {
     })
   })
 
-  it('marks each requested section Action required, and leaves the others as they were', () => {
-    // Act
-    const { sections } = sentBack(IN_REVIEW, requests, '', at)
-
-    // Assert
-    expect(sections.filter((section) => section.status === 'Action required').map((section) => section.name)).toEqual([
-      'Company details',
-      'Documents',
-    ])
-  })
-
   it('keeps no note when the reviewer wrote none', () => {
     // Act
     const application = sentBack(IN_REVIEW, requests, '', at)

@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { verifyCode } from '@/web/api/auth'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { SignInPage } from './sign-in'
@@ -15,43 +14,17 @@ const server = startMockServer()
 const signedInAs = async () => (await verifyCode('123456')).name
 
 async function setup() {
-  const { user, container } = renderApp(<SignInPage />)
+  const { user } = renderApp(<SignInPage />)
   await screen.findByRole('heading', { name: 'Sign in' })
 
   const email = () => screen.getByLabelText('Email')
   const password = () => screen.getByLabelText('Password')
   const signIn = () => user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-  return { user, container, email, password, signIn }
+  return { user, email, password, signIn }
 }
 
 describe('Sign in', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container } = await setup()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
-  // Every piece of text sits in a landmark, so a screen reader moving by landmark misses none of it.
-  it('shows the brand panel as the page’s banner', async () => {
-    // Act
-    await setup()
-
-    // Assert
-    expect(screen.getByRole('banner').textContent).toContain('Every line accounted for.')
-  })
-
-  it('is filled in with Andrew’s demo credentials', async () => {
-    // Act
-    const { email, password } = await setup()
-
-    // Assert
-    expect(email()).toHaveProperty('value', 'andrew@acmecorp.co.uk')
-    expect(password()).toHaveProperty('value', 'demo1234')
-  })
-
   it('Sign in asks for the code', async () => {
     // Arrange
     const { signIn } = await setup()

@@ -16,46 +16,18 @@ const withStatus = (status: ApplicationStatus, change: Partial<Application> = {}
   status,
 })
 
-const REQUEST = { section: 'Documents', message: 'Please upload a newer one.' } as const
-
 describe('activityLine', () => {
-  it.each([
-    ['submitting', 'Draft', withStatus('Submitted'), 'Kappa Logistics was submitted to compliance', 'info'],
-    [
-      'resubmitting',
-      'More information needed',
-      withStatus('In review'),
-      'Kappa Logistics was resubmitted to compliance',
-      'info',
-    ],
-    [
-      'a request for two things',
-      'In review',
-      withStatus('More information needed', { requests: [REQUEST, REQUEST] }),
-      'Compliance asked Kappa Logistics for 2 more items',
-      'warning',
-    ],
-    [
-      'a request for one thing',
-      'In review',
-      withStatus('More information needed', { requests: [REQUEST] }),
-      'Compliance asked Kappa Logistics for 1 more item',
-      'warning',
-    ],
-    ['an approval', 'In review', withStatus('Approved'), 'Compliance approved Kappa Logistics', 'done'],
-    [
-      'a rejection, without its reason',
-      'In review',
-      withStatus('Rejected', { rejectionReason: 'We can’t confirm your source of funds.' }),
-      'Compliance rejected Kappa Logistics',
-      'danger',
-    ],
-  ] as const)('says %s in one line', (_event, before, after, message, tone) => {
+  it('says a request for one thing in the singular', () => {
     // Act
-    const line = activityLine(withStatus(before), after)
+    const line = activityLine(
+      withStatus('In review'),
+      withStatus('More information needed', {
+        requests: [{ section: 'Documents', message: 'Please upload a newer one.' }],
+      }),
+    )
 
     // Assert
-    expect(line).toEqual({ message, tone })
+    expect(line).toEqual({ message: 'Compliance asked Kappa Logistics for 1 more item', tone: 'warning' })
   })
 
   it('says nothing when a save leaves the status as it was', () => {

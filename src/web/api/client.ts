@@ -96,10 +96,10 @@ function checkResponse<Result, Body>(endpoint: Endpoint<Result, Body>, json: unk
 // The mock backend answers from a service worker that starts with the page. Until it's listening a
 // request would reach the network, so every request waits for it, and the app can draw without it.
 // ponytail: one module-level gate, set once at boot; a real backend would drop it.
-let backendReady: Promise<void> = Promise.resolve()
+let backendReady: Promise<unknown> = Promise.resolve()
 
 /** Hold every request until `ready` resolves. main.tsx passes the mock API's start. */
-export function waitForBackend(ready: Promise<void>) {
+export function waitForBackend(ready: Promise<unknown>) {
   backendReady = ready
 }
 

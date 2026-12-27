@@ -2,8 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type Endpoint } from '@/contract'
-import { write } from './store/db'
+import { DEMO_EMAIL, type Endpoint } from '@/contract'
 import { api, idempotent } from './http'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
@@ -52,38 +51,6 @@ afterEach(() => {
 })
 
 describe('mock API', () => {
-  it('GET /me returns the signed-in user', async () => {
-    // Act
-    const me = await apiClient.get(endpoints.me)
-
-    // Assert
-    expect(me).toMatchObject({ name: 'Andrew Mensah', email: 'andrew@acmecorp.co.uk', kind: 'client' })
-  })
-
-  it('GET /me is 401 when signed out', async () => {
-    // Arrange
-    write((db) => {
-      db.sessionUserId = null
-    })
-
-    // Act
-    const err = await apiClient.get(endpoints.me).catch((e: unknown) => e)
-
-    // Assert
-    expect(err).toMatchObject({ status: 401 })
-  })
-
-  it('GET /health reports every service', async () => {
-    // Act
-    const health = await apiClient.get(endpoints.health)
-
-    // Assert
-    expect(health).toMatchObject({
-      status: 'ok',
-      services: { payments: 'ok', fx: 'ok', onboarding: 'ok' },
-    })
-  })
-
   it('every POST carries an Idempotency-Key', async () => {
     // Act
     const { key } = await apiClient.send(echo, {})

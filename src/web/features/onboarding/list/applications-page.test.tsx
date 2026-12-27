@@ -5,7 +5,6 @@ import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { expectNoAxeViolations } from '@/test/a11y'
 import { failAndrewsIdCheck } from '@/test/fail-id-check'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
@@ -19,7 +18,7 @@ const server = startMockServer()
 beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
 async function setup() {
-  const { user, container } = renderApp(<ApplicationsPage />)
+  const { user } = renderApp(<ApplicationsPage />)
   await screen.findByRole('heading', { level: 1, name: 'Applications' })
   await screen.findByRole('list', { name: 'Summary' })
 
@@ -29,18 +28,10 @@ async function setup() {
   const resend = () =>
     user.click(card('Mu Trading').getByRole('button', { name: 'Resend ID check link to Amara Kowalski' }))
 
-  return { user, container, card, closed, resend }
+  return { user, card, closed, resend }
 }
 
 describe('Applications', () => {
-  it('has no accessibility violations', async () => {
-    // Act
-    const { container } = await setup()
-
-    // Assert
-    await expectNoAxeViolations(container)
-  })
-
   it('sums up who each application is waiting on', async () => {
     // Act
     await setup()

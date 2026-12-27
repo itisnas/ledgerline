@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { delay, http } from 'msw'
+import { http } from 'msw'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -214,18 +214,6 @@ describe('Transactions (canvas Transactions)', () => {
 
     // Assert
     expect(await screen.findByText('No transactions yet')).toBeTruthy()
-  })
-
-  it('while the ledger loads, its panel is marked busy and says nothing about how many there are', async () => {
-    // Arrange: the transactions never arrive.
-    server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
-
-    // Act
-    setup()
-
-    // Assert
-    expect(await screen.findByRole('region', { name: 'Transactions', busy: true })).toBeTruthy()
-    expect(screen.queryByText(/^Showing/)).toBeNull()
   })
 
   it('keeps a failed ledger to its panel, with a way to try again', async () => {

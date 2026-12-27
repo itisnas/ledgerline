@@ -7,12 +7,8 @@ import type { Endpoint } from '@/contract'
 import { api, idempotent } from '@/server/http'
 import { startMockServer } from '@/test/mock-server'
 import { apiClient } from './client'
-import {
-  createOptimisticCollection,
-  forgetFailedWrites,
-  useOptimisticRows,
-  type OptimisticCollection,
-} from './optimistic-collection'
+import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
+import { forgetFailedWrites } from './failed-writes'
 import { createQueryClient } from './query-client'
 
 // A throwaway, test-only resource: notes on a server that remembers what it was sent.

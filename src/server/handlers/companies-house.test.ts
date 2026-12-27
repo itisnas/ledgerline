@@ -14,14 +14,6 @@ describe('GET /companies-house/search', () => {
       (e: ApiError) => e,
     )
 
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failure('Mu Trading')
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('finds companies by name, whatever the case, with the register’s details', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)

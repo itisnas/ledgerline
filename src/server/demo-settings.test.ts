@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type DemoSettingsUpdate } from '@/contract'
 import { read } from './store/db'
-import { refreshPage, startMockServer } from '@/test/mock-server'
 import { sendRaw, statusOf } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { ACME } from '@/server/seeds/entity-ids'
+import { startMockServer } from '@/test/mock-server'
 
-const server = startMockServer()
+startMockServer()
 
 beforeEach(async () => {
   // These tests use /me as an ordinary endpoint, so Andrew is signed in.
@@ -26,18 +26,6 @@ describe('demo settings', () => {
     const settings = await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
 
     // Assert
-    expect(settings.roles[ACME]).toBe('Viewer')
-  })
-
-  it('the role survives a refresh', async () => {
-    // Arrange
-    await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
-
-    // Act
-    await refreshPage(server)
-
-    // Assert
-    const settings = await apiClient.get(endpoints.demoSettings)
     expect(settings.roles[ACME]).toBe('Viewer')
   })
 

@@ -43,24 +43,15 @@ test('going offline shows the banner; coming back shows the toast', async ({ pag
 const runningAnimations = (control: Locator) =>
   control.evaluate((element) => element.getAnimations({ subtree: true }).length)
 
-test.describe('a busy button’s spinner', () => {
-  test('turns', async ({ page }) => {
-    // Act
-    await page.goto('/design-system')
+test('a busy button’s spinner turns, and stands still with reduced motion', async ({ page }) => {
+  // Arrange
+  await page.goto('/design-system')
+  const busy = page.getByRole('button', { name: 'Submitting…' })
+  expect(await runningAnimations(busy)).toBe(1)
 
-    // Assert
-    expect(await runningAnimations(page.getByRole('button', { name: 'Submitting…' }))).toBe(1)
-  })
+  // Act
+  await page.emulateMedia({ reducedMotion: 'reduce' })
 
-  test.describe('with reduced motion', () => {
-    test.use({ reducedMotion: 'reduce' })
-
-    test('stands still', async ({ page }) => {
-      // Act
-      await page.goto('/design-system')
-
-      // Assert
-      expect(await runningAnimations(page.getByRole('button', { name: 'Submitting…' }))).toBe(0)
-    })
-  })
+  // Assert
+  expect(await runningAnimations(busy)).toBe(0)
 })

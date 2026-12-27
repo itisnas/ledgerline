@@ -8,7 +8,6 @@ import {
   assign,
   check,
   claim,
-  failure,
   FALSE_POSITIVE,
   getCase,
   overrideRisk,
@@ -212,17 +211,6 @@ describe('the audit log', () => {
 })
 
 describe('GET /compliance/audit', () => {
-  it('is for compliance staff: a client gets 403', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const status = await failure(apiClient.get(endpoints.complianceAudit))
-
-    // Assert
-    expect(status).toBe(403)
-  })
-
   it('lists every case’s entries together, newest first', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
@@ -257,17 +245,6 @@ describe('POST /compliance/applications/:id/notes', () => {
       ['Nadia Karim', expect.stringMatching(/^Agreed\./)],
       ['Owen Price', 'Spoke to the director: the move was in October.'],
     ])
-  })
-
-  it('is for compliance staff: a client gets 403', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const status = await failure(addNote(KAPPA, 'Hello'))
-
-    // Assert
-    expect(status).toBe(403)
   })
 
   it('never reaches the client’s application', async () => {

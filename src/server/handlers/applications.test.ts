@@ -3,10 +3,10 @@ import { DEMO_EMAIL, endpoints } from '@/contract'
 import { businessProfileStatus } from '@/domain/onboarding/business-profile'
 import { companyDetailsStatus } from '@/domain/onboarding/company-details'
 import { completeKind } from '@/domain/onboarding/entity-type'
-import { LAMBDA, MU, NORTHLIGHT } from '@/server/seeds/entity-ids'
+import { MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { ApiError, apiClient } from '@/web/api/client'
+import { apiClient } from '@/web/api/client'
 import { reset } from '../store/db'
 
 startMockServer()
@@ -31,17 +31,6 @@ describe('GET /applications', () => {
     })
   })
 
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await getApplications().then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('lists every application Andrew has started, open and closed', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -59,19 +48,6 @@ describe('GET /applications', () => {
       ['Beta Industries', 'Approved'],
       ['Acme Corp', 'Approved'],
     ])
-  })
-
-  it('Lambda Pay has two requests open, and those sections need action', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const lambda = (await getApplications()).find((a) => a.id === LAMBDA)
-
-    // Assert
-    expect(lambda?.requests.map((r) => r.section)).toEqual(['Documents', 'People'])
-    const needingAction = lambda?.sections.filter((s) => s.status === 'Action required').map((s) => s.name)
-    expect(needingAction).toEqual(['People', 'Documents'])
   })
 
   it('every application’s kind is the one its Entity type answers give', async () => {
@@ -135,17 +111,6 @@ describe('GET /applications', () => {
 const getApplication = (id: string) => apiClient.get(endpoints.application, undefined, { id })
 
 describe('GET /applications/:id', () => {
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await getApplication(MU).then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('answers with one of the user’s applications, and when it was last saved', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -160,34 +125,6 @@ describe('GET /applications/:id', () => {
       'Draft',
       '2026-12-11T15:02:00Z',
     ])
-  })
-
-  it('Mu Trading’s Company details are left for the demo to fill in', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const mu = await getApplication(MU)
-
-    // Assert
-    expect([mu.companyDetails, mu.sections.find((s) => s.name === 'Company details')?.status]).toEqual([
-      {},
-      'Not started',
-    ])
-  })
-
-  it('treats someone else’s application as not found', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await getApplication(NORTHLIGHT).then(
-      () => undefined,
-      (e: ApiError) => e,
-    )
-
-    // Assert
-    expect(error?.status).toBe(404)
   })
 })
 

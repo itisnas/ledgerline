@@ -51,15 +51,6 @@ describe('signed out', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('main')))
   })
 
-  it('the design system’s tab says so', async () => {
-    // Act
-    startApp('/design-system')
-
-    // Assert
-    await screen.findByRole('heading', { level: 1, name: 'Design system' })
-    await waitFor(() => expect(document.title).toBe('Design system · Ledgerline'))
-  })
-
   it('the email code page with no sign-up waiting goes back to sign up', async () => {
     // Act
     startApp('/verify-email')

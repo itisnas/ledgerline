@@ -11,8 +11,6 @@ declare global {
   }
 }
 
-const THEMES: ('light' | 'dark')[] = ['light', 'dark']
-
 // Contrast needs a real browser's paint, so only here. Label in Name is axe's experimental rule, turned on by name.
 const AXE_OPTIONS: RunOptions = {
   runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
@@ -90,63 +88,65 @@ const CONSOLE_PAGES: AxePage[] = [
   { path: '/compliance/audit', loaded: (page) => page.getByRole('table', { name: 'Audit log' }) },
 ]
 
-/** The desktop the spec designs for, and 200% zoom on it, where wide tables and lists scroll in their cards. */
-const VIEWPORTS = [
-  { name: '1280px', size: { width: 1280, height: 800 } },
-  { name: '200% zoom', size: { width: 640, height: 400 } },
+/**
+ * The desktop the spec designs for, in both themes, as each has its own contrast; and 200% zoom on it, where wide tables
+ * and lists scroll in their cards, once.
+ */
+const SCREENS: { name: string; size: { width: number; height: number }; theme: 'light' | 'dark' }[] = [
+  { name: '1280px, light theme', size: { width: 1280, height: 800 }, theme: 'light' },
+  { name: '1280px, dark theme', size: { width: 1280, height: 800 }, theme: 'dark' },
+  { name: '200% zoom', size: { width: 640, height: 400 }, theme: 'light' },
 ]
 
-for (const viewport of VIEWPORTS) {
-  for (const theme of THEMES) {
-    test.describe(`${viewport.name}, ${theme} theme`, () => {
-      // Reduced motion, so panels draw at once: mid-fade, axe would measure their text half transparent.
-      test.use({ viewport: viewport.size, colorScheme: theme, reducedMotion: 'reduce' })
+for (const { name, size, theme } of SCREENS) {
+  test.describe(name, () => {
+    // Reduced motion, so panels draw at once: mid-fade, axe would measure their text half transparent.
+    test.use({ viewport: size, colorScheme: theme, reducedMotion: 'reduce' })
 
-      test.describe('signed out', () => {
-        test.use({ storageState: SIGNED_OUT })
+    test.describe('signed out', () => {
+      test.use({ storageState: SIGNED_OUT })
 
-        test('/sign-in has no accessibility violations', async ({ page }) => {
-          // Arrange
-          await page.goto('/sign-in')
-          await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      test('/sign-in has no accessibility violations', async ({ page }) => {
+        // Arrange
+        await page.goto('/sign-in')
+        await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
 
-          // Act
-          const violations = await axeViolations(page)
+        // Act
+        const violations = await axeViolations(page)
 
-          // Assert
-          expect(violations).toEqual([])
-        })
+        // Assert
+        expect(violations).toEqual([])
       })
-
-      for (const { path, loaded } of CLIENT_PAGES) {
-        test(`${path} has no accessibility violations`, async ({ page }) => {
-          // Arrange
-          await page.goto(path)
-          await loaded(page).waitFor()
-          await settled(loaded(page))
-
-          // Act
-          const violations = await axeViolations(page)
-
-          // Assert
-          expect(violations).toEqual([])
-        })
-      }
-
-      for (const { path, loaded } of CONSOLE_PAGES) {
-        test(`${path} has no accessibility violations`, async ({ page }) => {
-          // Arrange
-          await openConsole(page)
-          await page.goto(path)
-          await loaded(page).waitFor()
-
-          // Act
-          const violations = await axeViolations(page)
-
-          // Assert
-          expect(violations).toEqual([])
-        })
-      }
     })
-  }
+
+    for (const { path, loaded } of CLIENT_PAGES) {
+      test(`${path} has no accessibility violations`, async ({ page }) => {
+        // Arrange
+        await page.goto(path)
+        await loaded(page).waitFor()
+        await settled(loaded(page))
+
+        // Act
+        const violations = await axeViolations(page)
+
+        // Assert
+        expect(violations).toEqual([])
+      })
+    }
+
+    for (const { path, loaded } of CONSOLE_PAGES) {
+      test(`${path} has no accessibility violations`, async ({ page }) => {
+        // Arrange
+        await openConsole(page)
+        await page.goto(path)
+        await loaded(page).waitFor()
+
+        // Act
+        const violations = await axeViolations(page)
+
+        // Assert
+        expect(violations).toEqual([])
+      })
+    }
+  })
 }

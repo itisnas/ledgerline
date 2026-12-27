@@ -7,7 +7,7 @@ import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, DEMO_PASSWORD, endpoints, type Endpoint } from '@/contract'
+import { DEMO_EMAIL, endpoints } from '@/contract'
 import { openApiDocument, openApiPath } from '@/contract/openapi'
 import { ACME } from '@/server/seeds/entity-ids'
 
@@ -36,19 +36,6 @@ describe('the API contract', () => {
     // Assert
     expect(response.status).toBe(400)
     expect(Object.keys((await response.json()).errors).sort()).toEqual(['role.role', 'timeSpeed'])
-  })
-
-  it('every mock read endpoint answers with a body its contract allows', async () => {
-    // Arrange
-    const { mfaChallenge, me, health, entities, activity, demoHealth, demoSettings } = endpoints
-    const reads: Endpoint<unknown>[] = [mfaChallenge, me, health, entities, activity, demoHealth, demoSettings]
-    await sendRaw('POST', '/auth/sign-in', { email: DEMO_EMAIL.andrew, password: DEMO_PASSWORD })
-
-    // Act
-    const results = await Promise.allSettled(reads.map((endpoint) => apiClient.get(endpoint)))
-
-    // Assert
-    expect(results.filter((result) => result.status === 'rejected')).toEqual([])
   })
 
   it('a body that isn’t JSON gets a 400 that blames the body', async () => {
@@ -90,16 +77,6 @@ describe('the API contract', () => {
       const path = openApiPath(endpoint.path)
       expect(document.paths[path], path).toHaveProperty(endpoint.method.toLowerCase())
     }
-  })
-
-  it('a path parameter appears in OpenAPI’s braces, as a required string', () => {
-    // Act
-    const read = openApiDocument().paths['/applications/{id}']
-
-    // Assert
-    expect(read.get).toHaveProperty('parameters', [
-      { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
-    ])
   })
 
   it('the client puts path parameters into the URL, encoded', async () => {

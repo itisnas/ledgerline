@@ -2,7 +2,7 @@ import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { apiClient } from './client'
 import { queryKeys } from './query-keys'
-import { forgetFailedWrites } from './optimistic-collection'
+import { forgetFailedWrites } from './failed-writes'
 import { endpoints, type DemoHealth, type DemoSettings, type Me, UserKind } from '@/contract'
 
 /** Where each kind of user starts: compliance staff in the console, clients on the global dashboard (spec: flows). */

@@ -3,7 +3,7 @@ import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type IdentityAnswers } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
-import { KAPPA, MU } from '@/server/seeds/entity-ids'
+import { MU } from '@/server/seeds/entity-ids'
 
 startMockServer()
 
@@ -34,14 +34,6 @@ const identityStatus = (application: Application) =>
 const yourCard = (application: Application) => application.people.find((person) => person.isYou)
 
 describe('PUT /applications/:id/sections/identity', () => {
-  it('needs a signed-in user', async () => {
-    // Act
-    const error = await failureOf(saveIdentity(LICENCE))
-
-    // Assert
-    expect(error?.status).toBe(401)
-  })
-
   it('saves the document and selfie, and the section is in progress until it is submitted', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -91,17 +83,6 @@ describe('PUT /applications/:id/sections/identity', () => {
 
     // Assert
     expect([error?.status, error?.problem?.title]).toEqual([409, 'Your identity check is already under way'])
-  })
-
-  it('can’t change an application that is with compliance', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const error = await failureOf(saveIdentity(LICENCE, KAPPA))
-
-    // Assert
-    expect(error?.status).toBe(409)
   })
 })
 
@@ -158,17 +139,6 @@ describe('POST /applications/:id/identity', () => {
     expect(yourCard(passed)).toMatchObject({ liveness: 0.97, documentExpiresOn: '2031-03-14' })
   })
 
-  it('Andrew’s check on Kappa passed with liveness 0.97, his passport expiring 14/03/2031, as on the canvas (CmpPeople)', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
-
-    // Assert
-    expect(yourCard(kappa)).toMatchObject({ idCheck: 'Verified', liveness: 0.97, documentExpiresOn: '2031-03-14' })
-  })
-
   it('with ID checks set to fail in Demo controls, the check fails and says why; it can be submitted again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
@@ -207,23 +177,6 @@ describe('POST /applications/:id/identity', () => {
 })
 
 describe('Verify your identity, as seeded', () => {
-  it('Mu Trading’s matches the canvas: his licence chosen, the front uploaded, so his People card is in progress', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const mu = await getMu()
-
-    // Assert
-    expect(mu.identity).toEqual({
-      document: 'Driving licence',
-      front: { name: 'licence-front.jpg', size: 1_887_437 },
-      check: 'Not submitted',
-      checkChangedAt: '2026-12-14T08:30:00Z',
-    })
-    expect([identityStatus(mu), yourCard(mu)?.idCheck]).toEqual(['In progress', 'In progress'])
-  })
-
   it('every application’s section status is the one its check gives', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)

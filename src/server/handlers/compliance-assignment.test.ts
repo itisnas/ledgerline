@@ -64,17 +64,6 @@ describe('POST /compliance/applications/:id/claim', () => {
     // Assert
     expect(status).toBe(404)
   })
-
-  it('is for compliance staff: a client gets 403', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-
-    // Act
-    const status = await failure(claim('omicron'))
-
-    // Assert
-    expect(status).toBe(403)
-  })
 })
 
 describe('POST /compliance/applications/:id/assign', () => {

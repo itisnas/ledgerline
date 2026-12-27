@@ -13,6 +13,17 @@ Mandatory for any behaviour change.
     behaviour changes.
   - Spikes: allowed on a throwaway branch, then delete it and rebuild test-first.
 
+## Which tests to keep
+Fewer tests that matter, not more tests. A test stays only if it **fails for something a user, the presenter, an auditor
+or an attacker would notice**, and **nothing cheaper already catches it**.
+- Prove a rule's cases once, in the domain; the API and the page each need one test that they use it.
+- Who may call an endpoint is a row in `src/server/endpoint-access.test.ts`, never a test per handler.
+- Don't test what the seed holds, a library, a test helper, the design system's gallery, or what a shared component's
+  own tests cover (a `Panel` marked busy).
+- Never cut for being slow or repetitive: money, permissions, idempotency, the audit log, persistence, the demo journeys.
+- Before deleting a test, break the code it covers and see another test fail.
+- The full audit, performance included, is in the spec ("Performance and test audit"); run it at the end of each milestone.
+
 ## Test structure
 - Follow the repo's existing test location and naming. If there's none, put tests beside the
   code using the stack's naming convention.
@@ -107,8 +118,10 @@ Part of done. Target WCAG 2.2 AA from 1024px wide, without 1.4.10 Reflow (`docs/
 - Assert on what users perceive (visible text, roles, accessible names, states like
   `aria-expanded` and `aria-sort`), never on component state, props or class names.
 - Use `findBy*` or `waitFor` for async UI; use `queryBy*` only to assert absence.
-- Cover the loading, empty, error and success states for every data-driven component.
-- Add an automated accessibility check to component tests where feasible: call `axe-core`
+- Cover the states a component handles itself: its empty state, and an error it words or recovers from. The shared
+  `Panel`'s tests cover loading and the plain error for every panel.
+- Pages get their axe check in the browser (`e2e/platform/axe.spec.ts`). A component test adds one only for a state those
+  pages don't reach (an open dialog, a form with errors): call `axe-core`
   directly from a shared helper and assert its `violations` equal `[]`. Avoid matcher
   wrappers (jest-axe, vitest-axe); they lag test-runner majors and need type patches.
 - Configure axe once in the shared test setup. In jsdom, turn off `color-contrast` (no
