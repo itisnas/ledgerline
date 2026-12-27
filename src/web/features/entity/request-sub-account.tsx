@@ -34,7 +34,7 @@ const blankDraft = (parents: Entity[]): SubAccountDraft => ({
   currency: 'GBP',
 })
 
-type SubAccountFormProps = {
+interface SubAccountFormProps {
   parents: Entity[]
   sending: boolean
   onRequest: (request: SubAccountUnder) => void
@@ -95,7 +95,9 @@ function RequestLabel() {
   )
 }
 
-type RequestSubAccountProps = Pick<Look, 'variant' | 'size'> & { parents: Entity[] }
+interface RequestSubAccountProps extends Pick<Look, 'variant' | 'size'> {
+  parents: Entity[]
+}
 
 /**
  * "New sub-account" and its dialog: a parent, a name, a purpose and a currency, then a Pending row until compliance

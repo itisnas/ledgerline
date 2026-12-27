@@ -6,8 +6,14 @@ import { Button } from '@/web/components/button'
 import { useBoundField } from '@/web/components/form-context'
 import { formatFileSize } from '@/web/lib/format'
 
+interface UploadHintProps {
+  id: string
+  refused: string | undefined
+  uploaded: boolean
+}
+
 /** Why a file was refused, or the tip for taking the photo until one is in. Always there, so a refusal is announced. */
-function UploadHint({ id, refused, uploaded }: { id: string; refused: string | undefined; uploaded: boolean }) {
+function UploadHint({ id, refused, uploaded }: UploadHintProps) {
   if (refused) {
     return (
       <p id={id} aria-live="polite" className="text-table text-danger">

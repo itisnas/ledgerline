@@ -14,7 +14,11 @@ import { formatDate, plural } from '@/web/lib/format'
 import { TYPE_LABEL } from '../type-label'
 import { NewPaymentMenu } from './new-payment-menu'
 
-type DashboardHeaderProps = { entity: Entity; parent?: Entity; subAccounts: number }
+interface DashboardHeaderProps {
+  entity: Entity
+  parent?: Entity
+  subAccounts: number
+}
 
 const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
 

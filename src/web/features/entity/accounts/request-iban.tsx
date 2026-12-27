@@ -23,7 +23,10 @@ const IbanFields = IbanDraft.pipe(RequestVirtualIban)
 
 const NOTHING_YET: IbanDraft = { name: '', purpose: undefined, currency: 'GBP' }
 
-type IbanFormProps = { formId: string; onRequest: (asked: RequestVirtualIban) => void }
+interface IbanFormProps {
+  formId: string
+  onRequest: (asked: RequestVirtualIban) => void
+}
 
 function IbanForm({ formId, onRequest }: IbanFormProps) {
   const form = useAppForm({

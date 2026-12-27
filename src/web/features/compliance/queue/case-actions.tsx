@@ -21,7 +21,13 @@ import { ReviewerAvatar } from '../reviewer-avatar'
 /** A title as the Assign to… menu shortens it (canvas CmpQueue, Unassigned). */
 const ROLE: Record<StaffTitle, string> = { 'Compliance lead': 'Lead', 'Compliance analyst': 'Analyst' }
 
-function ReviewerChoice({ reviewer, me, openCases }: { reviewer: Reviewer; me: Me; openCases: number }) {
+interface ReviewerChoiceProps {
+  reviewer: Reviewer
+  me: Me
+  openCases: number
+}
+
+function ReviewerChoice({ reviewer, me, openCases }: ReviewerChoiceProps) {
   const name = reviewer.name === me.name ? `${reviewer.name} (you)` : reviewer.name
 
   return (

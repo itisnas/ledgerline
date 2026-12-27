@@ -33,7 +33,7 @@ export function RecentGrid({ children }: { children: ReactNode }) {
   return <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">{children}</div>
 }
 
-type RecentCardProps = {
+interface RecentCardProps {
   title: string
   /** The heading's id, which names the card. */
   id: string

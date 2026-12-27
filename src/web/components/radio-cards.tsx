@@ -18,7 +18,7 @@ export function RadioCards({ className, disabled, ...props }: ComponentProps<typ
 const DOT =
   'mt-0.5 border-control bg-surface data-disabled:opacity-50 focus-visible:ring-0 data-checked:border-primary data-checked:bg-surface dark:data-checked:bg-surface [&_[data-slot=radio-group-indicator]>span]:size-2 dark:[&_[data-slot=radio-group-indicator]>span]:size-2 [&_[data-slot=radio-group-indicator]>span]:bg-primary'
 
-type RadioCardProps = {
+interface RadioCardProps {
   value: string
   title: string
   description: string

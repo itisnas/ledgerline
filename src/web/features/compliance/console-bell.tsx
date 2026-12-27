@@ -14,7 +14,14 @@ import { cn } from '@/web/lib/utils'
 import { queueQuery } from './api'
 import { fieldsChanged } from './changes-copy'
 
-type NoticeProps = { item: QueueItem; icon: LucideIcon; iconClass: string; title: string; detail: string; when: string }
+interface NoticeProps {
+  item: QueueItem
+  icon: LucideIcon
+  iconClass: string
+  title: string
+  detail: string
+  when: string
+}
 
 /** One notification, linking to its case: icon, what happened, the detail, then when. */
 function Notice({ item, icon: Icon, iconClass, title, detail, when }: NoticeProps) {
@@ -65,7 +72,11 @@ function Assignment({ notice }: { notice: AssignmentNotice }) {
   return <Notice item={notice.item} icon={User} iconClass="text-ink-muted" {...noticeWords(notice)} />
 }
 
-type GroupProps = { name: string; count: number; children: ReactNode }
+interface GroupProps {
+  name: string
+  count: number
+  children: ReactNode
+}
 
 /** "Resubmitted · 1", then its notifications. */
 function Group({ name, count, children }: GroupProps) {

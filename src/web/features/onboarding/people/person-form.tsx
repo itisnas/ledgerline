@@ -35,7 +35,11 @@ function startingDetails(person: ApplicationPerson | undefined, roles: PersonRol
   return { ...person, roles: person.roles.filter((role) => roles.includes(role)) }
 }
 
-type PersonFormProps = { application: Application; person: ApplicationPerson | undefined; onClose: () => void }
+interface PersonFormProps {
+  application: Application
+  person: ApplicationPerson | undefined
+  onClose: () => void
+}
 
 /** Their details, to add or edit: checked by the rule the server runs, then saved. */
 export function PersonForm({ application, person, onClose }: PersonFormProps) {

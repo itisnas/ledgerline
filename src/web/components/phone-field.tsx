@@ -17,7 +17,7 @@ function DiallingCode({ code, withCountry = false }: { code: string; withCountry
   )
 }
 
-type PhoneFieldProps = {
+interface PhoneFieldProps {
   id: string
   label: string
   help?: string

@@ -7,7 +7,7 @@ import { cn } from '@/web/lib/utils'
 import { useTransfers, type UnsavedTransfer } from '../transfer/transfers'
 import { REFERENCE_HIDDEN } from './transaction-columns'
 
-export type UnsavedRowProps = {
+export interface UnsavedRowProps {
   transfer: UnsavedTransfer & { status: WriteStatus }
   /** Called once Retry or Dismiss has taken its button away, so focus has somewhere to go. */
   onAnswered: () => void

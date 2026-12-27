@@ -23,7 +23,7 @@ const NOTE_ICON: Record<'warning' | 'danger', string> = {
   danger: 'bg-danger-bg text-danger',
 }
 
-type NoteCardProps = {
+interface NoteCardProps {
   label: string
   tone: 'warning' | 'danger'
   icon: LucideIcon
@@ -51,7 +51,12 @@ function NoteCard({ label, tone, icon: Icon, title, caption, badge, children }: 
   )
 }
 
-type NoteRowProps = { icon: LucideIcon; title: string; text: string; children: ReactNode }
+interface NoteRowProps {
+  icon: LucideIcon
+  title: string
+  text: string
+  children: ReactNode
+}
 
 /** One item under a note: what it's about, in compliance's words, and what to do about it. */
 function NoteRow({ icon: Icon, title, text, children }: NoteRowProps) {

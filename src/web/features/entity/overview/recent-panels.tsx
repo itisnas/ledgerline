@@ -3,7 +3,7 @@ import { RecentCard, RecentGrid } from './recent-card'
 import { RecentPaymentsList } from './recent-payments'
 import { RecentTradesList } from './recent-trades'
 
-type RecentPanelsProps = {
+interface RecentPanelsProps {
   entityId: string
   /** Unknown only while the page loads with nothing cached, when the cards are in their skeletons. */
   entity?: Entity

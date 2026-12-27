@@ -5,7 +5,7 @@ import { Panel } from '@/web/components/panel'
 import { TransferForm } from './transfer-form'
 import { TransferSkeleton } from './transfer-skeleton'
 
-type TransferDialogProps = {
+interface TransferDialogProps {
   entityId: string
   /** Left out where no account is open, e.g. on the dashboard. */
   accountId?: string

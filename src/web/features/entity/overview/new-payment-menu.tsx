@@ -13,9 +13,13 @@ import {
 import { useToggle } from '@/web/lib/use-toggle'
 import { TransferDialog } from '../transfer/transfer-dialog'
 
-type PaymentKindItem = { title: string; caption: string; icon: LucideIcon }
+interface MenuEntryProps {
+  title: string
+  caption: string
+  icon: LucideIcon
+}
 
-function MenuEntry({ title, caption, icon: Icon }: PaymentKindItem) {
+function MenuEntry({ title, caption, icon: Icon }: MenuEntryProps) {
   return (
     <>
       <Icon aria-hidden="true" className="size-4" />

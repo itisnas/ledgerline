@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { cn } from '@/web/lib/utils'
 import { useToggle } from '@/web/lib/use-toggle'
 
-type CopyFieldProps = {
+interface CopyFieldProps {
   value: string
   label: string
   /** What it shows, when that's shorter than what it copies, e.g. a masked IBAN. */

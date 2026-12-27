@@ -13,7 +13,7 @@ import { matchesSearch, shownTab, TABS, type QueueSearch } from './queue-search'
 import { QueueTable } from './queue-table'
 import { QueueToolbar } from './queue-toolbar'
 
-type QueuePageProps = {
+interface QueuePageProps {
   search: QueueSearch
   onSearch: (search: QueueSearch) => void
 }

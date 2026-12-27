@@ -11,7 +11,10 @@ type SummaryItem = {
   icon: LucideIcon
 }
 
-type ErrorSummaryProps = { items: SummaryItem[]; ref: RefObject<HTMLElement | null> }
+interface ErrorSummaryProps {
+  items: SummaryItem[]
+  ref: RefObject<HTMLElement | null>
+}
 
 function headingFor(count: number) {
   return count === 1

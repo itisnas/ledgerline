@@ -12,7 +12,7 @@ function digitsIn(text: string) {
   return text.replace(/\D/g, '')
 }
 
-type CodeInputProps = {
+interface CodeInputProps {
   /** Names the code field for screen readers, e.g. "Verification code". */
   label: string
   /** Called on every change with the digits so far, in order. */

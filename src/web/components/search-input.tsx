@@ -3,6 +3,10 @@ import { useEffect, useRef, type ComponentProps } from 'react'
 import { Input } from './input'
 import { cn } from '@/web/lib/utils'
 
+interface SearchInputProps extends ComponentProps<typeof Input> {
+  value: string
+}
+
 /**
  * A search field as the boards draw it: the text field with a magnifier at its start.
  *
@@ -10,7 +14,7 @@ import { cn } from '@/web/lib/utils'
  * and a controlled field would throw the caret to the end each time. A change from elsewhere, such as a link that
  * clears the search, still shows once focus has left the field.
  */
-export function SearchInput({ className, value, ...props }: ComponentProps<typeof Input> & { value: string }) {
+export function SearchInput({ className, value, ...props }: SearchInputProps) {
   const field = useRef<HTMLInputElement>(null)
 
   useEffect(() => {

@@ -74,7 +74,11 @@ function YouRow({ application }: { application: Application }) {
   )
 }
 
-type SubmitButtonProps = { application: Application; answers: IdentityAnswers; save: SectionSave }
+interface SubmitButtonProps {
+  application: Application
+  answers: IdentityAnswers
+  save: SectionSave
+}
 
 /** Saves, then submits the check. Disabled, saying why, until everything is in. */
 function SubmitButton({ application, answers, save }: SubmitButtonProps) {

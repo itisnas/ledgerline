@@ -27,7 +27,9 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-type PageProps = { entityId: string }
+interface PageProps {
+  entityId: string
+}
 
 // As the entity layout draws it: inside the entity's access.
 function Dashboard({ entityId }: PageProps) {

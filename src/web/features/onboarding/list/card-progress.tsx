@@ -25,8 +25,14 @@ const LABEL: Record<Stage['state'], string> = {
   next: 'font-medium text-ink-muted',
 }
 
+interface StageStepProps {
+  stage: Stage
+  last: boolean
+  warning: boolean
+}
+
 /** One step: a dot, a line to the next step, the label and its date. The current one can warn. */
-function StageStep({ stage, last, warning }: { stage: Stage; last: boolean; warning: boolean }) {
+function StageStep({ stage, last, warning }: StageStepProps) {
   const current = stage.state === 'current'
   const warned = current && warning
 

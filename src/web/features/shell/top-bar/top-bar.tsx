@@ -16,7 +16,7 @@ import { StatusBanner } from './status-banner'
 /** The top bar's sidebar toggle: whether the sidebar shows in full (or its sheet is open), and what flips it. */
 type SidebarToggle = { expanded: boolean; toggle: () => void }
 
-type TopBarProps = {
+interface TopBarProps {
   crumbs: Crumb[]
   /** The Compliance console's top bar: it says it is internal, and its bell counts new cases. */
   inConsole?: boolean
@@ -83,11 +83,17 @@ function SidebarButton({ expanded, toggle }: SidebarToggle) {
   )
 }
 
+interface TopBarBellProps {
+  inConsole: boolean
+  still: boolean
+  entityId?: string
+}
+
 /**
  * The console's bell lists resubmissions once the session is in. Until its popover arrives (slice 6.4), the client's
  * counts what waits for their approval, as the banner and the Approvals badge do: in the open entity, or across them all.
  */
-function TopBarBell({ inConsole, still, entityId }: { inConsole: boolean; still: boolean; entityId?: string }) {
+function TopBarBell({ inConsole, still, entityId }: TopBarBellProps) {
   const approvals = useApprovals(entityId)
 
   if (!inConsole) return <NotificationBell count={approvals ?? 0} />

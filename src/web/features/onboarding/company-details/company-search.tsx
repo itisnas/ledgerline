@@ -18,7 +18,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/component
 import { formatFullDate } from '@/web/lib/format'
 import { fieldId } from '../sections/field-id'
 
-type CompanySearchProps = {
+interface CompanySearchProps {
   error: string | undefined
   onPick: (company: RegisteredCompany) => void
   onEnterYourself: () => void

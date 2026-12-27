@@ -23,7 +23,10 @@ function Finding({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-type IdResultProps = { person: ApplicationPerson; document: string | undefined }
+interface IdResultProps {
+  person: ApplicationPerson
+  document: string | undefined
+}
 
 /**
  * One person's ID check: its result, the liveness score and document expiry once it has them, and the document shown

@@ -29,7 +29,12 @@ function Assignee({ reviewer, me }: { reviewer: string | undefined; me: Me }) {
   return reviewer === me.name ? `${reviewer} (you)` : reviewer
 }
 
-type CaseSummaryProps = { file: CaseFile; me: Me; onClaim: () => void; claiming: boolean }
+interface CaseSummaryProps {
+  file: CaseFile
+  me: Me
+  onClaim: () => void
+  claiming: boolean
+}
 
 /** Who, how risky, where it is and who holds it (canvas CmpWorkspace, start column). */
 function CaseSummary({ file, me, onClaim, claiming }: CaseSummaryProps) {
@@ -74,7 +79,7 @@ const STATE_LOOK: Record<ReviewState, { dot: string; text: string }> = {
   'Not reviewed': { dot: 'shadow-[inset_0_0_0_1.5px_var(--color-control)]', text: '' },
 }
 
-type SectionLinkProps = {
+interface SectionLinkProps {
   appId: string
   sectionKey: WorkspaceSection
   label: string
@@ -123,7 +128,7 @@ const TOOL_STATE: Record<ToolSection, (file: CaseFile) => ToolState> = {
   notes: ({ notes }) => ({ state: notes.length ? plural(notes.length, 'note') : '', stateClass: '' }),
 }
 
-type ToolLinkProps = ToolState & {
+interface ToolLinkProps extends ToolState {
   appId: string
   sectionKey: ToolSection
   label: string
@@ -147,7 +152,10 @@ function ToolLink({ appId, sectionKey, label, icon: Icon, state, stateClass, ope
   )
 }
 
-type ReviewNavProps = { file: CaseFile; section: WorkspaceSection }
+interface ReviewNavProps {
+  file: CaseFile
+  section: WorkspaceSection
+}
 
 function ReviewNav({ file, section }: ReviewNavProps) {
   return (
@@ -180,7 +188,9 @@ function ReviewNav({ file, section }: ReviewNavProps) {
   )
 }
 
-type CaseHeaderProps = CaseSummaryProps & { section: WorkspaceSection }
+interface CaseHeaderProps extends CaseSummaryProps {
+  section: WorkspaceSection
+}
 
 /** The start column: the case, then its sections. */
 export function CaseHeader({ section, ...summary }: CaseHeaderProps) {

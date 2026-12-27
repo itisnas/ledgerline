@@ -134,8 +134,14 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
   },
 ]
 
+interface QueueTableProps {
+  items: QueueItem[]
+  label: string
+  me: Me
+}
+
 /** The queue's cases (canvas CmpQueue): oldest first, and any column with a sort button sorts by it. */
-export function QueueTable({ items, label, me }: { items: QueueItem[]; label: string; me: Me }) {
+export function QueueTable({ items, label, me }: QueueTableProps) {
   const columns = useMemo(() => columnsFor(me), [me])
 
   return (

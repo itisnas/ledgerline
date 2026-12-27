@@ -48,7 +48,7 @@ function ClientPreview({ requests, note }: { requests: InfoRequest[]; note: stri
   )
 }
 
-type RequestFormProps = {
+interface RequestFormProps {
   client: string
   requests: InfoRequest[]
   formId: string
@@ -93,7 +93,10 @@ function RequestButtonLabel({ count }: { count: number }) {
   )
 }
 
-type RequestInfoProps = { file: CaseFile; me: Me }
+interface RequestInfoProps {
+  file: CaseFile
+  me: Me
+}
 
 /** The decision bar's Request more information: every flag as one request, previewed, then sent (canvas CmpWorkspace). */
 export function RequestInfo({ file, me }: RequestInfoProps) {

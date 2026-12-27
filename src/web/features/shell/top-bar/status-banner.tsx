@@ -51,7 +51,7 @@ function WarningBanner({ message }: { message: string }) {
   )
 }
 
-type DangerBannerProps = {
+interface DangerBannerProps {
   online: boolean
   lastCheckedAt: number
   isChecking: boolean

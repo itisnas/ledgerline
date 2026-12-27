@@ -10,7 +10,9 @@ import { cn } from '@/web/lib/utils'
 
 export { TableBody, TableHeader }
 
-type TableProps = ComponentProps<'table'> & { label: string }
+interface TableProps extends ComponentProps<'table'> {
+  label: string
+}
 
 /**
  * shadcn's table in the board's look (canvas `.tbl`): 36px head, 44px rows, 13px text. Its own scroll area, not

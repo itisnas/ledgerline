@@ -16,7 +16,7 @@ import { AsideSkeleton, SectionFormSkeleton } from './section-skeletons'
 import type { SectionLeave } from './use-section-form'
 import type { SectionSave } from './use-section-save'
 
-type SectionFrameProps = {
+interface SectionFrameProps {
   /** What the frame needs from the section's form (useSectionForm). */
   form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
   /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
@@ -35,7 +35,7 @@ function saveStateOf(save: SectionSave) {
   return `Last saved ${formatSavedAt(save.saved.savedAt)}`
 }
 
-type SectionHeaderProps = {
+interface SectionHeaderProps {
   appId: string
   section: SectionName
   /** The application's name, or its skeleton while it loads. */

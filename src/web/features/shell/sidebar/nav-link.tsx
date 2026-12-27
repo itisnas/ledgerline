@@ -5,7 +5,12 @@ import { cn } from '@/web/lib/utils'
 import type { NavItem, Trail } from '../nav-items'
 import { RailTip } from './rail-tip'
 
-type NavLinkProps = { item: NavItem; rail: boolean; trail?: Trail; onNavigate?: () => void }
+interface NavLinkProps {
+  item: NavItem
+  rail: boolean
+  trail?: Trail
+  onNavigate?: () => void
+}
 
 export function NavLink({ item, rail, trail, onNavigate }: NavLinkProps) {
   const Icon = item.icon

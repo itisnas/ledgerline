@@ -2,7 +2,13 @@ import type { ReactNode } from 'react'
 import { ThemeSwitch } from '@/web/components/theme-switch'
 import { PageHeader } from '@/web/components/page-header'
 
-function PreferenceRow({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+interface PreferenceRowProps {
+  title: string
+  hint: string
+  children: ReactNode
+}
+
+function PreferenceRow({ title, hint, children }: PreferenceRowProps) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-line py-4.5 first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex flex-col">

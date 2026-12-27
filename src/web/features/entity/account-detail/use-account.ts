@@ -3,7 +3,10 @@ import { notFound } from '@tanstack/react-router'
 import { entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
 import { accountOf } from '../api'
 
-export type AccountProps = { entityId: string; accountId: string }
+export interface AccountProps {
+  entityId: string
+  accountId: string
+}
 
 /** The route's loader has the accounts, so the account is there in the first frame. */
 export function useAccount({ entityId, accountId }: AccountProps) {

@@ -32,7 +32,7 @@ function currencyChoices(accounts: AccountListing[]) {
   ]
 }
 
-type FilterMenuProps = {
+interface FilterMenuProps {
   /** Before the choice once there is one, e.g. "Type: Fee". */
   name: string
   value: string | undefined
@@ -53,7 +53,7 @@ function FilterMenu({ name, value, choices, onChoose }: FilterMenuProps) {
   )
 }
 
-type LedgerFiltersProps = {
+interface LedgerFiltersProps {
   search: LedgerSearch
   accounts: AccountListing[]
   onFilter: (change: LedgerSearch) => void

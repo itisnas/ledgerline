@@ -115,7 +115,13 @@ function StillCard({ rail, card }: { rail: boolean; card: Card }) {
   )
 }
 
-export function EntityCard({ rail, card, still }: { rail: boolean; card?: Card; still?: boolean }) {
+interface EntityCardProps {
+  rail: boolean
+  card?: Card
+  still?: boolean
+}
+
+export function EntityCard({ rail, card, still }: EntityCardProps) {
   if (!card) return <CardPlaceholder rail={rail} />
   if (still) return <StillCard rail={rail} card={card} />
   if (rail) return <RailCard name={card.name} />

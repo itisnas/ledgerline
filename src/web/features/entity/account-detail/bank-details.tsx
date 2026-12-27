@@ -64,7 +64,7 @@ function othersOf(account: Account) {
   return new Intl.ListFormat('en-GB').format(others)
 }
 
-export type AccountDetailProps = AccountProps & {
+export interface AccountDetailProps extends AccountProps {
   /** The details' tab, as the address holds it. */
   detailsTab: DetailsTab
   onDetailsTab: (detailsTab: DetailsTab) => void

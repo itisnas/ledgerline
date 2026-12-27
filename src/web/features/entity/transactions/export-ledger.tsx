@@ -7,7 +7,11 @@ import type { Size } from '@/web/components/button-variants'
 import { downloadCsv } from '@/web/lib/csv'
 import { ledgerCsv, type LedgerRow } from './ledger-rows'
 
-type ExportLedgerProps = { rows: LedgerRow[]; withBalance?: boolean; size?: Size }
+interface ExportLedgerProps {
+  rows: LedgerRow[]
+  withBalance?: boolean
+  size?: Size
+}
 
 /** Saves every line given, not only a page of them, as today's CSV file. */
 export function ExportLedger({ rows, withBalance = false, size }: ExportLedgerProps) {

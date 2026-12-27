@@ -19,7 +19,10 @@ function BellFace({ count }: { count: number }) {
   )
 }
 
-type NotificationBellProps = { count: number; children?: ReactNode }
+interface NotificationBellProps {
+  count: number
+  children?: ReactNode
+}
 
 /** The top bar's bell with its count of what's new; given `children`, it opens them (canvas CmpBell). */
 export function NotificationBell({ count, children }: NotificationBellProps) {

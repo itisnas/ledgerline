@@ -37,7 +37,11 @@ export function Checkboxes() {
   )
 }
 
-type RadioDemoProps = ComponentProps<typeof RadioCards> & { label: string; error?: string; children: ReactNode }
+interface RadioDemoProps extends ComponentProps<typeof RadioCards> {
+  label: string
+  error?: string
+  children: ReactNode
+}
 
 function RadioDemo({ label, error, children, ...group }: RadioDemoProps) {
   const labelId = useId()

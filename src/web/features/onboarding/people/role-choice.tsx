@@ -13,7 +13,10 @@ const ROLE_LABEL: Record<PersonRole, string> = {
   Signatory: 'Signatory',
 }
 
-export type RoleChoiceProps = { entityName: string; roles: PersonRole[] }
+export interface RoleChoiceProps {
+  entityName: string
+  roles: PersonRole[]
+}
 
 /** The person's roles, from those the business has. */
 export function RoleChoice({ entityName, roles }: RoleChoiceProps) {

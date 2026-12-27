@@ -7,7 +7,11 @@ import type { FieldRow } from './field-rows'
 
 const HELP = 'They see these words exactly, in their application.'
 
-type FlagFormProps = { label: string; flag: FieldCheck; onFlag: (flag: FieldCheck) => void }
+interface FlagFormProps {
+  label: string
+  flag: FieldCheck
+  onFlag: (flag: FieldCheck) => void
+}
 
 /** What the client is asked to do about the field (canvas CmpFlag), held to the API's own rule for a flag. */
 function FlagMessage({ label, flag, onFlag }: FlagFormProps) {
@@ -36,7 +40,7 @@ function FlagMessage({ label, flag, onFlag }: FlagFormProps) {
   )
 }
 
-type VerifyOrFlagProps = {
+interface VerifyOrFlagProps {
   section: SectionName
   row: FieldRow
   check: FieldCheck | undefined

@@ -39,7 +39,10 @@ const ResolveFields = ResolveDraft.pipe(ResolveHitRequest)
 
 const NOTHING_YET: ResolveDraft = { verdict: undefined, note: '' }
 
-type ResolveFormProps = { formId: string; onResolve: (resolution: ResolveHitRequest) => void }
+interface ResolveFormProps {
+  formId: string
+  onResolve: (resolution: ResolveHitRequest) => void
+}
 
 /** False positive or true match, and why (canvas CmpScreening), held to the API's own rule. */
 export function ResolveForm({ formId, onResolve }: ResolveFormProps) {

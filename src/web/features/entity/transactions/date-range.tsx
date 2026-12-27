@@ -22,8 +22,12 @@ function rangeLabel({ from, to }: Range) {
 /** An emptied or half-typed date is no date. */
 const dayIn = (typed: string) => IsoDate.safeParse(typed).data
 
+interface DateRangeProps extends Range {
+  onChange: (change: Range) => void
+}
+
 /** A filter on the first and last day, either of which may be left open. */
-export function DateRange({ from, to, onChange }: Range & { onChange: (change: Range) => void }) {
+export function DateRange({ from, to, onChange }: DateRangeProps) {
   const refused = useRefusal()
   const label = (
     <>

@@ -9,7 +9,10 @@ import type { CardProps } from './card-columns'
 import { idChecksHeading, personCaption } from './application-copy'
 import { Column } from './card-columns'
 
-type PersonProps = { appId: string; person: ApplicationPerson }
+interface PersonProps {
+  appId: string
+  person: ApplicationPerson
+}
 
 function ResendButton({ appId, person }: PersonProps) {
   const { sendLink, sending } = useSendIdCheck(appId, person)

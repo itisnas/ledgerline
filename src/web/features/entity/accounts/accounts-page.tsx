@@ -183,7 +183,7 @@ function SampleAccounts({ entityId, typed }: { entityId: string; typed: string }
   )
 }
 
-type AccountsPageProps = {
+interface AccountsPageProps {
   entityId: string
   /** The search, as the address holds it. */
   typed: string

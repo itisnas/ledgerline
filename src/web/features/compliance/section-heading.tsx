@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 
-type SectionHeadingProps = { title: string; detail: string; children?: ReactNode }
+interface SectionHeadingProps {
+  title: string
+  detail: string
+  children?: ReactNode
+}
 
 /** The open section's title, how much it holds, then its actions (canvas CmpWorkspace, centre). */
 export function SectionHeading({ title, detail, children }: SectionHeadingProps) {

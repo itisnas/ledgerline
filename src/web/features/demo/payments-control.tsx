@@ -80,7 +80,10 @@ function problemsIn(draft: InboundDraft) {
   return errorsByField(issues.map((issue) => ({ field: String(issue.path[0]), message: issue.message })))
 }
 
-type InboundFormProps = { accounts: AccountListing[]; onDone: () => void }
+interface InboundFormProps {
+  accounts: AccountListing[]
+  onDone: () => void
+}
 
 /** Filled in, so the presenter can pay in at once or change what matters to their story. */
 function InboundForm({ accounts, onDone }: InboundFormProps) {
@@ -130,7 +133,10 @@ function InboundForm({ accounts, onDone }: InboundFormProps) {
   )
 }
 
-type PaymentsControlProps = { entityId: string; onDone: () => void }
+interface PaymentsControlProps {
+  entityId: string
+  onDone: () => void
+}
 
 /** "Payments and trades": money arriving from outside (spec: Demo controls). Only where a live account can take it. */
 export function PaymentsControl({ entityId, onDone }: PaymentsControlProps) {

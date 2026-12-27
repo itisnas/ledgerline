@@ -10,7 +10,9 @@ import type { OpenPersonProps } from '../people/open-person'
 import { PeopleSection } from '../people/people-section'
 import { ReviewSection } from '../review/review-section'
 
-type PageProps = OpenPersonProps & { application: Application }
+interface PageProps extends OpenPersonProps {
+  application: Application
+}
 
 /** Each section's page; only People opens anyone. */
 const PAGE: Record<SectionName, (props: PageProps) => ReactNode> = {
@@ -23,8 +25,12 @@ const PAGE: Record<SectionName, (props: PageProps) => ReactNode> = {
   'Declarations and review': ReviewSection,
 }
 
+interface SectionPageProps extends PageProps {
+  step: string
+}
+
 /** The section at /onboarding/:appId/:step. */
-export function SectionPage({ step, ...page }: PageProps & { step: string }) {
+export function SectionPage({ step, ...page }: SectionPageProps) {
   const section = sectionAt(step)
   if (!section) throw new Error(`No section is at “${step}”`)
 

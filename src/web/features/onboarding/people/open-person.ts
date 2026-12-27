@@ -9,4 +9,7 @@ export const SectionSearch = z.object({
 })
 
 /** Who the address says the drawer is open for, if anyone, and how to change it. */
-export type OpenPersonProps = { openPerson: string | undefined; onOpenPerson: (person?: string) => void }
+export interface OpenPersonProps {
+  openPerson: string | undefined
+  onOpenPerson: (person?: string) => void
+}

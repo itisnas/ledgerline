@@ -23,7 +23,7 @@ const whoChoices = (entries: AuditEntry[]) => [
   ...[...new Set(entries.map((entry) => entry.by))].sort().map((name) => ({ value: name, label: name })),
 ]
 
-type AuditFiltersProps = {
+interface AuditFiltersProps {
   search: AuditSearch
   /** The whole log, which names who can be chosen. */
   entries: AuditEntry[]

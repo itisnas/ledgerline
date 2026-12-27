@@ -32,12 +32,15 @@ export function DescriptionAnswer({ label }: { label: string }) {
   )
 }
 
-type QuestionProps = { label: string; help?: string }
+interface QuestionProps {
+  label: string
+  help?: string
+}
 
 /** The ids a question gives the group of controls that answers it. */
 type QuestionIds = { id: string; labelId: string; describedBy: string | undefined }
 
-type QuestionFrameProps = QuestionProps & {
+interface QuestionFrameProps extends QuestionProps {
   field: string
   error: string | undefined
   children: (ids: QuestionIds) => ReactNode
@@ -59,7 +62,10 @@ function Question({ field, label, help, error, children }: QuestionFrameProps) {
   )
 }
 
-type PickQuestionProps<Value extends string> = QuestionProps & { options: PickOption<Value>[]; addLabel: string }
+interface PickQuestionProps<Value extends string> extends QuestionProps {
+  options: PickOption<Value>[]
+  addLabel: string
+}
 
 /** Several answers picked from a list. */
 export function PickQuestion<Value extends string>({ options, addLabel, ...question }: PickQuestionProps<Value>) {
@@ -72,7 +78,9 @@ export function PickQuestion<Value extends string>({ options, addLabel, ...quest
   )
 }
 
-type ChipsQuestionProps<Value extends string> = QuestionProps & { options: readonly Value[] }
+interface ChipsQuestionProps<Value extends string> extends QuestionProps {
+  options: readonly Value[]
+}
 
 /** One answer picked from a row of chips. */
 export function ChipsQuestion<Value extends string>({ options, ...question }: ChipsQuestionProps<Value>) {

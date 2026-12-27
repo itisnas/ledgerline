@@ -84,7 +84,7 @@ const columnsFor = (withBalance: boolean, onOpen?: (id: string) => void): DataCo
   ...(withBalance ? [BALANCE_COLUMN] : []),
 ]
 
-type LedgerTableProps = {
+interface LedgerTableProps {
   rows: LedgerRow[]
   withBalance?: boolean
   /** Opens a row's side sheet; a preview's sample rows have none. */

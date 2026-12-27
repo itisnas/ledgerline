@@ -34,7 +34,10 @@ function CopyDetail({ label, value }: { label: string; value: string }) {
   )
 }
 
-type LineProps = { transaction: Transaction; account: AccountListing }
+interface LineProps {
+  transaction: Transaction
+  account: AccountListing
+}
 
 /** The amount, large, then where it went and when. */
 function Summary({ transaction, account }: LineProps) {
@@ -57,7 +60,11 @@ function Summary({ transaction, account }: LineProps) {
   )
 }
 
-function PaymentInDetails({ transaction, account, inbound }: LineProps & { inbound: InboundDetails }) {
+interface PaymentInDetailsProps extends LineProps {
+  inbound: InboundDetails
+}
+
+function PaymentInDetails({ transaction, account, inbound }: PaymentInDetailsProps) {
   return (
     <>
       <Section title="From">
@@ -88,7 +95,7 @@ function LineDetails({ transaction, account }: LineProps) {
   )
 }
 
-type TransactionSheetProps = {
+interface TransactionSheetProps {
   /** The line the address names; none when it names none, or one that isn't in the ledger. */
   transaction: Transaction | undefined
   accounts: AccountListing[]

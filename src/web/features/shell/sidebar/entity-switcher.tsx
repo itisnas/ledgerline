@@ -7,7 +7,10 @@ import { useStartApplication } from '@/web/features/onboarding'
 import { useToggle } from '@/web/lib/use-toggle'
 import { SwitcherEntities } from './switcher-list'
 
-type SearchBoxProps = { value: string; onChange: (value: string) => void }
+interface SearchBoxProps {
+  value: string
+  onChange: (value: string) => void
+}
 
 function SearchBox({ value, onChange }: SearchBoxProps) {
   return (
@@ -42,7 +45,7 @@ function NewEntity({ onStarted }: { onStarted: () => void }) {
   )
 }
 
-type SwitcherProps = {
+interface SwitcherProps {
   /** The trigger: a PopoverTrigger, perhaps inside a tooltip. */
   children: ReactNode
   side: 'bottom' | 'inline-end'

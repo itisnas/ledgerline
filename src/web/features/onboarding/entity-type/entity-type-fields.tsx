@@ -20,7 +20,13 @@ function clientMoneyOf(holds: boolean | undefined): ClientMoney | undefined {
   return holds ? 'yes' : 'no'
 }
 
-export function FollowUpCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+interface FollowUpCardProps {
+  title: string
+  intro: string
+  children: ReactNode
+}
+
+export function FollowUpCard({ title, intro, children }: FollowUpCardProps) {
   const titleId = useId()
 
   return (

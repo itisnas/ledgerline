@@ -17,7 +17,7 @@ export function NamedCurrency({ currency }: { currency: Currency }) {
   )
 }
 
-type MoneyProps = {
+interface MoneyProps {
   /** Integer, minor units. Negative = debit. */
   amount: number
   currency: Currency

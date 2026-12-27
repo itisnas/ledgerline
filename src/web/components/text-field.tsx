@@ -3,7 +3,11 @@ import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { Input } from '@/web/components/input'
 
-type TextFieldProps = ComponentProps<typeof Input> & { label: string; help?: string; error?: string }
+interface TextFieldProps extends ComponentProps<typeof Input> {
+  label: string
+  help?: string
+  error?: string
+}
 
 export function TextField({ label, help, error, ...input }: TextFieldProps) {
   const id = useId()

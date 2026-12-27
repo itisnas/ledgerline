@@ -46,7 +46,7 @@ function Progress({ entity }: { entity: Entity }) {
   )
 }
 
-type EntityRowProps = {
+interface EntityRowProps {
   entity: Entity
   name: ReactNode
   /** False when a filter leaves it out: the row collapses but still sizes the columns. */
@@ -90,7 +90,13 @@ function NameLink({ entity }: { entity: Entity }) {
   )
 }
 
-function ExpandToggle({ name, expanded, onToggle }: { name: string; expanded: boolean; onToggle: () => void }) {
+interface ExpandToggleProps {
+  name: string
+  expanded: boolean
+  onToggle: () => void
+}
+
+function ExpandToggle({ name, expanded, onToggle }: ExpandToggleProps) {
   return (
     <button
       type="button"
@@ -107,7 +113,7 @@ function ExpandToggle({ name, expanded, onToggle }: { name: string; expanded: bo
   )
 }
 
-type ParentNameProps = {
+interface ParentNameProps {
   entity: Entity
   /** How many child accounts sit under it; 0 for most. */
   childCount: number
@@ -184,7 +190,7 @@ function RequestRow({ request, shown }: { request: SubAccountRequest; shown: boo
   )
 }
 
-type ParentRowsProps = {
+interface ParentRowsProps {
   entity: Entity
   childAccounts: Entity[]
   requests: SubAccountRequest[]
@@ -227,7 +233,7 @@ function ParentRows({ entity, childAccounts, requests, isShown, requestsShown }:
   )
 }
 
-type EntitiesTableProps = {
+interface EntitiesTableProps {
   /** The id of the heading that names the table. */
   labelledBy: string
   filter?: EntityFilter

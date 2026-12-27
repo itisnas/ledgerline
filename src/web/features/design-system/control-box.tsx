@@ -6,8 +6,14 @@ import { CARD } from './shared'
 
 export const BOX = `${CARD} flex flex-col gap-3 p-4`
 
+interface BoxProps {
+  title: string
+  titleId?: string
+  children: ReactNode
+}
+
 /** One control's box, under its name. */
-export function Box({ title, titleId, children }: { title: string; titleId?: string; children: ReactNode }) {
+export function Box({ title, titleId, children }: BoxProps) {
   return (
     <div className={BOX}>
       <span id={titleId} className="text-table font-medium">

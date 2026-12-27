@@ -11,13 +11,13 @@ import { AuthLayout } from './auth-layout'
 /** Back from "Try another", the form is shown again: focus goes to the email, where the change is made. */
 type Step = 'form' | 'sent' | 'another-email'
 
-type ResetFormProps = {
+interface ResetFormProps {
   email: string
   focusEmail: boolean
   onSent: (email: string) => void
 }
 
-type LinkSentProps = {
+interface LinkSentProps {
   email: string
   onTryAnother: () => void
 }

@@ -90,7 +90,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
   return undefined
 }
 
-type EvidenceSheetProps = OpenSheetProps & {
+interface EvidenceSheetProps extends OpenSheetProps {
   file: CaseFile
   section: SectionName
   /** Unclaimed, or someone else's: nothing can be flagged from the sheet. */

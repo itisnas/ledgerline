@@ -13,7 +13,7 @@ import type { LedgerSearch } from './ledger-search'
 import { SampleLedger } from './sample-ledger'
 import { TransactionSheet } from './transaction-sheet'
 
-type TransactionsPageProps = {
+interface TransactionsPageProps {
   entityId: string
   search: LedgerSearch
   /** What changes in the search; the rest of it stays. */

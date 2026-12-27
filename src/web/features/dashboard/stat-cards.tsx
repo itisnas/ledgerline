@@ -51,12 +51,18 @@ const CARDS: CardSpec[] = [
 ]
 
 /** The dashboard's filter, and how a card changes it: none shows every entity. */
-export type FilterProps = {
+export interface FilterProps {
   filter?: EntityFilter
   onFilter: (filter?: EntityFilter) => void
 }
 
-function StatCard({ card, pressed, onToggle }: { card: CardSpec; pressed: boolean; onToggle: () => void }) {
+interface StatCardProps {
+  card: CardSpec
+  pressed: boolean
+  onToggle: () => void
+}
+
+function StatCard({ card, pressed, onToggle }: StatCardProps) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const counted = entities.filter((entity) => matches(entity, card.filter))
 

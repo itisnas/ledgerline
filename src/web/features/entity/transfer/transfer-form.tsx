@@ -11,7 +11,7 @@ import { balanceIn, byId, moneyText, readDraft, useFamily } from './transfer-dra
 import { AmountField, CurrencyField, FromField, ToField } from './transfer-fields'
 import { useTransfers } from './transfers'
 
-type TransferFormProps = {
+interface TransferFormProps {
   entityId: string
   /** The account the dialog was opened on, if it was. */
   accountId?: string

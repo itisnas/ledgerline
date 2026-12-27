@@ -14,7 +14,7 @@ import { formatAmount } from '@/web/lib/money'
 import { cn, times } from '@/web/lib/utils'
 import { bandOf } from './account-bands'
 
-type DetailProps = {
+interface DetailProps {
   label: string
   /** What the copy button says it copies, e.g. "Vendors account number". */
   copies: string
@@ -31,7 +31,7 @@ function Detail({ label, copies, value, shown }: DetailProps) {
   )
 }
 
-type CardFrameProps = {
+interface CardFrameProps {
   /** The account's id, which its heading's is made from. */
   accountId: string
   index: number
@@ -72,7 +72,11 @@ function CardFrame({ accountId, index, name, aside, balances, display, muted, ch
   )
 }
 
-type AccountCardContentProps = { account: Account; index: number; display: Currency }
+interface AccountCardContentProps {
+  account: Account
+  index: number
+  display: Currency
+}
 
 /** An account as its card draws it, with nothing fetched; `index` is its place in the list, which gives its colour. */
 export function AccountCardContent({ account, index, display }: AccountCardContentProps) {
@@ -105,7 +109,11 @@ export function AccountCardContent({ account, index, display }: AccountCardConte
   )
 }
 
-type SampleAccountCardProps = { account: SampleAccount; index: number; display: Currency }
+interface SampleAccountCardProps {
+  account: SampleAccount
+  index: number
+  display: Currency
+}
 
 /** A preview's account: no page to open and no bank details, real or fake (canvas EntityMu). */
 export function SampleAccountCard({ account, index, display }: SampleAccountCardProps) {
@@ -128,7 +136,11 @@ export function SampleAccountCard({ account, index, display }: SampleAccountCard
   )
 }
 
-type CardProps = { index: number; entityId: string; display: Currency }
+interface CardProps {
+  index: number
+  entityId: string
+  display: Currency
+}
 
 /** One of the entity's accounts, by its place in the list, so its frame can stand before the accounts arrive. */
 export function AccountCard({ index, entityId, display }: CardProps) {

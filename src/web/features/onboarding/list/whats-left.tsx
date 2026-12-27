@@ -9,7 +9,12 @@ import { SECTIONS } from '../section-list'
 import type { CardProps } from './card-columns'
 import { Column, Row } from './card-columns'
 
-type SectionLinkProps = { application: Application; section: SectionName; label: string; ariaLabel?: string }
+interface SectionLinkProps {
+  application: Application
+  section: SectionName
+  label: string
+  ariaLabel?: string
+}
 
 function SectionLink({ application, section, label, ariaLabel }: SectionLinkProps) {
   return (
