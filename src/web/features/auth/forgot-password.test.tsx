@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { endpoints } from '@/contract'
@@ -12,16 +11,24 @@ import { ForgotPasswordPage } from './forgot-password'
 
 const server = startMockServer()
 
-const emailField = () => screen.getByLabelText('Work email')
-const sendLink = () => userEvent.click(screen.getByRole('button', { name: 'Send reset link' }))
-const loaded = () => screen.findByRole('heading', { name: 'Reset your password' })
-const linkSent = () => screen.findByRole('heading', { name: 'Check your email' })
+/** The page, with the email typed on sign-in. */
+async function setup(email = 'andrew@acmecorp.co.uk') {
+  const { user, container } = renderApp(<ForgotPasswordPage email={email} />)
+
+  const form = () => screen.findByRole('heading', { name: 'Reset your password' })
+  const emailField = () => screen.getByLabelText('Work email')
+  const sendLink = () => user.click(screen.getByRole('button', { name: 'Send reset link' }))
+  const linkSent = () => screen.findByRole('heading', { name: 'Check your email' })
+
+  await form()
+
+  return { user, container, form, emailField, sendLink, linkSent }
+}
 
 describe('Forgot password', () => {
   it('has no accessibility violations on the form', async () => {
     // Act
-    const { container } = renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -29,8 +36,7 @@ describe('Forgot password', () => {
 
   it('has no accessibility violations once the link is sent', async () => {
     // Arrange
-    const { container } = renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { container, sendLink, linkSent } = await setup()
 
     // Act
     await sendLink()
@@ -42,8 +48,7 @@ describe('Forgot password', () => {
 
   it('starts with the email typed on sign-in', async () => {
     // Act
-    renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { emailField } = await setup()
 
     // Assert
     expect(emailField()).toHaveProperty('value', 'andrew@acmecorp.co.uk')
@@ -51,9 +56,8 @@ describe('Forgot password', () => {
 
   it('confirms without saying whether the email has an account', async () => {
     // Arrange
-    renderApp(<ForgotPasswordPage email="" />)
-    await loaded()
-    await userEvent.type(emailField(), 'nobody@example.com')
+    const { user, emailField, sendLink, linkSent } = await setup('')
+    await user.type(emailField(), 'nobody@example.com')
 
     // Act
     await sendLink()
@@ -67,29 +71,27 @@ describe('Forgot password', () => {
 
   it('“Try another” goes back to the form with the email kept', async () => {
     // Arrange
-    renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { user, form, emailField, sendLink, linkSent } = await setup()
     await sendLink()
     await linkSent()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Try another' }))
+    await user.click(screen.getByRole('button', { name: 'Try another' }))
 
     // Assert
-    await loaded()
+    await form()
     expect(emailField()).toHaveProperty('value', 'andrew@acmecorp.co.uk')
     expect(emailField()).toBe(document.activeElement)
   })
 
   it('goes back to sign in once the link is sent', async () => {
     // Arrange
-    renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { user, sendLink, linkSent } = await setup()
     await sendLink()
     await linkSent()
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Back to sign in' }))
+    await user.click(screen.getByRole('link', { name: 'Back to sign in' }))
 
     // Assert
     expect(await screen.findByText('Sign-in page')).toBeDefined()
@@ -98,8 +100,7 @@ describe('Forgot password', () => {
   it('while sending, the button says so and can’t be pressed twice', async () => {
     // Arrange: the request never answers.
     server.use(http.post(api(endpoints.sendResetLink.path), () => delay('infinite')))
-    renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { sendLink } = await setup()
 
     // Act
     await sendLink()
@@ -112,8 +113,7 @@ describe('Forgot password', () => {
   it('an outage asks to try again', async () => {
     // Arrange
     server.use(http.post(api(endpoints.sendResetLink.path), () => unavailable('Service unavailable')))
-    renderApp(<ForgotPasswordPage email="andrew@acmecorp.co.uk" />)
-    await loaded()
+    const { sendLink } = await setup()
 
     // Act
     await sendLink()

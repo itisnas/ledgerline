@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -213,9 +212,9 @@ describe('Recent activity on the dashboard', () => {
 
   it('coming back to the dashboard shows what was just submitted, without a refresh', async () => {
     // Arrange
-    startApp('/')
+    const { user } = startApp('/')
     expect(await newestLine()).toContain('Payment PAY-10477 failed')
-    await userEvent.click(screen.getByRole('link', { name: 'Applications' }))
+    await user.click(screen.getByRole('link', { name: 'Applications' }))
     await screen.findByRole('heading', { level: 1, name: 'Applications' })
     const leftAt = Date.now()
     await submitMu()
@@ -223,7 +222,7 @@ describe('Recent activity on the dashboard', () => {
     vi.setSystemTime(leftAt + 10_000)
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Dashboard' }))
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }))
 
     // Assert
     expect(await screen.findByText('Mu Trading was submitted to compliance')).toBeDefined()

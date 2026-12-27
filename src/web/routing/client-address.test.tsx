@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { VENDORS } from '@/server/seeds/account-ids'
@@ -21,11 +20,11 @@ describe('as a client', () => {
     ['takes its filter out of the address once pressed again', '/?filter=live', '/'],
   ])('a stat card %s', async (_, before, after) => {
     // Arrange
-    const { address } = startApp(before)
+    const { user, address } = startApp(before)
     await screen.findByRole('table', { name: 'Your entities' })
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: /^Live entities/ }))
+    await user.click(screen.getByRole('button', { name: /^Live entities/ }))
 
     // Assert
     expect(address()).toBe(after)
@@ -76,11 +75,11 @@ describe('as a client', () => {
 
   it('typing in Accounts puts the search in the address', async () => {
     // Arrange
-    const { address } = startApp(`/entities/${ACME}/accounts`)
+    const { user, address } = startApp(`/entities/${ACME}/accounts`)
     const search = await screen.findByRole('searchbox', { name: 'Search accounts or IBANs' })
 
     // Act
-    await userEvent.type(search, 'client')
+    await user.type(search, 'client')
 
     // Assert
     expect(address()).toBe(`/entities/${ACME}/accounts?q=client`)
@@ -88,11 +87,11 @@ describe('as a client', () => {
 
   it('clearing the Accounts search takes it out of the address', async () => {
     // Arrange
-    const { address } = startApp(`/entities/${ACME}/accounts?q=client`)
+    const { user, address } = startApp(`/entities/${ACME}/accounts?q=client`)
     const search = await screen.findByRole('searchbox', { name: 'Search accounts or IBANs' })
 
     // Act
-    await userEvent.clear(search)
+    await user.clear(search)
 
     // Assert
     expect(address()).toBe(`/entities/${ACME}/accounts`)
@@ -100,11 +99,11 @@ describe('as a client', () => {
 
   it('a letter added inside the Accounts search leaves the caret after it', async () => {
     // Arrange
-    startApp(`/entities/${ACME}/accounts?q=contrators`)
+    const { user } = startApp(`/entities/${ACME}/accounts?q=contrators`)
     const search = await screen.findByRole<HTMLInputElement>('searchbox', { name: 'Search accounts or IBANs' })
 
     // Act
-    await userEvent.type(search, 'c', { initialSelectionStart: 6, initialSelectionEnd: 6 })
+    await user.type(search, 'c', { initialSelectionStart: 6, initialSelectionEnd: 6 })
 
     // Assert
     expect(search.value).toBe('contractors')
@@ -113,11 +112,11 @@ describe('as a client', () => {
 
   it('opening Accounts again from the sidebar clears the search', async () => {
     // Arrange
-    startApp(`/entities/${ACME}/accounts?q=contr`)
+    const { user } = startApp(`/entities/${ACME}/accounts?q=contr`)
     await screen.findByRole('article', { name: 'Contractors' })
 
     // Act
-    await userEvent.click((await mainNav()).getByRole('link', { name: 'Accounts' }))
+    await user.click((await mainNav()).getByRole('link', { name: 'Accounts' }))
 
     // Assert
     expect(await screen.findByRole('article', { name: 'Vendors' })).toBeTruthy()
@@ -126,10 +125,10 @@ describe('as a client', () => {
 
   it('choosing a details tab puts it in the address', async () => {
     // Arrange
-    const { address } = startApp(`/entities/${ACME}/accounts/${VENDORS}`)
+    const { user, address } = startApp(`/entities/${ACME}/accounts/${VENDORS}`)
 
     // Act
-    await userEvent.click(await screen.findByRole('tab', { name: 'Local (UK)' }))
+    await user.click(await screen.findByRole('tab', { name: 'Local (UK)' }))
 
     // Assert
     expect(await screen.findByRole('tab', { name: 'Local (UK)', selected: true })).toBeTruthy()

@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -29,8 +28,7 @@ async function approveKappa(later: number) {
 const IBAN_ROW = (name: string) => new RegExp(`^${name}GB\\d{2} LDGR 4012 3456 \\d{4} \\d{2}.*0\\.00 GBP$`)
 
 function setup() {
-  const user = userEvent.setup()
-  startApp(`/onboarding/${KAPPA}/live`)
+  const { user } = startApp(`/onboarding/${KAPPA}/live`)
 
   const heading = () => screen.findByRole('heading', { level: 1, name: 'Kappa Logistics is live' })
 

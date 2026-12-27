@@ -22,7 +22,7 @@ Mandatory for any behaviour change.
 - A component test file has one `setup()` that renders and returns what its tests act with: the `user` (from
   `renderApp`), the queries and the page's actions (`approve`, `openReject`). Each test destructures what it uses. What must run before the
   render (a held answer, seeded data) and wrapper components stay outside it. Files about one page share its base
-  (`src/test/setup-case.tsx`).
+  (`src/test/setup-case.tsx`). For tests of the whole app, `startApp` is the `setup()`: a file writes its own only to add to it.
 - Read a table's rows by column heading (`tableRows`, `src/test/table-rows.ts`): `row.Status`, never `cells[6]`.
 - A test that sends something waits for the answer before it ends. A late one is refused, and its message shows in the next test.
 - Every test stands alone: unit tests run in a random order. Shared cleanup goes in `src/test/setup.ts`, not in each file.

@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { verifyCode } from '@/web/api/auth'
@@ -14,14 +13,22 @@ const server = startMockServer()
 
 /** Who the sign-in was for: finish it with any code and see who is signed in. */
 const signedInAs = async () => (await verifyCode('123456')).name
-const email = () => screen.getByLabelText('Email')
-const password = () => screen.getByLabelText('Password')
+
+async function setup() {
+  const { user, container } = renderApp(<SignInPage />)
+  await screen.findByRole('heading', { name: 'Sign in' })
+
+  const email = () => screen.getByLabelText('Email')
+  const password = () => screen.getByLabelText('Password')
+  const signIn = () => user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+  return { user, container, email, password, signIn }
+}
 
 describe('Sign in', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<SignInPage />)
-    await screen.findByRole('heading', { name: 'Sign in' })
+    const { container } = await setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -30,27 +37,27 @@ describe('Sign in', () => {
   // Every piece of text sits in a landmark, so a screen reader moving by landmark misses none of it.
   it('shows the brand panel as the page’s banner', async () => {
     // Act
-    renderApp(<SignInPage />)
+    await setup()
 
     // Assert
-    expect((await screen.findByRole('banner')).textContent).toContain('Every line accounted for.')
+    expect(screen.getByRole('banner').textContent).toContain('Every line accounted for.')
   })
 
   it('is filled in with Andrew’s demo credentials', async () => {
     // Act
-    renderApp(<SignInPage />)
+    const { email, password } = await setup()
 
     // Assert
-    expect(await screen.findByLabelText('Email')).toHaveProperty('value', 'andrew@acmecorp.co.uk')
+    expect(email()).toHaveProperty('value', 'andrew@acmecorp.co.uk')
     expect(password()).toHaveProperty('value', 'demo1234')
   })
 
   it('Sign in asks for the code', async () => {
     // Arrange
-    renderApp(<SignInPage />)
+    const { signIn } = await setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
+    await signIn()
 
     // Assert
     expect(await screen.findByText('Two-step verification page')).toBeDefined()
@@ -58,13 +65,13 @@ describe('Sign in', () => {
 
   it('an email and password left out say what each needs, and nothing is sent', async () => {
     // Arrange
-    renderApp(<SignInPage />)
-    await userEvent.clear(await screen.findByLabelText('Email'))
-    await userEvent.type(email(), 'andrew')
-    await userEvent.clear(password())
+    const { user, email, password, signIn } = await setup()
+    await user.clear(email())
+    await user.type(email(), 'andrew')
+    await user.clear(password())
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await signIn()
 
     // Assert
     expect(await screen.findByText('Enter an email address')).toBeDefined()
@@ -75,13 +82,13 @@ describe('Sign in', () => {
 
   it('a fixed field stops saying what was wrong as soon as it is fixed', async () => {
     // Arrange
-    renderApp(<SignInPage />)
-    await userEvent.clear(await screen.findByLabelText('Password'))
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    const { user, password, signIn } = await setup()
+    await user.clear(password())
+    await signIn()
     await screen.findByText('Enter your password')
 
     // Act
-    await userEvent.type(password(), 'x')
+    await user.type(password(), 'x')
 
     // Assert
     expect(screen.queryByText('Enter your password')).toBeNull()
@@ -89,12 +96,12 @@ describe('Sign in', () => {
 
   it('a wrong password shows why, and keeps what was typed', async () => {
     // Arrange
-    renderApp(<SignInPage />)
-    await userEvent.clear(await screen.findByLabelText('Password'))
-    await userEvent.type(password(), 'wrong')
+    const { user, email, password, signIn } = await setup()
+    await user.clear(password())
+    await user.type(password(), 'wrong')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await signIn()
 
     // Assert
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('That email and password don’t match.'))
@@ -106,10 +113,10 @@ describe('Sign in', () => {
   it('while signing in, the button says so and can’t be pressed twice', async () => {
     // Arrange: the sign-in request never answers.
     server.use(http.post(api('/auth/sign-in'), () => delay('infinite')))
-    renderApp(<SignInPage />)
+    const { signIn } = await setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
+    await signIn()
 
     // Assert
     const button = await screen.findByRole('button', { name: 'Signing in…' })
@@ -119,10 +126,10 @@ describe('Sign in', () => {
   it('if the backend is down, it says to try again and keeps the form usable', async () => {
     // Arrange
     server.use(http.post(api('/auth/sign-in'), () => unavailable('Service unavailable')))
-    renderApp(<SignInPage />)
+    const { signIn } = await setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
+    await signIn()
 
     // Assert
     expect((await screen.findByRole('alert')).textContent).toBe('We couldn’t sign you in. Try again.')
@@ -131,10 +138,10 @@ describe('Sign in', () => {
 
   it('“Sign in as Nadia (compliance)” signs in as Nadia', async () => {
     // Arrange
-    renderApp(<SignInPage />)
+    const { user } = await setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign in as Nadia (compliance)' }))
+    await user.click(screen.getByRole('button', { name: 'Sign in as Nadia (compliance)' }))
 
     // Assert
     expect(await screen.findByText('Two-step verification page')).toBeDefined()
@@ -143,11 +150,11 @@ describe('Sign in', () => {
 
   it('“Sign in as Andrew (client)” signs in as Andrew, whatever is typed', async () => {
     // Arrange
-    renderApp(<SignInPage />)
-    await userEvent.clear(await screen.findByLabelText('Email'))
+    const { user, email } = await setup()
+    await user.clear(email())
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in as Andrew (client)' }))
+    await user.click(screen.getByRole('button', { name: 'Sign in as Andrew (client)' }))
 
     // Assert
     expect(await screen.findByText('Two-step verification page')).toBeDefined()

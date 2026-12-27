@@ -1,5 +1,4 @@
 import { cleanup, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -20,7 +19,6 @@ const neverListening = () => new Promise<void>(() => {})
 
 describe('the first moments after a refresh, before the mock backend answers', () => {
   it('draws the shell with everything that needs no data: the entity’s nav, the bell without a count, the theme toggle', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/entities/${ACME}/payments`, neverListening())
 
@@ -36,7 +34,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on a section page, draws its title and save bar too, with nothing to save yet', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/onboarding/${MU}/company-details`, neverListening())
 
@@ -51,7 +48,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on Verify your identity, which names the applicant, holds the place of its intro and end column', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/onboarding/${MU}/verify-identity`, neverListening())
 
@@ -62,7 +58,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on an application’s overview, keeps a heading while the application loads', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/onboarding/${MU}`, neverListening())
 
@@ -72,7 +67,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on a case in the review workspace, holds the place of the case column, the fields and the decision bar', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/compliance/applications/${KAPPA}`, neverListening())
 
@@ -82,7 +76,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on a section page, draws what it says around the form, which needs no answers', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/onboarding/${MU}/company-details`, neverListening())
 
@@ -92,7 +85,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on Applications, draws its title, New entity and the In progress heading', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp('/applications', neverListening())
 
@@ -104,7 +96,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on the live page, holds the place of the accounts that are opening', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp(`/onboarding/${KAPPA}/live`, neverListening())
 
@@ -113,7 +104,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on two-step verification, draws the page with nothing to type into until the code is sent', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp('/mfa', neverListening())
 
@@ -125,7 +115,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on verify email, draws the page with nothing to type or resend until the code is sent', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp('/verify-email', neverListening())
 
@@ -138,7 +127,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('on an address that leads nowhere, draws the shell while it checks the session', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp('/nope', neverListening())
 
@@ -177,7 +165,6 @@ describe('the first moments after a refresh, before the mock backend answers', (
   })
 
   it('draws no shell on a page you open signed out', async () => {
-    // Arrange: none, the app starts from nothing
     // Act
     startApp('/sign-in', neverListening())
 
@@ -204,7 +191,7 @@ describe('moving between pages, once the app has loaded', () => {
   it('keeps the real shell while the next page loads, and draws that page’s loading view in it', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    startApp('/applications')
+    const { user } = startApp('/applications')
     const kappa = await screen.findByRole('article', { name: /Kappa Logistics/ })
     // The mock answers at once in tests, so the overview would race its own loading view: hold it until it's seen.
     let release = () => {}
@@ -212,7 +199,7 @@ describe('moving between pages, once the app has loaded', () => {
     server.use(http.get(api('/applications/:id'), () => seen))
 
     // Act
-    await userEvent.click(within(kappa).getByRole('link', { name: 'Open overview' }))
+    await user.click(within(kappa).getByRole('link', { name: 'Open overview' }))
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Loading application', busy: true })).toBeDefined()
@@ -226,11 +213,11 @@ describe('signing out', () => {
   it('from the account menu, ends the session and opens the sign-in page with no shell', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    startApp('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
+    const { user } = startApp('/')
+    await user.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
 
     // Assert
     expect(await screen.findByRole('heading', { name: /sign in/i })).toBeDefined()

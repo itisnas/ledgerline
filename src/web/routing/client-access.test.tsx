@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, type Service } from '@/contract'
 import { VENDORS } from '@/server/seeds/account-ids'
@@ -86,8 +85,6 @@ describe('as a client', () => {
     [`/entities/${ACME}/users`, 'User admin'],
     [`/entities/${ACME}/payees`, 'Payees'],
   ])('%s opens inside the shell, titled %s', async (path, title) => {
-    // Arrange: nothing, the address alone
-
     // Act
     startApp(path)
 
@@ -99,8 +96,6 @@ describe('as a client', () => {
   it.each(['/compliance', `/compliance/applications/${KAPPA}`, '/compliance/audit'])(
     'gets no access to the console’s %s',
     async (path) => {
-      // Arrange: nothing, the address alone
-
       // Act
       startApp(path)
 
@@ -114,8 +109,6 @@ describe('as a client', () => {
   it.each(['/nope', '/entities/unknown-entity/payments', `/entities/${NU}`, `/entities/${ACME}/accounts/acc-nope`])(
     'finds nothing at %s, inside the shell (a rejected application has no banking pages)',
     async (path) => {
-      // Arrange: nothing, the address alone
-
       // Act
       startApp(path)
 
@@ -131,11 +124,11 @@ describe('as a client', () => {
     ['/nowhere', 'We can’t find that page'],
   ])('%s offers the way back to the dashboard', async (path, heading) => {
     // Arrange
-    startApp(path)
+    const { user } = startApp(path)
     await screen.findByRole('heading', { level: 1, name: heading })
 
     // Act
-    await userEvent.click(screen.getByRole('link', { name: 'Back to dashboard' }))
+    await user.click(screen.getByRole('link', { name: 'Back to dashboard' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Andrew.' })).toBeTruthy()

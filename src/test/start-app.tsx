@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
@@ -24,7 +25,10 @@ const createAppRouter = (path: string) => {
 const { router: pages } = createAppRouter('/')
 await Promise.all(Object.values(pages.routesById).map((route) => pages.loadRouteChunk(route)))
 
-/** The whole app as main.tsx starts it, on `path`, in StrictMode, once `backend` is listening. Returns its address and its Back button. */
+/**
+ * The whole app as main.tsx starts it, on `path`, in StrictMode, once `backend` is listening. Returns the `user` who
+ * acts on it, with its address and its Back button.
+ */
 export function startApp(path: string, backend = Promise.resolve()) {
   waitForBackend(backend)
 
@@ -38,5 +42,9 @@ export function startApp(path: string, backend = Promise.resolve()) {
     </StrictMode>,
   )
 
-  return { address: () => router.state.location.href, goBack: () => router.history.back() }
+  return {
+    user: userEvent.setup(),
+    address: () => router.state.location.href,
+    goBack: () => router.history.back(),
+  }
 }

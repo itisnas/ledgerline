@@ -1,7 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 import { describe, expect, it } from 'vitest'
 import { expectNoAxeViolations } from '@/test/a11y'
+import { tableRows } from '@/test/table-rows'
 import { DataTable, type DataColumn, type DataTableSort } from './data-table'
 
 type Payment = { payee: string; amount: number }
@@ -27,31 +29,29 @@ const COLUMNS: DataColumn<Payment>[] = [
 ]
 
 const BY_PAYEE: DataTableSort = { column: 'payee', descending: false }
+const BY_AMOUNT: DataTableSort = { column: 'amount', descending: true }
 
-function renderTable(initialSort = BY_PAYEE) {
-  return render(
-    <DataTable label="Payments" rows={PAYMENTS} columns={COLUMNS} initialSort={initialSort} minWidth={600} />,
+function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
+  const user = userEvent.setup()
+  const { container } = render(
+    <DataTable label="Payments" rows={PAYMENTS} columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} {...props} />,
   )
+
+  const payees = () => tableRows(screen.getByRole('table', { name: 'Payments' })).map((row) => row.Payee)
+  const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
+  const pressHeader = (name: string) => user.click(screen.getByRole('button', { name }))
+
+  return { user, container, payees, ariaSort, pressHeader }
 }
-
-function payees() {
-  const rows = within(screen.getByRole('table', { name: 'Payments' }))
-    .getAllByRole('row')
-    .slice(1)
-
-  return rows.map((row) => within(row).getAllByRole('cell')[0].textContent)
-}
-
-const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
 
 describe('DataTable', () => {
   // A table wider than its card scrolls sideways; a keyboard can scroll only what it can focus.
   it('scrolls by keyboard: its scroll area is the first stop, a region of its own', async () => {
     // Arrange
-    renderTable()
+    const { user } = setup()
 
     // Act
-    await userEvent.tab()
+    await user.tab()
 
     // Assert
     const area = screen.getByRole('region', { name: 'Payments table' })
@@ -60,9 +60,8 @@ describe('DataTable', () => {
   })
 
   it('shows every row through its columns, sorted as asked', () => {
-    // Arrange
     // Act
-    renderTable({ column: 'amount', descending: true })
+    const { payees, ariaSort } = setup({ initialSort: BY_AMOUNT })
 
     // Assert
     expect(payees()).toEqual(['Acorn Ltd', 'bramble foods', 'Cobalt Co'])
@@ -74,9 +73,8 @@ describe('DataTable', () => {
   })
 
   it('sorts text without regard to case', () => {
-    // Arrange
     // Act
-    renderTable()
+    const { payees, ariaSort } = setup()
 
     // Assert
     expect(payees()).toEqual(['Acorn Ltd', 'bramble foods', 'Cobalt Co'])
@@ -85,10 +83,10 @@ describe('DataTable', () => {
 
   it('sorts by a column low to high when its header is pressed', async () => {
     // Arrange
-    renderTable({ column: 'amount', descending: true })
+    const { payees, ariaSort, pressHeader } = setup({ initialSort: BY_AMOUNT })
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Payee' }))
+    await pressHeader('Payee')
 
     // Assert
     expect(payees()).toEqual(['Acorn Ltd', 'bramble foods', 'Cobalt Co'])
@@ -98,10 +96,10 @@ describe('DataTable', () => {
 
   it('turns a sorted column high to low on the next press', async () => {
     // Arrange
-    renderTable()
+    const { payees, ariaSort, pressHeader } = setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Payee' }))
+    await pressHeader('Payee')
 
     // Assert
     expect(payees()).toEqual(['Cobalt Co', 'bramble foods', 'Acorn Ltd'])
@@ -110,10 +108,10 @@ describe('DataTable', () => {
 
   it('sorts a descending-first column high to low on its first press', async () => {
     // Arrange
-    renderTable()
+    const { payees, ariaSort, pressHeader } = setup()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Amount' }))
+    await pressHeader('Amount')
 
     // Assert
     expect(payees()).toEqual(['Acorn Ltd', 'bramble foods', 'Cobalt Co'])
@@ -121,9 +119,8 @@ describe('DataTable', () => {
   })
 
   it('gives a column without a sort value no sort button, and a hidden header its name', () => {
-    // Arrange
     // Act
-    renderTable()
+    setup()
 
     // Assert
     expect(screen.getByRole('columnheader', { name: 'Note' })).toBeTruthy()
@@ -132,9 +129,8 @@ describe('DataTable', () => {
   })
 
   it('shows only its headers when there are no rows', () => {
-    // Arrange
     // Act
-    render(<DataTable label="Payments" rows={[]} columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} />)
+    setup({ rows: [] })
 
     // Assert
     expect(screen.getAllByRole('columnheader')).toHaveLength(4)
@@ -142,9 +138,8 @@ describe('DataTable', () => {
   })
 
   it('has no accessibility violations', async () => {
-    // Arrange
     // Act
-    const { container } = renderTable()
+    const { container } = setup()
 
     // Assert
     await expectNoAxeViolations(container)
@@ -152,16 +147,7 @@ describe('DataTable', () => {
 
   it('shows only the page asked for, of the rows in sort order', () => {
     // Act
-    render(
-      <DataTable
-        label="Payments"
-        rows={PAYMENTS}
-        columns={COLUMNS}
-        initialSort={{ column: 'amount', descending: true }}
-        minWidth={600}
-        page={{ index: 1, size: 2 }}
-      />,
-    )
+    const { payees } = setup({ initialSort: BY_AMOUNT, page: { index: 1, size: 2 } })
 
     // Assert
     expect(payees()).toEqual(['Cobalt Co'])

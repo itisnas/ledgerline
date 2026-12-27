@@ -1,9 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
 import { saveHealth } from '@/server/store/demo'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
@@ -22,18 +22,23 @@ afterEach(() => {
 
 const SIDEBAR = { expanded: true, toggle: () => {} }
 
-async function showTopBarSignedIn() {
-  await signInAs(DEMO_EMAIL.andrew)
-  renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
-}
+beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-const openAccountMenu = async () =>
-  userEvent.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
+/** The top bar as Andrew has it, or, given `still`, as it is while his session loads. */
+function setup(still?: { name: string }) {
+  const { user } = renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} still={still} />)
+
+  const openAccountMenu = async () =>
+    user.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
+  const banner = () => screen.getByRole('status', { name: 'Connection' })
+
+  return { user, openAccountMenu, banner }
+}
 
 describe('Top bar while the session loads', () => {
   it('shows Demo and the initial once the name is known, with nothing to open yet', async () => {
     // Act
-    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} still={{ name: 'Andrew Mensah' }} />)
+    setup({ name: 'Andrew Mensah' })
 
     // Assert
     expect(await screen.findByText('Demo')).toBeDefined()
@@ -47,7 +52,7 @@ describe('Account menu', () => {
   // Label in Name (WCAG 2.5.3): the button shows only Andrew's initial, so its name starts with his name.
   it('is named by who is signed in, whose initial it shows', async () => {
     // Act
-    await showTopBarSignedIn()
+    setup()
 
     // Assert
     const button = await screen.findByRole('button', { name: 'Andrew Mensah, account menu' })
@@ -56,7 +61,7 @@ describe('Account menu', () => {
 
   it('is a valid menu: every part is a menu item, a group or a separator', async () => {
     // Arrange
-    await showTopBarSignedIn()
+    const { openAccountMenu } = setup()
 
     // Act
     await openAccountMenu()
@@ -70,12 +75,12 @@ describe('Account menu', () => {
   // Menu radio items, so the menu's own arrow keys reach them; buttons inside a menu can't be reached.
   it('the theme is one of the menu’s own choices, and picking one keeps the menu open', async () => {
     // Arrange
-    await showTopBarSignedIn()
+    const { user, openAccountMenu } = setup()
     await openAccountMenu()
     const dark = await screen.findByRole('menuitemradio', { name: 'Dark' })
 
     // Act
-    await userEvent.click(dark)
+    await user.click(dark)
 
     // Assert
     expect(dark.getAttribute('aria-checked')).toBe('true')
@@ -87,15 +92,12 @@ describe('Account menu', () => {
 describe('Sign out, from the account menu (signing out for real: app-start.test)', () => {
   it('if it fails, it says so and stays where it was', async () => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
-    server.use(
-      http.post(api(endpoints.signOut.path), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })),
-    )
-    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+    server.use(http.post(api(endpoints.signOut.path), () => unavailable('Service unavailable')))
+    const { user, openAccountMenu } = setup()
     await openAccountMenu()
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t sign you out. Try again.')).toBeDefined()
@@ -104,8 +106,6 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
 })
 
 describe('Connection banner, as the presenter breaks the backend from Demo controls', () => {
-  const banner = () => screen.getByRole('status', { name: 'Connection' })
-
   const WARNINGS: [string, DemoHealth][] = [
     [
       'Payments are temporarily unavailable. Everything else is working.',
@@ -116,13 +116,12 @@ describe('Connection banner, as the presenter breaks the backend from Demo contr
 
   it.each(WARNINGS)('warns “%s”', async (message, health) => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
     saveHealth(health)
     // A degraded backend fails 1 request in 10 at random; pin the roll so none do and the bar has what it needs to show.
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
 
     // Act
-    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+    const { banner } = setup()
 
     // Assert
     await waitFor(() => expect(banner().textContent).toBe(message))
@@ -130,11 +129,10 @@ describe('Connection banner, as the presenter breaks the backend from Demo contr
 
   it('says it can’t reach Ledgerline when the health check fails, and counts down to the next try', async () => {
     // Arrange
-    await signInAs(DEMO_EMAIL.andrew)
     server.use(http.get(api(endpoints.health.path), () => HttpResponse.error()))
 
     // Act
-    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+    const { banner } = setup()
 
     // Assert
     await waitFor(() => expect(banner().textContent).toMatch(/^We can’t reach Ledgerline right now\./))
@@ -150,15 +148,14 @@ describe('Connection banner, as the presenter breaks the backend from Demo contr
         return HttpResponse.error()
       }),
     )
-    await signInAs(DEMO_EMAIL.andrew)
-    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
+    const { user } = setup()
     const retry = await within(await screen.findByRole('status', { name: 'Connection' })).findByRole('button', {
       name: 'Retry now',
     })
     const before = checks
 
     // Act
-    await userEvent.click(retry)
+    await user.click(retry)
 
     // Assert
     await waitFor(() => expect(checks).toBeGreaterThan(before))

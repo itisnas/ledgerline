@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -20,13 +19,13 @@ describe('as a client', () => {
 
   it('the sidebar moves between pages and marks where you are', async () => {
     // Arrange
-    startApp(`/entities/${ACME}`)
+    const { user } = startApp(`/entities/${ACME}`)
     // The starting shell's sidebar is replaced once the page loads, so a link taken from it would be gone.
     await screen.findByRole('link', { name: 'Vendors' })
     const nav = await mainNav()
 
     // Act
-    await userEvent.click(nav.getByRole('link', { name: 'Payments' }))
+    await user.click(nav.getByRole('link', { name: 'Payments' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Payments' })).toBeTruthy()
@@ -52,10 +51,10 @@ describe('as a client', () => {
   it('an entity opened from the dashboard draws its loading view while its summary is on the way', async () => {
     // Arrange: the entity list cached by the dashboard, the summary never answered
     server.use(http.get(api(endpoints.entitySummary.path), () => new Promise<never>(() => {})))
-    startApp('/')
+    const { user } = startApp('/')
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Acme Corp' }))
+    await user.click(await screen.findByRole('link', { name: 'Acme Corp' }))
 
     // Assert
     const main = within(await screen.findByRole('main', { name: 'Loading Ledgerline' }))
@@ -65,10 +64,10 @@ describe('as a client', () => {
 
   it('an account opens from its card, under Accounts', async () => {
     // Arrange
-    startApp(`/entities/${ACME}/accounts`)
+    const { user } = startApp(`/entities/${ACME}/accounts`)
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Vendors' }))
+    await user.click(await screen.findByRole('link', { name: 'Vendors' }))
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Vendors' })).toBeTruthy()

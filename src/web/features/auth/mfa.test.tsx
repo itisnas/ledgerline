@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
@@ -20,26 +19,36 @@ beforeEach(async () => {
   await signIn('andrew@acmecorp.co.uk')
 })
 
-const codeField = () => screen.getByRole('textbox', { name: 'Verification code' })
-const findCodeField = () => screen.findByRole('textbox', { name: 'Verification code' })
+async function setup() {
+  const { user, container } = renderApp(<MfaPage />)
+  await screen.findByRole('textbox', { name: 'Verification code' })
+
+  const codeField = () => screen.getByRole('textbox', { name: 'Verification code' })
+  const typeCode = (code: string) => user.type(codeField(), code)
+  const pasteCode = async (code: string) => {
+    await user.click(codeField())
+    await user.paste(code)
+  }
+
+  return { user, container, codeField, typeCode, pasteCode }
+}
 
 describe('Two-step verification', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<MfaPage />)
-    await screen.findByText('We sent a code to •••• ••• 4821')
+    const { container } = await setup()
 
     // Assert
+    expect(screen.getByText('We sent a code to •••• ••• 4821')).toBeDefined()
     await expectNoAxeViolations(container)
   })
 
   it('typing six digits signs Andrew in to the global dashboard', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('123456')
+    await typeCode('123456')
 
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
@@ -48,11 +57,10 @@ describe('Two-step verification', () => {
 
   it('each digit typed shows in the code', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { codeField, typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('12')
+    await typeCode('12')
 
     // Assert
     expect(codeField()).toHaveProperty('value', '12')
@@ -60,11 +68,10 @@ describe('Two-step verification', () => {
 
   it('letters are ignored', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { codeField, typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('a')
+    await typeCode('a')
 
     // Assert
     expect(codeField()).toHaveProperty('value', '')
@@ -72,12 +79,11 @@ describe('Two-step verification', () => {
 
   it('Backspace removes the last digit', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
-    await userEvent.keyboard('12')
+    const { user, codeField, typeCode } = await setup()
+    await typeCode('12')
 
     // Act
-    await userEvent.keyboard('{Backspace}')
+    await user.keyboard('{Backspace}')
 
     // Assert
     expect(codeField()).toHaveProperty('value', '1')
@@ -85,11 +91,10 @@ describe('Two-step verification', () => {
 
   it('pasting the whole code signs in', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { pasteCode } = await setup()
 
     // Act
-    await userEvent.paste('654 321')
+    await pasteCode('654 321')
 
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
@@ -98,11 +103,10 @@ describe('Two-step verification', () => {
   it('Nadia lands in the Compliance console', async () => {
     // Arrange
     await signIn('nadia@ledgerline.io')
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { pasteCode } = await setup()
 
     // Act
-    await userEvent.paste('123456')
+    await pasteCode('123456')
 
     // Assert
     expect(await screen.findByText('Compliance console')).toBeDefined()
@@ -111,11 +115,10 @@ describe('Two-step verification', () => {
   it('while the code is checked, the code field and Verify are disabled', async () => {
     // Arrange: the check never answers.
     server.use(http.post(api('/auth/mfa'), () => delay('infinite')))
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
+    const { codeField, typeCode } = await setup()
 
     // Act
-    await userEvent.keyboard('123456')
+    await typeCode('123456')
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Verifying…' })).toHaveProperty('disabled', true)
@@ -125,13 +128,12 @@ describe('Two-step verification', () => {
   it('if the check fails, the code stays and Verify tries it again', async () => {
     // Arrange
     server.use(http.post(api('/auth/mfa'), () => unavailable('Service unavailable'), { once: true }))
-    renderApp(<MfaPage />)
-    await userEvent.click(await findCodeField())
-    await userEvent.keyboard('123456')
+    const { user, typeCode } = await setup()
+    await typeCode('123456')
     expect((await screen.findByRole('alert')).textContent).toBe('We couldn’t check the code. Try again.')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Verify' }))
+    await user.click(screen.getByRole('button', { name: 'Verify' }))
 
     // Assert
     expect(await screen.findByText('Global dashboard')).toBeDefined()
@@ -139,13 +141,11 @@ describe('Two-step verification', () => {
 
   it('if the sign-in has gone (Reset demo data), it goes back to sign in', async () => {
     // Arrange
-    renderApp(<MfaPage />)
-    await findCodeField()
+    const { pasteCode } = await setup()
     reset()
-    await userEvent.click(codeField())
 
     // Act
-    await userEvent.paste('123456')
+    await pasteCode('123456')
 
     // Assert
     expect(await screen.findByText('Sign-in page')).toBeDefined()

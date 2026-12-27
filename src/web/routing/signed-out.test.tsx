@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { ACME } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
@@ -30,8 +29,6 @@ describe('signed out', () => {
     ['/sign-up', 'Create your account'],
     ['/forgot-password', 'Reset your password'],
   ])('%s opens on its own, without the shell', async (path, title) => {
-    // Arrange: nothing, the address alone
-
     // Act
     startApp(path)
 
@@ -44,10 +41,10 @@ describe('signed out', () => {
 
   it('moving between signed-out pages moves focus to the new page’s content', async () => {
     // Arrange
-    startApp('/sign-in')
+    const { user } = startApp('/sign-in')
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Create an account' }))
+    await user.click(await screen.findByRole('link', { name: 'Create an account' }))
 
     // Assert
     await screen.findByRole('heading', { level: 1, name: 'Create your account' })
