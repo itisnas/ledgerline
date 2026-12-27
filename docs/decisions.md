@@ -1010,6 +1010,8 @@ Decided 26/12/26:
   so moving a column changes no test.
 - **E2E uses every core of CI's machines,** where Playwright's default is half, and CI downloads only the headless
   browser it runs.
+- **An e2e test may take 60s, not 30s.** With every core busy, the longest journeys come close to 30s, and one ran out of
+  time on `main` after #201 with nothing wrong in the app.
 
 ## Preview mode (slice 4.6)
 
