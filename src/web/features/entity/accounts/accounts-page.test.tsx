@@ -14,7 +14,6 @@ import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
-import { Toaster } from '@/web/components/toaster'
 import { AccountsPage } from './accounts-page'
 
 const server = startMockServer()
@@ -33,12 +32,9 @@ function Accounts({ entityId }: { entityId: string }) {
 // As the entity layout draws it: inside the entity's access.
 const renderPage = (entityId = ACME) =>
   renderApp(
-    <>
-      <EntityAccess entityId={entityId}>
-        <Accounts entityId={entityId} />
-      </EntityAccess>
-      <Toaster />
-    </>,
+    <EntityAccess entityId={entityId}>
+      <Accounts entityId={entityId} />
+    </EntityAccess>,
   )
 
 const cardNames = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)

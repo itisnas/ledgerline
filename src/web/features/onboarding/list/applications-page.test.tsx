@@ -9,7 +9,6 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
-import { Toaster } from '@/web/components/toaster'
 import { ApplicationsPage } from './applications-page'
 import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
 
@@ -24,12 +23,7 @@ const closedRow = (name: string) => screen.getByRole('row', { name: new RegExp(`
 
 async function openAsAndrew() {
   await signInAs(DEMO_EMAIL.andrew)
-  const view = renderApp(
-    <>
-      <ApplicationsPage />
-      <Toaster />
-    </>,
-  )
+  const view = renderApp(<ApplicationsPage />)
   await loaded()
 
   return view

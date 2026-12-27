@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { read } from '@/server/store/db'
 import { api } from '@/server/http'
 import type { ShellEntity } from '@/web/features/shell/static-shell'
-import { Toaster } from '@/web/components/toaster'
 import { DEMO_EMAIL } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
@@ -119,12 +118,7 @@ describe('a demo control the backend refuses', () => {
   ])('says $what didn’t change, and keeps the old choice', async ({ control, before, picked }) => {
     // Arrange
     server.use(http.put(api('/__demo/settings'), down), http.put(api('/__demo/health'), down))
-    renderApp(
-      <>
-        {control}
-        <Toaster />
-      </>,
-    )
+    renderApp(control)
     await screen.findByRole('button', { name: before, pressed: true })
 
     // Act
@@ -137,13 +131,7 @@ describe('a demo control the backend refuses', () => {
 })
 
 describe('Simulate inbound payment', () => {
-  const renderPayments = (entityId = ACME) =>
-    renderApp(
-      <>
-        <PaymentsControl entityId={entityId} onDone={() => {}} />
-        <Toaster />
-      </>,
-    )
+  const renderPayments = (entityId = ACME) => renderApp(<PaymentsControl entityId={entityId} onDone={() => {}} />)
 
   beforeEach(async () => {
     await signInAs(DEMO_EMAIL.andrew)
@@ -209,12 +197,7 @@ describe('Simulate inbound payment', () => {
 
 describe('Reset demo data', () => {
   const renderReset = async () => {
-    const result = renderApp(
-      <>
-        <ResetDemo onDone={() => {}} />
-        <Toaster />
-      </>,
-    )
+    const result = renderApp(<ResetDemo onDone={() => {}} />)
     await screen.findByRole('button', { name: 'Reset demo data' })
 
     return result
@@ -275,12 +258,7 @@ describe('Reset demo data', () => {
 
 describe('Console: switch between the client app and the Compliance console', () => {
   async function openDemoControls() {
-    renderApp(
-      <>
-        <DemoControls />
-        <Toaster />
-      </>,
-    )
+    renderApp(<DemoControls />)
     await userEvent.click(await screen.findByRole('button', { name: 'Demo' }))
   }
 

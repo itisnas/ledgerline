@@ -234,10 +234,11 @@ describe('Transactions (canvas Transactions)', () => {
 
   it('keeps a failed ledger to its panel, with a way to try again', async () => {
     // Arrange
-    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down'), { once: true }))
+    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
     renderLedger()
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
+    server.resetHandlers()
 
     // Act
     await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }))

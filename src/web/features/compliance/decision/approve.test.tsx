@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type ResolveHitRequest } from '@/contract'
@@ -8,7 +7,7 @@ import { KAPPA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { everyFieldVerified, finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
-import { checkOf, renderCase } from '@/test/render-case'
+import { setupCase } from '@/test/setup-case'
 import { signal } from '@/test/signal'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
@@ -19,29 +18,37 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
+function setup(appId?: string) {
+  const app = setupCase(appId)
+
+  /** Opens the Approve dialog, as a reviewer would from the decision bar. */
+  const openApprove = async (entity = 'Kappa Logistics', button = 'Approve') => {
+    await app.user.click(await screen.findByRole('button', { name: button }))
+
+    return within(await screen.findByRole('dialog', { name: `Approve ${entity}?` }))
+  }
+
+  return { ...app, openApprove }
+}
+
 describe('Approve', () => {
   const FALSE_POSITIVE: ResolveHitRequest = { verdict: 'False positive', note: 'A different person.' }
   const NOTE = 'Address confirmed with the lease. Hit is a different person.'
 
-  /** Opens the Approve dialog on Kappa with nothing left, as Nadia would from the decision bar. */
-  async function openApprove() {
-    await finishReview(KAPPA)
-    renderCase()
-    await userEvent.click(await screen.findByRole('button', { name: 'Approve' }))
-
-    return within(await screen.findByRole('dialog', { name: 'Approve Kappa Logistics?' }))
-  }
-
   it('is off while anything is left to verify or resolve', async () => {
     // Act
-    renderCase()
+    const { decision } = setup()
 
     // Assert
-    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    const bar = await decision()
     expect(bar.getByRole('button', { name: 'Approve' }).getAttribute('aria-disabled')).toBe('true')
   })
 
   it('says what was checked before asking for a decision note (canvas CmpWorkspace)', async () => {
+    // Arrange
+    await finishReview(KAPPA)
+    const { openApprove } = setup()
+
     // Act
     const dialog = await openApprove()
 
@@ -53,6 +60,10 @@ describe('Approve', () => {
   })
 
   it('has no accessibility violations, the dialog open', async () => {
+    // Arrange
+    await finishReview(KAPPA)
+    const { openApprove } = setup()
+
     // Act
     await openApprove()
 
@@ -62,10 +73,12 @@ describe('Approve', () => {
 
   it('asks for a decision note', async () => {
     // Arrange
+    await finishReview(KAPPA)
+    const { user, openApprove } = setup()
     const dialog = await openApprove()
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Approve' }))
+    await user.click(dialog.getByRole('button', { name: 'Approve' }))
 
     // Assert
     expect(await dialog.findByText('Write a decision note.')).toBeTruthy()
@@ -73,11 +86,13 @@ describe('Approve', () => {
 
   it('approves: the case is Approved, with no decision left to make', async () => {
     // Arrange
+    await finishReview(KAPPA)
+    const { user, openApprove } = setup()
     const dialog = await openApprove()
-    await userEvent.type(dialog.getByRole('textbox', { name: /Decision note/ }), NOTE)
+    await user.type(dialog.getByRole('textbox', { name: /Decision note/ }), NOTE)
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Approve' }))
+    await user.click(dialog.getByRole('button', { name: 'Approve' }))
 
     // Assert
     expect(await screen.findByText('Approved')).toBeTruthy()
@@ -85,7 +100,7 @@ describe('Approve', () => {
     expect(screen.queryByRole('region', { name: 'Decision' })).toBeNull()
   })
 
-  /** Kappa with nothing left but Website, whose save waits until released, as Nadia sees it. */
+  /** Leaves Kappa with nothing to check but Website, whose save waits until the returned signal is resolved. */
   async function holdLastCheck() {
     const { application } = await apiClient.get(endpoints.complianceCase, undefined, { id: KAPPA })
     const allButWebsite = everyFieldVerified(application).filter((check) => check.field !== 'website')
@@ -97,35 +112,37 @@ describe('Approve', () => {
         await release.promise
       }),
     )
-    renderCase()
 
-    return { website: await checkOf('Website'), release }
+    return release
   }
-
-  const approveButton = () =>
-    within(screen.getByRole('region', { name: 'Decision' })).getByRole('button', { name: 'Approve' })
 
   it('stays off while the last checks are saving, so the approval never reaches the server before them', async () => {
     // Arrange
-    const { website } = await holdLastCheck()
+    await holdLastCheck()
+    const { user, checkOf, decision } = setup()
+    const website = await checkOf('Website')
 
     // Act
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
 
     // Assert
-    expect(approveButton().getAttribute('aria-disabled')).toBe('true')
+    expect((await decision()).getByRole('button', { name: 'Approve' }).getAttribute('aria-disabled')).toBe('true')
   })
 
   it('comes on once the server has saved them', async () => {
     // Arrange
-    const { website, release } = await holdLastCheck()
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    const release = await holdLastCheck()
+    const { user, checkOf, decision } = setup()
+    const website = await checkOf('Website')
+    await user.click(website.getByRole('button', { name: 'Verify' }))
 
     // Act: the server answers.
     release.resolve()
 
     // Assert
-    await waitFor(() => expect(approveButton().getAttribute('aria-disabled')).toBeNull())
+    await waitFor(async () =>
+      expect((await decision()).getByRole('button', { name: 'Approve' }).getAttribute('aria-disabled')).toBeNull(),
+    )
   })
 
   it('asks for two approvals on a High risk case, the second from a lead who didn’t give the first', async () => {
@@ -133,16 +150,15 @@ describe('Approve', () => {
     await signInAs(DEMO_EMAIL.owen)
     await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'sigma' } })
     await finishReview('sigma')
-    renderCase('sigma')
-    await userEvent.click(await screen.findByRole('button', { name: 'Approve (1 of 2)' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Approve Sigma Remit?' }))
-    await userEvent.type(dialog.getByRole('textbox', { name: /Decision note/ }), 'Licence and volumes verified.')
+    const { user, decision, openApprove } = setup('sigma')
+    const dialog = await openApprove('Sigma Remit', 'Approve (1 of 2)')
+    await user.type(dialog.getByRole('textbox', { name: /Decision note/ }), 'Licence and volumes verified.')
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Approve' }))
+    await user.click(dialog.getByRole('button', { name: 'Approve' }))
 
     // Assert
-    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    const bar = await decision()
     expect(await bar.findByText('Owen Price approved. Waiting for a lead’s second approval.')).toBeTruthy()
     expect(bar.getByRole('button', { name: 'Approve (2 of 2)' }).getAttribute('aria-disabled')).toBe('true')
   })
@@ -152,16 +168,15 @@ describe('Approve', () => {
     await signInAs(DEMO_EMAIL.nadia)
     await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'sigma' } })
     await finishReview('sigma')
-    renderCase('sigma')
-    await userEvent.click(await screen.findByRole('button', { name: 'Approve (1 of 2)' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Approve Sigma Remit?' }))
-    await userEvent.type(dialog.getByRole('textbox', { name: /Decision note/ }), 'Licence and volumes verified.')
+    const { user, decision, openApprove } = setup('sigma')
+    const dialog = await openApprove('Sigma Remit', 'Approve (1 of 2)')
+    await user.type(dialog.getByRole('textbox', { name: /Decision note/ }), 'Licence and volumes verified.')
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Approve' }))
+    await user.click(dialog.getByRole('button', { name: 'Approve' }))
 
     // Assert
-    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
+    const bar = await decision()
     expect(await bar.findByText('Nadia Karim approved. Waiting for a second approval.')).toBeTruthy()
   })
 })

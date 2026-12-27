@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -20,15 +19,22 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-const statCard = (label: string) => screen.findByRole('region', { name: label })
-/** The Unassigned and In review cards open the queue on their tab. */
-const linkCard = (label: string) => screen.findByRole('link', { name: new RegExp(`^${label}`) })
-const rowsOf = async (list: string) => within(await screen.findByRole('list', { name: list })).getAllByRole('listitem')
+function setup() {
+  const { user, container, router } = renderApp(<OverviewPage />)
+
+  const statCard = (label: string) => screen.findByRole('region', { name: label })
+  /** The Unassigned and In review cards open the queue on their tab. */
+  const linkCard = (label: string) => screen.findByRole('link', { name: new RegExp(`^${label}`) })
+  const rowsOf = async (list: string) =>
+    within(await screen.findByRole('list', { name: list })).getAllByRole('listitem')
+
+  return { user, container, router, statCard, linkCard, rowsOf }
+}
 
 describe('Compliance overview', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<OverviewPage />)
+    const { container, rowsOf } = setup()
     await rowsOf('My reviews')
 
     // Assert
@@ -40,7 +46,7 @@ describe('Compliance overview', () => {
     server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
 
     // Act
-    renderApp(<OverviewPage />)
+    setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
@@ -52,7 +58,7 @@ describe('Compliance overview', () => {
 
   it('says whose day it is', async () => {
     // Act
-    renderApp(<OverviewPage />)
+    setup()
 
     // Assert
     expect(await screen.findByText('Tuesday 15 December 2026 · Nadia Karim, Compliance lead')).toBeTruthy()
@@ -60,7 +66,7 @@ describe('Compliance overview', () => {
 
   it('counts the queue as on the board, with the SLA breaches', async () => {
     // Act
-    renderApp(<OverviewPage />)
+    const { statCard, linkCard } = setup()
 
     // Assert
     expect((await linkCard('Unassigned')).getAttribute('href')).toBe('/compliance/applications?tab=unassigned')
@@ -73,7 +79,7 @@ describe('Compliance overview', () => {
 
   it('lists Nadia’s open reviews, with Kappa over the SLA', async () => {
     // Act
-    renderApp(<OverviewPage />)
+    const { rowsOf } = setup()
     const rows = await rowsOf('My reviews')
 
     // Assert
@@ -88,8 +94,7 @@ describe('Compliance overview', () => {
 
   it('names a waiting case’s requests when its time is reached by keyboard', async () => {
     // Arrange
-    const user = userEvent.setup()
-    renderApp(<OverviewPage />)
+    const { user, rowsOf } = setup()
     const lambda = (await rowsOf('My reviews'))[1]
 
     // Act
@@ -104,8 +109,7 @@ describe('Compliance overview', () => {
   // A list wider than its card scrolls sideways; a keyboard can scroll only what it can focus.
   it('scrolls each list by keyboard: Tab stops on its scroll area, a region of its own', async () => {
     // Arrange
-    const user = userEvent.setup()
-    renderApp(<OverviewPage />)
+    const { user } = setup()
     const list = await screen.findByRole('list', { name: 'Recently resubmitted' })
 
     // Act
@@ -119,7 +123,7 @@ describe('Compliance overview', () => {
 
   it('lists Rho’s resubmission with its one changed field', async () => {
     // Act
-    renderApp(<OverviewPage />)
+    const { rowsOf } = setup()
     const [rho] = await rowsOf('Recently resubmitted')
 
     // Assert
@@ -136,7 +140,7 @@ describe('Compliance overview', () => {
     storeResubmission(seeded, '2026-12-15T10:00:00Z')
 
     // Act
-    renderApp(<OverviewPage />)
+    const { rowsOf } = setup()
     const [lambda] = await rowsOf('Recently resubmitted')
 
     // Assert
@@ -145,13 +149,10 @@ describe('Compliance overview', () => {
 
   it('opens the queue on a search', async () => {
     // Arrange
-    const { router } = renderApp(<OverviewPage />)
+    const { user, router } = setup()
 
     // Act
-    await userEvent.type(
-      await screen.findByRole('searchbox', { name: 'Search applications by name or ID' }),
-      'sigma{Enter}',
-    )
+    await user.type(await screen.findByRole('searchbox', { name: 'Search applications by name or ID' }), 'sigma{Enter}')
 
     // Assert
     expect(router.state.location.href).toBe('/compliance/applications?q=sigma')
@@ -162,7 +163,7 @@ describe('Compliance overview', () => {
     server.use(http.get(api('/compliance/queue'), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<OverviewPage />)
+    setup()
 
     // Assert
     expect(await screen.findByText('Nothing is assigned to you.')).toBeTruthy()
@@ -174,7 +175,7 @@ describe('Compliance overview', () => {
     server.use(http.get(api('/compliance/queue'), () => unavailable('Service unavailable')))
 
     // Act
-    renderApp(<OverviewPage />)
+    setup()
 
     // Assert
     expect((await screen.findAllByRole('button', { name: 'Retry' })).length).toBeGreaterThan(0)

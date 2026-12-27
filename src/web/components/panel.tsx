@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import { Button } from '@/web/components/button'
+import { MIN_PENDING_MS } from '@/web/lib/pending-views'
 import { cn } from '@/web/lib/utils'
 
 /*
@@ -20,8 +21,6 @@ import { cn } from '@/web/lib/utils'
   - Errors stay inside the frame with Retry; the rest of the page keeps rendering.
   - The frame is aria-busy while its skeleton shows, so tests and screen readers can tell.
 */
-
-const MIN_SKELETON_MS = 300
 
 /** `?state=loading` on any screen holds every panel in its skeleton (spec: layout stability checks). */
 const forcedLoading = () => new URLSearchParams(window.location.search).get('state') === 'loading'
@@ -105,7 +104,7 @@ function Reveal({
   const [skeletonSince] = useState(() => shownAtRef.current)
   const wasLoading = skeletonSince !== null
   const [hold, setHold] = useState(() =>
-    skeletonSince === null ? 0 : Math.max(0, MIN_SKELETON_MS - (performance.now() - skeletonSince)),
+    skeletonSince === null ? 0 : Math.max(0, MIN_PENDING_MS - (performance.now() - skeletonSince)),
   )
 
   useEffect(() => {

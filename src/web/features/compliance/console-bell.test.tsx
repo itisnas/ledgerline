@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { allApplications } from '@/server/store/applications'
@@ -17,11 +16,17 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-/** Opens the bell once its count is in. */
-async function openBell() {
-  await userEvent.click(await screen.findByRole('button', { name: 'Notifications, 3 new' }))
+function setup() {
+  const { user, baseElement } = renderApp(<ConsoleBell />)
 
-  return within(await screen.findByRole('dialog', { name: 'Notifications' }))
+  /** Opens the bell once its count is in. */
+  const openBell = async () => {
+    await user.click(await screen.findByRole('button', { name: /^Notifications, \d+ new$/ }))
+
+    return within(await screen.findByRole('dialog', { name: 'Notifications' }))
+  }
+
+  return { user, baseElement, openBell }
 }
 
 describe('Console bell', () => {
@@ -29,7 +34,7 @@ describe('Console bell', () => {
     // Arrange: Nadia signed in, with the seeded queue (beforeEach).
 
     // Act
-    renderApp(<ConsoleBell />)
+    setup()
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Notifications, 3 new' })).toBeTruthy()
@@ -37,7 +42,7 @@ describe('Console bell', () => {
 
   it('lists Rho’s resubmission with what changed, who reviews it and when, linking to the case', async () => {
     // Arrange
-    renderApp(<ConsoleBell />)
+    const { openBell } = setup()
 
     // Act
     const bell = await openBell()
@@ -53,7 +58,7 @@ describe('Console bell', () => {
 
   it('lists the reviewer’s case over the SLA, then the one Owen gave them', async () => {
     // Arrange
-    renderApp(<ConsoleBell />)
+    const { openBell } = setup()
 
     // Act
     const bell = await openBell()
@@ -74,20 +79,19 @@ describe('Console bell', () => {
     const seeded = allApplications().find((application) => application.id === LAMBDA)
     if (!seeded) throw new Error('No Lambda Pay seeded')
     storeResubmission(seeded, '2026-12-15T10:00:00Z')
-    renderApp(<ConsoleBell />)
+    const { openBell } = setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: /^Notifications, \d+ new$/ }))
+    const bell = await openBell()
 
     // Assert
-    const bell = within(await screen.findByRole('dialog', { name: 'Notifications' }))
     const lambda = bell.getByRole('link', { name: /Lambda Pay resubmitted/ })
     expect(within(lambda).getByText('Nothing changed · Nadia Karim')).toBeTruthy()
   })
 
   it('has no accessibility violations, open', async () => {
     // Arrange
-    const { baseElement } = renderApp(<ConsoleBell />)
+    const { baseElement, openBell } = setup()
 
     // Act
     await openBell()
@@ -98,11 +102,11 @@ describe('Console bell', () => {
 
   it('marks every notification read: the count goes', async () => {
     // Arrange
-    renderApp(<ConsoleBell />)
+    const { user, openBell } = setup()
     const bell = await openBell()
 
     // Act
-    await userEvent.click(bell.getByRole('button', { name: 'Mark all as read' }))
+    await user.click(bell.getByRole('button', { name: 'Mark all as read' }))
 
     // Assert
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeTruthy()

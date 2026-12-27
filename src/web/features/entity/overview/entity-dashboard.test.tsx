@@ -331,12 +331,11 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
 
   it('says so when the requests can’t load, and lists them after Retry', async () => {
     // Arrange
-    server.use(
-      http.get(api(endpoints.subAccountRequests.path), () => unavailable('Service unavailable'), { once: true }),
-    )
+    server.use(http.get(api(endpoints.subAccountRequests.path), () => unavailable('Service unavailable')))
     renderDashboard(BETA)
     const card = within(await screen.findByRole('region', { name: 'Sub-accounts' }))
     const error = await card.findByRole('alert')
+    server.resetHandlers()
 
     // Act
     await userEvent.click(card.getByRole('button', { name: 'Retry' }))

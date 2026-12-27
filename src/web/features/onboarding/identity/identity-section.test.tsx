@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { Toaster } from '@/web/components/toaster'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
@@ -19,12 +18,7 @@ const server = startMockServer()
 async function openSection() {
   await signInAs(DEMO_EMAIL.andrew)
   const application = await apiClient.get(endpoints.application, undefined, { id: MU })
-  const view = renderApp(
-    <>
-      <IdentitySection application={application} />
-      <Toaster />
-    </>,
-  )
+  const view = renderApp(<IdentitySection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Verify your identity' })
 
   return view

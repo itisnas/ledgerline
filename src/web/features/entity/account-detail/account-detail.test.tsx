@@ -14,7 +14,6 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { watchDownload } from '@/test/watch-download'
 import { EntityAccess } from '@/web/components/access'
-import { Toaster } from '@/web/components/toaster'
 import { AccountDetail } from './account-detail'
 import { DEFAULT_DETAILS } from './details-tab'
 
@@ -36,15 +35,12 @@ function Account({ entityId, accountId }: { entityId: string; accountId: string 
   )
 }
 
-// As the entity layout draws it: inside the entity's access, with the app's toasts.
+// As the entity layout draws it: inside the entity's access.
 const renderAccount = (entityId = ACME, accountId = VENDORS) =>
   renderApp(
-    <>
-      <EntityAccess entityId={entityId}>
-        <Account entityId={entityId} accountId={accountId} />
-      </EntityAccess>
-      <Toaster />
-    </>,
+    <EntityAccess entityId={entityId}>
+      <Account entityId={entityId} accountId={accountId} />
+    </EntityAccess>,
   )
 
 const rowsOf = async (name: string) =>

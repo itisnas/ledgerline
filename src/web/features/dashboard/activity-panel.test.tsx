@@ -45,9 +45,10 @@ describe('Recent activity', () => {
 
   it('if it fails to load, Retry tries again', async () => {
     // Arrange
-    server.use(http.get(api('/activity'), () => unavailable('Service unavailable'), { once: true }))
+    server.use(http.get(api('/activity'), () => unavailable('Service unavailable')))
     renderApp(<ActivityPanel />)
     expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load recent activity.')
+    server.resetHandlers()
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))

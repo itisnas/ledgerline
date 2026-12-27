@@ -49,6 +49,12 @@ test('a transfer’s row is saved without moving anything', async ({ page }) => 
   await trackLayoutShift(page)
   await page.goto(`/entities/${ACME}/accounts/${VENDORS}`)
   await fillIn(page)
+  // Under 0.03, the save gets one of the mock server's occasional 2s answers (src/server/latency.ts): a usual one can
+  // come before the row is measured. What loads after it comes as usual, so a late shift still shows.
+  const random = await page.evaluateHandle(() => Math.random)
+  await page.evaluate(() => {
+    Math.random = () => 0.02
+  })
 
   // Act
   await page.getByRole('button', { name: 'Transfer 1,234.56 GBP' }).click()
@@ -56,6 +62,9 @@ test('a transfer’s row is saved without moving anything', async ({ page }) => 
   // Assert
   const row = page.getByRole('row', { name: /Just now Transfer to Contractors Saving…/ })
   const saving = await boxOf(row)
+  await random.evaluate((usual) => {
+    Math.random = usual
+  })
   await expect(row).toBeHidden()
   const saved = page.getByRole('row', { name: /Transfer to Contractors .*1,234\.56 GBP/ })
   expect(await boxOf(saved)).toEqual(saving)

@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
-import { Toaster } from '@/web/components/toaster'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { answerLambdasRequestsWithANewDateOfBirth } from '@/test/answer-lambda'
@@ -34,12 +33,7 @@ async function openSection({ finished = false, submitted = false, id = MU } = {}
   }
 
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const view = renderApp(
-    <>
-      <ReviewSection application={application} />
-      <Toaster />
-    </>,
-  )
+  const view = renderApp(<ReviewSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Declarations and review' })
 
   return view

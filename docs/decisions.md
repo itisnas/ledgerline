@@ -991,6 +991,19 @@ Decided 26/12/26:
 - **A failed e2e test keeps its trace,** which CI uploads for 7 days.
 - **No automatic retries:** they would turn a flaky test green and hide why.
 
+## Faster tests, easier to reuse
+
+- **Tests don't sit through the waits that are there for people.** React keeps content back for 300ms after it shows a
+  loading view, and so do our panels and routes, so nothing flickers. A page test spent most of its time in that wait:
+  without it, the unit tests' own time roughly halves. React's is removed in `src/test/unthrottled-react.ts` and ours
+  (`MIN_PENDING_MS`) in `src/test/setup.ts`; the panel's own tests keep it. The browser tests run the real thing.
+- **A test that needs a request to fail keeps it failing until it has seen the error,** then puts the server back. The
+  ledger page asks again by itself if the failure comes before the page is up, so failing only once was a race.
+- **`renderApp` gives each test its `user` and the app's toasts,** and `tableRows` reads a table by its column headings,
+  so moving a column changes no test.
+- **E2E uses every core of CI's machines,** where Playwright's default is half, and CI downloads only the headless
+  browser it runs.
+
 ## Preview mode (slice 4.6)
 
 - **Which entities have one:** Draft, Submitted, In review and More information needed (`isInPreview`). A rejected

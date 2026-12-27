@@ -1,10 +1,9 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
-import { renderCase } from '@/test/render-case'
+import { setupCase } from '@/test/setup-case'
 import { signInAs } from '@/test/session'
 
 startMockServer()
@@ -13,16 +12,24 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
-describe('Reject', () => {
+function setup() {
+  const { user } = setupCase()
+
   /** Opens the Reject dialog on Kappa, as Nadia would from the decision bar. */
-  async function openReject() {
-    renderCase()
-    await userEvent.click(await screen.findByRole('button', { name: 'Reject…' }))
+  const openReject = async () => {
+    await user.click(await screen.findByRole('button', { name: 'Reject…' }))
 
     return within(await screen.findByRole('dialog', { name: 'Reject Kappa Logistics?' }))
   }
 
+  return { user, openReject }
+}
+
+describe('Reject', () => {
   it('warns that rejection is final, and asks for a reason, the client’s explanation and a note', async () => {
+    // Arrange
+    const { openReject } = setup()
+
     // Act
     const dialog = await openReject()
 
@@ -36,6 +43,9 @@ describe('Reject', () => {
   })
 
   it('has no accessibility violations, the dialog open', async () => {
+    // Arrange
+    const { openReject } = setup()
+
     // Act
     await openReject()
 
@@ -45,10 +55,11 @@ describe('Reject', () => {
 
   it('asks for every answer before rejecting', async () => {
     // Arrange
+    const { user, openReject } = setup()
     const dialog = await openReject()
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Reject application' }))
+    await user.click(dialog.getByRole('button', { name: 'Reject application' }))
 
     // Assert
     expect(await dialog.findByText('Choose a reason.')).toBeTruthy()
@@ -58,16 +69,17 @@ describe('Reject', () => {
 
   it('rejects: the case is Rejected, with no decision left to make', async () => {
     // Arrange
+    const { user, openReject } = setup()
     const dialog = await openReject()
-    await userEvent.click(dialog.getByRole('radio', { name: 'Source of funds' }))
-    await userEvent.type(
+    await user.click(dialog.getByRole('radio', { name: 'Source of funds' }))
+    await user.type(
       dialog.getByRole('textbox', { name: 'Explanation for the client' }),
       'We couldn’t verify the source of funds for the volumes you expect.',
     )
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Internal note' }), 'Statement doesn’t support it.')
+    await user.type(dialog.getByRole('textbox', { name: 'Internal note' }), 'Statement doesn’t support it.')
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Reject application' }))
+    await user.click(dialog.getByRole('button', { name: 'Reject application' }))
 
     // Assert
     expect(await screen.findByText('Rejected')).toBeTruthy()
