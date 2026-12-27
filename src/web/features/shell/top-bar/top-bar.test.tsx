@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { api } from '@/server/http'
 import { saveHealth } from '@/server/store/demo'
-import { Toaster } from '@/web/components/toaster'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -92,12 +91,7 @@ describe('Sign out, from the account menu (signing out for real: app-start.test)
     server.use(
       http.post(api(endpoints.signOut.path), () => HttpResponse.json({ title: 'Down', status: 503 }, { status: 503 })),
     )
-    renderApp(
-      <>
-        <TopBar crumbs={[]} sidebar={SIDEBAR} />
-        <Toaster />
-      </>,
-    )
+    renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} />)
     await openAccountMenu()
 
     // Act

@@ -349,10 +349,11 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('says when the ledger can’t be loaded, with a way to try again', async () => {
     // Arrange
-    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down'), { once: true }))
+    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
     renderHeader()
     const dialog = await openDialog()
     expect((await dialog.findByRole('alert')).textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
+    server.resetHandlers()
 
     // Act
     await userEvent.click(dialog.getByRole('button', { name: 'Retry' }))

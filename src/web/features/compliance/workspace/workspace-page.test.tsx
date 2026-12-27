@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -10,12 +9,10 @@ import { allApplications } from '@/server/store/applications'
 import { storeResubmission } from '@/server/store/reviews'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
-import { renderApp } from '@/test/render-app'
-import { checkOf, fields, renderCase, Workspace } from '@/test/render-case'
+import { setupCase } from '@/test/setup-case'
 import { signal } from '@/test/signal'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
-import { Toaster } from '@/web/components/toaster'
 import type { WorkspaceSection } from '../review-sections'
 
 const server = startMockServer()
@@ -24,10 +21,22 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
+function setup(appId?: string, section?: WorkspaceSection) {
+  const app = setupCase(appId, section)
+
+  const openFlag = async (label: string) => {
+    await app.user.click((await app.checkOf(label)).getByRole('button', { name: 'Flag' }))
+
+    return within(await screen.findByRole('dialog', { name: `Flag ${label}` }))
+  }
+
+  return { ...app, openFlag }
+}
+
 describe('Review workspace', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderCase()
+    const { container, fields } = setup()
     await fields()
 
     // Assert
@@ -36,7 +45,7 @@ describe('Review workspace', () => {
 
   it('heads the case with its reference, risk, status and reviewer', async () => {
     // Act
-    renderCase()
+    setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Kappa Logistics' })).toBeTruthy()
@@ -48,19 +57,19 @@ describe('Review workspace', () => {
 
   it('lists the client’s sections with where the review is with each', async () => {
     // Act
-    renderCase()
+    const { nav } = setup()
 
     // Assert
-    const nav = within(await screen.findByRole('navigation', { name: 'Review sections' }))
-    expect(nav.getByRole('link', { name: /Company details/ }).textContent).toContain('Needs information')
-    expect(nav.getByRole('link', { name: /Business profile/ }).textContent).toContain('Verified')
-    expect(nav.getByRole('link', { name: /Declarations/ }).textContent).toContain('Not reviewed')
-    expect(nav.getByRole('link', { name: /Company details/ }).getAttribute('aria-current')).toBe('page')
+    const sections = await nav()
+    expect(sections.getByRole('link', { name: /Company details/ }).textContent).toContain('Needs information')
+    expect(sections.getByRole('link', { name: /Business profile/ }).textContent).toContain('Verified')
+    expect(sections.getByRole('link', { name: /Declarations/ }).textContent).toContain('Not reviewed')
+    expect(sections.getByRole('link', { name: /Company details/ }).getAttribute('aria-current')).toBe('page')
   })
 
   it('shows each field’s check, and the message a flag sends', async () => {
     // Act
-    renderCase()
+    const { fields, checkOf } = setup()
 
     // Assert
     expect((await checkOf('Legal name')).getByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
@@ -76,7 +85,7 @@ describe('Review workspace', () => {
     ['Home address', 'people', '27 Elgin Crescent, London W11 2JD'],
   ])('shows the client’s answer to %s, to verify or flag', async (label, section, answer) => {
     // Act
-    renderCase(KAPPA, section)
+    const { fields } = setup(KAPPA, section)
 
     // Assert
     const row = within((await fields()).getByRole('listitem', { name: label }))
@@ -86,11 +95,11 @@ describe('Review workspace', () => {
 
   it('verifies a field', async () => {
     // Arrange
-    renderCase()
+    const { user, checkOf } = setup()
     const website = await checkOf('Website')
 
     // Act
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
 
     // Assert
     expect(await website.findByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
@@ -99,11 +108,11 @@ describe('Review workspace', () => {
   it('shows a verify at once, before the server has answered', async () => {
     // Arrange
     server.use(http.post(api('/compliance/applications/:id/checks'), () => new Promise<never>(() => {})))
-    renderCase()
+    const { user, checkOf } = setup()
     const website = await checkOf('Website')
 
     // Act
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
 
     // Assert
     expect(await website.findByRole('button', { name: 'Verify', pressed: true })).toBeTruthy()
@@ -112,13 +121,12 @@ describe('Review workspace', () => {
   it('shows a flag and its message at once, before the server has answered', async () => {
     // Arrange
     server.use(http.post(api('/compliance/applications/:id/checks'), () => new Promise<never>(() => {})))
-    renderCase()
-    await userEvent.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Flag Website' }))
+    const { user, fields, checkOf, openFlag } = setup()
+    const dialog = await openFlag('Website')
 
     // Act
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Message to the client' }), 'Please check the address.')
-    await userEvent.click(dialog.getByRole('button', { name: 'Flag' }))
+    await user.type(dialog.getByRole('textbox', { name: 'Message to the client' }), 'Please check the address.')
+    await user.click(dialog.getByRole('button', { name: 'Flag' }))
 
     // Assert
     expect(await (await fields()).findByText('Please check the address.')).toBeTruthy()
@@ -128,10 +136,8 @@ describe('Review workspace', () => {
   // It sits over the next rows: were focus to leave it open, the keyboard would act on controls it hides.
   it('keeps focus in the flag’s form while it is open', async () => {
     // Arrange
-    const user = userEvent.setup()
-    renderCase()
-    await user.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Flag Website' })
+    const { user, openFlag } = setup()
+    await openFlag('Website')
 
     // Act: past the message, Cancel and Flag
     await user.tab()
@@ -139,7 +145,7 @@ describe('Review workspace', () => {
     await user.tab()
 
     // Assert
-    expect(dialog.contains(document.activeElement)).toBe(true)
+    expect(screen.getByRole('dialog', { name: 'Flag Website' }).contains(document.activeElement)).toBe(true)
   })
 
   it('when one check is refused while another is saving, takes back only the refused one', async () => {
@@ -156,18 +162,13 @@ describe('Review workspace', () => {
         return unavailable('Service unavailable')
       }),
     )
-    renderApp(
-      <>
-        <Workspace appId={KAPPA} section="company" />
-        <Toaster />
-      </>,
-    )
+    const { user, checkOf } = setup()
     const website = await checkOf('Website')
     const phone = await checkOf('Phone')
 
     // Act
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
-    await userEvent.click(phone.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(phone.getByRole('button', { name: 'Verify' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t save that check. Try again.')).toBeTruthy()
@@ -189,23 +190,18 @@ describe('Review workspace', () => {
         await phoneSent.promise
       }),
     )
-    renderApp(
-      <>
-        <Workspace appId={KAPPA} section="company" />
-        <Toaster />
-      </>,
-    )
+    const { user, checkOf } = setup()
     const website = await checkOf('Website')
     const phone = await checkOf('Phone')
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
-    await userEvent.click(phone.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(phone.getByRole('button', { name: 'Verify' }))
     await waitFor(async () => {
       const { checks } = await apiClient.get(endpoints.complianceCase, undefined, { id: KAPPA })
       expect(checks.map((check) => check.field)).toContain('website')
     })
 
     // Act: a check sent after Website's was saved, so its refusal shows once the workspace has Website's answer.
-    await userEvent.click((await checkOf('Registered address')).getByRole('button', { name: 'Verify' }))
+    await user.click((await checkOf('Registered address')).getByRole('button', { name: 'Verify' }))
 
     // Assert
     await screen.findByText('We couldn’t save that check. Try again.')
@@ -216,16 +212,11 @@ describe('Review workspace', () => {
   it('says so when a check can’t be saved, and leaves the field unchecked', async () => {
     // Arrange
     server.use(http.post(api('/compliance/applications/:id/checks'), () => unavailable('Service unavailable')))
-    renderApp(
-      <>
-        <Workspace appId={KAPPA} section="company" />
-        <Toaster />
-      </>,
-    )
+    const { user, checkOf } = setup()
     const website = await checkOf('Website')
 
     // Act
-    await userEvent.click(website.getByRole('button', { name: 'Verify' }))
+    await user.click(website.getByRole('button', { name: 'Verify' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t save that check. Try again.')).toBeTruthy()
@@ -234,13 +225,12 @@ describe('Review workspace', () => {
 
   it('flags a field with a message to the client', async () => {
     // Arrange
-    renderCase()
-    await userEvent.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Flag Website' }))
+    const { user, fields, checkOf, openFlag } = setup()
+    const dialog = await openFlag('Website')
 
     // Act
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Message to the client' }), 'Please check the address.')
-    await userEvent.click(dialog.getByRole('button', { name: 'Flag' }))
+    await user.type(dialog.getByRole('textbox', { name: 'Message to the client' }), 'Please check the address.')
+    await user.click(dialog.getByRole('button', { name: 'Flag' }))
 
     // Assert
     expect(await (await fields()).findByText('Please check the address.')).toBeTruthy()
@@ -249,12 +239,11 @@ describe('Review workspace', () => {
 
   it('asks for the message before flagging', async () => {
     // Arrange
-    renderCase()
-    await userEvent.click((await checkOf('Website')).getByRole('button', { name: 'Flag' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Flag Website' }))
+    const { user, openFlag } = setup()
+    const dialog = await openFlag('Website')
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Flag' }))
+    await user.click(dialog.getByRole('button', { name: 'Flag' }))
 
     // Assert
     expect(await dialog.findByText('Say what the client needs to do.')).toBeTruthy()
@@ -262,7 +251,7 @@ describe('Review workspace', () => {
 
   it('lets anyone read an unclaimed case, and claim it to check it', async () => {
     // Act
-    renderCase('omicron')
+    const { checkOf } = setup('omicron')
 
     // Assert
     expect(
@@ -276,10 +265,10 @@ describe('Review workspace', () => {
 
   it('claims an unclaimed case, so its fields can be checked', async () => {
     // Arrange
-    renderCase('omicron')
+    const { user, checkOf } = setup('omicron')
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Claim' }))
+    await user.click(await screen.findByRole('button', { name: 'Claim' }))
 
     // Assert
     const legalName = await checkOf('Legal name')
@@ -296,7 +285,7 @@ describe('A resubmitted case', () => {
 
   it('says when the client resubmitted and how many fields changed', async () => {
     // Act
-    renderCase('rho', 'profile')
+    setup('rho', 'profile')
 
     // Assert
     expect(
@@ -314,7 +303,7 @@ describe('A resubmitted case', () => {
     storeResubmission(lambda, '2026-12-15T10:00:00Z')
 
     // Act
-    renderCase(LAMBDA, 'documents')
+    setup(LAMBDA, 'documents')
 
     // Assert
     expect(
@@ -324,17 +313,17 @@ describe('A resubmitted case', () => {
 
   it('tags the section the client changed', async () => {
     // Act
-    renderCase('rho', 'profile')
+    const { nav } = setup('rho', 'profile')
 
     // Assert
-    const nav = within(await screen.findByRole('navigation', { name: 'Review sections' }))
-    expect(nav.getByRole('link', { name: /Business profile/ }).textContent).toContain('Changed')
-    expect(nav.getByRole('link', { name: /Company details/ }).textContent).not.toContain('Changed')
+    const sections = await nav()
+    expect(sections.getByRole('link', { name: /Business profile/ }).textContent).toContain('Changed')
+    expect(sections.getByRole('link', { name: /Company details/ }).textContent).not.toContain('Changed')
   })
 
   it('shows the changed field’s new value beside the old one, struck through', async () => {
     // Act
-    renderCase('rho', 'profile')
+    const { fields } = setup('rho', 'profile')
 
     // Assert
     expect(await screen.findByText('8 fields · 1 changed')).toBeTruthy()
@@ -347,16 +336,15 @@ describe('A resubmitted case', () => {
 
   it('asks for the changed field to be verified before deciding', async () => {
     // Act
-    renderCase('rho', 'profile')
+    const { decision } = setup('rho', 'profile')
 
     // Assert
-    const bar = within(await screen.findByRole('region', { name: 'Decision' }))
-    expect(bar.getByText('Verify the changed field in Business profile to decide.')).toBeTruthy()
+    expect((await decision()).getByText('Verify the changed field in Business profile to decide.')).toBeTruthy()
   })
 
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderCase('rho', 'profile')
+    const { container, fields } = setup('rho', 'profile')
     await fields()
 
     // Assert

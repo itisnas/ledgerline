@@ -1,12 +1,10 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { KAPPA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
-import { renderCase } from '@/test/render-case'
+import { setupCase } from '@/test/setup-case'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 
@@ -16,14 +14,23 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.nadia)
 })
 
+function setup(appId?: string) {
+  const app = setupCase(appId, 'risk')
+
+  const factors = () => screen.findByRole('table', { name: 'Risk factors' })
+  const openOverride = async () => app.user.click(await screen.findByRole('button', { name: 'Override rating…' }))
+
+  return { ...app, factors, openOverride }
+}
+
 describe('Risk assessment', () => {
   it('shows the automatic rating, its score and the factors that made it', async () => {
     // Act
-    renderCase(KAPPA, 'risk')
+    const { factors } = setup()
 
     // Assert
-    const factors = within(await screen.findByRole('table', { name: 'Risk factors' }))
-    expect(factors.getByRole('row', { name: 'Screening 1 open PEP hit +18' })).toBeTruthy()
+    const table = within(await factors())
+    expect(table.getByRole('row', { name: 'Screening 1 open PEP hit +18' })).toBeTruthy()
     expect(screen.getByText('Score 46 of 100')).toBeTruthy()
     expect(
       screen.getByText(
@@ -34,8 +41,8 @@ describe('Risk assessment', () => {
 
   it('has no accessibility violations', async () => {
     // Arrange
-    const { container } = renderCase(KAPPA, 'risk')
-    await screen.findByRole('table', { name: 'Risk factors' })
+    const { container, factors } = setup()
+    await factors()
 
     // Act, Assert
     await expectNoAxeViolations(container)
@@ -43,13 +50,13 @@ describe('Risk assessment', () => {
 
   it('lets a lead override the rating with a reason', async () => {
     // Arrange
-    renderCase(KAPPA, 'risk')
-    await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
+    const { user, openOverride } = setup()
+    await openOverride()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'High' }))
-    await userEvent.type(screen.getByRole('textbox', { name: 'Reason' }), 'Cash-heavy customers.')
-    await userEvent.click(screen.getByRole('button', { name: 'Save override' }))
+    await user.click(screen.getByRole('button', { name: 'High' }))
+    await user.type(screen.getByRole('textbox', { name: 'Reason' }), 'Cash-heavy customers.')
+    await user.click(screen.getByRole('button', { name: 'Save override' }))
 
     // Assert
     expect(await screen.findByText('High risk')).toBeTruthy()
@@ -58,11 +65,11 @@ describe('Risk assessment', () => {
 
   it('asks for a reason before overriding', async () => {
     // Arrange
-    renderCase(KAPPA, 'risk')
-    await userEvent.click(await screen.findByRole('button', { name: 'Override rating…' }))
+    const { user, openOverride } = setup()
+    await openOverride()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Save override' }))
+    await user.click(screen.getByRole('button', { name: 'Save override' }))
 
     // Assert
     expect(await screen.findByText('Say why you’re changing the rating.')).toBeTruthy()
@@ -77,7 +84,7 @@ describe('Risk assessment', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    renderCase('sigma', 'risk')
+    setup('sigma')
 
     // Assert
     const override = await screen.findByRole('button', {
@@ -92,10 +99,10 @@ describe('Risk assessment', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    renderCase('rho', 'risk')
+    const { factors } = setup('rho')
 
     // Assert
-    await screen.findByRole('table', { name: 'Risk factors' })
+    await factors()
     expect(screen.queryByRole('button', { name: 'Override rating…' })).toBeNull()
   })
 })

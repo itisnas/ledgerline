@@ -19,6 +19,11 @@ Mandatory for any behaviour change.
 - Arrange / Act / Assert in every test, with the sections marked. **Act is one user-level
   action**, which may be several calls (type, then submit; request, then read the body).
 - Test behaviour through public interfaces, not implementation details.
+- A component test file has one `setup()` that renders and returns what its tests act with: the `user` (from
+  `renderApp`), the queries and the page's actions (`approve`, `openReject`). Each test destructures what it uses. What must run before the
+  render (a held answer, seeded data) and wrapper components stay outside it. Files about one page share its base
+  (`src/test/setup-case.tsx`).
+- Read a table's rows by column heading (`tableRows`, `src/test/table-rows.ts`): `row.Status`, never `cells[6]`.
 - Every test stands alone: unit tests run in a random order. Shared cleanup goes in `src/test/setup.ts`, not in each file.
 - Keep at least one integration test per user-facing flow, through the real entry point.
 - E2E (Playwright) is for what only a real browser shows. `e2e/journeys/` holds the demo journeys,

@@ -189,9 +189,10 @@ describe('Your entities', () => {
 
   it('if the list fails to load, Retry tries again', async () => {
     // Arrange
-    server.use(http.get(api('/entities'), () => unavailable('Service unavailable'), { once: true }))
+    server.use(http.get(api('/entities'), () => unavailable('Service unavailable')))
     renderApp(<EntitiesPanel />)
     expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load your entities.')
+    server.resetHandlers()
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
@@ -202,9 +203,10 @@ describe('Your entities', () => {
 
   it('if only the requests fail to load, it says so rather than leave them out', async () => {
     // Arrange
-    server.use(http.get(api('/sub-account-requests'), () => unavailable('Service unavailable'), { once: true }))
+    server.use(http.get(api('/sub-account-requests'), () => unavailable('Service unavailable')))
     renderApp(<EntitiesPanel />)
     await screen.findByRole('alert')
+    server.resetHandlers()
 
     // Act
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))

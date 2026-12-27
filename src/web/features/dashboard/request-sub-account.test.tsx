@@ -11,7 +11,6 @@ import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
-import { Toaster } from '@/web/components/toaster'
 import { EntitiesPanel } from './entities-panel'
 
 const server = startMockServer()
@@ -23,12 +22,7 @@ beforeEach(async () => {
 const newSubAccount = () => screen.getByRole('button', { name: 'New sub-account' })
 
 async function openDialog() {
-  renderApp(
-    <>
-      <EntitiesPanel />
-      <Toaster />
-    </>,
-  )
+  renderApp(<EntitiesPanel />)
   await screen.findByRole('table', { name: 'Your entities' })
   await userEvent.click(newSubAccount())
 

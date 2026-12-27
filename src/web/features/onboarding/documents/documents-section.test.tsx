@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { Toaster } from '@/web/components/toaster'
 import { api } from '@/server/http'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
@@ -19,12 +18,7 @@ const server = startMockServer()
 async function openSection(id = MU, email = DEMO_EMAIL.andrew) {
   await signInAs(email)
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const view = renderApp(
-    <>
-      <DocumentsSection application={application} />
-      <Toaster />
-    </>,
-  )
+  const view = renderApp(<DocumentsSection application={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Documents' })
 
   return view

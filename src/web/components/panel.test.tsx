@@ -4,6 +4,9 @@ import { use, useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Panel } from './panel'
 
+// These tests are about the time a skeleton stays.
+vi.unmock('@/web/lib/pending-views')
+
 beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] }))
 afterEach(() => {
   history.replaceState(null, '', '/')

@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: 'e2e',
   // Every test starts in its own browser, so CI's machines share them out test by test, not file by file.
   fullyParallel: true,
+  // Every core of CI's machines, which run nothing else; the default is half.
+  workers: process.env.CI ? '100%' : undefined,
   // A failed test keeps its trace (test-results), which CI uploads: `pnpm exec playwright show-trace <trace.zip>`.
   use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
   webServer: { command: 'pnpm build && pnpm preview', port: 4173, reuseExistingServer: !process.env.CI },

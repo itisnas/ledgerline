@@ -7,6 +7,14 @@ import { toast } from '@/web/lib/toast'
 // The mock backend answers at once in tests, without a real one's wait.
 vi.mock('@/server/latency', () => ({ latency: () => Promise.resolve() }))
 
+// Loading views go as soon as the data comes: a page test needn't sit through the 300ms they stay for people. The
+// panel's own tests put it back (vi.unmock).
+vi.mock('@/web/lib/pending-views', async (importOriginal) => {
+  const { PENDING_VIEWS } = await importOriginal<typeof import('@/web/lib/pending-views')>()
+
+  return { MIN_PENDING_MS: 0, PENDING_VIEWS: { ...PENDING_VIEWS, defaultPendingMinMs: 0 } }
+})
+
 // CI's machines are slower than ours, and the usual 1s wait runs out on them. Only a failing test waits this long.
 configure({ asyncUtilTimeout: 3000 })
 

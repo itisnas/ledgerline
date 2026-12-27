@@ -56,7 +56,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/test/setup.ts'],
+    setupFiles: ['src/test/unthrottled-react.ts', 'src/test/setup.ts'],
     // Far from the UK, so a date shown in the viewer's timezone instead of the UK's fails a test.
     env: { TZ: 'Asia/Singapore' },
     // Room for a few of the 3s waits in src/test/setup.ts, on a slow machine.

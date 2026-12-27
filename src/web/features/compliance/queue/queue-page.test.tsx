@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -10,8 +9,8 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { apiClient } from '@/web/api/client'
-import { Toaster } from '@/web/components/toaster'
 import { QueuePage } from './queue-page'
 import type { QueueSearch } from './queue-search'
 import { KAPPA } from '@/server/seeds/entity-ids'
@@ -29,24 +28,29 @@ function Queue({ initial }: { initial: QueueSearch }) {
   return <QueuePage search={search} onSearch={setSearch} />
 }
 
-const renderQueue = (initial: QueueSearch = {}) => renderApp(<Queue initial={initial} />)
-const table = () => screen.findByRole('table')
-/** Each row's entity name, without the tag some carry under it. */
-const names = async () =>
-  within(await table())
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[1].textContent?.replace('Changed since review', ''))
-const filters = () => within(screen.getByRole('group', { name: 'Filters' }))
-const cells = (name: string) =>
-  within(screen.getByRole('row', { name: new RegExp(name) }))
-    .getAllByRole('cell')
-    .map((cell) => cell.textContent)
+function setup(initial: QueueSearch = {}) {
+  const { user, container } = renderApp(<Queue initial={initial} />)
+
+  const table = () => screen.findByRole('table')
+  const row = async (name: string) => within(await screen.findByRole('row', { name: new RegExp(name) }))
+  const rows = async () => tableRows(await table())
+  /** Each row's entity name, without the tag some carry under it. */
+  const names = async () => (await rows()).map((each) => each['Entity name'].replace('Changed since review', ''))
+  const rowText = async (name: string) => (await rows()).find((each) => each['Entity name'].startsWith(name))
+  const filters = () => within(screen.getByRole('group', { name: 'Filters' }))
+  const openActions = async (name: string) => {
+    await user.click((await row(name)).getByRole('button', { name: `More actions for ${name}` }))
+
+    return within(await screen.findByRole('menu', { name: `Actions for ${name}` }))
+  }
+
+  return { user, container, table, row, names, rowText, filters, openActions }
+}
 
 describe('Compliance queue', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderQueue()
+    const { container, table } = setup()
     await table()
 
     // Assert
@@ -58,7 +62,7 @@ describe('Compliance queue', () => {
     server.use(http.get(api(endpoints.complianceQueue.path), () => delay('infinite')))
 
     // Act
-    renderQueue()
+    setup()
 
     // Assert
     const tabs = await screen.findAllByRole('tab')
@@ -77,7 +81,7 @@ describe('Compliance queue', () => {
 
   it('counts each tab, and opens on all in review, oldest first', async () => {
     // Act
-    renderQueue()
+    const { names } = setup()
 
     // Assert
     const tabs = await screen.findAllByRole('tab')
@@ -95,45 +99,46 @@ describe('Compliance queue', () => {
 
   it('shows each case’s details, with time in queue against the SLA and the changed tag', async () => {
     // Act
-    renderQueue()
-    await table()
+    const { rowText } = setup()
 
     // Assert
-    expect(cells('Kappa Logistics').slice(0, 7)).toEqual([
-      'APP-2026-0431',
-      'Kappa Logistics',
-      'Private limited company',
-      'UK',
-      'Medium',
-      '08/12/26',
-      '5 days · over SLA',
-    ])
-    expect(cells('Kappa Logistics')[7]).toContain('Nadia Karim')
-    expect(cells('Kappa Logistics')[8]).toBe('In review')
-    expect(cells('Rho Analytics')[1]).toBe('Rho AnalyticsChanged since review')
-    expect(cells('Rho Analytics')[6]).toBe('3 days')
+    expect(await rowText('Kappa Logistics')).toMatchObject({
+      'Application ID': 'APP-2026-0431',
+      'Entity name': 'Kappa Logistics',
+      Type: 'Private limited company',
+      Country: 'UK',
+      Risk: 'Medium',
+      Submitted: '08/12/26',
+      'Time in queue': '5 days · over SLA',
+      Assignee: expect.stringContaining('Nadia Karim'),
+      Status: 'In review',
+    })
+    expect(await rowText('Rho Analytics')).toMatchObject({
+      'Entity name': 'Rho AnalyticsChanged since review',
+      'Time in queue': '3 days',
+    })
   })
 
   it('lists the unclaimed cases on the Unassigned tab', async () => {
     // Arrange
-    renderQueue()
+    const { user, row, names, rowText } = setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('tab', { name: /Unassigned/ }))
+    await user.click(await screen.findByRole('tab', { name: /Unassigned/ }))
 
     // Assert
     expect(await names()).toEqual(['Sigma Remit', 'Omicron Freight'])
-    expect(cells('Sigma Remit')[7]).toBe('Unassigned')
-    expect(within(screen.getByRole('row', { name: /Sigma Remit/ })).getByRole('button', { name: 'Claim' })).toBeTruthy()
+    expect(await rowText('Sigma Remit')).toMatchObject({ Assignee: 'Unassigned' })
+    expect((await row('Sigma Remit')).getByRole('button', { name: 'Claim' })).toBeTruthy()
   })
 
   it('sorts by a column when its header is pressed', async () => {
     // Arrange
-    renderQueue({ tab: 'decided' })
+    const { user, table, names } = setup({ tab: 'decided' })
     await table()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Entity name' }))
+    await user.click(screen.getByRole('button', { name: 'Entity name' }))
 
     // Assert
     expect(screen.getByRole('columnheader', { name: 'Entity name' }).getAttribute('aria-sort')).toBe('ascending')
@@ -142,11 +147,11 @@ describe('Compliance queue', () => {
 
   it('sorts by risk highest first on the first press', async () => {
     // Arrange
-    renderQueue({ tab: 'decided' })
+    const { user, table, names } = setup({ tab: 'decided' })
     const queue = within(await table())
 
     // Act
-    await userEvent.click(queue.getByRole('button', { name: 'Risk' }))
+    await user.click(queue.getByRole('button', { name: 'Risk' }))
 
     // Assert
     expect(screen.getByRole('columnheader', { name: 'Risk' }).getAttribute('aria-sort')).toBe('descending')
@@ -155,13 +160,13 @@ describe('Compliance queue', () => {
 
   it('filters by risk, and says how many are left', async () => {
     // Arrange
-    renderQueue({ tab: 'decided' })
+    const { user, table, names, filters } = setup({ tab: 'decided' })
     await table()
 
     // Act
-    await userEvent.click(filters().getByRole('button', { name: 'Risk' }))
-    await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'High' }))
-    await userEvent.keyboard('{Escape}')
+    await user.click(filters().getByRole('button', { name: 'Risk' }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'High' }))
+    await user.keyboard('{Escape}')
 
     // Assert
     expect((await names()).sort()).toEqual(['Nu Ventures', 'Redwood Freight', 'Tidewell Seafoods'])
@@ -170,11 +175,11 @@ describe('Compliance queue', () => {
 
   it('finds a case by name or ID', async () => {
     // Arrange
-    renderQueue()
+    const { user, table, names } = setup()
     await table()
 
     // Act
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search by name or application ID' }), '0438')
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or application ID' }), '0438')
 
     // Assert
     expect(await names()).toEqual(['Rho Analytics'])
@@ -182,7 +187,7 @@ describe('Compliance queue', () => {
 
   it('opens a search from the overview on the tab that holds the case', async () => {
     // Act
-    renderQueue({ q: 'sigma' })
+    const { names } = setup({ q: 'sigma' })
 
     // Assert
     expect((await screen.findByRole('tab', { name: /Unassigned/ })).getAttribute('aria-selected')).toBe('true')
@@ -191,11 +196,11 @@ describe('Compliance queue', () => {
 
   it('says so when nothing matches', async () => {
     // Arrange
-    renderQueue()
+    const { user, table } = setup()
     await table()
 
     // Act
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search by name or application ID' }), 'zzz')
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name or application ID' }), 'zzz')
 
     // Assert
     expect(await screen.findByText('No applications match.')).toBeTruthy()
@@ -206,7 +211,7 @@ describe('Compliance queue', () => {
     server.use(http.get(api('/compliance/queue'), () => unavailable('Service unavailable')))
 
     // Act
-    renderQueue()
+    setup()
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy()
@@ -214,11 +219,11 @@ describe('Compliance queue', () => {
 
   it('claims a case: it leaves Unassigned and is yours, in review', async () => {
     // Arrange
-    renderQueue({ tab: 'unassigned' })
-    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+    const { user, row, names } = setup({ tab: 'unassigned' })
+    const omicron = await row('Omicron Freight')
 
     // Act
-    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+    await user.click(omicron.getByRole('button', { name: 'Claim' }))
 
     // Assert
     await waitFor(async () => expect(await names()).toEqual(['Sigma Remit']))
@@ -227,14 +232,12 @@ describe('Compliance queue', () => {
 
   it('offers a lead every reviewer to assign to, with what each holds', async () => {
     // Arrange
-    renderQueue({ tab: 'unassigned' })
-    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+    const { openActions } = setup({ tab: 'unassigned' })
 
     // Act
-    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+    const menu = await openActions('Sigma Remit')
 
     // Assert
-    const menu = within(await screen.findByRole('menu', { name: 'Actions for Sigma Remit' }))
     expect(menu.getByRole('group', { name: 'Assign to… · leads only' })).toBeTruthy()
     await menu.findByRole('menuitem', { name: /Owen Price/ })
     expect(menu.getByRole('menuitem', { name: 'Nadia Karim (you) Lead · 2 open' })).toBeTruthy()
@@ -243,46 +246,38 @@ describe('Compliance queue', () => {
 
   it('assigns a case to the reviewer a lead picks', async () => {
     // Arrange
-    renderQueue({ tab: 'unassigned' })
-    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
-    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+    const { user, names, rowText, openActions } = setup({ tab: 'unassigned' })
+    const menu = await openActions('Sigma Remit')
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Owen Price/ }))
+    await user.click(await menu.findByRole('menuitem', { name: /Owen Price/ }))
 
     // Assert
     await waitFor(async () => expect(await names()).toEqual(['Omicron Freight']))
-    await userEvent.click(screen.getByRole('tab', { name: /All in review/ }))
-    expect(cells('Sigma Remit')[7]).toBe('OOwen Price')
+    await user.click(screen.getByRole('tab', { name: /All in review/ }))
+    expect(await rowText('Sigma Remit')).toMatchObject({ Assignee: expect.stringContaining('Owen Price') })
   })
 
   it('offers an analyst no one to assign to', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.owen)
-    renderQueue({ tab: 'unassigned' })
-    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
+    const { openActions } = setup({ tab: 'unassigned' })
 
     // Act
-    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+    const menu = await openActions('Sigma Remit')
 
     // Assert
-    const menu = within(await screen.findByRole('menu', { name: 'Actions for Sigma Remit' }))
     expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Open without claiming'])
   })
 
   it('says so when a claim fails, and leaves the case unassigned', async () => {
     // Arrange
     server.use(http.post(api('/compliance/applications/:id/claim'), () => unavailable('Service unavailable')))
-    renderApp(
-      <>
-        <Queue initial={{ tab: 'unassigned' }} />
-        <Toaster />
-      </>,
-    )
-    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+    const { user, row, names } = setup({ tab: 'unassigned' })
+    const omicron = await row('Omicron Freight')
 
     // Act
-    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+    await user.click(omicron.getByRole('button', { name: 'Claim' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t claim Omicron Freight. Try again.')).toBeTruthy()
@@ -291,14 +286,14 @@ describe('Compliance queue', () => {
 
   it('drops a case someone else claimed first from Unassigned when the claim is refused', async () => {
     // Arrange
-    renderQueue({ tab: 'unassigned' })
-    const omicron = within(await screen.findByRole('row', { name: /Omicron Freight/ }))
+    const { user, row, names } = setup({ tab: 'unassigned' })
+    const omicron = await row('Omicron Freight')
     await signInAs(DEMO_EMAIL.owen)
     await apiClient.send(endpoints.claimApplication, undefined, { params: { id: 'omicron' } })
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await userEvent.click(omicron.getByRole('button', { name: 'Claim' }))
+    await user.click(omicron.getByRole('button', { name: 'Claim' }))
 
     // Assert
     await waitFor(async () => expect(await names()).toEqual(['Sigma Remit']))
@@ -309,7 +304,7 @@ describe('Compliance queue', () => {
     server.use(http.get(api('/compliance/queue'), () => HttpResponse.json([])))
 
     // Act
-    renderQueue()
+    setup()
 
     // Assert
     expect(await screen.findByText('No applications match.')).toBeTruthy()
@@ -317,11 +312,11 @@ describe('Compliance queue', () => {
 
   it('opens a held case in the review workspace', async () => {
     // Arrange
-    renderQueue()
-    const kappa = within(await screen.findByRole('row', { name: /Kappa Logistics/ }))
+    const { user, row } = setup()
+    const kappa = await row('Kappa Logistics')
 
     // Act
-    await userEvent.click(kappa.getByRole('link', { name: 'Open Kappa Logistics' }))
+    await user.click(kappa.getByRole('link', { name: 'Open Kappa Logistics' }))
 
     // Assert
     expect(await screen.findByText(`Page at /compliance/applications/${KAPPA}`)).toBeTruthy()
@@ -329,12 +324,11 @@ describe('Compliance queue', () => {
 
   it('opens an unclaimed case without claiming it', async () => {
     // Arrange
-    renderQueue({ tab: 'unassigned' })
-    const sigma = within(await screen.findByRole('row', { name: /Sigma Remit/ }))
-    await userEvent.click(sigma.getByRole('button', { name: 'More actions for Sigma Remit' }))
+    const { user, openActions } = setup({ tab: 'unassigned' })
+    const menu = await openActions('Sigma Remit')
 
     // Act
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Open without claiming' }))
+    await user.click(await menu.findByRole('menuitem', { name: 'Open without claiming' }))
 
     // Assert
     expect(await screen.findByText('Page at /compliance/applications/sigma')).toBeTruthy()

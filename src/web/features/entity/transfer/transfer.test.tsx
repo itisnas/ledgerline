@@ -14,7 +14,6 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
-import { Toaster } from '@/web/components/toaster'
 import { AccountDetail } from '../account-detail/account-detail'
 import { DEFAULT_DETAILS } from '../account-detail/details-tab'
 import { EntityDashboard } from '../overview/entity-dashboard'
@@ -33,12 +32,9 @@ function Account({ entityId, accountId }: { entityId: string; accountId: string 
 
 const renderAccount = (entityId = ACME, accountId = VENDORS) =>
   renderApp(
-    <>
-      <EntityAccess entityId={entityId}>
-        <Account entityId={entityId} accountId={accountId} />
-      </EntityAccess>
-      <Toaster />
-    </>,
+    <EntityAccess entityId={entityId}>
+      <Account entityId={entityId} accountId={accountId} />
+    </EntityAccess>,
   )
 
 /** The dialog opened from the account's page, once its accounts are in. */

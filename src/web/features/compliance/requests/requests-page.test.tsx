@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -12,8 +11,8 @@ import { startMockServer } from '@/test/mock-server'
 import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { apiClient } from '@/web/api/client'
-import { Toaster } from '@/web/components/toaster'
 import { RequestsPage } from './requests-page'
 import type { RequestsSearch } from './requests-search'
 
@@ -32,25 +31,6 @@ function Requests({ initial }: { initial: RequestsSearch }) {
   return <RequestsPage search={search} onSearch={setSearch} />
 }
 
-const renderRequests = (initial: RequestsSearch = {}) =>
-  renderApp(
-    <>
-      <Requests initial={initial} />
-      <Toaster />
-    </>,
-  )
-
-const table = (name = 'Sub-accounts') => screen.findByRole('table', { name })
-const row = async (name: string) => within(await screen.findByRole('row', { name: new RegExp(name) }))
-const cells = async (name: string) => (await row(name)).getAllByRole('cell').map((cell) => cell.textContent)
-const button = (name: string) => screen.findByRole('button', { name })
-const tabs = () => screen.getAllByRole('tab').map((tab) => tab.textContent)
-const openReject = async (name: string) => {
-  await userEvent.click(await button(`Reject… ${name}`))
-
-  return within(await screen.findByRole('region', { name: `Reject “${name}”` }))
-}
-
 /** Holds the server's answer to `path` until the returned function is called. */
 function holdAnswerTo(path: string) {
   let answer = () => {}
@@ -62,18 +42,36 @@ function holdAnswerTo(path: string) {
   return answer
 }
 
-const reject = async (name: string) => {
-  const card = await openReject(name)
-  await userEvent.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
-  await userEvent.click(card.getByRole('button', { name: 'Reject request' }))
+function setup(initial: RequestsSearch = {}) {
+  const { user, container } = renderApp(<Requests initial={initial} />)
 
-  return card
+  const table = (name = 'Sub-accounts') => screen.findByRole('table', { name })
+  const rowText = async (name: string) =>
+    tableRows(await screen.findByRole('table')).find((each) => each['Requested name'] === name)
+  const button = (name: string) => screen.findByRole('button', { name })
+  const tabs = () => screen.getAllByRole('tab').map((tab) => tab.textContent)
+
+  const approve = async (name: string) => user.click(await button(`Approve ${name}`))
+  const openReject = async (name: string) => {
+    await user.click(await button(`Reject… ${name}`))
+
+    return within(await screen.findByRole('region', { name: `Reject “${name}”` }))
+  }
+  const reject = async (name: string) => {
+    const card = await openReject(name)
+    await user.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
+    await user.click(card.getByRole('button', { name: 'Reject request' }))
+
+    return card
+  }
+
+  return { user, container, table, rowText, button, tabs, approve, openReject, reject }
 }
 
 describe('Sub-account requests (canvas CmpRequests)', () => {
   it('has no accessibility violations, with a rejection open too', async () => {
     // Arrange
-    const { container } = renderRequests()
+    const { container, openReject } = setup()
 
     // Act
     await openReject('Beta Payroll')
@@ -87,7 +85,7 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
     server.use(http.get(api(endpoints.complianceRequests.path), () => delay('infinite')))
 
     // Act
-    renderRequests()
+    const { tabs } = setup()
 
     // Assert
     expect(await screen.findAllByRole('tab')).toHaveLength(2)
@@ -99,12 +97,12 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
   it('says so when the requests can’t load, and Retry brings them', async () => {
     // Arrange
     server.use(http.get(api(endpoints.complianceRequests.path), () => unavailable('Service unavailable')))
-    renderRequests()
+    const { user, table } = setup()
     const retry = await screen.findByRole('button', { name: 'Retry' })
     server.resetHandlers()
 
     // Act
-    await userEvent.click(retry)
+    await user.click(retry)
 
     // Assert
     expect(await table()).toBeTruthy()
@@ -112,38 +110,32 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
 
   it('lists the sub-accounts asked for, newest first, with how many wait on each tab', async () => {
     // Act
-    renderRequests()
+    const { table, tabs } = setup()
 
     // Assert
-    const rows = within(await table())
-      .getAllByRole('row')
-      .slice(1)
-    expect(rows.map((each) => within(each).getAllByRole('cell')[2].textContent)).toEqual([
-      'Beta Payroll',
-      'Acme Europe',
-    ])
-    expect((await cells('Beta Payroll')).slice(1, 7)).toEqual([
-      'Beta Industries',
-      'Beta Payroll',
-      'Payroll',
-      'GBP',
-      'Andrew Mensah',
-      'Pending',
-    ])
+    const rows = tableRows(await table())
+    expect(rows.map((each) => each['Requested name'])).toEqual(['Beta Payroll', 'Acme Europe'])
+    expect(rows[0]).toMatchObject({
+      'Parent entity': 'Beta Industries',
+      Purpose: 'Payroll',
+      Currency: 'GBP',
+      Requester: 'Andrew Mensah',
+      Status: 'Pending',
+    })
     expect(tabs()).toEqual(['Sub-accounts2', 'Virtual IBANs1'])
   })
 
   it('lists virtual IBANs on their own tab', async () => {
     // Arrange
-    renderRequests()
+    const { user, table } = setup()
     await table()
 
     // Act
-    await userEvent.click(screen.getByRole('tab', { name: /Virtual IBANs/ }))
+    await user.click(screen.getByRole('tab', { name: /Virtual IBANs/ }))
 
     // Assert
-    expect(within(await table('Virtual IBANs')).getAllByRole('row')).toHaveLength(2)
-    expect((await cells('Treasury')).slice(1, 3)).toEqual(['Acme Corp', 'Treasury'])
+    const rows = tableRows(await table('Virtual IBANs'))
+    expect(rows).toEqual([expect.objectContaining({ 'Parent entity': 'Acme Corp', 'Requested name': 'Treasury' })])
   })
 
   it('says so when a tab has no requests', async () => {
@@ -153,7 +145,7 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
     })
 
     // Act
-    renderRequests({ tab: 'virtual-ibans' })
+    setup({ tab: 'virtual-ibans' })
 
     // Assert
     expect(await screen.findByText('No virtual IBANs asked for.')).toBeTruthy()
@@ -164,10 +156,10 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
     rejectRequest('sub-beta-payroll', REASON)
 
     // Act
-    renderRequests()
+    const { rowText, tabs } = setup()
 
     // Assert
-    expect((await cells('Beta Payroll')).slice(6)).toEqual(['Rejected', ''])
+    expect(await rowText('Beta Payroll')).toMatchObject({ Status: 'Rejected', Actions: '' })
     expect(tabs()).toEqual(['Sub-accounts1', 'Virtual IBANs1'])
   })
 })
@@ -178,23 +170,23 @@ describe('approving a request', () => {
     ['virtual-ibans', 'Treasury', 'Virtual IBAN Treasury is now active', ['Sub-accounts2', 'Virtual IBANs0']],
   ] as const)('on %s, makes %s Active and says so', async (tab, name, said, counts) => {
     // Arrange
-    renderRequests({ tab })
+    const { rowText, tabs, approve } = setup({ tab })
 
     // Act
-    await userEvent.click(await button(`Approve ${name}`))
+    await approve(name)
 
     // Assert
     expect(await screen.findByText(said)).toBeTruthy()
-    await waitFor(async () => expect((await cells(name)).slice(6)).toEqual(['Active', '']))
+    await waitFor(async () => expect(await rowText(name)).toMatchObject({ Status: 'Active', Actions: '' }))
     expect(tabs()).toEqual(counts)
   })
 
   it('moves the keyboard to the tab’s panel, as the button is gone', async () => {
     // Arrange
-    renderRequests()
+    const { approve } = setup()
 
     // Act
-    await userEvent.click(await button('Approve Beta Payroll'))
+    await approve('Beta Payroll')
 
     // Assert
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tabpanel')))
@@ -203,8 +195,8 @@ describe('approving a request', () => {
   it('leaves the keyboard where it is when they have moved on to another request', async () => {
     // Arrange: the approval is answered only once they are typing.
     const answer = holdAnswerTo(endpoints.approveRequest.path)
-    renderRequests()
-    await userEvent.click(await button('Approve Beta Payroll'))
+    const { approve, openReject } = setup()
+    await approve('Beta Payroll')
     const card = await openReject('Acme Europe')
 
     // Act
@@ -218,10 +210,10 @@ describe('approving a request', () => {
   it('says when it fails, and leaves the request to be decided', async () => {
     // Arrange
     server.use(http.post(api(endpoints.approveRequest.path), () => unavailable('Service unavailable')))
-    renderRequests()
+    const { button, approve } = setup()
 
     // Act
-    await userEvent.click(await button('Approve Beta Payroll'))
+    await approve('Beta Payroll')
 
     // Assert
     expect(await screen.findByText('We couldn’t approve Beta Payroll. Try again.')).toBeTruthy()
@@ -230,15 +222,15 @@ describe('approving a request', () => {
 
   it('shows a colleague’s decision when they got there first', async () => {
     // Arrange
-    renderRequests()
+    const { user, rowText, button } = setup()
     const approve = await button('Approve Beta Payroll')
     rejectRequest('sub-beta-payroll', REASON)
 
     // Act
-    await userEvent.click(approve)
+    await user.click(approve)
 
     // Assert
-    await waitFor(async () => expect((await cells('Beta Payroll')).slice(6)).toEqual(['Rejected', '']))
+    await waitFor(async () => expect(await rowText('Beta Payroll')).toMatchObject({ Status: 'Rejected', Actions: '' }))
     expect(document.activeElement).toBe(screen.getByRole('tabpanel'))
   })
 })
@@ -246,7 +238,7 @@ describe('approving a request', () => {
 describe('rejecting a request', () => {
   it('asks for a reason in a card under the table, ready to type, and says who will read it', async () => {
     // Arrange
-    renderRequests()
+    const { openReject } = setup()
 
     // Act
     const card = await openReject('Beta Payroll')
@@ -259,11 +251,11 @@ describe('rejecting a request', () => {
 
   it('needs a reason', async () => {
     // Arrange
-    renderRequests()
+    const { user, openReject } = setup()
     const card = await openReject('Beta Payroll')
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Reject request' }))
+    await user.click(card.getByRole('button', { name: 'Reject request' }))
 
     // Assert
     expect(await card.findByText('Explain the decision to the client.')).toBeTruthy()
@@ -271,16 +263,16 @@ describe('rejecting a request', () => {
 
   it('marks the request Rejected, closes the card and gives the client the reason', async () => {
     // Arrange
-    renderRequests()
+    const { user, rowText, openReject } = setup()
     const card = await openReject('Beta Payroll')
-    await userEvent.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
+    await user.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Reject request' }))
+    await user.click(card.getByRole('button', { name: 'Reject request' }))
 
     // Assert
     expect(await screen.findByText('Sub-account Beta Payroll rejected')).toBeTruthy()
-    await waitFor(async () => expect((await cells('Beta Payroll')).slice(6)).toEqual(['Rejected', '']))
+    await waitFor(async () => expect(await rowText('Beta Payroll')).toMatchObject({ Status: 'Rejected', Actions: '' }))
     expect(screen.queryByRole('region', { name: 'Reject “Beta Payroll”' })).toBeNull()
     expect(document.activeElement).toBe(screen.getByRole('tabpanel'))
     const requests = await apiClient.get(endpoints.complianceRequests)
@@ -289,11 +281,11 @@ describe('rejecting a request', () => {
 
   it('Cancel closes the card and returns to the button that opened it', async () => {
     // Arrange
-    renderRequests()
+    const { user, button, openReject } = setup()
     const card = await openReject('Beta Payroll')
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Cancel' }))
+    await user.click(card.getByRole('button', { name: 'Cancel' }))
 
     // Assert
     expect(screen.queryByRole('region', { name: 'Reject “Beta Payroll”' })).toBeNull()
@@ -302,9 +294,9 @@ describe('rejecting a request', () => {
 
   it('starts afresh for another request', async () => {
     // Arrange
-    renderRequests()
+    const { user, openReject } = setup()
     const first = await openReject('Beta Payroll')
-    await userEvent.type(first.getByRole('textbox', { name: 'Reason for the client' }), REASON)
+    await user.type(first.getByRole('textbox', { name: 'Reason for the client' }), REASON)
 
     // Act
     const second = await openReject('Acme Europe')
@@ -317,13 +309,13 @@ describe('rejecting a request', () => {
   it('keeps the card and its reason when it fails', async () => {
     // Arrange
     server.use(http.post(api(endpoints.rejectRequest.path), () => unavailable('Service unavailable')))
-    renderRequests()
+    const { user, openReject } = setup()
     const card = await openReject('Beta Payroll')
     const reason = card.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reason for the client' })
-    await userEvent.type(reason, REASON)
+    await user.type(reason, REASON)
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Reject request' }))
+    await user.click(card.getByRole('button', { name: 'Reject request' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t reject Beta Payroll. Try again.')).toBeTruthy()
@@ -333,18 +325,18 @@ describe('rejecting a request', () => {
   it('leaves the card of another request open, and what is typed in it', async () => {
     // Arrange: the first rejection is answered only once they are typing the next.
     const answer = holdAnswerTo(endpoints.rejectRequest.path)
-    renderRequests()
+    const { user, rowText, openReject, reject } = setup()
     await reject('Beta Payroll')
     const next = await openReject('Acme Europe')
     const reason = next.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reason for the client' })
-    await userEvent.type(reason, 'Which company')
+    await user.type(reason, 'Which company')
 
     // Act
     answer()
 
     // Assert
     expect(await screen.findByText('Sub-account Beta Payroll rejected')).toBeTruthy()
-    await waitFor(async () => expect((await cells('Beta Payroll')).slice(6)).toEqual(['Rejected', '']))
+    await waitFor(async () => expect(await rowText('Beta Payroll')).toMatchObject({ Status: 'Rejected', Actions: '' }))
     expect(document.activeElement).toBe(reason)
     expect(reason.value).toBe('Which company')
   })
@@ -352,7 +344,7 @@ describe('rejecting a request', () => {
   it('lets nothing else decide or cancel it while it is being sent', async () => {
     // Arrange
     holdAnswerTo(endpoints.rejectRequest.path)
-    renderRequests()
+    const { button, reject } = setup()
 
     // Act
     const card = await reject('Beta Payroll')
@@ -365,16 +357,16 @@ describe('rejecting a request', () => {
 
   it('closes the card when a colleague got there first, and shows their decision', async () => {
     // Arrange
-    renderRequests()
+    const { user, rowText, openReject } = setup()
     const card = await openReject('Beta Payroll')
-    await userEvent.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
+    await user.type(card.getByRole('textbox', { name: 'Reason for the client' }), REASON)
     await apiClient.send(endpoints.approveRequest, undefined, { params: { id: 'sub-beta-payroll' } })
 
     // Act
-    await userEvent.click(card.getByRole('button', { name: 'Reject request' }))
+    await user.click(card.getByRole('button', { name: 'Reject request' }))
 
     // Assert
-    await waitFor(async () => expect((await cells('Beta Payroll')).slice(6)).toEqual(['Active', '']))
+    await waitFor(async () => expect(await rowText('Beta Payroll')).toMatchObject({ Status: 'Active', Actions: '' }))
     expect(screen.queryByRole('region', { name: 'Reject “Beta Payroll”' })).toBeNull()
     expect(document.activeElement).toBe(screen.getByRole('tabpanel'))
   })

@@ -8,14 +8,17 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { PageAt } from './page-at'
 import { ActionBarHost } from '@/web/components/action-bar'
+import { Toaster } from '@/web/components/toaster'
 import { createQueryClient } from '@/web/api/query-client'
 import { ACME } from '@/server/seeds/entity-ids'
 
 /**
- * Renders `ui` the way the app does: with TanStack Query and a router, starting on Acme’s dashboard.
+ * Renders `ui` the way the app does: with TanStack Query, toasts and a router, starting on Acme’s dashboard. Returns the
+ * `user` who acts on it, with the router and what `render` returns.
  * `/`, `/sign-in`, `/mfa` and `/compliance` show a line of text, so tests can see navigation happen;
  * any other path shows "Page at <path>".
  */
@@ -28,6 +31,7 @@ export function renderApp(ui: ReactNode) {
       <>
         <ActionBarHost>{ui}</ActionBarHost>
         <Outlet />
+        <Toaster />
       </>
     ),
   })
@@ -47,6 +51,7 @@ export function renderApp(ui: ReactNode) {
   })
 
   return {
+    user: userEvent.setup(),
     router,
     ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>),
   }
