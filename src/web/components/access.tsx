@@ -36,8 +36,8 @@ function useAccess(permission: Permission): Access {
 }
 
 /**
- * Disables what's inside, saying why: for what the role may do but isn't built yet. A reason from above wins, so a
- * role that can't sees why it can't.
+ * Disables what's inside, saying why, for a reason other than the role: it isn't built yet, or has nothing to act on. A
+ * reason from above wins, so a role that can't sees why it can't.
  */
 export function Refused({ reason, children }: { reason: string; children: ReactNode }) {
   const outer = use(Refusal)

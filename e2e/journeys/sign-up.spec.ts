@@ -5,7 +5,7 @@ import { enterCode, signUpAsSam } from '../support/steps.ts'
 test('Sam signs up, verifies his email and lands on his own first-time dashboard', async ({ page }) => {
   // Arrange
   await page.goto('/')
-  await expect(page.getByRole('table', { name: 'Your entities' }).getByRole('row')).toHaveCount(14)
+  await expect(page.getByRole('table', { name: 'Your entities' }).getByRole('row')).toHaveCount(16)
   await signUpAsSam(page)
 
   // Act

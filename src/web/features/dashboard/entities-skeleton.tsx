@@ -3,7 +3,7 @@ import { times } from '@/web/lib/utils'
 import { ROLE_HIDDEN, TableHead } from './entities-table'
 
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
-const SKELETON_ROWS = 13
+const SKELETON_ROWS = 15
 
 export function EntitiesSkeleton() {
   return (

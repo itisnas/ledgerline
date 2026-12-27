@@ -75,7 +75,7 @@ test('filtering the entities table keeps every column where it was, and shifts n
   await trackLayoutShift(page)
   await page.goto('/')
   const table = page.getByRole('table', { name: 'Your entities' })
-  await expect(table.getByRole('row')).toHaveCount(14)
+  await expect(table.getByRole('row')).toHaveCount(16)
   const columns = async () =>
     Promise.all((await table.getByRole('columnheader').all()).map((column) => column.boundingBox()))
   const before = await columns()
@@ -87,6 +87,21 @@ test('filtering the entities table keeps every column where it was, and shifts n
   await expect(table.getByRole('row')).toHaveCount(4) // the header and 3 applications
   expect(await columns()).toEqual(before)
   await expectNoLayoutShift(page)
+})
+
+test('at 200% zoom, a dialog taller than the window scrolls to its last button', async ({ page }) => {
+  // Arrange
+  await page.setViewportSize({ width: 640, height: 400 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New sub-account' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Request a sub-account' })
+  await expect(dialog.getByRole('heading', { name: 'Request a sub-account' })).toBeInViewport({ ratio: 1 })
+
+  // Act
+  await dialog.getByRole('button', { name: 'Send request' }).scrollIntoViewIfNeeded()
+
+  // Assert
+  await expect(dialog.getByRole('button', { name: 'Send request' })).toBeInViewport({ ratio: 1 })
 })
 
 test.describe('Sam’s first-time dashboard', () => {

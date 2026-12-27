@@ -173,7 +173,7 @@ describe('Global dashboard', () => {
 
     // Assert
     expect(card('Action required').getAttribute('aria-pressed')).toBe('false')
-    expect(entityRows()).toHaveLength(13)
+    expect(entityRows()).toHaveLength(15) // 13 entities and 2 requests
     expect(screen.getByRole('status').textContent).toBe('')
   })
 

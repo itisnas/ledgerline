@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { endpoints, type AccountListing, type RequestVirtualIban } from '@/contract'
+import { endpoints, type AccountListing, type RequestSubAccount, type RequestVirtualIban } from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { entityKeys } from '@/web/api/entities'
 import { toastOnFailure } from '@/web/api/query-client'
@@ -89,6 +89,29 @@ export function useRequestIban(id: string) {
         queryClient.invalidateQueries({ queryKey: entityKeys.ibanRequests(id) }),
         queryClient.invalidateQueries({ queryKey: entityKeys.summary(id) }),
       ])
+    },
+  })
+}
+
+/** A sub-account asked for, and the entity it would sit under. */
+export type SubAccountUnder = { parentId: string; asked: RequestSubAccount }
+
+/** Sends a sub-account request, sent again with the same key after a failure; the requests are asked for again. */
+export function useRequestSubAccount() {
+  const queryClient = useQueryClient()
+  const retryKey = useRetryKey()
+
+  return useMutation({
+    mutationFn: ({ parentId, asked }: SubAccountUnder) =>
+      apiClient.send(endpoints.requestSubAccount, asked, {
+        params: { id: parentId },
+        idempotencyKey: retryKey.keyFor({ parentId, asked }),
+      }),
+    meta: toastOnFailure('We couldn’t send the request. Try again.'),
+    onSuccess: () => {
+      retryKey.forget()
+
+      return queryClient.invalidateQueries({ queryKey: entityKeys.subAccountRequests })
     },
   })
 }

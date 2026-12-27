@@ -42,7 +42,7 @@ describe('Your entities', () => {
     await table()
 
     // Assert
-    expect(screen.getAllByRole('row')).toHaveLength(14) // a header row and 13 entities
+    expect(screen.getAllByRole('row')).toHaveLength(16) // a header row, 13 entities and 2 requests
     expect(cells('Acme Corp')).toEqual(['Company', 'Active', '—', 'Administrator', '14/12/26'])
     expect(cells('Delta Solutions')).toEqual(['Company', 'Inactive', '—', 'Approver', '30/10/26'])
   })
@@ -71,6 +71,34 @@ describe('Your entities', () => {
     )
   })
 
+  it('a requested sub-account waits as Pending under its parent, with no page to open', async () => {
+    // Act
+    renderApp(<EntitiesPanel />)
+    await table()
+
+    // Assert
+    const names = screen.getAllByRole('rowheader').map((name) => name.textContent)
+    expect(names.slice(0, 5)).toEqual([
+      'Acme Corp',
+      'Acme Europe',
+      'Beta Industries(1 child account)',
+      'Gamma Services',
+      'Beta Payroll',
+    ])
+    expect(cells('Beta Payroll')).toEqual(['Sub-account', 'Pending', '—', '—', '14/12/26'])
+    expect(screen.queryByRole('link', { name: 'Beta Payroll' })).toBeNull()
+  })
+
+  it('a filter leaves requests out, as they aren’t entities yet', async () => {
+    // Act
+    renderApp(<EntitiesPanel filter="live" />)
+    await table()
+
+    // Assert
+    expect(screen.getByRole('status').textContent).toBe('Showing 6 of 13 entities')
+    expect(screen.queryByRole('row', { name: /^Beta Payroll/ })).toBeNull()
+  })
+
   it('a parent can hide its child accounts', async () => {
     // Arrange
     renderApp(<EntitiesPanel />)
@@ -85,6 +113,7 @@ describe('Your entities', () => {
       screen.getByRole('button', { name: 'Child accounts of Beta Industries' }).getAttribute('aria-expanded'),
     ).toBe('false')
     expect(screen.queryByRole('row', { name: /^Gamma Services/ })).toBeNull()
+    expect(screen.queryByRole('row', { name: /^Beta Payroll/ })).toBeNull()
   })
 
   it('clicking a live entity’s row opens its dashboard', async () => {
@@ -150,6 +179,20 @@ describe('Your entities', () => {
     expect(await table()).toBeDefined()
   })
 
+  it('if only the requests fail to load, it says so rather than leave them out', async () => {
+    // Arrange
+    server.use(http.get(api('/sub-account-requests'), () => unavailable('Service unavailable'), { once: true }))
+    renderApp(<EntitiesPanel />)
+    await screen.findByRole('alert')
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+    // Assert
+    await table()
+    expect(row('Beta Payroll')).toBeDefined()
+  })
+
   it('with no entities, it says so', async () => {
     // Arrange
     server.use(http.get(api('/entities'), () => HttpResponse.json([])))
@@ -190,19 +233,5 @@ describe('Your entities', () => {
         (newRow) => within(newRow).getAllByRole('cell')[0].textContent,
       ),
     ).toEqual(['—'])
-  })
-
-  it('“New sub-account” says it is coming soon', async () => {
-    // Arrange
-    renderApp(<EntitiesPanel />)
-    await table()
-    const newSubAccount = screen.getByRole('button', { name: 'New sub-account' })
-
-    // Act
-    await userEvent.hover(newSubAccount)
-
-    // Assert
-    expect(newSubAccount.getAttribute('aria-disabled')).toBe('true')
-    expect((await screen.findByRole('tooltip')).textContent).toBe('New sub-accounts are coming soon.')
   })
 })
