@@ -41,6 +41,8 @@ for (const theme of THEMES) {
       // Arrange
       await page.goto(`/entities/${ACME}`)
       const currency = page.getByRole('combobox', { name: 'Display total estimated balance in' })
+      // The page's loading version has this select too, and takes the focus with it when it goes.
+      await expect(page.getByRole('region', { name: 'Your accounts' }).getByRole('article').first()).toBeVisible()
 
       // Act
       await tabOnto(page, currency)
