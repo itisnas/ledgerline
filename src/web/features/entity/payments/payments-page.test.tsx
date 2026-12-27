@@ -21,7 +21,10 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-type PaymentsProps = { entityId: string; initial: PaymentsSearch }
+interface PaymentsProps {
+  entityId: string
+  initial: PaymentsSearch
+}
 
 /** The page as its route shows it: the search in the address, changed by the page. */
 function Payments({ entityId, initial }: PaymentsProps) {

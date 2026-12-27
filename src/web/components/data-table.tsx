@@ -52,21 +52,6 @@ export interface SubRows<Row> {
   showAll: (count: number) => string
 }
 
-interface DataTableProps<Row> {
-  label: string
-  rows: Row[]
-  columns: DataColumn<Row>[]
-  /** Left out, the rows keep the order they came in. */
-  initialSort?: DataTableSort
-  /** Below this the table scrolls sideways, so no cell is clipped. */
-  minWidth: number
-  /** Left out, every row shows. */
-  page?: DataTablePage
-  /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
-  tall?: boolean
-  subRows?: SubRows<Row>
-}
-
 /** Runs of digits compared as numbers, and case ignored: "PAY-9" comes before "pay-10". */
 const naturalText = new Intl.Collator('en-GB', { numeric: true, sensitivity: 'base' })
 
@@ -274,6 +259,21 @@ function RowGroup<Row extends Identified>({ row, columns, tall, subRows }: RowGr
       )}
     </>
   )
+}
+
+interface DataTableProps<Row> {
+  label: string
+  rows: Row[]
+  columns: DataColumn<Row>[]
+  /** Left out, the rows keep the order they came in. */
+  initialSort?: DataTableSort
+  /** Below this the table scrolls sideways, so no cell is clipped. */
+  minWidth: number
+  /** Left out, every row shows. */
+  page?: DataTablePage
+  /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
+  tall?: boolean
+  subRows?: SubRows<Row>
 }
 
 /** A table of `rows`, one column per DataColumn; any column with a sort value sorts by it from its header. */

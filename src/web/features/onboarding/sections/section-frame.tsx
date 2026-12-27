@@ -16,32 +16,12 @@ import { AsideSkeleton, SectionFormSkeleton } from './section-skeletons'
 import type { SectionLeave } from './use-section-form'
 import type { SectionSave } from './use-section-save'
 
-interface SectionFrameProps {
-  /** What the frame needs from the section's form (useSectionForm). */
-  form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
-  /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
-  intro?: string
-  aside?: ReactNode
-  /** The save bar's main button, in place of "Save and continue", e.g. "Submit identity check". */
-  primary?: ReactNode
-  children: ReactNode
-}
-
 /** The save bar's words for where saving has got to. */
 function saveStateOf(save: SectionSave) {
   if (save.saving) return 'Saving…'
   if (save.failed) return 'Couldn’t save your changes'
 
   return `Last saved ${formatSavedAt(save.saved.savedAt)}`
-}
-
-interface SectionHeaderProps {
-  appId: string
-  section: SectionName
-  /** The application's name, or its skeleton while it loads. */
-  name: ReactNode
-  /** The line under the title, or its skeleton while it loads. */
-  intro: ReactNode
 }
 
 /** Why a section can't be changed: still with compliance, or closed. */
@@ -51,6 +31,15 @@ const readOnlyReason = (application: Application) =>
     : 'Read only: this application is with compliance.'
 
 const positionOf = (section: SectionName) => `Section ${sectionNumber(section)} of ${APPLICATION_SECTIONS}`
+
+interface SectionHeaderProps {
+  appId: string
+  section: SectionName
+  /** The application's name, or its skeleton while it loads. */
+  name: ReactNode
+  /** The line under the title, or its skeleton while it loads. */
+  intro: ReactNode
+}
 
 /** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
 function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
@@ -79,6 +68,17 @@ function IntroSkeleton() {
       <SkeletonLine className="w-1/5" />
     </>
   )
+}
+
+interface SectionFrameProps {
+  /** What the frame needs from the section's form (useSectionForm). */
+  form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
+  /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
+  intro?: string
+  aside?: ReactNode
+  /** The save bar's main button, in place of "Save and continue", e.g. "Submit identity check". */
+  primary?: ReactNode
+  children: ReactNode
 }
 
 /**

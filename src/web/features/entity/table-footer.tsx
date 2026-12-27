@@ -4,7 +4,7 @@ import { Button } from '@/web/components/button'
 import { Skeleton } from '@/web/components/skeleton'
 import { times } from '@/web/lib/utils'
 
-type TableFooterProps = {
+interface TableFooterProps {
   page: number
   pages: number
   onPage?: (page: number) => void

@@ -17,12 +17,6 @@ const SEGMENT: Record<SectionStatus, { bar: string; label: string }> = {
   'Not started': { bar: 'bg-neutral-bg', label: 'text-ink-muted' },
 }
 
-interface ProgressCardProps {
-  application: Application
-  /** Draft → Submitted → In review → Approved (or Rejected), each with what it says and where it is. */
-  stages: Stage[]
-}
-
 function Ring({ percent }: { percent: number }) {
   return (
     <div role="img" aria-label={`${percent}% of sections complete`} className="relative size-24">
@@ -115,6 +109,12 @@ function Stages({ stages }: { stages: Stage[] }) {
       })}
     </ol>
   )
+}
+
+interface ProgressCardProps {
+  application: Application
+  /** Draft → Submitted → In review → Approved (or Rejected), each with what it says and where it is. */
+  stages: Stage[]
 }
 
 export function ProgressCard({ application, stages }: ProgressCardProps) {

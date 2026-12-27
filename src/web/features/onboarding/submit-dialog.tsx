@@ -45,16 +45,6 @@ const SENDING: Record<Sending, SendAction> = {
   },
 }
 
-interface SubmitApplicationProps {
-  application: Application
-  /** Defaults to submit: only a sent-back application resubmits. */
-  sending?: Sending
-  /** Why it can't be submitted yet; none once it can. */
-  reason: string | undefined
-  /** Section 7 saves its declarations before asking. */
-  save?: () => Promise<unknown>
-}
-
 function useSendApplication(id: string, action: SendAction) {
   const navigate = useNavigate()
   const storeSaved = useStoreSavedApplication()
@@ -98,6 +88,16 @@ function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogP
       </AlertDialogContent>
     </AlertDialog>
   )
+}
+
+interface SubmitApplicationProps {
+  application: Application
+  /** Defaults to submit: only a sent-back application resubmits. */
+  sending?: Sending
+  /** Why it can't be submitted yet; none once it can. */
+  reason: string | undefined
+  /** Section 7 saves its declarations before asking. */
+  save?: () => Promise<unknown>
 }
 
 /** "Submit application", with why it can't be pressed yet, and the question it asks before submitting. */

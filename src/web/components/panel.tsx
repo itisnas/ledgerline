@@ -25,25 +25,6 @@ import { cn } from '@/web/lib/utils'
 /** `?state=loading` on any screen holds every panel in its skeleton (spec: layout stability checks). */
 const forcedLoading = () => new URLSearchParams(window.location.search).get('state') === 'loading'
 
-interface PanelProps {
-  /** Frame size and look. Defaults to a card. */
-  className?: string
-  /** Rendered in the frame, above the swapping body, from the first frame. */
-  header?: ReactNode
-  /** Pixel-identical to the content: same padding, gaps, row heights and row count. */
-  skeleton: ReactNode
-  children: ReactNode
-  /** Force the loading state (?state=loading and the design-system gallery). */
-  loading?: boolean
-  /** What the error says could not load, e.g. "recent payments". */
-  what?: string
-  onRetry?: () => void
-  /** Id of the panel's heading, which names it as a region. */
-  labelledBy?: string
-  /** Names the panel as a region when it has no heading, e.g. a stat card. */
-  label?: string
-}
-
 /**
  * Marks the enclosing frame busy while loading, so assistive technology knows. Returns a ref for the state's root
  * element.
@@ -155,6 +136,25 @@ class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
 
     return <PanelError what={this.props.what} onRetry={this.retry} />
   }
+}
+
+interface PanelProps {
+  /** Frame size and look. Defaults to a card. */
+  className?: string
+  /** Rendered in the frame, above the swapping body, from the first frame. */
+  header?: ReactNode
+  /** Pixel-identical to the content: same padding, gaps, row heights and row count. */
+  skeleton: ReactNode
+  children: ReactNode
+  /** Force the loading state (?state=loading and the design-system gallery). */
+  loading?: boolean
+  /** What the error says could not load, e.g. "recent payments". */
+  what?: string
+  onRetry?: () => void
+  /** Id of the panel's heading, which names it as a region. */
+  labelledBy?: string
+  /** Names the panel as a region when it has no heading, e.g. a stat card. */
+  label?: string
 }
 
 export function Panel({
