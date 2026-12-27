@@ -13,7 +13,7 @@ import { SEED_ACCOUNTS } from '@/server/seeds/banking'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
-import { entitiesQuery } from '@/web/api/entities'
+import { entitiesQuery, summaryQuery } from '@/web/api/entities'
 import { signInAs } from '@/test/session'
 import { formatAmount } from '@/web/lib/money'
 import { EntityAccess } from '@/web/components/access'
@@ -253,6 +253,83 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     expect(screen.getByText('Private limited company · You’re an Administrator · (1 child account)')).toBeTruthy()
   })
 
+  it('lists a sub-account still with compliance as Pending, under the live ones and opening nothing', async () => {
+    // Act
+    renderDashboard(BETA)
+
+    // Assert
+    const list = await screen.findByRole('list', { name: 'Sub-accounts' })
+    const rows = within(list).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[1].textContent).toMatch(/^Beta PayrollSub-account · PayrollPendingRequested\d\d\/\d\d\/\d\d$/)
+    expect(within(rows[1]).queryByRole('link')).toBeNull()
+  })
+
+  it('asks for a sub-account under the entity it is on, which then waits as Pending', async () => {
+    // Arrange: the count the card's skeleton is drawn from, in words, as a skeleton says nothing.
+    function InReview() {
+      const { data: summary } = useSuspenseQuery(summaryQuery(BETA))
+
+      return <p>{summary.subAccountRequests} in review</p>
+    }
+    renderApp(
+      <EntityAccess entityId={BETA}>
+        <EntityDashboard entityId={BETA} />
+        <InReview />
+      </EntityAccess>,
+    )
+    await screen.findByRole('list', { name: 'Sub-accounts' })
+    await userEvent.click(screen.getByRole('button', { name: 'New sub-account' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
+    const parent = dialog.getByRole('combobox', { name: 'Parent entity' }).textContent
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
+    await userEvent.click(dialog.getByRole('combobox', { name: 'Purpose' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Treasury' }))
+
+    // Act
+    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+
+    // Assert
+    expect(parent).toMatch(/^Beta Industries/)
+    expect(await screen.findByText('Beta Treasury')).toBeTruthy()
+    expect(await rowsOf('Sub-accounts')).toHaveLength(3)
+    expect(await screen.findByText('2 in review')).toBeTruthy()
+  })
+
+  it('says why a role that can’t ask for a sub-account can’t', async () => {
+    // Arrange
+    write((db) => {
+      db.demo.roles[BETA] = 'Viewer'
+    })
+
+    // Act
+    renderDashboard(BETA)
+
+    // Assert
+    const button = await screen.findByRole('button', {
+      name: 'New sub-account',
+      description: 'Your role (Viewer) can’t request sub-accounts.',
+    })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('says so when the requests can’t load, and lists them after Retry', async () => {
+    // Arrange
+    server.use(
+      http.get(api(endpoints.subAccountRequests.path), () => unavailable('Service unavailable'), { once: true }),
+    )
+    renderDashboard(BETA)
+    const card = within(await screen.findByRole('region', { name: 'Sub-accounts' }))
+    const error = await card.findByRole('alert')
+
+    // Act
+    await userEvent.click(card.getByRole('button', { name: 'Retry' }))
+
+    // Assert
+    expect(error.textContent).toContain('sub-accounts')
+    expect(await card.findByText('Beta Payroll')).toBeTruthy()
+  })
+
   it('a sub-account names its parent, and links to it', async () => {
     // Act
     renderDashboard(GAMMA)
@@ -370,6 +447,29 @@ describe('Entity dashboard while the entity itself loads, on a refresh', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Acme Corp' })).toBeTruthy()
     expect(screen.getByText('3 payments and 1 bulk batch are waiting for your approval')).toBeTruthy()
+  })
+
+  it('opens no sub-account dialog yet, as the page replacing this view would close it', async () => {
+    // Arrange: the entity list in the cache; the summary still to come.
+    function AfterEntityList() {
+      useSuspenseQuery(entitiesQuery())
+
+      return (
+        <EntityAccess entityId={BETA}>
+          <DashboardLoading entityId={BETA} />
+        </EntityAccess>
+      )
+    }
+
+    // Act
+    renderApp(
+      <Suspense>
+        <AfterEntityList />
+      </Suspense>,
+    )
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'New sub-account' })).toHaveProperty('disabled', true)
   })
 
   it('draws a preview as it will be, with no sample data yet, once the entity list is known', async () => {

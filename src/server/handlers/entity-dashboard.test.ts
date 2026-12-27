@@ -163,12 +163,12 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     expect(subAccounts).toEqual([])
   })
 
-  it('sums up Acme: its 3 accounts and its 1 virtual IBAN request in review', async () => {
+  it('sums up Acme: its 3 accounts, and its virtual IBAN and sub-account requests in review', async () => {
     // Act
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
 
     // Assert
-    expect(summary).toEqual({ accounts: 3, ibanRequests: 1, relatedAccounts: 0 })
+    expect(summary).toEqual({ accounts: 3, ibanRequests: 1, subAccountRequests: 1, relatedAccounts: 0 })
   })
 
   it.each([

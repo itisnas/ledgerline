@@ -21,16 +21,20 @@ type DashboardBodyProps = {
   /** Unknown only while the page loads with nothing cached. */
   entity?: Entity
   subAccounts: number
+  /** Sub-accounts asked for, still with compliance. */
+  requested: number
   accounts: number
   loading?: boolean
 }
 
 /** Everything under the header, in its skeletons while the page itself is loading. */
-function DashboardBody({ entityId, entity, subAccounts, accounts, loading = false }: DashboardBodyProps) {
+function DashboardBody({ entityId, entity, subAccounts, requested, accounts, loading = false }: DashboardBodyProps) {
   return (
     <>
       <AccountsSection entityId={entityId} count={accounts} loading={loading} />
-      {entity && subAccounts > 0 && <SubAccountsCard entity={entity} count={subAccounts} loading={loading} />}
+      {entity && subAccounts > 0 && (
+        <SubAccountsCard entity={entity} count={subAccounts + requested} loading={loading} />
+      )}
       <RecentPanels entityId={entityId} entity={entity} loading={loading} />
     </>
   )
@@ -50,7 +54,13 @@ function BankingDashboard({ entity }: { entity: Entity }) {
   return (
     <>
       <DashboardHeader entity={entity} parent={parentOf(entities, entity)} subAccounts={subAccounts} />
-      <DashboardBody entityId={entityId} entity={entity} subAccounts={subAccounts} accounts={summary.accounts} />
+      <DashboardBody
+        entityId={entityId}
+        entity={entity}
+        subAccounts={subAccounts}
+        requested={summary.subAccountRequests}
+        accounts={summary.accounts}
+      />
     </>
   )
 }
@@ -92,6 +102,7 @@ export function DashboardLoading({ entityId }: { entityId: string }) {
         entityId={entityId}
         entity={entity}
         subAccounts={subAccounts}
+        requested={summary?.subAccountRequests ?? 0}
         accounts={summary?.accounts ?? USUAL_ACCOUNTS}
         loading
       />

@@ -1,5 +1,5 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
-import { childrenOf, entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
+import { childrenOf, entitiesQuery, entityAccountsQuery, subAccountRequestsQuery } from '@/web/api/entities'
 import { paymentsQuery, subAccountsQuery, tradesQuery } from '@/web/features/entity/api'
 import { DashboardLoading, EntityDashboard } from '@/web/features/entity/overview/entity-dashboard'
 
@@ -29,6 +29,7 @@ export const Route = createFileRoute('/entities/$entityId/')({
     const entities = context.queryClient.getQueryData(entitiesQuery().queryKey) ?? []
     if (childrenOf(entities, params.entityId).length > 0) {
       void context.queryClient.prefetchQuery(subAccountsQuery(params.entityId))
+      void context.queryClient.prefetchQuery(subAccountRequestsQuery())
     }
   },
   // Drawn by the starting shell while the entity's loader runs, so a refresh shows the page's skeletons.
