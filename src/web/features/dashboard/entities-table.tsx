@@ -149,26 +149,38 @@ function ChildName({ children }: { children: ReactNode }) {
   )
 }
 
-/** A sub-account asked for: not an entity until compliance approves it, so its row opens nothing. */
+/**
+ * A sub-account asked for: not an entity until compliance approves it, so its row opens nothing. A rejected one has
+ * the reason in full on a row of its own, as no column could hold it.
+ */
 function RequestRow({ request, shown }: { request: SubAccountRequest; shown: boolean }) {
+  const { name, status, requestedAt, rejectionReason } = request
+  const rowClass = cn('entities-row cursor-default bg-subrow hover:bg-subrow', !shown && 'collapse')
+
   return (
-    <tr
-      aria-hidden={!shown || undefined}
-      className={cn('entities-row cursor-default bg-subrow hover:bg-subrow', !shown && 'collapse')}
-    >
-      <th scope="row" className="entities-name">
-        <ChildName>
-          <span className="truncate">{request.name}</span>
-        </ChildName>
-      </th>
-      <td className="text-ink-muted">Sub-account</td>
-      <td>
-        <StatusBadge status={request.status} />
-      </td>
-      <td className="text-ink-muted">—</td>
-      <td className={cn('text-ink-muted', ROLE_HIDDEN)}>—</td>
-      <td className="text-ink-muted tabular-nums">{formatDate(request.requestedAt)}</td>
-    </tr>
+    <>
+      <tr aria-hidden={!shown || undefined} className={cn(rowClass, rejectionReason && '[&>*]:border-b-0')}>
+        <th scope="row" className="entities-name">
+          <ChildName>
+            <span className="truncate">{name}</span>
+          </ChildName>
+        </th>
+        <td className="text-ink-muted">Sub-account</td>
+        <td>
+          <StatusBadge status={status} />
+        </td>
+        <td className="text-ink-muted">—</td>
+        <td className={cn('text-ink-muted', ROLE_HIDDEN)}>—</td>
+        <td className="text-ink-muted tabular-nums">{formatDate(requestedAt)}</td>
+      </tr>
+      {rejectionReason && (
+        <tr aria-hidden={!shown || undefined} className={rowClass}>
+          <td colSpan={COLUMNS.length} className="request-reason">
+            Compliance’s reason<span className="sr-only"> for {name}</span>: {rejectionReason}
+          </td>
+        </tr>
+      )}
+    </>
   )
 }
 

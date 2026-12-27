@@ -126,7 +126,7 @@ describe('approving a request', () => {
       currency: 'GBP',
       balances: [{ currency: 'GBP', amount: 0 }],
     })
-    expect(await summaryOf(ACME)).toMatchObject({ accounts: 4, ibanRequests: 0 })
+    expect(await summaryOf(ACME)).toMatchObject({ accounts: 4, ibanRequests: 0, ibanRequestsInReview: 0 })
   })
 
   it('gives every account it opens an IBAN of its own', async () => {
@@ -175,13 +175,29 @@ describe('rejecting a request', () => {
     })
   })
 
-  it('opens no account for a virtual IBAN', async () => {
+  it('keeps a sub-account on the client’s list as Rejected, with the reason', async () => {
+    // Act
+    await reject(BETA_PAYROLL)
+
+    // Assert
+    await asClient()
+    expect(await apiClient.get(endpoints.subAccountRequests)).toMatchObject([
+      { name: 'Acme Europe', status: 'Pending' },
+      { name: 'Beta Payroll', status: 'Rejected', rejectionReason: REASON },
+    ])
+    expect((await summaryOf(BETA)).subAccountRequests).toBe(1)
+  })
+
+  it('keeps a virtual IBAN on the entity’s list as Rejected, no longer in review, and opens no account', async () => {
     // Act
     await reject(TREASURY)
 
     // Assert
     await asClient()
-    expect(await summaryOf(ACME)).toMatchObject({ accounts: 3, ibanRequests: 0 })
+    expect(await apiClient.get(endpoints.virtualIbanRequests, undefined, { id: ACME })).toMatchObject([
+      { name: 'Treasury', status: 'Rejected', rejectionReason: REASON },
+    ])
+    expect(await summaryOf(ACME)).toMatchObject({ accounts: 3, ibanRequests: 1, ibanRequestsInReview: 0 })
   })
 
   it('asks for a reason', async () => {

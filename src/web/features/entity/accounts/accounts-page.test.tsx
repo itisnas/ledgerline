@@ -10,6 +10,7 @@ import { unavailable } from '@/server/responses'
 import { ACME, DELTA, EPSILON } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
+import { rejectRequest } from '@/test/reject-request'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityAccess } from '@/web/components/access'
@@ -61,7 +62,25 @@ describe('Accounts page (canvas Accounts)', () => {
     await expectNoAxeViolations(container)
   })
 
-  it('names each card while it loads: the accounts, then the requests in review', async () => {
+  it('keeps a rejected request, with compliance’s reason, and no longer counts it in review', async () => {
+    // Arrange
+    rejectRequest('viban-treasury', 'Tell us where the reserves come from, then ask again.')
+
+    // Act
+    const { container } = renderPage()
+
+    // Assert
+    const treasury = within(await screen.findByRole('article', { name: 'Treasury, rejected' }))
+    expect(treasury.getByText('Rejected')).toBeDefined()
+    expect(
+      treasury.getByText('Compliance’s reason: Tell us where the reserves come from, then ask again.'),
+    ).toBeDefined()
+    expect(treasury.queryByText(/in review|usually reviews/)).toBeNull()
+    expect(screen.getByText('3 accounts · 0 requests in review')).toBeDefined()
+    await expectNoAxeViolations(container)
+  })
+
+  it('names each card while it loads: the accounts, then the requests', async () => {
     // Arrange: neither list arrives.
     server.use(
       http.get(api(endpoints.entityAccounts.path), () => delay('infinite')),

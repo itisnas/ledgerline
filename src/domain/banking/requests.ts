@@ -13,6 +13,9 @@ export const newRequest = <Asked>(asked: Asked, made: Made) => ({ ...asked, ...m
 /** Still with compliance: neither approved nor rejected. */
 export const inReview = (request: Pick<ComplianceRequest, 'status'>) => request.status === 'Pending'
 
+/** Still listed as a request where it was asked for: in review or rejected. An approved one is the account it opened. */
+export const isUnopened = (request: Pick<ComplianceRequest, 'status'>) => request.status !== 'Active'
+
 /** What compliance decides, once and for good; a rejection says why, in words the client sees. */
 export type Decision = { status: 'Active' } | { status: 'Rejected'; rejectionReason: string }
 

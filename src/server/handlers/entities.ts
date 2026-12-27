@@ -9,7 +9,7 @@ import {
   type SubAccount,
 } from '@/contract'
 import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
-import { newRequest } from '@/domain/banking/requests'
+import { inReview, newRequest } from '@/domain/banking/requests'
 import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
@@ -24,11 +24,11 @@ import {
   accountsOf,
   childrenOf,
   entitiesOf,
+  ibanRequestsOf,
   paymentsOf,
-  pendingIbanRequestsOf,
-  pendingSubAccountRequestsOf,
   storeIbanRequest,
   storeSubAccountRequest,
+  subAccountRequestsOf,
   tradesOf,
   transactionsOf,
 } from '../store/entities'
@@ -120,8 +120,9 @@ export const entityHandlers = [
 
     return withEntity(id, (entity, user) => ({
       accounts: accountsOf(id).length,
-      ibanRequests: pendingIbanRequestsOf(id).length,
-      subAccountRequests: pendingSubAccountRequestsOf(user.id).filter(({ entityId }) => entityId === id).length,
+      ibanRequests: ibanRequestsOf(id).length,
+      ibanRequestsInReview: ibanRequestsOf(id).filter(inReview).length,
+      subAccountRequests: subAccountRequestsOf(user.id).filter(({ entityId }) => entityId === id).length,
       relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
         .length,
     }))
@@ -156,7 +157,7 @@ export const entityHandlers = [
   route(endpoints.subAccountRequests, async () => {
     await latency()
 
-    return withUser((user) => pendingSubAccountRequestsOf(user.id))
+    return withUser((user) => subAccountRequestsOf(user.id))
   }),
 
   routeWithBody(endpoints.requestSubAccount, async (asked, { id }) => {
@@ -177,7 +178,7 @@ export const entityHandlers = [
   route(endpoints.virtualIbanRequests, async ({ id }) => {
     await latency('accounts')
 
-    return withEntity(id, () => pendingIbanRequestsOf(id))
+    return withEntity(id, () => ibanRequestsOf(id))
   }),
 
   routeWithBody(endpoints.requestVirtualIban, async (asked, { id }) => {

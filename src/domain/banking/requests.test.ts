@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VirtualIbanRequest } from '@/contract'
-import { inReview, newRequest } from './requests'
+import { inReview, isUnopened, newRequest } from './requests'
 
 const MADE = {
   id: 'viban-1',
@@ -40,5 +40,17 @@ describe('requests to compliance (spec: lifecycles)', () => {
 
     // Assert
     expect(reviewing).toBe(false)
+  })
+
+  it.each([
+    ['Pending', true],
+    ['Rejected', true],
+    ['Active', false],
+  ] as const)('is listed as a request while %s: %s', (status, listed) => {
+    // Act
+    const unopened = isUnopened({ status })
+
+    // Assert
+    expect(unopened).toBe(listed)
   })
 })

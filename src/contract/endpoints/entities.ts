@@ -66,7 +66,7 @@ export const entityEndpoints = {
   virtualIbanRequests: {
     method: 'GET',
     path: '/entities/:id/virtual-iban-requests',
-    summary: 'The entity’s virtual IBAN requests still with compliance, oldest first.',
+    summary: 'The entity’s virtual IBAN requests in review or rejected, oldest first; an approved one is an account.',
     response: z.array(VirtualIbanRequest),
   } satisfies AnyEndpoint,
   requestVirtualIban: {
@@ -96,7 +96,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/sub-account-requests',
     summary:
-      'The sub-accounts asked for under any of the user’s entities and still with compliance, oldest first, for the dashboard’s Pending rows.',
+      'The sub-accounts asked for under any of the user’s entities, in review or rejected, oldest first; an approved one is an entity.',
     response: z.array(SubAccountRequest),
   } satisfies AnyEndpoint,
   requestSubAccount: {

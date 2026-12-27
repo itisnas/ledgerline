@@ -2,6 +2,7 @@ import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstac
 import { Clock } from 'lucide-react'
 import { isInPreview } from '@/domain/onboarding/applications'
 import { REQUEST_IBANS } from '@/domain/banking/access'
+import { inReview } from '@/domain/banking/requests'
 import { includesText } from '@/domain/includes-text'
 import { entitiesQuery, summaryQuery, entityAccountsQuery } from '@/web/api/entities'
 import { Can } from '@/web/components/access'
@@ -33,30 +34,35 @@ function placesOf<Item>(items: Item[] | undefined, count: number, isMatch: (item
   return items.flatMap((item, index) => (isMatch(item) ? [index] : []))
 }
 
-function PendingCard({ entityId, index }: { entityId: string; index: number }) {
+/** An account asked for: with compliance, or rejected with their reason. */
+function RequestCard({ entityId, index }: { entityId: string; index: number }) {
   const { data: requests } = useSuspenseQuery(ibanRequestsQuery(entityId))
   const request = requests.at(index)
   if (!request) throw new Error(`The summary counts more requests than ${entityId} has`)
 
+  const { name, status, requestedBy, requestedAt, rejectionReason } = request
+
   return (
-    <article aria-label={`${request.name}, pending`} className="flex min-h-59 flex-col gap-2.5 p-4">
+    <article aria-label={`${name}, ${status.toLowerCase()}`} className="flex min-h-59 flex-col gap-2.5 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-card-title font-semibold text-ink-muted">{request.name}</h3>
-        <StatusBadge status="Pending" />
+        <h3 className="text-card-title font-semibold text-ink-muted">{name}</h3>
+        <StatusBadge status={status} />
       </div>
       <p className="text-table text-ink-muted">
-        Virtual IBAN requested by {request.requestedBy} on {formatDate(request.requestedAt)}. Compliance usually reviews
-        requests within one working day.
+        Virtual IBAN requested by {requestedBy} on {formatDate(requestedAt)}.
+        {inReview(request) && ' Compliance usually reviews requests within one working day.'}
       </p>
+      {rejectionReason && <p className="text-table wrap-break-word">Compliance’s reason: {rejectionReason}</p>}
       <p className="mt-auto flex items-center gap-1.5 text-caption text-ink-muted">
         <Clock aria-hidden="true" className="size-3.5" />
-        Requested {formatDateTime(request.requestedAt)} · in review
+        Requested {formatDateTime(requestedAt)}
+        {inReview(request) && ' · in review'}
       </p>
     </article>
   )
 }
 
-function PendingCardSkeleton() {
+function RequestCardSkeleton() {
   return (
     <div aria-hidden="true" className="flex min-h-59 flex-col gap-2.5 p-4">
       <div className="flex h-6 items-center justify-between">
@@ -75,7 +81,7 @@ function Counts({ entityId }: { entityId: string }) {
 
   return (
     <div className="flex items-center gap-4 text-table text-ink-muted">
-      <span>{`${plural(summary.accounts, 'account')} · ${plural(summary.ibanRequests, 'request')} in review`}</span>
+      <span>{`${plural(summary.accounts, 'account')} · ${plural(summary.ibanRequestsInReview, 'request')} in review`}</span>
       <span aria-hidden="true">·</span>
       <span>
         Total balance estimate <TotalEstimate entityId={entityId} display="GBP" />
@@ -135,11 +141,11 @@ function AccountsGrid({ entityId, typed }: { entityId: string; typed: string }) 
               key={`request-${index}`}
               label={`Account request ${position + 1} of ${requestPlaces.length}`}
               className="pending-card"
-              skeleton={<PendingCardSkeleton />}
+              skeleton={<RequestCardSkeleton />}
               what="this request"
               onRetry={reset}
             >
-              <PendingCard entityId={entityId} index={index} />
+              <RequestCard entityId={entityId} index={index} />
             </Panel>
           ))}
         </div>
@@ -184,7 +190,7 @@ type AccountsPageProps = {
   onType: (typed: string) => void
 }
 
-/** Every account of the entity, findable by name or IBAN, and the ones asked for still in review (canvas Accounts). */
+/** Every account of the entity, findable by name or IBAN, and the ones asked for that haven't opened (canvas Accounts). */
 export function AccountsPage({ entityId, typed, onType }: AccountsPageProps) {
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const inPreview = entities.some((entity) => entity.id === entityId && isInPreview(entity))

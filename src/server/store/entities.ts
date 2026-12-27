@@ -1,6 +1,6 @@
 import { roleIn } from '@/domain/demo/demo-controls'
 import type { Account, SubAccountRequest, Transaction, VirtualIbanRequest } from '@/contract'
-import { inReview } from '@/domain/banking/requests'
+import { isUnopened } from '@/domain/banking/requests'
 import { read, write, type StoredEntity } from './db'
 
 /** The entities this user can see, in the dashboard's order, each with the role Demo controls chose. */
@@ -50,9 +50,9 @@ export function entityById(entityId: string) {
   return entity
 }
 
-/** An entity's virtual IBAN requests still with compliance, in the order they were made. */
-export const pendingIbanRequestsOf = (entityId: string) =>
-  read().virtualIbanRequests.filter((request) => request.entityId === entityId && inReview(request))
+/** An entity's virtual IBAN requests in review or rejected, in the order they were made. */
+export const ibanRequestsOf = (entityId: string) =>
+  read().virtualIbanRequests.filter((request) => request.entityId === entityId && isUnopened(request))
 
 export function storeIbanRequest(request: VirtualIbanRequest) {
   write((db) => {
@@ -60,11 +60,11 @@ export function storeIbanRequest(request: VirtualIbanRequest) {
   })
 }
 
-/** The sub-accounts asked for under any of the user's entities, still with compliance, in the order they were made. */
-export function pendingSubAccountRequestsOf(userId: string) {
+/** The sub-accounts asked for under any of the user's entities, in review or rejected, in the order they were made. */
+export function subAccountRequestsOf(userId: string) {
   const parents = new Set(entitiesOf(userId).map((entity) => entity.id))
 
-  return read().subAccountRequests.filter((request) => parents.has(request.entityId) && inReview(request))
+  return read().subAccountRequests.filter((request) => parents.has(request.entityId) && isUnopened(request))
 }
 
 export function storeSubAccountRequest(request: SubAccountRequest) {

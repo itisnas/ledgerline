@@ -64,11 +64,16 @@ export const EntitySummary = z
     ibanRequests: z
       .number()
       .int()
-      .describe('How many virtual IBAN requests are in review, so the Accounts page draws a card for each.'),
+      .describe(
+        'How many virtual IBAN requests are in review or rejected, so the Accounts page draws a card for each.',
+      ),
+    ibanRequestsInReview: z.number().int().describe('How many of those compliance has yet to decide.'),
     subAccountRequests: z
       .number()
       .int()
-      .describe('How many sub-account requests are in review, so its Sub-accounts card draws a row for each.'),
+      .describe(
+        'How many sub-account requests are in review or rejected, so its Sub-accounts card draws a row for each.',
+      ),
     relatedAccounts: z
       .number()
       .int()
