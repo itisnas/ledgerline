@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { signUp, verifyEmail } from '@/web/api/auth'
@@ -25,12 +24,18 @@ beforeEach(async () => {
   await verifyEmail('123456')
 })
 
-const application = () => screen.findByRole('region', { name: 'Your application' })
+function setup() {
+  const { user, container } = renderApp(<FirstTimeDashboard />)
+
+  const application = () => screen.findByRole('region', { name: 'Your application' })
+
+  return { user, container, application }
+}
 
 describe('First-time dashboard', () => {
   it('has no accessibility violations', async () => {
     // Act
-    const { container } = renderApp(<FirstTimeDashboard />)
+    const { container } = setup()
     await screen.findByRole('heading', { name: 'Northlight Studio' })
 
     // Assert
@@ -39,7 +44,7 @@ describe('First-time dashboard', () => {
 
   it('welcomes Sam', async () => {
     // Act
-    renderApp(<FirstTimeDashboard />)
+    setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to Ledgerline, Sam.' })).toBeDefined()
@@ -48,7 +53,7 @@ describe('First-time dashboard', () => {
 
   it('shows his Draft application, 0 of 7 sections complete', async () => {
     // Act
-    renderApp(<FirstTimeDashboard />)
+    const { application } = setup()
 
     // Assert
     const card = await application()
@@ -65,7 +70,7 @@ describe('First-time dashboard', () => {
     server.use(http.get(api(endpoints.entities.path), () => delay('infinite')))
 
     // Act
-    renderApp(<FirstTimeDashboard />)
+    setup()
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Your application', busy: true })).toBeDefined()
@@ -75,10 +80,10 @@ describe('First-time dashboard', () => {
 
   it('Continue application opens the application', async () => {
     // Arrange
-    renderApp(<FirstTimeDashboard />)
+    const { user } = setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Continue application' }))
+    await user.click(await screen.findByRole('link', { name: 'Continue application' }))
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${NORTHLIGHT}`)).toBeDefined()
@@ -86,7 +91,7 @@ describe('First-time dashboard', () => {
 
   it('explains the three steps, in order', async () => {
     // Act
-    renderApp(<FirstTimeDashboard />)
+    setup()
 
     // Assert
     const steps = within(await screen.findByRole('list', { name: 'How it works' })).getAllByRole('heading')
@@ -95,10 +100,10 @@ describe('First-time dashboard', () => {
 
   it('opens the application’s banking preview', async () => {
     // Arrange
-    renderApp(<FirstTimeDashboard />)
+    const { user } = setup()
 
     // Act
-    await userEvent.click(await screen.findByRole('link', { name: 'Explore a preview of banking' }))
+    await user.click(await screen.findByRole('link', { name: 'Explore a preview of banking' }))
 
     // Assert
     expect(await screen.findByText(`Page at /entities/${NORTHLIGHT}`)).toBeTruthy()
@@ -109,7 +114,7 @@ describe('First-time dashboard', () => {
     server.use(http.get(api(endpoints.entities.path), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<FirstTimeDashboard />)
+    setup()
 
     // Assert
     expect(await screen.findByText('No application yet')).toBeDefined()
@@ -120,7 +125,7 @@ describe('First-time dashboard', () => {
     server.use(http.get(api(endpoints.entities.path), () => unavailable('Service unavailable')))
 
     // Act
-    renderApp(<FirstTimeDashboard />)
+    setup()
 
     // Assert
     expect(await screen.findByText('We couldn’t load your application.')).toBeDefined()

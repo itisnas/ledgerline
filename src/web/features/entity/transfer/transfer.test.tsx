@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -12,6 +11,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
 import { AccountDetail } from '../account-detail/account-detail'
@@ -22,49 +22,24 @@ const server = startMockServer()
 
 beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-function Account({ entityId, accountId }: { entityId: string; accountId: string }) {
+/** The account's page, as the entity layout draws it: inside the entity's access. */
+function Account({ entityId = ACME, accountId = VENDORS }) {
   const [detailsTab, setDetailsTab] = useState(DEFAULT_DETAILS)
 
   return (
-    <AccountDetail entityId={entityId} accountId={accountId} detailsTab={detailsTab} onDetailsTab={setDetailsTab} />
-  )
-}
-
-const renderAccount = (entityId = ACME, accountId = VENDORS) =>
-  renderApp(
     <EntityAccess entityId={entityId}>
-      <Account entityId={entityId} accountId={accountId} />
-    </EntityAccess>,
+      <AccountDetail entityId={entityId} accountId={accountId} detailsTab={detailsTab} onDetailsTab={setDetailsTab} />
+    </EntityAccess>
   )
-
-/** The dialog opened from the account's page, once its accounts are in. */
-async function openTransfer() {
-  await userEvent.click(await screen.findByRole('button', { name: 'Transfer' }))
-  const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
-  await dialog.findByRole('radiogroup', { name: 'To' })
-
-  return dialog
 }
 
-type Dialog = Awaited<ReturnType<typeof openTransfer>>
-
-async function fillIn(dialog: Dialog, { to = /^Contractors/, amount = '25,000.00', reference = 'January float' } = {}) {
-  await userEvent.click(dialog.getByRole('radio', { name: to }))
-  await userEvent.type(dialog.getByRole('textbox', { name: 'Amount' }), amount)
-  await userEvent.type(dialog.getByRole('textbox', { name: 'Reference' }), reference)
+function Dashboard() {
+  return (
+    <EntityAccess entityId={ACME}>
+      <EntityDashboard entityId={ACME} />
+    </EntityAccess>
+  )
 }
-
-const submit = (dialog: Dialog) => userEvent.click(dialog.getByRole('button', { name: /^Transfer/ }))
-
-const transactions = () => screen.findByRole('table', { name: 'Transactions in Vendors' })
-
-/** The ledger's rows for the transfer these tests make. */
-const transferRows = async () =>
-  within(await transactions())
-    .getAllByRole('row')
-    .filter((row) => row.textContent.includes('January float'))
-
-const availableGbp = () => within(screen.getByRole('table', { name: 'Balances' })).getAllByRole('row')[1].textContent
 
 const setRole = (entityId: string, role: Role) =>
   apiClient.send(endpoints.updateDemoSettings, { role: { entityId, role } })
@@ -75,10 +50,54 @@ const holdTransfer = () => server.use(http.post(api(endpoints.internalTransfer.p
 const failTransfer = () =>
   server.use(http.post(api(endpoints.internalTransfer.path), () => unavailable('Down'), { once: true }))
 
+function setup(page = <Account />) {
+  const { user } = renderApp(page)
+
+  /** The dialog, once its accounts are in. */
+  const openedDialog = async () => {
+    const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
+    await dialog.findByRole('radiogroup', { name: 'To' })
+
+    return dialog
+  }
+  type Dialog = Awaited<ReturnType<typeof openedDialog>>
+
+  const openTransfer = async () => {
+    await user.click(await screen.findByRole('button', { name: 'Transfer' }))
+
+    return openedDialog()
+  }
+  /** On the dashboard, from its New payment menu. */
+  const openFromMenu = async () => {
+    await user.click(await screen.findByRole('button', { name: 'New payment' }))
+    await user.click(
+      await screen.findByRole('menuitem', { name: /Internal transfer.*Between your own accounts, instant/ }),
+    )
+
+    return openedDialog()
+  }
+  const fillIn = async (
+    dialog: Dialog,
+    { to = /^Contractors/, amount = '25,000.00', reference = 'January float' } = {},
+  ) => {
+    await user.click(dialog.getByRole('radio', { name: to }))
+    await user.type(dialog.getByRole('textbox', { name: 'Amount' }), amount)
+    await user.type(dialog.getByRole('textbox', { name: 'Reference' }), reference)
+  }
+  const submit = (dialog: Dialog) => user.click(dialog.getByRole('button', { name: /^Transfer/ }))
+
+  const transactions = () => screen.findByRole('table', { name: 'Transactions in Vendors' })
+  /** The ledger's rows for the transfer these tests make. */
+  const transferRows = async () => tableRows(await transactions()).filter((each) => each.Reference === 'January float')
+  const availableGbp = () => tableRows(screen.getByRole('table', { name: 'Balances' }))[0].Available
+
+  return { user, openTransfer, openFromMenu, fillIn, submit, transactions, transferRows, availableGbp }
+}
+
 describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
   it('opens from the account it is on, with the entity’s other accounts to choose from', async () => {
     // Arrange
-    renderAccount()
+    const { openTransfer } = setup()
 
     // Act
     const dialog = await openTransfer()
@@ -96,7 +115,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('names the amount on its button as it is typed, and counts the reference', async () => {
     // Arrange
-    renderAccount()
+    const { openTransfer, fillIn } = setup()
     const dialog = await openTransfer()
 
     // Act
@@ -109,7 +128,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('says what each empty answer needs, and sends nothing', async () => {
     // Arrange
-    renderAccount()
+    const { openTransfer, submit } = setup()
     const dialog = await openTransfer()
 
     // Act
@@ -125,7 +144,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('refuses more than is available, by the server’s own rule', async () => {
     // Arrange
-    renderAccount()
+    const { openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog, { amount: '973,698.17' })
 
@@ -138,13 +157,13 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('offers the currencies the sending account holds, and what it has of the one chosen', async () => {
     // Arrange
-    renderAccount()
+    const { user, openTransfer } = setup()
     const dialog = await openTransfer()
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Currency' }))
+    await user.click(dialog.getByRole('combobox', { name: 'Currency' }))
     const offered = (await screen.findAllByRole('option')).map((option) => option.textContent.slice(0, 3))
 
     // Act
-    await userEvent.click(screen.getByRole('option', { name: /CHF/ }))
+    await user.click(screen.getByRole('option', { name: /CHF/ }))
 
     // Assert
     expect(offered).toEqual(['GBP', 'EUR', 'USD', 'CHF', 'SEK'])
@@ -153,15 +172,15 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('changing the sending account drops a currency it doesn’t hold and an account it can’t send to', async () => {
     // Arrange: CHF to Contractors, which is about to be the sender.
-    renderAccount()
+    const { user, openTransfer } = setup()
     const dialog = await openTransfer()
-    await userEvent.click(dialog.getByRole('radio', { name: /^Contractors/ }))
-    await userEvent.click(dialog.getByRole('combobox', { name: 'Currency' }))
-    await userEvent.click(await screen.findByRole('option', { name: /CHF/ }))
+    await user.click(dialog.getByRole('radio', { name: /^Contractors/ }))
+    await user.click(dialog.getByRole('combobox', { name: 'Currency' }))
+    await user.click(await screen.findByRole('option', { name: /CHF/ }))
 
     // Act
-    await userEvent.click(dialog.getByRole('combobox', { name: 'From' }))
-    await userEvent.click(await screen.findByRole('option', { name: /Contractors/ }))
+    await user.click(dialog.getByRole('combobox', { name: 'From' }))
+    await user.click(await screen.findByRole('option', { name: /Contractors/ }))
 
     // Assert
     expect(await dialog.findByText('Available: 612,682.75 GBP')).toBeDefined()
@@ -186,7 +205,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
     ],
   ])('offers %s', async (_whose, entityId, accountId, group, name) => {
     // Arrange
-    renderAccount(entityId, accountId)
+    const { openTransfer } = setup(<Account entityId={entityId} accountId={accountId} />)
 
     // Act
     const dialog = await openTransfer()
@@ -200,7 +219,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
   it('shows accounts the user’s role can’t pay into, disabled, saying why (user decision)', async () => {
     // Arrange
     await setRole(GAMMA, 'Viewer')
-    renderAccount(BETA, BETA_OPERATIONS)
+    const { openTransfer } = setup(<Account entityId={BETA} accountId={BETA_OPERATIONS} />)
 
     // Act
     const dialog = await openTransfer()
@@ -213,7 +232,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('says so when an entity has nowhere to transfer to', async () => {
     // Arrange
-    renderAccount(THETA, THETA_MAIN)
+    const { openTransfer } = setup(<Account entityId={THETA} accountId={THETA_MAIN} />)
 
     // Act
     const dialog = await openTransfer()
@@ -230,10 +249,10 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
         params.id === GAMMA ? unavailable('Down') : undefined,
       ),
     )
-    renderAccount(BETA, BETA_OPERATIONS)
+    const { user } = setup(<Account entityId={BETA} accountId={BETA_OPERATIONS} />)
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Transfer' }))
+    await user.click(await screen.findByRole('button', { name: 'Transfer' }))
 
     // Assert
     const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
@@ -245,7 +264,7 @@ describe('A transfer in the account’s ledger', () => {
   it('shows at once as Saving…, with the balances unchanged', async () => {
     // Arrange
     holdTransfer()
-    renderAccount()
+    const { openTransfer, fillIn, submit, transferRows, availableGbp } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
 
@@ -254,16 +273,19 @@ describe('A transfer in the account’s ledger', () => {
 
     // Assert
     await waitFor(async () => expect(await transferRows()).toHaveLength(1))
-    expect((await transferRows())[0].textContent).toBe(
-      'Just nowTransfer to ContractorsSaving…January float−25,000.00GBP',
-    )
+    expect((await transferRows())[0]).toEqual({
+      Date: 'Just now',
+      Description: 'Transfer to ContractorsSaving…',
+      Reference: 'January float',
+      Amount: '−25,000.00GBP',
+    })
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(availableGbp()).toContain('973,698.16')
+    expect(availableGbp()).toBe('973,698.16')
   })
 
   it('once saved, is a line of the ledger, with the new balance', async () => {
     // Arrange
-    renderAccount()
+    const { openTransfer, fillIn, submit, transferRows, availableGbp } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
 
@@ -271,17 +293,21 @@ describe('A transfer in the account’s ledger', () => {
     await submit(dialog)
 
     // Assert
-    await waitFor(() => expect(availableGbp()).toContain('948,698.16'))
+    await waitFor(() => expect(availableGbp()).toBe('948,698.16'))
     const rows = await transferRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0].textContent).toContain('Transfer to ContractorsInternal transferJanuary float−25,000.00GBP')
+    expect(rows[0]).toMatchObject({
+      Description: 'Transfer to Contractors',
+      Type: 'Internal transfer',
+      Amount: '−25,000.00GBP',
+    })
     expect(await screen.findByText('Transfer to Contractors, 25,000.00 GBP')).toBeDefined()
   })
 
   it('a failed one stays as Not saved, and says nothing was moved', async () => {
     // Arrange
     failTransfer()
-    renderAccount()
+    const { openTransfer, fillIn, submit, transactions, transferRows, availableGbp } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
 
@@ -291,9 +317,8 @@ describe('A transfer in the account’s ledger', () => {
     // Assert
     expect(await screen.findByText('Transfer not made')).toBeDefined()
     expect(screen.getByText('Nothing was moved. Try again.')).toBeDefined()
-    const [row] = await transferRows()
-    expect(within(row).getByText('Not saved')).toBeDefined()
-    expect(availableGbp()).toContain('973,698.16')
+    expect((await transferRows())[0].Description).toBe('Transfer to ContractorsNot savedRetryDismiss')
+    expect(availableGbp()).toBe('973,698.16')
     await expectNoAxeViolations(await transactions())
   })
 
@@ -304,16 +329,16 @@ describe('A transfer in the account’s ledger', () => {
       if (request.url.endsWith(endpoints.internalTransfer.path)) keys.push(request.headers.get('Idempotency-Key'))
     })
     failTransfer()
-    renderAccount()
+    const { user, openTransfer, fillIn, submit, transferRows, availableGbp } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
     await submit(dialog)
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Retry: Transfer to Contractors' }))
+    await user.click(await screen.findByRole('button', { name: 'Retry: Transfer to Contractors' }))
 
     // Assert
-    await waitFor(() => expect(availableGbp()).toContain('948,698.16'))
+    await waitFor(() => expect(availableGbp()).toBe('948,698.16'))
     expect(await transferRows()).toHaveLength(1)
     expect(keys).toHaveLength(2)
     expect(keys[1]).toBe(keys[0])
@@ -323,13 +348,13 @@ describe('A transfer in the account’s ledger', () => {
   it('Dismiss removes it, and focus goes to the panel’s heading rather than nowhere', async () => {
     // Arrange
     failTransfer()
-    renderAccount()
+    const { user, openTransfer, fillIn, submit, transferRows } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
     await submit(dialog)
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Dismiss: Transfer to Contractors' }))
+    await user.click(await screen.findByRole('button', { name: 'Dismiss: Transfer to Contractors' }))
 
     // Assert
     await waitFor(async () => expect(await transferRows()).toHaveLength(0))
@@ -338,7 +363,7 @@ describe('A transfer in the account’s ledger', () => {
 
   it('one the server turned down says why, and offers no Retry, which would get the same answer', async () => {
     // Arrange: the role changes while the dialog is open.
-    renderAccount()
+    const { openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
     await setRole(ACME, 'Viewer')
@@ -356,7 +381,7 @@ describe('A transfer in the account’s ledger', () => {
     // Arrange: Theta has nothing to send, so its one line is a transfer that failed.
     server.use(http.get(api(endpoints.entityTransactions.path), () => HttpResponse.json([])))
     failTransfer()
-    renderAccount()
+    const { openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
 
@@ -370,10 +395,10 @@ describe('A transfer in the account’s ledger', () => {
 
   it('sent from another account, opens that account’s page', async () => {
     // Arrange
-    renderAccount()
+    const { user, openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()
-    await userEvent.click(dialog.getByRole('combobox', { name: 'From' }))
-    await userEvent.click(await screen.findByRole('option', { name: /Contractors/ }))
+    await user.click(dialog.getByRole('combobox', { name: 'From' }))
+    await user.click(await screen.findByRole('option', { name: /Contractors/ }))
     await fillIn(dialog, { to: /^Clients/ })
 
     // Act
@@ -381,45 +406,32 @@ describe('A transfer in the account’s ledger', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /entities/${ACME}/accounts/${CONTRACTORS}`)).toBeDefined()
+    expect(await screen.findByText('Transfer made')).toBeDefined()
   })
 })
 
 describe('Internal transfer from the dashboard', () => {
-  const openFromMenu = async () => {
-    renderApp(
-      <EntityAccess entityId={ACME}>
-        <EntityDashboard entityId={ACME} />
-      </EntityAccess>,
-    )
-    await userEvent.click(await screen.findByRole('button', { name: 'New payment' }))
-    const item = await screen.findByRole('menuitem', { name: /Internal transfer/ })
-    const caption = within(item).getByText('Between your own accounts, instant')
-    await userEvent.click(item)
-    const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
-    await dialog.findByRole('radiogroup', { name: 'To' })
-
-    return { dialog, caption }
-  }
-
   it('opens from New payment, on the first account, then opens that account’s page (user decision)', async () => {
     // Arrange
-    const { dialog, caption } = await openFromMenu()
+    const { openFromMenu, fillIn, submit } = setup(<Dashboard />)
+    const dialog = await openFromMenu()
     await fillIn(dialog)
 
     // Act
     await submit(dialog)
 
     // Assert
-    expect(caption).toBeDefined()
     expect(await screen.findByText(`Page at /entities/${ACME}/accounts/${VENDORS}`)).toBeDefined()
+    expect(await screen.findByText('Transfer made')).toBeDefined()
   })
 
   it('closed without sending, gives focus back to New payment', async () => {
     // Arrange
+    const { user, openFromMenu } = setup(<Dashboard />)
     await openFromMenu()
 
     // Act
-    await userEvent.keyboard('{Escape}')
+    await user.keyboard('{Escape}')
 
     // Assert
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'New payment' })))

@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +11,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { tableRows } from '@/test/table-rows'
 import { watchDownload } from '@/test/watch-download'
 import { EntityAccess } from '@/web/components/access'
 import { AccountDetail } from './account-detail'
@@ -36,23 +36,23 @@ function Account({ entityId, accountId }: { entityId: string; accountId: string 
 }
 
 // As the entity layout draws it: inside the entity's access.
-const renderAccount = (entityId = ACME, accountId = VENDORS) =>
-  renderApp(
+function setup(entityId = ACME, accountId = VENDORS) {
+  const { user, container } = renderApp(
     <EntityAccess entityId={entityId}>
       <Account entityId={entityId} accountId={accountId} />
     </EntityAccess>,
   )
 
-const rowsOf = async (name: string) =>
-  within(await screen.findByRole('table', { name }))
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => row.textContent)
+  const details = async () => within(await screen.findByRole('region', { name: 'Account details' }))
+  const rowsOf = async (name: string) => tableRows(await screen.findByRole('table', { name }))
+
+  return { user, container, details, rowsOf }
+}
 
 describe('Account detail (canvas AccountDetail)', () => {
   it('heads the page with the account, its balance estimate and what you can do with it', async () => {
     // Act
-    const { container } = renderAccount()
+    const { container } = setup()
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Vendors' })).toBeDefined()
@@ -67,7 +67,7 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('says an inactive entity’s account is inactive', async () => {
     // Act
-    renderAccount(DELTA, DELTA_MAIN)
+    setup(DELTA, DELTA_MAIN)
 
     // Assert
     const header = within(await screen.findByRole('region', { name: 'Main account' }))
@@ -77,49 +77,68 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('lists each balance: available, pending and what that leaves', async () => {
     // Act
-    renderAccount()
+    const { rowsOf } = setup()
 
     // Assert
     const rows = await rowsOf('Balances')
-    expect(rows[0]).toMatch(/^GBPPound sterling973,698\.16−12,500\.00961,198\.16Convert$/)
-    expect(rows[1]).toMatch(/^EUREuro184,250\.00−2,100\.00182,150\.00Convert$/)
-    expect(rows[2]).toMatch(/^USDUS dollar96,400\.000\.0096,400\.00Convert$/)
     expect(rows).toHaveLength(5)
+    expect(rows.slice(0, 3)).toEqual([
+      {
+        Currency: 'GBPPound sterling',
+        Available: '973,698.16',
+        Pending: '−12,500.00',
+        Total: '961,198.16',
+        Actions: 'Convert',
+      },
+      {
+        Currency: 'EUREuro',
+        Available: '184,250.00',
+        Pending: '−2,100.00',
+        Total: '182,150.00',
+        Actions: 'Convert',
+      },
+      {
+        Currency: 'USDUS dollar',
+        Available: '96,400.00',
+        Pending: '0.00',
+        Total: '96,400.00',
+        Actions: 'Convert',
+      },
+    ])
   })
 
   it('shows the International details first', async () => {
     // Act
-    renderAccount()
+    const { details } = setup()
 
     // Assert
-    const details = within(await screen.findByRole('region', { name: 'Account details' }))
-    expect(details.getByRole('tab', { name: 'International', selected: true })).toBeDefined()
-    expect(details.getByRole('button', { name: 'GB26 LDGR 4012 3456 7890 12, copy IBAN' })).toBeTruthy()
+    const account = await details()
+    expect(account.getByRole('tab', { name: 'International', selected: true })).toBeDefined()
+    expect(account.getByRole('button', { name: 'GB26 LDGR 4012 3456 7890 12, copy IBAN' })).toBeTruthy()
   })
 
   it('shows the Local details on their tab', async () => {
     // Arrange
-    renderAccount()
-    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+    const { user, details } = setup()
+    const account = await details()
 
     // Act
-    await userEvent.click(details.getByRole('tab', { name: 'Local (UK)' }))
+    await user.click(account.getByRole('tab', { name: 'Local (UK)' }))
 
     // Assert
-    expect(details.getByRole('button', { name: 'ACME CORP LTD, copy Beneficiary' })).toBeTruthy()
-    expect(details.getByRole('button', { name: '40-12-34, copy Sort code' })).toBeTruthy()
-    expect(details.getByRole('button', { name: '56789012, copy Account number' })).toBeTruthy()
-    expect(details.queryByRole('button', { name: /copy IBAN$/ })).toBeNull()
+    expect(account.getByRole('button', { name: 'ACME CORP LTD, copy Beneficiary' })).toBeTruthy()
+    expect(account.getByRole('button', { name: '40-12-34, copy Sort code' })).toBeTruthy()
+    expect(account.getByRole('button', { name: '56789012, copy Account number' })).toBeTruthy()
+    expect(account.queryByRole('button', { name: /copy IBAN$/ })).toBeNull()
   })
 
   it('shares every detail as one block of text', async () => {
     // Arrange
-    const user = userEvent.setup()
-    renderAccount()
-    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+    const { user, details } = setup()
+    const account = await details()
 
     // Act
-    await user.click(details.getByRole('button', { name: 'Share details' }))
+    await user.click(account.getByRole('button', { name: 'Share details' }))
 
     // Assert
     expect(await navigator.clipboard.readText()).toBe(
@@ -137,13 +156,12 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('says so when the details can’t be copied', async () => {
     // Arrange
-    const user = userEvent.setup()
+    const { user, details } = setup()
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Not allowed'))
-    renderAccount()
-    const details = within(await screen.findByRole('region', { name: 'Account details' }))
+    const account = await details()
 
     // Act
-    await user.click(details.getByRole('button', { name: 'Share details' }))
+    await user.click(account.getByRole('button', { name: 'Share details' }))
 
     // Assert
     expect(await screen.findByText('We couldn’t copy the details. Copy them one at a time.')).toBeDefined()
@@ -151,18 +169,28 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('lists the account’s own transactions, the latest first', async () => {
     // Act
-    renderAccount()
+    const { rowsOf } = setup()
 
     // Assert
     const rows = await rowsOf('Transactions in Vendors')
     expect(rows).toHaveLength(16)
-    expect(rows[0]).toMatch(/Trade TRD-5521 · Sell GBPFX sellTRD-5521−50,000\.00GBP$/)
-    expect(rows[1]).toMatch(/Trade TRD-5521 · Buy USDFX buyTRD-5521\+63,580\.00USD$/)
+    expect(rows[0]).toMatchObject({
+      Description: 'Trade TRD-5521 · Sell GBP',
+      Type: 'FX sell',
+      Reference: 'TRD-5521',
+      Amount: '−50,000.00GBP',
+    })
+    expect(rows[1]).toMatchObject({
+      Description: 'Trade TRD-5521 · Buy USD',
+      Type: 'FX buy',
+      Reference: 'TRD-5521',
+      Amount: '+63,580.00USD',
+    })
   })
 
   it('filters its transactions on the Transactions page, already narrowed to the account', async () => {
     // Act
-    renderAccount()
+    setup()
 
     // Assert
     const panel = within(await screen.findByRole('region', { name: 'Transactions in Vendors' }))
@@ -173,11 +201,11 @@ describe('Account detail (canvas AccountDetail)', () => {
   it('exports the account’s own transactions', async () => {
     // Arrange
     const saved = watchDownload()
-    renderAccount()
+    const { user, rowsOf } = setup()
     await rowsOf('Transactions in Vendors')
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }))
+    await user.click(screen.getByRole('button', { name: 'Export CSV' }))
 
     // Assert
     const { rows: lines } = await saved()
@@ -190,7 +218,7 @@ describe('Account detail (canvas AccountDetail)', () => {
     server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
 
     // Act
-    renderAccount()
+    const { rowsOf } = setup()
 
     // Assert
     expect(await screen.findByRole('region', { name: 'Transactions in Vendors', busy: true })).toBeDefined()
@@ -200,7 +228,7 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('says when an account has no transactions yet', async () => {
     // Act
-    renderAccount(THETA, THETA_MAIN)
+    setup(THETA, THETA_MAIN)
 
     // Assert
     expect(await screen.findByText('No transactions yet')).toBeDefined()
@@ -211,7 +239,7 @@ describe('Account detail (canvas AccountDetail)', () => {
     server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
 
     // Act
-    renderAccount()
+    const { rowsOf } = setup()
 
     // Assert
     expect((await screen.findByRole('alert')).textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
@@ -220,7 +248,7 @@ describe('Account detail (canvas AccountDetail)', () => {
 
   it('disables what a Viewer can’t do, saying why', async () => {
     // Act
-    renderAccount(EPSILON, EPSILON_CLIENT_MONEY)
+    setup(EPSILON, EPSILON_CLIENT_MONEY)
 
     // Assert
     const send = await screen.findByRole('button', {

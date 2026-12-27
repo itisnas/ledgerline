@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -30,23 +29,40 @@ function Accounts({ entityId }: { entityId: string }) {
 }
 
 // As the entity layout draws it: inside the entity's access.
-const renderPage = (entityId = ACME) =>
-  renderApp(
+function setup(entityId = ACME) {
+  const { user, container } = renderApp(
     <EntityAccess entityId={entityId}>
       <Accounts entityId={entityId} />
     </EntityAccess>,
   )
 
-const cardNames = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
+  const accountCard = (name: string) => screen.findByRole('article', { name })
+  const cardNames = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
 
-const accountCard = (name: string) => screen.findByRole('article', { name })
+  const search = (typed: string) =>
+    user.type(screen.getByRole('searchbox', { name: 'Search accounts or IBANs' }), typed)
+  const openRequest = async () => {
+    await accountCard('Clients')
+    await user.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
 
-const search = () => screen.getByRole('searchbox', { name: 'Search accounts or IBANs' })
+    return within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+  }
+  type Dialog = Awaited<ReturnType<typeof openRequest>>
+
+  const fillIn = async (dialog: Dialog) => {
+    await user.type(dialog.getByRole('textbox', { name: 'Account name' }), 'Payroll')
+    await user.click(dialog.getByRole('combobox', { name: 'What it’s for' }))
+    await user.click(await screen.findByRole('option', { name: 'Paying staff salaries' }))
+  }
+  const send = (dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Send request' }))
+
+  return { user, container, accountCard, cardNames, search, openRequest, fillIn, send }
+}
 
 describe('Accounts page (canvas Accounts)', () => {
   it('shows each account and the request still in review, with the counts and total', async () => {
     // Act
-    const { container } = renderPage()
+    const { container, accountCard } = setup()
 
     // Assert
     await accountCard('Clients')
@@ -63,7 +79,7 @@ describe('Accounts page (canvas Accounts)', () => {
     rejectRequest('viban-treasury', 'Tell us where the reserves come from, then ask again.')
 
     // Act
-    const { container } = renderPage()
+    const { container } = setup()
 
     // Assert
     const treasury = within(await screen.findByRole('article', { name: 'Treasury, rejected' }))
@@ -84,7 +100,7 @@ describe('Accounts page (canvas Accounts)', () => {
     )
 
     // Act
-    renderPage()
+    setup()
 
     // Assert
     for (const name of ['Account 1 of 3', 'Account 2 of 3', 'Account 3 of 3', 'Account request 1 of 1']) {
@@ -94,11 +110,11 @@ describe('Accounts page (canvas Accounts)', () => {
 
   it('finds an account by its name', async () => {
     // Arrange
-    renderPage()
+    const { accountCard, cardNames, search } = setup()
     await accountCard('Clients')
 
     // Act
-    await userEvent.type(search(), 'contr')
+    await search('contr')
 
     // Assert
     expect(cardNames()).toEqual(['Contractors'])
@@ -106,11 +122,11 @@ describe('Accounts page (canvas Accounts)', () => {
 
   it('finds an account by a piece of its IBAN, spaces and all', async () => {
     // Arrange
-    renderPage()
+    const { accountCard, cardNames, search } = setup()
     await accountCard('Clients')
 
     // Act
-    await userEvent.type(search(), '7892 56')
+    await search('7892 56')
 
     // Assert
     expect(cardNames()).toEqual(['Clients'])
@@ -121,7 +137,7 @@ describe('Accounts page (canvas Accounts)', () => {
     await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Approver' } })
 
     // Act
-    renderPage()
+    setup()
 
     // Assert
     const button = await screen.findByRole('button', {
@@ -133,11 +149,11 @@ describe('Accounts page (canvas Accounts)', () => {
 
   it('says when nothing matches', async () => {
     // Arrange
-    renderPage()
+    const { accountCard, search } = setup()
     await accountCard('Clients')
 
     // Act
-    await userEvent.type(search(), 'zzz')
+    await search('zzz')
 
     // Assert
     expect(screen.queryAllByRole('article')).toEqual([])
@@ -149,7 +165,7 @@ describe('Accounts page (canvas Accounts)', () => {
     server.use(http.get(api(endpoints.entityAccounts.path), () => unavailable('Down')))
 
     // Act
-    renderPage()
+    setup()
 
     // Assert
     expect((await screen.findAllByRole('alert'))[0].textContent).toMatch(/^We couldn’t load this account\.Retry$/)
@@ -161,7 +177,7 @@ describe('Accounts page (canvas Accounts)', () => {
     server.use(http.get(api(endpoints.entityAccounts.path), () => delay('infinite')))
 
     // Act
-    renderPage()
+    setup()
 
     // Assert
     expect(await screen.findByText('3 accounts · 1 request in review')).toBeDefined()
@@ -174,16 +190,12 @@ describe('Accounts page (canvas Accounts)', () => {
 describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
   it('sends the request, and the new account waits as Pending', async () => {
     // Arrange
-    renderPage()
-    await accountCard('Clients')
-    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+    const { openRequest, fillIn, send } = setup()
+    const dialog = await openRequest()
+    await fillIn(dialog)
 
     // Act
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Account name' }), 'Payroll')
-    await userEvent.click(dialog.getByRole('combobox', { name: 'What it’s for' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Paying staff salaries' }))
-    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    await send(dialog)
 
     // Assert
     expect(await screen.findByRole('article', { name: 'Payroll, pending' })).toBeDefined()
@@ -205,19 +217,14 @@ describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
       ),
     )
 
-    renderPage()
-    await accountCard('Clients')
-    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
-
-    await userEvent.type(dialog.getByRole('textbox', { name: 'Account name' }), 'Payroll')
-    await userEvent.click(dialog.getByRole('combobox', { name: 'What it’s for' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Paying staff salaries' }))
-    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    const { openRequest, fillIn, send } = setup()
+    const dialog = await openRequest()
+    await fillIn(dialog)
+    await send(dialog)
     await screen.findByText('We couldn’t send the request. Try again.')
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    await send(dialog)
 
     // Assert
     expect(await screen.findByRole('article', { name: 'Payroll, pending' })).toBeDefined()
@@ -226,13 +233,11 @@ describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
 
   it('asks for what’s missing before sending', async () => {
     // Arrange
-    renderPage()
-    await accountCard('Clients')
-    await userEvent.click(screen.getByRole('button', { name: 'Request virtual IBAN' }))
-    const dialog = within(await screen.findByRole('dialog', { name: 'Request a virtual IBAN' }))
+    const { openRequest, send } = setup()
+    const dialog = await openRequest()
 
     // Act
-    await userEvent.click(dialog.getByRole('button', { name: 'Send request' }))
+    await send(dialog)
 
     // Assert
     expect(await dialog.findByText('Enter a name for the account')).toBeDefined()
@@ -242,7 +247,7 @@ describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
 
   it('is disabled for a role that can’t request one, saying why', async () => {
     // Act
-    renderPage(EPSILON)
+    setup(EPSILON)
 
     // Assert
     const button = await screen.findByRole('button', {
@@ -254,7 +259,7 @@ describe('Request virtual IBAN (canvas Accounts, dialog)', () => {
 
   it('isn’t offered on an inactive entity', async () => {
     // Act
-    renderPage(DELTA)
+    setup(DELTA)
 
     // Assert
     await screen.findByRole('heading', { level: 1, name: 'Accounts' })

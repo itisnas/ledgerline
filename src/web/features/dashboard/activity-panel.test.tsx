@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '@/server/http'
@@ -16,12 +15,18 @@ beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
 })
 
-const list = () => screen.findByRole('list', { name: 'Recent activity' })
+function setup() {
+  const { user } = renderApp(<ActivityPanel />)
+
+  const list = () => screen.findByRole('list', { name: 'Recent activity' })
+
+  return { user, list }
+}
 
 describe('Recent activity', () => {
   it('lists the 8 newest events, each with its entity and time', async () => {
     // Act
-    renderApp(<ActivityPanel />)
+    const { list } = setup()
 
     // Assert
     const items = within(await list()).getAllByRole('listitem')
@@ -36,7 +41,7 @@ describe('Recent activity', () => {
     server.use(http.get(api('/activity'), () => delay('infinite')))
 
     // Act
-    renderApp(<ActivityPanel />)
+    setup()
 
     // Assert
     const panel = await screen.findByRole('region', { name: 'Recent activity' })
@@ -46,12 +51,12 @@ describe('Recent activity', () => {
   it('if it fails to load, Retry tries again', async () => {
     // Arrange
     server.use(http.get(api('/activity'), () => unavailable('Service unavailable')))
-    renderApp(<ActivityPanel />)
+    const { user, list } = setup()
     expect((await screen.findByRole('alert')).textContent).toContain('We couldn’t load recent activity.')
     server.resetHandlers()
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     // Assert
     expect(await list()).toBeDefined()
@@ -62,7 +67,7 @@ describe('Recent activity', () => {
     server.use(http.get(api('/activity'), () => HttpResponse.json([])))
 
     // Act
-    renderApp(<ActivityPanel />)
+    setup()
 
     // Assert
     expect(await screen.findByText('No activity yet')).toBeDefined()
