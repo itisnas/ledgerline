@@ -16,7 +16,7 @@ export function api(path: string) {
   return API_PREFIX + path
 }
 
-const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, DELETE: http.delete }
+const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.patch, DELETE: http.delete }
 
 function replay(stored: { status: number; body: unknown }) {
   // An error was answered as problem details the first time, so its replay is too.

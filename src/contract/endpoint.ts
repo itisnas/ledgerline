@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /** A POST carries an Idempotency-Key, so sending it again never writes twice; the client, mock and OpenAPI read this. */
 export const needsIdempotencyKey = (method: Method) => method === 'POST'

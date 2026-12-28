@@ -5,9 +5,14 @@ import {
   type CompanyDetailsAnswers,
   type EntityTypeAnswers,
 } from '@/contract'
-import { NEW_ENTITY } from '@/domain/onboarding/applications'
+import { isDraft, NEW_ENTITY } from '@/domain/onboarding/applications'
 import { searchRegister } from '@/domain/onboarding/company-details'
-import { withBusinessProfile, withCompanyDetails, withEntityType } from '@/domain/onboarding/application-saves'
+import {
+  withBusinessProfile,
+  withCompanyDetails,
+  withEntityType,
+  withName,
+} from '@/domain/onboarding/application-saves'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'
 import { problem } from '../responses'
@@ -15,6 +20,13 @@ import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
 import { applicationsOf, published, saveSection, startDraft } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { withApplication, withEditable, withUser } from '../guards'
+
+function rename(application: StoredApplication, entityName: string) {
+  if (!isDraft(application))
+    return problem(409, 'Already sent to compliance', { detail: 'Only a Draft can be renamed.' })
+
+  return saveSection(application.id, (stored) => withName(stored, entityName))
+}
 
 const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
   saveSection(id, (application) => withEntityType(application, answers))
@@ -45,6 +57,12 @@ export const applicationHandlers = [
     await latency('critical')
 
     return withApplication(id, published)
+  }),
+
+  routeWithBody(endpoints.updateApplication, async ({ entityName }, { id }) => {
+    await latency()
+
+    return withEditable(id, (application) => rename(application, entityName))
   }),
 
   routeWithBody(endpoints.saveEntityType, async (answers, { id }) => {

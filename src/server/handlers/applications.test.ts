@@ -3,8 +3,9 @@ import { DEMO_EMAIL, endpoints } from '@/contract'
 import { businessProfileStatus } from '@/domain/onboarding/business-profile'
 import { companyDetailsStatus } from '@/domain/onboarding/company-details'
 import { completeKind } from '@/domain/onboarding/entity-type'
-import { MU } from '@/server/seeds/entity-ids'
+import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
+import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { reset } from '../store/db'
@@ -169,5 +170,67 @@ describe('POST /applications', () => {
 
     // Assert
     await expect(started).rejects.toMatchObject({ status: 403 })
+  })
+})
+
+describe('PATCH /applications/:id', () => {
+  const rename = (id: string, entityName: string) =>
+    apiClient.send(endpoints.updateApplication, { entityName }, { params: { id } })
+
+  it('names the application and its entity, and marks it saved now', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const before = await getApplication(MU)
+
+    // Act
+    const renamed = await rename(MU, '  Mu Trading\n  Europe ')
+
+    // Assert
+    expect(renamed.entityName).toBe('Mu Trading Europe')
+    expect(renamed.savedAt > before.savedAt).toBe(true)
+    const entities = await apiClient.get(endpoints.entities)
+    expect(entities.find((entity) => entity.id === MU)?.name).toBe('Mu Trading Europe')
+  })
+
+  it('a name the client gave stays when Company details brings another', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const { id } = await apiClient.send(endpoints.startApplication, undefined)
+    await rename(id, 'Our Leeds shop')
+
+    // Act
+    const saved = await apiClient.send(
+      endpoints.saveCompanyDetails,
+      { country: 'United Kingdom', tradingName: 'Omega Foods' },
+      { params: { id } },
+    )
+
+    // Assert
+    expect(saved.entityName).toBe('Our Leeds shop')
+  })
+
+  it('refuses an application compliance sent back: it is reviewed under its name', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const renamed = rename(LAMBDA, 'Lambda Payments')
+
+    // Assert
+    await expect(renamed).rejects.toMatchObject({ status: 409 })
+  })
+
+  it('refuses a field a client can’t set, and changes nothing', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+    const before = await getApplication(MU)
+
+    // Act
+    const response = await sendRaw('PATCH', `/applications/${MU}`, { entityName: 'Mu Europe', status: 'Approved' })
+
+    // Assert
+    expect(response.status).toBe(400)
+    expect(await response.text()).toContain('status')
+    expect(await getApplication(MU)).toEqual(before)
   })
 })

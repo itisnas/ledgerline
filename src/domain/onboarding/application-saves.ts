@@ -1,4 +1,4 @@
-// What saving each onboarding section does to its application, and to the entity it's for.
+// What saving each onboarding section, or a new name, does to its application, and to the entity it's for.
 // The sections' own rules (what applies, what's missing, their status) live in their modules;
 // this is the one place that puts a section's result into the whole application.
 import type {
@@ -48,6 +48,11 @@ export function withEntityType<A extends Application>(application: A, answers: E
   )
 
   return withDocuments(withPeople(saved, saved.people), saved.documents)
+}
+
+/** The application under the name the client typed. Its entity follows, and Company details leaves it alone. */
+export function withName<A extends Application>(application: A, entityName: string): A {
+  return { ...application, entityName }
 }
 
 /** The answers with the register's details over them, when the company was picked from it. */

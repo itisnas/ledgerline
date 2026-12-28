@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Application } from '../applications.ts'
+import { Application, ApplicationUpdate } from '../applications.ts'
 import { DeclarationsAnswers } from '../declarations.ts'
 import { DocumentsAnswers } from '../documents.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
@@ -33,6 +33,14 @@ export const applicationEndpoints = {
     path: '/applications',
     summary:
       'Start a Draft application for a new entity, called “New entity” until its details are filled in. 403 for compliance staff.',
+    response: Application,
+  } satisfies AnyEndpoint,
+  updateApplication: {
+    method: 'PATCH',
+    path: '/applications/:id',
+    summary:
+      'Change the application itself: for now, its entity’s name. 400 for a field a client can’t set; 409 for the name once it has been sent to compliance.',
+    body: ApplicationUpdate,
     response: Application,
   } satisfies AnyEndpoint,
   saveEntityType: {

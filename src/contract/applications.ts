@@ -58,7 +58,9 @@ export const Application = z
     businessProfile: BusinessProfileAnswers,
     status: ApplicationStatus,
     startedAt: IsoDateTime,
-    savedAt: IsoDateTime.describe('When the client last saved any section; when it was started, until then.'),
+    savedAt: IsoDateTime.describe(
+      'When the client last saved any section or the name; when it was started, until then.',
+    ),
     sectionsFinishedAt: IsoDateTime.optional(),
     submittedAt: IsoDateTime.optional(),
     reviewStartedAt: IsoDateTime.optional(),
@@ -78,3 +80,21 @@ export const Application = z
   })
   .describe('An onboarding application: what the client has filled in, and where compliance is with it.')
 export type Application = z.infer<typeof Application>
+
+/** The longest name a client can type for an entity: Companies House's limit, so any registered name fits. */
+export const ENTITY_NAME_MAX = 160
+
+export const ApplicationUpdate = z
+  .strictObject({
+    entityName: z
+      .string()
+      .trim()
+      // A pasted name can bring line breaks with it.
+      .overwrite((name) => name.replace(/\s+/g, ' '))
+      .min(1, 'Enter a name for the entity')
+      .max(ENTITY_NAME_MAX, `Keep the name to ${ENTITY_NAME_MAX} characters`)
+      .describe(
+        'Drafts only. Company details never replaces a name given here, except “New entity”, which means it has none yet.',
+      ),
+  })
+  .describe('What a client can change on an application itself. Any other field is refused, never ignored.')
