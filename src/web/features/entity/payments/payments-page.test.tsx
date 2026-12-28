@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { delay, http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -47,7 +47,13 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
     </EntityAccess>,
   )
 
-  const rowsOf = async (table: string) => tableRows(await screen.findByRole('table', { name: table }))
+  /** A table's rows once they are the answer: the old ones stay up while the page asks for new ones. */
+  const rowsOf = async (table: string) => {
+    await screen.findByRole('table', { name: table })
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull())
+
+    return tableRows(await screen.findByRole('table', { name: table }))
+  }
   const openTab = async (tab: string) => user.click(await screen.findByRole('tab', { name: tab }))
   const sortBy = async (column: string) => user.click(await screen.findByRole('button', { name: column }))
   const findBatchToggle = () => screen.findByRole('button', { name: 'Payments in BATCH-2207' })
@@ -266,7 +272,8 @@ describe('Payments (canvas Payments)', () => {
 
     // Assert
     expect(await screen.findByRole('progressbar', { name: 'Updating the payments' })).toBeTruthy()
-    expect(await ids()).toEqual(firstPage)
+    const kept = tableRows(screen.getByRole('table', { name: 'All payments' }))
+    expect(kept.map((row) => row.ID)).toEqual(firstPage)
     expect(screen.getByRole('region', { name: 'All payments', busy: false })).toBeTruthy()
   })
 
