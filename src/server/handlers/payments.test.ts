@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type PaymentsAsked } from '@/contract'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, THETA, ZETA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
+import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 
 startMockServer()
 
-const paymentsOf = (id: string) => apiClient.get(endpoints.entityPayments, undefined, { id })
+const paymentsPage = (id: string, query: PaymentsAsked = {}) =>
+  apiClient.get(endpoints.entityPayments, undefined, { id, ...query })
+/** Every payment of an entity's: no seeded one has more than a page holds at most. */
+const paymentsOf = async (id: string) => (await paymentsPage(id, { pageSize: 100 })).items
 const accountsOf = (id: string) => apiClient.get(endpoints.entityAccounts, undefined, { id })
 const summaryOf = (id: string) => apiClient.get(endpoints.entitySummary, undefined, { id })
 
@@ -77,5 +81,70 @@ describe('an entity’s payments (canvas Payments)', () => {
 
     // Assert
     expect(payments).toEqual({ all: 0, awaitingApproval: 0, scheduled: 0, drafts: 0, failed: 0 })
+  })
+})
+
+describe('asking for payments', () => {
+  beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+  it('answers a page of 25, and how many there are', async () => {
+    // Act
+    const { items, ...page } = await paymentsPage(ACME)
+
+    // Assert
+    expect(page).toEqual({ page: 1, pageSize: 25, total: 26 })
+    expect(items).toHaveLength(25)
+  })
+
+  it('filters and sorts every payment before it takes the page', async () => {
+    // Act
+    const { items, ...page } = await paymentsPage(ACME, { status: 'Completed', sort: 'id', page: 2, pageSize: 4 })
+
+    // Assert
+    expect(page).toEqual({ page: 2, pageSize: 4, total: 6 })
+    expect(items.map(({ id }) => id)).toEqual(['PAY-10469', 'PAY-10470'])
+  })
+
+  it.each([
+    ['a filter there isn’t', 'colour=red', 'query'],
+    ['a status there isn’t', 'status=Lost', 'status'],
+    ['a sort there isn’t', 'sort=payee', 'sort'],
+    ['more than 100 a page', 'pageSize=101', 'pageSize'],
+    ['an amount left empty', 'max=', 'max'],
+    ['an amount of only a space', 'min=%20', 'min'],
+    ['a page not written in digits', 'page=1e1', 'page'],
+    ['two statuses at once', 'status=Failed&status=Draft', 'status'],
+  ])('refuses %s (400), naming it, rather than answer with the wrong payments', async (_, query, named) => {
+    // Act
+    const response = await sendRaw('GET', `/entities/${ACME}/payments?${query}`)
+
+    // Assert
+    expect(response.status).toBe(400)
+    expect(Object.keys((await response.json()).errors)).toEqual([named])
+  })
+})
+
+describe('one payment', () => {
+  beforeEach(() => signInAs(DEMO_EMAIL.andrew))
+
+  const payment = (paymentId: string) => apiClient.get(endpoints.entityPayment, undefined, { id: ACME, paymentId })
+
+  it('is found by its id, whichever page it is on', async () => {
+    // Act
+    const { id, payee } = await payment('PAY-10458')
+
+    // Assert
+    expect([id, payee]).toEqual(['PAY-10458', 'Fernhill Design Studio'])
+  })
+
+  it.each([
+    ['there isn’t', 'PAY-1'],
+    ['another of the user’s entities made', 'PAY-20118'],
+  ])('is missing (404) when it is one %s', async (_, paymentId) => {
+    // Act
+    const answer = payment(paymentId)
+
+    // Assert
+    await expect(answer).rejects.toMatchObject({ status: 404, message: 'No such payment' })
   })
 })

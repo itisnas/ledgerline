@@ -139,7 +139,7 @@ export const applicationEndpoints = {
   searchCompaniesHouse: {
     method: 'GET',
     path: '/companies-house/search',
-    query: ['q'],
+    query: z.strictObject({ q: z.string() }),
     summary: `Companies on the register whose name or number matches q, at most ${COMPANY_SEARCH_LIMIT}. 400 if q is shorter than ${COMPANY_SEARCH_MIN} letters.`,
     response: z.array(RegisteredCompany),
   } satisfies AnyEndpoint,

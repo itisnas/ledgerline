@@ -4,13 +4,17 @@ import {
   constructSortFn,
   createColumnHelper,
   createSortedRowModel,
+  functionalUpdate,
   rowSortingFeature,
   tableFeatures,
   useTable,
   type Column,
+  type SortingState,
+  type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { compareNaturally } from '@/domain/natural-order'
 import { Button } from '@/web/components/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/web/components/table'
 import { cn } from '@/web/lib/utils'
@@ -29,12 +33,20 @@ export type DataColumn<Row> = {
   className?: string
   /** Given, the column sorts by this value and its header becomes a sort button. */
   sortBy?: (row: Row) => string | number
+  /** Its header is a sort button in a table its server sorts, which needs no `sortBy`. */
+  sortable?: boolean
   /** Sorts high to low on its first press, e.g. the oldest or riskiest first. */
   descendingFirst?: boolean
   cell: (row: Row) => ReactNode
 }
 
 export type DataTableSort = { column: string; descending: boolean }
+
+/** The order the server gave the rows in, and how to ask for another; undefined is the server's own. */
+interface ServerSort {
+  sort?: DataTableSort
+  onSort: (sort?: DataTableSort) => void
+}
 
 /** Which page of the sorted rows to show, counted from 0, and how many rows a page holds. */
 type DataTablePage = { index: number; size: number }
@@ -52,16 +64,8 @@ export interface SubRows<Row> {
   showAll: (count: number) => string
 }
 
-/** Runs of digits compared as numbers, and case ignored: "PAY-9" comes before "pay-10". */
-const naturalText = new Intl.Collator('en-GB', { numeric: true, sensitivity: 'base' })
-
-/**
- * Natural order for every column: numbers by value, anything else as text. The library's own reads a number as text too,
- * so 1200.5 would come below 1200.25.
- */
-const inNaturalOrder = constructSortFn({
-  sort: (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : naturalText.compare(String(a), String(b))),
-})
+/** Natural order for every column. The library's own reads a number as text too, so 1200.5 would come below 1200.25. */
+const inNaturalOrder = constructSortFn({ sort: compareNaturally })
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -79,13 +83,15 @@ function sortDefsOf<Row extends object>(columns: DataColumn<Row>[]) {
     columns.map((column) =>
       helper.accessor(column.sortBy ?? (() => ''), {
         id: column.id,
-        enableSorting: Boolean(column.sortBy),
+        enableSorting: Boolean(column.sortBy) || column.sortable === true,
         sortFn: 'natural',
         sortDescFirst: column.descendingFirst ?? false,
       }),
     ),
   )
 }
+
+const toSorting = (sort?: DataTableSort) => (sort ? [{ id: sort.column, desc: sort.descending }] : [])
 
 const ARIA_SORT: Record<'asc' | 'desc', 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' }
 
@@ -267,6 +273,8 @@ interface DataTableProps<Row> {
   columns: DataColumn<Row>[]
   /** Left out, the rows keep the order they came in. */
   initialSort?: DataTableSort
+  /** Given, the rows show in the order they came, a page the server sorted. */
+  serverSort?: ServerSort
   /** Below this the table scrolls sideways, so no cell is clipped. */
   minWidth: number
   /** Left out, every row shows. */
@@ -282,6 +290,7 @@ export function DataTable<Row extends Identified>({
   rows,
   columns,
   initialSort,
+  serverSort,
   minWidth,
   page,
   tall = false,
@@ -295,7 +304,16 @@ export function DataTable<Row extends Identified>({
     data: rows,
     // A row stays itself, and open, when others arrive before it.
     getRowId: ({ id }) => id,
-    initialState: { sorting: initialSort ? [{ id: initialSort.column, desc: initialSort.descending }] : [] },
+    initialState: { sorting: toSorting(initialSort) },
+    ...(serverSort && {
+      manualSorting: true,
+      enableMultiSort: false,
+      state: { sorting: toSorting(serverSort.sort) },
+      onSortingChange: (change: Updater<SortingState>) => {
+        const [next] = functionalUpdate(change, toSorting(serverSort.sort))
+        serverSort.onSort(next && { column: next.id, descending: next.desc })
+      },
+    }),
   })
 
   const sorted = table.getRowModel().rows

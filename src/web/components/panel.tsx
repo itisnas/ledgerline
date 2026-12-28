@@ -117,6 +117,7 @@ function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
 
 interface BoundaryProps {
   what: string
+  asked?: string
   onRetry?: () => void
   children: ReactNode
 }
@@ -130,6 +131,9 @@ class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
   retry = () => {
     this.props.onRetry?.()
     this.setState({ failed: false })
+  }
+  componentDidUpdate({ asked }: BoundaryProps) {
+    if (this.state.failed && asked !== this.props.asked) this.retry()
   }
   render() {
     if (!this.state.failed) return this.props.children
@@ -150,6 +154,8 @@ interface PanelProps {
   loading?: boolean
   /** What the error says could not load, e.g. "recent payments". */
   what?: string
+  /** What the content is asked for, e.g. its filters. Once it changes, an error about the last thing asked goes. */
+  asked?: string
   onRetry?: () => void
   /** Id of the panel's heading, which names it as a region. */
   labelledBy?: string
@@ -164,6 +170,7 @@ export function Panel({
   children,
   loading = false,
   what = 'this',
+  asked,
   onRetry,
   labelledBy,
   label,
@@ -183,7 +190,7 @@ export function Panel({
         {loading || forcedLoading() ? (
           <SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>
         ) : (
-          <PanelErrorBoundary what={what} onRetry={onRetry}>
+          <PanelErrorBoundary what={what} asked={asked} onRetry={onRetry}>
             <Suspense fallback={<SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>}>
               <Reveal shownAtRef={skeletonShownAt} skeleton={skeleton}>
                 {children}

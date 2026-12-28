@@ -13,11 +13,10 @@ import { ButtonLink } from '@/web/components/button-link'
 import { PageHeader } from '@/web/components/page-header'
 import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/components/tabs'
 import { useToggle } from '@/web/lib/use-toggle'
-import { paymentsQuery } from '../api'
 import { NoPayments } from './no-payments'
 import { PaymentFilters } from './payment-filters'
 import { PaymentsPanel } from './payments-panel'
-import { filtersInUse, TABS, type PaymentsSearch } from './payments-search'
+import { filtersInUse, TABS, withKnownAccount, type PaymentsSearch } from './payments-search'
 import { SamplePayments } from './sample-payments'
 
 const TAB_LABEL: Record<PaymentTab, string> = {
@@ -92,10 +91,8 @@ function PaymentTabs({ entityId, search: asked, onSearch }: PaymentsPageProps) {
   const { data: summary } = useSuspenseQuery(summaryQuery(entityId))
   // Watched, not suspended on: the tabs and filters stand while the table loads.
   const { data: accounts = [] } = useQuery(entityAccountsQuery(entityId))
-  const { data: payments = [] } = useQuery(paymentsQuery(entityId))
 
-  // An account that isn't the entity's, from an old link, filters nothing.
-  const search = { ...asked, account: accounts.find(({ id }) => id === asked.account)?.id }
+  const search = withKnownAccount(asked, accounts)
   const [open, filterRow] = useToggle(filtersInUse(asked) > 0)
 
   // A new tab or filter starts from its first page. All is the page's own address, so it isn't written there.
@@ -115,7 +112,9 @@ function PaymentTabs({ entityId, search: asked, onSearch }: PaymentsPageProps) {
         </TabsList>
         <FiltersButton inUse={filtersInUse(search)} open={open} onToggle={filterRow.toggle} />
       </div>
-      {open && <PaymentFilters search={search} accounts={accounts} payments={payments} onFilter={filter} />}
+      {open && (
+        <PaymentFilters search={search} accounts={accounts} currencies={summary.paymentCurrencies} onFilter={filter} />
+      )}
       {TABS.map((tab) => (
         <TabsContent key={tab} value={tab}>
           <PaymentsPanel

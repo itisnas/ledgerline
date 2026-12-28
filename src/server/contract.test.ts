@@ -29,6 +29,14 @@ describe('the API contract', () => {
     await expect(result).rejects.toThrow('GET /entities answered with a body its contract doesn’t allow')
   })
 
+  it('the app throws rather than ask with a parameter the contract doesn’t name', async () => {
+    // Act
+    const result = apiClient.get(endpoints.entityPayments, undefined, { id: ACME, stauts: 'Failed' })
+
+    // Assert
+    await expect(result).rejects.toThrow('stauts')
+  })
+
   it('a request body its contract doesn’t allow gets a 400 that names each bad field', async () => {
     // Act: an unknown speed, and a role change that names no role.
     const response = await sendRaw('PUT', '/__demo/settings', { timeSpeed: 'warp', role: { entityId: ACME } })

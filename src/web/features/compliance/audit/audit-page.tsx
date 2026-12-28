@@ -5,7 +5,7 @@ import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
 import { TableSkeleton } from '@/web/components/skeletons'
 import { downloadCsv } from '@/web/lib/csv'
-import { pageOf, pagesOf } from '@/web/lib/paging'
+import { pageShown, pagesOf } from '@/domain/paging'
 import { times } from '@/web/lib/utils'
 import { auditQuery } from '../api'
 import { auditCsv } from './audit-csv'
@@ -46,7 +46,7 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
   const { data: entries } = useQuery(auditQuery())
   const shown = entries && shownOf(entries, search)
   const total = shown?.length ?? 0
-  const page = pageOf(search.page, total, PAGE_SIZE)
+  const page = pageShown(search.page, total, PAGE_SIZE)
 
   // A new filter starts from the first page of what it leaves.
   const filter = (change: AuditSearch) => onSearch({ ...search, ...change, page: undefined })

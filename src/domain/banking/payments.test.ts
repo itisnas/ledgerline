@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import type { Currency, Payment, PaymentStatus } from '@/contract'
+import type { Currency, Payment, PaymentSort, PaymentStatus } from '@/contract'
 import { bulkPayment, singlePayment } from '@/test/payments'
-import { inTab, matchingPayments, otherTotals, payeeCount, paymentCounts, type PaymentFilter } from './payments'
+import {
+  currenciesPaidIn,
+  matchingPayments,
+  otherTotals,
+  payeeCount,
+  paymentCounts,
+  sortedPayments,
+  type PaymentFilter,
+} from './payments'
 
 const inStatus = (status: PaymentStatus) => singlePayment({ status })
 
@@ -23,21 +31,6 @@ describe('paymentCounts (canvas Payments: the tabs)', () => {
 
     // Assert
     expect(counts).toEqual({ all: 7, awaitingApproval: 2, scheduled: 1, drafts: 2, failed: 1 })
-  })
-})
-
-describe('inTab', () => {
-  it('shows every payment under All, and under the rest only its own status', () => {
-    // Arrange
-    const draft = inStatus('Draft')
-
-    // Act
-    const tabs = (['all', 'awaitingApproval', 'scheduled', 'drafts', 'failed'] as const).filter((tab) =>
-      inTab(tab, draft),
-    )
-
-    // Assert
-    expect(tabs).toEqual(['all', 'drafts'])
   })
 })
 
@@ -80,6 +73,14 @@ describe('what a bulk batch comes to (canvas Payments: BATCH-2207)', () => {
 
     // Assert
     expect(payees).toBe(3)
+  })
+
+  it('names every currency payments pay in once, those inside a batch too', () => {
+    // Act
+    const currencies = currenciesPaidIn([singlePayment({ currency: 'EUR' }), batch])
+
+    // Assert
+    expect(currencies).toEqual(['EUR', 'GBP', 'USD'])
   })
 })
 
@@ -125,7 +126,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
     ['someone a batch pays', { q: 'viera' }, [batch]],
     ['a reference inside a batch', { q: 'VA-0931' }, [batch]],
     ['a status', { status: 'Failed' }, [yen]],
-    ['an account', { account: 'clients' }, [yen]],
+    ['an account', { accountId: 'clients' }, [yen]],
     ['a currency', { currency: 'JPY' }, [yen]],
     ['a currency a batch pays in beside its main one', { currency: 'EUR' }, [batch]],
     ['a first UK day, included', { from: '2026-12-14' }, [northwind]],
@@ -141,5 +142,45 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
 
     // Assert
     expect(matching).toEqual(kept)
+  })
+})
+
+describe('sortedPayments (spec: Payments, sortable on ID, amount, status and created)', () => {
+  const nine = singlePayment({
+    id: 'PAY-9',
+    status: 'Sent',
+    amount: 9_000,
+    currency: 'JPY',
+    createdAt: '2026-12-03T10:00:00Z',
+    updatedAt: '2026-12-04T10:00:00Z',
+  })
+  const ten = singlePayment({
+    id: 'PAY-10',
+    status: 'Draft',
+    amount: 1_200_25,
+    createdAt: '2026-12-01T10:00:00Z',
+    updatedAt: '2026-12-06T10:00:00Z',
+  })
+  const eleven = singlePayment({
+    id: 'PAY-11',
+    status: 'Draft',
+    amount: 1_200_50,
+    createdAt: '2026-12-02T10:00:00Z',
+    updatedAt: '2026-12-05T10:00:00Z',
+  })
+
+  it.each<[string, PaymentSort, Payment[]]>([
+    ['the last updated first', '-updatedAt', [ten, eleven, nine]],
+    ['the first created first', 'createdAt', [ten, eleven, nine]],
+    ['the number in an ID', 'id', [nine, ten, eleven]],
+    ['whole units, whatever the currency', '-amount', [nine, eleven, ten]],
+    ['status, two alike by ID', 'status', [ten, eleven, nine]],
+    ['status backwards, two alike by ID the same way', '-status', [nine, ten, eleven]],
+  ])('sorts by %s', (_, sort, expected) => {
+    // Act
+    const sorted = sortedPayments([eleven, nine, ten], sort)
+
+    // Assert
+    expect(sorted.map(({ id }) => id)).toEqual(expected.map(({ id }) => id))
   })
 })

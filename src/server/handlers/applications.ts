@@ -13,7 +13,7 @@ import {
   withEntityType,
   withName,
 } from '@/domain/onboarding/application-saves'
-import { route, routeWithBody } from '../http'
+import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
@@ -83,7 +83,7 @@ export const applicationHandlers = [
     return withEditable(id, () => saveBusinessProfile(id, answers))
   }),
 
-  route(endpoints.searchCompaniesHouse, async ({ q }) => {
+  routeWithQuery(endpoints.searchCompaniesHouse, async ({ q }) => {
     await latency()
 
     return withUser(() => {

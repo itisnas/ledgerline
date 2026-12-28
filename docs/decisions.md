@@ -1230,7 +1230,8 @@ Decided 26/12/26:
 - **The dates are the days payments were created,** as on the board, not the days scheduled ones go.
 - **A year before 2000 filters nothing,** here and in Transactions: a date field reads "26" as the year 26, which showed as
   2026 and matched nothing. An amount that isn't one filters nothing either, and its field says so.
-- **The currencies offered are those the entity pays in,** not those it holds: Vendors pays AUD from GBP.
+- **The currencies offered are those the entity pays in,** not those it holds: Vendors pays AUD from GBP. The summary
+  names them.
 - **A filtered link waits for the payments,** as in Transactions, so nothing shifts.
 
 ## Database versions
@@ -1357,3 +1358,28 @@ where the stored data breaks the new schema.
   `.oxlintrc.json`: each leaves the list when it moves.
 - **The mutation hooks open the next page where that has to happen** (a started or submitted application), since the
   component that asked can be gone before the answer is back.
+
+## Long lists come a page at a time
+
+Payments first; transactions and the audit log are to follow, each with its own contract.
+
+- **Numbered pages, not cursors** (user decision): `{ items, page, pageSize, total }`. The tables show page numbers and
+  totals and link to `?page=`, which a cursor can't answer. A payment made while someone pages can move a row to the next
+  page. The spec said cursors, and is updated.
+- **A page past the end answers the last one,** and says which it is, so an old link still shows payments.
+- **The server filters and sorts, with the same domain rules** the page used to run itself. Equal rows go by id, so no page
+  repeats or misses one.
+- **A query is a strict schema in the contract.** A parameter it doesn't name, or a bad value, is a 400: ignored, a mistyped
+  filter would answer with the wrong payments. A client that sends one throws before it asks.
+- **`GET /entities/:id/payments/:paymentId` reads one payment,** whichever page it is on. The side sheet (5.3) is the first
+  to need it; no page uses it yet.
+- **The summary names the currencies payments pay in** (`paymentCurrencies`), for the currency filter. One page can't.
+- **The last rows stay up, muted under a thin line, while the next load** (spec: refetches never show skeletons). They are
+  muted by colour, not opacity, so they keep their contrast. The page buttons turn at once. A new tab
+  is a new table, so the first time it opens it shows its skeleton.
+- **How the table is sorted is not in the address,** as before. Pressing a sorted column a third time gives the API's own
+  order, the last updated first.
+- **The footer's "BATCH-2207 counts as one item" shows only on the page that has the batch.** Before, every page said so.
+- **Each letter typed in the search is a request,** as in the company search. Answers are kept by question, so a late one
+  never replaces a newer one.
+- **A batch still comes with all its payments.** They can move to `GET …/payments/:paymentId` when batches get large.

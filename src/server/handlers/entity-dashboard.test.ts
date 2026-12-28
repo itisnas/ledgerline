@@ -29,7 +29,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ])
 
     // Assert
-    const payees = [...betaPayments, ...gammaPayments].map((payment) => payment.payee)
+    const payees = [...betaPayments.items, ...gammaPayments.items].map((payment) => payment.payee)
     expect(payees).not.toContain('Gamma Services')
     expect(payees).not.toContain('Beta Industries')
 
@@ -90,6 +90,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       subAccountRequests: 1,
       relatedAccounts: 0,
       payments: { all: 26, awaitingApproval: 5, scheduled: 2, drafts: 2, failed: 3 },
+      paymentCurrencies: expect.arrayContaining(['GBP', 'EUR', 'USD', 'AUD']),
     })
   })
 
@@ -106,10 +107,10 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Acme’s payments, the last updated first', async () => {
     // Act
-    const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: ACME })
+    const payments = await apiClient.get(endpoints.entityPayments, undefined, { id: ACME, pageSize: 5 })
 
     // Assert
-    expect(payments.slice(0, 5).map((payment) => payment.payee)).toEqual([
+    expect(payments.items.map((payment) => payment.payee)).toEqual([
       'Marlow & Finch LLP',
       'Northwind Traders Ltd',
       'Corvo Logistics GmbH',
@@ -184,16 +185,15 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('Vendors’ pending is Acme’s payments approved but not yet sent, as its caption says', async () => {
     // Act
-    const [payments, accounts] = await Promise.all([
-      apiClient.get(endpoints.entityPayments, undefined, { id: ACME }),
+    const [approved, accounts] = await Promise.all([
+      apiClient.get(endpoints.entityPayments, undefined, { id: ACME, status: 'Approved' }),
       apiClient.get(endpoints.entityAccounts, undefined, { id: ACME }),
     ])
 
     // Assert
-    const approved = payments.filter((payment) => payment.status === 'Approved')
     const vendors = accounts.find((account) => account.name === 'Vendors')
     const pending = vendors?.balances.filter((balance) => balance.pending)
-    expect(approved.map((payment) => [payment.accountId, payment.currency, payment.amount])).toEqual(
+    expect(approved.items.map((payment) => [payment.accountId, payment.currency, payment.amount])).toEqual(
       pending?.map((balance) => [VENDORS, balance.currency, balance.pending]),
     )
   })

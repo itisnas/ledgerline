@@ -72,6 +72,7 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   entitySummary: 'owner',
   entityPreview: 'owner',
   entityPayments: 'owner',
+  entityPayment: 'owner',
   entityTrades: 'owner',
   entityTransactions: 'owner',
   entitySubAccounts: 'owner',
@@ -173,7 +174,7 @@ const namesFor = (...audiences: Audience[]) =>
 function ask(name: EndpointName, id: string) {
   const endpoint: AnyEndpoint = endpoints[name]
   const path = endpoint.path.replace(':id', id).replace(':personId', 'nobody')
-  const query = endpoint.query ? `?${endpoint.query.map((param) => `${param}=mutrade`).join('&')}` : ''
+  const query = endpoint.query ? '?q=mutrade' : ''
 
   return sendRaw(endpoint.method, path + query, endpoint.body && (BODY[name] ?? {}))
 }

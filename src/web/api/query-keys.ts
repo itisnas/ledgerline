@@ -1,3 +1,5 @@
+import type { PaymentsAsked } from '@/contract'
+
 // What several keys start with.
 const demo = ['__demo']
 const auth = ['auth']
@@ -13,7 +15,7 @@ function entity(id: string) {
     summary: [...all, 'summary'],
     preview: [...all, 'preview'],
     accounts: [...all, 'accounts'],
-    payments: [...all, 'payments'],
+    payments: (asked: PaymentsAsked) => [...all, 'payments', asked],
     trades: [...all, 'trades'],
     subAccounts: [...all, 'sub-accounts'],
     ibanRequests: [...all, 'iban-requests'],
