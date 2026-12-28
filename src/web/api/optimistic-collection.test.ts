@@ -160,7 +160,7 @@ describe('optimistic writes', () => {
     expect(stored).toHaveLength(1)
   })
 
-  it('a refusal is marked apart: sent again with its key, it would get the same answer', async () => {
+  it('a refusal is marked apart: sent again as it is, it would be turned down again', async () => {
     // Arrange
     failNextPost(422)
 

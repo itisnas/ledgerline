@@ -107,7 +107,7 @@ describe('mock database', () => {
       db.pendingSignUp = { name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '7700 900123' }
       db.applications[0].people[0].pendingCheck = pendingCheck
       db.applications[0].identity.pendingCheck = pendingCheck
-      db.idempotency.sent = { status: 201, body: { id: 'added' } }
+      db.idempotency.sent = { bodyHash: 'ab12', status: 201, body: { id: 'added' } }
       db.demo.roles = { [ACME]: 'Viewer' }
       db.health.schedule = { downAt: 1, upAt: 2 }
     })

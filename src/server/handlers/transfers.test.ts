@@ -100,6 +100,35 @@ describe('POST /internal-transfers', () => {
     expect(await balanceOf(ACME, CONTRACTORS, 'GBP')).toBe(612_682_75 + 25_000_00)
   })
 
+  it('refuses a key already used for a different transfer, and moves nothing more', async () => {
+    // Arrange
+    await send(asked({ amount: 100_00 }), 'float')
+
+    // Act
+    const error = await failureOf(send(asked({ amount: 9_999_00 }), 'float'))
+
+    // Assert
+    expect([error?.status, error?.problem?.title]).toEqual([
+      422,
+      'This Idempotency-Key was already used for another request',
+    ])
+    expect(await balanceOf(ACME, VENDORS, 'GBP')).toBe(973_698_16 - 100_00)
+  })
+
+  it('decides a refused transfer afresh when it is sent again with the same key', async () => {
+    // Arrange
+    await setRole(ACME, 'Viewer')
+    const refusal = await failureOf(send(asked(), 'float'))
+    await setRole(ACME, 'Administrator')
+
+    // Act
+    await send(asked(), 'float')
+
+    // Assert
+    expect(refusal?.status).toBe(403)
+    expect(await balanceOf(ACME, VENDORS, 'GBP')).toBe(973_698_16 - 25_000_00)
+  })
+
   it('survives a refresh', async () => {
     // Arrange
     await send(asked())

@@ -51,7 +51,7 @@ export function ibanRequestsQuery(id: string) {
 
 /**
  * One Idempotency-Key per request until it succeeds. Sending the same details again after a failure reuses it, so the
- * server writes them once; different details get a new key, since a reused one would replay the old answer.
+ * server writes them once; different details get a new key, since the server refuses one already used for another request.
  */
 function useRetryKey() {
   const last = useRef<{ sent: string; key: string } | undefined>(undefined)
