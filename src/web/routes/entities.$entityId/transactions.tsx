@@ -1,7 +1,8 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { entityAccountsQuery } from '@/web/api/entities'
 import { transactionsQuery } from '@/web/features/entity/api'
-import { isFiltered, LedgerSearch } from '@/web/features/entity/transactions/ledger-search'
+import { withKnownAccount } from '@/web/features/entity/filter-choices'
+import { askedFor, LedgerSearch } from '@/web/features/entity/transactions/ledger-search'
 import { TransactionsLoading } from '@/web/features/entity/transactions/transactions-loading'
 import { TransactionsPage } from '@/web/features/entity/transactions/transactions-page'
 
@@ -22,14 +23,19 @@ function TransactionsRoute() {
 export const Route = createFileRoute('/entities/$entityId/transactions')({
   staticData: { title: 'Transactions' },
   validateSearch: (search) => LedgerSearch.parse(search),
-  loaderDeps: ({ search }) => ({ filtered: isFiltered(search) }),
-  // The accounts count the ledger's lines, so its skeleton has as many rows; the ledger streams in. How many a filter
-  // leaves isn't known until it's here, so a filtered link waits for it rather than shift. A filter chosen on the page
-  // doesn't: it applies to the lines already here.
-  loader: async ({ context, params, deps, cause }) => {
-    const ledger = context.queryClient.prefetchQuery(transactionsQuery(params.entityId))
-    await context.queryClient.ensureQueryData(entityAccountsQuery(params.entityId))
-    if (deps.filtered && cause !== 'stay') await ledger
+  // The accounts name the filters, and say whether there are lines at all; the ledger streams in. The search is read
+  // from the address, not from `loaderDeps`: with those, every new page or filter is a new match, whose loading view
+  // takes the place of the table. A change on the page itself is the table's to ask for: it keeps its headings and size meanwhile.
+  loader: async ({ context: { queryClient }, params: { entityId }, location, cause }) => {
+    const accounts = queryClient.ensureQueryData(entityAccountsQuery(entityId))
+    if (cause === 'stay') return void (await accounts)
+
+    const search = LedgerSearch.parse(location.search)
+    // Whether a link's account is the entity's decides what to ask for; without one, both start at once.
+    const known = search.account ? await accounts : []
+    void queryClient.prefetchQuery(transactionsQuery(entityId, askedFor(withKnownAccount(search, known))))
+
+    await accounts
   },
   pendingComponent: TransactionsLoading,
   component: TransactionsRoute,

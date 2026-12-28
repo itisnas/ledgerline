@@ -2,7 +2,7 @@ import { createFileRoute, getRouteApi, linkOptions } from '@tanstack/react-route
 import { z } from 'zod'
 import { entityAccountsQuery } from '@/web/api/entities'
 import { AccountDetail } from '@/web/features/entity/account-detail/account-detail'
-import { accountOf, transactionsQuery } from '@/web/features/entity/api'
+import { accountOf, latestTransactionsQuery } from '@/web/features/entity/api'
 import { DEFAULT_DETAILS, DetailsTab } from '@/web/features/entity/account-detail/details-tab'
 import type { PageMeta } from '@/web/features/shell/route-meta'
 
@@ -25,9 +25,9 @@ const AccountSearch = z.object({ details: DetailsTab.optional().catch(undefined)
 export const Route = createFileRoute('/entities/$entityId/accounts/$accountId')({
   staticData: { title: 'Account' },
   validateSearch: (search) => AccountSearch.parse(search),
-  // The account names the page, so its breadcrumb and heading are right in the first frame; the ledger streams in.
+  // The account names the page, so its breadcrumb and heading are right in the first frame; its latest lines stream in.
   loader: async ({ context, params }): Promise<PageMeta> => {
-    void context.queryClient.prefetchQuery(transactionsQuery(params.entityId))
+    void context.queryClient.prefetchQuery(latestTransactionsQuery(params.entityId, params.accountId))
     const accounts = await context.queryClient.ensureQueryData(entityAccountsQuery(params.entityId))
     const account = accountOf(accounts, params.accountId)
 

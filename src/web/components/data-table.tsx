@@ -13,11 +13,13 @@ import {
   type Updater,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
-import { useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { compareNaturally } from '@/domain/natural-order'
 import { Button } from '@/web/components/button'
+import { Skeleton } from '@/web/components/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/web/components/table'
-import { cn } from '@/web/lib/utils'
+import { frameHeight, type TableFrame } from '@/web/components/table-frame'
+import { cn, times } from '@/web/lib/utils'
 
 export type DataColumn<Row> = {
   id: string
@@ -217,11 +219,12 @@ interface RowGroupProps<Row> {
   columns: DataColumn<Row>[]
   tall: boolean
   subRows?: SubRows<Row>
+  shows: Shows
+  onShow: (shows: Shows) => void
 }
 
 /** A row and, once opened, the rows under it: the first few, then all of them. */
-function RowGroup<Row extends Identified>({ row, columns, tall, subRows }: RowGroupProps<Row>) {
-  const [shows, setShows] = useState<Shows>('none')
+function RowGroup<Row extends Identified>({ row, columns, tall, subRows, shows, onShow }: RowGroupProps<Row>) {
   const expandButton = useRef<HTMLButtonElement>(null)
 
   const below = subRows?.of(row) ?? []
@@ -234,7 +237,7 @@ function RowGroup<Row extends Identified>({ row, columns, tall, subRows }: RowGr
 
   // The button pressed goes away, so focus moves to the one that closes what it showed.
   const showAll = () => {
-    setShows('all')
+    onShow('all')
     expandButton.current?.focus()
   }
 
@@ -244,7 +247,7 @@ function RowGroup<Row extends Identified>({ row, columns, tall, subRows }: RowGr
         ref={expandButton}
         label={subRows.labelOf(row)}
         expanded={expanded}
-        onToggle={() => setShows(expanded ? 'none' : 'first')}
+        onToggle={() => onShow(expanded ? 'none' : 'first')}
       />
       {content}
     </span>
@@ -267,6 +270,27 @@ function RowGroup<Row extends Identified>({ row, columns, tall, subRows }: RowGr
   )
 }
 
+interface PlaceholderRowsProps<Row> {
+  columns: DataColumn<Row>[]
+  count: number
+  height: number
+  /** Whether rows are on their way: each cell has a bar where its text will be. */
+  loading: boolean
+}
+
+/** Rows with nothing to read, so not read out: a page's while it loads, or after its last, so it looks as full. */
+function PlaceholderRows<Row>({ columns, count, height, loading }: PlaceholderRowsProps<Row>) {
+  return times(count).map((index) => (
+    <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
+      {columns.map((column) => (
+        <TableCell key={column.id} style={{ height }} className={cn('px-2.5 py-0 first:ps-2.5', column.className)}>
+          {loading && <Skeleton className="h-3 w-3/4 [.text-end>&]:ms-auto" />}
+        </TableCell>
+      ))}
+    </TableRow>
+  ))
+}
+
 interface DataTableProps<Row> {
   label: string
   rows: Row[]
@@ -279,6 +303,12 @@ interface DataTableProps<Row> {
   minWidth: number
   /** Left out, every row shows. */
   page?: DataTablePage
+  /** Given, the table keeps this size, with empty rows after the last. Left out, it is as tall as its rows. */
+  frame?: TableFrame
+  /** Its rows are on their way: a full frame of placeholders is in their place. */
+  loading?: boolean
+  /** What the rows answer, e.g. the page and filters. Once it or the order changes, the table starts from its top. */
+  asked?: string
   /** Rows of 44px, whose cells hold one line or two without padding of their own, rather than 36px. */
   tall?: boolean
   subRows?: SubRows<Row>
@@ -293,6 +323,9 @@ export function DataTable<Row extends Identified>({
   serverSort,
   minWidth,
   page,
+  frame,
+  loading = false,
+  asked,
   tall = false,
   subRows,
 }: DataTableProps<Row>) {
@@ -316,13 +349,28 @@ export function DataTable<Row extends Identified>({
     }),
   })
 
-  const sorted = table.getRowModel().rows
+  // By row id, and kept here: a row goes while others load, and is as it was if it comes back.
+  const [opened, setOpened] = useState<Partial<Record<string, Shows>>>({})
+  const area = useRef<HTMLDivElement>(null)
+  const order = JSON.stringify(table.state.sorting)
+
+  useLayoutEffect(() => {
+    if (area.current) area.current.scrollTop = 0
+  }, [asked, order])
+
+  const sorted = loading ? [] : table.getRowModel().rows
   const shown = page ? sorted.slice(page.index * page.size, (page.index + 1) * page.size) : sorted
 
   return (
     // The container its columns' queries read: the card's width, whatever the window and the shell around it.
-    <div className="@container">
-      <Table label={label} className="table-fixed" style={{ minWidth }}>
+    <div aria-busy={loading || undefined} className="@container">
+      <Table
+        label={label}
+        areaRef={area}
+        height={frame && frameHeight(frame)}
+        className="table-fixed"
+        style={{ minWidth }}
+      >
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {/* The library's columns are made from `columns`, one each and in order. */}
@@ -333,8 +381,24 @@ export function DataTable<Row extends Identified>({
         </TableHeader>
         <TableBody>
           {shown.map((row) => (
-            <RowGroup key={row.id} row={row.original} columns={columns} tall={tall} subRows={subRows} />
+            <RowGroup
+              key={row.id}
+              row={row.original}
+              columns={columns}
+              tall={tall}
+              subRows={subRows}
+              shows={opened[row.id] ?? 'none'}
+              onShow={(shows) => setOpened((others) => ({ ...others, [row.id]: shows }))}
+            />
           ))}
+          {frame && (
+            <PlaceholderRows
+              columns={columns}
+              count={frame.rows - shown.length}
+              height={frame.rowHeight}
+              loading={loading}
+            />
+          )}
         </TableBody>
       </Table>
     </div>

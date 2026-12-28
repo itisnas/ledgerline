@@ -262,7 +262,12 @@ export function EntitiesTable({ labelledBy, filter }: EntitiesTableProps) {
       <p role="status" className="sr-only">
         {filter && `Showing ${shownCount} of ${entities.length} entities`}
       </p>
-      <div role="region" aria-label="Your entities table" tabIndex={0} className="scroll-region entities-scroll">
+      <div
+        role="region"
+        aria-label="Your entities table"
+        tabIndex={0}
+        className="scroll-region table-area entities-scroll"
+      >
         <table aria-labelledby={labelledBy} className="entities-table">
           <TableHead />
           <tbody>

@@ -10,9 +10,15 @@ export const accountChoices = (accounts: AccountListing[]) => [
   ...accounts.map(({ id, name }) => ({ value: id, label: name })),
 ]
 
-/** The currencies given, each once, in the contract's order. */
-export function currencyChoices(currencies: Currency[]) {
-  const offered = new Set(currencies)
+/** An account that isn't the entity's, from an old link, filters nothing. */
+export const withKnownAccount = <Search extends { account?: string }>(search: Search, accounts: AccountListing[]) => ({
+  ...search,
+  account: accounts.find(({ id }) => id === search.account)?.id,
+})
+
+/** The currencies given and the one chosen, which a link can name before the others are known, in the contract's order. */
+export function currencyChoices(currencies: Currency[], chosen?: Currency) {
+  const offered = new Set(chosen ? [...currencies, chosen] : currencies)
 
   return [
     { value: ALL, label: 'All currencies' },

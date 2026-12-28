@@ -64,14 +64,12 @@ describe('an entity’s payments (canvas Payments)', () => {
     // Act
     const [payments, ledger] = await Promise.all([
       paymentsOf(ACME),
-      apiClient.get(endpoints.entityTransactions, undefined, { id: ACME }),
+      apiClient.get(endpoints.entityTransactions, undefined, { id: ACME, type: 'Payment out', pageSize: 100 }),
     ])
 
     // Assert
     const paid = new Set(payments.map(({ accountId, reference }) => `${accountId} ${reference}`))
-    const unexplained = ledger.filter(
-      ({ type, accountId, reference }) => type === 'Payment out' && !paid.has(`${accountId} ${reference}`),
-    )
+    const unexplained = ledger.items.filter(({ accountId, reference }) => !paid.has(`${accountId} ${reference}`))
     expect(unexplained.map(({ id }) => id)).toEqual([])
   })
 

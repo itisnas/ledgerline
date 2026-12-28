@@ -61,6 +61,30 @@ export function TableSkeleton({ rowHeights }: { rowHeights: string[] }) {
   )
 }
 
+/**
+ * A paged table while its page or panel loads, with its own headings, which nobody can press or read yet. Hidden as well
+ * as inert for the tests: Testing Library doesn't know `inert`.
+ */
+export function PagedTableSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <div inert aria-hidden="true">
+      {children}
+    </div>
+  )
+}
+
+/**
+ * A page's real buttons and fields while it loads, each a bar of its own size, which nobody can press or read yet. Hidden
+ * as well as inert for the tests, as above.
+ */
+export function ControlsSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <div inert aria-hidden="true" className="skeleton-controls">
+      {children}
+    </div>
+  )
+}
+
 /** A stat card while its count loads: the label, the big number and the caption line under it. */
 export function StatCardSkeleton() {
   return (

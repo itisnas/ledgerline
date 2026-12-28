@@ -1,4 +1,3 @@
-import { Transaction } from '../accounts.ts'
 import {
   DemoHealth,
   DemoHealthUpdate,
@@ -9,6 +8,7 @@ import {
 } from '../demo.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
 import { Me } from '../session.ts'
+import { Transaction } from '../transactions.ts'
 
 /** Demo controls: the presenter’s, not part of the product. */
 export const demoEndpoints = {

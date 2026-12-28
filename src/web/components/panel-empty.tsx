@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/web/lib/utils'
+import { frameHeight, type TableFrame } from './table-frame'
 
 /** Line drawing in primary with one brass detail (canvas board 0). */
 function LedgerIllustration() {
@@ -28,6 +29,8 @@ interface PanelEmptyProps {
   children?: ReactNode
   action?: ReactNode
   className?: string
+  /** A paged table's, which has no rows to show: this takes their room. */
+  frame?: TableFrame
 }
 
 /** Empty state, inside the same frame at the same height as the content would have. */
@@ -38,11 +41,19 @@ export function PanelEmpty({
   children,
   action,
   className,
+  frame,
 }: PanelEmptyProps) {
   const Title = heading
 
   return (
-    <div className={cn('flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center', className)}>
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-3 p-8 text-center',
+        frame ? 'table-area' : 'flex-1',
+        className,
+      )}
+      style={{ height: frame && frameHeight(frame) }}
+    >
       {illustration}
       <Title className="text-card-title font-semibold">{title}</Title>
       {children && <p className="max-w-[320px] text-table text-ink-muted">{children}</p>}

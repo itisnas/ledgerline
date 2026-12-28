@@ -1,88 +1,100 @@
-import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import type { AccountListing } from '@/contract'
+import { hashKey, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import type { AccountListing, TransactionsAsked } from '@/contract'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
-import { TableSkeleton } from '@/web/components/skeletons'
 import { pageShown, pagesOf } from '@/domain/paging'
-import { countOnPage, rangeOf } from '@/web/lib/paging'
-import { times } from '@/web/lib/utils'
+import { rangeOf } from '@/web/lib/paging'
 import { transactionsQuery } from '../api'
-import { TableFooter, TableFooterSkeleton } from '../table-footer'
-import { accountIn, hasBalance, rowsOf } from './ledger-rows'
-import { PAGE_SIZE, type LedgerSearch } from './ledger-search'
+import { TableFooter } from '../table-footer'
+import { useAnswered } from '../use-answered'
+import { hasRunningBalance, rowsOf } from './ledger-rows'
+import { FRAME, isNarrowed, type LedgerSearch } from './ledger-search'
+import { LedgerSkeleton } from './ledger-skeleton'
 import { LedgerTable } from './ledger-table'
 
 /** "1–16 of 30 · newest first", or what a running balance runs over (canvas TransactionsRunning). */
-function shownLines(range: string, accounts: AccountListing[], search: LedgerSearch) {
-  if (!hasBalance(accounts, search)) return `Showing ${range} · newest first`
+function shownLines(range: string, accounts: AccountListing[], asked: TransactionsAsked) {
+  if (!hasRunningBalance(asked)) return `Showing ${range} · newest first`
 
-  return `Showing ${range} ${accountIn(accounts, search)?.name} ${search.currency} lines · running balance after each line`
+  const account = accounts.find(({ id }) => id === asked.accountId)
+
+  return `Showing ${range} ${account?.name} ${asked.currency} lines · running balance after each line`
 }
 
-interface LedgerProps {
-  entityId: string
-  accounts: AccountListing[]
-  search: LedgerSearch
-  onSearch: (change: LedgerSearch) => void
-}
-
-function Ledger({ entityId, accounts, search, onSearch }: LedgerProps) {
-  const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
-  if (!transactions.length) {
-    return (
-      <PanelEmpty title="No transactions yet" className="min-h-75">
-        Money in and out of your accounts will appear here.
-      </PanelEmpty>
-    )
-  }
-
-  const rows = rowsOf(transactions, accounts, search)
-  const page = pageShown(search.page, rows.length, PAGE_SIZE)
-  const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
+function NoTransactions() {
   return (
     <>
-      {rows.length ? (
-        <LedgerTable rows={shown} withBalance={hasBalance(accounts, search)} onOpen={(line) => onSearch({ line })} />
-      ) : (
-        <PanelEmpty title="No transactions match" className="min-h-75">
-          Try another search, or clear the filters.
-        </PanelEmpty>
-      )}
-      <TableFooter page={page} pages={pagesOf(rows.length, PAGE_SIZE)} onPage={(next) => onSearch({ page: next })}>
-        {rows.length ? shownLines(rangeOf(page, rows.length, PAGE_SIZE), accounts, search) : 'No lines to show'}
+      <PanelEmpty title="No transactions yet" frame={FRAME}>
+        Money in and out of your accounts will appear here.
+      </PanelEmpty>
+      <TableFooter page={1} pages={1}>
+        No lines to show
       </TableFooter>
     </>
   )
 }
 
-/** The page as the accounts count its lines: each row 40px and its border, half of one under the last, then the footer. */
-function LedgerSkeleton({ lines, page }: { lines: number; page?: number }) {
-  if (!lines) return <div className="min-h-75" />
+interface LedgerProps {
+  entityId: string
+  accounts: AccountListing[]
+  /** The filters and the page. */
+  asked: TransactionsAsked
+  onSearch: (change: LedgerSearch) => void
+}
 
-  const shown = countOnPage(page, lines, PAGE_SIZE)
+/** What the API answers. While it works on a new question the rows are placeholders; the headings and footer stay. */
+function Ledger({ entityId, accounts, asked, onSearch }: LedgerProps) {
+  const { answered, loading } = useAnswered(asked, transactionsQuery(entityId, asked).queryKey)
+  const { data } = useSuspenseQuery(transactionsQuery(entityId, answered))
+
+  const { items, page, pageSize, total } = data
+  // The accounts can count a first payment before the ledger has it.
+  if (!total && !isNarrowed(answered)) return <NoTransactions />
+
+  const shown = total ? shownLines(rangeOf(page, total, pageSize), accounts, answered) : 'No lines to show'
 
   return (
     <>
-      <TableSkeleton rowHeights={[...times(shown - 1).map(() => 'h-[41px]'), 'h-[40.5px]']} />
-      <TableFooterSkeleton />
+      {total || loading ? (
+        <LedgerTable
+          rows={rowsOf(items, accounts)}
+          withBalance={hasRunningBalance(asked)}
+          loading={loading}
+          asked={hashKey([asked])}
+          onOpen={(line) => onSearch({ line })}
+        />
+      ) : (
+        <PanelEmpty title="No transactions match" frame={FRAME}>
+          Try another search, or clear the filters.
+        </PanelEmpty>
+      )}
+      {/* The buttons turn at once, so a second press goes on from the first. */}
+      <TableFooter
+        page={pageShown(asked.page, total, pageSize)}
+        pages={pagesOf(total, pageSize)}
+        onPage={(next) => onSearch({ page: next })}
+      >
+        {loading ? 'Loading transactions…' : shown}
+      </TableFooter>
     </>
   )
 }
 
 /** The lines the filters leave, a page at a time, in a panel of their own. */
 export function LedgerPanel(props: LedgerProps) {
+  const { accounts, asked } = props
   const { reset } = useQueryErrorResetBoundary()
-  const lines = props.accounts.reduce((sum, account) => sum + account.transactions, 0)
+  const lines = accounts.reduce((sum, account) => sum + account.transactions, 0)
 
   return (
     <Panel
       label="Transactions"
-      skeleton={<LedgerSkeleton lines={lines} page={props.search.page} />}
+      skeleton={<LedgerSkeleton asked={asked} />}
       what="the transactions"
+      asked={hashKey([asked])}
       onRetry={reset}
     >
-      <Ledger {...props} />
+      {lines ? <Ledger {...props} /> : <NoTransactions />}
     </Panel>
   )
 }

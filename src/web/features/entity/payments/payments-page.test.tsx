@@ -47,10 +47,10 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
     </EntityAccess>,
   )
 
-  /** A table's rows once they are the answer: the old ones stay up while the page asks for new ones. */
+  /** A table's rows once they are the answer, not the placeholders while the page asks for new ones. */
   const rowsOf = async (table: string) => {
     await screen.findByRole('table', { name: table })
-    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Loading payments…')).toBeNull())
 
     return tableRows(await screen.findByRole('table', { name: table }))
   }
@@ -261,20 +261,19 @@ describe('Payments (canvas Payments)', () => {
     expect(screen.getByRole('button', { name: 'Page 2', current: 'page' })).toBeTruthy()
   })
 
-  it('keeps its rows while the next page loads, never a skeleton', async () => {
-    // Arrange: the next page never arrives.
+  it('empties its rows at once for another order, keeping focus on the heading pressed', async () => {
+    // Arrange: the new order never arrives.
     const { user, ids } = setup()
-    const firstPage = await ids()
+    await ids()
     server.use(http.get(api(endpoints.entityPayments.path), () => delay('infinite')))
 
     // Act
-    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    await user.click(screen.getByRole('button', { name: 'Amount' }))
 
     // Assert
-    expect(await screen.findByRole('progressbar', { name: 'Updating the payments' })).toBeTruthy()
-    const kept = tableRows(screen.getByRole('table', { name: 'All payments' }))
-    expect(kept.map((row) => row.ID)).toEqual(firstPage)
-    expect(screen.getByRole('region', { name: 'All payments', busy: false })).toBeTruthy()
+    expect(tableRows(screen.getByRole('table', { name: 'All payments' }))).toEqual([])
+    expect(screen.getByText('Loading payments…')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Amount' }))
   })
 
   it('turns its page buttons at once, so a second press before the rows arrive goes on from there', async () => {
@@ -360,6 +359,23 @@ describe('Payments (canvas Payments)', () => {
 
     // Assert
     expect(await rowsOf('All payments')).toHaveLength(25)
+  })
+
+  it('keeps the order asked for in its headings while it tries again', async () => {
+    // Arrange: only the first order arrives.
+    const { user } = setup()
+    await screen.findByRole('table', { name: 'All payments' })
+    server.use(http.get(api(endpoints.entityPayments.path), () => unavailable('Down')))
+    await user.click(screen.getByRole('button', { name: 'Amount' }))
+    const alert = await screen.findByRole('alert')
+    server.use(http.get(api(endpoints.entityPayments.path), () => delay('infinite')))
+
+    // Act
+    await user.click(within(alert).getByRole('button', { name: 'Retry' }))
+
+    // Assert: the placeholders' headings are seen, not read out.
+    const amount = screen.getByRole('columnheader', { name: 'Amount', hidden: true })
+    expect(amount.getAttribute('aria-sort')).toBe('descending')
   })
 })
 

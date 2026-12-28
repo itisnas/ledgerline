@@ -14,6 +14,7 @@ import { PageAt } from './page-at'
 import { ActionBarHost } from '@/web/components/action-bar'
 import { Toaster } from '@/web/components/toaster'
 import { createQueryClient } from '@/web/api/query-client'
+import { onRecoveredError } from '@/web/api/recovered-error'
 import { ACME } from '@/server/seeds/entity-ids'
 
 /**
@@ -53,6 +54,8 @@ export function renderApp(ui: ReactNode) {
   return {
     user: userEvent.setup(),
     router,
-    ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>),
+    ...render(<QueryClientProvider client={queryClient}>{<RouterProvider router={router} />}</QueryClientProvider>, {
+      onRecoverableError: onRecoveredError,
+    }),
   }
 }

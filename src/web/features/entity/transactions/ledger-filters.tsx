@@ -40,7 +40,7 @@ export function LedgerFilters({ search, accounts, onFilter }: LedgerFiltersProps
       <FilterMenu
         name="Currency"
         value={search.currency}
-        choices={currencyChoices(heldIn(accounts))}
+        choices={currencyChoices(heldIn(accounts), search.currency)}
         onChoose={(currency) => onFilter({ currency: Currency.safeParse(currency).data })}
       />
       <FilterMenu

@@ -12,7 +12,7 @@ import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { inReview, newRequest } from '@/domain/banking/requests'
 import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
-import { ledgerOf } from '@/domain/banking/ledger'
+import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
 import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
 import { transferRelatives } from '@/domain/banking/transfers'
@@ -56,6 +56,9 @@ function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: Sto
 function toListing(account: Account): AccountListing {
   return { ...account, transactions: ledgerOf(transactionsOf(account.entityId), account.id).length }
 }
+
+/** An entity's whole ledger, each line with the balance it left. */
+const balancedLedger = (entityId: string) => withBalances(transactionsOf(entityId), accountsOf(entityId))
 
 /** A sub-account as its parent lists it: its accounts counted, their balances together. */
 function toSubAccount({ id, name, status, purpose }: StoredEntity): SubAccount {
@@ -199,10 +202,23 @@ export const entityHandlers = [
     )
   }),
 
-  route(endpoints.entityTransactions, async ({ id }) => {
+  routeWithQuery(endpoints.entityTransactions, async ({ page, pageSize, ...filter }, { id }) => {
     await latency('transactions')
 
-    return withEntity(id, () => transactionsOf(id))
+    return withEntity(id, () => {
+      const found = matchingLines(balancedLedger(id), filter)
+
+      return pageOf(found.map(withoutPayer), { page, pageSize })
+    })
+  }),
+
+  route(endpoints.entityTransaction, async ({ id, transactionId }) => {
+    await latency('transactions')
+
+    return withEntity(
+      id,
+      () => balancedLedger(id).find((line) => line.id === transactionId) ?? problem(404, 'No such transaction'),
+    )
   }),
 
   route(endpoints.accountStatements, async ({ id, accountId }) => {

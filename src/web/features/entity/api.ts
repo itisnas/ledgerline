@@ -3,11 +3,15 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { notFound } from '@tanstack/react-router'
 import {
   endpoints,
+  MAX_PAGE_SIZE,
   type AccountListing,
   type PaymentsAsked,
   type RequestSubAccount,
   type RequestVirtualIban,
+  type TransactionLine,
+  type TransactionsAsked,
 } from '@/contract'
+import { pagesOf } from '@/domain/paging'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import { queryKeys } from '@/web/api/query-keys'
@@ -48,10 +52,59 @@ export function subAccountsQuery(id: string) {
   })
 }
 
-export function transactionsQuery(id: string) {
+/** A page of the entity's ledger, filtered by the server, the latest line first. */
+export function transactionsQuery(id: string, asked: TransactionsAsked) {
   return queryOptions({
-    queryKey: queryKeys.entity(id).transactions,
-    queryFn: () => apiClient.get(endpoints.entityTransactions, undefined, { id }),
+    queryKey: queryKeys.entity(id).transactions(asked),
+    queryFn: () => apiClient.get(endpoints.entityTransactions, undefined, { id, ...asked }),
+  })
+}
+
+/** An account's page shows the latest few of its lines; "View all" has the rest. */
+export const LATEST_LINES = 25
+
+export const latestTransactionsQuery = (id: string, accountId: string) =>
+  transactionsQuery(id, { accountId, pageSize: LATEST_LINES })
+
+/** One line, with who paid in. */
+export function transactionQuery(id: string, transactionId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entity(id).transaction(transactionId),
+    queryFn: () => apiClient.get(endpoints.entityTransaction, undefined, { id, transactionId }),
+  })
+}
+
+/** Every line asked for, page after page. One made meanwhile moves another to the next page, so each is kept once. */
+async function everyTransaction(id: string, asked: TransactionsAsked) {
+  const lines = new Map<string, TransactionLine>()
+  let page = 1
+  let pages = 1
+
+  while (page <= pages) {
+    const { items, total } = await apiClient.get(endpoints.entityTransactions, undefined, {
+      id,
+      ...asked,
+      page,
+      pageSize: MAX_PAGE_SIZE,
+    })
+    for (const line of items) lines.set(line.id, line)
+
+    pages = pagesOf(total, MAX_PAGE_SIZE)
+    page += 1
+  }
+
+  return [...lines.values()]
+}
+
+/** The filters to export, and what saves the lines they leave: this export's own, even once another page is open. */
+type Export = { asked: TransactionsAsked; save: (lines: TransactionLine[]) => void }
+
+/** Fetches every line asked for, not only a page, then saves them. */
+export function useExportTransactions(id: string) {
+  return useMutation({
+    mutationFn: ({ asked }: Export) => everyTransaction(id, asked),
+    meta: toastOnFailure('We couldn’t export the transactions. Try again.'),
+    onSuccess: (lines, { save }) => save(lines),
   })
 }
 

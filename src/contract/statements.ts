@@ -1,19 +1,12 @@
 import { z } from 'zod'
-import { Transaction } from './accounts.ts'
 import { Currency } from './onboarding.ts'
-
-/** A line of the ledger with what it left. Who paid in stays out: it holds their bank details. */
-const StatementLine = Transaction.omit({ inbound: true })
-  .extend({
-    balanceAfter: z.number().int().describe('What the account held in `currency` after it, in minor units.'),
-  })
-  .describe('One line of a statement.')
+import { TransactionLine } from './transactions.ts'
 
 export const CurrencyStatement = z
   .object({
     currency: Currency,
     opening: z.number().int().describe('What the account held before the month, in minor units.'),
-    lines: z.array(StatementLine).describe('The month’s, the oldest first. Only money that has moved has one.'),
+    lines: z.array(TransactionLine).describe('The month’s, the oldest first. Only money that has moved has one.'),
     closing: z.number().int().describe('What the lines left, in minor units.'),
   })
   .describe('One currency’s month.')

@@ -1,7 +1,7 @@
 import { queryOptions, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { apiClient } from './client'
-import { queryKeys } from './query-keys'
+import { isTransactionsKey, queryKeys } from './query-keys'
 import { isApplication, isEditable, isInPreview, sectionsPercent } from '@/domain/onboarding/applications'
 import { endpoints, type Entity } from '@/contract'
 
@@ -54,6 +54,20 @@ function dropPreviewBanking(queryClient: QueryClient, latest: Entity[]) {
   const wentLive = latest.filter((entity) => !isApplication(entity) && wasApplication(entity.id))
 
   for (const { id } of wentLive) queryClient.removeQueries({ queryKey: queryKeys.entity(id).all })
+}
+
+/**
+ * For when money has moved: refetches every balance, ledger and count, and what adds them up. The lists of transactions
+ * no page is showing are dropped first, or the next page to open would show the ledger from before.
+ */
+export function refetchMoney(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    queryKey: queryKeys.entities.all,
+    type: 'inactive',
+    predicate: ({ queryKey }) => isTransactionsKey(queryKey),
+  })
+
+  return queryClient.invalidateQueries({ queryKey: queryKeys.entities.all })
 }
 
 export function entitiesQuery() {

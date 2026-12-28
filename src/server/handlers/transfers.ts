@@ -1,5 +1,6 @@
 import { endpoints, type InternalTransfer, type Me } from '@/contract'
 import { MAKE_PAYMENTS } from '@/domain/banking/access'
+import { withBalances } from '@/domain/banking/ledger'
 import { afterTransfer, receivedLine, sentLine, transferProblem } from '@/domain/banking/transfers'
 import { refused, withUser } from '../guards'
 import { routeWithBody } from '../http'
@@ -22,9 +23,10 @@ function transfer(asked: InternalTransfer, user: Me) {
   const at = new Date().toISOString()
   const sent = sentLine(asked, from, to, { id: shortId('txn'), at })
   const received = receivedLine(asked, from, to, { id: shortId('txn'), at })
-  storeMovement(afterTransfer(asked, from.account, to.account), [sent, received])
+  const [sender, receiver] = afterTransfer(asked, from.account, to.account)
+  storeMovement([sender, receiver], [sent, received])
 
-  return sent
+  return withBalances([sent], [sender])[0]
 }
 
 export const transferHandlers = [

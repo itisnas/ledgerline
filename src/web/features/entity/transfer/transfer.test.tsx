@@ -304,6 +304,23 @@ describe('A transfer in the account’s ledger', () => {
     expect(await screen.findByText('Transfer to Contractors, 25,000.00 GBP')).toBeDefined()
   })
 
+  it('once saved, keeps its line while the ledger is asked for again', async () => {
+    // Arrange: the ledger never comes back after the transfer.
+    const { openTransfer, fillIn, submit, transactions, transferRows } = setup()
+    await transactions()
+    const dialog = await openTransfer()
+    await fillIn(dialog)
+    server.use(http.get(api(endpoints.entityTransactions.path), () => delay('infinite')))
+
+    // Act
+    await submit(dialog)
+
+    // Assert
+    expect(await screen.findByText('Transfer made')).toBeDefined()
+    await waitFor(async () => expect((await transferRows())[0]?.Type).toBe('Internal transfer'))
+    expect(await transferRows()).toHaveLength(1)
+  })
+
   it('a failed one stays as Not saved, and says nothing was moved', async () => {
     // Arrange
     failTransfer()
@@ -379,7 +396,11 @@ describe('A transfer in the account’s ledger', () => {
 
   it('a first transaction takes the place of “No transactions yet”', async () => {
     // Arrange: Theta has nothing to send, so its one line is a transfer that failed.
-    server.use(http.get(api(endpoints.entityTransactions.path), () => HttpResponse.json([])))
+    server.use(
+      http.get(api(endpoints.entityTransactions.path), () =>
+        HttpResponse.json({ items: [], page: 1, pageSize: 25, total: 0 }),
+      ),
+    )
     failTransfer()
     const { openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()

@@ -35,7 +35,11 @@ export default defineConfig({
         codeSplitting: {
           // Keeps every chunk under the 500 kB warning. The mock backend loads after the app (src/main.tsx), so never group
           // it with code they share (zod, the contract): the page would wait for all of it again.
-          groups: [{ name: 'msw', test: /[\\/]node_modules[\\/](msw|@mswjs)[\\/]/ }],
+          groups: [
+            { name: 'msw', test: /[\\/]node_modules[\\/](msw|@mswjs)[\\/]/ },
+            // The icons every first visit loads, in one file: each in its own, they are hardly compressed.
+            { name: 'icons', test: /lucide-react/, tags: ['$initial'] },
+          ],
         },
       },
     },

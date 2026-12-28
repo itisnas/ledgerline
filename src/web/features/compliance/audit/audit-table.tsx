@@ -1,15 +1,16 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { hashKey, useSuspenseQuery } from '@tanstack/react-query'
 import { AuditAction, type AuditEntry } from '@/contract'
 import { meQuery } from '@/web/api/session'
 import { ToneBadge } from '@/web/components/badges'
-import { DataTable, type DataColumn } from '@/web/components/data-table'
+import { DataTable, type DataColumn, type DataTableSort } from '@/web/components/data-table'
 import { PanelEmpty } from '@/web/components/panel-empty'
+import { PagedTableSkeleton } from '@/web/components/skeletons'
 import { formatLogTime } from '@/web/lib/format'
 import { pageShown } from '@/domain/paging'
 import type { Tone } from '@/web/lib/status'
 import { auditQuery } from '../api'
 import { ReviewerAvatar } from '../reviewer-avatar'
-import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
+import { FRAME, PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
 
 const ACTION_TONE: Record<AuditAction, Tone> = {
   Submitted: 'info',
@@ -24,6 +25,11 @@ const ACTION_TONE: Record<AuditAction, Tone> = {
   Approved: 'success',
   Rejected: 'danger',
 }
+
+const NEWEST_FIRST: DataTableSort = { column: 'when', descending: true }
+
+/** Without Application, the fixed columns and a 200px detail need this; narrower, the table scrolls sideways. */
+const MIN_WIDTH = 688
 
 function columnsFor(you: string): DataColumn<AuditEntry>[] {
   return [
@@ -68,21 +74,39 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
   ]
 }
 
+/** The log while it loads: its own headings over a full page of placeholders. */
+export function AuditSkeleton() {
+  return (
+    <PagedTableSkeleton>
+      <DataTable
+        label="Audit log"
+        rows={[]}
+        columns={columnsFor('')}
+        initialSort={NEWEST_FIRST}
+        minWidth={MIN_WIDTH}
+        frame={FRAME}
+        loading
+      />
+    </PagedTableSkeleton>
+  )
+}
+
 export function AuditTable({ search }: { search: AuditSearch }) {
   const { data: entries } = useSuspenseQuery(auditQuery())
   const { data: me } = useSuspenseQuery(meQuery())
   const shown = shownOf(entries, search)
 
-  if (!shown.length) return <PanelEmpty title="No entries match." />
+  if (!shown.length) return <PanelEmpty title="No entries match." frame={FRAME} />
 
   return (
     <DataTable
       label="Audit log"
       rows={shown}
       columns={columnsFor(me.name)}
-      initialSort={{ column: 'when', descending: true }}
-      // Without Application, the fixed columns and a 200px detail need 688px; narrower, the table scrolls sideways.
-      minWidth={688}
+      initialSort={NEWEST_FIRST}
+      minWidth={MIN_WIDTH}
+      frame={FRAME}
+      asked={hashKey([search])}
       page={{ index: pageShown(search.page, shown.length, PAGE_SIZE) - 1, size: PAGE_SIZE }}
     />
   )

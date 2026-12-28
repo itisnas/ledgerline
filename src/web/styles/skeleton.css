@@ -7,38 +7,17 @@
     background-position: -50% 0;
   }
 }
-@keyframes refresh-line {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
 @layer components {
-  /* A thin line over a panel whose rows stay up while new ones load. It takes no room, so nothing moves. */
-  .refresh-line {
-    @apply absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-neutral-bg;
-  }
-  .refresh-line::after {
-    content: '';
-    @apply block h-full w-1/3 bg-primary-text;
-    animation: refresh-line 1.2s ease-in-out infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .refresh-line::after {
-      width: 100%;
-      animation: none;
-    }
-  }
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .skeleton-controls :is(button, input) {
     background-image: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
     background-size: 200% 100%;
     background-repeat: no-repeat;
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
-    .skeleton-shimmer {
+    .skeleton-shimmer,
+    .skeleton-controls :is(button, input) {
       animation: none;
       background-image: none;
     }
@@ -49,4 +28,16 @@
 }
 .dark {
   --shimmer: rgb(255 255 255 / 0.04);
+}
+/* Real controls drawn as bars. Outside the layers, so it wins over the utilities the controls are drawn with. */
+.skeleton-controls :is(button, input) {
+  border-color: transparent;
+  background-color: var(--skeleton);
+  color: transparent;
+}
+.skeleton-controls input::placeholder {
+  color: transparent;
+}
+.skeleton-controls :is(svg, button *) {
+  visibility: hidden;
 }

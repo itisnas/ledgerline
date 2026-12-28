@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { Toaster } from '@/web/components/toaster'
 import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
+import { onRecoveredError } from '@/web/api/recovered-error'
 import { watchSystemTheme } from '@/web/lib/preferences'
 import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from './web/routeTree.gen'
@@ -40,7 +41,7 @@ declare module '@tanstack/react-router' {
 const root = document.getElementById('root')
 if (!root) throw new Error('index.html has no #root to render into')
 
-createRoot(root).render(
+createRoot(root, { onRecoverableError: onRecoveredError }).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

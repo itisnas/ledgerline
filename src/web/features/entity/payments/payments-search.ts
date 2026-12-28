@@ -1,13 +1,24 @@
 import { z } from 'zod'
-import { Currency, PaymentSort, PaymentStatus, type AccountListing, type PaymentsAsked } from '@/contract'
+import { Currency, PaymentSort, PaymentStatus, type PaymentsAsked } from '@/contract'
 import { TAB_STATUS, type PaymentTab } from '@/domain/banking/payments'
 import type { DataTableSort } from '@/web/components/data-table'
+import type { TableFrame } from '@/web/components/table-frame'
 import { FilterDay } from '../filter-day'
 
 /** Rows to a page (spec: Payments). */
 export const PAGE_SIZE = 25
 
+export const FRAME: TableFrame = { rows: PAGE_SIZE, rowHeight: 44 }
+
 export const TABS: PaymentTab[] = ['all', 'awaitingApproval', 'scheduled', 'drafts', 'failed']
+
+export const TAB_LABEL: Record<PaymentTab, string> = {
+  all: 'All',
+  awaitingApproval: 'Awaiting approval',
+  scheduled: 'Scheduled',
+  drafts: 'Drafts',
+  failed: 'Failed',
+}
 
 /** In whole units, to two decimals, as the page shows it. */
 const Amount = z.number().min(0).multipleOf(0.01)
@@ -59,22 +70,20 @@ export const NO_FILTERS: PaymentsSearch = {
 export const filtersInUse = ({ q, status, currency, account, from, to, min, max }: PaymentsSearch) =>
   [q?.trim(), status, currency, account, from ?? to, (min ?? max) !== undefined].filter(Boolean).length
 
-/** An account that isn't the entity's, from an old link, filters nothing. */
-export const withKnownAccount = (search: PaymentsSearch, accounts: AccountListing[]): PaymentsSearch => ({
-  ...search,
-  account: accounts.find(({ id }) => id === search.account)?.id,
-})
-
 /** The order the table opens in (canvas Payments). */
 export const NEWEST_FIRST: DataTableSort = { column: 'createdAt', descending: true }
 
 /** What the page asks the API for: its tab is a status. */
-export function askedFor({ tab = 'all', q, account, ...search }: PaymentsSearch, sort?: DataTableSort): PaymentsAsked {
+export function askedFor(
+  { tab = 'all', q, account, page = 1, ...search }: PaymentsSearch,
+  sort?: DataTableSort,
+): PaymentsAsked {
   return {
     ...search,
     q: q?.trim() || undefined,
     status: TAB_STATUS[tab] ?? search.status,
     accountId: account,
+    page,
     pageSize: PAGE_SIZE,
     sort: sort && PaymentSort.parse(`${sort.descending ? '-' : ''}${sort.column}`),
   }

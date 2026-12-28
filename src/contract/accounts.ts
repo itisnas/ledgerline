@@ -99,37 +99,6 @@ export const SubAccountRequest = RequestSubAccount.extend(RequestRecord.shape).d
 )
 export type SubAccountRequest = z.infer<typeof SubAccountRequest>
 
-export const TransactionType = z
-  .enum(['Payment out', 'Payment in', 'FX sell', 'FX buy', 'Internal transfer', 'Fee'])
-  .describe('What moved the money (spec: glossary).')
-export type TransactionType = z.infer<typeof TransactionType>
-
-export const InboundDetails = z
-  .object({
-    payer: z.string(),
-    payerIban: z.string().describe('Grouped in fours, e.g. "DE89 3704 0044 0532 0130 00".'),
-    payerBank: z.string().describe('With where it is, e.g. "Hanse Handelsbank · Hamburg, Germany".'),
-    rail: z.enum(['Faster Payments', 'SEPA Credit Transfer', 'SWIFT']).describe('How the money travelled.'),
-  })
-  .describe('Who paid in, from where and how (canvas TransactionsSheet).')
-export type InboundDetails = z.infer<typeof InboundDetails>
-
-export const Transaction = z
-  .object({
-    id: z.string(),
-    entityId: z.string(),
-    accountId: z.string(),
-    at: IsoDateTime,
-    description: z.string().describe('Who or what, e.g. "Corvo Logistics GmbH" or "Transfer to Contractors".'),
-    type: TransactionType,
-    reference: z.string(),
-    amount: z.number().int().describe('In minor units of `currency`: positive in, negative out.'),
-    currency: Currency,
-    inbound: InboundDetails.optional().describe('On every Payment in, and nothing else.'),
-  })
-  .describe('One line of the ledger, from a movement of money.')
-export type Transaction = z.infer<typeof Transaction>
-
 export const REFERENCE_MAX = 140
 
 const AN_AMOUNT = 'Enter an amount, like 25,000.00'

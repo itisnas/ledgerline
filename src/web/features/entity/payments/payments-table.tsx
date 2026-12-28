@@ -8,6 +8,7 @@ import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/w
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import { rowsInBatch, type BatchRow, type PaymentRow } from './payment-rows'
+import { FRAME } from './payments-search'
 
 /*
  * The card's widths at which a column gives way (canvas Payments, `hide-lg` and `hide-md`), so what is left shows whole.
@@ -212,13 +213,17 @@ const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortable: false }))
 interface PaymentsTableProps {
   label: string
   rows: PaymentRow[]
+  /** Its rows are on their way. */
+  loading?: boolean
+  /** What the rows answer: once it changes, the table starts from its top. */
+  asked?: string
   sort?: DataTableSort
   /** Left out, the rows are a sample. */
   onSort?: (sort?: DataTableSort) => void
 }
 
 /** A page of an entity's payments, in the order the API sorted them (canvas Payments). */
-export function PaymentsTable({ label, rows, sort, onSort }: PaymentsTableProps) {
+export function PaymentsTable({ label, rows, loading, asked, sort, onSort }: PaymentsTableProps) {
   return (
     <div className={cn(!onSort && 'text-ink-muted')}>
       <DataTable
@@ -226,6 +231,9 @@ export function PaymentsTable({ label, rows, sort, onSort }: PaymentsTableProps)
         rows={rows}
         columns={onSort ? COLUMNS : SAMPLE_COLUMNS}
         subRows={IN_BATCH}
+        frame={FRAME}
+        loading={loading}
+        asked={asked}
         serverSort={onSort && { sort, onSort }}
         tall
         // The columns that always show, and 184px for a batch's uploader and the amounts beside it; narrower, the table
