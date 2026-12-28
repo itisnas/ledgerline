@@ -85,6 +85,37 @@ describe('as a client', () => {
     expect(nav.getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('renaming a draft renames it in the breadcrumb and the tab too', async () => {
+    // Arrange
+    const { user } = startApp(`/onboarding/${MU}`)
+    await user.click(await screen.findByRole('button', { name: 'Mu Trading', description: 'Rename' }))
+
+    // Act
+    await user.clear(screen.getByRole('textbox', { name: 'Entity name' }))
+    await user.keyboard('Mu Europe{Enter}')
+
+    // Assert
+    await waitFor(async () => expect(await breadcrumb()).toMatch(/^Applications.*Mu Europe$/))
+    await waitFor(() => expect(document.title).toBe('Mu Europe · Applications · Ledgerline'))
+  })
+
+  it('a name left open for editing on one draft isn’t open on the next', async () => {
+    // Arrange: a new draft opened straight from Mu Trading's, with its name being edited
+    const { user, goBack } = startApp(`/onboarding/${MU}`)
+    await screen.findByRole('button', { name: 'Mu Trading', description: 'Rename' })
+    const nav = await mainNav()
+    await user.click(nav.getByRole('button', { name: /switch entity$/ }))
+    await user.click(await screen.findByRole('button', { name: 'New entity' }))
+    await user.click(await screen.findByRole('button', { name: 'New entity', description: 'Rename' }))
+
+    // Act
+    goBack()
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Mu Trading', description: 'Rename' })).toBeTruthy()
+    expect(screen.queryByRole('textbox', { name: 'Entity name' })).toBeNull()
+  })
+
   it('an approved application’s overview is its live screen, at the entity’s level', async () => {
     // Act
     startApp(`/onboarding/${THETA}`)

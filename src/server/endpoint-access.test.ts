@@ -80,6 +80,7 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   requestSubAccount: 'owner',
   application: 'owner',
 
+  updateApplication: 'owner, editing',
   saveEntityType: 'owner, editing',
   saveCompanyDetails: 'owner, editing',
   saveBusinessProfile: 'owner, editing',
@@ -126,6 +127,7 @@ const PERSON: PersonDetails = {
 
 /** A body the contract allows, where `{}` isn't one: a wrong body gets a 400 before anyone is turned away. */
 const BODY: Partial<Record<EndpointName, unknown>> = {
+  updateApplication: { entityName: 'Omega Foods' },
   addPerson: PERSON,
   updatePerson: PERSON,
   requestVirtualIban: {
