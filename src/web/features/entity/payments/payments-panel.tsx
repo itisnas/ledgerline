@@ -1,5 +1,5 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { inTab, type PaymentTab } from '@/domain/banking/payments'
+import { inTab, matchingPayments, type PaymentTab } from '@/domain/banking/payments'
 import { entityAccountsQuery } from '@/web/api/entities'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
@@ -10,7 +10,7 @@ import { times } from '@/web/lib/utils'
 import { paymentsQuery } from '../api'
 import { TableFooter, TableFooterSkeleton } from '../table-footer'
 import { rowsOf, type PaymentRow } from './payment-rows'
-import { PAGE_SIZE } from './payments-search'
+import { PAGE_SIZE, type PaymentsSearch } from './payments-search'
 import { PaymentsTable } from './payments-table'
 
 /** What a tab with no payments says; All with none is the whole page's empty state. */
@@ -30,26 +30,40 @@ function batchNote(rows: PaymentRow[]) {
   return ` · ${formatList(batches)} ${batches.length === 1 ? 'counts' : 'each count'} as one item`
 }
 
+/** The filters leave nothing: said in the footer too, whose changes are read out. */
+function NoMatches() {
+  return (
+    <>
+      <PanelEmpty title="No payments match" className="min-h-75">
+        Try another search, or clear the filters.
+      </PanelEmpty>
+      <TableFooter page={1} pages={1}>
+        No payments to show
+      </TableFooter>
+    </>
+  )
+}
+
 interface PaymentsProps {
   entityId: string
   tab: PaymentTab
   label: string
-  /** From 1; the first when left out. */
-  page?: number
+  /** The filters and the page. */
+  search: PaymentsSearch
   onPage: (page: number) => void
 }
 
-function Payments({ entityId, tab, label, page: asked, onPage }: PaymentsProps) {
+function Payments({ entityId, tab, label, search, onPage }: PaymentsProps) {
   const { data: payments } = useSuspenseQuery(paymentsQuery(entityId))
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
 
-  const rows = rowsOf(
-    payments.filter((payment) => inTab(tab, payment)),
-    accounts,
-  )
-  if (!rows.length) return <PanelEmpty title={EMPTY[tab]} className="min-h-75" />
+  const tabPayments = payments.filter((payment) => inTab(tab, payment))
+  if (!tabPayments.length) return <PanelEmpty title={EMPTY[tab]} className="min-h-75" />
 
-  const page = pageOf(asked, rows.length, PAGE_SIZE)
+  const rows = rowsOf(matchingPayments(tabPayments, search), accounts)
+  if (!rows.length) return <NoMatches />
+
+  const page = pageOf(search.page, rows.length, PAGE_SIZE)
 
   return (
     <>
@@ -87,7 +101,7 @@ export function PaymentsPanel({ count, ...props }: PaymentsPanelProps) {
   return (
     <Panel
       label={props.label}
-      skeleton={<PaymentsSkeleton count={count} page={props.page} />}
+      skeleton={<PaymentsSkeleton count={count} page={props.search.page} />}
       what="the payments"
       onRetry={reset}
     >

@@ -1,57 +1,18 @@
-import { useRef } from 'react'
 import { Currency, TransactionType, type AccountListing } from '@/contract'
-import { Button } from '@/web/components/button'
-import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
-import { CURRENCY_NAMES } from '@/web/lib/money'
-import { DateRange } from './date-range'
+import { DateRange } from '../date-range'
+import { accountChoices, ALL, currencyChoices } from '../filter-choices'
+import { FilterMenu, FilterRow } from '../filter-row'
 import { isFiltered, NO_FILTERS, type LedgerSearch } from './ledger-search'
-
-const ALL = 'all'
 
 const TYPE_CHOICES = [
   { value: ALL, label: 'All types' },
   ...TransactionType.options.map((type) => ({ value: type, label: type })),
 ]
 
-/** Every account by name. */
-const accountChoices = (accounts: AccountListing[]) => [
-  { value: ALL, label: 'All accounts' },
-  ...accounts.map(({ id, name }) => ({ value: id, label: name })),
-]
-
-/** The currencies the entity holds, in the contract's order. */
-function currencyChoices(accounts: AccountListing[]) {
-  const held = new Set(accounts.flatMap(({ balances }) => balances.map(({ currency }) => currency)))
-
-  return [
-    { value: ALL, label: 'All currencies' },
-    ...Currency.options
-      .filter((currency) => held.has(currency))
-      .map((currency) => ({ value: currency, label: `${currency} · ${CURRENCY_NAMES[currency]}` })),
-  ]
-}
-
-interface FilterMenuProps {
-  /** Before the choice once there is one, e.g. "Type: Fee". */
-  name: string
-  value: string | undefined
-  choices: { value: string; label: string }[]
-  onChoose: (value: string) => void
-}
-
-/** A menu that says it lets everything through, or, tinted, the one thing it keeps. */
-function FilterMenu({ name, value, choices, onChoose }: FilterMenuProps) {
-  return (
-    <ChoiceMenu
-      name={value && name}
-      value={value ?? ALL}
-      choices={choices}
-      active={value !== undefined}
-      onChoose={onChoose}
-    />
-  )
-}
+/** The currencies the entity holds. */
+const heldIn = (accounts: AccountListing[]) =>
+  accounts.flatMap(({ balances }) => balances.map(({ currency }) => currency))
 
 interface LedgerFiltersProps {
   search: LedgerSearch
@@ -61,22 +22,8 @@ interface LedgerFiltersProps {
 
 /** The ledger's search and filters, the ones in use tinted (canvas Transactions, TransactionsRunning). */
 export function LedgerFilters({ search, accounts, onFilter }: LedgerFiltersProps) {
-  const groupRef = useRef<HTMLDivElement>(null)
-
-  /** Clear goes once pressed, so focus moves to the filters it cleared. */
-  function clear() {
-    onFilter(NO_FILTERS)
-    groupRef.current?.focus()
-  }
-
   return (
-    <div
-      ref={groupRef}
-      role="group"
-      aria-label="Filters"
-      tabIndex={-1}
-      className="flex flex-wrap items-center gap-2 outline-none"
-    >
+    <FilterRow clearLabel="Clear" filtered={isFiltered(search)} onClear={() => onFilter(NO_FILTERS)}>
       <SearchInput
         aria-label="Search description or reference"
         placeholder="Search description or reference"
@@ -93,7 +40,7 @@ export function LedgerFilters({ search, accounts, onFilter }: LedgerFiltersProps
       <FilterMenu
         name="Currency"
         value={search.currency}
-        choices={currencyChoices(accounts)}
+        choices={currencyChoices(heldIn(accounts))}
         onChoose={(currency) => onFilter({ currency: Currency.safeParse(currency).data })}
       />
       <FilterMenu
@@ -102,12 +49,7 @@ export function LedgerFilters({ search, accounts, onFilter }: LedgerFiltersProps
         choices={TYPE_CHOICES}
         onChoose={(type) => onFilter({ type: TransactionType.safeParse(type).data })}
       />
-      <DateRange from={search.from} to={search.to} onChange={onFilter} />
-      {isFiltered(search) && (
-        <Button variant="tertiary" onClick={clear}>
-          Clear
-        </Button>
-      )}
-    </div>
+      <DateRange name="Dates" from={search.from} to={search.to} onChange={onFilter} />
+    </FilterRow>
   )
 }

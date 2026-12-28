@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
+import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, DELTA, ETA, THETA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
@@ -13,7 +14,7 @@ import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
 import { EntityAccess } from '@/web/components/access'
 import { PaymentsPage } from './payments-page'
-import type { PaymentsSearch } from './payments-search'
+import { PaymentsSearch } from './payments-search'
 
 const server = startMockServer()
 
@@ -28,9 +29,15 @@ interface PaymentsProps {
 
 /** The page as its route shows it: the search in the address, changed by the page. */
 function Payments({ entityId, initial }: PaymentsProps) {
-  const [search, setSearch] = useState(initial)
+  const [search, setSearch] = useState(() => PaymentsSearch.parse(initial))
 
-  return <PaymentsPage entityId={entityId} search={search} onSearch={setSearch} />
+  return (
+    <PaymentsPage
+      entityId={entityId}
+      search={search}
+      onSearch={(change) => setSearch((last) => ({ ...last, ...change }))}
+    />
+  )
 }
 
 function setup(initial: PaymentsSearch = {}, entityId = ACME) {
@@ -47,7 +54,26 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
   const toggleBatch = async () => user.click(await findBatchToggle())
   const batchRows = async () => (await rowsOf('All payments')).filter((row) => row.ID.startsWith('#'))
 
-  return { user, container, rowsOf, openTab, sortBy, findBatchToggle, toggleBatch, batchRows }
+  const openFilters = async () => user.click(await screen.findByRole('button', { name: /^Filters/ }))
+  const choose = async (filter: string, choice: string) => {
+    await user.click(await screen.findByRole('button', { name: filter }))
+    await user.click(await screen.findByRole('menuitemradio', { name: choice }))
+  }
+  const ids = async (table = 'All payments') => (await rowsOf(table)).map((row) => row.ID)
+
+  return {
+    user,
+    container,
+    rowsOf,
+    openTab,
+    sortBy,
+    findBatchToggle,
+    toggleBatch,
+    batchRows,
+    openFilters,
+    choose,
+    ids,
+  }
 }
 
 describe('Payments (canvas Payments)', () => {
@@ -261,14 +287,12 @@ describe('Payments (canvas Payments)', () => {
     expect(screen.queryByText(/^Showing/)).toBeNull()
   })
 
-  it('says that filters and export are on their way, and links to making a payment', async () => {
+  it('says that export is on its way, and links to making a payment', async () => {
     // Act
     setup()
 
     // Assert
-    for (const name of ['Export CSV', 'Filters']) {
-      expect(await screen.findByRole('button', { name, description: /are coming soon\.$/ })).toBeTruthy()
-    }
+    expect(await screen.findByRole('button', { name: 'Export CSV', description: /are coming soon\.$/ })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'New payment' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Bulk upload' })).toBeTruthy()
   })
@@ -299,6 +323,176 @@ describe('Payments (canvas Payments)', () => {
 
     // Assert
     expect(await rowsOf('All payments')).toHaveLength(25)
+  })
+})
+
+describe('the payments filters (canvas PaymentsFilters)', () => {
+  it('stay closed until their button opens them', async () => {
+    // Arrange
+    const { container, openFilters } = setup()
+    const button = await screen.findByRole('button', { name: 'Filters' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('group', { name: 'Filters' })).toBeNull()
+
+    // Act
+    await openFilters()
+
+    // Assert
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('group', { name: 'Filters' })).toBeTruthy()
+    await expectNoAxeViolations(container)
+  })
+
+  it('search from the first page, and count what they leave', async () => {
+    // Arrange
+    const { user, openFilters, ids } = setup({ page: 2 })
+    await openFilters()
+
+    // Act
+    await user.type(screen.getByRole('searchbox', { name: 'Search ID, payee or reference' }), 'oakridge')
+
+    // Assert
+    expect(await screen.findByText('Showing 1–2 of 2')).toBeTruthy()
+    expect(await ids()).toEqual(['PAY-10475', 'PAY-10461'])
+    expect(screen.getByRole('button', { name: 'Filters, 1 in use' })).toBeTruthy()
+  })
+
+  it('narrow by status, currency and account together', async () => {
+    // Arrange
+    const { openFilters, choose, ids } = setup()
+    await openFilters()
+
+    // Act
+    await choose('Any status', 'Completed')
+    await choose('All currencies', 'AUD · Australian dollar')
+    await choose('All accounts', 'Vendors')
+
+    // Assert
+    expect(await ids()).toEqual(['PAY-10469'])
+    expect(screen.getByRole('button', { name: 'Filters, 3 in use' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Status: Completed' })).toBeTruthy()
+  })
+
+  it('narrow by the days payments were created, both included', async () => {
+    // Arrange
+    const { user, openFilters, ids } = setup()
+    await openFilters()
+    await user.click(screen.getByRole('button', { name: 'Any date' }))
+
+    // Act
+    await user.type(await screen.findByLabelText('From'), '2026-12-02')
+    await user.type(screen.getByLabelText('To'), '2026-12-03')
+
+    // Assert
+    expect(await ids()).toEqual(['PAY-10462', 'PAY-10461'])
+    expect(screen.getByText('Created: 02/12/26 – 03/12/26')).toBeTruthy()
+  })
+
+  it('narrow by amount, as people write amounts', async () => {
+    // Arrange
+    const { user, openFilters, ids } = setup()
+    await openFilters()
+    await user.click(screen.getByRole('button', { name: 'Any amount' }))
+
+    // Act
+    await user.type(await screen.findByLabelText('Min'), '14,000')
+    await user.type(screen.getByLabelText('Max'), '20000.50')
+
+    // Assert
+    expect(await ids()).toEqual(['PAY-10479', 'PAY-10466'])
+    expect(screen.getByText('Amount: 14,000.00 – 20,000.50')).toBeTruthy()
+  })
+
+  it('open with a link that has some, and stay on from tab to tab', async () => {
+    // Arrange
+    const { openTab, ids } = setup({ currency: 'EUR' })
+    expect(await screen.findByRole('group', { name: 'Filters' })).toBeTruthy()
+
+    // Act
+    await openTab('Failed 3')
+
+    // Assert
+    expect(await ids('Failed')).toEqual(['PAY-10463'])
+  })
+
+  it('leave the status to a tab that has its own', async () => {
+    // Arrange
+    const { openTab, ids } = setup({ status: 'Completed' })
+
+    // Act
+    await openTab('Failed 3')
+
+    // Assert
+    expect(await ids('Failed')).toHaveLength(3)
+    expect(screen.queryByRole('button', { name: /^(Any status|Status: )/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy()
+  })
+
+  it('clear at once, keeping the tab, and focus in the filters', async () => {
+    // Arrange
+    const { user, ids } = setup({ tab: 'failed', q: 'marlow', account: VENDORS, min: 5 })
+    expect(await screen.findByText('No payments match')).toBeTruthy()
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+
+    // Assert
+    expect(await ids('Failed')).toHaveLength(3)
+    expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('')
+    expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Filters' }))
+    expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
+  })
+
+  it('ignore a year typed with two digits, which a date field reads as the year 26', async () => {
+    // Arrange
+    const { user, openFilters, ids } = setup()
+    await openFilters()
+    await user.click(screen.getByRole('button', { name: 'Any date' }))
+
+    // Act
+    await user.type(await screen.findByLabelText('To'), '0026-12-02')
+
+    // Assert
+    expect(screen.getByText('Any date')).toBeTruthy()
+    expect(await ids()).toHaveLength(25)
+  })
+
+  it('say so when an amount isn’t one', async () => {
+    // Arrange
+    const { user, openFilters } = setup()
+    await openFilters()
+    await user.click(screen.getByRole('button', { name: 'Any amount' }))
+
+    // Act
+    await user.type(await screen.findByRole('textbox', { name: 'Min' }), '14,00')
+    await user.tab()
+
+    // Assert
+    const min = screen.getByRole('textbox', { name: 'Min', description: 'Enter an amount, like 1,000.00' })
+    expect(min.getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it.each<[string, PaymentsSearch]>([
+    ['a search of only spaces', { q: ' ' }],
+    ['a status on a tab that is one', { tab: 'drafts', status: 'Completed' }],
+    ['a year no payment has', { to: '0026-12-02' }],
+    ['a fraction of a penny', { max: 100.005 }],
+  ])('take %s in a link as no filter', async (_, link) => {
+    // Act
+    setup(link)
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Filters' })).toBeTruthy()
+    expect(await screen.findByText(/^Showing 1–/)).toBeTruthy()
+  })
+
+  it('drop an account that isn’t the entity’s, from an old link', async () => {
+    // Act
+    const { ids } = setup({ account: 'acc_unknown' })
+
+    // Assert
+    expect(await ids()).toHaveLength(25)
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy()
   })
 })
 
