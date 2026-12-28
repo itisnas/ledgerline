@@ -28,7 +28,9 @@ test('the site publishes its API as an OpenAPI document', async ({ page }) => {
 test('going offline shows the banner; coming back shows the toast', async ({ page, context }) => {
   // Arrange
   await page.goto(`/entities/${ACME}/payments`)
-  await expect(page.getByRole('status').filter({ hasText: 'All systems normal' })).toBeVisible()
+  // The signed-in user's menu needs an answer from the mock backend, which can't finish loading once offline. The
+  // sidebar's "All systems normal" shows before that.
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
   await context.setOffline(true)
   await expect(page.getByRole('status', { name: 'Connection' })).toContainText('You’re offline.')
 
