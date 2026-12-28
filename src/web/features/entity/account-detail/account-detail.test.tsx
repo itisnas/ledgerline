@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { DELTA_MAIN, EPSILON_CLIENT_MONEY, THETA_MAIN, VENDORS } from '@/server/seeds/account-ids'
+import { CONTRACTORS, DELTA_MAIN, EPSILON_CLIENT_MONEY, THETA_MAIN, VENDORS } from '@/server/seeds/account-ids'
 import { ACME, DELTA, EPSILON, THETA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
@@ -13,6 +13,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
 import { watchDownload } from '@/test/watch-download'
+import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
 import { AccountDetail } from './account-detail'
 import { DEFAULT_DETAILS } from './details-tab'
@@ -186,6 +187,28 @@ describe('Account detail (canvas AccountDetail)', () => {
       Reference: 'TRD-5521',
       Amount: '+63,580.00USD',
     })
+  })
+
+  it('lists only the latest 25 of a longer ledger, with a way to the rest', async () => {
+    // Arrange: ten more than Vendors' 16.
+    for (let made = 1; made <= 10; made += 1) {
+      await apiClient.send(endpoints.internalTransfer, {
+        fromAccountId: VENDORS,
+        toAccountId: CONTRACTORS,
+        currency: 'GBP',
+        amount: 1_00,
+        reference: `Float ${made}`,
+      })
+    }
+
+    // Act
+    const { rowsOf } = setup()
+
+    // Assert
+    expect(await rowsOf('Transactions in Vendors')).toHaveLength(25)
+    expect(screen.getByRole('link', { name: 'View all' }).getAttribute('href')).toBe(
+      `/entities/${ACME}/transactions?account=${VENDORS}`,
+    )
   })
 
   it('filters its transactions on the Transactions page, already narrowed to the account', async () => {

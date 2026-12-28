@@ -6,7 +6,7 @@ import { BALANCE_HEADER, balanceCells, lineCells } from '../transactions/ledger-
 export function statementCsv(currencies: CurrencyStatement[], account: string) {
   const rows = currencies.flatMap(({ currency, opening, lines, closing }) => [
     balanceCells('Opening balance', account, opening, currency),
-    ...lines.map((line) => lineCells({ ...line, account, balance: line.balanceAfter }, true)),
+    ...lines.map((line) => lineCells({ ...line, account }, true)),
     balanceCells('Closing balance', account, closing, currency),
   ])
 

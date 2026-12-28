@@ -3,18 +3,13 @@ import { Download } from 'lucide-react'
 import { Button } from '@/web/components/button'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
-import { TableSkeleton } from '@/web/components/skeletons'
 import { downloadCsv } from '@/web/lib/csv'
 import { pageShown, pagesOf } from '@/domain/paging'
-import { times } from '@/web/lib/utils'
 import { auditQuery } from '../api'
 import { auditCsv } from './audit-csv'
 import { AuditFilters } from './audit-filters'
-import { PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
-import { AuditTable } from './audit-table'
-
-/** A page of rows, each 36px and its border, as the table draws them. */
-const LOADING_ROW_HEIGHTS = times(PAGE_SIZE).map(() => 'h-[37px]')
+import { AUDIT_SUBTITLE, PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
+import { AuditSkeleton, AuditTable } from './audit-table'
 
 interface PagerProps {
   page: number
@@ -55,7 +50,7 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
     <>
       <PageHeader
         title="Audit log"
-        subtitle="Every action in the console, newest first. Append-only: nothing here can be edited or deleted."
+        subtitle={AUDIT_SUBTITLE}
         actions={
           <Button
             variant="secondary"
@@ -68,12 +63,7 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
         }
       />
       <AuditFilters search={search} entries={entries ?? []} page={page} total={shown?.length} onFilter={filter} />
-      <Panel
-        skeleton={<TableSkeleton rowHeights={LOADING_ROW_HEIGHTS} />}
-        what="the audit log"
-        onRetry={reset}
-        label="Audit log"
-      >
+      <Panel skeleton={<AuditSkeleton />} what="the audit log" onRetry={reset} label="Audit log">
         <AuditTable search={search} />
       </Panel>
       <Pager page={page} pages={pagesOf(total, PAGE_SIZE)} onPage={(next) => onSearch({ ...search, page: next })} />

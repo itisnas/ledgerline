@@ -1,8 +1,8 @@
-import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { ListFilter } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
-import type { Account, Transaction } from '@/contract'
-import { ledgerOf } from '@/domain/banking/ledger'
+import type { Account, TransactionLine } from '@/contract'
 import { ButtonLink } from '@/web/components/button-link'
 import { Money } from '@/web/components/money'
 import { Panel } from '@/web/components/panel'
@@ -10,16 +10,15 @@ import { Skeleton } from '@/web/components/skeleton'
 import { TableCell, TableRow } from '@/web/components/table'
 import { formatLogTime } from '@/web/lib/format'
 import { cn, times } from '@/web/lib/utils'
-import { transactionsQuery } from '../api'
+import { LATEST_LINES, latestTransactionsQuery } from '../api'
 import { ExportLedger } from '../transactions/export-ledger'
-import { rowsOf } from '../transactions/ledger-rows'
 import { useUnsavedTransfers } from '../transfer/transfers'
 import { COLUMNS, REFERENCE_HIDDEN } from './transaction-columns'
 import { TransactionsTable } from './transactions-table'
 import { UnsavedRow, type UnsavedRowProps } from './unsaved-row'
 import { useAccount, type AccountProps } from './use-account'
 
-function TransactionRow({ transaction }: { transaction: Transaction }) {
+function TransactionRow({ transaction }: { transaction: TransactionLine }) {
   return (
     <TableRow>
       <TableCell className="text-ink-muted tabular-nums">{formatLogTime(transaction.at)}</TableCell>
@@ -52,16 +51,16 @@ interface TransactionRowsProps {
   onAnswered: () => void
 }
 
-/** The account's ledger, the latest first, with any transfer not saved yet in its place among the lines. */
+/** The account's latest lines, the newest first, with any transfer not saved yet in its place among the lines. */
 function TransactionRows({ entityId, account, unsaved, onAnswered }: TransactionRowsProps) {
-  const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
+  const { data: latest } = useSuspenseQuery(latestTransactionsQuery(entityId, account.id))
 
   const rows = [
     ...unsaved.map((transfer) => ({
       at: transfer.line.at,
       row: <UnsavedRow key={transfer.id} transfer={transfer} onAnswered={onAnswered} />,
     })),
-    ...ledgerOf(transactions, account.id).map((transaction) => ({
+    ...latest.items.map((transaction) => ({
       at: transaction.at,
       row: <TransactionRow key={transaction.id} transaction={transaction} />,
     })),
@@ -87,7 +86,7 @@ function SkeletonRow() {
   )
 }
 
-/** A row's placeholder per transaction the account counts, so the panel keeps its height when they arrive. */
+/** A row's placeholder per transaction the panel will show, so the panel keeps its height when they arrive. */
 function TransactionsSkeleton({ rows }: { rows: number }) {
   const placeholders = rows === 0 ? <NothingRow /> : times(rows).map((row) => <SkeletonRow key={row} />)
 
@@ -103,8 +102,12 @@ export function Transactions({ entityId, accountId }: AccountProps) {
   const { account } = useAccount({ entityId, accountId })
   const { reset } = useQueryErrorResetBoundary()
   const unsaved = useUnsavedTransfers(accountId)
-  // Watched, not suspended on: only the rows wait for it.
-  const { data: transactions = [] } = useQuery(transactionsQuery(entityId))
+  // The Transactions page has the entity's whole ledger, opened on this account's lines.
+  const inLedger = linkOptions({
+    to: '/entities/$entityId/transactions',
+    params: { entityId },
+    search: { account: accountId },
+  })
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   return (
@@ -116,24 +119,27 @@ export function Transactions({ entityId, accountId }: AccountProps) {
           <h2 ref={titleRef} tabIndex={-1} id="transactions-title" className="text-card-title font-semibold">
             Transactions in {account.name}
           </h2>
-          <div className="flex gap-2">
-            {/* Filtering happens on the entity's whole ledger, opened on this account's lines. */}
-            <ButtonLink
-              to="/entities/$entityId/transactions"
-              params={{ entityId }}
-              search={{ account: accountId }}
-              aria-label="Filters, on the Transactions page"
-              variant="secondary"
-              size="sm"
-            >
+          <div className="flex items-center gap-2">
+            {account.transactions > LATEST_LINES && (
+              <ButtonLink {...inLedger} variant="tertiary">
+                View all
+              </ButtonLink>
+            )}
+            <ButtonLink {...inLedger} aria-label="Filters, on the Transactions page" variant="secondary" size="sm">
               <ListFilter aria-hidden="true" className="size-3.5" />
               Filters
             </ButtonLink>
-            <ExportLedger rows={rowsOf(transactions, [account], { account: accountId })} size="sm" />
+            <ExportLedger
+              entityId={entityId}
+              accounts={[account]}
+              asked={{ accountId }}
+              empty={!account.transactions}
+              size="sm"
+            />
           </div>
         </div>
       }
-      skeleton={<TransactionsSkeleton rows={account.transactions + unsaved.length} />}
+      skeleton={<TransactionsSkeleton rows={Math.min(account.transactions, LATEST_LINES) + unsaved.length} />}
       what="the transactions"
       onRetry={reset}
     >

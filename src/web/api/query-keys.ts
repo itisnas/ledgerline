@@ -1,4 +1,4 @@
-import type { PaymentsAsked } from '@/contract'
+import type { PaymentsAsked, TransactionsAsked } from '@/contract'
 
 // What several keys start with.
 const demo = ['__demo']
@@ -19,7 +19,8 @@ function entity(id: string) {
     trades: [...all, 'trades'],
     subAccounts: [...all, 'sub-accounts'],
     ibanRequests: [...all, 'iban-requests'],
-    transactions: [...all, 'transactions'],
+    transactions: (asked: TransactionsAsked) => [...all, 'transactions', asked],
+    transaction: (transactionId: string) => [...all, 'transactions', transactionId],
     statements: [...all, 'statements'],
     accountStatements: (accountId: string) => [...all, 'statements', accountId],
     accountStatement: (accountId: string, month: string) => [...all, 'statements', accountId, month],
@@ -64,6 +65,9 @@ export const queryKeys = {
     case: (id: string) => [...compliance, 'case', id],
   },
 }
+
+/** Whether a key is an entity's transactions: any page of them, or one. */
+export const isTransactionsKey = ([, , list]: readonly unknown[]) => list === 'transactions'
 
 /** The changes a page watches, to know one is still being saved. A refetch never reaches these. */
 export const mutationKeys = {

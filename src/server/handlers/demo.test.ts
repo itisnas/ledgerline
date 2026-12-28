@@ -73,8 +73,8 @@ describe('Demo controls: simulate inbound payment', () => {
     const line = await pay()
 
     // Assert
-    const [latest] = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })
-    expect(latest).toEqual(line)
+    const [latest] = (await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })).items
+    expect(latest).toMatchObject({ id: line.id, balanceAfter: 973_698_16 + 12_500_00 })
     expect(line).toMatchObject({ type: 'Payment in', description: 'Northwind Traders', amount: 12_500_00 })
     expect((await vendors())?.balances[0]).toMatchObject({ currency: 'GBP', amount: 973_698_16 + 12_500_00 })
   })

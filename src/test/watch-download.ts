@@ -1,6 +1,6 @@
 import { onTestFinished, vi } from 'vitest'
 
-/** Catches the file the browser is handed to save, instead of saving it: its name and its rows, once asked. */
+/** Catches the file the browser is handed to save, instead of saving it: its name and its rows, once it is there. */
 export function watchDownload() {
   onTestFinished(() => void vi.restoreAllMocks())
 
@@ -15,5 +15,13 @@ export function watchDownload() {
     saved.push({ name: this.download, file: made })
   })
 
-  return async () => ({ name: saved[0]?.name, rows: (await saved[0]?.file.text())?.split('\r\n') })
+  return async () => {
+    const { name, file } = await vi.waitFor(() => {
+      if (!saved.length) throw new Error('Nothing was saved')
+
+      return saved[0]
+    })
+
+    return { name, rows: (await file.text()).split('\r\n') }
+  }
 }

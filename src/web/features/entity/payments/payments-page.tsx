@@ -1,31 +1,24 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { Download, ListFilter, Plus, Upload } from 'lucide-react'
+import { Download, Plus, Upload } from 'lucide-react'
 import type { Entity } from '@/contract'
 import { EXPORT, MAKE_PAYMENTS } from '@/domain/banking/access'
 import type { PaymentTab } from '@/domain/banking/payments'
 import { isInPreview } from '@/domain/onboarding/applications'
 import { entitiesQuery, entityAccountsQuery, summaryQuery } from '@/web/api/entities'
 import { Can, Refused } from '@/web/components/access'
-import { CountBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { ButtonLink } from '@/web/components/button-link'
 import { PageHeader } from '@/web/components/page-header'
 import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/components/tabs'
 import { useToggle } from '@/web/lib/use-toggle'
+import { withKnownAccount } from '../filter-choices'
+import { FiltersButton } from './filters-button'
 import { NoPayments } from './no-payments'
 import { PaymentFilters } from './payment-filters'
 import { PaymentsPanel } from './payments-panel'
-import { filtersInUse, TABS, withKnownAccount, type PaymentsSearch } from './payments-search'
+import { filtersInUse, TAB_LABEL, TABS, type PaymentsSearch } from './payments-search'
 import { SamplePayments } from './sample-payments'
-
-const TAB_LABEL: Record<PaymentTab, string> = {
-  all: 'All',
-  awaitingApproval: 'Awaiting approval',
-  scheduled: 'Scheduled',
-  drafts: 'Drafts',
-  failed: 'Failed',
-}
 
 /** The tab's table and region: "All" says nothing away from its tab. */
 const tableLabel = (tab: PaymentTab) => (tab === 'all' ? 'All payments' : TAB_LABEL[tab])
@@ -52,29 +45,6 @@ function PaymentsActions({ entityId }: { entityId: string }) {
         </ButtonLink>
       </Can>
     </div>
-  )
-}
-
-interface FiltersButtonProps {
-  inUse: number
-  open: boolean
-  onToggle: () => void
-}
-
-/** Shows and hides the filters, counting those in use so a closed row can't narrow the table unseen. */
-function FiltersButton({ inUse, open, onToggle }: FiltersButtonProps) {
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      aria-expanded={open}
-      aria-label={inUse ? `Filters, ${inUse} in use` : undefined}
-      onClick={onToggle}
-    >
-      <ListFilter aria-hidden="true" className="size-3.5" />
-      Filters
-      {inUse > 0 && <CountBadge count={inUse} />}
-    </Button>
   )
 }
 

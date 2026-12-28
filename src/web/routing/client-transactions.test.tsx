@@ -1,5 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
-import { delay, http } from 'msw'
+import { screen, waitFor, within } from '@testing-library/react'
+import { delay, http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { api } from '@/server/http'
@@ -70,6 +70,22 @@ describe('the Transactions page’s address', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Transactions' })).toBeTruthy()
   })
 
+  it('says at once that a filtered link’s accounts can’t be loaded, however slow the ledger is', async () => {
+    // Arrange
+    server.use(
+      http.get(api('/entities/:id/transactions'), () => delay('infinite')),
+      http.get(api('/entities/:id/accounts'), () =>
+        HttpResponse.json({ title: 'Refused', status: 400 }, { status: 400 }),
+      ),
+    )
+
+    // Act
+    setup('?type=Fee')
+
+    // Assert
+    expect(await screen.findByRole('alert')).toBeTruthy()
+  })
+
   it('drops what a link gets wrong rather than failing the page', async () => {
     // Act
     setup('?currency=XYZ&type=Gift&from=yesterday&page=0')
@@ -92,5 +108,29 @@ describe('the Transactions page’s address', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(await screen.findByRole('button', { name: 'Northwind Traders' })).toBeTruthy()
     expect(screen.getByText('Showing 1–16 of 31 · newest first')).toBeTruthy()
+  })
+
+  it('never shows the ledger from before a transfer, however slow the new one is', async () => {
+    // Arrange: the ledger is seen, then a transfer is made from an account's page.
+    const { user } = setup()
+    await screen.findByText('Showing 1–16 of 30 · newest first')
+    await user.click(screen.getByRole('link', { name: 'Accounts' }))
+    await user.click(await screen.findByRole('link', { name: 'Vendors' }))
+    await user.click(await screen.findByRole('button', { name: 'Transfer' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
+    await user.click(await dialog.findByRole('radio', { name: /^Contractors/ }))
+    await user.type(dialog.getByRole('textbox', { name: 'Amount' }), '100')
+    await user.type(dialog.getByRole('textbox', { name: 'Reference' }), 'Float')
+    await user.click(dialog.getByRole('button', { name: /^Transfer/ }))
+    await screen.findByText('Float')
+    await waitFor(() => expect(screen.queryByText('Saving…')).toBeNull())
+    server.use(http.get(api('/entities/:id/transactions'), () => delay('infinite')))
+
+    // Act
+    await user.click(screen.getByRole('link', { name: 'Transactions' }))
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Transactions', busy: true })).toBeTruthy()
+    expect(screen.queryByText(/of 30/)).toBeNull()
   })
 })

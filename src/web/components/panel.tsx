@@ -101,16 +101,28 @@ function Reveal({ shownAtRef, skeleton, children }: RevealProps) {
   return <Ready fade={wasLoading}>{children}</Ready>
 }
 
-function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
+interface PanelErrorProps {
+  what: string
+  skeleton: ReactNode
+  onRetry: () => void
+}
+
+/** Over the skeleton, unseen, so the panel is as tall as its content would be (spec: skeleton rules). */
+function PanelError({ what, skeleton, onRetry }: PanelErrorProps) {
   const rootRef = useFrameState('error')
 
   return (
-    <div ref={rootRef} role="alert" className="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-      <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />
-      <p className="text-table text-ink-muted">We couldn’t load {what}.</p>
-      <Button variant="secondary" size="sm" onClick={onRetry}>
-        Retry
-      </Button>
+    <div ref={rootRef} className="grid flex-1 *:col-start-1 *:row-start-1 *:min-w-0">
+      <div aria-hidden="true" className="invisible">
+        {skeleton}
+      </div>
+      <div role="alert" className="flex flex-col items-center justify-center gap-2 p-4 text-center">
+        <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />
+        <p className="text-table text-ink-muted">We couldn’t load {what}.</p>
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          Retry
+        </Button>
+      </div>
     </div>
   )
 }
@@ -118,6 +130,7 @@ function PanelError({ what, onRetry }: { what: string; onRetry: () => void }) {
 interface BoundaryProps {
   what: string
   asked?: string
+  skeleton: ReactNode
   onRetry?: () => void
   children: ReactNode
 }
@@ -138,7 +151,7 @@ class PanelErrorBoundary extends Component<BoundaryProps, { failed: boolean }> {
   render() {
     if (!this.state.failed) return this.props.children
 
-    return <PanelError what={this.props.what} onRetry={this.retry} />
+    return <PanelError what={this.props.what} skeleton={this.props.skeleton} onRetry={this.retry} />
   }
 }
 
@@ -190,7 +203,7 @@ export function Panel({
         {loading || forcedLoading() ? (
           <SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>
         ) : (
-          <PanelErrorBoundary what={what} asked={asked} onRetry={onRetry}>
+          <PanelErrorBoundary what={what} asked={asked} skeleton={skeleton} onRetry={onRetry}>
             <Suspense fallback={<SkeletonShown shownAtRef={skeletonShownAt}>{skeleton}</SkeletonShown>}>
               <Reveal shownAtRef={skeletonShownAt} skeleton={skeleton}>
                 {children}

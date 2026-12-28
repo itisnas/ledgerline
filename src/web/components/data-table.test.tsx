@@ -32,8 +32,16 @@ const BY_AMOUNT: DataTableSort = { column: 'amount', descending: true }
 
 function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
   const user = userEvent.setup()
-  const table = (rows: Payment[]) => (
-    <DataTable label="Payments" columns={COLUMNS} initialSort={BY_PAYEE} minWidth={600} {...props} rows={rows} />
+  const table = (rows: Payment[], asked?: string) => (
+    <DataTable
+      label="Payments"
+      columns={COLUMNS}
+      initialSort={BY_PAYEE}
+      minWidth={600}
+      {...props}
+      rows={rows}
+      asked={asked}
+    />
   )
   const { rerender } = render(table(props.rows ?? PAYMENTS))
 
@@ -41,22 +49,23 @@ function setup(props: Partial<ComponentProps<typeof DataTable<Payment>>> = {}) {
   const ariaSort = (name: string) => screen.getByRole('columnheader', { name }).getAttribute('aria-sort')
   const pressHeader = (name: string) => user.click(screen.getByRole('button', { name }))
 
-  const giveRows = (rows: Payment[]) => rerender(table(rows))
+  const giveRows = (rows: Payment[], asked?: string) => rerender(table(rows, asked))
 
-  return { user, payees, ariaSort, pressHeader, giveRows }
+  const area = screen.getByRole('region', { name: 'Payments table' })
+
+  return { user, area, payees, ariaSort, pressHeader, giveRows }
 }
 
 describe('DataTable', () => {
   // A table wider than its card scrolls sideways; a keyboard can scroll only what it can focus.
   it('scrolls by keyboard: its scroll area is the first stop, a region of its own', async () => {
     // Arrange
-    const { user } = setup()
+    const { user, area } = setup()
 
     // Act
     await user.tab()
 
     // Assert
-    const area = screen.getByRole('region', { name: 'Payments table' })
     expect(document.activeElement).toBe(area)
     expect(within(area).getByRole('table', { name: 'Payments' })).toBeTruthy()
   })
@@ -165,6 +174,44 @@ describe('DataTable', () => {
     expect(onSort).toHaveBeenCalledExactlyOnceWith(BY_PAYEE)
     expect(payees()).toEqual(['bramble foods', 'Acorn Ltd', 'Cobalt Co'])
     expect(ariaSort('Amount')).toBe('descending')
+  })
+
+  it('starts from the top on the rows of another page', () => {
+    // Arrange
+    const { giveRows, area } = setup()
+    giveRows(PAYMENTS, 'page 1')
+    area.scrollTop = 80
+
+    // Act
+    giveRows(PAYMENTS, 'page 2')
+
+    // Assert
+    expect(area.scrollTop).toBe(0)
+  })
+
+  it('stays where it was scrolled when the same rows are refreshed', () => {
+    // Arrange
+    const { giveRows, area } = setup()
+    giveRows(PAYMENTS, 'page 1')
+    area.scrollTop = 80
+
+    // Act
+    giveRows([...PAYMENTS], 'page 1')
+
+    // Assert
+    expect(area.scrollTop).toBe(80)
+  })
+
+  it('starts from the top when a header sorts it another way', async () => {
+    // Arrange
+    const { pressHeader, area } = setup()
+    area.scrollTop = 80
+
+    // Act
+    await pressHeader('Amount')
+
+    // Assert
+    expect(area.scrollTop).toBe(0)
   })
 
   it('keeps the same row open when a new one arrives before it', async () => {

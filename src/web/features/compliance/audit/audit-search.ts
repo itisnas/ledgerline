@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AuditAction, type AuditEntry } from '@/contract'
 import { withinDays } from '@/domain/compliance/queue'
 import { includesText } from '@/domain/includes-text'
+import type { TableFrame } from '@/web/components/table-frame'
 
 /** How far back the log looks, in days, or all of it. */
 export const AuditWithin = z.enum(['7', '30', 'all'])
@@ -10,7 +11,13 @@ export type AuditWithin = z.infer<typeof AuditWithin>
 /** The log opens on the last 30 days (canvas CmpAudit). */
 export const DEFAULT_WITHIN: AuditWithin = '30'
 
+export const AUDIT_SUBTITLE =
+  'Every action in the console, newest first. Append-only: nothing here can be edited or deleted.'
+
 export const PAGE_SIZE = 10
+
+/** Each entry is 36px and its border. */
+export const FRAME: TableFrame = { rows: PAGE_SIZE, rowHeight: 37 }
 
 /**
  * The log's view, in its address, so every view is linkable. A value the address can't hold, from an old link or a

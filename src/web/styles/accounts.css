@@ -47,7 +47,7 @@
   }
 
   .entities-head {
-    @apply h-9 border-b border-line px-2 text-start text-caption font-medium whitespace-nowrap text-ink-muted first:ps-4;
+    @apply h-9 px-2 text-start text-caption font-medium whitespace-nowrap text-ink-muted first:ps-4;
   }
 
   .entities-row {

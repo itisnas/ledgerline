@@ -1,4 +1,5 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
+import { AuditLoading } from '@/web/features/compliance/audit/audit-loading'
 import { AuditPage } from '@/web/features/compliance/audit/audit-page'
 import { AuditSearch } from '@/web/features/compliance/audit/audit-search'
 
@@ -14,5 +15,6 @@ function Audit() {
 export const Route = createFileRoute('/_console/compliance/audit')({
   staticData: { title: 'Audit log' },
   validateSearch: (search) => AuditSearch.parse(search),
+  pendingComponent: AuditLoading,
   component: Audit,
 })

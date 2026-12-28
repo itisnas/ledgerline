@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints, type Transaction } from '@/contract'
+import { DEMO_EMAIL, endpoints, type TransactionLine } from '@/contract'
 import { balanceEstimate } from '@/domain/banking/balances'
-import { runningBalances } from '@/domain/banking/ledger'
 import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, ZETA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
@@ -10,12 +9,16 @@ import { apiClient } from '@/web/api/client'
 
 startMockServer()
 
+/** Every line: no seeded ledger has more than a page holds at most. */
+const ledgerOf = async (id: string) =>
+  (await apiClient.get(endpoints.entityTransactions, undefined, { id, pageSize: 100 })).items
+
 describe('an entity dashboard’s data (canvas EntityDash)', () => {
   beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
   it('moves money between Beta and its sub-account Gamma as internal transfers, not payments', async () => {
     // Arrange
-    const transfers = (ledger: Transaction[]) =>
+    const transfers = (ledger: TransactionLine[]) =>
       ledger
         .filter((transaction) => transaction.type === 'Internal transfer')
         .map(({ description, amount }) => [description, amount])
@@ -24,8 +27,8 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     const [betaPayments, gammaPayments, betaLedger, gammaLedger] = await Promise.all([
       apiClient.get(endpoints.entityPayments, undefined, { id: BETA }),
       apiClient.get(endpoints.entityPayments, undefined, { id: GAMMA }),
-      apiClient.get(endpoints.entityTransactions, undefined, { id: BETA }),
-      apiClient.get(endpoints.entityTransactions, undefined, { id: GAMMA }),
+      ledgerOf(BETA),
+      ledgerOf(GAMMA),
     ])
 
     // Assert
@@ -48,7 +51,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     const entities = await Promise.all(
       [ACME, BETA, GAMMA, EPSILON, ZETA, DELTA].map(async (id) => ({
         accounts: await apiClient.get(endpoints.entityAccounts, undefined, { id }),
-        ledger: await apiClient.get(endpoints.entityTransactions, undefined, { id }),
+        ledger: await ledgerOf(id),
       })),
     )
 
@@ -121,7 +124,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
 
   it('lists Acme’s ledger, the latest first, with Vendors’ lines as the canvas has them', async () => {
     // Act
-    const transactions = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME })
+    const transactions = await ledgerOf(ACME)
 
     // Assert
     const dates = transactions.map((transaction) => transaction.at)
@@ -151,36 +154,30 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   })
 
   it('says who paid in on every inbound payment, and on nothing else', async () => {
+    // Arrange
+    const ledgers = await Promise.all([ACME, BETA, GAMMA, EPSILON, ZETA, DELTA].map(ledgerOf))
+
     // Act
-    const ledgers = await Promise.all(
-      [ACME, BETA, GAMMA, EPSILON, ZETA, DELTA].map((id) =>
-        apiClient.get(endpoints.entityTransactions, undefined, { id }),
-      ),
+    const lines = await Promise.all(
+      ledgers
+        .flat()
+        .map(({ entityId, id }) =>
+          apiClient.get(endpoints.entityTransaction, undefined, { id: entityId, transactionId: id }),
+        ),
     )
 
     // Assert
-    const wrong = ledgers.flat().filter((line) => (line.type === 'Payment in') !== Boolean(line.inbound))
+    const wrong = lines.filter((line) => (line.type === 'Payment in') !== Boolean(line.inbound))
     expect(wrong.map(({ id }) => id)).toEqual([])
   })
 
   it('never takes an account below zero, whichever line its running balance is read at', async () => {
     // Act
-    const entities = await Promise.all(
-      [ACME, BETA, GAMMA, EPSILON, ZETA].map(async (id) => ({
-        accounts: await apiClient.get(endpoints.entityAccounts, undefined, { id }),
-        ledger: await apiClient.get(endpoints.entityTransactions, undefined, { id }),
-      })),
-    )
+    const ledgers = await Promise.all([ACME, BETA, GAMMA, EPSILON, ZETA].map(ledgerOf))
 
     // Assert
-    const overdrawn = entities.flatMap(({ accounts, ledger }) =>
-      accounts.flatMap((account) =>
-        account.balances.flatMap(({ currency }) =>
-          [...runningBalances(ledger, account, currency)].filter(([, balance]) => balance < 0),
-        ),
-      ),
-    )
-    expect(overdrawn).toEqual([])
+    const overdrawn = ledgers.flat().filter(({ balanceAfter }) => balanceAfter < 0)
+    expect(overdrawn.map(({ id }) => id)).toEqual([])
   })
 
   it('Vendors’ pending is Acme’s payments approved but not yet sent, as its caption says', async () => {

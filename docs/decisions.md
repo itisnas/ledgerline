@@ -404,7 +404,7 @@ Decided 21/12/26:
 - **The beneficiary is on the account** ("ACME CORP LTD", as the board has it). Accounts opened when an entity goes live
   take its name in capitals: an application holds no legal name.
 - **One ledger** (`Transaction`, the spec's six types) behind `GET /entities/:id/transactions`; the account page shows its
-  own lines. The Transactions page (slice 4.7) reads the same endpoint.
+  own latest 25 lines, with "View all" when there are more. The Transactions page (slice 4.7) reads the same endpoint.
 - **The account names the page.** The route waits for the accounts (usually cached from the dashboard or Accounts), so
   the breadcrumb reads "Acme Corp / Accounts / Vendors" and an unknown account is a 404; the ledger streams in.
 - **No `GET /accounts/:id`.** The page reads the account from the entity's accounts, which the dashboard and Accounts
@@ -574,9 +574,9 @@ Decided 28/12/26. It replaces #133's rule that a key alone finds its answer, 401
   Database version 27.
 - **An account counts its ledger.** `GET /entities/:id/accounts` returns `AccountListing`: the account and
   `transactions`, how many lines its ledger has, counted when asked, never stored; `ledgerOf` in `domain/banking/ledger`
-  is the one rule for an account's lines, which the page lists and the endpoint counts. Whatever adds lines (an
+  is the rule for which lines the endpoint counts. Whatever adds lines (an
   internal transfer does) must refresh the accounts list too, or the skeleton draws the old count. The transactions skeleton draws that
-  many rows, so Contractors' and Clients' 2 no longer arrive into a 6-row frame; an empty ledger draws one blank row as
+  many rows, up to the 25 the page shows, so Contractors' and Clients' 2 no longer arrive into a 6-row frame; an empty ledger draws one blank row as
   tall as "No transactions yet". The count is the spec's "last known count", known before the ledger comes.
 - **Frame tests** (skeleton held with `?state=loading`, then content): the transactions panel on a full, a short and
   an empty ledger; every account card, by the footer staying put; Beta's Sub-accounts card. Not a short ledger's row
@@ -1060,8 +1060,7 @@ Decided 26/12/26:
   dropped, never an error page.
 - **The running balance is worked back from the account's balance today** over its whole ledger in that currency, so
   another filter hides lines without changing the figures. The figures follow the seed's balances, not the board's, as on
-  the account page. The balances and the ledger are fetched apart, so for a moment after a payment they can disagree;
-  each account counts its lines, and while the counts differ the column is blank rather than wrong. Vendors has 12 GBP lines: the board leaves out the SWIFT fee it draws on the other board.
+  the account page. The API works it out for every line (`balanceAfter`), so it and the lines come from one answer. Vendors has 12 GBP lines: the board leaves out the SWIFT fee it draws on the other board.
 - **The type is "Payment in"** where the board says "Inbound payment" for Corvo: it is the spec's name for the type. The
   side sheet keeps the board's title.
 - **TRD-5519 and TRD-5516 have no lines,** though settled: the ledger has the trades the Transactions board draws, and
@@ -1070,9 +1069,8 @@ Decided 26/12/26:
   advice", which no slice plans.
 - **Export CSV saves every line the filters leave,** not only the page shown, with times in ISO and amounts as plain
   numbers, and the running balance when it shows.
-- **A filtered link waits for the ledger** before it draws its rows, as nothing says how many lines a filter leaves; the page's title
-  shows meanwhile. A filter chosen on the page never waits. Without
-  filters, the skeleton draws the lines the accounts count, up to a page of 16.
+- **A filtered link waited for the ledger** before drawing its rows, so nothing shifted. Superseded by "Paged tables keep
+  their size": nothing shifts now, so it no longer waits.
 - **Descriptions wrap at 1024px** where the board's fit: the fixed columns keep their width, and nothing is cut short. There
   the skeleton's one-line rows are shorter than the wrapped ones; nothing below them moves in view.
 - **Simulate inbound payment** (Demo controls) shows on an entity with a live account to pay into. The payer's bank
@@ -1241,7 +1239,7 @@ Decided 26/12/26:
   2026 and matched nothing. An amount that isn't one filters nothing either, and its field says so.
 - **The currencies offered are those the entity pays in,** not those it holds: Vendors pays AUD from GBP. The summary
   names them.
-- **A filtered link waits for the payments,** as in Transactions, so nothing shifts.
+- **A filtered link waited for the payments,** as in Transactions. Superseded by "Paged tables keep their size".
 
 ## Database versions
 
@@ -1370,7 +1368,7 @@ where the stored data breaks the new schema.
 
 ## Long lists come a page at a time
 
-Payments first; transactions and the audit log are to follow, each with its own contract.
+Payments, then transactions; the audit log is to follow, with its own contract.
 
 - **Numbered pages, not cursors** (user decision): `{ items, page, pageSize, total }`. The tables show page numbers and
   totals and link to `?page=`, which a cursor can't answer. A payment made while someone pages can move a row to the next
@@ -1383,12 +1381,53 @@ Payments first; transactions and the audit log are to follow, each with its own 
 - **`GET /entities/:id/payments/:paymentId` reads one payment,** whichever page it is on. The side sheet (5.3) is the first
   to need it; no page uses it yet.
 - **The summary names the currencies payments pay in** (`paymentCurrencies`), for the currency filter. One page can't.
-- **The last rows stay up, muted under a thin line, while the next load** (spec: refetches never show skeletons). They are
-  muted by colour, not opacity, so they keep their contrast. The page buttons turn at once. A new tab
-  is a new table, so the first time it opens it shows its skeleton.
+- **A new page shows placeholder rows at once** (user decision), and so does a new filter or order, under the same headings, until its rows are
+  here; the footer says "Loading payments…". It used to keep the last rows, muted under a thin progress line. A page already
+  loaded shows straight away. The page buttons turn at once, so a second press goes on from the first, and a refresh of the
+  same rows changes them in place. A batch that was open is open again when it comes back.
 - **How the table is sorted is not in the address,** as before. Pressing a sorted column a third time gives the API's own
   order, the last updated first.
 - **The footer's "BATCH-2207 counts as one item" shows only on the page that has the batch.** Before, every page said so.
 - **Each letter typed in the search is a request,** as in the company search. Answers are kept by question, so a late one
   never replaces a newer one.
 - **A batch still comes with all its payments.** They can move to `GET …/payments/:paymentId` when batches get large.
+- **Transactions are always the latest first** (user decision). `GET /entities/:id/transactions` has payments' rules without
+  `sort`: a running balance only reads in the ledger's own order. A line of the ledger never changes, so only a new one
+  can move a row to the next page.
+- **Every line says what it left its account with** (`balanceAfter`), worked out over the whole ledger before any filter. A
+  transfer's answer has it too, as it is a line of the ledger. The column still shows only for one account in one currency.
+- **A list never holds a payer's IBAN or bank** (user decision): `GET /entities/:id/transactions/:transactionId` does, for one
+  line. The side sheet opens at once on what its row says, and the payer's details follow. A link opens a line whichever
+  page it is on; one that isn't in the ledger, or a line on another
+  page that can't be loaded, opens nothing. A failure to load the payer keeps the rest of the sheet, with Retry.
+- **After money moves, lists nobody is looking at are dropped,** not kept as stale: a page opened after a transfer never
+  shows the ledger from before it. The page in view keeps its rows until the new ones arrive.
+- **Export CSV fetches the lines a hundred at a time** (user decision) and saves one file. A line made meanwhile moves
+  another to the next page, so each is kept once, by its id. The API has no export of its own; a ledger of many
+  thousands of lines would need one.
+- **React's note that it recovered from an API error isn't reported** (`onRecoveredError`). When a filter's answer is an
+  error, React sometimes goes back to what it was showing before the panel shows the error, and says so. It failed CI about
+  one run in 25. Anything else React recovers from is still reported.
+
+## Paged tables keep their size
+
+Transactions, Payments and the audit log (user decision).
+
+- **The table is there from the first frame** (user decision), on a refresh too: its own headings over a full page of
+  placeholder rows, which the data then fills. The page's loading view and the panel's skeleton draw the same table, so
+  they can't differ. The buttons and fields above it are the real ones, each drawn as a bar of its own size (`ControlsSkeleton`). Until the entity is here nobody knows
+  that it has no payments, or is a preview, whose samples have no tabs: on a refresh those two still change on Payments.
+  The code for both is now needed at once, so the first load is 417 kB, from 400, of its 420 kB budget. It would be 421 kB
+  with each icon in a file of its own, so the ones it needs are one file (`vite.config.ts`).
+- **A paged table always has the room of a full page of rows.** A page with fewer ends in empty rows, which screen readers
+  skip, and "No payments match" takes the same room. An empty Payments tab does too. So
+  do an entity with no transactions and a preview's few samples.
+- **Every table's rows scroll under its headings,** which stay (spec: sticky header). A table is never taller than the
+  window leaves it, so at 1440 × 900 Transactions and Payments fit without the page scrolling too. A short table is as
+  tall as its rows. The dashboard's "Your entities" does the same.
+- **A panel that fails keeps its height** (spec: skeleton rules). Its error is laid over its skeleton, unseen.
+- **Another page, filter or order starts from the table's top.** A refresh of the same rows stays where it was scrolled.
+- **The router never replaces the page when its search changes.** `loaderDeps` made each `?page=` a new match, whose
+  loading view hid the page for 300ms and then showed the skeleton, headings and all. The
+  loaders read the address instead. Unit tests set that 300ms to nothing, so only a browser test sees it
+  (`e2e/layout/paged-tables.spec.ts`).

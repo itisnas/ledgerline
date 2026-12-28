@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { Account, Transaction } from './accounts.ts'
+import { Account } from './accounts.ts'
 import { SinglePayment } from './payments.ts'
 import { Trade } from './trades.ts'
+import { Transaction } from './transactions.ts'
 
 export const SampleAccount = Account.pick({ id: true, name: true, balances: true }).describe(
   'An account as the preview shows it: no bank details, real or fake.',

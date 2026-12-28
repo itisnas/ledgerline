@@ -7,7 +7,7 @@ const SKELETON_ROWS = 15
 
 export function EntitiesSkeleton() {
   return (
-    <div aria-hidden="true" className="scroll-region entities-scroll">
+    <div aria-hidden="true" className="table-area entities-scroll overflow-hidden">
       <table className="entities-table">
         <TableHead />
         <tbody>

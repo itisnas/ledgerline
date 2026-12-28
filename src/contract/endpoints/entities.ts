@@ -6,7 +6,6 @@ import {
   RequestVirtualIban,
   SubAccount,
   SubAccountRequest,
-  Transaction,
   VirtualIbanRequest,
 } from '../accounts.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
@@ -16,6 +15,7 @@ import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
 import { Statement, StatementListing } from '../statements.ts'
 import { Trade } from '../trades.ts'
+import { PageOfTransactions, TransactionDetails, TransactionLine, TransactionsQuery } from '../transactions.ts'
 
 /** The user’s entities, and each one’s accounts and money. */
 export const entityEndpoints = {
@@ -68,8 +68,17 @@ export const entityEndpoints = {
   entityTransactions: {
     method: 'GET',
     path: '/entities/:id/transactions',
-    summary: 'Every ledger line across the entity’s accounts, the latest first.',
-    response: z.array(Transaction),
+    summary:
+      'A page of the ledger lines across the entity’s accounts, the latest first, each with the balance it left. 400 for a query that isn’t one, 404 for an entity the user can’t see.',
+    query: TransactionsQuery,
+    response: PageOfTransactions,
+  } satisfies AnyEndpoint,
+  entityTransaction: {
+    method: 'GET',
+    path: '/entities/:id/transactions/:transactionId',
+    summary:
+      'One ledger line, with who paid in, from where and how. 404 for one not in the entity’s ledger, or an entity the user can’t see.',
+    response: TransactionDetails,
   } satisfies AnyEndpoint,
   accountStatements: {
     method: 'GET',
@@ -105,7 +114,7 @@ export const entityEndpoints = {
     summary:
       'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. 403 unless the user may make payments on both sides; 404 for an account the user can’t see; 422 for the same account twice, unrelated entities, a currency the sender doesn’t hold or more than it has available.',
     body: InternalTransfer,
-    response: Transaction,
+    response: TransactionLine,
   } satisfies AnyEndpoint,
   entitySubAccounts: {
     method: 'GET',

@@ -1,5 +1,5 @@
 import { hashKey, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 import type { PaymentsAsked } from '@/contract'
 import type { PaymentTab } from '@/domain/banking/payments'
 import { pageShown, pagesOf } from '@/domain/paging'
@@ -7,14 +7,14 @@ import { entityAccountsQuery } from '@/web/api/entities'
 import type { DataTableSort } from '@/web/components/data-table'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
-import { TableSkeleton } from '@/web/components/skeletons'
 import { formatList } from '@/web/lib/format'
-import { countOnPage, rangeOf } from '@/web/lib/paging'
-import { cn, times } from '@/web/lib/utils'
+import { rangeOf } from '@/web/lib/paging'
 import { paymentsQuery } from '../api'
-import { TableFooter, TableFooterSkeleton } from '../table-footer'
+import { TableFooter } from '../table-footer'
+import { useAnswered } from '../use-answered'
 import { rowsOf, type PaymentRow } from './payment-rows'
-import { askedFor, NEWEST_FIRST, PAGE_SIZE, type PaymentsSearch } from './payments-search'
+import { askedFor, FRAME, NEWEST_FIRST, type PaymentsSearch } from './payments-search'
+import { PaymentsSkeleton } from './payments-skeleton'
 import { PaymentsTable } from './payments-table'
 
 /** What a tab with no payments says; All with none is the whole page's empty state. */
@@ -34,12 +34,12 @@ function batchNote(rows: PaymentRow[]) {
   return ` · ${formatList(batches)} ${batches.length === 1 ? 'counts' : 'each count'} as one item`
 }
 
-/** The filters leave nothing: said in the footer too, whose changes are read out. */
-function NoMatches() {
+/** Nothing on the tab, or nothing the filters leave: said in the footer too, whose changes are read out. */
+function NothingToShow({ title, children }: { title: string; children?: string }) {
   return (
     <>
-      <PanelEmpty title="No payments match" className="min-h-75">
-        Try another search, or clear the filters.
+      <PanelEmpty title={title} frame={FRAME}>
+        {children}
       </PanelEmpty>
       <TableFooter page={1} pages={1}>
         No payments to show
@@ -57,51 +57,40 @@ interface PaymentsProps {
   onPage: (page: number) => void
 }
 
-/** What the API answers. While it works on a new question the last answer stays, dimmed (spec: refetches). */
+/** What the API answers. While it works on a new question the rows are placeholders; the headings and footer stay. */
 function Payments({ entityId, label, asked, sort, onSort, onPage }: PaymentsProps) {
-  const answered = useDeferredValue(asked)
+  const { answered, loading } = useAnswered(asked, paymentsQuery(entityId, asked).queryKey)
   const { data } = useSuspenseQuery(paymentsQuery(entityId, answered))
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
 
   const { items, page, pageSize, total } = data
   const rows = rowsOf(items, accounts)
-  const refreshing = hashKey([asked]) !== hashKey([answered])
 
   return (
     <>
-      {refreshing && <div role="progressbar" aria-label="Updating the payments" className="refresh-line" />}
-      <div aria-busy={refreshing} className={cn(refreshing && 'text-ink-muted')}>
-        {total ? (
-          <>
-            <PaymentsTable label={label} rows={rows} sort={sort} onSort={onSort} />
-            {/* The buttons turn at once, so a second press goes on from the first; the text is about the rows shown. */}
-            <TableFooter
-              page={pageShown(asked.page, total, pageSize)}
-              pages={pagesOf(total, pageSize)}
-              onPage={onPage}
-              numbered
-            >
-              {`Showing ${rangeOf(page, total, pageSize)}${batchNote(rows)}`}
-            </TableFooter>
-          </>
-        ) : (
-          <NoMatches />
-        )}
-      </div>
-    </>
-  )
-}
-
-/** The page as the tab counts its payments: each row 44px, then the footer. */
-function PaymentsSkeleton({ count, page }: { count: number; page?: number }) {
-  if (!count) return <div className="min-h-75" />
-
-  const shown = countOnPage(page, count, PAGE_SIZE)
-
-  return (
-    <>
-      <TableSkeleton rowHeights={times(shown).map(() => 'h-11')} />
-      <TableFooterSkeleton />
+      {total || loading ? (
+        <>
+          <PaymentsTable
+            label={label}
+            rows={rows}
+            loading={loading}
+            asked={hashKey([asked])}
+            sort={sort}
+            onSort={onSort}
+          />
+          {/* The buttons turn at once, so a second press goes on from the first. */}
+          <TableFooter
+            page={pageShown(asked.page, total, pageSize)}
+            pages={pagesOf(total, pageSize)}
+            onPage={onPage}
+            numbered
+          >
+            {loading ? 'Loading payments…' : `Showing ${rangeOf(page, total, pageSize)}${batchNote(rows)}`}
+          </TableFooter>
+        </>
+      ) : (
+        <NothingToShow title="No payments match">Try another search, or clear the filters.</NothingToShow>
+      )}
     </>
   )
 }
@@ -126,7 +115,7 @@ export function PaymentsPanel({ entityId, tab, label, count, search, onPage }: P
   return (
     <Panel
       label={label}
-      skeleton={<PaymentsSkeleton count={count} page={search.page} />}
+      skeleton={<PaymentsSkeleton sort={sort} />}
       what="the payments"
       asked={hashKey([asked])}
       onRetry={reset}
@@ -134,7 +123,7 @@ export function PaymentsPanel({ entityId, tab, label, count, search, onPage }: P
       {count ? (
         <Payments entityId={entityId} label={label} asked={asked} sort={sort} onSort={setSort} onPage={onPage} />
       ) : (
-        <PanelEmpty title={EMPTY[tab]} className="min-h-75" />
+        <NothingToShow title={EMPTY[tab]} />
       )}
     </Panel>
   )

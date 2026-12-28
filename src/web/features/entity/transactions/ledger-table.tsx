@@ -6,6 +6,7 @@ import { formatLogTime } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import type { LedgerRow } from './ledger-rows'
+import { FRAME } from './ledger-search'
 
 /*
  * The card's widths at which Reference gives way (canvas Transactions, `hide-md`), so a description seldom
@@ -38,9 +39,8 @@ const BALANCE_COLUMN: DataColumn<LedgerRow> = {
   header: 'Running balance',
   width: 130,
   className: 'text-end',
-  // Blank while the balances and the ledger catch each other up after a payment.
-  cell: ({ balance, currency }) =>
-    balance !== undefined && <span className="tabular-nums">{formatAmount(balance, currency)}</span>,
+  cell: ({ balanceAfter, currency }) =>
+    balanceAfter !== undefined && <span className="tabular-nums">{formatAmount(balanceAfter, currency)}</span>,
 }
 
 /** Everything but the description is as wide as its longest content, which takes what they leave. */
@@ -87,18 +87,25 @@ const columnsFor = (withBalance: boolean, onOpen?: (id: string) => void): DataCo
 interface LedgerTableProps {
   rows: LedgerRow[]
   withBalance?: boolean
+  /** Its rows are on their way. */
+  loading?: boolean
+  /** What the rows answer: once it changes, the table starts from its top. */
+  asked?: string
   /** Opens a row's side sheet; a preview's sample rows have none. */
   onOpen?: (id: string) => void
 }
 
 /** Ledger lines, the latest first (canvas Transactions, TransactionsRunning). */
-export function LedgerTable({ rows, withBalance = false, onOpen }: LedgerTableProps) {
+export function LedgerTable({ rows, withBalance = false, loading, asked, onOpen }: LedgerTableProps) {
   return (
-    <div className={cn(!onOpen && 'text-ink-muted')}>
+    <div className={cn(!onOpen && !loading && 'text-ink-muted')}>
       <DataTable
         label="Transactions"
         rows={rows}
         columns={columnsFor(withBalance, onOpen)}
+        frame={FRAME}
+        loading={loading}
+        asked={asked}
         // Without Reference, the fixed columns and a 182px description, which fits a 1024px window whose scrollbar takes
         // up room (Windows, Linux); narrower, the table scrolls sideways.
         minWidth={withBalance ? 830 : 700}

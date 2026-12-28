@@ -1,10 +1,12 @@
 import type {
-  AccountListing,
+  Account,
   Currency,
   InboundDetails,
   SimulateInbound,
   Transaction,
-  TransactionType,
+  TransactionDetails,
+  TransactionLine,
+  TransactionsQuery,
 } from '@/contract'
 import { includesText } from '@/domain/includes-text'
 import { ukDay } from '@/domain/uk-day'
@@ -15,15 +17,7 @@ export const ledgerOf = (transactions: Transaction[], accountId: string) =>
   transactions.filter((transaction) => transaction.accountId === accountId)
 
 /** What the ledger is narrowed to; whatever is left out keeps every line. */
-export type LedgerFilter = {
-  q?: string
-  accountId?: string
-  currency?: Currency
-  type?: TransactionType
-  /** The first and last UK days, both included, e.g. "2026-12-01". */
-  from?: string
-  to?: string
-}
+export type LedgerFilter = Omit<TransactionsQuery, 'page' | 'pageSize'>
 
 function matches(line: Transaction, { q = '', accountId, currency, type, from, to }: LedgerFilter) {
   const day = ukDay(new Date(line.at))
@@ -39,34 +33,33 @@ function matches(line: Transaction, { q = '', accountId, currency, type, from, t
 }
 
 /** The lines that pass the search and every filter, in the ledger's order. */
-export const matchingLines = (transactions: Transaction[], filter: LedgerFilter) =>
+export const matchingLines = <Line extends Transaction>(transactions: Line[], filter: LedgerFilter) =>
   transactions.filter((line) => matches(line, filter))
 
-/** What an account's balances are worked back from: what it holds now, and how many lines that counts. */
-type LedgerAccount = Pick<AccountListing, 'id' | 'balances' | 'transactions'>
-
-/** Whether the account and the ledger are from the same moment: they count the same lines. */
-const inStep = (transactions: Transaction[], { id, transactions: count }: LedgerAccount) =>
-  ledgerOf(transactions, id).length === count
-
 /**
- * What the account held in a currency after each of its lines, by line id. Worked back from what it holds now, over
- * the whole ledger, latest first: a search or a date range hides lines but never changes what they left. None while
- * the account and the ledger are from different moments: every figure would be wrong.
+ * Every line with what its account held in its currency after it. Worked back from what the accounts hold now, so it
+ * takes the ledger from its latest line back, with none left out: filter the lines after, never before.
  */
-export function runningBalances(transactions: Transaction[], account: LedgerAccount, currency: Currency) {
-  const after = new Map<string, number>()
-  const held = account.balances.find((balance) => balance.currency === currency)
-  if (!held || !inStep(transactions, account)) return after
+export function withBalances<Line extends Transaction>(ledger: Line[], accounts: Pick<Account, 'id' | 'balances'>[]) {
+  const keyOf = (accountId: string, currency: Currency) => `${accountId} ${currency}`
+  const held = new Map(
+    accounts.flatMap(({ id, balances }) => balances.map(({ currency, amount }) => [keyOf(id, currency), amount])),
+  )
 
-  let balance = held.amount
-  for (const line of matchingLines(transactions, { accountId: account.id, currency })) {
-    after.set(line.id, balance)
-    balance -= line.amount
-  }
+  return ledger.map((line) => {
+    const key = keyOf(line.accountId, line.currency)
+    const balanceAfter = held.get(key)
+    if (balanceAfter === undefined)
+      throw new Error(`${line.accountId} holds no ${line.currency}, yet has line ${line.id}`)
 
-  return after
+    held.set(key, balanceAfter - line.amount)
+
+    return { ...line, balanceAfter }
+  })
 }
+
+/** A line as a list has it: who paid in, and their bank details, stay with the one line's own answer. */
+export const withoutPayer = ({ inbound: _payer, ...line }: TransactionDetails): TransactionLine => line
 
 const NORTHBANK = { payerIban: 'GB74 NRTH 2045 7741 2398 76', payerBank: 'Northbank plc · Manchester, United Kingdom' }
 const HANSE = { payerIban: 'DE89 3704 0044 0532 0130 00', payerBank: 'Hanse Handelsbank · Hamburg, Germany' }

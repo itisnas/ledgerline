@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { waitForBackend } from '@/web/api/client'
 import { createQueryClient } from '@/web/api/query-client'
+import { onRecoveredError } from '@/web/api/recovered-error'
 import { PENDING_VIEWS } from '@/web/lib/pending-views'
 import { routeTree } from '@/web/routeTree.gen'
 
@@ -40,6 +41,7 @@ export function startApp(path: string, backend = Promise.resolve()) {
         <RouterProvider router={router} />
       </QueryClientProvider>
     </StrictMode>,
+    { onRecoverableError: onRecoveredError },
   )
 
   return {

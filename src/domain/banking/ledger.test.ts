@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from '@/contract'
-import { inboundLine, ledgerOf, matchingLines, runningBalances } from './ledger'
+import { inboundLine, ledgerOf, matchingLines, withBalances } from './ledger'
 
 const line = (id: string, accountId: string, changes: Partial<Transaction> = {}): Transaction => ({
   id,
@@ -57,44 +57,53 @@ describe('matchingLines (spec: filters by account, currency, type, date range an
   })
 })
 
-describe('runningBalances (canvas TransactionsRunning: running balance after each line)', () => {
-  const account = { id: 'vendors', balances: [{ currency: 'GBP' as const, amount: 100_00 }], transactions: 4 }
-
-  it('ends on what the account holds now, each earlier line on what it held then', () => {
-    // Arrange: the latest first, with lines of another account and currency among them.
+describe('withBalances (canvas TransactionsRunning: running balance after each line)', () => {
+  it('ends on what each account holds now, each earlier line on what it held then', () => {
+    // Arrange: the latest first, with two accounts' lines, and one's in two currencies, among each other.
+    const accounts = [
+      {
+        id: 'vendors',
+        balances: [
+          { currency: 'GBP' as const, amount: 100_00 },
+          { currency: 'EUR' as const, amount: 5_00 },
+        ],
+      },
+      { id: 'clients', balances: [{ currency: 'GBP' as const, amount: 7_00 }] },
+    ]
     const ledger = [
       line('out', 'vendors', { amount: -30_00 }),
-      line('elsewhere', 'clients', { amount: 999_00 }),
-      line('euros', 'vendors', { amount: 999_00, currency: 'EUR' }),
+      line('elsewhere', 'clients', { amount: 2_00 }),
+      line('euros', 'vendors', { amount: 1_00, currency: 'EUR' }),
       line('in', 'vendors', { amount: 50_00 }),
       line('first', 'vendors', { amount: 10_00 }),
+      line('elsewhere first', 'clients', { amount: 5_00 }),
     ]
 
     // Act
-    const balances = runningBalances(ledger, account, 'GBP')
+    const lines = withBalances(ledger, accounts)
 
     // Assert
-    expect([...balances]).toEqual([
+    expect(lines.map(({ id, balanceAfter }) => [id, balanceAfter])).toEqual([
       ['out', 100_00],
+      ['elsewhere', 7_00],
+      ['euros', 5_00],
       ['in', 130_00],
       ['first', 80_00],
+      ['elsewhere first', 5_00],
     ])
   })
+})
 
-  it('has none in a currency the account doesn’t hold', () => {
+describe('withBalances, given accounts that don’t hold a line’s currency', () => {
+  it('fails, rather than make a balance up', () => {
+    // Arrange
+    const account = { id: 'vendors', balances: [{ currency: 'GBP' as const, amount: 100_00 }] }
+
     // Act
-    const balances = runningBalances([line('in', 'vendors')], { ...account, transactions: 1 }, 'USD')
+    const work = () => withBalances([line('dollars', 'vendors', { currency: 'USD' })], [account])
 
     // Assert
-    expect([...balances]).toEqual([])
-  })
-
-  it('has none while the account and the ledger are from different moments: they count different lines', () => {
-    // Act: the account already holds a payment whose line hasn't arrived.
-    const balances = runningBalances([line('in', 'vendors')], { ...account, transactions: 2 }, 'GBP')
-
-    // Assert
-    expect([...balances]).toEqual([])
+    expect(work).toThrow('vendors holds no USD, yet has line dollars')
   })
 })
 

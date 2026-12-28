@@ -82,10 +82,13 @@ export type Problem = z.infer<typeof Problem>
 export const queryNumber = (number: z.ZodCoercedNumber) =>
   z.preprocess((value) => (typeof value === 'string' && !/^\d+(\.\d+)?$/.test(value) ? undefined : value), number)
 
+/** The most a page can hold. */
+export const MAX_PAGE_SIZE = 100
+
 /** Which page of a long list to answer with. */
 export const PageQuery = z.strictObject({
   page: queryNumber(z.coerce.number().int().min(1)).default(1).describe('From 1; one past the end answers the last.'),
-  pageSize: queryNumber(z.coerce.number().int().min(1).max(100)).default(25),
+  pageSize: queryNumber(z.coerce.number().int().min(1).max(MAX_PAGE_SIZE)).default(25),
 })
 export type PageQuery = z.infer<typeof PageQuery>
 

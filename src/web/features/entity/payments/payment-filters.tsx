@@ -42,7 +42,7 @@ export function PaymentFilters({ search, accounts, currencies, onFilter }: Payme
       <FilterMenu
         name="Currency"
         value={search.currency}
-        choices={currencyChoices(currencies)}
+        choices={currencyChoices(currencies, search.currency)}
         onChoose={(currency) => onFilter({ currency: Currency.safeParse(currency).data })}
       />
       <FilterMenu

@@ -37,7 +37,9 @@ const failureOf = (sent: Promise<unknown>) =>
   )
 
 const accountsOf = (id: string) => apiClient.get(endpoints.entityAccounts, undefined, { id })
-const ledgerOf = (id: string) => apiClient.get(endpoints.entityTransactions, undefined, { id })
+/** Every line: no seeded ledger has more than a page holds at most. */
+const ledgerOf = async (id: string) =>
+  (await apiClient.get(endpoints.entityTransactions, undefined, { id, pageSize: 100 })).items
 
 async function balanceOf(entityId: string, accountId: string, currency: string) {
   const account = (await accountsOf(entityId)).find((candidate) => candidate.id === accountId)
