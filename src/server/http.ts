@@ -18,7 +18,7 @@ export function api(path: string) {
   return API_PREFIX + path
 }
 
-const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, DELETE: http.delete }
+const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.patch, DELETE: http.delete }
 
 /** The path after the API prefix, e.g. "/me". */
 export function apiPath(request: Request) {

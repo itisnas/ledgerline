@@ -1,7 +1,7 @@
 import { Navigate } from '@tanstack/react-router'
 import { Clock, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { sectionsComplete } from '@/domain/onboarding/applications'
+import { isDraft, sectionsComplete } from '@/domain/onboarding/applications'
 import { APPLICATION_SECTIONS, type Application } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { ButtonLink } from '@/web/components/button-link'
@@ -26,6 +26,7 @@ import {
   SUBMITTED_NEXT_STEPS,
   type Stage,
 } from '../overview-copy'
+import { EntityName } from './entity-name'
 import { OverviewAside } from './overview-aside'
 import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
@@ -77,7 +78,9 @@ function OverviewLayout({ application, view, banner, children }: OverviewLayoutP
   return (
     <>
       <PageHeader
-        title={application.entityName}
+        title={
+          isDraft(application) ? <EntityName key={application.id} application={application} /> : application.entityName
+        }
         badge={<StatusBadge status={application.status} />}
         subtitle={<HeaderFacts application={application} when={view.when} />}
         actions={view.explore && <ExploreBanking entityId={application.id} />}

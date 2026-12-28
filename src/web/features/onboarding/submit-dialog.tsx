@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useIsMutating, useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useId } from 'react'
 import { endpoints, type Application } from '@/contract'
@@ -13,6 +13,7 @@ import { Button } from '@/web/components/button'
 import { useStoreSavedApplication } from './api'
 import { useToggle } from '@/web/lib/use-toggle'
 import { toastOnFailure } from '@/web/api/query-client'
+import { mutationKeys } from '@/web/api/query-keys'
 
 /** Sending it to compliance the first time, or again once compliance's requests are answered. */
 type Sending = 'submit' | 'resubmit'
@@ -69,6 +70,8 @@ interface SubmitDialogProps {
 /** Asks before sending the application to compliance (canvas OnbS7Confirm). Submitted, it opens the overview. */
 function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogProps) {
   const submit = useSendApplication(application.id, action)
+  // Compliance reviews it under its name, so the client sees whether a new one saved before sending it.
+  const renaming = useIsMutating({ mutationKey: mutationKeys.rename(application.id) }) > 0
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -81,7 +84,7 @@ function SubmitDialog({ application, action, open, onOpenChange }: SubmitDialogP
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={() => submit.mutate()} loading={submit.isPending}>
+          <Button onClick={() => submit.mutate()} loading={submit.isPending || renaming}>
             {action.button}
           </Button>
         </div>

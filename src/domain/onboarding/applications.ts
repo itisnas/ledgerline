@@ -63,7 +63,7 @@ export const openRequests = (application: Application) =>
     application.sections.some(({ name, status }) => name === request.section && status === 'Action required'),
   )
 
-/** Not yet sent to compliance: the only status that submits. */
+/** Not yet sent to compliance: the only status that submits, or can be renamed. */
 export const isDraft = (application: Application) => application.status === 'Draft'
 
 /** Waiting on the client to answer compliance's requests. */

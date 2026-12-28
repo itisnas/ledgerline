@@ -62,6 +62,7 @@ export const queryKeys = {
 
 /** The changes a page watches, to know one is still being saved. A refetch never reaches these. */
 export const mutationKeys = {
+  rename: (applicationId: string) => ['rename', applicationId],
   peopleChanges: (applicationId: string) => ['people', applicationId],
   caseChecks: (id: string) => ['case-checks', id],
   requestDecision: (id: string) => ['request-decision', id],

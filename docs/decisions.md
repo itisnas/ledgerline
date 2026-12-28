@@ -1316,3 +1316,29 @@ where the stored data breaks the new schema.
   `/assets` or a request under `/api` that the mock didn't catch stays a 404, not the app's HTML. Files under `/assets` are
   named by their content, so browsers keep them for good.
 - The demo data lives in the browser per address, so the new one starts from the seed.
+
+## Fix: rename a Draft from its overview
+
+- **A Draft's name is edited in its heading** (user decision): click it, or press Enter on it, and it becomes a text field in
+  the same place. Enter or clicking away saves, Escape cancels, and a blank name keeps the old one. Before, a name taken
+  from Company details could never be corrected.
+- **Draft only.** Compliance reviews an application under its name, so it's fixed once sent, even if it's sent back
+  (`PATCH /applications/:id` answers 409).
+- **The name is a field of the application, so it's changed with `PATCH /applications/:id`** (user decision), the API's first
+  `PATCH`. It was first built as `PUT /applications/:id/name`, which would have meant an endpoint per field. `PUT` on the
+  whole application would send back people, documents and status, and could undo someone else's change; the entity only
+  copies its name from the application. The body is plain JSON holding the fields to change. `entityName` is required while
+  it's the only one, so an empty body is a 400.
+- **A field a client can't set is a 400, not ignored** (`z.strictObject`), so allowing one is always deliberate. The older
+  endpoints still drop unknown fields, and Demo controls' two `PUT`s still change only the fields sent.
+  The API design rules are in `.agent/rules/engineering.md`.
+- **Company details never overwrites a name the client typed** (user decision). This is the rule from slice 2.3, that an
+  entity with a name keeps it, so nothing records where a name came from. "New entity" still means unnamed: a client who
+  types exactly that gets Company details' name.
+- **The typed name becomes the live entity's name.** The legal name is a separate answer, and doesn't change.
+- **Submitting waits for a new name that's still saving**: the dialog's button is busy until it has saved or failed
+  (`mutationKeys.rename`). A failed one shows the old name again, so the client never sends a name they didn't see.
+- **It isn't a TanStack Form.** It's one uncontrolled field with nothing to validate: a blank name is a cancel, and the
+  field stops at the contract's 160 characters, Companies House's limit. It's a textarea, so a long name wraps in it
+  as it does in the heading and nothing moves.
+- **Page headings break a word too long for the line** (`PageHeader`), as a client can now type one.

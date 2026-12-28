@@ -127,7 +127,7 @@ export const apiClient = {
   get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal, params?: PathParams) {
     return request(endpoint, { signal, params })
   },
-  /** For POST, PUT and DELETE. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
+  /** For POST, PUT, PATCH and DELETE. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
   send<Result, Body>(
     endpoint: Endpoint<Result, Body>,
     body: Body,

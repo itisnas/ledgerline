@@ -57,6 +57,19 @@ or an attacker would notice**, and **nothing cheaper already catches it**.
 - Prefer the standard library and platform features to new dependencies.
 - **Done** = the full test suite and static checks pass, run once (no watch mode).
 
+## API design
+The contract is designed first, as if a backend team owned it and other clients used it: around resources, never around
+one screen or one field.
+- **Before adding an endpoint,** check whether an existing resource already covers the need. Propose the contract, with
+  the alternatives, and wait for the user's agreement before building it.
+- **The method says what happens:** `GET` reads. `POST` creates something, or runs an action with rules of its own
+  (`/submit`, `/approve`). `PUT` replaces a whole resource or section. `PATCH` changes some of a resource's fields.
+  `DELETE` removes. A field gets an endpoint of its own only when changing it is an action (`/assign`).
+- **A `PATCH` body lists the fields a client may set** (`z.strictObject`), so any other is a 400, never ignored. Each field
+  keeps its own rules: one that can't change now is a 409.
+- **Before agreeing a contract, answer:** who may call it, what a retry does, what happens when two people edit at once,
+  how a list grows, and whether it sends more personal data than its caller needs.
+
 ## Security
 - Never commit secrets; use environment variables and a gitignored local file.
 - Validate and encode at trust boundaries; use parameterised queries, never string-built ones.

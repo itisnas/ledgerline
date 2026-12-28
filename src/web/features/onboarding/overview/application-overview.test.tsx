@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { http } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -13,10 +14,13 @@ import { finishMuSections, submitMu } from '@/test/finish-mu'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { signal } from '@/test/signal'
+import { api } from '@/server/http'
+import { unavailable } from '@/server/responses'
 import { ApplicationOverview } from './application-overview'
 import { KAPPA, LAMBDA, MU, NU } from '@/server/seeds/entity-ids'
 
-startMockServer()
+const server = startMockServer()
 
 /** Today is the canvas's: Kappa's fourth working day in review. */
 beforeEach(async () => {
@@ -166,6 +170,37 @@ describe('Application overview, every section done', () => {
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
     expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Submitted')
+  })
+})
+
+describe('Application overview, a Draft whose new name is still saving', () => {
+  it('can’t be submitted until it has saved, so one that fails never goes to compliance', async () => {
+    // Arrange
+    await finishMuSections()
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+    const answer = signal()
+    server.use(
+      http.patch(api(endpoints.updateApplication.path), async () => {
+        await answer.promise
+
+        return unavailable('Unavailable')
+      }),
+    )
+    const { user } = await setup()
+    await user.click(screen.getByRole('button', { name: 'Mu Trading', description: 'Rename' }))
+    await user.keyboard('Mu Europe{Enter}')
+    await user.click(screen.getByRole('button', { name: 'Submit application' }))
+    const dialog = await screen.findByRole('alertdialog')
+    const submit = within(dialog).getByRole('button', { name: 'Submit application' })
+
+    // Act
+    await user.click(submit)
+    answer.resolve()
+
+    // Assert
+    expect(await screen.findByText('We couldn’t save the new name. Try again.')).toBeDefined()
+    await waitFor(() => expect(submit).toHaveProperty('disabled', false))
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Draft')
   })
 })
 

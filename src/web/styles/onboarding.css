@@ -1,5 +1,21 @@
 /* The application overview and its section pages. */
 @layer components {
+  /*
+   * A Draft's name in its page heading, which can be edited (canvas `.h-edit`). The button and the field it turns into
+   * share this box, so nothing moves between them; the margins keep the words where a plain heading has them.
+   */
+  .entity-name {
+    @apply relative -mx-1.5 -my-px block min-w-24 max-w-[calc(100%+0.75rem)] rounded-lg border border-transparent pr-8 pl-1.25 text-left tracking-title outline-primary-text hover:bg-neutral-bg focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .entity-name-field {
+    @apply field-sizing-content resize-none overflow-hidden wrap-anywhere border-control bg-surface hover:bg-surface;
+  }
+
+  .entity-name-pencil {
+    @apply absolute top-1/2 right-2 size-4 -translate-y-1/2 text-ink-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100;
+  }
+
   /* One row of the Documents checklist (canvas OnbS6Docs). */
   .document-row {
     @apply flex items-center gap-3.5 border-b border-line px-4 py-3.5 last:border-b-0;
