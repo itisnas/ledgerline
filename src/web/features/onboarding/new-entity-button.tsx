@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { Button } from '@/web/components/button'
-import { useStartApplication } from './use-start-application'
+import { useStartApplication } from './api'
 
 /** "+ New entity": starts a Draft and opens its overview. */
 export function NewEntityButton({ variant }: { variant: 'primary' | 'secondary' }) {

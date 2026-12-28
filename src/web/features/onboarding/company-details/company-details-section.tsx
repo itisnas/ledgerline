@@ -1,5 +1,5 @@
 import { Building2, CalendarDays, Flag as FlagIcon, Globe, Hash, MapPin, Phone, Search, Store, Tag } from 'lucide-react'
-import { endpoints, type Application, type CompanyDetailsAnswers, type Country } from '@/contract'
+import type { Application, CompanyDetailsAnswers, Country } from '@/contract'
 import {
   applicableCompanyDetails,
   changedCompanyDetails,
@@ -9,7 +9,7 @@ import {
   type CompanyField,
 } from '@/domain/onboarding/company-details'
 import { COUNTRIES } from '@/domain/onboarding/countries'
-import { apiClient } from '@/web/api/client'
+import { sendCompanyDetails } from '../api'
 import { fieldErrorOf } from '@/web/components/form-context'
 import { PhoneField } from '@/web/components/phone-field'
 import { ErrorSummary } from '../sections/error-summary'
@@ -31,7 +31,7 @@ const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> =
   applicable: applicableCompanyDetails,
   changed: changedCompanyDetails,
   problems: companyDetailsProblems,
-  send: (id, answers) => apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } }),
+  send: sendCompanyDetails,
 }
 
 /** How the error summary names each question. */

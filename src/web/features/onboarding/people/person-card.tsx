@@ -2,8 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useId, useRef, type ReactNode } from 'react'
 import { toast } from '@/web/lib/toast'
-import { apiClient } from '@/web/api/client'
-import { endpoints, type Application, type ApplicationPerson } from '@/contract'
+import type { Application, ApplicationPerson } from '@/contract'
 import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/onboarding/id-checks'
 import { personName } from '@/domain/onboarding/people'
 import {
@@ -25,7 +24,7 @@ import {
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
 import { PersonDrawer } from './person-drawer'
-import { usePeopleChange, useSendIdCheck } from '../use-people'
+import { useRemovePerson, useSendIdCheck } from '../api'
 import { useToggle } from '@/web/lib/use-toggle'
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
@@ -90,9 +89,7 @@ interface RemoveDialogProps {
 }
 
 function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps) {
-  const remove = usePeopleChange(application.id, () =>
-    apiClient.send(endpoints.removePerson, undefined, { params: { id: application.id, personId: person.id } }),
-  )
+  const remove = useRemovePerson(application.id, person)
   const name = personName(person)
   const confirm = () =>
     remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })

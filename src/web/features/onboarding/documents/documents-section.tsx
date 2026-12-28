@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react'
 import { useMemo } from 'react'
-import { apiClient } from '@/web/api/client'
-import { DocumentField, endpoints, type Application, type DocumentsAnswers, type EntityKind } from '@/contract'
+import { sendDocuments } from '../api'
+import { DocumentField, type Application, type DocumentsAnswers, type EntityKind } from '@/contract'
 import {
   applicableDocuments,
   changedDocuments,
@@ -52,7 +52,7 @@ function documentsRules(kind: EntityKind | undefined): SectionRules<DocumentsAns
     applicable: (answers) => applicableDocuments(answers, kind),
     changed: changedDocuments,
     problems: (answers) => documentProblems(answers, kind),
-    send: (id, answers) => apiClient.send(endpoints.saveDocuments, answers, { params: { id } }),
+    send: sendDocuments,
   }
 }
 

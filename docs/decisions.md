@@ -1342,3 +1342,18 @@ where the stored data breaks the new schema.
   field stops at the contract's 160 characters, Companies House's limit. It's a textarea, so a long name wraps in it
   as it does in the heading and nothing moves.
 - **Page headings break a word too long for the line** (`PageHeader`), as a client can now type one.
+
+## Writes follow one path
+
+- **Every write goes the same way** (user decision): a component calls a named hook from its feature's `api.ts`, the hook
+  sends it with `apiClient`, and the answer goes in the cache before what it affects is fetched again. Reads already
+  worked like this. Onboarding's writes were spread over ten components and three hook files, so following one meant
+  opening several.
+- **A section's autosave keeps its own hook** (`useSectionSave`), which decides when to save; `useSendSection` in `api.ts`
+  sends it. Each section's rules name its `send…` function from there.
+- **Lint guards the path** (user decision): outside the shared `src/web/api`, `apiClient` and `useMutation` can be imported
+  only in a feature's `api.ts`.
+  `auth`, `demo` and `entity/transfer/transfers.ts` don't follow it yet, and are listed as exceptions in
+  `.oxlintrc.json`: each leaves the list when it moves.
+- **The mutation hooks open the next page where that has to happen** (a started or submitted application), since the
+  component that asked can be gone before the answer is back.

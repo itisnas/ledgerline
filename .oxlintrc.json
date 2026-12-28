@@ -145,12 +145,22 @@
               {
                 "name": "@tanstack/react-form",
                 "message": "Forms go through @/web/components/form and form-context."
+              },
+              {
+                "name": "@tanstack/react-query",
+                "importNames": ["useMutation", "MutationObserver"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
               }
             ],
             "patterns": [
               {
                 "group": ["**/server/**", "msw", "msw/*"],
                 "message": "The web app reaches the backend only through the API client, never its code."
+              },
+              {
+                "group": ["**/api/client", "**/api/client.ts"],
+                "importNames": ["apiClient"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
               }
             ]
           }
@@ -159,6 +169,63 @@
     },
     {
       "files": ["src/web/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "sonner",
+                "message": "Show a toast with @/web/lib/toast."
+              },
+              {
+                "name": "@tanstack/react-form",
+                "message": "Forms go through @/web/components/form and form-context."
+              },
+              {
+                "name": "@tanstack/react-query",
+                "importNames": ["useMutation", "MutationObserver"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["**/server/**", "msw", "msw/*"],
+                "message": "The web app reaches the backend only through the API client, never its code."
+              },
+              {
+                "group": ["**/api/client", "**/api/client.ts"],
+                "importNames": ["apiClient"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
+              },
+              {
+                "group": [
+                  "@/web/features/*/**",
+                  "../../**",
+                  "../auth/**",
+                  "../compliance/**",
+                  "../dashboard/**",
+                  "../demo/**",
+                  "../design-system/**",
+                  "../entity/**",
+                  "../onboarding/**",
+                  "../settings/**",
+                  "../shell/**"
+                ],
+                "message": "Another feature is reached through its index (@/web/features/<name>), never its files or a relative path; a feature's own files import each other by relative path."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/web/features/*/api.ts",
+        "src/web/features/auth/**",
+        "src/web/features/demo/**",
+        "src/web/features/entity/transfer/transfers.ts"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -213,12 +280,22 @@
               {
                 "name": "@tanstack/react-form",
                 "message": "Forms go through @/web/components/form and form-context."
+              },
+              {
+                "name": "@tanstack/react-query",
+                "importNames": ["useMutation"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
               }
             ],
             "patterns": [
               {
                 "group": ["**/server/**", "msw", "msw/*"],
                 "message": "The web app reaches the backend only through the API client, never its code."
+              },
+              {
+                "group": ["**/api/client", "**/api/client.ts"],
+                "importNames": ["apiClient"],
+                "message": "Components call the feature's api.ts for reads and writes: only it uses apiClient and useMutation."
               },
               {
                 "group": ["@/web/features/**", "**/features/**"],

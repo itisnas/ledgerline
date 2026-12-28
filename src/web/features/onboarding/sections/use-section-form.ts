@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from '@/web/lib/toast'
 import type { Application, SectionName } from '@/contract'
 import type { FieldProblem } from '@/domain/field-problem'
+import type { SendSection } from '../api'
 import { nextIncompleteStep } from '../section-list'
 import { useSectionSave, type SectionSave } from './use-section-save'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
@@ -15,7 +16,7 @@ export type SectionRules<Answers, Field extends string> = {
   savedOf: (application: Application) => Answers
   applicable: (answers: Answers) => Answers
   changed: (on: Answers, saved: Answers) => string[]
-  send: (id: string, answers: Answers) => Promise<Application>
+  send: SendSection<Answers>
   /** What the answers still need before the section is complete. */
   problems: (answers: Answers) => FieldProblem<Field>[]
 }

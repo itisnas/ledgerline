@@ -1,6 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useStoreSavedApplication } from '../api'
+import { useSendSection, type SendSection } from '../api'
 import type { Application } from '@/contract'
 
 /** How long the answers sit still before they save on their own. */
@@ -14,7 +13,7 @@ type SectionAnswers<Answers> = {
   applicable: (answers: Answers) => Answers
   /** The questions on screen whose answers differ between two sets. */
   changed: (on: Answers, saved: Answers) => string[]
-  send: (id: string, answers: Answers) => Promise<Application>
+  send: SendSection<Answers>
 }
 
 export type SectionSave = {
@@ -28,22 +27,6 @@ export type SectionSave = {
   flush: () => Promise<Application>
 }
 
-function useSaveMutation<Answers>(
-  id: string,
-  send: (id: string, answers: Answers) => Promise<Application>,
-  onSaved: (application: Application) => void,
-) {
-  const storeSaved = useStoreSavedApplication()
-
-  return useMutation({
-    mutationFn: (answers: Answers) => send(id, answers),
-    onSuccess: (application) => {
-      onSaved(application)
-      storeSaved(application)
-    },
-  })
-}
-
 /** Saves a section's answers a moment after they change, and on demand. */
 export function useSectionSave<Answers>(
   application: Application,
@@ -53,7 +36,7 @@ export function useSectionSave<Answers>(
   const [saved, setSaved] = useState(application)
   const { applicable, changed, savedOf } = section
   const answers = useMemo(() => applicable(onScreen), [applicable, onScreen])
-  const mutation = useSaveMutation(application.id, section.send, setSaved)
+  const mutation = useSendSection(application.id, section.send, setSaved)
   const unsaved = changed(answers, savedOf(saved)).length
   const { mutateAsync, isPending } = mutation
   // A save that failed stays failed until the answers change, rather than retrying in a loop.
