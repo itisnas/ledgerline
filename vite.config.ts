@@ -18,8 +18,6 @@ function openApi(): Plugin {
 }
 
 export default defineConfig({
-  // GitHub Pages serves project sites under /<repo>/; CI sets BASE_PATH.
-  base: process.env.BASE_PATH ?? '/',
   plugins: [
     tanstackRouter({
       target: 'react',

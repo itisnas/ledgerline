@@ -538,7 +538,8 @@ Decided 21/12/26:
 - **Pull requests run every e2e spec**, as `main` does. `--only-changed` ran only the specs a change touched, and specs
   reach the app through a browser, not its imports, so an app change ran no journey or layout test. The whole suite
   takes about 2.5 minutes on CI.
-- **Pages permissions belong to the deploy job only**; the check job reads the repository and nothing else.
+- **Pages permissions belong to the deploy job only**; the check job reads the repository and nothing else. (Both are gone
+  since the move to Vercel: see Hosting on Vercel.)
 - **A pull request that changes `pnpm-lock.yaml` runs `pnpm audit`.** Not on every run, so a new advisory for an
   unchanged dependency can't turn `main` red on its own.
 - **Actions stay on their major-version tags**, not pinned to SHAs: they're all GitHub's own.
@@ -1269,3 +1270,17 @@ where the stored data breaks the new schema.
   themes at full size, and zoom changes the layout, not the colours.
 - **What the cuts were checked against:** 250 or so small breaks of the app's code, and both ownership checks removed. What
   the deleted tests caught and the rest missed was put back.
+
+## Hosting on Vercel
+
+- **Vercel hosts the site, in place of GitHub Pages.** It builds each pull request a preview and `main` the live site,
+  from the connected repository, so GitHub holds no deploy token and CI has no deploy job.
+- **`main` still goes live only once every CI job passes.** CI's last job, `passed`, is green only if all the others
+  are, and the Vercel project's settings require it as a Deployment Check. A new job is added to its `needs`.
+- **Vercel builds with CI's versions:** Node from `engines` in `package.json`, and pnpm from `packageManager`, which Vercel
+  follows only with `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's settings.
+- **The site is at the root of its address,** so the base path (`BASE_PATH`) is gone from the build, the client and the mock.
+- **`vercel.json` answers any page's address with the app,** so a deep link survives a refresh. A missing file under
+  `/assets` or a request under `/api` that the mock didn't catch stays a 404, not the app's HTML. Files under `/assets` are
+  named by their content, so browsers keep them for good.
+- The demo data lives in the browser per address, so the new one starts from the seed.

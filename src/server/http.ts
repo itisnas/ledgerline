@@ -11,11 +11,9 @@ import {
 import { rememberAnswer, rememberedAnswer } from './store/idempotency'
 import { problem } from './responses'
 
-const BASE = `${import.meta.env.BASE_URL}${API_PREFIX}`
-
-/** A mock route under the app's base path, as a same-origin API would be. */
+/** A mock route on the app's own origin. */
 export function api(path: string) {
-  return BASE + path
+  return API_PREFIX + path
 }
 
 const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, DELETE: http.delete }
@@ -134,5 +132,5 @@ export function routeWithBody<Result, Body>(
 
 /** The path after the API prefix, e.g. "/me". */
 export function apiPath(request: Request) {
-  return new URL(request.url).pathname.slice(BASE.length)
+  return new URL(request.url).pathname.slice(API_PREFIX.length)
 }

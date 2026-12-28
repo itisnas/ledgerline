@@ -12,12 +12,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# GitHub Pages serves the site under the repository's name, so it is built and unit-tested there; e2e runs at the root.
-env:
-  BASE_PATH: /${{ github.event.repository.name }}/
-
 # The jobs run side by side and each check in `static` runs whatever the one before it found, so a run shows every
-# failure. Only the deploy waits for them all.
+# failure. Vercel builds `main` itself and puts it live once `passed` is green.
 jobs:
   static:
     runs-on: ubuntu-latest
@@ -38,12 +34,6 @@ jobs:
         if: ${{ !cancelled() }}
       - run: pnpm build
       - run: pnpm check:size
-      # SPA fallback so deep links survive a refresh on GitHub Pages.
-      - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
 
   unit:
     runs-on: ubuntu-latest
@@ -75,8 +65,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
-        env:
-          BASE_PATH: /
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -84,17 +72,11 @@ jobs:
           path: test-results
           retention-days: 7
 
-  deploy:
+  # The one check Vercel waits for (its Deployment Checks name it), so a new job goes in `needs`, not in Vercel's settings.
+  # It always runs: a skipped job would count as passed.
+  passed:
     needs: [static, unit, e2e]
-    if: github.ref == 'refs/heads/main'
+    if: always()
     runs-on: ubuntu-latest
-    # Only the deploy publishes to Pages.
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}

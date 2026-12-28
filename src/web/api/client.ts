@@ -60,7 +60,7 @@ function queryFor(endpoint: AnyEndpoint, params: PathParams = {}) {
 }
 
 function urlFor(endpoint: AnyEndpoint, params?: PathParams) {
-  const path = `${import.meta.env.BASE_URL}${API_PREFIX}${fillPath(endpoint.path, params)}${queryFor(endpoint, params)}`
+  const path = `${API_PREFIX}${fillPath(endpoint.path, params)}${queryFor(endpoint, params)}`
 
   return new URL(path, location.origin).href
 }
