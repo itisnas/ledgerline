@@ -1,6 +1,6 @@
 import { Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { decimalsOf } from '@/domain/banking/balances'
+import { unitsOf } from '@/domain/banking/balances'
 import { otherTotals, payeeCount } from '@/domain/banking/payments'
 import { StatusBadge, Tag } from '@/web/components/badges'
 import { DataTable, type DataColumn, type SubRows } from '@/web/components/data-table'
@@ -160,7 +160,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
     // A batch's second line runs up to 40px into the column before it: a dash under IBAN or account or, in a narrow
     // card, the end of the payee's, which `minWidth` keeps clear.
     className: 'overflow-visible text-end',
-    sortBy: ({ amount, currency }) => amount / 10 ** decimalsOf(currency),
+    sortBy: unitsOf,
     descendingFirst: true,
     cell: (row) => <Amount row={row} />,
   },

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { Currency, IsoDate, TransactionType } from '@/contract'
+import { Currency, TransactionType } from '@/contract'
+import { FilterDay } from '../filter-day'
 
 /** The board's page: sixteen lines. */
 export const PAGE_SIZE = 16
@@ -16,8 +17,8 @@ export const LedgerSearch = z.object({
   currency: Currency.optional().catch(undefined),
   type: TransactionType.optional().catch(undefined),
   /** The first and last days, both included. */
-  from: IsoDate.optional().catch(undefined),
-  to: IsoDate.optional().catch(undefined),
+  from: FilterDay.optional().catch(undefined),
+  to: FilterDay.optional().catch(undefined),
   /** From 1. */
   page: z.number().int().min(1).optional().catch(undefined),
   /** The line whose side sheet is open, by its id. */

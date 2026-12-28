@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Currency, PaymentStatus } from '@/contract'
+import type { Currency, Payment, PaymentStatus } from '@/contract'
 import { bulkPayment, singlePayment } from '@/test/payments'
-import { inTab, otherTotals, payeeCount, paymentCounts } from './payments'
+import { inTab, matchingPayments, otherTotals, payeeCount, paymentCounts, type PaymentFilter } from './payments'
 
 const inStatus = (status: PaymentStatus) => singlePayment({ status })
 
@@ -80,5 +80,66 @@ describe('what a bulk batch comes to (canvas Payments: BATCH-2207)', () => {
 
     // Assert
     expect(payees).toBe(3)
+  })
+})
+
+describe('matchingPayments (spec: Payments, the filters)', () => {
+  const northwind = singlePayment({ id: 'PAY-1', createdAt: '2026-12-14T08:22:00Z' })
+  const yen = singlePayment({
+    id: 'PAY-2',
+    payee: 'Kyoto Paper KK',
+    reference: 'KP-77',
+    accountId: 'clients',
+    status: 'Failed',
+    amount: 9_000,
+    currency: 'JPY',
+    // Just after midnight in the UK, still the day before in UTC.
+    createdAt: '2026-06-30T23:30:00Z',
+  })
+  const batch = bulkPayment({
+    reference: 'DEC-SUPPLIERS',
+    accountId: 'payroll',
+    status: 'Draft',
+    amount: 100_00,
+    createdAt: '2026-12-01T12:00:00Z',
+    payments: [
+      {
+        payee: 'Viera Atelier SL',
+        payeeAccount: 'ES91 2100 0418 4502 0005 1332',
+        city: 'Valencia',
+        country: 'ES',
+        fromCurrency: 'EUR',
+        amount: 20_00,
+        currency: 'EUR',
+        reference: 'VA-0931',
+      },
+    ],
+  })
+  const all = [northwind, yen, batch]
+
+  it.each<[string, PaymentFilter, Payment[]]>([
+    ['nothing chosen', {}, all],
+    ['an ID, whatever the case', { q: 'pay-2' }, [yen]],
+    ['a payee, spaces around it ignored', { q: ' northwind ' }, [northwind]],
+    ['a reference', { q: 'KP-77' }, [yen]],
+    ['someone a batch pays', { q: 'viera' }, [batch]],
+    ['a reference inside a batch', { q: 'VA-0931' }, [batch]],
+    ['a status', { status: 'Failed' }, [yen]],
+    ['an account', { account: 'clients' }, [yen]],
+    ['a currency', { currency: 'JPY' }, [yen]],
+    ['a currency a batch pays in beside its main one', { currency: 'EUR' }, [batch]],
+    ['a first UK day, included', { from: '2026-12-14' }, [northwind]],
+    ['a last UK day, included', { to: '2026-07-01' }, [yen]],
+    ['a last UK day, the one before', { to: '2026-06-30' }, []],
+    ['a least amount, in whole units of any currency', { min: 9_000 }, [northwind, yen]],
+    ['a most amount, included', { max: 100 }, [batch]],
+    ['an amount in the currency chosen', { currency: 'EUR', min: 21 }, []],
+    ['everything at once', { q: 'northwind', status: 'Awaiting approval', currency: 'GBP', min: 1 }, [northwind]],
+  ])('keeps the payments with %s', (_, filter, kept) => {
+    // Act
+    const matching = matchingPayments(all, filter)
+
+    // Assert
+    expect(matching).toEqual(kept)
   })
 })

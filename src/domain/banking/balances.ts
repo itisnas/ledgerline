@@ -24,7 +24,11 @@ export function decimalsOf(currency: Currency) {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2
 }
 
-const inPounds = ({ currency, amount }: Balance) => amount / 10 ** decimalsOf(currency) / MID_RATES[currency]
+/** An amount in whole units of its currency, e.g. 12.5 for 1250 pence. */
+export const unitsOf = ({ currency, amount }: Pick<Balance, 'currency' | 'amount'>) =>
+  amount / 10 ** decimalsOf(currency)
+
+const inPounds = (balance: Balance) => unitsOf(balance) / MID_RATES[balance.currency]
 
 /** What the balances are worth together in one currency at mid rates, in its minor units, rounded once at the end. */
 export function balanceEstimate(balances: Balance[], into: Currency) {

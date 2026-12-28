@@ -1181,7 +1181,7 @@ Decided 26/12/26:
 - **25 rows a page,** as the spec and plan have it. The board's "Showing 1–15 of 26" counts the rows it had room to draw.
 - **Newest created first,** as on the board. ID, amount, status and created sort, as the spec has it, over every page.
   Amounts sort by their number, whatever the currency.
-- **The tab and page are in the address,** as in Transactions; the filters join them in 5.2. A new tab starts from its
+- **The tab and page are in the address,** as in Transactions, and so are the filters (5.2). A new tab starts from its
   first page.
 - **From → To is the account, then the currencies** ("Vendors", "GBP → GBP"), as on the board, where the spec had the payee's
   bank country. The country is under Address.
@@ -1195,12 +1195,31 @@ Decided 26/12/26:
   its place in the uploaded file.
 - **After "Show all" the focus goes to the batch's own button,** as the one pressed is gone. It closes what was opened.
 - **A preview has no tabs or Filters:** they sort real payments, and its samples are three. Its other actions show disabled, with the reason.
-- **Not drawn yet:** the board's checkboxes and selection bar come with 6.4. Export CSV and Filters are in place but disabled,
-  saying they are coming soon, until 5.2.
+- **Not drawn yet:** the board's checkboxes and selection bar come with 6.4. Export CSV is in place but disabled, saying it
+  is coming soon, until the next part of 5.2.
 - **A failed load is as tall as its message,** not its rows: 25 rows' height would put Retry off the screen. The payments
   and the account names load together, so if either fails the table says so, rather than leave From blank.
 - **Only an IBAN is shortened:** a sort code and account number, or a short foreign account number, fits whole.
 - **An IBAN is shortened to whole groups,** so a 24-character one ends "…1332", not "…05 1332".
+
+## Payment filters (slice 5.2)
+
+- **The Filters button opens one row,** as on the board: search, status, currency, account, created and amount, then Clear
+  all. It starts open on a link that has filters, and closed otherwise.
+- **The button counts the search too.** The board shows 2 beside a search and two filters. The search hides with the row,
+  so left out of the count it would narrow the table with nothing to say so.
+- **A filter in use is tinted and stays a menu, with no ×,** as in Transactions, whose controls these are.
+- **Filters stay on from tab to tab,** and the tabs' counts stay whole: they are the summary's. The footer counts what the
+  filters leave.
+- **Status shows only on All.** Every other tab is a status already, so opening one drops the filter.
+- **A batch is found by whoever it pays,** their references and any currency it pays in, as its row doesn't list them.
+- **Amounts compare as whole units,** whatever the currency, as the column sorts: from 1,000 keeps 1,000 GBP and 1,000 JPY.
+  A batch matches by its total in any one currency, or in the currency chosen.
+- **The dates are the days payments were created,** as on the board, not the days scheduled ones go.
+- **A year before 2000 filters nothing,** here and in Transactions: a date field reads "26" as the year 26, which showed as
+  2026 and matched nothing. An amount that isn't one filters nothing either, and its field says so.
+- **The currencies offered are those the entity pays in,** not those it holds: Vendors pays AUD from GBP.
+- **A filtered link waits for the payments,** as in Transactions, so nothing shifts.
 
 ## Database versions
 
