@@ -1273,7 +1273,7 @@ where the stored data breaks the new schema.
 
 ## Hosting on Vercel
 
-- **Vercel hosts the site, in place of GitHub Pages.** It builds each pull request a preview and `main` the live site,
+- **Vercel hosts the site at `ledgerline.itsnas.me`, in place of GitHub Pages.** It builds each pull request a preview and `main` the live site,
   from the connected repository, so GitHub holds no deploy token and CI has no deploy job.
 - **`main` still goes live only once every CI job passes.** CI's last job, `passed`, is green only if all the others
   are, and the Vercel project's settings require it as a Deployment Check. A new job is added to its `needs`.

@@ -4,7 +4,7 @@ import { ACME } from '../src/server/seeds/entity-ids.ts'
 // How fast the main pages load for someone on a mid-range laptop and an ordinary connection (spec: Performance and test
 // audit). Compare runs of the same address on the same machine only: `pnpm measure:load [address]`.
 // Ends in a slash, or the pages' addresses would replace its last part.
-const SITE = (process.argv[2] ?? 'https://itisnas-ledgerline.vercel.app').replace(/\/*$/, '/')
+const SITE = (process.argv[2] ?? 'https://ledgerline.itsnas.me').replace(/\/*$/, '/')
 const RUNS = 5
 const SLOWER_CPU = 4
 const CONNECTION = {
