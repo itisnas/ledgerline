@@ -109,6 +109,7 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   rejectApplication: 'compliance',
   addNote: 'compliance',
   complianceAudit: 'compliance',
+  complianceAuditPeople: 'compliance',
   complianceRequests: 'compliance',
   approveRequest: 'compliance',
   rejectRequest: 'compliance',

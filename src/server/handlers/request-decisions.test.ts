@@ -221,8 +221,8 @@ describe('any decision on a request', () => {
     await decide()
 
     // Assert
-    const [entry] = await apiClient.get(endpoints.complianceAudit)
-    expect(entry).toMatchObject({ action, entityName, detail, by: 'Nadia Karim' })
+    const { items } = await apiClient.get(endpoints.complianceAudit)
+    expect(items[0]).toMatchObject({ action, entityName, detail, by: 'Nadia Karim' })
   })
 
   it.each([

@@ -154,14 +154,6 @@ describe('DataTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeTruthy()
   })
 
-  it('shows only the page asked for, of the rows in sort order', () => {
-    // Act
-    const { payees } = setup({ initialSort: BY_AMOUNT, page: { index: 1, size: 2 } })
-
-    // Assert
-    expect(payees()).toEqual(['Cobalt Co'])
-  })
-
   it('leaves rows its server sorts as they came, and asks for the order pressed', async () => {
     // Arrange
     const onSort = vi.fn()

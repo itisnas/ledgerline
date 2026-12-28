@@ -1,15 +1,27 @@
-import { useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { hashKey, keepPreviousData, useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
+import { useState } from 'react'
+import type { PageOfAudit } from '@/contract'
 import { Button } from '@/web/components/button'
+import type { DataTableSort } from '@/web/components/data-table'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
 import { downloadCsv } from '@/web/lib/csv'
-import { pageShown, pagesOf } from '@/domain/paging'
-import { auditQuery } from '../api'
+import { pagesOf } from '@/domain/paging'
+import { rangeOf } from '@/web/lib/paging'
+import { auditPeopleQuery, auditQuery, useExportAudit } from '../api'
 import { auditCsv } from './audit-csv'
 import { AuditFilters } from './audit-filters'
-import { AUDIT_SUBTITLE, PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
+import { askedFor, AUDIT_SUBTITLE, NEWEST_FIRST, PAGE_SIZE, type AuditSearch } from './audit-search'
 import { AuditSkeleton, AuditTable } from './audit-table'
+
+/** "1–10 of 34 entries"; nothing until the log is here. */
+function shownEntries(log: PageOfAudit | undefined) {
+  if (!log) return ''
+  if (!log.total) return 'No entries'
+
+  return `${rangeOf(log.page, log.total, log.pageSize)} entries`
+}
 
 interface PagerProps {
   page: number
@@ -38,10 +50,18 @@ interface AuditPageProps {
 /** Every action in the console, newest first, append-only (canvas CmpAudit). */
 export function AuditPage({ search, onSearch }: AuditPageProps) {
   const { reset } = useQueryErrorResetBoundary()
-  const { data: entries } = useQuery(auditQuery())
-  const shown = entries && shownOf(entries, search)
-  const total = shown?.length ?? 0
-  const page = pageShown(search.page, total, PAGE_SIZE)
+  const [sort, setSort] = useState<DataTableSort | undefined>(NEWEST_FIRST)
+  const asked = askedFor(search, sort)
+  // Watched, not suspended on: the filters and page buttons stand while the log loads.
+  const { data: log, isPlaceholderData } = useQuery({ ...auditQuery(asked), placeholderData: keepPreviousData })
+  const { data: people = [] } = useQuery(auditPeopleQuery())
+  const { mutate: exportEntries, isPending } = useExportAudit((entries) =>
+    downloadCsv('ledgerline-audit-log.csv', auditCsv(entries)),
+  )
+
+  const total = log?.total ?? 0
+  // Not known when a page can't be loaded: the way back stays open.
+  const pages = log ? pagesOf(total, PAGE_SIZE) : (asked.page ?? 1)
 
   // A new filter starts from the first page of what it leaves.
   const filter = (change: AuditSearch) => onSearch({ ...search, ...change, page: undefined })
@@ -54,19 +74,44 @@ export function AuditPage({ search, onSearch }: AuditPageProps) {
         actions={
           <Button
             variant="secondary"
-            disabled={!shown?.length}
-            onClick={() => shown && downloadCsv('ledgerline-audit-log.csv', auditCsv(shown))}
+            disabled={!total}
+            loading={isPending}
+            // It keeps focus while it works, for whoever pressed it by keyboard.
+            focusableWhenDisabled={isPending}
+            onClick={() => exportEntries(asked)}
           >
-            <Download aria-hidden="true" className="size-3.5" />
-            Export CSV
+            {isPending ? (
+              'Exporting…'
+            ) : (
+              <>
+                <Download aria-hidden="true" className="size-3.5" />
+                Export CSV
+              </>
+            )}
           </Button>
         }
       />
-      <AuditFilters search={search} entries={entries ?? []} page={page} total={shown?.length} onFilter={filter} />
-      <Panel skeleton={<AuditSkeleton />} what="the audit log" onRetry={reset} label="Audit log">
-        <AuditTable search={search} />
+      <AuditFilters
+        search={search}
+        people={people}
+        shown={isPlaceholderData ? 'Loading entries…' : shownEntries(log)}
+        onFilter={filter}
+      />
+      <Panel
+        skeleton={<AuditSkeleton sort={sort} />}
+        what="the audit log"
+        asked={hashKey([asked])}
+        onRetry={reset}
+        label="Audit log"
+      >
+        <AuditTable asked={asked} sort={sort} onSort={setSort} />
       </Panel>
-      <Pager page={page} pages={pagesOf(total, PAGE_SIZE)} onPage={(next) => onSearch({ ...search, page: next })} />
+      {/* The buttons turn at once, so a second press goes on from the first. */}
+      <Pager
+        page={Math.min(asked.page ?? 1, pages)}
+        pages={pages}
+        onPage={(next) => onSearch({ ...search, page: next })}
+      />
     </>
   )
 }

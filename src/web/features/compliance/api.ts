@@ -1,5 +1,6 @@
 import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/web/api/client'
+import { everyItem } from '@/web/api/every-item'
 import { toastOnFailure } from '@/web/api/query-client'
 import { mutationKeys, queryKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
@@ -7,6 +8,8 @@ import {
   endpoints,
   type AddNoteRequest,
   type ApproveRequest,
+  type AuditAsked,
+  type AuditEntry,
   type CaseFile,
   type FieldCheck,
   type OverrideRiskRequest,
@@ -49,13 +52,32 @@ export function useRequestsInReview() {
   return useQueryClient().getQueryData(requestsQuery().queryKey)?.filter(inReview).length
 }
 
-/** Every action in the console, newest first (canvas CmpAudit). */
-export function auditQuery() {
+/** A page of the audit log, filtered and sorted by the server (canvas CmpAudit). */
+export function auditQuery(asked: AuditAsked) {
   return queryOptions({
-    queryKey: queryKeys.compliance.audit,
-    queryFn: () => apiClient.get(endpoints.complianceAudit),
+    queryKey: queryKeys.compliance.audit(asked),
+    queryFn: () => apiClient.get(endpoints.complianceAudit, undefined, { ...asked }),
     // Every action anywhere adds to it, a client's included, so it's fetched afresh each time it opens.
     staleTime: 0,
+  })
+}
+
+/** Everyone in the audit log, for its Who filter. */
+export function auditPeopleQuery() {
+  return queryOptions({
+    queryKey: queryKeys.compliance.auditPeople,
+    queryFn: () => apiClient.get(endpoints.complianceAuditPeople),
+    staleTime: 0,
+  })
+}
+
+/** Fetches every entry the filters leave, not only a page, then saves them. */
+export function useExportAudit(save: (entries: AuditEntry[]) => void) {
+  return useMutation({
+    mutationFn: (asked: AuditAsked) =>
+      everyItem((page) => apiClient.get(endpoints.complianceAudit, undefined, { ...asked, ...page })),
+    meta: toastOnFailure('We couldn’t export the audit log. Try again.'),
+    onSuccess: save,
   })
 }
 

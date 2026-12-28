@@ -13,8 +13,8 @@ type PagedTable = {
   controls: string[]
   next: string
   search: RegExp
-  /** What its footer says while the next page loads; the console has the whole log already. */
-  loading?: string
+  /** What the page says while the next one loads. */
+  loading: string
   /** Its search shows once Filters is pressed. */
   filtersClosed?: boolean
   inConsole?: boolean
@@ -47,6 +47,7 @@ const TABLES: PagedTable[] = [
     controls: ['Action: all', 'Who: anyone', 'Last 30 days', 'Export CSV'],
     next: 'Next',
     search: /^Search/,
+    loading: 'Loading entries…',
     inConsole: true,
   },
 ]
@@ -77,26 +78,24 @@ for (const { path, name, column, controls, next, search, loading, filtersClosed,
       expect(await boxes()).toEqual(loaded)
     })
 
-    if (loading) {
-      test('keeps its headings and size while the next page loads, and when it fails', async ({ page }) => {
-        // Arrange: every request fails, tried again for some seconds before the panel says so.
-        await demoSetting(page, 'Down')
-        const panel = panelOf(page, name)
-        const heading = page.getByRole('columnheader', { name: column })
-        const full = await boxOf(panel)
-        const stays = await boxOf(heading)
+    test('keeps its headings and size while the next page loads, and when it fails', async ({ page }) => {
+      // Arrange: every request fails, tried again for some seconds before the panel says so.
+      await demoSetting(page, 'Down')
+      const panel = panelOf(page, name)
+      const heading = page.getByRole('columnheader', { name: column })
+      const full = await boxOf(panel)
+      const stays = await boxOf(heading)
 
-        // Act
-        await page.getByRole('button', { name: next, exact: true }).click()
+      // Act
+      await page.getByRole('button', { name: next, exact: true }).click()
 
-        // Assert
-        await expect(page.getByText(loading)).toBeVisible()
-        expect(await boxOf(heading)).toEqual(stays)
-        expect(await boxOf(panel)).toEqual(full)
-        await expect(panel.getByRole('alert')).toBeVisible({ timeout: 15_000 })
-        expect(await boxOf(panel)).toEqual(full)
-      })
-    }
+      // Assert
+      await expect(page.getByText(loading)).toBeVisible()
+      expect(await boxOf(heading)).toEqual(stays)
+      expect(await boxOf(panel)).toEqual(full)
+      await expect(panel.getByRole('alert')).toBeVisible({ timeout: 15_000 })
+      expect(await boxOf(panel)).toEqual(full)
+    })
 
     test('keeps its size on a page of fewer rows', async ({ page }) => {
       // Arrange

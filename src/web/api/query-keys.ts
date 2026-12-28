@@ -1,4 +1,4 @@
-import type { PaymentsAsked, TransactionsAsked } from '@/contract'
+import type { AuditAsked, PaymentsAsked, TransactionsAsked } from '@/contract'
 
 // What several keys start with.
 const demo = ['__demo']
@@ -61,7 +61,8 @@ export const queryKeys = {
     queue: [...compliance, 'queue'],
     requests: [...compliance, 'requests'],
     reviewers: [...compliance, 'reviewers'],
-    audit: [...compliance, 'audit'],
+    audit: (asked: AuditAsked) => [...compliance, 'audit', asked],
+    auditPeople: [...compliance, 'audit', 'people'],
     case: (id: string) => [...compliance, 'case', id],
   },
 }

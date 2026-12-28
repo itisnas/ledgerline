@@ -3,7 +3,7 @@ import { SubAccountRequest, VirtualIbanRequest } from './accounts.ts'
 import { Application, ApplicationStatus, EntityKind } from './applications.ts'
 import { Country, RegisteredCompany } from './onboarding.ts'
 import { StaffTitle } from './session.ts'
-import { IsoDateTime, SectionName } from './shared.ts'
+import { IsoDate, IsoDateTime, PageQuery, pageSchema, SectionName } from './shared.ts'
 
 export const RiskRating = z
   .enum(['Low', 'Medium', 'High'])
@@ -233,6 +233,31 @@ export const AuditEntry = z
   })
   .describe('One action on a case. The log is append-only: an entry is never changed or removed.')
 export type AuditEntry = z.infer<typeof AuditEntry>
+
+export const AuditSort = z.enum(['-at', 'at'])
+export type AuditSort = z.infer<typeof AuditSort>
+
+/** Which entries of the log to answer with; whatever is left out keeps every one. */
+export const AuditQuery = PageQuery.extend({
+  sort: AuditSort.default('-at').describe('A minus sorts from the latest.'),
+  q: z.string().optional().describe('Found in the application’s name or the detail.'),
+  action: AuditAction.optional(),
+  by: z.string().optional().describe('Exactly who did it, as `AuditPerson.name`.'),
+  from: IsoDate.optional().describe('The first UK day, included.'),
+  to: IsoDate.optional().describe('The last UK day, included.'),
+})
+export type AuditQuery = z.infer<typeof AuditQuery>
+
+/** What a caller asks for; the rest takes its default. */
+export type AuditAsked = Partial<AuditQuery>
+
+export const PageOfAudit = pageSchema(AuditEntry)
+export type PageOfAudit = z.infer<typeof PageOfAudit>
+
+export const AuditPerson = z
+  .object({ name: z.string().describe('As `AuditEntry.by`.') })
+  .describe('Someone who did something in the log: a member of the compliance team, or a client.')
+export type AuditPerson = z.infer<typeof AuditPerson>
 
 export const AddNoteRequest = z.object({ text: z.string().trim().min(1, 'Write a note.') })
 export type AddNoteRequest = z.infer<typeof AddNoteRequest>

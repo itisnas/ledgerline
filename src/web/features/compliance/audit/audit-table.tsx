@@ -1,16 +1,16 @@
 import { hashKey, useSuspenseQuery } from '@tanstack/react-query'
-import { AuditAction, type AuditEntry } from '@/contract'
+import { AuditAction, type AuditAsked, type AuditEntry } from '@/contract'
 import { meQuery } from '@/web/api/session'
+import { useAnswered } from '@/web/api/use-answered'
 import { ToneBadge } from '@/web/components/badges'
 import { DataTable, type DataColumn, type DataTableSort } from '@/web/components/data-table'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { PagedTableSkeleton } from '@/web/components/skeletons'
 import { formatLogTime } from '@/web/lib/format'
-import { pageShown } from '@/domain/paging'
 import type { Tone } from '@/web/lib/status'
 import { auditQuery } from '../api'
 import { ReviewerAvatar } from '../reviewer-avatar'
-import { FRAME, PAGE_SIZE, shownOf, type AuditSearch } from './audit-search'
+import { FRAME } from './audit-search'
 
 const ACTION_TONE: Record<AuditAction, Tone> = {
   Submitted: 'info',
@@ -26,8 +26,6 @@ const ACTION_TONE: Record<AuditAction, Tone> = {
   Rejected: 'danger',
 }
 
-const NEWEST_FIRST: DataTableSort = { column: 'when', descending: true }
-
 /** Without Application, the fixed columns and a 200px detail need this; narrower, the table scrolls sideways. */
 const MIN_WIDTH = 688
 
@@ -37,7 +35,7 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
       id: 'when',
       header: 'When',
       width: 140,
-      sortBy: (entry) => entry.at,
+      sortable: true,
       descendingFirst: true,
       cell: (entry) => <span className="tabular-nums">{formatLogTime(entry.at)}</span>,
     },
@@ -75,14 +73,14 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
 }
 
 /** The log while it loads: its own headings over a full page of placeholders. */
-export function AuditSkeleton() {
+export function AuditSkeleton({ sort }: { sort?: DataTableSort }) {
   return (
     <PagedTableSkeleton>
       <DataTable
         label="Audit log"
         rows={[]}
         columns={columnsFor('')}
-        initialSort={NEWEST_FIRST}
+        serverSort={{ sort, onSort: () => {} }}
         minWidth={MIN_WIDTH}
         frame={FRAME}
         loading
@@ -91,23 +89,31 @@ export function AuditSkeleton() {
   )
 }
 
-export function AuditTable({ search }: { search: AuditSearch }) {
-  const { data: entries } = useSuspenseQuery(auditQuery())
-  const { data: me } = useSuspenseQuery(meQuery())
-  const shown = shownOf(entries, search)
+interface AuditTableProps {
+  /** The filters, the page and the order. */
+  asked: AuditAsked
+  sort?: DataTableSort
+  onSort: (sort?: DataTableSort) => void
+}
 
-  if (!shown.length) return <PanelEmpty title="No entries match." frame={FRAME} />
+/** What the API answers. While it works on a new question the rows are placeholders under the same headings. */
+export function AuditTable({ asked, sort, onSort }: AuditTableProps) {
+  const { answered, loading } = useAnswered(asked, auditQuery(asked).queryKey)
+  const { data } = useSuspenseQuery(auditQuery(answered))
+  const { data: me } = useSuspenseQuery(meQuery())
+
+  if (!data.total && !loading) return <PanelEmpty title="No entries match." frame={FRAME} />
 
   return (
     <DataTable
       label="Audit log"
-      rows={shown}
+      rows={data.items}
       columns={columnsFor(me.name)}
-      initialSort={NEWEST_FIRST}
+      serverSort={{ sort, onSort }}
       minWidth={MIN_WIDTH}
       frame={FRAME}
-      asked={hashKey([search])}
-      page={{ index: pageShown(search.page, shown.length, PAGE_SIZE) - 1, size: PAGE_SIZE }}
+      loading={loading}
+      asked={hashKey([asked])}
     />
   )
 }

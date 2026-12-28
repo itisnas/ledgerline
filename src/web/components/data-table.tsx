@@ -50,9 +50,6 @@ interface ServerSort {
   onSort: (sort?: DataTableSort) => void
 }
 
-/** Which page of the sorted rows to show, counted from 0, and how many rows a page holds. */
-type DataTablePage = { index: number; size: number }
-
 /** What tells a row from the others, whatever their order. */
 type Identified = { id: string }
 
@@ -301,8 +298,6 @@ interface DataTableProps<Row> {
   serverSort?: ServerSort
   /** Below this the table scrolls sideways, so no cell is clipped. */
   minWidth: number
-  /** Left out, every row shows. */
-  page?: DataTablePage
   /** Given, the table keeps this size, with empty rows after the last. Left out, it is as tall as its rows. */
   frame?: TableFrame
   /** Its rows are on their way: a full frame of placeholders is in their place. */
@@ -322,7 +317,6 @@ export function DataTable<Row extends Identified>({
   initialSort,
   serverSort,
   minWidth,
-  page,
   frame,
   loading = false,
   asked,
@@ -358,8 +352,7 @@ export function DataTable<Row extends Identified>({
     if (area.current) area.current.scrollTop = 0
   }, [asked, order])
 
-  const sorted = loading ? [] : table.getRowModel().rows
-  const shown = page ? sorted.slice(page.index * page.size, (page.index + 1) * page.size) : sorted
+  const shown = loading ? [] : table.getRowModel().rows
 
   return (
     // The container its columns' queries read: the card's width, whatever the window and the shell around it.
