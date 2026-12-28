@@ -5,8 +5,8 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 /** A POST carries an Idempotency-Key, so sending it again never writes twice; the client, mock and OpenAPI read this. */
 export const needsIdempotencyKey = (method: Method) => method === 'POST'
 
-/** Every endpoint path is under this, relative to the site's base URL. */
-export const API_PREFIX = 'api/v1'
+/** Every endpoint path is under this. */
+export const API_PREFIX = '/api/v1'
 
 /**
  * A path's `:name` parts, e.g. `:id` in "/applications/:id". The client, the mock and the OpenAPI document all read

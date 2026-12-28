@@ -82,7 +82,7 @@ The review covers, and you also check:
 - comments that restate the code
 
 ## Branching & delivery
-Trunk-based development: `main` is always releasable and CI deploys it to GitHub Pages. Each slice
+Trunk-based development: `main` is always releasable and Vercel puts it live once CI passes. Each slice
 is built on its own short-lived branch and lands on `main` as one squashed commit. Never commit,
 push or merge until the user says so for that change.
 - **One branch per slice**, cut from an up-to-date `main` when the slice starts, named
