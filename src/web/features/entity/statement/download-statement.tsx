@@ -1,7 +1,8 @@
-import { useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { useQueryClient, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
+import { queryKeys } from '@/web/api/query-keys'
 import { Button } from '@/web/components/button'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
 import { IconTip } from '@/web/components/icon-tip'
@@ -13,7 +14,7 @@ import { FieldSkeleton } from '../transfer/transfer-skeleton'
 import { StatementForm } from './statement-form'
 import { StatementPaper, type StatementPaperProps } from './statement-paper'
 
-/** The form while its ledger loads; only an account with several currencies has a line to choose them on. */
+/** The form while its statement loads; only an account with several currencies has a line to choose them on. */
 function StatementSkeleton({ currencies }: { currencies: number }) {
   return (
     <div aria-hidden="true" className="flex flex-col gap-3.5">
@@ -58,11 +59,21 @@ export function DownloadStatement({ entityId, accountId }: AccountProps) {
   const [open, dialog] = useToggle()
   const { account } = useAccount({ entityId, accountId })
   const { reset } = useQueryErrorResetBoundary()
+  const queryClient = useQueryClient()
   const { paper, print } = usePrintedStatement()
 
   const closeAndPrint = (statement: StatementPaperProps, name: string) => {
     dialog.off()
     print(statement, name)
+  }
+
+  /** The form opens afresh, so what failed may not be asked for at once: its error goes, or it would show again later. */
+  const retry = () => {
+    reset()
+    queryClient.removeQueries({
+      queryKey: queryKeys.entity(entityId).statements,
+      predicate: (query) => query.state.status === 'error',
+    })
   }
 
   return (
@@ -80,8 +91,8 @@ export function DownloadStatement({ entityId, accountId }: AccountProps) {
           className="overflow-visible rounded-none border-0 bg-transparent shadow-none"
           label="Statement"
           skeleton={<StatementSkeleton currencies={account.balances.length} />}
-          what="the transactions"
-          onRetry={reset}
+          what="the statement"
+          onRetry={retry}
         >
           <StatementForm entityId={entityId} accountId={accountId} onPrint={closeAndPrint} onSaved={dialog.off} />
         </Panel>

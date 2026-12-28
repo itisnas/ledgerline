@@ -43,10 +43,10 @@ export const matchingLines = (transactions: Transaction[], filter: LedgerFilter)
   transactions.filter((line) => matches(line, filter))
 
 /** What an account's balances are worked back from: what it holds now, and how many lines that counts. */
-export type LedgerAccount = Pick<AccountListing, 'id' | 'balances' | 'transactions'>
+type LedgerAccount = Pick<AccountListing, 'id' | 'balances' | 'transactions'>
 
 /** Whether the account and the ledger are from the same moment: they count the same lines. */
-export const inStep = (transactions: Transaction[], { id, transactions: count }: LedgerAccount) =>
+const inStep = (transactions: Transaction[], { id, transactions: count }: LedgerAccount) =>
   ledgerOf(transactions, id).length === count
 
 /**

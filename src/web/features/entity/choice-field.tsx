@@ -10,17 +10,19 @@ interface ChoiceFieldProps {
   label: string
   items: { value: string; label: ReactNode }[]
   help?: string
+  /** What it shows in place of the answer, where the form works the choice out until one is made. */
+  shown?: string
 }
 
 /** One choice from a list, which may start with none made; its help is read out when a choice changes it. */
-export function ChoiceField({ label, items, help }: ChoiceFieldProps) {
+export function ChoiceField({ label, items, help, shown }: ChoiceFieldProps) {
   const { name, value, onChange, error } = useBoundField<string | undefined>()
   const id = useId()
 
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select items={items} value={value ?? null} onValueChange={(choice) => choice && onChange(choice)}>
+      <Select items={items} value={shown ?? value ?? null} onValueChange={(choice) => choice && onChange(choice)}>
         <SelectTrigger
           id={id}
           name={name}

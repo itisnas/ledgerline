@@ -14,6 +14,7 @@ import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
 import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
+import { statementOf, statementsOf } from '@/domain/banking/statements'
 import { transferRelatives } from '@/domain/banking/transfers'
 import { pageOf } from '@/domain/paging'
 import { isApplication, isInPreview, progressOf } from '@/domain/onboarding/applications'
@@ -108,6 +109,16 @@ function withEntity<Result>(id: string, then: (entity: StoredEntity, user: Me) =
   })
 }
 
+/** As `withEntity`, on one of its accounts: 404 for one it doesn't hold. */
+function withAccount<Result>(id: string, accountId: string, then: (account: Account) => Result) {
+  return withEntity(id, () => {
+    const account = accountsOf(id).find((candidate) => candidate.id === accountId)
+    if (!account) return problem(404, 'No such account')
+
+    return then(account)
+  })
+}
+
 export const entityHandlers = [
   route(endpoints.entities, async () => {
     await latency()
@@ -192,6 +203,22 @@ export const entityHandlers = [
     await latency('transactions')
 
     return withEntity(id, () => transactionsOf(id))
+  }),
+
+  route(endpoints.accountStatements, async ({ id, accountId }) => {
+    await latency('critical')
+
+    return withAccount(id, accountId, () => statementsOf(transactionsOf(id), accountId, new Date()))
+  }),
+
+  route(endpoints.accountStatement, async ({ id, accountId, month }) => {
+    await latency('transactions')
+
+    return withAccount(
+      id,
+      accountId,
+      (account) => statementOf(transactionsOf(id), account, month, new Date()) ?? problem(404, 'No such statement'),
+    )
   }),
 
   route(endpoints.virtualIbanRequests, async ({ id }) => {

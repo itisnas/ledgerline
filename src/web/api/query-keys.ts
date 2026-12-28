@@ -20,6 +20,9 @@ function entity(id: string) {
     subAccounts: [...all, 'sub-accounts'],
     ibanRequests: [...all, 'iban-requests'],
     transactions: [...all, 'transactions'],
+    statements: [...all, 'statements'],
+    accountStatements: (accountId: string) => [...all, 'statements', accountId],
+    accountStatement: (accountId: string, month: string) => [...all, 'statements', accountId, month],
   }
 }
 

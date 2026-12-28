@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
@@ -19,7 +19,6 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
 import { watchDownload } from '@/test/watch-download'
-import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
 import { AccountHeader } from '../account-detail/account-header'
 
@@ -55,7 +54,7 @@ function setup(entityId = ACME, accountId = VENDORS) {
 
     return within(await screen.findByRole('dialog', { name: 'Download statement' }))
   }
-  /** The dialog once its ledger is in. */
+  /** The dialog once its statement is in. */
   const openStatement = async () => {
     const dialog = await openDialog()
     await dialog.findByRole('combobox', { name: 'Month' })
@@ -69,13 +68,30 @@ function setup(entityId = ACME, accountId = VENDORS) {
     await user.click(await screen.findByRole('option', { name: option }))
   }
   const chosen = (dialog: Dialog, field: string) => dialog.getByRole('combobox', { name: field }).textContent
-  const download = (dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Download' }))
+  /** Waits for the statement of what was last chosen: until then the form shows the one before. */
+  const loaded = (dialog: Dialog) =>
+    waitFor(() => expect(dialog.getByRole('button', { name: 'Download' })).toHaveProperty('disabled', false))
+  const download = async (dialog: Dialog) => {
+    await loaded(dialog)
+    await user.click(dialog.getByRole('button', { name: 'Download' }))
+  }
   const downloadCsv = async (dialog: Dialog) => {
     await user.click(dialog.getByRole('radio', { name: /^CSV/ }))
     await download(dialog)
   }
 
-  return { user, openButton, openDialog, openStatement, choose, chosen, download, downloadCsv }
+  /** A transfer from Vendors, made from the account's header. */
+  const transfer = async () => {
+    await user.click(await screen.findByRole('button', { name: 'Transfer' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Internal transfer' }))
+    await user.click(await dialog.findByRole('radio', { name: /^Contractors/ }))
+    await user.type(dialog.getByRole('textbox', { name: 'Amount' }), '25,000.00')
+    await user.type(dialog.getByRole('textbox', { name: 'Reference' }), 'January float')
+    await user.click(dialog.getByRole('button', { name: /^Transfer/ }))
+    await screen.findByText('Transfer made')
+  }
+
+  return { user, openButton, openDialog, openStatement, choose, chosen, loaded, download, downloadCsv, transfer }
 }
 
 describe('Download statement (canvas AccountStatement)', () => {
@@ -234,18 +250,32 @@ describe('Download statement (canvas AccountStatement)', () => {
 
   it('moves to a month and a currency the newly chosen account has', async () => {
     // Arrange: Contractors has November and Australian dollars; Vendors has neither.
-    const { user, openStatement, choose, chosen } = setup(ACME, CONTRACTORS)
+    const { user, openStatement, choose, chosen, loaded } = setup(ACME, CONTRACTORS)
     const dialog = await openStatement()
     await user.click(dialog.getByRole('checkbox', { name: /^All 6 currencies/ }))
     await choose(dialog, 'Currency', /^AUD/)
 
     // Act
     await choose(dialog, 'Account', /^Vendors/)
+    await loaded(dialog)
 
     // Assert
     expect(chosen(dialog, 'Month')).toContain('December 2026 (so far)')
     expect(chosen(dialog, 'Currency')).toContain('GBP')
     expect(dialog.getByRole('checkbox', { name: 'All 5 currencies in one statement' })).toBeDefined()
+  })
+
+  it('stays on its month when the newly chosen account has it too', async () => {
+    // Arrange: Vendors has only December, where Contractors would open on November.
+    const { openStatement, choose, chosen, loaded } = setup()
+    const dialog = await openStatement()
+
+    // Act
+    await choose(dialog, 'Account', /^Contractors/)
+    await loaded(dialog)
+
+    // Assert
+    expect(chosen(dialog, 'Month')).toContain('December 2026 (so far)')
   })
 
   it('goes back to the whole account when the newly chosen one has a single currency', async () => {
@@ -320,27 +350,27 @@ describe('Download statement (canvas AccountStatement)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('waits while the balances and the ledger are from different moments', async () => {
-    // Arrange: the accounts already count a payment whose line hasn't arrived.
-    const accounts = await apiClient.get(endpoints.entityAccounts, undefined, { id: ACME })
-    const ahead = accounts.map((account) => ({ ...account, transactions: account.transactions + 1 }))
-    server.use(http.get(api(endpoints.entityAccounts.path), () => HttpResponse.json(ahead)))
-    const { openStatement } = setup()
+  it('keeps its form while another month loads, with nothing to download until it is here', async () => {
+    // Arrange: the month chosen never arrives.
+    const { openStatement, choose, chosen } = setup(ACME, CONTRACTORS)
+    const dialog = await openStatement()
+    server.use(http.get(api(endpoints.accountStatement.path), () => delay('infinite')))
 
     // Act
-    const dialog = await openStatement()
+    await choose(dialog, 'Month', 'December 2026 (so far)')
 
     // Assert
-    expect(dialog.getByRole('combobox', { name: 'Month', description: 'Updating the balances…' })).toBeDefined()
+    expect(chosen(dialog, 'Month')).toContain('December 2026 (so far)')
+    expect(dialog.getByRole('combobox', { name: 'Month', description: 'Getting the statement…' })).toBeDefined()
     expect(dialog.getByRole('button', { name: 'Download' })).toHaveProperty('disabled', true)
   })
 
-  it('says when the ledger can’t be loaded, with a way to try again', async () => {
+  it('says when the statement can’t be loaded, with a way to try again', async () => {
     // Arrange
-    server.use(http.get(api(endpoints.entityTransactions.path), () => unavailable('Down')))
+    server.use(http.get(api(endpoints.accountStatement.path), () => unavailable('Down')))
     const { user, openDialog } = setup()
     const dialog = await openDialog()
-    expect((await dialog.findByRole('alert')).textContent).toMatch(/^We couldn’t load the transactions\.Retry$/)
+    expect((await dialog.findByRole('alert')).textContent).toMatch(/^We couldn’t load the statement\.Retry$/)
     server.resetHandlers()
 
     // Act
@@ -348,5 +378,57 @@ describe('Download statement (canvas AccountStatement)', () => {
 
     // Assert
     expect(await dialog.findByRole('combobox', { name: 'Month' })).toBeDefined()
+  })
+
+  it('gets a month that failed, once it is chosen again after a retry', async () => {
+    // Arrange
+    const { user, openStatement, choose, loaded } = setup(ACME, CONTRACTORS)
+    const dialog = await openStatement()
+    server.use(http.get(api(endpoints.accountStatement.path), () => unavailable('Down')))
+    await choose(dialog, 'Month', 'December 2026 (so far)')
+    await dialog.findByRole('alert')
+    server.resetHandlers()
+    await user.click(dialog.getByRole('button', { name: 'Retry' }))
+    await dialog.findByRole('combobox', { name: 'Month' })
+
+    // Act
+    await choose(dialog, 'Month', 'December 2026 (so far)')
+
+    // Assert
+    await loaded(dialog)
+    expect(dialog.queryByRole('alert')).toBeNull()
+  })
+
+  it('waits for a transfer just made, so the file has it', async () => {
+    // Arrange: the statement was seen before the transfer, and the new one is slow.
+    const saved = watchDownload()
+    const { user, openStatement, transfer, downloadCsv } = setup()
+    await openStatement()
+    await user.keyboard('{Escape}')
+    server.use(http.get(api(endpoints.accountStatement.path), () => delay(1000).then(() => undefined)))
+    await transfer()
+
+    // Act
+    await downloadCsv(await openStatement())
+
+    // Assert
+    const { rows } = await saved()
+    expect(rows?.some((row) => row.includes('January float'))).toBe(true)
+  })
+
+  it('offers no statement from before a transfer when the new one can’t be loaded', async () => {
+    // Arrange
+    const { user, openStatement, openDialog, transfer } = setup()
+    await openStatement()
+    await user.keyboard('{Escape}')
+    server.use(http.get(api(endpoints.accountStatement.path), () => unavailable('Down')))
+    await transfer()
+
+    // Act
+    const dialog = await openDialog()
+
+    // Assert
+    expect((await dialog.findByRole('alert')).textContent).toContain('We couldn’t load the statement.')
+    expect(dialog.queryByRole('button', { name: 'Download' })).toBeNull()
   })
 })

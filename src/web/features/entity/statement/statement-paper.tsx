@@ -1,8 +1,7 @@
 import { useId } from 'react'
 import { createPortal } from 'react-dom'
-import type { Account, Currency } from '@/contract'
+import type { Account, Currency, CurrencyStatement } from '@/contract'
 import { accountNumberOf, BANK_ADDRESS, BANK_NAME, BIC, sortCodeOf } from '@/domain/banking/account-details'
-import type { CurrencyStatement } from '@/domain/banking/statements'
 import { Logo } from '@/web/components/logo'
 import { formatDate } from '@/web/lib/format'
 import { CURRENCY_NAMES, formatAmount } from '@/web/lib/money'
@@ -12,7 +11,7 @@ export interface StatementPaperProps {
   /** As the paper says it, e.g. "November 2026". */
   month: string
   issuedAt: string
-  statement: CurrencyStatement[]
+  currencies: CurrencyStatement[]
 }
 
 function Heading({ month, issuedAt }: Pick<StatementPaperProps, 'month' | 'issuedAt'>) {
@@ -95,7 +94,7 @@ function CurrencyTable({ currency, opening, lines, closing }: CurrencyStatement)
               <td>{line.description}</td>
               <td>{line.reference}</td>
               <td>{formatAmount(line.amount, currency)}</td>
-              <td>{line.balance !== undefined && formatAmount(line.balance, currency)}</td>
+              <td>{formatAmount(line.balanceAfter, currency)}</td>
             </tr>
           ))}
           <BalanceRow name="Closing balance" balance={closing} currency={currency} />
@@ -106,12 +105,12 @@ function CurrencyTable({ currency, opening, lines, closing }: CurrencyStatement)
 }
 
 /** The statement on white paper, in both themes, seen only by the printer (canvas NewInvoice's A4 page). */
-export function StatementPaper({ account, month, issuedAt, statement }: StatementPaperProps) {
+export function StatementPaper({ account, month, issuedAt, currencies }: StatementPaperProps) {
   return createPortal(
     <article aria-label="Statement" className="white-paper print-only flex-col gap-6 text-table">
       <Heading month={month} issuedAt={issuedAt} />
       <Holder account={account} />
-      {statement.map((currency) => (
+      {currencies.map((currency) => (
         <CurrencyTable key={currency.currency} {...currency} />
       ))}
       <footer className="border-t border-line pt-2 text-caption text-ink-muted">

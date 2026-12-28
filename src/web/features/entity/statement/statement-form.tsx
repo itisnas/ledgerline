@@ -1,8 +1,7 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
-import { useRef } from 'react'
-import type { AccountListing, Currency } from '@/contract'
-import { statementMonths, statementOf, ukMonth, type CurrencyStatement } from '@/domain/banking/statements'
+import { useDeferredValue, useRef } from 'react'
+import type { AccountListing, Currency, CurrencyStatement, Statement, StatementListing } from '@/contract'
 import { entityAccountsQuery } from '@/web/api/entities'
 import { Button } from '@/web/components/button'
 import { DialogClose } from '@/web/components/dialog'
@@ -10,7 +9,7 @@ import { useAppForm } from '@/web/components/form'
 import { useStore } from '@/web/components/form-context'
 import { downloadCsv } from '@/web/lib/csv'
 import { formatMonth, maskedIban, plural } from '@/web/lib/format'
-import { accountOf, transactionsQuery } from '../api'
+import { accountOf, statementQuery, statementsQuery } from '../api'
 import { ChoiceField } from '../choice-field'
 import { CurrencyField } from '../transfer/transfer-fields'
 import { statementCsv } from './statement-csv'
@@ -27,27 +26,37 @@ const accountItem = ({ id, name, iban }: AccountListing) => ({
   ),
 })
 
-/** What the statement holds; none while the ledger and the balances catch up with each other. */
-function contentsOf(statement: CurrencyStatement[] | undefined) {
-  if (!statement) return 'Updating the balances…'
-
-  const lines = statement.flatMap((currency) => currency.lines).length
+function contentsOf(currencies: CurrencyStatement[]) {
+  const lines = currencies.flatMap((currency) => currency.lines).length
   if (lines === 0) return 'No transactions: the statement has only balances.'
 
   return `${plural(lines, 'transaction')}.`
 }
 
-const isThisMonth = (month: string) => month === ukMonth(new Date())
+const monthLabel = ({ month, complete }: StatementListing) => `${formatMonth(month)}${complete ? '' : ' (so far)'}`
 
-const monthLabel = (month: string) => (isThisMonth(month) ? `${formatMonth(month)} (so far)` : formatMonth(month))
+/**
+ * The month chosen, if the account has it; until then the last full one, as a statement usually is, or this one in an
+ * account that has no other.
+ */
+function monthIn(statements: StatementListing[], chosen?: string) {
+  const [thisMonth, lastMonth = thisMonth] = statements
+  const { month } = statements.find((statement) => statement.month === chosen) ?? lastMonth
+
+  return month
+}
 
 type Answers = {
   accountId: string
-  month: string
+  /** None until one is chosen. */
+  month?: string
   format: StatementFormat
   allCurrencies: boolean
   currency: Currency
 }
+
+const currenciesIn = (statement: Statement, { allCurrencies, currency: only }: Answers) =>
+  statement.currencies.filter(({ currency }) => allCurrencies || currency === only)
 
 interface StatementFormProps {
   entityId: string
@@ -60,25 +69,18 @@ interface StatementFormProps {
 
 export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved }: StatementFormProps) {
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
-  const { data: transactions } = useSuspenseQuery(transactionsQuery(entityId))
-
+  const queryClient = useQueryClient()
   const submittedRef = useRef(false)
 
-  const monthsOf = (accountId: string) => statementMonths(transactions, accountId, new Date())
+  /** The statement the answers ask for: here already, and up to date, as Download waits for it. */
+  async function statementFor({ accountId, month }: Answers) {
+    const statements = await queryClient.ensureQueryData(statementsQuery(entityId, accountId))
 
-  /** The last full month, as a statement usually is; this one in an account that has no other. */
-  const usualMonth = (accountId: string) => {
-    const [thisMonth, lastMonth = thisMonth] = monthsOf(accountId)
-
-    return lastMonth
+    return queryClient.ensureQueryData(statementQuery(entityId, accountId, monthIn(statements, month)))
   }
-
-  const statementFor = ({ accountId, month, allCurrencies, currency }: Answers) =>
-    statementOf(transactions, accountOf(accounts, accountId), month, allCurrencies ? undefined : currency)
 
   const defaultValues: Answers = {
     accountId: openedOn,
-    month: usualMonth(openedOn),
     format: 'pdf',
     allCurrencies: true,
     currency: accountOf(accounts, openedOn).currency,
@@ -86,26 +88,27 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
 
   const form = useAppForm({
     defaultValues,
-    onSubmit: ({ value }) => {
-      const statement = statementFor(value)
+    onSubmit: async ({ value }) => {
+      const statement = await statementFor(value)
       // The dialog takes a moment to fade out, when a second click would save or print it again.
-      if (!statement || submittedRef.current) return
+      if (submittedRef.current) return
 
+      const currencies = currenciesIn(statement, value)
       const account = accountOf(accounts, value.accountId)
       const name = statementName({
         account: account.name,
-        month: value.month,
+        month: statement.month,
         currency: value.allCurrencies ? undefined : value.currency,
-        soFar: isThisMonth(value.month),
+        soFar: !statement.complete,
       })
       submittedRef.current = true
       if (value.format === 'pdf') {
         const issuedAt = new Date().toISOString()
 
-        return onPrint({ account, month: monthLabel(value.month), issuedAt, statement }, name)
+        return onPrint({ account, month: monthLabel(statement), issuedAt, currencies }, name)
       }
 
-      downloadCsv(`${name}.csv`, statementCsv(statement, account.name))
+      downloadCsv(`${name}.csv`, statementCsv(currencies, account.name))
       onSaved()
     },
   })
@@ -113,12 +116,29 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
   const answers = useStore(form.store, (state) => state.values)
   const account = accountOf(accounts, answers.accountId)
   const held = account.balances.map((balance) => balance.currency)
-  const statement = statementFor(answers)
 
-  /** What the new account doesn't have is dropped: a month before its first transaction, a currency it doesn't hold. */
+  // The answers the API has answered: the form stays as it is while it gets another account's months, or another month.
+  const answered = useDeferredValue(answers)
+  const listing = useSuspenseQuery(statementsQuery(entityId, answered.accountId))
+  const statements = listing.data
+  const month = monthIn(statements, answered.month)
+  const answer = useSuspenseQuery(statementQuery(entityId, answered.accountId, month))
+  const statement = answer.data
+
+  // One kept from before a transfer lacks it, so it is never offered: not while the new one comes, nor if that fails.
+  const refreshing = listing.isFetching || answer.isFetching
+  const failure = listing.error ?? answer.error
+  if (failure && !refreshing) throw failure
+
+  const loading = refreshing || answered.accountId !== answers.accountId || answered.month !== answers.month
+
+  /**
+   * The month shown stays. What the new account doesn't have is dropped: here a currency it doesn't hold, and by
+   * `monthIn`, once its months are in, one before its first transaction.
+   */
   const onAccountChange = ({ value: accountId }: { value: string }) => {
     const chosen = accountOf(accounts, accountId)
-    if (!monthsOf(accountId).includes(form.getFieldValue('month'))) form.setFieldValue('month', usualMonth(accountId))
+    form.setFieldValue('month', monthIn(statements, answers.month))
     if (!chosen.balances.some((balance) => balance.currency === form.getFieldValue('currency'))) {
       form.setFieldValue('currency', chosen.currency)
     }
@@ -135,8 +155,9 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
           {() => (
             <ChoiceField
               label="Month"
-              items={monthsOf(account.id).map((month) => ({ value: month, label: monthLabel(month) }))}
-              help={contentsOf(statement)}
+              items={statements.map((listing) => ({ value: listing.month, label: monthLabel(listing) }))}
+              shown={monthIn(statements, answers.month)}
+              help={loading ? 'Getting the statement…' : contentsOf(currenciesIn(statement, answers))}
             />
           )}
         </form.AppField>
@@ -147,7 +168,7 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
         {!answers.allCurrencies && <form.AppField name="currency">{() => <CurrencyField held={held} />}</form.AppField>}
         <div className="mt-1 flex justify-end gap-2">
           <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-          <Button type="submit" variant="primary" disabled={!statement}>
+          <Button type="submit" variant="primary" disabled={loading}>
             <Download aria-hidden="true" className="size-4" />
             Download
           </Button>
