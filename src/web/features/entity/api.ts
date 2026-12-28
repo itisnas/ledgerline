@@ -3,7 +3,6 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { notFound } from '@tanstack/react-router'
 import {
   endpoints,
-  MAX_PAGE_SIZE,
   type AccountListing,
   type PaymentsAsked,
   type RequestSubAccount,
@@ -11,8 +10,8 @@ import {
   type TransactionLine,
   type TransactionsAsked,
 } from '@/contract'
-import { pagesOf } from '@/domain/paging'
 import { apiClient } from '@/web/api/client'
+import { everyItem } from '@/web/api/every-item'
 import { toastOnFailure } from '@/web/api/query-client'
 import { queryKeys } from '@/web/api/query-keys'
 
@@ -74,35 +73,14 @@ export function transactionQuery(id: string, transactionId: string) {
   })
 }
 
-/** Every line asked for, page after page. One made meanwhile moves another to the next page, so each is kept once. */
-async function everyTransaction(id: string, asked: TransactionsAsked) {
-  const lines = new Map<string, TransactionLine>()
-  let page = 1
-  let pages = 1
-
-  while (page <= pages) {
-    const { items, total } = await apiClient.get(endpoints.entityTransactions, undefined, {
-      id,
-      ...asked,
-      page,
-      pageSize: MAX_PAGE_SIZE,
-    })
-    for (const line of items) lines.set(line.id, line)
-
-    pages = pagesOf(total, MAX_PAGE_SIZE)
-    page += 1
-  }
-
-  return [...lines.values()]
-}
-
 /** The filters to export, and what saves the lines they leave: this export's own, even once another page is open. */
 type Export = { asked: TransactionsAsked; save: (lines: TransactionLine[]) => void }
 
 /** Fetches every line asked for, not only a page, then saves them. */
 export function useExportTransactions(id: string) {
   return useMutation({
-    mutationFn: ({ asked }: Export) => everyTransaction(id, asked),
+    mutationFn: ({ asked }: Export) =>
+      everyItem((page) => apiClient.get(endpoints.entityTransactions, undefined, { id, ...asked, ...page })),
     meta: toastOnFailure('We couldn’t export the transactions. Try again.'),
     onSuccess: (lines, { save }) => save(lines),
   })

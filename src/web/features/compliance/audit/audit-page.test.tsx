@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react'
-import { http } from 'msw'
+import { screen, waitFor, within } from '@testing-library/react'
+import { delay, http } from 'msw'
 import { useState } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
-import { withinDays } from '@/domain/compliance/queue'
+import { matchingEntries } from '@/domain/compliance/audit-log'
+import { ukDayBefore } from '@/domain/uk-day'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { allAudit } from '@/server/store/audit'
@@ -11,10 +12,9 @@ import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
+import { watchDownload } from '@/test/watch-download'
 import { AuditPage } from './audit-page'
 import type { AuditSearch } from './audit-search'
-
-const HOUR_MS = 60 * 60 * 1000
 
 const server = startMockServer()
 
@@ -30,13 +30,19 @@ function Audit({ initial }: { initial: AuditSearch }) {
 }
 
 /** What the seeded log holds in the last 30 days, the page's opening view. */
-const lastMonth = () => allAudit().filter((entry) => withinDays(entry.at, 30, new Date()))
+const lastMonth = () => matchingEntries(allAudit(), { from: ukDayBefore(new Date(), 30) })
 
 function setup(initial: AuditSearch = {}) {
   const { user } = renderApp(<Audit initial={initial} />)
 
   const table = () => screen.findByRole('table', { name: 'Audit log' })
-  const rows = async () => tableRows(await table())
+  /** The rows once they are the answer, not the placeholders while the page asks for new ones. */
+  const rows = async () => {
+    await table()
+    await waitFor(() => expect(screen.queryByText('Loading entries…')).toBeNull())
+
+    return tableRows(await table())
+  }
   const filters = () => within(screen.getByRole('group', { name: 'Filters' }))
   const choose = async (filter: string, option: string) => {
     await user.click(filters().getByRole('button', { name: filter }))
@@ -48,10 +54,6 @@ function setup(initial: AuditSearch = {}) {
 
 describe('Audit log (canvas CmpAudit)', () => {
   it('opens on the last 30 days, newest first, ten to a page', async () => {
-    // Arrange
-    // The test clock starts exactly 30 days after a seeded entry; an hour on, the entry is clearly out of the window.
-    vi.setSystemTime(Date.now() + HOUR_MS)
-
     // Act
     const { rows } = setup()
 
@@ -82,6 +84,33 @@ describe('Audit log (canvas CmpAudit)', () => {
     expect(await screen.findByText(`11–20 of ${lastMonth().length} entries`)).toBeTruthy()
     expect((await rows())[0].Detail).toBe(lastMonth()[10].detail)
     expect(screen.getByRole('button', { name: 'Previous' }).hasAttribute('disabled')).toBe(false)
+  })
+
+  it('empties its rows at once for the next page, its headings and page buttons staying', async () => {
+    // Arrange: the next page never arrives.
+    const { user, rows } = setup()
+    await rows()
+    server.use(http.get(api(endpoints.complianceAudit.path), () => delay('infinite')))
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    // Assert
+    expect(tableRows(screen.getByRole('table', { name: 'Audit log' }))).toEqual([])
+    expect(screen.getByText('Loading entries…')).toBeTruthy()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous' }).disabled).toBe(false)
+  })
+
+  it('starts from the oldest of every entry, not only the page, once When is pressed', async () => {
+    // Arrange
+    const { user, rows } = setup()
+    await rows()
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'When' }))
+
+    // Assert
+    expect((await rows())[0].Detail).toBe(lastMonth().at(-1)?.detail)
   })
 
   it('finds entries by application or detail', async () => {
@@ -147,6 +176,22 @@ describe('Audit log (canvas CmpAudit)', () => {
     expect(await screen.findByText(`1–10 of ${allAudit().length} entries`)).toBeTruthy()
   })
 
+  it('exports every entry the filters leave, not only the page shown', async () => {
+    // Arrange
+    const saved = watchDownload()
+    const { user, rows } = setup()
+    await rows()
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Export CSV' }))
+
+    // Assert
+    const { name, rows: lines } = await saved()
+    expect(name).toBe('ledgerline-audit-log.csv')
+    expect(lines).toHaveLength(lastMonth().length + 1)
+    expect(lines[0]).toBe('When,Who,Action,Application,Detail')
+  })
+
   it('says so when nothing matches', async () => {
     // Act
     setup({ q: 'nothing like this' })
@@ -154,6 +199,35 @@ describe('Audit log (canvas CmpAudit)', () => {
     // Assert
     expect(await screen.findByText('No entries match.')).toBeTruthy()
     expect(screen.getByText('No entries')).toBeTruthy()
+  })
+
+  it('leaves the way back open when the next page can’t be loaded', async () => {
+    // Arrange
+    const { user, rows } = setup()
+    const firstPage = await rows()
+    server.use(http.get(api(endpoints.complianceAudit.path), () => unavailable('Down')))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('alert')
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Previous' }))
+
+    // Assert: the first page is still here from before.
+    expect(await rows()).toEqual(firstPage)
+  })
+
+  it('says so when the export fails, and saves nothing', async () => {
+    // Arrange
+    const { user, rows } = setup()
+    await rows()
+    server.use(http.get(api(endpoints.complianceAudit.path), () => unavailable('Down')))
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Export CSV' }))
+
+    // Assert
+    expect(await screen.findByText('We couldn’t export the audit log. Try again.')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Export CSV' })).toBeTruthy()
   })
 
   it('says it couldn’t load the log, with a way to try again', async () => {

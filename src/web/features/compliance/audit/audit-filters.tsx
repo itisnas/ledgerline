@@ -1,9 +1,8 @@
 import { CalendarDays } from 'lucide-react'
-import { AuditAction, type AuditEntry } from '@/contract'
+import { AuditAction, type AuditPerson } from '@/contract'
 import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
-import { rangeOf } from '@/web/lib/paging'
-import { AuditWithin, DEFAULT_WITHIN, PAGE_SIZE, type AuditSearch } from './audit-search'
+import { AuditWithin, DEFAULT_WITHIN, type AuditSearch } from './audit-search'
 
 const ALL = 'all'
 const ANYONE = 'anyone'
@@ -17,24 +16,22 @@ const WITHIN_LABEL: Record<AuditWithin, string> = { '7': 'last 7 days', '30': 'l
 
 const WITHIN_CHOICES = AuditWithin.options.map((within) => ({ value: within, label: WITHIN_LABEL[within] }))
 
-/** Everyone who has acted in the log, by name. */
-const whoChoices = (entries: AuditEntry[]) => [
+const whoChoices = (people: AuditPerson[]) => [
   { value: ANYONE, label: 'anyone' },
-  ...[...new Set(entries.map((entry) => entry.by))].sort().map((name) => ({ value: name, label: name })),
+  ...people.map(({ name }) => ({ value: name, label: name })),
 ]
 
 interface AuditFiltersProps {
   search: AuditSearch
-  /** The whole log, which names who can be chosen. */
-  entries: AuditEntry[]
-  page: number
-  /** How many entries the filters leave; missing while the log loads. */
-  total: number | undefined
+  /** Everyone in the log, who can be chosen. */
+  people: AuditPerson[]
+  /** Which entries show, of how many; empty until the log is here. */
+  shown: string
   onFilter: (change: AuditSearch) => void
 }
 
 /** The log's search and filters, and how much of it they leave. */
-export function AuditFilters({ search, entries, page, total, onFilter }: AuditFiltersProps) {
+export function AuditFilters({ search, people, shown, onFilter }: AuditFiltersProps) {
   return (
     <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
       <SearchInput
@@ -53,7 +50,7 @@ export function AuditFilters({ search, entries, page, total, onFilter }: AuditFi
       <ChoiceMenu
         name="Who"
         value={search.who ?? ANYONE}
-        choices={whoChoices(entries)}
+        choices={whoChoices(people)}
         onChoose={(who) => onFilter({ who: who === ANYONE ? undefined : who })}
       />
       <ChoiceMenu
@@ -64,8 +61,7 @@ export function AuditFilters({ search, entries, page, total, onFilter }: AuditFi
       />
       {/* A fixed size, so the row stands the same way before the count arrives as after. */}
       <span role="status" className="ms-auto h-5 w-40 text-end text-table text-ink-muted">
-        {total === 0 && 'No entries'}
-        {total !== undefined && total > 0 && `${rangeOf(page, total, PAGE_SIZE)} entries`}
+        {shown}
       </span>
     </div>
   )

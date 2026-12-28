@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { AuditAction, type AuditEntry } from '@/contract'
-import { withinDays } from '@/domain/compliance/queue'
-import { includesText } from '@/domain/includes-text'
+import { AuditAction, type AuditAsked } from '@/contract'
+import { ukDayBefore } from '@/domain/uk-day'
+import type { DataTableSort } from '@/web/components/data-table'
 import type { TableFrame } from '@/web/components/table-frame'
 
 /** How far back the log looks, in days, or all of it. */
@@ -13,6 +13,9 @@ export const DEFAULT_WITHIN: AuditWithin = '30'
 
 export const AUDIT_SUBTITLE =
   'Every action in the console, newest first. Append-only: nothing here can be edited or deleted.'
+
+/** The order the log opens in. */
+export const NEWEST_FIRST: DataTableSort = { column: 'when', descending: true }
 
 export const PAGE_SIZE = 10
 
@@ -33,24 +36,19 @@ export const AuditSearch = z.object({
 })
 export type AuditSearch = z.infer<typeof AuditSearch>
 
-const matchesText = (entry: AuditEntry, q: string | undefined) =>
-  !q || includesText(`${entry.entityName} ${entry.detail}`, q.trim())
+/** The first UK day the log looks back to; none for all of it. */
+const firstDay = (within: AuditWithin) => (within === 'all' ? undefined : ukDayBefore(new Date(), Number(within)))
 
-function isWithin(entry: AuditEntry, within: AuditWithin, now: Date) {
-  if (within === 'all') return true
-
-  return withinDays(entry.at, Number(within), now)
-}
-
-function matchesAudit(entry: AuditEntry, search: AuditSearch, now = new Date()) {
-  return (
-    matchesText(entry, search.q) &&
-    (!search.action || entry.action === search.action) &&
-    (!search.who || entry.by === search.who) &&
-    isWithin(entry, search.within ?? DEFAULT_WITHIN, now)
-  )
-}
-
-/** The entries that pass the search and every filter, newest first as the log holds them. */
-export const shownOf = (entries: AuditEntry[], search: AuditSearch) =>
-  entries.filter((entry) => matchesAudit(entry, search))
+/** What the page asks the API for. */
+export const askedFor = (
+  { q, action, who, within = DEFAULT_WITHIN, page = 1 }: AuditSearch,
+  sort?: DataTableSort,
+): AuditAsked => ({
+  q: q?.trim() || undefined,
+  action,
+  by: who,
+  from: firstDay(within),
+  page,
+  pageSize: PAGE_SIZE,
+  sort: sort && (sort.descending ? '-at' : 'at'),
+})

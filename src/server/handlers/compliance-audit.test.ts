@@ -210,27 +210,6 @@ describe('the audit log', () => {
   })
 })
 
-describe('GET /compliance/audit', () => {
-  it('lists every case’s entries together, newest first', async () => {
-    // Arrange
-    await signInAs(DEMO_EMAIL.nadia)
-    await claim('omicron')
-
-    // Act
-    const audit = await apiClient.get(endpoints.complianceAudit)
-
-    // Assert
-    expect(audit[0]).toMatchObject({ action: 'Claimed', entityName: 'Omicron Freight' })
-    expect(new Set(audit.map((entry) => entry.applicationId)).size).toBeGreaterThan(10)
-    expect(audit.map((entry) => entry.at)).toEqual(
-      audit
-        .map((entry) => entry.at)
-        .sort()
-        .reverse(),
-    )
-  })
-})
-
 describe('POST /compliance/applications/:id/notes', () => {
   it('adds an internal note, by whoever writes it, after the case’s earlier ones', async () => {
     // Arrange

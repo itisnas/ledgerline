@@ -3,10 +3,12 @@ import {
   AddNoteRequest,
   ApproveRequest,
   AssignRequest,
-  AuditEntry,
+  AuditPerson,
+  AuditQuery,
   CaseFile,
   ChecksRequest,
   OverrideRiskRequest,
+  PageOfAudit,
   QueuedRequest,
   QueueItem,
   RejectQueuedRequest,
@@ -90,8 +92,16 @@ export const complianceEndpoints = {
   complianceAudit: {
     method: 'GET',
     path: '/compliance/audit',
-    summary: 'Every action on every case, newest first, for the Audit log page. 403 for clients.',
-    response: z.array(AuditEntry),
+    summary:
+      'A page of every action on every case, the newest first unless asked otherwise. 400 for a query that isn’t one, 403 for clients.',
+    query: AuditQuery,
+    response: PageOfAudit,
+  } satisfies AnyEndpoint,
+  complianceAuditPeople: {
+    method: 'GET',
+    path: '/compliance/audit/people',
+    summary: 'Everyone who did something in the audit log, clients too, by name. 403 for clients.',
+    response: z.array(AuditPerson),
   } satisfies AnyEndpoint,
   complianceRequests: {
     method: 'GET',

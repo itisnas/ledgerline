@@ -1368,7 +1368,7 @@ where the stored data breaks the new schema.
 
 ## Long lists come a page at a time
 
-Payments, then transactions; the audit log is to follow, with its own contract.
+Payments, transactions and the audit log.
 
 - **Numbered pages, not cursors** (user decision): `{ items, page, pageSize, total }`. The tables show page numbers and
   totals and link to `?page=`, which a cursor can't answer. A payment made while someone pages can move a row to the next
@@ -1405,6 +1405,13 @@ Payments, then transactions; the audit log is to follow, with its own contract.
 - **Export CSV fetches the lines a hundred at a time** (user decision) and saves one file. A line made meanwhile moves
   another to the next page, so each is kept once, by its id. The API has no export of its own; a ledger of many
   thousands of lines would need one.
+- **The audit log pages like the others** (user decision). `GET /compliance/audit` takes `q`, `action`, `by`, `from`, `to` and
+  `sort` (`-at` or `at`). An entry never changes, so only a new one can move another to the next page. Export CSV fetches the
+  entries a hundred at a time, as transactions' does (`everyItem`).
+- **`GET /compliance/audit/people` names who can be chosen under Who** (user decision): one page can't, and the reviewers list
+  leaves out the clients, who are in the log too. It answers objects, so people's ids can join their names. Until then two
+  people of one name are one choice. It isn't paged; with thousands of clients, Who would need a search.
+- **"Last 30 days" starts with a UK day,** the one 30 days ago, whole. It used to start at this very time that day.
 - **React's note that it recovered from an API error isn't reported** (`onRecoveredError`). When a filter's answer is an
   error, React sometimes goes back to what it was showing before the panel shows the error, and says so. It failed CI about
   one run in 25. Anything else React recovers from is still reported.

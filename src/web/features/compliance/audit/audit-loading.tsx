@@ -4,7 +4,7 @@ import { Button } from '@/web/components/button'
 import { PageHeader } from '@/web/components/page-header'
 import { ControlsSkeleton, LoadingRegion } from '@/web/components/skeletons'
 import { AuditFilters } from './audit-filters'
-import { AUDIT_SUBTITLE, AuditSearch } from './audit-search'
+import { AUDIT_SUBTITLE, AuditSearch, NEWEST_FIRST } from './audit-search'
 import { AuditSkeleton } from './audit-table'
 
 /** The page while the console loads: its controls and table hold their places from the start. */
@@ -26,10 +26,10 @@ export function AuditLoading() {
         }
       />
       <ControlsSkeleton>
-        <AuditFilters search={search} entries={[]} page={1} total={undefined} onFilter={() => {}} />
+        <AuditFilters search={search} people={[]} shown="" onFilter={() => {}} />
       </ControlsSkeleton>
       <div className="card overflow-hidden">
-        <AuditSkeleton />
+        <AuditSkeleton sort={NEWEST_FIRST} />
       </div>
     </LoadingRegion>
   )

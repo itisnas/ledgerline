@@ -1,11 +1,13 @@
 import { endpoints } from '@/contract'
+import { matchingEntries, peopleIn } from '@/domain/compliance/audit-log'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
+import { pageOf } from '@/domain/paging'
 import { caseFile, withCase } from '../cases/case-file'
 import { approve, reject, requestInfo } from '../cases/decision'
 import { approveRequest, rejectRequest } from '../cases/requests'
 import { addNote, assign, claim, overrideRisk, recordChecks, resolveHit } from '../cases/review'
 import { withStaff } from '../guards'
-import { route, routeWithBody } from '../http'
+import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
 import { problem } from '../responses'
 import { allApplications, published } from '../store/applications'
@@ -79,10 +81,20 @@ export const complianceHandlers = [
     return withCase(id, (writer, application) => addNote(writer, application, text))
   }),
 
-  route(endpoints.complianceAudit, async () => {
+  routeWithQuery(endpoints.complianceAudit, async ({ page, pageSize, sort, ...filter }) => {
     await latency('critical')
 
-    return withStaff(() => allAudit())
+    return withStaff(() => {
+      const found = matchingEntries(allAudit(), filter)
+
+      return pageOf(sort === 'at' ? found.toReversed() : found, { page, pageSize })
+    })
+  }),
+
+  route(endpoints.complianceAuditPeople, async () => {
+    await latency('critical')
+
+    return withStaff(() => peopleIn(allAudit()))
   }),
 
   route(endpoints.complianceRequests, async () => {
