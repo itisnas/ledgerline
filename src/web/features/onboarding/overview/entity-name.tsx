@@ -1,31 +1,7 @@
-import { useMutation } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
 import { Pencil } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
-import { endpoints, ENTITY_NAME_MAX, type Application } from '@/contract'
-import { apiClient } from '@/web/api/client'
-import { toastOnFailure } from '@/web/api/query-client'
-import { mutationKeys } from '@/web/api/query-keys'
-import { useStoreSavedApplication } from '../api'
-
-/** Saves a Draft's new name. The breadcrumb and the tab take theirs from the page's loader, so it runs again. */
-function useRename(id: string) {
-  const storeSaved = useStoreSavedApplication()
-  const router = useRouter()
-  const mutationKey = mutationKeys.rename(id)
-
-  return useMutation({
-    mutationKey,
-    // One at a time, so the last name typed is the one that stays.
-    scope: { id: mutationKey.join() },
-    mutationFn: (entityName: string) => apiClient.send(endpoints.updateApplication, { entityName }, { params: { id } }),
-    onSuccess: (application) => {
-      storeSaved(application)
-      void router.invalidate()
-    },
-    meta: toastOnFailure('We couldn’t save the new name. Try again.'),
-  })
-}
+import { ENTITY_NAME_MAX, type Application } from '@/contract'
+import { useRename } from '../api'
 
 /** After the keyboard closes the field, the name takes the focus back; after a click elsewhere, it doesn't. */
 type NameState = 'shown' | 'editing' | 'shown, focused'

@@ -35,6 +35,8 @@ cross layers.
   `compliance`, `auth`, `shell`, `demo`, `settings`, `design-system`), each holding its queries, pages,
   components and helpers. A feature with several screens has a folder for each (`entity/transfer`,
   `compliance/queue`, `onboarding/people`), one level deep, with what they share at the feature's top.
+  A component writes through a hook in its feature's `api.ts`, the only file in it that uses `apiClient` and
+  `useMutation` (`auth`, `demo` and transfers still to move).
   What several features use is shared: `api/` (client, session, entities), `components/` (`ui/` is stock
   shadcn), `lib/` and `styles/` (tokens, then named design rules by area). Shared code never imports a
   feature; a feature uses another only through its `index.ts`. `routes/` are thin files that import a

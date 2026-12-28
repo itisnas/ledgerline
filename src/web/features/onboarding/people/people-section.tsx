@@ -10,8 +10,19 @@ import { PersonCard } from './person-card'
 import { PersonDrawer } from './person-drawer'
 import { SectionFrame } from '../sections/section-frame'
 import { useLiveApplication } from '../use-live-application'
-import { usePeopleSave } from '../use-people'
+import { usePeopleSaving } from '../api'
 import { useLeaveAfterSaving, useOpenNext } from '../sections/use-section-form'
+import type { SectionSave } from '../sections/use-section-save'
+
+/**
+ * The footer's save state. Each change to the people is saved as it is made, so nothing is ever
+ * left unsaved; "Saving…" shows while one is on its way.
+ */
+function usePeopleSave(application: Application): SectionSave {
+  const saving = usePeopleSaving(application.id)
+
+  return { saved: application, unsaved: 0, saving, failed: false, flush: () => Promise.resolve(application) }
+}
 
 interface PeopleSectionProps extends OpenPersonProps {
   application: Application

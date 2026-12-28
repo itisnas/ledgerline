@@ -1,6 +1,6 @@
 import { ArrowLeftRight, Banknote, Coins, Factory, Globe, Hash, NotebookPen, Target } from 'lucide-react'
 import { formatList } from '@/web/lib/format'
-import { apiClient } from '@/web/api/client'
+import { sendBusinessProfile } from '../api'
 import {
   applicableBusinessProfile,
   businessProfileProblems,
@@ -10,7 +10,6 @@ import {
 import {
   Country,
   Currency,
-  endpoints,
   FundsSource,
   Industry,
   MonthlyVolume,
@@ -35,7 +34,7 @@ const BUSINESS_PROFILE_RULES: SectionRules<BusinessProfileAnswers, BusinessProfi
   applicable: applicableBusinessProfile,
   changed: changedBusinessProfile,
   problems: businessProfileProblems,
-  send: (id, answers) => apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } }),
+  send: sendBusinessProfile,
 }
 
 /** How the error summary names each question. */

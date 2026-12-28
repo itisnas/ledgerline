@@ -12,8 +12,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useId } from 'react'
-import { apiClient } from '@/web/api/client'
-import { BusinessKind, endpoints, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
+import { sendEntityType } from '../api'
+import { BusinessKind, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
 import {
   applicableAnswers,
   changedAnswers,
@@ -57,7 +57,7 @@ const ENTITY_TYPE_RULES: SectionRules<EntityTypeAnswers, EntityTypeField> = {
   applicable: applicableAnswers,
   changed: changedAnswers,
   problems: entityTypeProblems,
-  send: (id, answers) => apiClient.send(endpoints.saveEntityType, answers, { params: { id } }),
+  send: sendEntityType,
 }
 
 /** How the error summary names each question. */

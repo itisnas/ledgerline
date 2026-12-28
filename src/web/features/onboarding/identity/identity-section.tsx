@@ -1,8 +1,7 @@
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
-import { apiClient } from '@/web/api/client'
 import { meQuery } from '@/web/api/session'
-import { endpoints, type Application, type IdentityAnswers, type IdentityCheck } from '@/contract'
+import type { Application, IdentityAnswers, IdentityCheck } from '@/contract'
 import {
   applicableIdentity,
   changedIdentity,
@@ -25,10 +24,9 @@ import { UploadCard } from './upload-card'
 import { SectionFrame } from '../sections/section-frame'
 import { useLiveApplication } from '../use-live-application'
 import { useSectionForm, type SectionRules } from '../sections/use-section-form'
-import { useStoreSavedApplication } from '../api'
+import { sendIdentity, useSubmitIdentity } from '../api'
 import type { SectionSave } from '../sections/use-section-save'
 import { WhyWeAsk } from '../sections/why-we-ask'
-import { toastOnFailure } from '@/web/api/query-client'
 
 /** How Verify your identity's answers are kept, checked and saved. */
 const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
@@ -37,7 +35,7 @@ const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
   applicable: applicableIdentity,
   changed: changedIdentity,
   problems: identityProblems,
-  send: (id, answers) => apiClient.send(endpoints.saveIdentity, answers, { params: { id } }),
+  send: sendIdentity,
 }
 
 /** The badge by your name for each check (canvas OnbS5Identity). */
@@ -83,16 +81,7 @@ interface SubmitButtonProps {
 /** Saves, then submits the check. Disabled, saying why, until everything is in. */
 function SubmitButton({ application, answers, save }: SubmitButtonProps) {
   const reasonId = useId()
-  const storeSaved = useStoreSavedApplication()
-  const submit = useMutation({
-    mutationFn: async () => {
-      await save.flush()
-
-      return apiClient.send(endpoints.submitIdentity, undefined, { params: { id: application.id } })
-    },
-    onSuccess: storeSaved,
-    meta: toastOnFailure('We couldn’t submit your identity check. Try again.'),
-  })
+  const submit = useSubmitIdentity(application.id, save.flush)
 
   const missing = identityProblems(applicableIdentity(answers))
   const ready = missing.length === 0

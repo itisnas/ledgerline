@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { Declaration, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
+import { Declaration, type Application, type DeclarationsAnswers } from '@/contract'
 import { isSentBack, sectionsLeft } from '@/domain/onboarding/applications'
 import { applicableDeclarations, changedDeclarations, declarationsStatus } from '@/domain/onboarding/declarations'
-import { apiClient } from '@/web/api/client'
+import { sendDeclarations } from '../api'
 import { Checkbox } from '@/web/components/checkbox'
 import { withForm } from '@/web/components/form'
 import { ReviewSummary } from './review-summary'
@@ -19,7 +19,7 @@ const DECLARATIONS_RULES: SectionRules<DeclarationsAnswers, Declaration> = {
   applicable: applicableDeclarations,
   changed: changedDeclarations,
   problems: () => [],
-  send: (id, answers) => apiClient.send(endpoints.saveDeclarations, answers, { params: { id } }),
+  send: sendDeclarations,
 }
 
 /** Each declaration in the client's words (canvas OnbS7Review). */
