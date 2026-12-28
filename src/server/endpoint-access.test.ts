@@ -75,6 +75,8 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   entityPayment: 'owner',
   entityTrades: 'owner',
   entityTransactions: 'owner',
+  accountStatements: 'owner',
+  accountStatement: 'owner',
   entitySubAccounts: 'owner',
   virtualIbanRequests: 'owner',
   requestVirtualIban: 'owner',

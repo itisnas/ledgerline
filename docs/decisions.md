@@ -1107,8 +1107,17 @@ Decided 26/12/26:
   reads as the day before.
 - **The CSV file is `statement-<account>-<month>.csv`,** e.g. `statement-vendors-2026-11.csv`, with the currency after the
   month when only one of several was asked for.
-- **While the balances and the ledger are from different moments,** Download is disabled and the dialog says it is updating:
-  as with the running balance, every figure would be wrong.
+- **The API makes the statements** (user decision), where the page used to work them out from the whole ledger.
+  `GET /entities/:id/accounts/:accountId/statements` lists the months, this one not `complete`; `…/statements/2026-12` answers
+  each currency's opening balance, lines and closing balance. A month without one is a 404. Balances and lines
+  come from one answer, so they can't disagree, and the dialog's "Updating the balances…" is gone.
+- **A statement's lines leave out who paid in:** nothing printed or saved shows a payer's IBAN or bank.
+- **A statement isn't paged.** It is one month of one account, and a page of one would have no closing balance. Nor is the
+  list of months, which grows by one short row a month.
+- **The dialog keeps its form while it gets another month or account,** with Download disabled and "Getting the statement…"
+  under Month. If that fails, Retry opens the form afresh, on the page's own account.
+- **A statement from before a transfer is never offered.** Download waits while a newer one is fetched, and if that fails the
+  dialog shows the error, not the old figures.
 - **A chosen radio card's description is `neutral`,** not `ink-muted`, which was 4.38:1 on its tint in a dark dialog.
 
 ## New sub-account (slice 4.9)

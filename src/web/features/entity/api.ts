@@ -55,6 +55,21 @@ export function transactionsQuery(id: string) {
   })
 }
 
+/** The months an account has statements for, the latest first. */
+export function statementsQuery(id: string, accountId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entity(id).accountStatements(accountId),
+    queryFn: () => apiClient.get(endpoints.accountStatements, undefined, { id, accountId }),
+  })
+}
+
+export function statementQuery(id: string, accountId: string, month: string) {
+  return queryOptions({
+    queryKey: queryKeys.entity(id).accountStatement(accountId, month),
+    queryFn: () => apiClient.get(endpoints.accountStatement, undefined, { id, accountId, month }),
+  })
+}
+
 export function ibanRequestsQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entity(id).ibanRequests,

@@ -14,6 +14,7 @@ import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
 import { Payment, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
+import { Statement, StatementListing } from '../statements.ts'
 import { Trade } from '../trades.ts'
 
 /** The user’s entities, and each one’s accounts and money. */
@@ -69,6 +70,20 @@ export const entityEndpoints = {
     path: '/entities/:id/transactions',
     summary: 'Every ledger line across the entity’s accounts, the latest first.',
     response: z.array(Transaction),
+  } satisfies AnyEndpoint,
+  accountStatements: {
+    method: 'GET',
+    path: '/entities/:id/accounts/:accountId/statements',
+    summary:
+      'The months an account has statements for, the latest first: this one, back to its first transaction’s. 404 for an account the entity doesn’t hold, or an entity the user can’t see.',
+    response: z.array(StatementListing),
+  } satisfies AnyEndpoint,
+  accountStatement: {
+    method: 'GET',
+    path: '/entities/:id/accounts/:accountId/statements/:month',
+    summary:
+      'An account’s month, e.g. "2026-12", in every currency it holds. 404 for a month it has no statement for, an account the entity doesn’t hold, or an entity the user can’t see.',
+    response: Statement,
   } satisfies AnyEndpoint,
   virtualIbanRequests: {
     method: 'GET',
