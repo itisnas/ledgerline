@@ -12,11 +12,8 @@ export function entitiesOf(userId: string): StoredEntity[] {
     .map((entity) => ({ ...entity, role: roleIn(entity, demo) }))
 }
 
-/** A live entity's payments, the last updated first. */
-export const paymentsOf = (entityId: string) =>
-  read()
-    .payments.filter((payment) => payment.entityId === entityId)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+/** A live entity's payments. */
+export const paymentsOf = (entityId: string) => read().payments.filter((payment) => payment.entityId === entityId)
 
 /** A live entity's trades, the last booked first. */
 export const tradesOf = (entityId: string) =>

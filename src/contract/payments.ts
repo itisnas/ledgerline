@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Currency } from './onboarding.ts'
-import { IsoDate, IsoDateTime } from './shared.ts'
+import { IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
 
 export const PaymentStatus = z.enum([
   'Draft',
@@ -74,3 +74,32 @@ export const PaymentCounts = z
   })
   .describe('How many payments each tab of the Payments page shows; a bulk batch is one.')
 export type PaymentCounts = z.infer<typeof PaymentCounts>
+
+export const PaymentSortField = z.enum(['updatedAt', 'createdAt', 'amount', 'status', 'id'])
+export type PaymentSortField = z.infer<typeof PaymentSortField>
+
+export const PaymentSort = z.templateLiteral([z.enum(['', '-']), PaymentSortField])
+export type PaymentSort = z.infer<typeof PaymentSort>
+
+const amountLimit = queryNumber(z.coerce.number().min(0)).optional()
+
+/** Which of an entity's payments to answer with; whatever is left out keeps every one. */
+export const PaymentsQuery = PageQuery.extend({
+  sort: PaymentSort.default('-updatedAt').describe(
+    'A minus sorts from the highest or latest. Amounts compare in whole units, whatever the currency; ties go by id.',
+  ),
+  q: z.string().optional().describe('Found in the id, payee or reference; a batch also by whoever it pays.'),
+  status: PaymentStatus.optional(),
+  currency: Currency.optional().describe('What it pays in; a batch, any currency it pays in.'),
+  accountId: z.string().optional(),
+  from: IsoDate.optional().describe('The first UK day it was created on, included.'),
+  to: IsoDate.optional().describe('The last UK day it was created on, included.'),
+  min: amountLimit.describe('The least it comes to, included, in whole units of its own currency.'),
+  max: amountLimit.describe('The most it comes to, included, in whole units of its own currency.'),
+})
+export type PaymentsQuery = z.infer<typeof PaymentsQuery>
+
+/** What a caller asks for; the rest takes its default. */
+export type PaymentsAsked = Partial<PaymentsQuery>
+
+export const PageOfPayments = pageSchema(Payment)

@@ -11,7 +11,7 @@ import {
 } from '../accounts.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
-import { Payment } from '../payments.ts'
+import { Payment, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
 import { Trade } from '../trades.ts'
@@ -34,7 +34,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/summary',
     summary:
-      'How many accounts a live entity has, so its account frames are drawn from the first frame, and how many payments each Payments tab shows. Critical data: fast. 404 for an entity the user can’t see.',
+      'How many accounts a live entity has, so its account frames are drawn from the first frame, how many payments each Payments tab shows, and the currencies they pay in. Critical data: fast. 404 for an entity the user can’t see.',
     response: EntitySummary,
   } satisfies AnyEndpoint,
   entityPreview: {
@@ -48,8 +48,15 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/payments',
     summary:
-      'A live entity’s payments, the last updated first; a bulk batch is one of them, holding its own. 404 for an entity the user can’t see.',
-    response: z.array(Payment),
+      'A page of a live entity’s payments; a bulk batch is one of them, holding its own. 400 for a query that isn’t one, 404 for an entity the user can’t see.',
+    query: PaymentsQuery,
+    response: PageOfPayments,
+  } satisfies AnyEndpoint,
+  entityPayment: {
+    method: 'GET',
+    path: '/entities/:id/payments/:paymentId',
+    summary: 'One payment or bulk batch. 404 for one the entity didn’t make, or an entity the user can’t see.',
+    response: Payment,
   } satisfies AnyEndpoint,
   entityTrades: {
     method: 'GET',

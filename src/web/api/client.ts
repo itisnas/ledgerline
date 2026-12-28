@@ -6,7 +6,6 @@ import {
   type AnyEndpoint,
   type Endpoint,
   type Method,
-  type PathParams,
 } from '@/contract'
 
 export class ApiError extends Error {
@@ -28,15 +27,18 @@ export function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401
 }
 
+/** Values for a path's `:name` parts and for its query; one left undefined is left out of the query. */
+type Params = Record<string, string | number | undefined>
+
 type RequestOptions = {
-  params?: PathParams
+  params?: Params
   body?: unknown
   signal?: AbortSignal
   idempotencyKey?: string
 }
 
 /** "/applications/:id" with { id: 'ent_qj6jqcqr' } is "/applications/ent_qj6jqcqr". A missing value is a bug, so it throws. */
-function fillPath(path: string, params: PathParams = {}) {
+function fillPath(path: string, params: Params = {}) {
   return path.replace(PATH_PARAM, (_, name: string) => {
     const value = params[name]
     if (value === undefined) throw new Error(`${path} needs a value for :${name}`)
@@ -45,21 +47,20 @@ function fillPath(path: string, params: PathParams = {}) {
   })
 }
 
-/** The query string for the endpoint's query parameters, e.g. "?q=mu+t". A missing value is a bug, so it throws. */
-function queryFor(endpoint: AnyEndpoint, params: PathParams = {}) {
+/** The query string for the endpoint's query parameters, e.g. "?q=mu+t". One the contract refuses is a bug, so it throws. */
+function queryFor(endpoint: AnyEndpoint, params: Params = {}) {
   if (!endpoint.query) return ''
 
-  const pairs = endpoint.query.map((name) => {
-    const value = params[name]
-    if (value === undefined) throw new Error(`${endpoint.path} needs a value for ?${name}`)
+  const inPath = new Set([...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name))
+  const asked = Object.entries(params).flatMap(([name, value]) =>
+    value === undefined || inPath.has(name) ? [] : [[name, String(value)]],
+  )
+  endpoint.query.parse(Object.fromEntries(asked))
 
-    return [name, value]
-  })
-
-  return `?${new URLSearchParams(pairs)}`
+  return asked.length ? `?${new URLSearchParams(asked)}` : ''
 }
 
-function urlFor(endpoint: AnyEndpoint, params?: PathParams) {
+function urlFor(endpoint: AnyEndpoint, params?: Params) {
   const path = `${API_PREFIX}${fillPath(endpoint.path, params)}${queryFor(endpoint, params)}`
 
   return new URL(path, location.origin).href
@@ -124,14 +125,14 @@ export const apiClient = {
    * Pass a query's `signal` only for data one component alone asks for, like a search. Taking it cancels the request when
    * the last component using it goes, even while the next page's loader waits for the same data, and that page then fails.
    */
-  get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal, params?: PathParams) {
+  get<Result>(endpoint: Endpoint<Result>, signal?: AbortSignal, params?: Params) {
     return request(endpoint, { signal, params })
   },
   /** For POST, PUT, PATCH and DELETE. Pass the same `idempotencyKey` when retrying a POST, so the write happens once. */
   send<Result, Body>(
     endpoint: Endpoint<Result, Body>,
     body: Body,
-    options: { idempotencyKey?: string; params?: PathParams } = {},
+    options: { idempotencyKey?: string; params?: Params } = {},
   ) {
     return request(endpoint, { body, ...options })
   },

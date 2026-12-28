@@ -14,9 +14,7 @@ export const API_PREFIX = '/api/v1'
  */
 export const PATH_PARAM = /:(\w+)/g
 
-/**
- * Values for a path's `:name` parts, e.g. { id: 'ent_qj6jqcqr' } for "/applications/:id", and for its query, e.g. { q: 'mu t' }.
- */
+/** Values for a path's `:name` parts, e.g. { id: 'ent_qj6jqcqr' } for "/applications/:id". */
 export type PathParams = Record<string, string>
 
 /** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */
@@ -24,8 +22,8 @@ export type Endpoint<Result, Body = undefined> = {
   method: Method
   path: string
   summary: string
-  /** The query string's parameter names, e.g. ['q']. Each is required. */
-  query?: readonly string[]
+  /** What the query string may hold: strict, so a parameter it doesn't name is refused rather than ignored. */
+  query?: z.ZodObject
   /** What the request body must be. Absent when it takes none. */
   body?: z.ZodType<Body>
   response: z.ZodType<Result>
@@ -33,6 +31,9 @@ export type Endpoint<Result, Body = undefined> = {
 
 /** An endpoint that takes a request body. */
 export type EndpointWithBody<Result, Body> = Endpoint<Result, Body> & { body: z.ZodType<Body> }
+
+/** An endpoint that takes a query. */
+export type EndpointWithQuery<Result, Query> = Endpoint<Result> & { query: z.ZodType<Query> }
 
 /** Any endpoint. Each one in ./endpoints is checked against this, and keeps its own types from its schemas. */
 export type AnyEndpoint = Endpoint<unknown, unknown>

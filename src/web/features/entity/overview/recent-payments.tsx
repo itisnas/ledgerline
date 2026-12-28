@@ -9,8 +9,7 @@ import { Money } from '@/web/components/money'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatDateTime } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
-import { paymentsQuery } from '../api'
-import { RECENT } from './recent-card'
+import { recentPaymentsQuery } from '../api'
 
 /** What a row shows of a payment, or of a preview's sample of one. */
 type RecentPayment = Pick<Payment, 'payee' | 'status' | 'amount' | 'currency'> & { updatedAt?: string }
@@ -61,7 +60,9 @@ function PaymentIllustration() {
 }
 
 export function RecentPaymentsList({ entity }: { entity: Entity }) {
-  const { data: payments } = useSuspenseQuery(paymentsQuery(entity.id))
+  const {
+    data: { items: payments },
+  } = useSuspenseQuery(recentPaymentsQuery(entity.id))
 
   if (!payments.length) {
     return (
@@ -89,7 +90,7 @@ export function RecentPaymentsList({ entity }: { entity: Entity }) {
 
   return (
     <ul aria-label="Recent payments">
-      {payments.slice(0, RECENT).map((payment) => (
+      {payments.map((payment) => (
         <PaymentRow key={payment.id} payment={payment} />
       ))}
     </ul>

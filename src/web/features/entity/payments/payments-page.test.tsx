@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { delay, http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -47,7 +47,13 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
     </EntityAccess>,
   )
 
-  const rowsOf = async (table: string) => tableRows(await screen.findByRole('table', { name: table }))
+  /** A table's rows once they are the answer: the old ones stay up while the page asks for new ones. */
+  const rowsOf = async (table: string) => {
+    await screen.findByRole('table', { name: table })
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull())
+
+    return tableRows(await screen.findByRole('table', { name: table }))
+  }
   const openTab = async (tab: string) => user.click(await screen.findByRole('tab', { name: tab }))
   const sortBy = async (column: string) => user.click(await screen.findByRole('button', { name: column }))
   const findBatchToggle = () => screen.findByRole('button', { name: 'Payments in BATCH-2207' })
@@ -250,8 +256,39 @@ describe('Payments (canvas Payments)', () => {
 
     // Assert
     expect((await rowsOf('All payments')).map((row) => row.ID)).toEqual(['PAY-10458'])
-    expect(screen.getByText('Showing 26–26 of 26 · BATCH-2207 counts as one item')).toBeTruthy()
+    // The batch is on the first page, so nothing here counts as one item.
+    expect(screen.getByText('Showing 26–26 of 26')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Page 2', current: 'page' })).toBeTruthy()
+  })
+
+  it('keeps its rows while the next page loads, never a skeleton', async () => {
+    // Arrange: the next page never arrives.
+    const { user, ids } = setup()
+    const firstPage = await ids()
+    server.use(http.get(api(endpoints.entityPayments.path), () => delay('infinite')))
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+
+    // Assert
+    expect(await screen.findByRole('progressbar', { name: 'Updating the payments' })).toBeTruthy()
+    const kept = tableRows(screen.getByRole('table', { name: 'All payments' }))
+    expect(kept.map((row) => row.ID)).toEqual(firstPage)
+    expect(screen.getByRole('region', { name: 'All payments', busy: false })).toBeTruthy()
+  })
+
+  it('turns its page buttons at once, so a second press before the rows arrive goes on from there', async () => {
+    // Arrange: the page turned to never arrives.
+    const { user, ids } = setup({ page: 2 })
+    await ids()
+    server.use(http.get(api(endpoints.entityPayments.path), () => delay('infinite')))
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Previous page' }))
+
+    // Assert
+    expect(screen.getByRole('button', { name: 'Page 1', current: 'page' })).toBeTruthy()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous page' }).disabled).toBe(true)
   })
 
   it('goes straight to a page by its number', async () => {
@@ -441,6 +478,23 @@ describe('the payments filters (canvas PaymentsFilters)', () => {
     expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('')
     expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Filters' }))
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
+  })
+
+  it('leave no error behind once the filter that failed is cleared', async () => {
+    // Arrange
+    const { user, openFilters, choose, ids } = setup()
+    await openFilters()
+    await ids()
+    server.use(http.get(api(endpoints.entityPayments.path), () => unavailable('Down')))
+    await choose('Any status', 'Completed')
+    await screen.findByRole('alert')
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+
+    // Assert
+    expect(await ids()).toHaveLength(25)
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('ignore a year typed with two digits, which a date field reads as the year 26', async () => {

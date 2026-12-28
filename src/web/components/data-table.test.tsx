@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { tableRows } from '@/test/table-rows'
 import { DataTable, type DataColumn, type DataTableSort, type SubRows } from './data-table'
 
@@ -151,6 +151,20 @@ describe('DataTable', () => {
 
     // Assert
     expect(payees()).toEqual(['Cobalt Co'])
+  })
+
+  it('leaves rows its server sorts as they came, and asks for the order pressed', async () => {
+    // Arrange
+    const onSort = vi.fn()
+    const { payees, ariaSort, pressHeader } = setup({ serverSort: { sort: BY_AMOUNT, onSort } })
+
+    // Act
+    await pressHeader('Payee')
+
+    // Assert
+    expect(onSort).toHaveBeenCalledExactlyOnceWith(BY_PAYEE)
+    expect(payees()).toEqual(['bramble foods', 'Acorn Ltd', 'Cobalt Co'])
+    expect(ariaSort('Amount')).toBe('descending')
   })
 
   it('keeps the same row open when a new one arrives before it', async () => {

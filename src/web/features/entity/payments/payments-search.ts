@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { Currency, PaymentStatus } from '@/contract'
-import type { PaymentTab } from '@/domain/banking/payments'
+import { Currency, PaymentSort, PaymentStatus, type AccountListing, type PaymentsAsked } from '@/contract'
+import { TAB_STATUS, type PaymentTab } from '@/domain/banking/payments'
+import type { DataTableSort } from '@/web/components/data-table'
 import { FilterDay } from '../filter-day'
 
 /** Rows to a page (spec: Payments). */
@@ -57,3 +58,24 @@ export const NO_FILTERS: PaymentsSearch = {
 /** How many filters narrow the payments, the search among them: a range is one, whether it has one end or both. */
 export const filtersInUse = ({ q, status, currency, account, from, to, min, max }: PaymentsSearch) =>
   [q?.trim(), status, currency, account, from ?? to, (min ?? max) !== undefined].filter(Boolean).length
+
+/** An account that isn't the entity's, from an old link, filters nothing. */
+export const withKnownAccount = (search: PaymentsSearch, accounts: AccountListing[]): PaymentsSearch => ({
+  ...search,
+  account: accounts.find(({ id }) => id === search.account)?.id,
+})
+
+/** The order the table opens in (canvas Payments). */
+export const NEWEST_FIRST: DataTableSort = { column: 'createdAt', descending: true }
+
+/** What the page asks the API for: its tab is a status. */
+export function askedFor({ tab = 'all', q, account, ...search }: PaymentsSearch, sort?: DataTableSort): PaymentsAsked {
+  return {
+    ...search,
+    q: q?.trim() || undefined,
+    status: TAB_STATUS[tab] ?? search.status,
+    accountId: account,
+    pageSize: PAGE_SIZE,
+    sort: sort && PaymentSort.parse(`${sort.descending ? '-' : ''}${sort.column}`),
+  }
+}

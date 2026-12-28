@@ -1,9 +1,8 @@
 import { Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { unitsOf } from '@/domain/banking/balances'
 import { otherTotals, payeeCount } from '@/domain/banking/payments'
 import { StatusBadge, Tag } from '@/web/components/badges'
-import { DataTable, type DataColumn, type SubRows } from '@/web/components/data-table'
+import { DataTable, type DataColumn, type DataTableSort, type SubRows } from '@/web/components/data-table'
 import { Money } from '@/web/components/money'
 import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
@@ -136,13 +135,16 @@ function Created({ row }: { row: PaymentRow }) {
   )
 }
 
-/** Everything but the payee is as wide as its longest content; the payee takes what they leave, on up to two lines. */
+/**
+ * Everything but the payee is as wide as its longest content; the payee takes what they leave, on up to two lines. One
+ * that sorts has the API's name for it as its id.
+ */
 const COLUMNS: DataColumn<PaymentRow>[] = [
   {
     id: 'id',
     header: 'ID',
     width: 102,
-    sortBy: ({ id }) => id,
+    sortable: true,
     cell: (row) => <Id row={row} />,
   },
   { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} /> },
@@ -160,7 +162,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
     // A batch's second line runs up to 40px into the column before it: a dash under IBAN or account or, in a narrow
     // card, the end of the payee's, which `minWidth` keeps clear.
     className: 'overflow-visible text-end',
-    sortBy: unitsOf,
+    sortable: true,
     descendingFirst: true,
     cell: (row) => <Amount row={row} />,
   },
@@ -183,15 +185,15 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
     id: 'status',
     header: 'Status',
     width: 152,
-    sortBy: ({ status }) => status,
+    sortable: true,
     cell: (row) => <Status row={row} />,
   },
   {
-    id: 'created',
+    id: 'createdAt',
     header: 'Created',
     width: 84,
     className: BANK_AND_CREATED_HIDDEN,
-    sortBy: ({ createdAt = '' }) => createdAt,
+    sortable: true,
     descendingFirst: true,
     cell: (row) => <Created row={row} />,
   },
@@ -205,26 +207,26 @@ const IN_BATCH: SubRows<PaymentRow> = {
 }
 
 /** A preview's few samples have no order to change. */
-const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortBy: undefined }))
+const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortable: false }))
 
 interface PaymentsTableProps {
   label: string
   rows: PaymentRow[]
-  /** Which page of the rows to show, counted from 0, and how many a page holds. Left out, every row, as a sample. */
-  page?: { index: number; size: number }
+  sort?: DataTableSort
+  /** Left out, the rows are a sample. */
+  onSort?: (sort?: DataTableSort) => void
 }
 
-/** An entity's payments, the newest first until a column sorts them (canvas Payments). */
-export function PaymentsTable({ label, rows, page }: PaymentsTableProps) {
+/** A page of an entity's payments, in the order the API sorted them (canvas Payments). */
+export function PaymentsTable({ label, rows, sort, onSort }: PaymentsTableProps) {
   return (
-    <div className={cn(!page && 'text-ink-muted')}>
+    <div className={cn(!onSort && 'text-ink-muted')}>
       <DataTable
         label={label}
         rows={rows}
-        columns={page ? COLUMNS : SAMPLE_COLUMNS}
+        columns={onSort ? COLUMNS : SAMPLE_COLUMNS}
         subRows={IN_BATCH}
-        initialSort={page && { column: 'created', descending: true }}
-        page={page}
+        serverSort={onSort && { sort, onSort }}
         tall
         // The columns that always show, and 184px for a batch's uploader and the amounts beside it; narrower, the table
         // scrolls sideways.

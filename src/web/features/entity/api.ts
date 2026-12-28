@@ -1,7 +1,13 @@
 import { useRef } from 'react'
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { endpoints, type AccountListing, type RequestSubAccount, type RequestVirtualIban } from '@/contract'
+import {
+  endpoints,
+  type AccountListing,
+  type PaymentsAsked,
+  type RequestSubAccount,
+  type RequestVirtualIban,
+} from '@/contract'
 import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import { queryKeys } from '@/web/api/query-keys'
@@ -14,12 +20,19 @@ export function previewQuery(id: string) {
   })
 }
 
-export function paymentsQuery(id: string) {
+/** A page of the entity's payments, filtered and sorted by the server. */
+export function paymentsQuery(id: string, asked: PaymentsAsked) {
   return queryOptions({
-    queryKey: queryKeys.entity(id).payments,
-    queryFn: () => apiClient.get(endpoints.entityPayments, undefined, { id }),
+    queryKey: queryKeys.entity(id).payments(asked),
+    queryFn: () => apiClient.get(endpoints.entityPayments, undefined, { id, ...asked }),
   })
 }
+
+/** The dashboard shows the latest few; "View all" has the rest. */
+export const RECENT = 5
+
+/** The payments last updated, for the dashboard. */
+export const recentPaymentsQuery = (id: string) => paymentsQuery(id, { pageSize: RECENT })
 
 export function tradesQuery(id: string) {
   return queryOptions({

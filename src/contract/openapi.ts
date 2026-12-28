@@ -12,8 +12,16 @@ function requestBodyOf(body: z.ZodType) {
 /** "/applications/:id" in OpenAPI's form: "/applications/{id}". */
 export const openApiPath = (path: string) => path.replace(PATH_PARAM, '{$1}')
 
+/** Its schema is what the value reads as, e.g. an integer, though a query string holds only text. */
+const queryParameter = ([name, schema]: [string, z.ZodType]) => ({
+  name,
+  in: 'query',
+  required: !schema.safeParse(undefined).success,
+  schema: z.toJSONSchema(schema, { io: 'output' }),
+})
+
 function parametersOf(endpoint: AnyEndpoint) {
-  const parameter = (place: 'path' | 'query' | 'header') => (name: string) => ({
+  const parameter = (place: 'path' | 'header') => (name: string) => ({
     name,
     in: place,
     required: true,
@@ -24,7 +32,7 @@ function parametersOf(endpoint: AnyEndpoint) {
 
   return [
     ...inPath.map(parameter('path')),
-    ...(endpoint.query ?? []).map(parameter('query')),
+    ...Object.entries(endpoint.query?.shape ?? {}).map(queryParameter),
     ...inHeader.map(parameter('header')),
   ]
 }

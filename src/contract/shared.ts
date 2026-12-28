@@ -77,3 +77,23 @@ export const Problem = z
   })
   .describe('RFC 9457 problem details. Every error response uses this shape.')
 export type Problem = z.infer<typeof Problem>
+
+/** A number in a query string, in digits: coerced alone, an empty one would read as 0 and "1e1" as 10. */
+export const queryNumber = (number: z.ZodCoercedNumber) =>
+  z.preprocess((value) => (typeof value === 'string' && !/^\d+(\.\d+)?$/.test(value) ? undefined : value), number)
+
+/** Which page of a long list to answer with. */
+export const PageQuery = z.strictObject({
+  page: queryNumber(z.coerce.number().int().min(1)).default(1).describe('From 1; one past the end answers the last.'),
+  pageSize: queryNumber(z.coerce.number().int().min(1).max(100)).default(25),
+})
+export type PageQuery = z.infer<typeof PageQuery>
+
+/** A page of a long list. */
+export const pageSchema = <Item extends z.ZodType>(item: Item) =>
+  z.object({
+    items: z.array(item),
+    page: z.number().int().describe('The page this is, from 1.'),
+    pageSize: z.number().int().describe('How many a page holds at most.'),
+    total: z.number().int().describe('How many there are on every page together.'),
+  })

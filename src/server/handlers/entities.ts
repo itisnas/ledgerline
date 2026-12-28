@@ -13,10 +13,11 @@ import { inReview, newRequest } from '@/domain/banking/requests'
 import { parentProblem } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf } from '@/domain/banking/ledger'
-import { paymentCounts } from '@/domain/banking/payments'
+import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { transferRelatives } from '@/domain/banking/transfers'
+import { pageOf } from '@/domain/paging'
 import { isApplication, isInPreview, progressOf } from '@/domain/onboarding/applications'
-import { route, routeWithBody } from '../http'
+import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
 import { SAMPLE_PREVIEW } from '../seeds/preview'
 import { applicationsOf, settle } from '../store/applications'
@@ -129,6 +130,7 @@ export const entityHandlers = [
       relatedAccounts: transferRelatives(entity, entitiesOf(user.id)).flatMap((relative) => accountsOf(relative.id))
         .length,
       payments: paymentCounts(paymentsOf(id)),
+      paymentCurrencies: currenciesPaidIn(paymentsOf(id)),
     }))
   }),
 
@@ -146,10 +148,23 @@ export const entityHandlers = [
     return withEntity(id, () => accountsOf(id).map(toListing))
   }),
 
-  route(endpoints.entityPayments, async ({ id }) => {
+  routeWithQuery(endpoints.entityPayments, async ({ page, pageSize, sort, ...filter }, { id }) => {
     await latency('payments')
 
-    return withEntity(id, () => paymentsOf(id))
+    return withEntity(id, () => {
+      const found = matchingPayments(paymentsOf(id), filter)
+
+      return pageOf(sortedPayments(found, sort), { page, pageSize })
+    })
+  }),
+
+  route(endpoints.entityPayment, async ({ id, paymentId }) => {
+    await latency('payments')
+
+    return withEntity(
+      id,
+      () => paymentsOf(id).find((payment) => payment.id === paymentId) ?? problem(404, 'No such payment'),
+    )
   }),
 
   route(endpoints.entitySubAccounts, async ({ id }) => {

@@ -6,6 +6,7 @@ import {
   type AnyEndpoint,
   type Endpoint,
   type EndpointWithBody,
+  type EndpointWithQuery,
   type PathParams,
 } from '@/contract'
 import { problem } from './responses'
@@ -83,15 +84,6 @@ function reply<Result>(result: Result | Response) {
   return result instanceof Response ? result : Response.json(result)
 }
 
-/** The endpoint's query parameters from the request's URL, or undefined if one is missing. */
-function queryOf(endpoint: Endpoint<unknown>, request: Request): PathParams | undefined {
-  const search = new URL(request.url).searchParams
-  const names = endpoint.query ?? []
-  if (names.some((name) => !search.has(name))) return undefined
-
-  return Object.fromEntries(names.map((name) => [name, search.get(name) ?? '']))
-}
-
 function oneString(name: string, value: string | readonly string[] | undefined) {
   if (typeof value !== 'string')
     throw new Error(`Path parameter :${name} should be one string, got ${JSON.stringify(value)}`)
@@ -105,26 +97,48 @@ function asStrings(params: Record<string, string | readonly string[] | undefined
 }
 
 /**
- * A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name`
- * values and the endpoint's query parameters; a request missing one gets a 400.
+ * Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; `whole` when all of it is wrong.
  */
-export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
-  return handle(endpoint, async ({ request, params }) => {
-    const query = queryOf(endpoint, request)
-    if (!query)
-      return problem(400, 'The request doesn’t match the API', {
-        errors: { query: `Needs ${endpoint.query?.join(', ')}` },
-      })
+function fieldErrors(error: z.ZodError, whole: 'body' | 'query') {
+  return Object.fromEntries(error.issues.map((issue) => [issue.path.join('.') || whole, issue.message]))
+}
 
-    return reply(await resolve({ ...asStrings(params), ...query }))
-  })
+/** A 400 naming each part of the request the contract doesn't allow. */
+const badRequest = (error: z.ZodError, whole: 'body' | 'query') =>
+  problem(400, 'The request doesn’t match the API', { errors: fieldErrors(error, whole) })
+
+/** A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values. */
+export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
+  return handle(endpoint, async ({ params }) => reply(await resolve(asStrings(params))))
+}
+
+/** The query's values by name. One given twice is a list, which no parameter takes, so it is refused, not half read. */
+function queryOf(request: Request) {
+  const search = new URL(request.url).searchParams
+
+  return Object.fromEntries(
+    [...search.keys()].map((name) => {
+      const values = search.getAll(name)
+
+      return [name, values.length > 1 ? values : values[0]]
+    }),
+  )
 }
 
 /**
- * Every bad field and what's wrong with it, keyed by its path, e.g. "role.role"; "body" when the whole body is wrong.
+ * A mock route for a contract endpoint that takes a query. The query is checked against the contract first: one that
+ * breaks it gets a 400 naming each bad parameter. `resolve` also gets the path's `:name` values.
  */
-function fieldErrors(error: z.ZodError) {
-  return Object.fromEntries(error.issues.map((issue) => [issue.path.join('.') || 'body', issue.message]))
+export function routeWithQuery<Result, Query>(
+  endpoint: EndpointWithQuery<Result, Query>,
+  resolve: (query: Query, params: PathParams) => Answer<Result>,
+) {
+  return handle(endpoint, async ({ request, params }) => {
+    const query = endpoint.query.safeParse(queryOf(request))
+    if (!query.success) return badRequest(query.error, 'query')
+
+    return reply(await resolve(query.data, asStrings(params)))
+  })
 }
 
 /**
@@ -139,7 +153,7 @@ export function routeWithBody<Result, Body>(
   return handle(endpoint, async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)
-    if (!body.success) return problem(400, 'The request doesn’t match the API', { errors: fieldErrors(body.error) })
+    if (!body.success) return badRequest(body.error, 'body')
 
     return reply(await resolve(body.data, asStrings(params)))
   })

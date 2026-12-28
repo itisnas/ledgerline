@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Currency } from './onboarding.ts'
 import { PaymentCounts } from './payments.ts'
 import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared.ts'
 
@@ -82,6 +83,7 @@ export const EntitySummary = z
       .int()
       .describe('How many accounts its parent or sub-accounts hold, so the transfer dialog draws a row for each.'),
     payments: PaymentCounts,
+    paymentCurrencies: z.array(Currency).describe('Each currency its payments pay in, once, which it may not hold.'),
   })
   .describe('Every count that decides one of an entity’s banners, badges or tab labels, fetched before its pages draw.')
 export type EntitySummary = z.infer<typeof EntitySummary>

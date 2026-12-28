@@ -1,5 +1,4 @@
-import { Currency, PaymentStatus, type AccountListing, type Payment } from '@/contract'
-import { totalsOf } from '@/domain/banking/payments'
+import { Currency, PaymentStatus, type AccountListing } from '@/contract'
 import { SearchInput } from '@/web/components/search-input'
 import { DateRange } from '../date-range'
 import { accountChoices, ALL, currencyChoices } from '../filter-choices'
@@ -12,18 +11,16 @@ const STATUS_CHOICES = [
   ...PaymentStatus.options.map((status) => ({ value: status, label: status })),
 ]
 
-/** The currencies the entity pays in, which it may not hold. */
-const paidIn = (payments: Payment[]) => payments.flatMap(totalsOf).map(({ currency }) => currency)
-
 interface PaymentFiltersProps {
   search: PaymentsSearch
   accounts: AccountListing[]
-  payments: Payment[]
+  /** Those the entity pays in, which it may not hold. */
+  currencies: Currency[]
   onFilter: (change: PaymentsSearch) => void
 }
 
 /** The payments' search and filters, the ones in use tinted (canvas PaymentsFilters). */
-export function PaymentFilters({ search, accounts, payments, onFilter }: PaymentFiltersProps) {
+export function PaymentFilters({ search, accounts, currencies, onFilter }: PaymentFiltersProps) {
   return (
     <FilterRow clearLabel="Clear all" filtered={filtersInUse(search) > 0} onClear={() => onFilter(NO_FILTERS)}>
       <SearchInput
@@ -45,7 +42,7 @@ export function PaymentFilters({ search, accounts, payments, onFilter }: Payment
       <FilterMenu
         name="Currency"
         value={search.currency}
-        choices={currencyChoices(paidIn(payments))}
+        choices={currencyChoices(currencies)}
         onChoose={(currency) => onFilter({ currency: Currency.safeParse(currency).data })}
       />
       <FilterMenu

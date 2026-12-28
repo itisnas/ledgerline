@@ -1,16 +1,20 @@
-import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { inTab, matchingPayments, type PaymentTab } from '@/domain/banking/payments'
+import { hashKey, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
+import { useDeferredValue, useState } from 'react'
+import type { PaymentsAsked } from '@/contract'
+import type { PaymentTab } from '@/domain/banking/payments'
+import { pageShown, pagesOf } from '@/domain/paging'
 import { entityAccountsQuery } from '@/web/api/entities'
+import type { DataTableSort } from '@/web/components/data-table'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { TableSkeleton } from '@/web/components/skeletons'
 import { formatList } from '@/web/lib/format'
-import { countOnPage, pageOf, pagesOf, rangeOf } from '@/web/lib/paging'
-import { times } from '@/web/lib/utils'
+import { countOnPage, rangeOf } from '@/web/lib/paging'
+import { cn, times } from '@/web/lib/utils'
 import { paymentsQuery } from '../api'
 import { TableFooter, TableFooterSkeleton } from '../table-footer'
 import { rowsOf, type PaymentRow } from './payment-rows'
-import { PAGE_SIZE, type PaymentsSearch } from './payments-search'
+import { askedFor, NEWEST_FIRST, PAGE_SIZE, type PaymentsSearch } from './payments-search'
 import { PaymentsTable } from './payments-table'
 
 /** What a tab with no payments says; All with none is the whole page's empty state. */
@@ -46,31 +50,44 @@ function NoMatches() {
 
 interface PaymentsProps {
   entityId: string
-  tab: PaymentTab
   label: string
-  /** The filters and the page. */
-  search: PaymentsSearch
+  asked: PaymentsAsked
+  sort?: DataTableSort
+  onSort: (sort?: DataTableSort) => void
   onPage: (page: number) => void
 }
 
-function Payments({ entityId, tab, label, search, onPage }: PaymentsProps) {
-  const { data: payments } = useSuspenseQuery(paymentsQuery(entityId))
+/** What the API answers. While it works on a new question the last answer stays, dimmed (spec: refetches). */
+function Payments({ entityId, label, asked, sort, onSort, onPage }: PaymentsProps) {
+  const answered = useDeferredValue(asked)
+  const { data } = useSuspenseQuery(paymentsQuery(entityId, answered))
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
 
-  const tabPayments = payments.filter((payment) => inTab(tab, payment))
-  if (!tabPayments.length) return <PanelEmpty title={EMPTY[tab]} className="min-h-75" />
-
-  const rows = rowsOf(matchingPayments(tabPayments, search), accounts)
-  if (!rows.length) return <NoMatches />
-
-  const page = pageOf(search.page, rows.length, PAGE_SIZE)
+  const { items, page, pageSize, total } = data
+  const rows = rowsOf(items, accounts)
+  const refreshing = hashKey([asked]) !== hashKey([answered])
 
   return (
     <>
-      <PaymentsTable label={label} rows={rows} page={{ index: page - 1, size: PAGE_SIZE }} />
-      <TableFooter page={page} pages={pagesOf(rows.length, PAGE_SIZE)} onPage={onPage} numbered>
-        {`Showing ${rangeOf(page, rows.length, PAGE_SIZE)}${batchNote(rows)}`}
-      </TableFooter>
+      {refreshing && <div role="progressbar" aria-label="Updating the payments" className="refresh-line" />}
+      <div aria-busy={refreshing} className={cn(refreshing && 'text-ink-muted')}>
+        {total ? (
+          <>
+            <PaymentsTable label={label} rows={rows} sort={sort} onSort={onSort} />
+            {/* The buttons turn at once, so a second press goes on from the first; the text is about the rows shown. */}
+            <TableFooter
+              page={pageShown(asked.page, total, pageSize)}
+              pages={pagesOf(total, pageSize)}
+              onPage={onPage}
+              numbered
+            >
+              {`Showing ${rangeOf(page, total, pageSize)}${batchNote(rows)}`}
+            </TableFooter>
+          </>
+        ) : (
+          <NoMatches />
+        )}
+      </div>
     </>
   )
 }
@@ -89,23 +106,36 @@ function PaymentsSkeleton({ count, page }: { count: number; page?: number }) {
   )
 }
 
-interface PaymentsPanelProps extends PaymentsProps {
+interface PaymentsPanelProps {
+  entityId: string
+  tab: PaymentTab
+  label: string
   /** The summary's, known before the payments are here. */
   count: number
+  /** The filters and the page. */
+  search: PaymentsSearch
+  onPage: (page: number) => void
 }
 
 /** One tab's payments, a page at a time. */
-export function PaymentsPanel({ count, ...props }: PaymentsPanelProps) {
+export function PaymentsPanel({ entityId, tab, label, count, search, onPage }: PaymentsPanelProps) {
   const { reset } = useQueryErrorResetBoundary()
+  const [sort, setSort] = useState<DataTableSort | undefined>(NEWEST_FIRST)
+  const asked = askedFor({ ...search, tab }, sort)
 
   return (
     <Panel
-      label={props.label}
-      skeleton={<PaymentsSkeleton count={count} page={props.search.page} />}
+      label={label}
+      skeleton={<PaymentsSkeleton count={count} page={search.page} />}
       what="the payments"
+      asked={hashKey([asked])}
       onRetry={reset}
     >
-      <Payments {...props} />
+      {count ? (
+        <Payments entityId={entityId} label={label} asked={asked} sort={sort} onSort={setSort} onPage={onPage} />
+      ) : (
+        <PanelEmpty title={EMPTY[tab]} className="min-h-75" />
+      )}
     </Panel>
   )
 }

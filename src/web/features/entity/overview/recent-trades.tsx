@@ -9,8 +9,7 @@ import { Money } from '@/web/components/money'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatRate } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
-import { tradesQuery } from '../api'
-import { RECENT } from './recent-card'
+import { RECENT, tradesQuery } from '../api'
 
 /** A trade, or a preview's sample of one. */
 export function TradeRow({ trade, sample = false }: { trade: SampleTrade; sample?: boolean }) {

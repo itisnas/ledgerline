@@ -5,9 +5,7 @@ import { buttonVariants } from '@/web/components/button-variants'
 import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
 import { times } from '@/web/lib/utils'
-
-/** The dashboard shows the latest few; "View all" has the rest. */
-export const RECENT = 5
+import { RECENT } from '../api'
 
 /** A recent row while it loads: the icon, two lines, the badge and the amount, at the row's own size. */
 function RecentSkeleton({ rows }: { rows: number }) {

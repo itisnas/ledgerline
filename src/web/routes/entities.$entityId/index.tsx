@@ -1,6 +1,6 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { childrenOf, entitiesQuery, entityAccountsQuery, subAccountRequestsQuery } from '@/web/api/entities'
-import { paymentsQuery, subAccountsQuery, tradesQuery } from '@/web/features/entity/api'
+import { recentPaymentsQuery, subAccountsQuery, tradesQuery } from '@/web/features/entity/api'
 import { DashboardLoading, EntityDashboard } from '@/web/features/entity/overview/entity-dashboard'
 
 const routeApi = getRouteApi('/entities/$entityId/')
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/entities/$entityId/')({
   // Every panel's request starts now, not when the panel mounts; none is awaited, so the page draws at once (spec).
   loader: ({ context, params }) => {
     void context.queryClient.prefetchQuery(entityAccountsQuery(params.entityId))
-    void context.queryClient.prefetchQuery(paymentsQuery(params.entityId))
+    void context.queryClient.prefetchQuery(recentPaymentsQuery(params.entityId))
     void context.queryClient.prefetchQuery(tradesQuery(params.entityId))
 
     // Only a parent has the card; the layout's loader has the entity list by now.

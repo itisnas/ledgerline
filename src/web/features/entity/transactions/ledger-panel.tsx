@@ -3,7 +3,8 @@ import type { AccountListing } from '@/contract'
 import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { TableSkeleton } from '@/web/components/skeletons'
-import { countOnPage, pageOf, pagesOf, rangeOf } from '@/web/lib/paging'
+import { pageShown, pagesOf } from '@/domain/paging'
+import { countOnPage, rangeOf } from '@/web/lib/paging'
 import { times } from '@/web/lib/utils'
 import { transactionsQuery } from '../api'
 import { TableFooter, TableFooterSkeleton } from '../table-footer'
@@ -36,7 +37,7 @@ function Ledger({ entityId, accounts, search, onSearch }: LedgerProps) {
   }
 
   const rows = rowsOf(transactions, accounts, search)
-  const page = pageOf(search.page, rows.length, PAGE_SIZE)
+  const page = pageShown(search.page, rows.length, PAGE_SIZE)
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
