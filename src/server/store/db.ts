@@ -39,9 +39,10 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 35
+export const DB_VERSION = 36
 
-const StoredResponse = z.object({ status: z.number(), body: z.unknown() })
+/** The first answer to a POST, and a hash of the body it answered, to tell a repeat from a different request. */
+const StoredResponse = z.object({ bodyHash: z.string(), status: z.number(), body: z.unknown() })
 export type StoredResponse = z.infer<typeof StoredResponse>
 
 /** An activity event as stored: by entity id, so a renamed entity shows its new name. */
@@ -96,7 +97,7 @@ const Db = z.object({
   trades: z.array(Trade),
   health: DemoHealth,
   demo: DemoSettings,
-  /** Idempotency-Key → the first response, so a repeated POST never runs twice. */
+  /** User, method, path and Idempotency-Key → the first response, so a repeated POST never runs twice. */
   idempotency: z.record(z.string(), StoredResponse),
 })
 export type Db = z.infer<typeof Db>

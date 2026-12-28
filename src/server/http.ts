@@ -8,8 +8,10 @@ import {
   type EndpointWithBody,
   type PathParams,
 } from '@/contract'
-import { rememberAnswer, rememberedAnswer } from './store/idempotency'
 import { problem } from './responses'
+import type { StoredResponse } from './store/db'
+import { rememberAnswer, rememberedAnswer } from './store/idempotency'
+import { currentUser } from './store/users'
 
 /** A mock route on the app's own origin. */
 export function api(path: string) {
@@ -18,37 +20,50 @@ export function api(path: string) {
 
 const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.patch, DELETE: http.delete }
 
-function replay(stored: { status: number; body: unknown }) {
-  // An error was answered as problem details the first time, so its replay is too.
-  const type = stored.status >= 400 ? 'application/problem+json' : 'application/json'
-
-  return new Response(JSON.stringify(stored.body), {
-    status: stored.status,
-    headers: { 'Content-Type': type, 'Idempotent-Replayed': 'true' },
-  })
+/** The path after the API prefix, e.g. "/me". */
+export function apiPath(request: Request) {
+  return new URL(request.url).pathname.slice(API_PREFIX.length)
 }
 
-async function remember(key: string, res: Response) {
-  const body: unknown = await res.clone().json()
+/** Tells one request body from another. A hash, so a long form isn’t stored again beside its answer. */
+async function hashOfBody(request: Request) {
+  const hash = await crypto.subtle.digest('SHA-256', await request.clone().arrayBuffer())
 
-  rememberAnswer(key, { status: res.status, body })
+  return btoa(String.fromCharCode(...new Uint8Array(hash)))
+}
+
+function replay({ status, body }: StoredResponse) {
+  return Response.json(body, { status, headers: { 'Idempotent-Replayed': 'true' } })
 }
 
 /**
- * Wraps a POST handler. The request must carry an Idempotency-Key; a key seen before
- * gets the first response back, and the write does not run again.
+ * Wraps a POST handler. The request must carry an Idempotency-Key; when the same user sends the same request with a key
+ * seen before, it gets the first response back, and the write does not run again.
  */
 export function idempotent(handler: HttpResponseResolver): HttpResponseResolver {
   return async (info) => {
-    const key = info.request.headers.get('Idempotency-Key')
+    const { request } = info
+    const key = request.headers.get('Idempotency-Key')
     if (!key) return problem(400, 'Missing Idempotency-Key header')
 
-    const seen = rememberedAnswer(key)
+    // An answer belongs to a user, so with nobody signed in there is none to find or keep.
+    const user = currentUser()
+    if (!user) return handler(info)
+
+    const scopedKey = `${user.id} ${request.method} ${apiPath(request)} ${key}`
+    const bodyHash = await hashOfBody(request)
+
+    const seen = rememberedAnswer(scopedKey)
+    if (seen && seen.bodyHash !== bodyHash)
+      return problem(422, 'This Idempotency-Key was already used for another request')
     if (seen) return replay(seen)
 
     const res = await handler(info)
-    // Server errors are not remembered, so the client can retry them.
-    if (res instanceof Response && res.status < 500) await remember(key, res)
+    // A refusal or a server error wrote nothing, so the same request can be sent again and decided afresh.
+    if (res instanceof Response && res.ok) {
+      const body: unknown = await res.clone().json()
+      rememberAnswer(scopedKey, { bodyHash, status: res.status, body })
+    }
 
     return res
   }
@@ -128,9 +143,4 @@ export function routeWithBody<Result, Body>(
 
     return reply(await resolve(body.data, asStrings(params)))
   })
-}
-
-/** The path after the API prefix, e.g. "/me". */
-export function apiPath(request: Request) {
-  return new URL(request.url).pathname.slice(API_PREFIX.length)
 }

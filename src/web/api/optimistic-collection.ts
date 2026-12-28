@@ -11,8 +11,8 @@ import { isClientError } from './query-client'
  * - A new row shows at once, marked `saving`. Once saved it leaves: `create` has put it in the screen's list by then.
  * - If the write fails, the row stays, marked `failed`, until the user retries or dismisses it.
  * - The row's id is its Idempotency-Key, so a retry can never create it twice.
- *   (So never reuse an id for a different row: the server would replay the first one.)
- * - A write the server turned down is `refused`, not `failed`: sent again with its key, it would get the same answer.
+ *   (So never reuse an id for a different row: the server would refuse it.)
+ * - A write the server turned down is `refused`, not `failed`: sent again as it is, it would be turned down again.
  * - Writes go through TanStack Query, so they pause while the browser is offline and resume when it's back.
  */
 

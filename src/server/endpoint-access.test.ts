@@ -233,7 +233,7 @@ describe('a client', () => {
 
       // Assert
       expect(response.status).toBe(403)
-      expect({ ...read(), idempotency: {} }).toEqual({ ...before, idempotency: {} })
+      expect(read()).toEqual(before)
     })
   })
 })

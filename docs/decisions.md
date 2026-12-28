@@ -436,8 +436,8 @@ Decided 21/12/26:
 - **It shows in the sending account's ledger.** Sent from the dashboard, or from another account, it opens that account's page
   (user decision). The row reads "Just now" and "Saving…"; if it fails, it stays at the same height with "Not saved",
   Retry and Dismiss beside the description. Balances change only once the server has saved it. The board now draws both.
-- **A transfer the server turns down has no Retry,** only Dismiss, and the toast gives its reason: the same request with
-  the same key would get the same answer.
+- **A transfer the server turns down has no Retry,** only Dismiss, and the toast gives its reason: sent again, it
+  would be turned down again until something else changes, such as the balance or the user's role.
 - **Unsaved rows live until the page is reloaded,** the session ends or the demo is reset. One still being sent at that
   moment isn't cancelled, so if it then fails, its row and toast still show; accepted.
 - **A retried row keeps its place while it saves,** by the time it was first sent. Once saved it has the server's time, so
@@ -505,19 +505,31 @@ Decided 21/12/26:
 ## Fix: every POST honours the Idempotency-Key (#133)
 
 - **Every POST route is idempotent, wrapped where routes are made.** `route()` and `routeWithBody()` register through
-  one `handle()` in `src/server/http.ts`, which wraps POSTs in `idempotent()`. A POST without a key gets 400; a repeated
-  key gets the first answer and the write doesn't run again; a 5xx isn't remembered, so it can be retried. The OpenAPI
-  document declares the header on every POST.
+  one `handle()` in `src/server/http.ts`, which wraps POSTs in `idempotent()`. A POST without a key gets 400; a request
+  sent again with its key gets the first answer, and the write doesn't run again. Whose a key is, and which answers are
+  remembered: "Fix: whose an Idempotency-Key is", below. The OpenAPI document declares the header on every POST.
 - **A form sent again keeps its key** (`useRetryKey` in `features/entity/api.ts`): the same details after a failure
-  reuse the key until it succeeds, and changed details get a new one, since a reused key would replay the old answer,
-  4xx included. Request virtual IBAN uses it; optimistic rows already use their id. The other mutations send a new key
-  each time: their buttons are disabled while sending, and none is retried automatically (`mutations: { retry: false }`).
-- **What a replay keeps:** the status and body, answered as `application/problem+json` when it was an error. Every
-  answer under 500 is remembered, 401 and 403 included, so a request sent again with the same key after signing in
-  gets the old refusal; today only Request virtual IBAN reuses a key, and only while it is open. Two sends with one key
-  at the same moment would both run; the buttons are disabled while sending, so they can't.
+  reuse the key until it succeeds, and changed details get a new one, since the server refuses a key already used for
+  another request. Request virtual IBAN and Request sub-account use it; optimistic rows already use their id. The other
+  mutations send a new key each time: their buttons are disabled while sending, and none is retried automatically (`mutations: { retry: false }`).
+- **Two sends with one key at the same moment would both run;** the buttons are disabled while sending, so they can't.
 - **"POST needs a key" is one rule**, `needsIdempotencyKey` in the contract, read by the client, the mock, `sendRaw` in
   tests and the OpenAPI document.
+
+## Fix: whose an Idempotency-Key is
+
+Decided 28/12/26. It replaces #133's rule that a key alone finds its answer, 401 and 403 included.
+
+- **A key belongs to the signed-in user, the method and the path.** The same key from another user, or on another path, is
+  a new request. Before, it answered with the first user's data.
+- **The same key with a different body gets a 422** saying the key was used for another request, and writes nothing.
+  Before, it answered 200 with the first write, so the second was lost without a word. The body is compared by its
+  SHA-256 hash, so a long form isn't stored again beside its answer.
+- **Only a success is remembered.** A refusal (any 4xx) wrote nothing, so the same request sent again is decided afresh:
+  a 401 goes through after signing in, and a 403 once the user's role allows it. A 5xx was never remembered. The app
+  still offers no Retry on a transfer the server turned down.
+- **With nobody signed in, nothing is looked up or remembered**, though the key is still required. Sign-in, sign-up and
+  their codes run each time: a repeat creates no second account, as the code step answers 401 once it has been used.
 
 ## Fix: an onboarding outage leaves banking up (#134)
 
@@ -1258,6 +1270,7 @@ where the stored data breaks the new schema.
 | 32 | No sub-account requests |
 | 33 | No reason on a rejected request |
 | 34 | Payments with no account, payee details, reference or creator, and only 9 of Acme's 26 |
+| 35 | Idempotency keys shared by every user and path, with no hash of the body |
 
 ## Performance and test audit
 
