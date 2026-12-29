@@ -13,6 +13,7 @@ import type {
 } from '@/contract'
 import { newDraft, submitted } from '../onboarding/applications'
 import { overrideRefusal, ratingOf, riskAssessment, whatResolvingWouldDo, type OverrideRefusal } from './risk'
+import { NADIA, OWEN } from '@/test/people'
 
 /** Kappa Logistics, as on the canvas's Risk assessment board. */
 const KAPPA: Application = {
@@ -44,7 +45,7 @@ const PEP_HIT: ScreeningHit = {
 
 const resolvedAs = (hit: ScreeningHit, verdict: 'False positive' | 'True match'): ScreeningHit => ({
   ...hit,
-  resolution: { verdict, note: 'Checked the date of birth.', by: 'Nadia Karim', at: '2026-12-14T10:00:00Z' },
+  resolution: { verdict, note: 'Checked the date of birth.', by: NADIA, at: '2026-12-14T10:00:00Z' },
 })
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: '2026-12-08T10:00:00Z', hits })
@@ -61,7 +62,7 @@ const scoring = (kind: EntityKind, industry: Industry, monthlyVolume: MonthlyVol
 const OVERRIDE: RiskOverride = {
   rating: 'Low',
   reason: 'Regulated, and audited each year.',
-  by: 'Nadia Karim',
+  by: NADIA,
   at: '2026-12-14T10:00:00Z',
 }
 
@@ -175,7 +176,7 @@ describe('whatResolvingWouldDo', () => {
 
 describe('overrideRefusal', () => {
   const APPROVAL: Approval = {
-    by: 'Owen Price',
+    by: OWEN,
     title: 'Compliance analyst',
     note: 'All checked.',
     at: '2026-12-15T10:00:00Z',

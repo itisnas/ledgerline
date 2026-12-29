@@ -9,6 +9,13 @@ export type UserKind = z.infer<typeof UserKind>
 export const StaffTitle = z.enum(['Compliance lead', 'Compliance analyst'])
 export type StaffTitle = z.infer<typeof StaffTitle>
 
+/** Who did something, or who holds it. Rules compare ids: two people can share a name. */
+export const Person = z.object({
+  id: z.string(),
+  name: z.string().describe('On a record of what they did, as it was then.'),
+})
+export type Person = z.infer<typeof Person>
+
 export const Me = z.object({
   id: z.string(),
   name: z.string(),

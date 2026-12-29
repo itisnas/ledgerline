@@ -19,7 +19,8 @@ function NoteItem({ note, you }: { note: Note; you: string }) {
       <ReviewerAvatar reviewer={note.by} you={you} />
       <div className="flex min-w-0 flex-col gap-0.5 text-table">
         <span>
-          <b className="font-semibold">{note.by}</b> <span className="text-ink-muted">· {formatDateTime(note.at)}</span>
+          <b className="font-semibold">{note.by.name}</b>{' '}
+          <span className="text-ink-muted">· {formatDateTime(note.at)}</span>
         </span>
         <span>{note.text}</span>
       </div>
@@ -102,7 +103,7 @@ function AuditRow({ entry }: { entry: AuditEntry }) {
   return (
     <TableRow>
       <TableCell className="h-9 px-2.5 py-0 tabular-nums">{formatLogTime(entry.at)}</TableCell>
-      <TableCell className="h-9 px-2.5 py-0">{entry.by}</TableCell>
+      <TableCell className="h-9 px-2.5 py-0">{entry.by.name}</TableCell>
       <TableCell className="h-9 px-2.5 py-2 whitespace-normal">{entry.summary}</TableCell>
     </TableRow>
   )

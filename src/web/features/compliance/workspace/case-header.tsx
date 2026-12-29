@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
-import type { CaseFile, Me, ReviewState, Screening } from '@/contract'
+import type { CaseFile, Me, Person, ReviewState, Screening } from '@/contract'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { ageTone, timeInQueue } from '@/domain/compliance/queue'
 import { sectionReview } from '@/domain/compliance/review'
@@ -23,10 +23,10 @@ function InQueue({ days }: { days: number }) {
   )
 }
 
-function Assignee({ reviewer, me }: { reviewer: string | undefined; me: Me }) {
+function Assignee({ reviewer, me }: { reviewer: Person | undefined; me: Me }) {
   if (!reviewer) return 'Unassigned'
 
-  return reviewer === me.name ? `${reviewer} (you)` : reviewer
+  return reviewer.id === me.id ? `${reviewer.name} (you)` : reviewer.name
 }
 
 interface CaseSummaryProps {

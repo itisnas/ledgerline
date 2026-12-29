@@ -1,7 +1,7 @@
 import type { QueueItem } from '@/contract'
+import { NADIA, OWEN } from '@/server/seeds/user-ids'
 
 export const NOW = new Date('2026-12-15T12:00:00Z')
-export const NADIA = 'Nadia Karim'
 
 export const BASE: QueueItem = {
   id: 'x',
@@ -25,7 +25,7 @@ export const RHO: QueueItem = {
   ...BASE,
   entityName: 'Rho',
   status: 'In review',
-  reviewer: 'Owen Price',
+  reviewer: OWEN,
   submittedAt: '2026-12-10T10:00:00Z',
 }
 export const LAMBDA: QueueItem = {

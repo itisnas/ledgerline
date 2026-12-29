@@ -1,4 +1,4 @@
-import type { AuditEntry, AuditPerson, AuditQuery } from '@/contract'
+import type { AuditEntry, AuditQuery, Person } from '@/contract'
 import { includesText } from '@/domain/includes-text'
 import { ukDay } from '@/domain/uk-day'
 
@@ -11,7 +11,7 @@ function matches(entry: AuditEntry, { q = '', action, by, from, to }: AuditFilte
   return (
     includesText(`${entry.entityName} ${entry.detail}`, q.trim()) &&
     (!action || entry.action === action) &&
-    (!by || entry.by === by) &&
+    (!by || entry.by.id === by) &&
     (!from || day >= from) &&
     (!to || day <= to)
   )
@@ -21,6 +21,8 @@ function matches(entry: AuditEntry, { q = '', action, by, from, to }: AuditFilte
 export const matchingEntries = (entries: AuditEntry[], filter: AuditFilter) =>
   entries.filter((entry) => matches(entry, filter))
 
-/** Everyone who did something in the log, by name. */
-export const peopleIn = (entries: AuditEntry[]): AuditPerson[] =>
-  [...new Set(entries.map(({ by }) => by))].toSorted().map((name) => ({ name }))
+/** Everyone who did something in the log, once each, by the name they last went by there. */
+export const peopleIn = (newestFirst: AuditEntry[]): Person[] =>
+  [...new Map(newestFirst.toReversed().map(({ by }) => [by.id, by])).values()].toSorted((a, b) =>
+    a.name.localeCompare(b.name),
+  )

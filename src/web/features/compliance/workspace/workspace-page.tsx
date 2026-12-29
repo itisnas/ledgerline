@@ -27,7 +27,7 @@ interface SectionBodyProps extends OpenSheetProps {
 function SectionBody({ file, me, section, locked, sheet, onSheet }: SectionBodyProps) {
   if (section === 'screening') return <ScreeningPanel file={file} locked={locked} sheet={sheet} onSheet={onSheet} />
   if (section === 'risk') return <RiskPanel file={file} me={me} />
-  if (section === 'notes') return <NotesPanel file={file} you={me.name} />
+  if (section === 'notes') return <NotesPanel file={file} you={me.id} />
 
   const client = clientSection(section)
   if (!client) throw new Error(`${section} is neither a client’s section nor a reviewer’s`)
@@ -65,7 +65,7 @@ export function WorkspacePage({ appId, section, sheet, onSheet }: WorkspacePageP
   const claim = useClaim(file.item)
   const unclaimed = isUnclaimed(file.item)
   // Reading is open to every reviewer; checking is for the one who holds the case.
-  const locked = checksRefusal(file.application, me.name) !== undefined
+  const locked = checksRefusal(file.item, me.id) !== undefined
 
   return (
     <div className="flex flex-1 flex-col">

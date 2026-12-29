@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { RiskRating, type Country, type Me, type QueueItem } from '@/contract'
+import { RiskRating, type Country, type Me, type Person, type QueueItem } from '@/contract'
 import { timeInQueue } from '@/domain/compliance/queue'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { RiskBadge, StatusBadge, ToneBadge } from '@/web/components/badges'
@@ -26,13 +26,13 @@ const ID_HIDDEN = '@max-[908px]:hidden'
 const NARROWEST_SPOKEN = '@max-[908px]:sr-only'
 
 /** The reviewer and their avatar, or Unassigned. */
-function Assignee({ reviewer, you }: { reviewer: string | undefined; you: string }) {
+function Assignee({ reviewer, you }: { reviewer: Person | undefined; you: string }) {
   if (!reviewer) return <span className="text-ink-muted">{NOBODY}</span>
 
   return (
     <span className="flex items-center gap-1.5">
       <ReviewerAvatar reviewer={reviewer} you={you} />
-      <span className={cn('truncate', NARROWEST_SPOKEN)}>{reviewer}</span>
+      <span className={cn('truncate', NARROWEST_SPOKEN)}>{reviewer.name}</span>
     </span>
   )
 }
@@ -115,8 +115,8 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     width: 124,
     // Down to its header and sort icon once only the avatar shows; DataTable sets the width inline, so this must win.
     className: '@max-[908px]:w-25!',
-    sortBy: (item) => item.reviewer ?? '',
-    cell: (item) => <Assignee reviewer={item.reviewer} you={me.name} />,
+    sortBy: (item) => item.reviewer?.name ?? '',
+    cell: (item) => <Assignee reviewer={item.reviewer} you={me.id} />,
   },
   {
     id: 'status',

@@ -3,7 +3,6 @@ import {
   AddNoteRequest,
   ApproveRequest,
   AssignRequest,
-  AuditPerson,
   AuditQuery,
   CaseFile,
   ChecksRequest,
@@ -17,6 +16,7 @@ import {
   Reviewer,
   SendInfoRequest,
 } from '../compliance.ts'
+import { Person } from '../session.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
 
 /** The Compliance console’s, for Ledgerline staff. */
@@ -101,7 +101,7 @@ export const complianceEndpoints = {
     method: 'GET',
     path: '/compliance/audit/people',
     summary: 'Everyone who did something in the audit log, clients too, by name. 403 for clients.',
-    response: z.array(AuditPerson),
+    response: z.array(Person),
   } satisfies AnyEndpoint,
   complianceRequests: {
     method: 'GET',

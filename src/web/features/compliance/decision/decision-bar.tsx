@@ -40,8 +40,9 @@ function decisionHint(file: CaseFile) {
   }
 
   const [first] = file.approvals
-  if (first && secondNeedsALead(file.approvals)) return `${first.by} approved. Waiting for a lead’s second approval.`
-  if (first) return `${first.by} approved. Waiting for a second approval.`
+  if (first && secondNeedsALead(file.approvals))
+    return `${first.by.name} approved. Waiting for a lead’s second approval.`
+  if (first) return `${first.by.name} approved. Waiting for a second approval.`
 
   const gaps = approvalGaps(file.application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'

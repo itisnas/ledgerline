@@ -14,6 +14,7 @@ import {
   submittedEvent,
   type AuditEvent,
 } from './audit'
+import { NADIA, OWEN } from '@/test/people'
 
 const DANIEL: ApplicationPerson = {
   id: 'daniel',
@@ -143,7 +144,7 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
 describe('an approval', () => {
   it('that decides the case says the rating it was approved at, and the decision note', () => {
     // Act
-    const event = approvedEvent({ risk: 'Low', given: [{ by: 'Nadia Karim', note: 'All clear.' }], needed: 1 })
+    const event = approvedEvent({ risk: 'Low', given: [{ by: NADIA, note: 'All clear.' }], needed: 1 })
 
     // Assert
     expect(event).toEqual({
@@ -155,7 +156,7 @@ describe('an approval', () => {
 
   it('that is the first of two waits for a lead', () => {
     // Act
-    const event = approvedEvent({ risk: 'High', given: [{ by: 'Owen Price', note: 'Checked.' }], needed: 2 })
+    const event = approvedEvent({ risk: 'High', given: [{ by: OWEN, note: 'Checked.' }], needed: 2 })
 
     // Assert
     expect(event).toEqual({
@@ -170,8 +171,8 @@ describe('an approval', () => {
     const event = approvedEvent({
       risk: 'High',
       given: [
-        { by: 'Owen Price', note: 'Checked.' },
-        { by: 'Nadia Karim', note: 'Agreed.' },
+        { by: OWEN, note: 'Checked.' },
+        { by: NADIA, note: 'Agreed.' },
       ],
       needed: 2,
     })

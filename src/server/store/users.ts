@@ -22,7 +22,7 @@ export function addUser(user: Me) {
 
 /** The compliance team: everyone with a compliance title. */
 export function reviewers(): Reviewer[] {
-  return read().users.flatMap(({ name, title }) => (title ? [{ name, title }] : []))
+  return read().users.flatMap(({ id, name, title }) => (title ? [{ id, name, title }] : []))
 }
 
 export function currentUser(): Me | undefined {

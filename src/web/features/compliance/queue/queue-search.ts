@@ -25,6 +25,7 @@ export const QueueSearch = z.object({
   type: z.array(EntityKind).optional().catch(undefined),
   country: z.array(Country).optional().catch(undefined),
   risk: z.array(RiskRating).optional().catch(undefined),
+  /** Reviewers' ids, and NOBODY. */
   assignee: z.array(z.string()).optional().catch(undefined),
   submitted: SubmittedWithin.optional().catch(undefined),
 })
@@ -48,17 +49,24 @@ export function matchesSearch(item: QueueItem, search: QueueSearch, now = new Da
     allows(search.type, item.kind) &&
     allows(search.country, item.country) &&
     allows(search.risk, item.risk) &&
-    allows(search.assignee, item.reviewer ?? NOBODY) &&
+    allows(search.assignee, item.reviewer?.id ?? NOBODY) &&
     submittedWithin(item, search.submitted, now)
   )
 }
 
+/** The search without anyone who holds no case, e.g. a name from an old link: left in, they would hide every case. */
+export function withKnownAssignees(search: QueueSearch, items: QueueItem[]): QueueSearch {
+  const known = search.assignee?.filter((id) => id === NOBODY || items.some((item) => item.reviewer?.id === id))
+
+  return { ...search, assignee: known?.length ? known : undefined }
+}
+
 /** The tab to show: the one asked for, or, for a search from the overview, the first that holds a match. */
-export function shownTab(items: QueueItem[], search: QueueSearch, reviewer: string): QueueTab {
+export function shownTab(items: QueueItem[], search: QueueSearch, reviewerId: string): QueueTab {
   if (search.tab) return search.tab
   if (!search.q) return DEFAULT_TAB
 
   const matches = items.filter((item) => matchesSearch(item, search))
 
-  return TABS.find((tab) => matches.some((item) => inTab(tab, item, reviewer))) ?? DEFAULT_TAB
+  return TABS.find((tab) => matches.some((item) => inTab(tab, item, reviewerId))) ?? DEFAULT_TAB
 }

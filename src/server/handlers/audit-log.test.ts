@@ -5,6 +5,7 @@ import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
+import { ANDREW_ID, OWEN } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -74,6 +75,6 @@ describe('asking who is in the audit log', () => {
     const people = await apiClient.get(endpoints.complianceAuditPeople)
 
     // Assert
-    expect(people).toEqual(expect.arrayContaining([{ name: 'Andrew Mensah' }, { name: 'Owen Price' }]))
+    expect(people).toEqual(expect.arrayContaining([{ id: ANDREW_ID, name: 'Andrew Mensah' }, OWEN]))
   })
 })

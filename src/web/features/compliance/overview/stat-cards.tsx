@@ -2,6 +2,7 @@ import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-qu
 import { Link } from '@tanstack/react-router'
 import { overviewStats, type OverviewStats } from '@/domain/compliance/overview-stats'
 import { SLA_DAYS, type QueueTab } from '@/domain/compliance/queue'
+import { firstName } from '@/domain/names'
 import { meQuery } from '@/web/api/session'
 import { Panel } from '@/web/components/panel'
 import { StatCardSkeleton } from '@/web/components/skeletons'
@@ -22,7 +23,7 @@ type StatSpec = {
 const inReviewCaption = ({ inReview }: OverviewStats) =>
   [
     `${inReview.yours} yours`,
-    ...inReview.others.map(({ reviewer, count }) => `${count} ${reviewer.split(' ')[0]}’s`),
+    ...inReview.others.map(({ reviewer, count }) => `${count} ${firstName(reviewer.name)}’s`),
   ].join(', ')
 
 const waitingCaption = ({ waitingOnClient: { oldest } }: OverviewStats) =>
@@ -55,7 +56,7 @@ const STATS: StatSpec[] = [
 
 function StatBody({ spec }: { spec: StatSpec }) {
   const me = useSuspenseQuery(meQuery()).data
-  const stats = overviewStats(useSuspenseQuery(queueQuery()).data, me.name)
+  const stats = overviewStats(useSuspenseQuery(queueQuery()).data, me.id)
 
   return (
     <>

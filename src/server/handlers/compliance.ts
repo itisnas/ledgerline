@@ -127,9 +127,9 @@ export const complianceHandlers = [
     return withCase(id, claim)
   }),
 
-  routeWithBody(endpoints.assignApplication, async ({ reviewer }, { id }) => {
+  routeWithBody(endpoints.assignApplication, async ({ reviewerId }, { id }) => {
     await latency()
 
-    return withCase(id, (lead, application) => assign(lead, application, reviewer))
+    return withCase(id, (lead, application) => assign(lead, application, reviewerId))
   }),
 ]

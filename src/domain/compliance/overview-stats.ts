@@ -1,4 +1,4 @@
-import type { QueueItem } from '@/contract'
+import type { Person, QueueItem } from '@/contract'
 import {
   bySubmission,
   decidedWithin,
@@ -9,7 +9,7 @@ import {
   timeInQueue,
 } from './queue'
 
-type ReviewerCount = { reviewer: string; count: number }
+type ReviewerCount = { reviewer: Person; count: number }
 
 export type OverviewStats = {
   unassigned: { count: number; oldestDays: number }
@@ -19,18 +19,20 @@ export type OverviewStats = {
   decidedThisWeek: { approved: number; rejected: number }
 }
 
-/** How many cases each reviewer other than `reviewer` holds. */
-function othersCounts(items: QueueItem[], reviewer: string): ReviewerCount[] {
-  const counts = new Map<string, number>()
-  for (const item of items) {
-    if (item.reviewer && item.reviewer !== reviewer) counts.set(item.reviewer, (counts.get(item.reviewer) ?? 0) + 1)
+/** How many cases each reviewer other than this one holds. */
+function othersCounts(items: QueueItem[], reviewerId: string): ReviewerCount[] {
+  const counts = new Map<string, ReviewerCount>()
+  for (const { reviewer } of items) {
+    if (!reviewer || reviewer.id === reviewerId) continue
+
+    counts.set(reviewer.id, { reviewer, count: (counts.get(reviewer.id)?.count ?? 0) + 1 })
   }
 
-  return [...counts].map(([name, count]) => ({ reviewer: name, count }))
+  return [...counts.values()]
 }
 
-/** The overview's stat cards, for `reviewer`. "This week" is the last seven days. */
-export function overviewStats(items: QueueItem[], reviewer: string, now = new Date()): OverviewStats {
+/** The overview's stat cards, for a reviewer. "This week" is the last seven days. */
+export function overviewStats(items: QueueItem[], reviewerId: string, now = new Date()): OverviewStats {
   const unassigned = items.filter(isUnassigned)
   const inReview = items.filter(isInReview)
   const waiting = items.filter(isWaitingOnClient).sort(bySubmission)
@@ -43,8 +45,8 @@ export function overviewStats(items: QueueItem[], reviewer: string, now = new Da
     },
     inReview: {
       count: inReview.length,
-      yours: inReview.filter((item) => item.reviewer === reviewer).length,
-      others: othersCounts(inReview, reviewer),
+      yours: inReview.filter((item) => item.reviewer?.id === reviewerId).length,
+      others: othersCounts(inReview, reviewerId),
     },
     waitingOnClient: { count: waiting.length, oldest: waiting[0] },
     slaBreaches: inReview.filter((item) => isOverSla(item, now)).length,

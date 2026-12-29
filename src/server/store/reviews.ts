@@ -4,6 +4,7 @@ import type {
   Assignment,
   FieldCheck,
   Note,
+  Person,
   RiskOverride,
   RiskRating,
   Screening,
@@ -34,6 +35,13 @@ function changeReview(applicationId: string, change: (review: StoredReview) => v
     if (!review) throw new Error(`No review for ${applicationId}`)
 
     change(review)
+  })
+}
+
+/** Who holds the case now. */
+export function storeReviewer(applicationId: string, reviewer: Person) {
+  changeReview(applicationId, (review) => {
+    review.reviewer = reviewer
   })
 }
 

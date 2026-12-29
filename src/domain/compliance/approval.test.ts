@@ -12,6 +12,8 @@ import {
   rejectionRefusal,
   type Approver,
 } from './approval'
+import { NADIA, OWEN } from '@/test/people'
+import type { HeldCase } from './review'
 
 const CASE: Application = {
   ...submitted(
@@ -54,7 +56,7 @@ const HIT: ScreeningHit = {
 const TRUE_SANCTIONS: ScreeningHit = {
   ...HIT,
   list: 'Sanctions',
-  resolution: { verdict: 'True match', note: 'Same person.', by: 'Nadia Karim', at: '2026-12-14T10:00:00Z' },
+  resolution: { verdict: 'True match', note: 'Same person.', by: NADIA, at: '2026-12-14T10:00:00Z' },
 }
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: '2026-12-08T10:00:00Z', hits })
@@ -85,13 +87,14 @@ describe('approvalGaps', () => {
   })
 })
 
+const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
 const READY = { sections: 0, hits: 0, sanctionsMatch: false }
-const NADIA: Approver = { name: 'Nadia Karim', title: 'Compliance lead' }
-const OWEN: Approver = { name: 'Owen Price', title: 'Compliance analyst' }
-const PRIYA: Approver = { name: 'Priya Shah', title: 'Compliance analyst' }
+const LEAD: Approver = { ...NADIA, title: 'Compliance lead' }
+const ANALYST: Approver = { ...OWEN, title: 'Compliance analyst' }
+const PRIYA: Approver = { id: 'u-priya', name: 'Priya Shah', title: 'Compliance analyst' }
 
-const firstBy = ({ name, title }: Approver): Approval => ({
-  by: name,
+const firstBy = ({ id, name, title }: Approver): Approval => ({
+  by: { id, name },
   title,
   note: 'All checked.',
   at: '2026-12-15T10:00:00Z',
@@ -100,7 +103,7 @@ const firstBy = ({ name, title }: Approver): Approval => ({
 describe('approvalRefusal', () => {
   it('lets the case’s reviewer approve once nothing is left', () => {
     // Act
-    const refusal = approvalRefusal(CASE, NADIA, READY, [])
+    const refusal = approvalRefusal(HELD, LEAD, READY, [])
 
     // Assert
     expect(refusal).toBeUndefined()
@@ -112,7 +115,7 @@ describe('approvalRefusal', () => {
     ['a true sanctions match stands', { ...READY, sanctionsMatch: true }],
   ])('refuses while %s', (_case, gaps) => {
     // Act
-    const refusal = approvalRefusal(CASE, NADIA, gaps, [])
+    const refusal = approvalRefusal(HELD, LEAD, gaps, [])
 
     // Assert
     expect(refusal).toBe('not ready')
@@ -120,7 +123,7 @@ describe('approvalRefusal', () => {
 
   it('refuses another reviewer the first approval', () => {
     // Act
-    const refusal = approvalRefusal(CASE, OWEN, READY, [])
+    const refusal = approvalRefusal(HELD, ANALYST, READY, [])
 
     // Assert
     expect(refusal).toBe('not yours')
@@ -128,8 +131,8 @@ describe('approvalRefusal', () => {
 
   it('refuses a case waiting on the client, and one already decided', () => {
     // Act
-    const sentBack = approvalRefusal({ ...CASE, status: 'More information needed' }, NADIA, READY, [])
-    const decided = approvalRefusal({ ...CASE, status: 'Rejected' }, NADIA, READY, [])
+    const sentBack = approvalRefusal({ ...HELD, status: 'More information needed' }, LEAD, READY, [])
+    const decided = approvalRefusal({ ...HELD, status: 'Rejected' }, LEAD, READY, [])
 
     // Assert
     expect(sentBack).toBe('sent back')
@@ -138,10 +141,10 @@ describe('approvalRefusal', () => {
 
   it('gives the second approval to someone else, so long as one of the two is a lead: the four-eyes rule', () => {
     // Act
-    const analystAfterLead = approvalRefusal(CASE, OWEN, READY, [firstBy(NADIA)])
-    const leadAfterAnalyst = approvalRefusal(CASE, NADIA, READY, [firstBy(OWEN)])
-    const analystAfterAnalyst = approvalRefusal(CASE, PRIYA, READY, [firstBy(OWEN)])
-    const same = approvalRefusal(CASE, NADIA, READY, [firstBy(NADIA)])
+    const analystAfterLead = approvalRefusal(HELD, ANALYST, READY, [firstBy(LEAD)])
+    const leadAfterAnalyst = approvalRefusal(HELD, LEAD, READY, [firstBy(ANALYST)])
+    const analystAfterAnalyst = approvalRefusal(HELD, PRIYA, READY, [firstBy(ANALYST)])
+    const same = approvalRefusal(HELD, LEAD, READY, [firstBy(LEAD)])
 
     // Assert
     expect(analystAfterLead).toBeUndefined()
@@ -202,7 +205,7 @@ describe('approved and rejected', () => {
 describe('rejectionRefusal', () => {
   it('lets the case’s reviewer reject while it is in review, whatever is left to check', () => {
     // Act
-    const refusal = rejectionRefusal(CASE, 'Nadia Karim')
+    const refusal = rejectionRefusal(HELD, NADIA.id)
 
     // Assert
     expect(refusal).toBeUndefined()
@@ -211,9 +214,9 @@ describe('rejectionRefusal', () => {
   it('refuses someone else’s case, one waiting on the client and one already decided', () => {
     // Act
     const refusals = [
-      rejectionRefusal(CASE, 'Owen Price'),
-      rejectionRefusal({ ...CASE, status: 'More information needed' }, 'Nadia Karim'),
-      rejectionRefusal({ ...CASE, status: 'Approved' }, 'Nadia Karim'),
+      rejectionRefusal(HELD, OWEN.id),
+      rejectionRefusal({ ...HELD, status: 'More information needed' }, NADIA.id),
+      rejectionRefusal({ ...HELD, status: 'Approved' }, NADIA.id),
     ]
 
     // Assert

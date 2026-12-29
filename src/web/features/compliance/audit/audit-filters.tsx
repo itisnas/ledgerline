@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { AuditAction, type AuditPerson } from '@/contract'
+import { AuditAction, type Person } from '@/contract'
 import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
 import { AuditWithin, DEFAULT_WITHIN, type AuditSearch } from './audit-search'
@@ -16,15 +16,17 @@ const WITHIN_LABEL: Record<AuditWithin, string> = { '7': 'last 7 days', '30': 'l
 
 const WITHIN_CHOICES = AuditWithin.options.map((within) => ({ value: within, label: WITHIN_LABEL[within] }))
 
-const whoChoices = (people: AuditPerson[]) => [
+/** Someone chosen reads as "…" until their name is here. */
+const whoChoices = (people: Person[], chosen: string | undefined) => [
   { value: ANYONE, label: 'anyone' },
-  ...people.map(({ name }) => ({ value: name, label: name })),
+  ...people.map(({ id, name }) => ({ value: id, label: name })),
+  ...(chosen && !people.length ? [{ value: chosen, label: '…' }] : []),
 ]
 
 interface AuditFiltersProps {
   search: AuditSearch
   /** Everyone in the log, who can be chosen. */
-  people: AuditPerson[]
+  people: Person[]
   /** Which entries show, of how many; empty until the log is here. */
   shown: string
   onFilter: (change: AuditSearch) => void
@@ -50,7 +52,7 @@ export function AuditFilters({ search, people, shown, onFilter }: AuditFiltersPr
       <ChoiceMenu
         name="Who"
         value={search.who ?? ANYONE}
-        choices={whoChoices(people)}
+        choices={whoChoices(people, search.who)}
         onChoose={(who) => onFilter({ who: who === ANYONE ? undefined : who })}
       />
       <ChoiceMenu

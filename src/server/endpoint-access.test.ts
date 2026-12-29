@@ -18,6 +18,7 @@ import { read } from '@/server/store/db'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
+import { OWEN } from './seeds/user-ids'
 
 startMockServer()
 
@@ -166,7 +167,7 @@ const BODY: Partial<Record<EndpointName, unknown>> = {
   } satisfies RejectRequest,
   addNote: { text: 'Hello' },
   rejectRequest: { reason: 'Not now.' },
-  assignApplication: { reviewer: 'Owen Price' },
+  assignApplication: { reviewerId: OWEN.id },
 }
 
 const namesFor = (...audiences: Audience[]) =>

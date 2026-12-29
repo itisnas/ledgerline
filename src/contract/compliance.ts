@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { SubAccountRequest, VirtualIbanRequest } from './accounts.ts'
 import { Application, ApplicationStatus, EntityKind } from './applications.ts'
 import { Country, RegisteredCompany } from './onboarding.ts'
-import { StaffTitle } from './session.ts'
+import { Person, StaffTitle } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, SectionName } from './shared.ts'
 
 export const RiskRating = z
@@ -15,7 +15,7 @@ export const QueueStatus = ApplicationStatus.exclude(['Draft'])
 export type QueueStatus = z.infer<typeof QueueStatus>
 
 export const Assignment = z
-  .object({ by: z.string().describe('The lead who gave it.'), at: IsoDateTime })
+  .object({ by: Person.describe('The lead who gave it.'), at: IsoDateTime })
   .describe('A lead giving a case to its reviewer.')
 export type Assignment = z.infer<typeof Assignment>
 
@@ -29,7 +29,7 @@ export const QueueItem = z
     risk: RiskRating,
     status: QueueStatus,
     submittedAt: IsoDateTime,
-    reviewer: z.string().optional().describe('The reviewer’s name, once someone has claimed it.'),
+    reviewer: Person.optional().describe('Absent until someone claims it or is given it.'),
     infoRequestedAt: IsoDateTime.optional(),
     openRequests: z.number().int().describe('Requests waiting on the client.'),
     decidedAt: IsoDateTime.optional(),
@@ -45,12 +45,12 @@ export const QueueItem = z
   .describe('A submitted application as the compliance queue lists it.')
 export type QueueItem = z.infer<typeof QueueItem>
 
-export const Reviewer = z
-  .object({ name: z.string(), title: StaffTitle })
-  .describe('A member of the compliance team, who can be given a case.')
+export const Reviewer = Person.extend({ title: StaffTitle }).describe(
+  'A member of the compliance team, who can be given a case.',
+)
 export type Reviewer = z.infer<typeof Reviewer>
 
-export const AssignRequest = z.object({ reviewer: z.string().describe('The reviewer’s name, as `Reviewer.name`.') })
+export const AssignRequest = z.object({ reviewerId: z.string().describe('As `Reviewer.id`.') })
 export type AssignRequest = z.infer<typeof AssignRequest>
 
 export const ReviewState = z
@@ -101,7 +101,7 @@ export const ApproveRequest = z.object({
 })
 export type ApproveRequest = z.infer<typeof ApproveRequest>
 
-export const Approval = ApproveRequest.extend({ by: z.string(), title: StaffTitle, at: IsoDateTime }).describe(
+export const Approval = ApproveRequest.extend({ by: Person, title: StaffTitle, at: IsoDateTime }).describe(
   'One reviewer’s approval. High risk needs two, from different people, one of them a lead.',
 )
 export type Approval = z.infer<typeof Approval>
@@ -155,7 +155,7 @@ export const ResolveHitRequest = z.object({
 })
 export type ResolveHitRequest = z.infer<typeof ResolveHitRequest>
 
-export const HitResolution = ResolveHitRequest.extend({ by: z.string(), at: IsoDateTime })
+export const HitResolution = ResolveHitRequest.extend({ by: Person, at: IsoDateTime })
 export type HitResolution = z.infer<typeof HitResolution>
 
 export const ScreeningHit = z
@@ -192,7 +192,7 @@ export const OverrideRiskRequest = z.object({
 })
 export type OverrideRiskRequest = z.infer<typeof OverrideRiskRequest>
 
-export const RiskOverride = OverrideRiskRequest.extend({ by: z.string(), at: IsoDateTime })
+export const RiskOverride = OverrideRiskRequest.extend({ by: Person, at: IsoDateTime })
 export type RiskOverride = z.infer<typeof RiskOverride>
 
 export const RiskAssessment = z
@@ -224,7 +224,7 @@ export const AuditEntry = z
   .object({
     id: z.string(),
     at: IsoDateTime,
-    by: z.string().describe('Who did it: a member of the compliance team, or the client.'),
+    by: Person.describe('Who did it: a member of the compliance team, or the client.'),
     action: AuditAction,
     applicationId: z.string().optional().describe('Absent for a decision on a live entity’s request.'),
     entityName: z.string().describe('As it was named then.'),
@@ -242,7 +242,7 @@ export const AuditQuery = PageQuery.extend({
   sort: AuditSort.default('-at').describe('A minus sorts from the latest.'),
   q: z.string().optional().describe('Found in the application’s name or the detail.'),
   action: AuditAction.optional(),
-  by: z.string().optional().describe('Exactly who did it, as `AuditPerson.name`.'),
+  by: z.string().optional().describe('Who did it, as `AuditEntry.by.id`.'),
   from: IsoDate.optional().describe('The first UK day, included.'),
   to: IsoDate.optional().describe('The last UK day, included.'),
 })
@@ -254,15 +254,10 @@ export type AuditAsked = Partial<AuditQuery>
 export const PageOfAudit = pageSchema(AuditEntry)
 export type PageOfAudit = z.infer<typeof PageOfAudit>
 
-export const AuditPerson = z
-  .object({ name: z.string().describe('As `AuditEntry.by`.') })
-  .describe('Someone who did something in the log: a member of the compliance team, or a client.')
-export type AuditPerson = z.infer<typeof AuditPerson>
-
 export const AddNoteRequest = z.object({ text: z.string().trim().min(1, 'Write a note.') })
 export type AddNoteRequest = z.infer<typeof AddNoteRequest>
 
-export const Note = AddNoteRequest.extend({ id: z.string(), by: z.string(), at: IsoDateTime }).describe(
+export const Note = AddNoteRequest.extend({ id: z.string(), by: Person, at: IsoDateTime }).describe(
   'An internal note on a case. The client never sees it.',
 )
 export type Note = z.infer<typeof Note>

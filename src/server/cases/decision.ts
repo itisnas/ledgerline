@@ -19,12 +19,13 @@ import {
 } from '@/domain/compliance/info-request'
 import { riskOf } from '@/domain/compliance/queue'
 import { withVerdict } from '@/domain/compliance/review'
+import { personOf } from '@/domain/names'
 import { problem } from '../responses'
 import { published, storeApplication } from '../store/applications'
 import { recordAudit } from '../store/audit'
 import type { StoredApplication } from '../store/db'
 import { reviewOf, storeApprovals, storeDecision, storeSentBack } from '../store/reviews'
-import { caseFile, CHECKS_REFUSED } from './case-file'
+import { caseFile, CHECKS_REFUSED, itemOf } from './case-file'
 
 const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, { status: number; title: string }> = {
   ...CHECKS_REFUSED,
@@ -34,7 +35,7 @@ const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, { status: number; title: 
 
 export function requestInfo(reviewer: Me, application: StoredApplication, { note }: SendInfoRequest) {
   const { checks } = reviewOf(application.id)
-  const refusal = infoRequestRefusal(application, reviewer.name, checks)
+  const refusal = infoRequestRefusal(itemOf(application), reviewer.id, checks)
   if (refusal) return problem(INFO_REQUEST_REFUSED[refusal].status, INFO_REQUEST_REFUSED[refusal].title)
 
   const at = new Date().toISOString()
@@ -42,7 +43,7 @@ export function requestInfo(reviewer: Me, application: StoredApplication, { note
   storeApplication(application.id, () => changed)
   storeSentBack(application.id, published(application))
 
-  recordAudit({ application, by: reviewer.name, at }, [infoRequestedEvent(application, withVerdict(checks, 'Flagged'))])
+  recordAudit({ application, by: reviewer, at }, [infoRequestedEvent(application, withVerdict(checks, 'Flagged'))])
 
   return caseFile(changed)
 }
@@ -63,16 +64,16 @@ export function approve(me: Me, application: StoredApplication, { note }: Approv
   const approvals = review.approvals ?? []
   const gaps = approvalGaps(application, review.checks, review.screening)
 
-  const refusal = approvalRefusal(application, approver, gaps, approvals)
+  const refusal = approvalRefusal(itemOf(application), approver, gaps, approvals)
   if (refusal) return problem(APPROVAL_REFUSED[refusal].status, APPROVAL_REFUSED[refusal].title)
 
   const at = new Date().toISOString()
-  const given = [...approvals, { note, by: approver.name, title: approver.title, at }]
+  const given = [...approvals, { note, by: personOf(approver), title: approver.title, at }]
   const risk = riskOf(application, review)
 
   const needed = approvalsNeeded(risk)
   storeApprovals(application.id, given)
-  recordAudit({ application, by: me.name, at }, [approvedEvent({ risk, given, needed })])
+  recordAudit({ application, by: me, at }, [approvedEvent({ risk, given, needed })])
   if (given.length < needed) return caseFile(application)
 
   const changed = approved(application, at)
@@ -92,7 +93,7 @@ export function reject(
   application: StoredApplication,
   { reason, message: explanation, note }: RejectRequest,
 ) {
-  const refusal = rejectionRefusal(application, reviewer.name)
+  const refusal = rejectionRefusal(itemOf(application), reviewer.id)
   if (refusal) return problem(REJECTION_REFUSED[refusal].status, REJECTION_REFUSED[refusal].title)
 
   const at = new Date().toISOString()
@@ -100,7 +101,7 @@ export function reject(
   const changed = rejected(application, explanation, at)
   storeApplication(application.id, () => changed)
   storeDecision(application.id, riskOf(application, review))
-  recordAudit({ application, by: reviewer.name, at }, [rejectedEvent(reason, note)])
+  recordAudit({ application, by: reviewer, at }, [rejectedEvent(reason, note)])
 
   return caseFile(changed)
 }

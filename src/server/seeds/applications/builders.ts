@@ -12,7 +12,6 @@ import {
 import { ONBOARDING_CONTACT } from '@/domain/onboarding/applications'
 import { dateOnFile } from '@/domain/onboarding/documents'
 import { FINDINGS } from '@/domain/onboarding/id-checks'
-import { OTHER_CLIENTS_ID } from '../other-clients'
 import { ANDREW_PERSON } from '../person-ids'
 import { ANDREW_ID } from '../user-ids'
 
@@ -33,8 +32,11 @@ export const PRIVATE_LIMITED = { business: 'Private limited company' } as const
 /** What Andrew's seeded applications share: they're his, and Elena is their contact. */
 export const ANDREWS = { userId: ANDREW_ID, contact: ONBOARDING_CONTACT } as const
 
-/** What other clients' seeded applications share: only compliance sees them, and Elena is their contact. */
-export const OTHER_CLIENTS = { userId: OTHER_CLIENTS_ID, contact: ONBOARDING_CONTACT } as const
+/**
+ * What an application of a client other than Andrew and Sam starts from: its own client, and Elena as their contact. Only
+ * the compliance console sees it, so its client needs no sign-in.
+ */
+export const otherClients = (id: string) => ({ id, userId: `u-${id}`, contact: ONBOARDING_CONTACT })
 
 /** What most seeded people share: someone other than you, British, with a UK mobile, whose check hasn't started. */
 export const SOMEONE_ELSE = {

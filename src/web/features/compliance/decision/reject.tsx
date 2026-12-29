@@ -103,7 +103,7 @@ export function Reject({ file, me }: RejectProps) {
   const [open, dialog] = useToggle()
   const reject = useReject(file.application.id)
   const formId = useId()
-  const refusal = rejectionRefusal(file.application, me.name)
+  const refusal = rejectionRefusal(file.item, me.id)
 
   if (refusal) {
     return (

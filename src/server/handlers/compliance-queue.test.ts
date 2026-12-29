@@ -19,7 +19,7 @@ describe('GET /compliance/queue', () => {
     // Assert
     const open = queue
       .filter((item) => !item.decidedAt)
-      .map((item) => [item.entityName, item.status, item.risk, item.reviewer])
+      .map((item) => [item.entityName, item.status, item.risk, item.reviewer?.name])
     expect(open).toEqual([
       ['Lambda Pay', 'More information needed', 'Low', 'Nadia Karim'],
       ['Kappa Logistics', 'In review', 'Medium', 'Nadia Karim'],

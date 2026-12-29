@@ -7,6 +7,7 @@ import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 import { read } from '../store/db'
+import { OWEN } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -63,7 +64,7 @@ describe('POST /compliance/applications/:id/approve', () => {
 
     // Assert
     expect(first.item.status).toBe('In review')
-    expect(first.approvals).toMatchObject([{ by: 'Owen Price', note: 'Licence and volumes verified.' }])
+    expect(first.approvals).toMatchObject([{ by: OWEN, note: 'Licence and volumes verified.' }])
     expect(again).toBe(403)
     expect(second.item).toMatchObject({ status: 'Approved', risk: 'High' })
   })

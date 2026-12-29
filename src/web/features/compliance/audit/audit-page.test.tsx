@@ -63,7 +63,7 @@ describe('Audit log (canvas CmpAudit)', () => {
     expect(shown).toHaveLength(10)
     expect(shown[0]).toEqual({
       When: expect.any(String),
-      Who: expect.stringContaining(newest.by),
+      Who: expect.stringContaining(newest.by.name),
       Action: newest.action,
       Application: newest.entityName,
       Detail: newest.detail,
@@ -153,6 +153,15 @@ describe('Audit log (canvas CmpAudit)', () => {
     const shown = await rows()
     expect(shown.length).toBeGreaterThan(0)
     expect(shown.every((row) => row.Who.includes('Owen Price'))).toBe(true)
+  })
+
+  it('ignores a name in an old link, rather than hide every entry', async () => {
+    // Act
+    const { filters } = setup({ who: 'Owen Price' })
+
+    // Assert
+    expect(await screen.findByText(`1–10 of ${lastMonth().length} entries`)).toBeTruthy()
+    expect(filters().getByRole('button', { name: 'Who: anyone' })).toBeTruthy()
   })
 
   it('shows the last page when its address asks for one past the end', async () => {

@@ -25,28 +25,33 @@ export function withCase(
   })
 }
 
+/** The case as the queue lists it, and as the rules on who may work on it read it. */
+export function itemOf(application: StoredApplication) {
+  const shown = published(application)
+  if (!isSubmitted(shown)) throw new Error(`${application.id} is a case but was never submitted`)
+
+  return queueItem(shown, reviewOf(application.id))
+}
+
 /**
  * Stores the case as changed, on both sides, and answers with it as the queue lists it. A case going into review for
  * the first time is screened then.
  */
 export function storeCase(changed: StoredApplication) {
   const stored = storeApplication(changed.id, () => changed)
-  if (!isSubmitted(stored)) throw new Error(`${changed.id} left the queue while being stored`)
 
   if (!reviewOf(changed.id).screening) storeScreening(changed.id, screened(stored, new Date().toISOString()))
 
-  return queueItem(stored, reviewOf(changed.id))
+  return itemOf(changed)
 }
 
 /** Staff see the application without its owner's account, and its company as the register has it. */
 export function caseFile(application: StoredApplication): CaseFile {
   const shown = published(application)
-  if (!isSubmitted(shown)) throw new Error(`${application.id} is open in the workspace but was never submitted`)
-
   const review = reviewOf(application.id)
 
   return {
-    item: queueItem(shown, review),
+    item: itemOf(application),
     application: shown,
     checks: review.checks,
     register: registeredCompany(application.companyDetails.companyNumber),

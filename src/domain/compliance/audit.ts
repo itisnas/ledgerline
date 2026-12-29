@@ -6,6 +6,7 @@ import {
   type FieldCheck,
   type FieldRef,
   type HitVerdict,
+  type Person,
   type QueuedRequest,
   type RejectionCategory,
   type RiskRating,
@@ -110,7 +111,7 @@ export function resubmittedEvent(application: Application, changes: FieldRef[]):
 }
 
 /** One approval and its note; a seeded one from before notes were kept has none. */
-type GivenApproval = { by: string; note?: string }
+type GivenApproval = { by: Person; note?: string }
 
 /** An approval of `needed`, the last of `given`. */
 type ApprovalGiven = { risk: RiskRating; given: GivenApproval[]; needed: number }
@@ -120,7 +121,7 @@ function approvalOfTwo(risk: RiskRating, given: GivenApproval[]) {
   const [first] = given
   if (given.length === 1) return `First approval (${risk} risk)`
 
-  return joined([`Second approval (${risk} risk)`, `first by ${first.by}`])
+  return joined([`Second approval (${risk} risk)`, `first by ${first.by.name}`])
 }
 
 export function approvedEvent({ risk, given, needed }: ApprovalGiven): AuditEvent {

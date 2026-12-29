@@ -1,6 +1,6 @@
 import type { Application, HitResolution, Screening, ScreeningHit, ScreeningList } from '@/contract'
 import { personName, rolesFor } from '../onboarding/people'
-import { checksRefusal } from './review'
+import { checksRefusal, type HeldCase } from './review'
 
 /** In the canvas's order (CmpScreening). */
 const LISTS: ScreeningList[] = ['Sanctions', 'Adverse media', 'PEP']
@@ -98,8 +98,8 @@ export function screeningSummary(screening: Screening | undefined) {
 export type HitRefusal = 'not yours' | 'decided' | 'resolved'
 
 /** Only the reviewer who holds an open case resolves its hits, each once. */
-export function hitRefusal(application: Application, reviewer: string, hit: ScreeningHit): HitRefusal | undefined {
-  const refusal = checksRefusal(application, reviewer)
+export function hitRefusal(held: HeldCase, userId: string, hit: ScreeningHit): HitRefusal | undefined {
+  const refusal = checksRefusal(held, userId)
   if (refusal) return refusal
 
   return hit.resolution ? 'resolved' : undefined

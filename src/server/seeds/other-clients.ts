@@ -1,8 +1,5 @@
 import type { RiskRating } from '@/contract'
 
-/** Clients other than Andrew and Sam. Only the compliance console sees their applications, so they need no sign-in. */
-export const OTHER_CLIENTS_ID = 'u-other-clients'
-
 /** An application from another client that compliance has decided. */
 export type DecidedElsewhere = {
   id: string

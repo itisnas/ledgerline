@@ -158,6 +158,28 @@ describe('Compliance queue', () => {
     expect(screen.getByRole('status').textContent).toBe('3 applications')
   })
 
+  it('filters by who holds the case', async () => {
+    // Arrange
+    const { user, table, names, filters } = setup()
+    await table()
+
+    // Act
+    await user.click(filters().getByRole('button', { name: 'Assignee' }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Owen Price' }))
+    await user.keyboard('{Escape}')
+
+    // Assert
+    expect(await names()).toEqual(['Rho Analytics'])
+  })
+
+  it('ignores a name in an old link, rather than hide every case', async () => {
+    // Act
+    const { names } = setup({ assignee: ['Owen Price'] })
+
+    // Assert
+    expect(await names()).toEqual(['Kappa Logistics', 'Rho Analytics'])
+  })
+
   it('finds a case by name or ID', async () => {
     // Arrange
     const { user, table, names } = setup()

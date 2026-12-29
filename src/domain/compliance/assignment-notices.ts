@@ -12,10 +12,10 @@ type OverdueNotice = { kind: 'over SLA'; item: QueueItem; days: number; day: str
 type HandedNotice = { kind: 'assigned'; item: QueueItem } & Assignment
 export type AssignmentNotice = OverdueNotice | HandedNotice
 
-/** Given to `reviewer` by someone else, as the bell tells it; none for a case they claimed or gave themselves. */
-function handedTo(item: QueueItem, reviewer: string): HandedNotice[] {
+/** Given to the reviewer by someone else, as the bell tells it; none for a case they claimed or gave themselves. */
+function handedTo(item: QueueItem, reviewerId: string): HandedNotice[] {
   const { assignment } = item
-  if (!assignment || assignment.by === reviewer) return []
+  if (!assignment || assignment.by.id === reviewerId) return []
 
   return [{ kind: 'assigned', item, ...assignment }]
 }
@@ -24,8 +24,8 @@ function handedTo(item: QueueItem, reviewer: string): HandedNotice[] {
  * The bell's "Assigned to you": the reviewer's cases over the SLA, then those someone else gave them, newest first
  * (canvas CmpBell).
  */
-export function yourAssignments(items: QueueItem[], reviewer: string, now = new Date()): AssignmentNotice[] {
-  const theirs = reviewsOf(items, reviewer)
+export function yourAssignments(items: QueueItem[], reviewerId: string, now = new Date()): AssignmentNotice[] {
+  const theirs = reviewsOf(items, reviewerId)
 
   const checked = lastWorkingMorning(now, SLA_CHECK_TIME)
   const overdue = theirs
@@ -34,7 +34,7 @@ export function yourAssignments(items: QueueItem[], reviewer: string, now = new 
 
   const handed = theirs
     .filter((item) => !isOverSla(item, checked))
-    .flatMap((item) => handedTo(item, reviewer))
+    .flatMap((item) => handedTo(item, reviewerId))
     .sort((a, b) => b.at.localeCompare(a.at))
 
   return [...overdue, ...handed]

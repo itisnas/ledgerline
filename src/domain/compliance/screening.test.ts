@@ -11,6 +11,8 @@ import {
   withResolution,
   type HitRefusal,
 } from './screening'
+import { NADIA, OWEN } from '@/test/people'
+import type { HeldCase } from './review'
 
 const ANDREW: ApplicationPerson = {
   id: 'andrew',
@@ -62,7 +64,7 @@ const PEP_HIT: ScreeningHit = {
 const FALSE_POSITIVE: HitResolution = {
   verdict: 'False positive',
   note: 'Different date of birth (1961) and nationality. Not our applicant.',
-  by: 'Nadia Karim',
+  by: NADIA,
   at: '2026-12-14T10:00:00Z',
 }
 
@@ -188,16 +190,17 @@ describe('screeningSummary', () => {
 })
 
 describe('hitRefusal', () => {
-  const REFUSALS: [string, Application, string, ScreeningHit, HitRefusal | undefined][] = [
-    ['she holds the case', KAPPA, 'Nadia Karim', PEP_HIT, undefined],
-    ['someone else holds it', KAPPA, 'Owen Price', PEP_HIT, 'not yours'],
-    ['it is decided', { ...KAPPA, status: 'Approved' }, 'Nadia Karim', PEP_HIT, 'decided'],
-    ['the hit is resolved', KAPPA, 'Nadia Karim', { ...PEP_HIT, resolution: FALSE_POSITIVE }, 'resolved'],
+  const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
+  const REFUSALS: [string, HeldCase, string, ScreeningHit, HitRefusal | undefined][] = [
+    ['she holds the case', HELD, NADIA.id, PEP_HIT, undefined],
+    ['someone else holds it', HELD, OWEN.id, PEP_HIT, 'not yours'],
+    ['it is decided', { ...HELD, status: 'Approved' }, NADIA.id, PEP_HIT, 'decided'],
+    ['the hit is resolved', HELD, NADIA.id, { ...PEP_HIT, resolution: FALSE_POSITIVE }, 'resolved'],
   ]
 
-  it.each(REFUSALS)('when %s, answers %s', (_case, application, reviewer, hit, refusal) => {
+  it.each(REFUSALS)('when %s, answers %s', (_case, held, userId, hit, refusal) => {
     // Act
-    const answer = hitRefusal(application, reviewer, hit)
+    const answer = hitRefusal(held, userId, hit)
 
     // Assert
     expect(answer).toBe(refusal)

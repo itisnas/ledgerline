@@ -12,7 +12,7 @@ import { rangeOf } from '@/web/lib/paging'
 import { auditPeopleQuery, auditQuery, useExportAudit } from '../api'
 import { auditCsv } from './audit-csv'
 import { AuditFilters } from './audit-filters'
-import { askedFor, AUDIT_SUBTITLE, NEWEST_FIRST, PAGE_SIZE, type AuditSearch } from './audit-search'
+import { askedFor, AUDIT_SUBTITLE, NEWEST_FIRST, PAGE_SIZE, withKnownPerson, type AuditSearch } from './audit-search'
 import { AuditSkeleton, AuditTable } from './audit-table'
 
 /** "1–10 of 34 entries"; nothing until the log is here. */
@@ -48,13 +48,14 @@ interface AuditPageProps {
 }
 
 /** Every action in the console, newest first, append-only (canvas CmpAudit). */
-export function AuditPage({ search, onSearch }: AuditPageProps) {
+export function AuditPage({ search: linked, onSearch }: AuditPageProps) {
   const { reset } = useQueryErrorResetBoundary()
   const [sort, setSort] = useState<DataTableSort | undefined>(NEWEST_FIRST)
+  const { data: people = [] } = useQuery(auditPeopleQuery())
+  const search = withKnownPerson(linked, people)
   const asked = askedFor(search, sort)
   // Watched, not suspended on: the filters and page buttons stand while the log loads.
   const { data: log, isPlaceholderData } = useQuery({ ...auditQuery(asked), placeholderData: keepPreviousData })
-  const { data: people = [] } = useQuery(auditPeopleQuery())
   const { mutate: exportEntries, isPending } = useExportAudit((entries) =>
     downloadCsv('ledgerline-audit-log.csv', auditCsv(entries)),
   )

@@ -1,4 +1,4 @@
-import type { Application, CheckVerdict, FieldCheck, FieldRef, ReviewState, SectionName } from '@/contract'
+import type { Application, CheckVerdict, FieldCheck, FieldRef, ReviewState, SectionName, QueueItem } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { documentChecklist } from '../onboarding/documents'
 import { LABELS } from './field-names'
@@ -31,6 +31,9 @@ const FIELDS: Record<SectionName, (application: Application) => string[]> = {
  * ("andrew.dateOfBirth").
  */
 export const reviewFields = (application: Application, section: SectionName) => FIELDS[section](application)
+
+/** What decides who may work on a case: how far it is, and who holds it. */
+export type HeldCase = Pick<QueueItem, 'status' | 'reviewer'>
 
 /** Why a reviewer may not check a case's fields: it's someone else's, or nobody's yet, or it's decided. */
 export type Refusal = 'not yours' | 'decided'
@@ -74,9 +77,9 @@ export const unknownFields = (application: Application, checks: FieldCheck[]) =>
   checks.filter((check) => !reviewFields(application, check.section).includes(check.field)).map((check) => check.field)
 
 /** Only the reviewer who holds an open case verifies and flags it (spec: claim it to verify, flag and decide). */
-export function checksRefusal(application: Application, reviewer: string): Refusal | undefined {
-  if (!isOpen(application)) return 'decided'
-  if (application.reviewer !== reviewer) return 'not yours'
+export function checksRefusal(held: HeldCase, userId: string): Refusal | undefined {
+  if (!isOpen(held)) return 'decided'
+  if (held.reviewer?.id !== userId) return 'not yours'
 
   return undefined
 }

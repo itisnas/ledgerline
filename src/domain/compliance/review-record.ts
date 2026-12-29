@@ -6,6 +6,7 @@ import {
   FieldCheck,
   IsoDateTime,
   Note,
+  Person,
   RiskOverride,
   RiskRating,
   Screening,
@@ -15,6 +16,8 @@ import { changedFields, withoutChecksOn } from './changes'
 
 /** What compliance holds about an application apart from the application itself. */
 export const ReviewRecord = z.object({
+  /** Who holds the case; absent until someone does. The application gives its client only their name. */
+  reviewer: Person.optional(),
   /** The application as its reviewer last saw it, when they sent it back to the client. */
   previous: Application.optional(),
   /** When the client sent it back to compliance, until the reviewer sends it to them again. */

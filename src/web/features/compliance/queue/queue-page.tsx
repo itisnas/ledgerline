@@ -9,7 +9,7 @@ import { Skeleton } from '@/web/components/skeleton'
 import { TableSkeleton } from '@/web/components/skeletons'
 import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/components/tabs'
 import { queueQuery } from '../api'
-import { matchesSearch, shownTab, TABS, type QueueSearch } from './queue-search'
+import { matchesSearch, shownTab, TABS, withKnownAssignees, type QueueSearch } from './queue-search'
 import { QueueTable } from './queue-table'
 import { QueueToolbar } from './queue-toolbar'
 
@@ -31,7 +31,7 @@ const LOADING_ROW_HEIGHTS = ['h-[37px]', 'h-[62.5px]']
 function TabTable({ tab, search }: { tab: QueueTab; search: QueueSearch }) {
   const { data: items } = useSuspenseQuery(queueQuery())
   const { data: me } = useSuspenseQuery(meQuery())
-  const shown = shownOn(tab, items, search, me.name)
+  const shown = shownOn(tab, items, search, me.id)
 
   if (!shown.length) return <PanelEmpty title="No applications match." />
 
@@ -44,14 +44,15 @@ interface QueuePageProps {
 }
 
 /** The console's queue (canvas CmpQueue): a tab per stage, then search and filters over the tab's cases. */
-export function QueuePage({ search, onSearch }: QueuePageProps) {
+export function QueuePage({ search: asked, onSearch }: QueuePageProps) {
   const { reset } = useQueryErrorResetBoundary()
   const { data: me } = useSuspenseQuery(meQuery())
   const { data: items } = useQuery(queueQuery())
+  const search = items ? withKnownAssignees(asked, items) : asked
 
-  const tab = shownTab(items ?? [], search, me.name)
+  const tab = shownTab(items ?? [], search, me.id)
   // Each tab counts all its cases; the status line after the filters counts what they leave.
-  const count = (queueTab: QueueTab) => (items ?? []).filter((item) => inTab(queueTab, item, me.name)).length
+  const count = (queueTab: QueueTab) => (items ?? []).filter((item) => inTab(queueTab, item, me.id)).length
 
   return (
     <>
@@ -69,8 +70,8 @@ export function QueuePage({ search, onSearch }: QueuePageProps) {
           items={items ?? []}
           search={search}
           onSearch={onSearch}
-          shown={items && shownOn(tab, items, search, me.name).length}
-          you={me.name}
+          shown={items && shownOn(tab, items, search, me.id).length}
+          you={me.id}
         />
         {TABS.map((queueTab) => (
           <TabsContent key={queueTab} value={queueTab} className="flex flex-col gap-4">

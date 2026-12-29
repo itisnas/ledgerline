@@ -1241,6 +1241,22 @@ Decided 26/12/26:
   names them.
 - **A filtered link waited for the payments,** as in Transactions. Superseded by "Paged tables keep their size".
 
+## People are ids, with the name beside them
+
+A client could sign up as "Nadia Karim", and the audit log took what they did for the reviewer's. Compliance's rules (whose
+case it is, whether a second approval comes from someone else) compared names too.
+
+- **`Person` is `{ id, name }`** (user decision), wherever compliance's API says who did or holds something: the queue's
+  `reviewer`, and `by` on entries, notes, approvals, assignments, resolved hits and overrides. Not `byId` beside `by`, which
+  leaves names there to compare; nor ids alone, which need an endpoint that exposes people, and rename old records.
+- **Rules compare ids; a record keeps the name as it was then.** `Who` in the audit log shows each person's newest name.
+- **A client's application still gives only their reviewer's name.** Compliance's own record of the case holds the id
+  (`ReviewRecord.reviewer`), and clients never receive that.
+- **The addresses of the queue and the audit log hold ids.** Someone they don't know, as in an old link with a name, is
+  ignored: left in, they would hide every row.
+- **Two people of one name look the same in a menu,** though they are two choices.
+- Payments' `createdBy` and account requests' `requestedBy` are to follow.
+
 ## Database versions
 
 The mock database (`src/server/store/db.ts`) carries a version. When its shape or seed changes, `DB_VERSION` goes up by
@@ -1279,6 +1295,7 @@ where the stored data breaks the new schema.
 | 33 | No reason on a rejected request |
 | 34 | Payments with no account, payee details, reference or creator, and only 9 of Acme's 26 |
 | 35 | Idempotency keys shared by every user and path, with no hash of the body |
+| 36 | Reviewers, and who did what on a case, by name only |
 
 ## Performance and test audit
 
@@ -1409,8 +1426,7 @@ Payments, transactions and the audit log.
   `sort` (`-at` or `at`). An entry never changes, so only a new one can move another to the next page. Export CSV fetches the
   entries a hundred at a time, as transactions' does (`everyItem`).
 - **`GET /compliance/audit/people` names who can be chosen under Who** (user decision): one page can't, and the reviewers list
-  leaves out the clients, who are in the log too. It answers objects, so people's ids can join their names. Until then two
-  people of one name are one choice. It isn't paged; with thousands of clients, Who would need a search.
+  leaves out the clients, who are in the log too. It isn't paged; with thousands of clients, Who would need a search.
 - **"Last 30 days" starts with a UK day,** the one 30 days ago, whole. It used to start at this very time that day.
 - **React's note that it recovered from an API error isn't reported** (`onRecoveredError`). When a filter's answer is an
   error, React sometimes goes back to what it was showing before the panel shows the error, and says so. It failed CI about

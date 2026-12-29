@@ -1,9 +1,10 @@
-import type { AuditEntry } from '@/contract'
+import type { AuditEntry, Person } from '@/contract'
 import type { AuditEvent } from '@/domain/compliance/audit'
+import { personOf } from '@/domain/names'
 import { read, write } from './db'
 
 /** What happened to an application, or to an entity's request, which has no `id` here, and who did it when. */
-type AuditTarget = { application: { id: string | undefined; entityName: string }; by: string; at: string }
+type AuditTarget = { application: { id: string | undefined; entityName: string }; by: Person; at: string }
 
 /** Appends to the log; nothing changes or removes an entry once it is there. */
 export function recordAudit({ application, by, at }: AuditTarget, events: AuditEvent[]) {
@@ -12,7 +13,7 @@ export function recordAudit({ application, by, at }: AuditTarget, events: AuditE
       ...events.map((event) => ({
         id: crypto.randomUUID(),
         at,
-        by,
+        by: personOf(by),
         applicationId: application.id,
         entityName: application.entityName,
         ...event,

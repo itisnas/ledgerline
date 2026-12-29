@@ -15,6 +15,7 @@ import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
+import { NADIA } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -29,7 +30,7 @@ describe('GET /compliance/applications/:id', () => {
     const kappa = await getCase(KAPPA)
 
     // Assert
-    expect(kappa.item).toMatchObject({ entityName: 'Kappa Logistics', reviewer: 'Nadia Karim' })
+    expect(kappa.item).toMatchObject({ entityName: 'Kappa Logistics', reviewer: NADIA })
     expect(kappa.checks.filter((fieldCheck) => fieldCheck.verdict === 'Flagged').map(({ field }) => field)).toEqual([
       'registeredAddress',
       'proofOfAddress',
@@ -149,7 +150,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
     const kappa = await resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE)
 
     // Assert
-    expect(kappa.screening?.hits[0].resolution).toMatchObject({ ...FALSE_POSITIVE, by: 'Nadia Karim' })
+    expect(kappa.screening?.hits[0].resolution).toMatchObject({ ...FALSE_POSITIVE, by: NADIA })
     expect(kappa.risk).toMatchObject({ score: 28, automatic: 'Low' })
     expect(kappa.item.risk).toBe('Low')
   })
@@ -214,7 +215,7 @@ describe('POST /compliance/applications/:id/risk-override', () => {
     const kappa = await overrideRisk(KAPPA, HIGH)
 
     // Assert
-    expect(kappa.risk).toMatchObject({ automatic: 'Medium', override: { ...HIGH, by: 'Nadia Karim' } })
+    expect(kappa.risk).toMatchObject({ automatic: 'Medium', override: { ...HIGH, by: NADIA } })
     expect(kappa.item.risk).toBe('High')
   })
 

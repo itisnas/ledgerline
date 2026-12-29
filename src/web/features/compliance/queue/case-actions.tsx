@@ -28,11 +28,11 @@ interface ReviewerChoiceProps {
 }
 
 function ReviewerChoice({ reviewer, me, openCases }: ReviewerChoiceProps) {
-  const name = reviewer.name === me.name ? `${reviewer.name} (you)` : reviewer.name
+  const name = reviewer.id === me.id ? `${reviewer.name} (you)` : reviewer.name
 
   return (
     <>
-      <ReviewerAvatar reviewer={reviewer.name} you={me.name} />
+      <ReviewerAvatar reviewer={reviewer} you={me.id} />
       <span className="flex flex-col">
         <span>{name}</span>
         {/* Keeps the two lines apart in the item's accessible name. */}{' '}
@@ -55,8 +55,8 @@ function AssignTo({ item, me }: { item: QueueItem; me: Me }) {
       <DropdownMenuGroup>
         <DropdownMenuLabel>Assign to… · leads only</DropdownMenuLabel>
         {reviewers.map((reviewer) => (
-          <DropdownMenuItem key={reviewer.name} onClick={() => assign.mutate(reviewer.name)}>
-            <ReviewerChoice reviewer={reviewer} me={me} openCases={reviewsOf(queue, reviewer.name).length} />
+          <DropdownMenuItem key={reviewer.id} onClick={() => assign.mutate(reviewer.id)}>
+            <ReviewerChoice reviewer={reviewer} me={me} openCases={reviewsOf(queue, reviewer.id).length} />
           </DropdownMenuItem>
         ))}
       </DropdownMenuGroup>

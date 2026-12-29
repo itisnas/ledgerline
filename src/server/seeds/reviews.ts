@@ -1,10 +1,11 @@
-import type { Application, FieldCheck, Screening, SectionName } from '@/contract'
+import type { Application, FieldCheck, Person, Screening, SectionName } from '@/contract'
 import { reviewFields } from '@/domain/compliance/review'
 import { screened, withResolution } from '@/domain/compliance/screening'
 import type { StoredReview } from '../store/db'
 import { SEED_APPLICATIONS } from './applications'
 import { DECIDED_ELSEWHERE } from './other-clients'
 import { ACME, BETA, KAPPA, LAMBDA, NU, THETA } from './entity-ids'
+import { NADIA, OWEN } from './user-ids'
 
 function seeded(id: string) {
   const application = SEED_APPLICATIONS.find((candidate) => candidate.id === id)
@@ -71,7 +72,7 @@ const RHO_BEFORE: Application = { ...RHO, businessProfile: { ...RHO.businessProf
 const LAMBDA_APPLICATION = seeded(LAMBDA)
 
 /** A possible match the reviewer closed as someone else. */
-function falsePositive(application: Application, ranAt: string, by: string, at: string): Screening {
+function falsePositive(application: Application, ranAt: string, by: Person, at: string): Screening {
   const screening = screened(application, ranAt)
   const [hit] = screening.hits
   if (!hit) throw new Error(`${application.id} was seeded without a director to screen`)
@@ -84,20 +85,19 @@ function falsePositive(application: Application, ranAt: string, by: string, at: 
   })
 }
 
-/** Compliance's own record of each submitted application (spec: seed data for the console). */
-export const SEED_REVIEWS: StoredReview[] = [
+const RECORDS: StoredReview[] = [
   {
     applicationId: LAMBDA,
     // The canvas's bell: "Lambda Pay assigned to you · By Owen Price", when its review started.
-    assignment: { by: 'Owen Price', at: '2026-12-03T10:00:00Z' },
+    assignment: { by: OWEN, at: '2026-12-03T10:00:00Z' },
     previous: LAMBDA_APPLICATION,
     checks: [],
-    screening: falsePositive(LAMBDA_APPLICATION, '2026-12-03T10:00:00Z', 'Nadia Karim', '2026-12-03T11:00:00Z'),
+    screening: falsePositive(LAMBDA_APPLICATION, '2026-12-03T10:00:00Z', NADIA, '2026-12-03T11:00:00Z'),
     // Its factors make it Medium; the canvas's queue has it Low.
     riskOverride: {
       rating: 'Low',
       reason: 'Authorised by the FCA since 2019, with its safeguarding audited every year.',
-      by: 'Nadia Karim',
+      by: NADIA,
       at: '2026-12-03T11:30:00Z',
     },
   },
@@ -109,13 +109,13 @@ export const SEED_REVIEWS: StoredReview[] = [
     notes: [
       {
         id: 'note-kappa-1',
-        by: 'Owen Price',
+        by: OWEN,
         at: '2026-12-10T14:05:00Z',
         text: 'Address on the utility bill matches the application, not Companies House. Probably a recent move; worth asking.',
       },
       {
         id: 'note-kappa-2',
-        by: 'Nadia Karim',
+        by: NADIA,
         at: '2026-12-14T09:40:00Z',
         text: 'Agreed. Flagging the registered address and holding the PEP hit until the DOB is checked.',
       },
@@ -127,7 +127,7 @@ export const SEED_REVIEWS: StoredReview[] = [
     resubmittedAt: '2026-12-14T16:20:00Z',
     previous: RHO_BEFORE,
     checks: RHO_CHECKS,
-    screening: falsePositive(RHO, '2026-12-11T09:00:00Z', 'Owen Price', '2026-12-11T09:40:00Z'),
+    screening: falsePositive(RHO, '2026-12-11T09:00:00Z', OWEN, '2026-12-11T09:40:00Z'),
   },
   { applicationId: 'sigma', checks: [] },
   { applicationId: 'omicron', checks: [] },
@@ -137,3 +137,20 @@ export const SEED_REVIEWS: StoredReview[] = [
   { applicationId: ACME, decidedRisk: 'Low', checks: [] },
   ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, checks: [] })),
 ]
+
+/** Who holds a seeded case: its application gives their name. */
+function reviewerOf(id: string) {
+  const { reviewer } = seeded(id)
+  if (!reviewer) return undefined
+
+  const person = [NADIA, OWEN].find(({ name }) => name === reviewer)
+  if (!person) throw new Error(`${id} was seeded with a reviewer who isn’t on the team: ${reviewer}`)
+
+  return person
+}
+
+/** Compliance's own record of each submitted application (spec: seed data for the console). */
+export const SEED_REVIEWS: StoredReview[] = RECORDS.map((record) => ({
+  ...record,
+  reviewer: reviewerOf(record.applicationId),
+}))

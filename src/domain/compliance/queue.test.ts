@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { RiskOverride, Screening } from '@/contract'
-import { BASE, KAPPA, NADIA, NOW, QUEUE } from '@/test/queue-items'
+import { BASE, KAPPA, NOW, QUEUE } from '@/test/queue-items'
 import { newDraft } from '../onboarding/applications'
 import { ageTone, inTab, queueItem, timeInQueue, type QueueTab, type SubmittedApplication } from './queue'
 import { newReview } from './review-record'
+import { NADIA } from '@/test/people'
 
 describe('timeInQueue', () => {
   it('counts working days since submission while the case is open', () => {
@@ -37,7 +38,7 @@ describe('inTab', () => {
   it('sorts the cases into the queue’s tabs, decided ones from the last 30 days only', () => {
     // Act
     const names = (tab: QueueTab) =>
-      QUEUE.filter((candidate) => inTab(tab, candidate, NADIA, NOW)).map((c) => c.entityName)
+      QUEUE.filter((candidate) => inTab(tab, candidate, NADIA.id, NOW)).map((c) => c.entityName)
 
     // Assert
     expect(names('unassigned')).toEqual(['Sigma', 'Omicron'])
@@ -87,7 +88,7 @@ describe('queueItem', () => {
     const override: RiskOverride = {
       rating: 'Low',
       reason: 'Known to us.',
-      by: 'Nadia Karim',
+      by: NADIA,
       at: '2026-12-14T12:00:00Z',
     }
 

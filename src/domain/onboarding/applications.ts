@@ -32,7 +32,9 @@ export const sectionsComplete = (application: Application) =>
 /** Sections complete as a whole percentage, as the overview's ring and the dashboard show it. */
 export const sectionsPercent = (complete: number) => Math.round((complete / APPLICATION_SECTIONS) * 100)
 
-export function isOpen(application: Application): application is OpenApplication {
+export function isOpen<Held extends { status: EntityStatus }>(
+  application: Held,
+): application is Held & { status: OpenStatus } {
   return isInPreview(application)
 }
 

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Application, FieldCheck } from '@/contract'
 import { newDraft, resubmitted, submitted } from '../onboarding/applications'
 import { flaggedRequests, infoRequestRefusal, sentBack, type InfoRequestRefusal } from './info-request'
+import { NADIA, OWEN } from '@/test/people'
+import type { HeldCase } from './review'
 
 const ADDRESS_FLAG: FieldCheck = {
   section: 'Company details',
@@ -48,23 +50,24 @@ describe('flaggedRequests', () => {
 })
 
 describe('infoRequestRefusal', () => {
-  const ASKERS: [string, string, Application, FieldCheck[], InfoRequestRefusal | undefined][] = [
-    ['its reviewer, with flags', 'Nadia Karim', IN_REVIEW, [ADDRESS_FLAG], undefined],
-    ['someone else', 'Tom Hughes', IN_REVIEW, [ADDRESS_FLAG], 'not yours'],
-    ['its reviewer, once decided', 'Nadia Karim', { ...IN_REVIEW, status: 'Approved' }, [ADDRESS_FLAG], 'decided'],
+  const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
+  const ASKERS: [string, string, HeldCase, FieldCheck[], InfoRequestRefusal | undefined][] = [
+    ['its reviewer, with flags', NADIA.id, HELD, [ADDRESS_FLAG], undefined],
+    ['someone else', OWEN.id, HELD, [ADDRESS_FLAG], 'not yours'],
+    ['its reviewer, once decided', NADIA.id, { ...HELD, status: 'Approved' }, [ADDRESS_FLAG], 'decided'],
     [
       'its reviewer, once sent back',
-      'Nadia Karim',
-      { ...IN_REVIEW, status: 'More information needed' },
+      NADIA.id,
+      { ...HELD, status: 'More information needed' },
       [ADDRESS_FLAG],
       'sent back',
     ],
-    ['its reviewer, with nothing flagged', 'Nadia Karim', IN_REVIEW, [NAME_VERIFIED], 'nothing flagged'],
+    ['its reviewer, with nothing flagged', NADIA.id, HELD, [NAME_VERIFIED], 'nothing flagged'],
   ]
 
-  it.each(ASKERS)('lets %s send a request, or says why not', (_who, reviewer, application, checks, refusal) => {
+  it.each(ASKERS)('lets %s send a request, or says why not', (_who, userId, held, checks, refusal) => {
     // Act, Assert
-    expect(infoRequestRefusal(application, reviewer, checks)).toBe(refusal)
+    expect(infoRequestRefusal(held, userId, checks)).toBe(refusal)
   })
 })
 
