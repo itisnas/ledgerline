@@ -54,7 +54,7 @@ function Payee({ row }: { row: PaymentRow }) {
   }
 
   return (
-    <TwoLines below={`Bulk batch · ${row.createdBy}`}>
+    <TwoLines below={`Bulk batch · ${row.createdBy.name}`}>
       <span className="flex items-center gap-1.5 font-medium">
         <Layers aria-hidden="true" className="size-3.5 text-ink-muted" />
         {plural(row.payments.length, 'payment')}

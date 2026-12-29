@@ -4,8 +4,8 @@ import { APPROVE_PAYMENTS, roleMay } from './access'
 /** How many items wait, for a count badge: a bulk batch is one item, however many payments it holds. */
 export const itemsAwaiting = ({ payments, batches }: AwaitingApproval) => payments + batches
 
-/** Who might approve: their name, and their role in the payments' entity. */
-type Approver = { name: string; role: Role }
+/** Who might approve: their id, and their role in the payments' entity. */
+type Approver = { id: string; role: Role }
 
 // ponytail: counts payments above the approver's limit too; approval limits arrive with Approvals (6.x).
 /**
@@ -16,7 +16,7 @@ export function awaitingApproval(payments: Payment[], approver: Approver): Await
   if (!roleMay(approver.role, APPROVE_PAYMENTS)) return { payments: 0, batches: 0 }
 
   const waiting = payments.filter(
-    ({ status, createdBy }) => status === 'Awaiting approval' && createdBy !== approver.name,
+    ({ status, createdBy }) => status === 'Awaiting approval' && createdBy.id !== approver.id,
   )
 
   return {

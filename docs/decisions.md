@@ -1255,7 +1255,8 @@ case it is, whether a second approval comes from someone else) compared names to
 - **The addresses of the queue and the audit log hold ids.** Someone they don't know, as in an old link with a name, is
   ignored: left in, they would hide every row.
 - **Two people of one name look the same in a menu,** though they are two choices.
-- Payments' `createdBy` and account requests' `requestedBy` are to follow.
+- **Payments' `createdBy` and account requests' `requestedBy` are `Person`s too.** What waits for someone's approval leaves
+  out what they made, by id: by name, it also left out what a namesake made. Sample creators have ids and no sign-in.
 
 ## Database versions
 
@@ -1296,6 +1297,7 @@ where the stored data breaks the new schema.
 | 34 | Payments with no account, payee details, reference or creator, and only 9 of Acme's 26 |
 | 35 | Idempotency keys shared by every user and path, with no hash of the body |
 | 36 | Reviewers, and who did what on a case, by name only |
+| 37 | Who made a payment or asked for an account, by name only |
 
 ## Performance and test audit
 

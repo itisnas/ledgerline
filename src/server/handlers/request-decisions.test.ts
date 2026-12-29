@@ -40,7 +40,7 @@ describe('compliance’s requests queue (canvas CmpRequests)', () => {
     // Assert
     expect(
       requests.map(({ kind, entityName, name, purpose, currency, requestedBy, status }) =>
-        [kind, entityName, name, purpose, currency, requestedBy, status].join(' · '),
+        [kind, entityName, name, purpose, currency, requestedBy.name, status].join(' · '),
       ),
     ).toEqual([
       'Sub-account · Beta Industries · Beta Payroll · Payroll · GBP · Andrew Mensah · Pending',

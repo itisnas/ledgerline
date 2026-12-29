@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { EntityStatus } from './entities.ts'
 import { Currency } from './onboarding.ts'
+import { Person } from './session.ts'
 import { IsoDateTime } from './shared.ts'
 
 export const Balance = z
@@ -70,7 +71,7 @@ const RequestRecord = z.object({
   id: z.string(),
   entityId: z.string().describe('The entity that asked; a sub-account’s parent.'),
   status: z.enum(['Pending', 'Active', 'Rejected']).describe('Compliance decides (spec: lifecycles).'),
-  requestedBy: z.string().describe('The requester’s name.'),
+  requestedBy: Person,
   requestedAt: IsoDateTime,
   rejectionReason: z.string().optional().describe('Rejected only: compliance’s words to the client.'),
 })

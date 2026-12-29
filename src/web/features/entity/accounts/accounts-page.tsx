@@ -49,7 +49,7 @@ function RequestCard({ entityId, index }: { entityId: string; index: number }) {
         <StatusBadge status={status} />
       </div>
       <p className="text-table text-ink-muted">
-        Virtual IBAN requested by {requestedBy} on {formatDate(requestedAt)}.
+        Virtual IBAN requested by {requestedBy.name} on {formatDate(requestedAt)}.
         {inReview(request) && ' Compliance usually reviews requests within one working day.'}
       </p>
       {rejectionReason && <p className="text-table wrap-break-word">Compliance’s reason: {rejectionReason}</p>}

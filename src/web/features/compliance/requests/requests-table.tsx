@@ -100,7 +100,7 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     header: 'Requester',
     width: 148,
     className: REQUESTER_HIDDEN,
-    cell: (request) => <span className={WHOLE_NAME}>{request.requestedBy}</span>,
+    cell: (request) => <span className={WHOLE_NAME}>{request.requestedBy.name}</span>,
   },
   {
     id: 'status',

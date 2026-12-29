@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Currency } from './onboarding.ts'
+import { Person } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
 
 export const PaymentStatus = z.enum([
@@ -36,7 +37,7 @@ const PaymentRecord = z.object({
   entityId: z.string(),
   accountId: z.string().describe('The account it is paid from.'),
   status: PaymentStatus,
-  createdBy: z.string().describe('Their name.'),
+  createdBy: Person,
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
 })
