@@ -1,6 +1,6 @@
 import { DEMO_EMAIL, type Entity, type Me } from '@/contract'
 import type { StoredActivity, StoredEntity } from '../store/db'
-import { ANDREW_ID, NADIA, OWEN, SAM_ID } from './user-ids'
+import { ANDREW, ANDREW_ID, NADIA, OWEN, SAM_ID } from './user-ids'
 import {
   ACME,
   BETA,
@@ -20,7 +20,7 @@ import {
 
 /** The spec's demo users: Andrew and Sam are clients, Nadia and Owen are compliance. */
 export const SEED_USERS: Me[] = [
-  { id: ANDREW_ID, name: 'Andrew Mensah', email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
+  { ...ANDREW, email: DEMO_EMAIL.andrew, phone: '+44 7700 900482', kind: 'client' },
   { ...NADIA, email: DEMO_EMAIL.nadia, kind: 'compliance', title: 'Compliance lead' },
   { ...OWEN, email: DEMO_EMAIL.owen, kind: 'compliance', title: 'Compliance analyst' },
   { id: SAM_ID, name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '+44 7700 900318', kind: 'client' },

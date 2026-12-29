@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, type Me } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Me } from '@/contract'
 import { approve, check, claim, failure, getCase } from '@/test/compliance-calls'
 import { finishReview } from '@/test/finish-review'
 import { submitMuAsAndrew } from '@/test/finish-mu'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
-import { KAPPA, MU } from '../seeds/entity-ids'
+import { apiClient } from '@/web/api/client'
+import { ACME, KAPPA, MU } from '../seeds/entity-ids'
 import { NADIA } from '../seeds/user-ids'
 import { write } from '../store/db'
 import { addUser } from '../store/users'
@@ -21,6 +22,9 @@ const OTHER_NADIA: Me = {
   kind: 'compliance',
   title: 'Compliance analyst',
 }
+
+const waitingAtAcme = async () =>
+  (await apiClient.get(endpoints.entities)).find(({ id }) => id === ACME)?.awaitingApproval
 
 describe('two people with one name', () => {
   it('can’t work on each other’s cases', async () => {
@@ -64,6 +68,23 @@ describe('two people with one name', () => {
 
     // Assert
     expect(audit[0]).toMatchObject({ action: 'Submitted', by: { id: 'u-andrew', name: 'Nadia Karim' } })
+  })
+})
+
+describe('a payment by someone who shares an approver’s name', () => {
+  it('still waits for that approver', async () => {
+    // Arrange: Sara made payments that wait at Acme.
+    await signInAs(DEMO_EMAIL.andrew)
+    const before = await waitingAtAcme()
+    write((db) => {
+      db.users = db.users.map((user) => (user.email === DEMO_EMAIL.andrew ? { ...user, name: 'Sara Okafor' } : user))
+    })
+
+    // Act
+    const after = await waitingAtAcme()
+
+    // Assert
+    expect(after).toEqual(before)
   })
 })
 

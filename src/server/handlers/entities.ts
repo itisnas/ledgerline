@@ -16,6 +16,7 @@ import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/ba
 import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
 import { transferRelatives } from '@/domain/banking/transfers'
+import { personOf } from '@/domain/names'
 import { pageOf } from '@/domain/paging'
 import { isApplication, isInPreview, progressOf } from '@/domain/onboarding/applications'
 import { route, routeWithBody, routeWithQuery } from '../http'
@@ -47,7 +48,7 @@ function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: Sto
     return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
   }
 
-  const waiting = awaitingApproval(paymentsOf(entity.id), { name: user.name, role: entity.role })
+  const waiting = awaitingApproval(paymentsOf(entity.id), { id: user.id, role: entity.role })
 
   return { ...entity, awaitingApproval: waiting }
 }
@@ -80,7 +81,7 @@ function toSubAccount({ id, name, status, purpose }: StoredEntity): SubAccount {
 const madeNow = (entity: StoredEntity, user: Me) => ({
   id: crypto.randomUUID(),
   entityId: entity.id,
-  requestedBy: user.name,
+  requestedBy: personOf(user),
   requestedAt: new Date().toISOString(),
 })
 

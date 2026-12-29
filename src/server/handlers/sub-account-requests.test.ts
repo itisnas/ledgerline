@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { BETA, DELTA, EPSILON, GAMMA, MU } from '@/server/seeds/entity-ids'
+import { ANDREW_ID } from '@/server/seeds/user-ids'
 import { startMockServer } from '@/test/mock-server'
+import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { ApiError, apiClient } from '@/web/api/client'
 
@@ -31,9 +33,21 @@ describe('sub-account requests', () => {
       purpose: 'Treasury',
       currency: 'EUR',
       status: 'Pending',
-      requestedBy: 'Andrew Mensah',
+      requestedBy: { id: ANDREW_ID, name: 'Andrew Mensah' },
     })
     expect(waiting.map(({ name }) => name)).toEqual(['Acme Europe', 'Beta Payroll', 'Beta Treasury'])
+  })
+
+  it('names who asked without their email or phone', async () => {
+    // Arrange
+    await request(BETA)
+
+    // Act: as it was sent, before the app's client drops what the contract doesn't name.
+    const body = await (await sendRaw('GET', endpoints.subAccountRequests.path)).text()
+
+    // Assert
+    expect(body).toContain('Beta Treasury')
+    expect(body).not.toContain(DEMO_EMAIL.andrew)
   })
 
   it('opens nothing until compliance decides', async () => {

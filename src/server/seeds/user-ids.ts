@@ -3,6 +3,9 @@ import type { Person } from '@/contract'
 /** The seeded clients' ids, shared by every seed table. */
 export const ANDREW_ID = 'u-andrew'
 
+/** Andrew, as the payments and requests they made name them. */
+export const ANDREW: Person = { id: ANDREW_ID, name: 'Andrew Mensah' }
+
 /** The first-time user from the sign-up flow (spec: seed data). */
 export const SAM_ID = 'u-sam'
 

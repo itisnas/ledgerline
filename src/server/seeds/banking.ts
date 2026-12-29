@@ -19,6 +19,7 @@ import {
   ZETA_HOLDINGS,
 } from './account-ids'
 import { ACME, BETA, DELTA, EPSILON, ETA, GAMMA, IOTA, THETA, ZETA } from './entity-ids'
+import { ANDREW } from './user-ids'
 
 /**
  * Every other live or inactive entity's accounts (canvas EntityDash's variants), each worked out like Acme's: its pounds
@@ -150,7 +151,7 @@ export const SEED_VIRTUAL_IBAN_REQUESTS: VirtualIbanRequest[] = [
     purpose: 'Treasury and reserves',
     currency: 'GBP',
     status: 'Pending',
-    requestedBy: 'Andrew Mensah',
+    requestedBy: ANDREW,
     requestedAt: '2026-12-12T10:40:00Z',
   },
 ]
@@ -164,7 +165,7 @@ export const SEED_SUB_ACCOUNT_REQUESTS: SubAccountRequest[] = [
     purpose: 'Subsidiary',
     currency: 'EUR',
     status: 'Pending',
-    requestedBy: 'Andrew Mensah',
+    requestedBy: ANDREW,
     requestedAt: '2026-12-13T14:25:00Z',
   },
   {
@@ -174,7 +175,7 @@ export const SEED_SUB_ACCOUNT_REQUESTS: SubAccountRequest[] = [
     purpose: 'Payroll',
     currency: 'GBP',
     status: 'Pending',
-    requestedBy: 'Andrew Mensah',
+    requestedBy: ANDREW,
     requestedAt: '2026-12-14T09:15:00Z',
   },
 ]

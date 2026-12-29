@@ -8,7 +8,7 @@ const RECORD = {
   status: 'Awaiting approval',
   amount: 12_500_00,
   currency: 'GBP',
-  createdBy: 'Sara Okafor',
+  createdBy: { id: 'u-sara', name: 'Sara Okafor' },
   createdAt: '2026-12-14T08:22:00Z',
   updatedAt: '2026-12-14T08:22:00Z',
 } as const
