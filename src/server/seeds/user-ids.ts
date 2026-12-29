@@ -1,5 +1,11 @@
+import type { Person } from '@/contract'
+
 /** The seeded clients' ids, shared by every seed table. */
 export const ANDREW_ID = 'u-andrew'
 
 /** The first-time user from the sign-up flow (spec: seed data). */
 export const SAM_ID = 'u-sam'
+
+/** The compliance team, as the records they left name them. */
+export const NADIA: Person = { id: 'u-nadia', name: 'Nadia Karim' }
+export const OWEN: Person = { id: 'u-owen', name: 'Owen Price' }

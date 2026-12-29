@@ -48,7 +48,7 @@ function Resubmission({ item }: { item: QueueItem }) {
       icon={RotateCw}
       iconClass="text-info"
       title={`${item.entityName} resubmitted`}
-      detail={`${fieldsChanged(item.changedFields)} · ${item.reviewer ?? 'Unassigned'}`}
+      detail={`${fieldsChanged(item.changedFields)} · ${item.reviewer?.name ?? 'Unassigned'}`}
       when={formatDayTime(item.resubmittedAt)}
     />
   )
@@ -65,7 +65,7 @@ function noticeWords(notice: AssignmentNotice): NoticeWords {
       when: `${formatDayMonth(notice.day)} ${SLA_CHECK_TIME}`,
     }
 
-  return { title: `${name} assigned to you`, detail: `By ${notice.by}`, when: formatDayTime(notice.at) }
+  return { title: `${name} assigned to you`, detail: `By ${notice.by.name}`, when: formatDayTime(notice.at) }
 }
 
 function Assignment({ notice }: { notice: AssignmentNotice }) {
@@ -104,7 +104,7 @@ export function ConsoleBell() {
   const [allRead, markAllRead] = useToggle()
 
   const resubmissions = resubmitted(items)
-  const assignments = me ? yourAssignments(items, me.name) : []
+  const assignments = me ? yourAssignments(items, me.id) : []
 
   // ponytail: read state lasts the visit; keep it per reviewer on the server if it should survive a reload.
   return (

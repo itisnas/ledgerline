@@ -29,7 +29,7 @@ export function queueItem(application: SubmittedApplication, review: ReviewRecor
     risk: riskOf(application, review),
     status: application.status,
     submittedAt: application.submittedAt,
-    reviewer: application.reviewer,
+    reviewer: review.reviewer,
     infoRequestedAt: application.infoRequestedAt,
     openRequests: application.requests.length,
     decidedAt: application.decidedAt,
@@ -81,11 +81,11 @@ export const isOverSla = (item: QueueItem, now: Date) => isInReview(item) && tim
 
 export const isWaitingOnClient = (item: QueueItem) => item.status === 'More information needed'
 
-/** Whether the case belongs on the tab, for `reviewer`. */
-export function inTab(tab: QueueTab, item: QueueItem, reviewer: string, now = new Date()) {
+/** Whether the case belongs on the tab, for the reviewer. */
+export function inTab(tab: QueueTab, item: QueueItem, reviewerId: string, now = new Date()) {
   const belongs: Record<QueueTab, () => boolean> = {
     unassigned: () => isUnassigned(item),
-    mine: () => isInReview(item) && item.reviewer === reviewer,
+    mine: () => isInReview(item) && item.reviewer?.id === reviewerId,
     review: () => isInReview(item),
     client: () => isWaitingOnClient(item),
     decided: () => decidedWithin(item, DECIDED_DAYS, now),
@@ -95,11 +95,11 @@ export function inTab(tab: QueueTab, item: QueueItem, reviewer: string, now = ne
 }
 
 /**
- * The open cases `reviewer` holds, the overview's "My reviews": those waiting on them first, then those waiting on the
+ * The open cases a reviewer holds, the overview's "My reviews": those waiting on them first, then those waiting on the
  * client.
  */
-export function reviewsOf(items: QueueItem[], reviewer: string) {
-  const theirs = items.filter((item) => item.reviewer === reviewer)
+export function reviewsOf(items: QueueItem[], reviewerId: string) {
+  const theirs = items.filter((item) => item.reviewer?.id === reviewerId)
 
   return [...theirs.filter(isInReview), ...theirs.filter(isWaitingOnClient)]
 }

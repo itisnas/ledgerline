@@ -46,7 +46,7 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
       cell: (entry) => (
         <span className="flex items-center gap-2">
           <ReviewerAvatar reviewer={entry.by} you={you} />
-          <span className="truncate">{entry.by}</span>
+          <span className="truncate">{entry.by.name}</span>
         </span>
       ),
     },
@@ -108,7 +108,7 @@ export function AuditTable({ asked, sort, onSort }: AuditTableProps) {
     <DataTable
       label="Audit log"
       rows={data.items}
-      columns={columnsFor(me.name)}
+      columns={columnsFor(me.id)}
       serverSort={{ sort, onSort }}
       minWidth={MIN_WIDTH}
       frame={FRAME}

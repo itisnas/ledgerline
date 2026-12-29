@@ -17,7 +17,7 @@ function Resolution({ hit }: { hit: ScreeningHit }) {
 
   return (
     <div className="inset-box flex flex-col gap-1 p-3 text-table">
-      <span className="font-semibold">{`${verdict} · ${by} · ${formatDate(at)}`}</span>
+      <span className="font-semibold">{`${verdict} · ${by.name} · ${formatDate(at)}`}</span>
       <span>{note}</span>
     </div>
   )

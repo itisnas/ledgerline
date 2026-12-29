@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AuditAction, type AuditAsked } from '@/contract'
+import { AuditAction, type AuditAsked, type Person } from '@/contract'
 import { ukDayBefore } from '@/domain/uk-day'
 import type { DataTableSort } from '@/web/components/data-table'
 import type { TableFrame } from '@/web/components/table-frame'
@@ -29,12 +29,17 @@ export const FRAME: TableFrame = { rows: PAGE_SIZE, rowHeight: 37 }
 export const AuditSearch = z.object({
   q: z.string().optional().catch(undefined),
   action: AuditAction.optional().catch(undefined),
+  /** A person's id. */
   who: z.string().optional().catch(undefined),
   within: AuditWithin.optional().catch(undefined),
   /** From 1. */
   page: z.number().int().min(1).optional().catch(undefined),
 })
 export type AuditSearch = z.infer<typeof AuditSearch>
+
+/** The search without someone who isn't in the log, e.g. a name from an old link; kept until the log's people are here. */
+export const withKnownPerson = (search: AuditSearch, people: Person[]): AuditSearch =>
+  people.length && !people.some(({ id }) => id === search.who) ? { ...search, who: undefined } : search
 
 /** The first UK day the log looks back to; none for all of it. */
 const firstDay = (within: AuditWithin) => (within === 'all' ? undefined : ukDayBefore(new Date(), Number(within)))

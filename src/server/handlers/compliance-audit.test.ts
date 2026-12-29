@@ -20,6 +20,7 @@ import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
+import { ANDREW_ID, NADIA, OWEN } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -44,7 +45,7 @@ describe('the audit log', () => {
     // Assert
     expect(await latestEntry('omicron')).toMatchObject({
       action: 'Claimed',
-      by: 'Nadia Karim',
+      by: NADIA,
       entityName: 'Omicron Freight',
       detail: 'Moved to In review',
     })
@@ -55,12 +56,12 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await assign('omicron', 'Owen Price')
+    await assign('omicron', OWEN.id)
 
     // Assert
     expect(await latestEntry('omicron')).toMatchObject({
       action: 'Assigned',
-      by: 'Nadia Karim',
+      by: NADIA,
       detail: 'To Owen Price',
     })
   })
@@ -170,7 +171,7 @@ describe('the audit log', () => {
     // Assert
     expect(await latestEntry(MU)).toMatchObject({
       action: 'Submitted',
-      by: 'Andrew Mensah',
+      by: { id: ANDREW_ID, name: 'Andrew Mensah' },
       detail: '7 of 7 sections',
     })
   })
@@ -186,7 +187,7 @@ describe('the audit log', () => {
     // Assert
     expect(await latestEntry(LAMBDA)).toMatchObject({
       action: 'Client resubmitted',
-      by: 'Andrew Mensah',
+      by: { id: ANDREW_ID, name: 'Andrew Mensah' },
       detail: expect.stringMatching(/^1 field changed · Documents · Proof of address/),
     })
   })
@@ -219,7 +220,7 @@ describe('POST /compliance/applications/:id/notes', () => {
     const kappa = await addNote(KAPPA, 'Spoke to the director: the move was in October.')
 
     // Assert
-    expect(kappa.notes.map((note) => [note.by, note.text])).toEqual([
+    expect(kappa.notes.map((note) => [note.by.name, note.text])).toEqual([
       ['Owen Price', expect.stringMatching(/^Address on the utility bill/)],
       ['Nadia Karim', expect.stringMatching(/^Agreed\./)],
       ['Owen Price', 'Spoke to the director: the move was in October.'],

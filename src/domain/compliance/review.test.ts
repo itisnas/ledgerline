@@ -8,8 +8,10 @@ import {
   undoChecks,
   unknownFields,
   withChecks,
+  type HeldCase,
   type Refusal,
 } from './review'
+import { NADIA, OWEN } from '@/test/people'
 
 const NAME: FieldCheck = { section: 'Company details', field: 'legalName', verdict: 'Verified' }
 const NUMBER: FieldCheck = { section: 'Company details', field: 'companyNumber', verdict: 'Verified' }
@@ -46,13 +48,13 @@ const PERSON: ApplicationPerson = {
   idCheck: 'Verified',
 }
 
-const NADIAS: Application = { ...SUBMITTED, status: 'In review', reviewer: 'Nadia Karim' }
+const NADIAS: HeldCase = { status: 'In review', reviewer: NADIA }
 
-const REFUSALS: [string, string, Refusal | undefined, Application][] = [
-  ['Nadia Karim', 'she holds', undefined, NADIAS],
-  ['Owen Price', 'Nadia holds', 'not yours', NADIAS],
-  ['Nadia Karim', 'nobody has claimed', 'not yours', SUBMITTED],
-  ['Nadia Karim', 'that is decided', 'decided', { ...NADIAS, status: 'Approved' }],
+const REFUSALS: [string, string, Refusal | undefined, HeldCase][] = [
+  [NADIA.id, 'she holds', undefined, NADIAS],
+  [OWEN.id, 'Nadia holds', 'not yours', NADIAS],
+  [NADIA.id, 'nobody has claimed', 'not yours', { status: 'Submitted' }],
+  [NADIA.id, 'that is decided', 'decided', { ...NADIAS, status: 'Approved' }],
 ]
 
 const verifiedAll = (fields: string[]): FieldCheck[] =>

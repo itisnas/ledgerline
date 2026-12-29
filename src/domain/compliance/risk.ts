@@ -168,7 +168,12 @@ export function riskAssessment(application: Application, screening?: Screening, 
 
 /** The score were every open hit closed as a false positive. */
 function ifResolvedAsFalsePositives(application: Application, screening: Screening) {
-  const resolution: HitResolution = { verdict: 'False positive', note: '', by: '', at: screening.ranAt }
+  const resolution: HitResolution = {
+    verdict: 'False positive',
+    note: '',
+    by: { id: '', name: '' },
+    at: screening.ranAt,
+  }
   const hits = screening.hits.map((hit) => (hit.resolution ? hit : { ...hit, resolution }))
 
   return riskAssessment(application, { ...screening, hits })

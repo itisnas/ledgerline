@@ -108,7 +108,7 @@ export function Approve({ file, me }: ApproveProps) {
   const formId = useId()
 
   const gaps = approvalGaps(file.application, file.checks, file.screening)
-  const refusal = approvalRefusal(file.application, approverOf(me), gaps, file.approvals)
+  const refusal = approvalRefusal(file.item, approverOf(me), gaps, file.approvals)
   const label = approveLabel(file)
   const unavailable = saving ? 'Saving your checks…' : refusal && REFUSED[refusal]
 

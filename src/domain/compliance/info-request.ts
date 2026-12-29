@@ -1,6 +1,6 @@
 import type { Application, FieldCheck, InfoRequest } from '@/contract'
 import { withSectionStatus } from '../onboarding/applications'
-import { checksRefusal } from './review'
+import { checksRefusal, type HeldCase } from './review'
 
 /** Every flagged field, as what the client is asked to do and where (spec: one "more information" request). */
 export function flaggedRequests(checks: FieldCheck[]): InfoRequest[] {
@@ -16,13 +16,13 @@ export type InfoRequestRefusal = 'not yours' | 'decided' | 'sent back' | 'nothin
 
 /** Only the case's reviewer sends a request, once per round, and only with something flagged in it. */
 export function infoRequestRefusal(
-  application: Application,
-  reviewer: string,
+  held: HeldCase,
+  userId: string,
   checks: FieldCheck[],
 ): InfoRequestRefusal | undefined {
-  const refusal = checksRefusal(application, reviewer)
+  const refusal = checksRefusal(held, userId)
   if (refusal) return refusal
-  if (application.status === 'More information needed') return 'sent back'
+  if (held.status === 'More information needed') return 'sent back'
 
   return flaggedRequests(checks).length ? undefined : 'nothing flagged'
 }

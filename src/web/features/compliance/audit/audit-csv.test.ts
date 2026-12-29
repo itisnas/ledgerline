@@ -5,7 +5,7 @@ import { auditCsv } from './audit-csv'
 const ENTRY: AuditEntry = {
   id: 'a1',
   at: '2026-12-11T14:02:00Z',
-  by: 'Owen Price',
+  by: { id: 'u-owen', name: 'Owen Price' },
   action: 'Hit resolved',
   applicationId: 'rho',
   entityName: 'Rho Analytics',

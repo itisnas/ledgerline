@@ -1,4 +1,4 @@
-import type { AuditEntry, FieldRef, RejectionCategory } from '@/contract'
+import type { AuditEntry, FieldRef, Person, RejectionCategory } from '@/contract'
 import {
   approvedEvent,
   assignedEvent,
@@ -15,6 +15,7 @@ import {
 import { changedFields } from '@/domain/compliance/changes'
 import { withVerdict } from '@/domain/compliance/review'
 import { ratingOf, riskAssessment } from '@/domain/compliance/risk'
+import { personOf } from '@/domain/names'
 import { personName } from '@/domain/onboarding/people'
 import type { StoredApplication, StoredReview } from '../store/db'
 import { SEED_USERS } from './accounts'
@@ -46,21 +47,23 @@ const REJECTED_BECAUSE: Record<string, RejectionCategory> = {
   redwood: 'Prohibited business',
 }
 
-type Step = { at: string | undefined; by: string | undefined; events: AuditEvent[] }
+type Step = { at: string | undefined; by: Person | undefined; events: AuditEvent[] }
 
 /** The client who sent it: a demo user, or for another client, the person applying. */
-function clientOf(application: StoredApplication) {
+function clientOf(application: StoredApplication): Person | undefined {
   const user = SEED_USERS.find((candidate) => candidate.id === application.userId)
   const [applicant] = application.people
 
-  return user?.name ?? (applicant && personName(applicant))
+  if (user) return personOf(user)
+
+  return applicant && { id: application.userId, name: personName(applicant) }
 }
 
 function reviewStart(application: StoredApplication, review: StoredReview): Step {
   if (review.assignment)
-    return { ...review.assignment, events: [assignedEvent(application.reviewer ?? review.assignment.by)] }
+    return { ...review.assignment, events: [assignedEvent((review.reviewer ?? review.assignment.by).name)] }
 
-  return { at: application.reviewStartedAt, by: application.reviewer, events: [claimedEvent()] }
+  return { at: application.reviewStartedAt, by: review.reviewer, events: [claimedEvent()] }
 }
 
 function checkSteps(application: StoredApplication, review: StoredReview): Step[] {
@@ -69,12 +72,12 @@ function checkSteps(application: StoredApplication, review: StoredReview): Step[
   return [
     {
       at: at?.verified,
-      by: application.reviewer,
+      by: review.reviewer,
       events: checkEvents(application, withVerdict(review.checks, 'Verified')),
     },
     {
       at: at?.flagged,
-      by: application.reviewer,
+      by: review.reviewer,
       events: checkEvents(application, withVerdict(review.checks, 'Flagged')),
     },
   ]
@@ -100,7 +103,7 @@ function resubmittedStep(application: StoredApplication, review: StoredReview): 
   return { at: review.resubmittedAt, by: clientOf(application), events }
 }
 
-function decisionEvents({ id, status, reviewer }: StoredApplication, { decidedRisk }: StoredReview): AuditEvent[] {
+function decisionEvents({ id, status }: StoredApplication, { reviewer, decidedRisk }: StoredReview): AuditEvent[] {
   if (!reviewer) return []
   if (status === 'Rejected') return [rejectedEvent(REJECTED_BECAUSE[id] ?? 'Other')]
   if (status !== 'Approved' || !decidedRisk) return []
@@ -122,11 +125,11 @@ function historyOf(application: StoredApplication, review: StoredReview): Step[]
     overrideStep(application, review),
     {
       at: application.infoRequestedAt,
-      by: application.reviewer,
+      by: review.reviewer,
       events: [infoRequestedEvent(application, requestedOf(application, review))],
     },
     resubmittedStep(application, review),
-    { at: application.decidedAt, by: application.reviewer, events: decisionEvents(application, review) },
+    { at: application.decidedAt, by: review.reviewer, events: decisionEvents(application, review) },
   ]
 }
 

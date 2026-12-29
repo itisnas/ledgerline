@@ -3,13 +3,14 @@ import {
   type Application,
   type Approval,
   type FieldCheck,
+  type Person,
   type RiskRating,
   type Screening,
   type StaffTitle,
 } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { isLead } from './assignment'
-import { checksRefusal, sectionReview, type Refusal } from './review'
+import { checksRefusal, sectionReview, type HeldCase, type Refusal } from './review'
 import { blocksApproval, openHits } from './screening'
 
 /** What still stands between a case and approval (spec: compliance rules). */
@@ -37,13 +38,13 @@ const isReady = ({ sections, hits, sanctionsMatch }: ApprovalGaps) => !sections 
 /** High risk needs a second approval (spec: four-eyes rule). */
 export const approvalsNeeded = (risk: RiskRating) => (risk === 'High' ? 2 : 1)
 
-export type Approver = { name: string; title: StaffTitle }
+export type Approver = Person & { title: StaffTitle }
 
 /** A member of the compliance team, as an approver. Only staff reach the console, so a missing title is a bug. */
-export function approverOf({ name, title }: { name: string; title?: StaffTitle }): Approver {
+export function approverOf({ id, name, title }: Person & { title?: StaffTitle }): Approver {
   if (!title) throw new Error(`${name} reached the compliance console without a staff title`)
 
-  return { name, title }
+  return { id, name, title }
 }
 
 /** A High risk case's second approval needs a lead only when an analyst gave the first: one of the two is a lead. */
@@ -56,16 +57,16 @@ export type ApprovalRefusal = 'decided' | 'sent back' | 'not ready' | 'not yours
  * else, and one of the two is a lead: a lead reviewing their own case gets the second from an analyst.
  */
 export function approvalRefusal(
-  application: Application,
+  held: HeldCase,
   approver: Approver,
   gaps: ApprovalGaps,
   approvals: Approval[],
 ): ApprovalRefusal | undefined {
-  if (!isOpen(application)) return 'decided'
-  if (application.status === 'More information needed') return 'sent back'
+  if (!isOpen(held)) return 'decided'
+  if (held.status === 'More information needed') return 'sent back'
   if (!isReady(gaps)) return 'not ready'
-  if (!approvals.length) return application.reviewer === approver.name ? undefined : 'not yours'
-  if (approvals.some((approval) => approval.by === approver.name)) return 'approved already'
+  if (!approvals.length) return held.reviewer?.id === approver.id ? undefined : 'not yours'
+  if (approvals.some((approval) => approval.by.id === approver.id)) return 'approved already'
   if (secondNeedsALead(approvals) && !isLead(approver.title)) return 'no lead'
 
   return undefined
@@ -86,11 +87,11 @@ export const isLive = (application: Application, now: number) =>
 export type RejectionRefusal = Refusal | 'sent back'
 
 /** Only the case's reviewer rejects it, while it is in review: nothing need be verified first. */
-export function rejectionRefusal(application: Application, reviewer: string): RejectionRefusal | undefined {
-  const refusal = checksRefusal(application, reviewer)
+export function rejectionRefusal(held: HeldCase, userId: string): RejectionRefusal | undefined {
+  const refusal = checksRefusal(held, userId)
   if (refusal) return refusal
 
-  return application.status === 'More information needed' ? 'sent back' : undefined
+  return held.status === 'More information needed' ? 'sent back' : undefined
 }
 
 /** Rejected for good, with the explanation the client sees word for word. */

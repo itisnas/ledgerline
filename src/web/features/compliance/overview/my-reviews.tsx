@@ -19,7 +19,7 @@ const MY_HEADING = 'my-reviews'
 
 function MyReviewsList() {
   const me = useSuspenseQuery(meQuery()).data
-  const mine = reviewsOf(useSuspenseQuery(queueQuery()).data, me.name)
+  const mine = reviewsOf(useSuspenseQuery(queueQuery()).data, me.id)
 
   if (!mine.length) return <PanelEmpty title="Nothing is assigned to you." />
 
@@ -60,7 +60,7 @@ export function MyReviews() {
   const me = useSuspenseQuery(meQuery()).data
   const { data } = useQuery(queueQuery())
   const header = (
-    <CardHeader id={MY_HEADING} title="My reviews" count={data && reviewsOf(data, me.name).length}>
+    <CardHeader id={MY_HEADING} title="My reviews" count={data && reviewsOf(data, me.id).length}>
       <Link to="/compliance/applications" search={{ tab: 'mine' }} className="link text-table">
         View all
       </Link>

@@ -8,7 +8,7 @@ import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
 import { plural } from '@/web/lib/format'
 import { ReviewerAvatar } from '../reviewer-avatar'
-import { ListMenu } from './list-menu'
+import { ListMenu, type Option } from './list-menu'
 import { NOBODY, SubmittedWithin, type ListFilter, type QueueSearch } from './queue-search'
 
 const ANY_DATE = 'any'
@@ -20,47 +20,58 @@ const SUBMITTED_CHOICES = [
 ]
 
 /** An assignee's avatar as the table draws it; nobody is an empty dashed circle. */
-function assigneeMark(option: string, you: string) {
-  if (option === NOBODY)
+function assigneeMark({ value, label }: Option, you: string) {
+  if (value === NOBODY)
     return <span aria-hidden="true" className="size-6 shrink-0 rounded-full border border-dashed border-control" />
 
-  return <ReviewerAvatar reviewer={option} you={you} />
+  return <ReviewerAvatar reviewer={{ id: value, name: label }} you={you} />
 }
 
 /** A country's flag, as the table draws it. */
-function countryMark(option: string) {
-  const country = Country.safeParse(option)
+function countryMark({ value }: Option) {
+  const country = Country.safeParse(value)
 
   return country.success && <Flag flag={COUNTRIES[country.data].flag} />
 }
 
 /** A rating's meter, as its badge draws it. */
-function riskMark(option: string) {
-  const risk = RiskRating.safeParse(option)
+function riskMark({ value }: Option) {
+  const risk = RiskRating.safeParse(value)
 
   return risk.success && <RiskMeter risk={risk.data} />
 }
 
+/** A choice that reads as its value. */
+const asOption = (value: string): Option => ({ value, label: value })
+
 /** Each value found in the queue, sorted, once. */
 const valuesOf = (items: QueueItem[], value: (item: QueueItem) => string | undefined) =>
-  [...new Set(items.map(value).filter((found) => found !== undefined))].sort()
+  [...new Set(items.map(value).filter((found) => found !== undefined))].sort().map(asOption)
+
+/** Everyone who holds a case, by name, then nobody. */
+function assignees(items: QueueItem[]): Option[] {
+  const held = new Map(items.flatMap(({ reviewer }) => (reviewer ? [[reviewer.id, reviewer.name]] : [])))
+  const people = [...held].map(([value, label]) => ({ value, label }))
+
+  return [...people.sort((a, b) => a.label.localeCompare(b.label)), asOption(NOBODY)]
+}
 
 type ListFilterSpec = {
   key: ListFilter
   label: string
-  options: (items: QueueItem[]) => string[]
+  options: (items: QueueItem[]) => Option[]
   /** What it draws before each option, so a choice reads as it does in the table. */
-  mark?: (option: string, you: string) => ReactNode
+  mark?: (option: Option, you: string) => ReactNode
 }
 
 const LIST_FILTERS: ListFilterSpec[] = [
   { key: 'type', label: 'Entity type', options: (items) => valuesOf(items, (item) => item.kind) },
   { key: 'country', label: 'Country', options: (items) => valuesOf(items, (item) => item.country), mark: countryMark },
-  { key: 'risk', label: 'Risk', options: () => RiskRating.options, mark: riskMark },
+  { key: 'risk', label: 'Risk', options: () => RiskRating.options.map(asOption), mark: riskMark },
   {
     key: 'assignee',
     label: 'Assignee',
-    options: (items) => [...valuesOf(items, (item) => item.reviewer), NOBODY],
+    options: assignees,
     mark: assigneeMark,
   },
 ]
@@ -71,7 +82,7 @@ interface ToolbarProps {
   onSearch: (search: QueueSearch) => void
   /** How many cases the tab shows after the filters; unknown until the queue loads. */
   shown: number | undefined
-  /** The signed-in reviewer, whose avatar is in primary. */
+  /** The signed-in reviewer's id, whose avatar is in primary. */
   you: string
 }
 

@@ -5,6 +5,7 @@ import { failure } from '@/test/compliance-calls'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
+import { NADIA } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -222,7 +223,7 @@ describe('any decision on a request', () => {
 
     // Assert
     const { items } = await apiClient.get(endpoints.complianceAudit)
-    expect(items[0]).toMatchObject({ action, entityName, detail, by: 'Nadia Karim' })
+    expect(items[0]).toMatchObject({ action, entityName, detail, by: NADIA })
   })
 
   it.each([

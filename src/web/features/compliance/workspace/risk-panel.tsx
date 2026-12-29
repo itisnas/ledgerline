@@ -136,7 +136,7 @@ export function RiskPanel({ file, me }: RiskPanelProps) {
       </div>
       {overriding && <OverrideForm file={file} onDone={override.off} />}
       {risk.override && (
-        <p className="text-table">{`${risk.override.by} set it to ${risk.override.rating}: ${risk.override.reason}`}</p>
+        <p className="text-table">{`${risk.override.by.name} set it to ${risk.override.rating}: ${risk.override.reason}`}</p>
       )}
       {resolvingExplained && <p className="text-table text-ink-muted">{resolvingExplained}</p>}
       <p className="text-caption text-ink-muted">

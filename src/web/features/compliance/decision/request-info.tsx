@@ -104,7 +104,7 @@ export function RequestInfo({ file, me }: RequestInfoProps) {
   const requestInfo = useRequestInfo(file.application.id)
   const formId = useId()
   const requests = flaggedRequests(file.checks)
-  const refusal = infoRequestRefusal(file.application, me.name, file.checks)
+  const refusal = infoRequestRefusal(file.item, me.id, file.checks)
 
   if (refusal) {
     return (

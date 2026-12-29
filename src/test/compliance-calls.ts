@@ -16,8 +16,8 @@ export const claim = (id: string) => apiClient.send(endpoints.claimApplication, 
 export const approve = (id: string, note = 'Everything checks out.') =>
   apiClient.send(endpoints.approveApplication, { note }, { params: { id } })
 
-export const assign = (id: string, reviewer: string) =>
-  apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id } })
+export const assign = (id: string, reviewerId: string) =>
+  apiClient.send(endpoints.assignApplication, { reviewerId }, { params: { id } })
 
 /** The status an API call answers with when it fails, or undefined if it succeeds. */
 export const failure = (call: Promise<unknown>) =>

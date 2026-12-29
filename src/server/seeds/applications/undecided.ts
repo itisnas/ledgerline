@@ -6,7 +6,7 @@ import {
   clientDirector,
   companyDocuments,
   fintechDocuments,
-  OTHER_CLIENTS,
+  otherClients,
   PRIVATE_LIMITED,
   ukProfile,
   verifiedPassport,
@@ -14,8 +14,7 @@ import {
 
 /** Rho Analytics: in review with Owen, resubmitted after he asked about its volumes (canvas CmpResubmitted). */
 export const RHO: StoredApplication = {
-  ...OTHER_CLIENTS,
-  id: 'rho',
+  ...otherClients('rho'),
   reference: 'APP-2026-0438',
   entityName: 'Rho Analytics',
   kind: 'Private limited company',
@@ -48,8 +47,7 @@ export const RHO: StoredApplication = {
 
 /** Sigma Remit: a fintech nobody has claimed yet (canvas CmpQueue, Unassigned). */
 export const SIGMA: StoredApplication = {
-  ...OTHER_CLIENTS,
-  id: 'sigma',
+  ...otherClients('sigma'),
   reference: 'APP-2026-0444',
   entityName: 'Sigma Remit',
   kind: 'Fintech (EMI)',
@@ -86,8 +84,7 @@ export const SIGMA: StoredApplication = {
 
 /** Omicron Freight: submitted the day before the boards, waiting to be claimed. */
 export const OMICRON: StoredApplication = {
-  ...OTHER_CLIENTS,
-  id: 'omicron',
+  ...otherClients('omicron'),
   reference: 'APP-2026-0449',
   entityName: 'Omicron Freight',
   kind: 'Private limited company',

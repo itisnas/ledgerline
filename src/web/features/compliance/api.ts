@@ -159,8 +159,8 @@ export function useAssign(item: QueueItem) {
   const refreshConsole = useRefreshConsole()
 
   return useMutation({
-    mutationFn: (reviewer: string) =>
-      apiClient.send(endpoints.assignApplication, { reviewer }, { params: { id: item.id } }),
+    mutationFn: (reviewerId: string) =>
+      apiClient.send(endpoints.assignApplication, { reviewerId }, { params: { id: item.id } }),
     meta: toastOnFailure(`We couldn’t assign ${item.entityName}. Try again.`),
     onSettled: refreshConsole,
   })

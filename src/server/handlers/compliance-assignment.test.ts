@@ -5,6 +5,7 @@ import { assign, claim, entityOf, failure } from '@/test/compliance-calls'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { submitMuAsAndrew } from '@/test/finish-mu'
+import { ANDREW_ID, NADIA, OWEN } from '../seeds/user-ids'
 
 startMockServer()
 
@@ -17,7 +18,7 @@ describe('POST /compliance/applications/:id/claim', () => {
     const item = await claim('omicron')
 
     // Assert
-    expect(item).toMatchObject({ entityName: 'Omicron Freight', status: 'In review', reviewer: 'Owen Price' })
+    expect(item).toMatchObject({ entityName: 'Omicron Freight', status: 'In review', reviewer: OWEN })
   })
 
   it('moves the client’s side too: their entity is In review', async () => {
@@ -72,10 +73,10 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const item = await assign('sigma', 'Owen Price')
+    const item = await assign('sigma', OWEN.id)
 
     // Assert
-    expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'In review', reviewer: 'Owen Price' })
+    expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'In review', reviewer: OWEN })
   })
 
   it('records who gave the case to its reviewer, and when', async () => {
@@ -83,10 +84,10 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const item = await assign('sigma', 'Owen Price')
+    const item = await assign('sigma', OWEN.id)
 
     // Assert
-    expect(item.assignment?.by).toBe('Nadia Karim')
+    expect(item.assignment?.by).toEqual(NADIA)
     expect(item.assignment?.at).toBeDefined()
   })
 
@@ -95,7 +96,7 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.owen)
 
     // Act
-    const status = await failure(assign('sigma', 'Owen Price'))
+    const status = await failure(assign('sigma', OWEN.id))
 
     // Assert
     expect(status).toBe(403)
@@ -106,7 +107,7 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(assign('sigma', 'Andrew Mensah'))
+    const status = await failure(assign('sigma', ANDREW_ID))
 
     // Assert
     expect(status).toBe(422)
@@ -117,7 +118,7 @@ describe('POST /compliance/applications/:id/assign', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    const status = await failure(assign(NU, 'Owen Price'))
+    const status = await failure(assign(NU, OWEN.id))
 
     // Assert
     expect(status).toBe(409)

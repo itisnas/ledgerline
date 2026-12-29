@@ -44,7 +44,7 @@ function submit(application: StoredApplication, client: Me) {
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => submitted(stored, at))
   openReview(application.id)
-  recordAudit({ application, by: client.name, at }, [submittedEvent()])
+  recordAudit({ application, by: client, at }, [submittedEvent()])
 
   return sent
 }
@@ -68,9 +68,7 @@ function resubmit(application: StoredApplication, client: Me) {
   const at = new Date().toISOString()
   const sent = saveSection(application.id, (stored) => resubmitted(stored, at))
   storeResubmission(sent, at)
-  recordAudit({ application, by: client.name, at }, [
-    resubmittedEvent(sent, changesSinceReview(sent, reviewOf(sent.id))),
-  ])
+  recordAudit({ application, by: client, at }, [resubmittedEvent(sent, changesSinceReview(sent, reviewOf(sent.id)))])
 
   return sent
 }

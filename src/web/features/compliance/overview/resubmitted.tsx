@@ -47,8 +47,8 @@ function ResubmittedList() {
               <ToneBadge tone="info">{fieldsChanged(item.changedFields)}</ToneBadge>
             </span>
             <span className="flex min-w-0 items-center gap-2">
-              {item.reviewer && <ReviewerAvatar reviewer={item.reviewer} you={me.name} />}
-              <span className="truncate text-table">{item.reviewer}</span>
+              {item.reviewer && <ReviewerAvatar reviewer={item.reviewer} you={me.id} />}
+              <span className="truncate text-table">{item.reviewer?.name}</span>
             </span>
           </li>
         ))}

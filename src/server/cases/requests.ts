@@ -14,7 +14,7 @@ const decide = (id: string, decision: Decision) =>
 
     const at = new Date().toISOString()
     const decided = storeRequestDecision(request, decision, at)
-    recordAudit({ application: { id: undefined, entityName: request.entityName }, by: reviewer.name, at }, [
+    recordAudit({ application: { id: undefined, entityName: request.entityName }, by: reviewer, at }, [
       requestDecidedEvent(request, decision),
     ])
 
