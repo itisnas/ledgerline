@@ -94,6 +94,25 @@ The review covers, and you also check:
 - hand-written versions of standard-library or platform features
 - comments that restate the code
 
+## Code review
+After the simplicity review and before every commit. Size it to the riskiest part of the change; when unsure, go one row down.
+
+| Change | Review |
+|---|---|
+| Docs, config or test-only fixes | The simplicity review is enough |
+| Mechanical: renames, moves, the same edit in many places, behaviour unchanged | One Sonnet subagent, covering both of `/code-review`'s briefs (standards and spec) |
+| Anything else, and always money, permissions, security, persistence or the API contract | `/code-review` in full, with its two subagents |
+
+Say in the commit report which row applied and why.
+
+## Sessions and subagents
+Every step re-reads the whole conversation, so a long session costs more with each one.
+- **One task per session.** A slice, fix or contract draft starts in a new session, with a short brief: the goal, the
+  files, the decisions already made and what done looks like. "Once merged, start X" means finish the merge here, then start
+  X in a new session. Stay only for follow-ups to the same change.
+- **Subagents doing mechanical work run on Sonnet** (`model: "sonnet"`). Building features, hard bugs and full reviews keep
+  the session's model.
+
 ## Branching & delivery
 Trunk-based development: `main` is always releasable and Vercel puts it live once CI passes. Each slice
 is built on its own short-lived branch and lands on `main` as one squashed commit. Never commit,
@@ -103,7 +122,7 @@ push or merge until the user says so for that change.
   `fix/<short-name>`. Nothing else goes on a slice's branch.
 - **Short-lived:** a branch lives only as long as its slice. Rebase on `main` if it moves on.
 - Delivery loop per slice: branch → red → green → refactor → checks → **simplicity review
-  (`/ponytail:ponytail-review`, required)** → fix → **`/code-review`, required** → fix →
+  (`/ponytail:ponytail-review`, required)** → fix → **code review, sized to the change** → fix →
   re-run checks → report and wait → (on the user's go-ahead) commit → push the branch → open a
   pull request with `Closes #N` → CI checks it → (on the user's go-ahead) squash-merge into `main`
   and delete the branch → watch CI and the deploy on `main`.

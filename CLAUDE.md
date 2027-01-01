@@ -50,4 +50,4 @@ cross layers.
 `.githooks` formats the staged files; `pnpm install` turns it on, and CI checks the formatting.
 
 **Rules:** `.agent/rules/engineering.md`. Every piece of code gets `/ponytail:ponytail-review`,
-and every commit gets `/code-review` first.
+and every commit gets the review its size calls for ("Code review" there).
