@@ -5,6 +5,7 @@ import { fieldLabel, fieldName } from './field-names'
 
 const DANIEL: ApplicationPerson = {
   id: 'daniel',
+  version: 1,
   isYou: false,
   roles: ['Director'],
   firstName: 'Daniel',

@@ -4,7 +4,7 @@ import { DeclarationsAnswers } from './declarations.ts'
 import { DocumentsAnswers } from './documents.ts'
 import { Identity, IdentityCheck } from './identity.ts'
 import { ApplicationPerson } from './people.ts'
-import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared.ts'
+import { APPLICATION_SECTIONS, IsoDateTime, SectionName, Version } from './shared.ts'
 
 export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
 export type SectionStatus = z.infer<typeof SectionStatus>
@@ -33,7 +33,7 @@ export const EntityKind = z
   .describe('The entity type chosen in the application’s first section.')
 export type EntityKind = z.infer<typeof EntityKind>
 
-const ApplicationSection = z.object({ name: SectionName, status: SectionStatus })
+const ApplicationSection = z.object({ name: SectionName, status: SectionStatus, version: Version })
 export type ApplicationSection = z.infer<typeof ApplicationSection>
 
 export const InfoRequest = z

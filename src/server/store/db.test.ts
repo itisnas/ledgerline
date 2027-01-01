@@ -58,6 +58,25 @@ describe('mock database', () => {
     expect(await apiClient.get(endpoints.me)).toMatchObject({ id: 'u-andrew' })
   })
 
+  it('takes in what another tab saves, and keeps its own user', async () => {
+    // Arrange: two tabs, each with its own copy of the database.
+    const { read, write } = await import('./db')
+    write((db) => (db.sessionUserId = 'andrew'))
+    vi.resetModules()
+    const otherTab = await import('./db')
+
+    // Act: the browser tells every tab but the one that saved.
+    otherTab.write((db) => {
+      db.sessionUserId = 'nadia'
+      db.entities[0].name = 'Renamed there'
+    })
+    window.dispatchEvent(new StorageEvent('storage', { key: DB_KEY }))
+
+    // Assert
+    expect(read().entities[0].name).toBe('Renamed there')
+    expect(read().sessionUserId).toBe('andrew')
+  })
+
   it('a reset forgets what was added since, so the seed itself never changes', () => {
     // Arrange: an entity and an activity event added after seeding.
     reset()

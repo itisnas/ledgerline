@@ -4,13 +4,14 @@ import { companyDetailsProblems } from '@/domain/onboarding/company-details'
 import { MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 
 startMockServer()
 
 describe('PUT /applications/:id/sections/company-details', () => {
-  const saveCompanyDetails = (id: string, answers: CompanyDetailsAnswers) =>
-    apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
+  const saveCompanyDetails = async (id: string, answers: CompanyDetailsAnswers) =>
+    apiClient.send(endpoints.saveCompanyDetails, answers, await seenSection(id, 'Company details'))
   const failure = (id: string, answers: CompanyDetailsAnswers) =>
     saveCompanyDetails(id, answers).then(
       () => undefined,

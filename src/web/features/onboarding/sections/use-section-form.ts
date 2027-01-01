@@ -1,13 +1,15 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from '@/web/lib/toast'
 import type { Application, SectionName } from '@/contract'
 import type { FieldProblem } from '@/domain/field-problem'
-import type { SendSection } from '../api'
+import { versionOf } from '@/domain/onboarding/versions'
+import { useLoadLatest, type SendSection } from '../api'
 import { nextIncompleteStep } from '../section-list'
 import { useSectionSave, type SectionSave } from './use-section-save'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { errorsByField, useStore } from '@/web/components/form-context'
+import { isStale } from '@/web/api/client'
 import { useToggle } from '@/web/lib/use-toggle'
 
 /** A section's answers and rules. A module-level constant, so the hooks see the same functions every render. */
@@ -27,6 +29,9 @@ export type SectionLeave = {
   toNextSection: () => Promise<void>
 }
 
+/** Starts the section again from the newest answers, in place of those on screen. */
+export type LoadLatest = { load: (onLoaded: () => void) => void; loading: boolean }
+
 /** What a section page shares with its frame and error summary; the answers themselves live in its form. */
 type SectionState<Answers, Field extends string> = {
   application: Application
@@ -35,6 +40,8 @@ type SectionState<Answers, Field extends string> = {
   answers: Answers
   save: SectionSave
   leave: SectionLeave
+  /** There once the answers turn out changed somewhere else, when saving would overwrite them. */
+  loadLatest: LoadLatest | undefined
   /** What to fix, once "Save and continue" has found something; empty until then. */
   problems: FieldProblem<Field>[]
   /** The error summary, which takes focus when it appears. */
@@ -71,8 +78,9 @@ export function useLeaveAfterSaving(
     busyState.on()
     try {
       await go(await save.flush())
-    } catch {
-      toast.error('We couldn’t save your answers. Try again.')
+    } catch (error) {
+      // The save bar says so then, and offers the latest.
+      if (!isStale(error)) toast.error('We couldn’t save your answers. Try again.')
     } finally {
       busyState.off()
     }
@@ -96,8 +104,10 @@ export function useSectionForm<Answers, Field extends string>(
 ) {
   const openNext = useOpenNext(application, rules.section)
   const summaryRef = useRef<HTMLElement>(null)
+  const [opened] = useState(application)
   const form = useAppForm({
-    defaultValues: rules.savedOf(application),
+    // Newer answers come in through startFrom, which brings their version too.
+    defaultValues: rules.savedOf(opened),
     onSubmitMeta: { saved: application },
     validationLogic: VALIDATE_AFTER_SUBMIT,
     validators: { onDynamic: ({ value }) => errorsByField(rules.problems(rules.applicable(value))) },
@@ -106,6 +116,26 @@ export function useSectionForm<Answers, Field extends string>(
   const answers = useStore(form.store, (state) => state.values)
   const attempts = useStore(form.store, (state) => state.submissionAttempts)
   const save = useSectionSave(application, answers, rules)
+  const { mutate: fetchLatest, isPending: loading } = useLoadLatest(application.id)
+  const startFrom = (newest: Application) => {
+    save.startFrom(newest)
+    form.reset(rules.savedOf(newest), { keepDefaultValues: true })
+  }
+  const startAgain = (onLoaded: () => void) =>
+    fetchLatest(undefined, {
+      onSuccess: (loaded) => {
+        startFrom(loaded)
+        onLoaded()
+      },
+    })
+  const newer = versionOf(application, rules.section) > versionOf(save.saved, rules.section)
+  const followsNewer = newer && save.unsaved === 0 && !save.saving
+
+  useEffect(() => {
+    // Changed somewhere else and fetched since, with nothing here to lose.
+    if (followsNewer) startFrom(application)
+  })
+
   const problems = attempts > 0 ? rules.problems(rules.applicable(answers)) : []
   const stuck = problems.length > 0
 
@@ -120,6 +150,7 @@ export function useSectionForm<Answers, Field extends string>(
     answers,
     save,
     leave: useLeaveAfterSaving(application, save, (saved) => form.handleSubmit({ saved })),
+    loadLatest: save.changedElsewhere ? { load: startAgain, loading } : undefined,
     problems,
     summaryRef,
   }

@@ -25,6 +25,7 @@ import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
 import { PersonDrawer } from './person-drawer'
 import { useRemovePerson, useSendIdCheck } from '../api'
+import { isStale } from '@/web/api/client'
 import { useToggle } from '@/web/lib/use-toggle'
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
@@ -92,7 +93,14 @@ function RemoveDialog({ application, person, open, onClose }: RemoveDialogProps)
   const remove = useRemovePerson(application.id, person)
   const name = personName(person)
   const confirm = () =>
-    remove.mutate(undefined, { onError: () => toast.error(`We couldn’t remove ${name}. Try again.`) })
+    remove.mutate(undefined, {
+      onError: (error) =>
+        toast.error(
+          isStale(error)
+            ? `${name}’s details were changed somewhere else. Check them, then try again.`
+            : `We couldn’t remove ${name}. Try again.`,
+        ),
+    })
 
   return (
     <AlertDialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>

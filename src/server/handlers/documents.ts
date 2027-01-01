@@ -5,20 +5,20 @@ import { withEditable } from '../guards'
 import { routeWithBody } from '../http'
 import { latency } from '../latency'
 import { invalidFields } from '../responses'
-import { saveSection } from '../store/applications'
 import type { StoredApplication } from '../store/db'
+import { saveAnswers } from '../versions'
 
-function saveDocuments(application: StoredApplication, answers: DocumentsAnswers) {
+function saveDocuments(application: StoredApplication, answers: DocumentsAnswers, seen: number) {
   const badFiles = documentUploadProblems(answers)
   if (badFiles.length > 0) return invalidFields('A file can’t be uploaded', badFiles)
 
-  return saveSection(application.id, (stored) => withDocuments(stored, answers))
+  return saveAnswers(application, { section: 'Documents', seen, saved: withDocuments(application, answers) })
 }
 
 export const documentsHandlers = [
-  routeWithBody(endpoints.saveDocuments, async (answers, { id }) => {
+  routeWithBody(endpoints.saveDocuments, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, (application) => saveDocuments(application, answers))
+    return withEditable(id, (application) => saveDocuments(application, answers, seen))
   }),
 ]

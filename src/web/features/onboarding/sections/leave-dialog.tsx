@@ -7,6 +7,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from '@/web/components/alert-dialog'
+import { isStale } from '@/web/api/client'
 import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
 import { useToggle } from '@/web/lib/use-toggle'
@@ -31,7 +32,10 @@ export function LeaveDialog({ section, unsaved, save }: LeaveDialogProps) {
     try {
       await save()
       blocker.proceed()
-    } catch {
+    } catch (error) {
+      // Back on the page, the save bar says so and offers the latest.
+      if (isStale(error)) return blocker.reset()
+
       toast.error('We couldn’t save your answers. Try again, or leave without saving.')
     } finally {
       savingState.off()

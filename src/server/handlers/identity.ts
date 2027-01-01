@@ -15,6 +15,7 @@ import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { demoSettings } from '../store/demo'
+import { staleSection } from '../versions'
 
 /** Why the check can't be changed or submitted, in the API's words. */
 const REFUSED: Record<IdentityRefusal, string> = {
@@ -22,16 +23,20 @@ const REFUSED: Record<IdentityRefusal, string> = {
   verified: 'Your identity is already verified',
 }
 
-function saveAnswers(application: StoredApplication, answers: IdentityAnswers) {
+function saveIdentity(application: StoredApplication, answers: IdentityAnswers, seen: number) {
+  const identity = withIdentityAnswers(application.identity, answers, Date.now())
+  const sent = { section: 'Verify your identity', seen, saved: withIdentity(application, identity) } as const
+  // First, so a check submitted somewhere else is told as newer answers to load.
+  const stale = staleSection(application, sent)
+  if (stale) return stale
+
   const refusal = identityRefusal(application.identity)
   if (refusal) return problem(409, REFUSED[refusal])
 
   const badFiles = uploadProblems(answers)
   if (badFiles.length > 0) return invalidFields('A file can’t be uploaded', badFiles)
 
-  return saveSection(application.id, (stored) =>
-    withIdentity(stored, withIdentityAnswers(stored.identity, answers, Date.now())),
-  )
+  return saveSection(application.id, () => sent.saved)
 }
 
 function submit(application: StoredApplication) {
@@ -48,10 +53,10 @@ function submit(application: StoredApplication) {
 }
 
 export const identityHandlers = [
-  routeWithBody(endpoints.saveIdentity, async (answers, { id }) => {
+  routeWithBody(endpoints.saveIdentity, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, (application) => saveAnswers(application, answers))
+    return withEditable(id, (application) => saveIdentity(application, answers, seen))
   }),
 
   route(endpoints.submitIdentity, async ({ id }) => {

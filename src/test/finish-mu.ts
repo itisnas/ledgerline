@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 import { DEMO_EMAIL, endpoints, ID_CHECK_SECONDS } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
+import { seenSection } from './seen'
 import { apiClient } from '@/web/api/client'
 import { MU } from '@/server/seeds/entity-ids'
 import { AMARA, BEN } from '@/server/seeds/person-ids'
@@ -25,7 +26,7 @@ export async function finishMuSections() {
       phoneCode: '+44',
       phoneNumber: '113 496 0712',
     },
-    params,
+    await seenSection(MU, 'Company details'),
   )
 
   await apiClient.send(
@@ -36,7 +37,7 @@ export async function finishMuSections() {
       ownershipChart: { name: 'ownership-chart.png', size: 200_000, uploadedAt },
       bankStatement: { name: 'bank-statement.pdf', size: 400_000, uploadedAt },
     },
-    params,
+    await seenSection(MU, 'Documents'),
   )
 
   await apiClient.send(
@@ -47,7 +48,7 @@ export async function finishMuSections() {
       back: { name: 'licence-back.jpg', size: 1_000_000 },
       selfieAt: uploadedAt,
     },
-    params,
+    await seenSection(MU, 'Verify your identity'),
   )
   await apiClient.send(endpoints.submitIdentity, undefined, params)
 
@@ -61,7 +62,7 @@ export async function finishMuSections() {
 /** Mu Trading submitted, as at the end of Journey 1: every section finished and the declarations ticked. */
 export async function submitMu() {
   await finishMuSections()
-  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
   await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 }
 

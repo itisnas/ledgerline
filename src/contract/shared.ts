@@ -67,6 +67,12 @@ export const UploadedFile = z
   .describe('A file as the demo keeps it: its name and size, never its contents. JPG, PNG or PDF, up to 10 MB.')
 export type UploadedFile = z.infer<typeof UploadedFile>
 
+/** Which answers someone has seen, so a save can't overwrite newer ones unseen. */
+export const Version = z
+  .number()
+  .int()
+  .describe('From 1, and up by one whenever the answers change. Saving sends the one it has seen, in If-Match.')
+
 export const Problem = z
   .object({
     type: z.string().optional(),

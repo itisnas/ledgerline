@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Application, type DeclarationsAnswers } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
@@ -15,8 +16,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-15T10:00:00Z'))
 })
 
-const saveDeclarations = (answers: DeclarationsAnswers, id = MU) =>
-  apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
+const saveDeclarations = async (answers: DeclarationsAnswers, id = MU) =>
+  apiClient.send(endpoints.saveDeclarations, answers, await seenSection(id, 'Declarations and review'))
 const submit = (id = MU) => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
 const failureOf = (call: Promise<unknown>) =>
   call.then(

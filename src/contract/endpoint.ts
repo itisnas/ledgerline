@@ -5,6 +5,12 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 /** A POST carries an Idempotency-Key, so sending it again never writes twice; the client, mock and OpenAPI read this. */
 export const needsIdempotencyKey = (method: Method) => method === 'POST'
 
+/** A version as If-Match carries it, e.g. `"3"`. */
+export const etagOf = (version: number) => `"${version}"`
+
+/** The version an If-Match carries: NaN, which matches none, when it isn't one. */
+export const versionIn = (ifMatch: string | null) => Number(ifMatch?.match(/^"(\d+)"$/)?.[1])
+
 /** Every endpoint path is under this. */
 export const API_PREFIX = '/api/v1'
 
@@ -24,6 +30,11 @@ export type Endpoint<Result, Body = undefined> = {
   summary: string
   /** What the query string may hold: strict, so a parameter it doesn't name is refused rather than ignored. */
   query?: z.ZodObject
+  /**
+   * It changes answers that have a version, so it must send the one it has seen in If-Match: a 428 without one, and a 412
+   * when the answers have changed since.
+   */
+  versioned?: true
   /** What the request body must be. Absent when it takes none. */
   body?: z.ZodType<Body>
   response: z.ZodType<Result>

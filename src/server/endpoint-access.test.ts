@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   DEMO_EMAIL,
   endpoints,
+  etagOf,
   type AnyEndpoint,
   type InternalTransfer,
   type OverrideRiskRequest,
@@ -181,7 +182,7 @@ function ask(name: EndpointName, id: string) {
   const path = endpoint.path.replace(':id', id).replace(':personId', 'nobody')
   const query = endpoint.query ? '?q=mutrade' : ''
 
-  return sendRaw(endpoint.method, path + query, endpoint.body && (BODY[name] ?? {}))
+  return sendRaw(endpoint.method, path + query, endpoint.body && (BODY[name] ?? {}), endpoint.versioned && etagOf(1))
 }
 
 /** An entity with banking for the banking endpoints, and an application for the rest. */

@@ -7,6 +7,7 @@ import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 import { reset } from '../store/db'
 
@@ -217,7 +218,7 @@ describe('PATCH /applications/:id', () => {
     const saved = await apiClient.send(
       endpoints.saveCompanyDetails,
       { country: 'United Kingdom', tradingName: 'Omega Foods' },
-      { params: { id } },
+      await seenSection(id, 'Company details'),
     )
 
     // Assert

@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { seededCompanyDetails } from '@/server/seeds/companies-house'
@@ -23,7 +24,7 @@ const MU_ANSWERS = seededCompanyDetails('14829377', {
 
 beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
-  await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, { params: { id: MU } })
+  await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, await seenSection(MU, 'Company details'))
 })
 
 /** A new entity, with nothing answered yet. */

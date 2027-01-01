@@ -63,18 +63,30 @@ export function pendingCheckFrom({ now, speed, outcome }: CheckOptions): Pending
 
 /** Someone added by the client: never you (you're on it from the start), and with no check yet. */
 export function newPerson(id: string, details: PersonDetails): TrackedPerson {
-  return { ...applicablePerson(details), id, isYou: false, idCheck: 'Not sent' }
+  return { ...applicablePerson(details), id, version: 1, isYou: false, idCheck: 'Not sent' }
 }
 
 /** New details. The check stays, unless what it checked changed; then it starts again, Not sent. */
 export function withNewDetails(person: TrackedPerson, details: PersonDetails): TrackedPerson {
   const updated = applicablePerson(details)
-  const { id, isYou, idCheck, idCheckChangedAt, idCheckProblem, liveness, documentExpiresOn, pendingCheck } = person
+  const { id, version, isYou, idCheck, idCheckChangedAt, idCheckProblem, liveness, documentExpiresOn, pendingCheck } =
+    person
 
   const checkedChanged = CHECKED_DETAILS.some((field) => updated[field] !== person[field])
-  if (checkedChanged) return { ...updated, id, isYou, idCheck: 'Not sent' }
+  if (checkedChanged) return { ...updated, id, version, isYou, idCheck: 'Not sent' }
 
-  return { ...updated, id, isYou, idCheck, idCheckChangedAt, idCheckProblem, liveness, documentExpiresOn, pendingCheck }
+  return {
+    ...updated,
+    id,
+    version,
+    isYou,
+    idCheck,
+    idCheckChangedAt,
+    idCheckProblem,
+    liveness,
+    documentExpiresOn,
+    pendingCheck,
+  }
 }
 
 /** You can't take yourself off the application. */

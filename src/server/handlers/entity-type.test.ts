@@ -3,13 +3,14 @@ import { DEMO_EMAIL, endpoints, type Application, type EntityTypeAnswers } from 
 import { LAMBDA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 
 startMockServer()
 
 describe('PUT /applications/:id/sections/entity-type', () => {
-  const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
-    apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
+  const saveEntityType = async (id: string, answers: EntityTypeAnswers) =>
+    apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'Entity type'))
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
   const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Entity type')?.status
   const entityOf = async (id: string) => (await apiClient.get(endpoints.entities)).find((e) => e.id === id)

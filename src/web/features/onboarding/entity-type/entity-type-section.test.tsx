@@ -1,8 +1,10 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { delay, http } from 'msw'
+import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -10,6 +12,7 @@ import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { EntityTypeSection } from './entity-type-section'
+import { write } from '@/server/store/db'
 import { LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
@@ -26,9 +29,23 @@ function failSaves() {
 
 const savedJustNow = /^Last saved \d\d:\d\d$/
 
+/** The section as its route shows it, with a button for the refetch the browser makes when its window is back in view. */
+function EntityType({ loaded }: { loaded: Application }) {
+  const [application, setApplication] = useState(loaded)
+  const refetch = async () =>
+    setApplication(await apiClient.get(endpoints.application, undefined, { id: application.id }))
+
+  return (
+    <>
+      <button onClick={() => void refetch()}>Refetch</button>
+      <EntityTypeSection application={application} />
+    </>
+  )
+}
+
 async function setup(id = MU) {
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const { user, container } = renderApp(<EntityTypeSection application={application} />)
+  const { user, container } = renderApp(<EntityType loaded={application} />)
   await screen.findByRole('heading', { level: 1, name: 'Entity type' })
 
   const business = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) })
@@ -37,7 +54,10 @@ async function setup(id = MU) {
   const leave = () => user.click(screen.getByRole('link', { name: 'Back to application overview' }))
   const toFix = async () => within(await screen.findByRole('alert', { name: /fixing before you can continue/ }))
 
-  return { user, container, business, choose, save, leave, toFix }
+  const refetch = () => user.click(screen.getByRole('button', { name: 'Refetch' }))
+  const loadLatest = async () => user.click(await screen.findByRole('button', { name: 'Load latest' }))
+
+  return { user, container, business, choose, save, leave, toFix, refetch, loadLatest }
 }
 
 describe('Entity type section', () => {
@@ -175,6 +195,126 @@ describe('Entity type section', () => {
     await act(() => vi.advanceTimersByTimeAsync(2000)) // time for two more autosaves
     expect(attempts).toBe(1)
     expect(screen.getByRole('status').textContent).toBe('Couldn’t save your changes')
+  })
+
+  describe('changed in another tab since it was opened', () => {
+    /** Another tab saves Mu Trading as a fund, while it is open here as a private limited company. */
+    const saveAsFund = async () =>
+      apiClient.send(
+        endpoints.saveEntityType,
+        { business: 'Fund or holding company' },
+        await seenSection(MU, 'Entity type'),
+      )
+    const savedBusiness = async () =>
+      (await apiClient.get(endpoints.application, undefined, { id: MU })).entityType.business
+
+    it('says so rather than overwrite it, and keeps what was chosen here on screen', async () => {
+      // Arrange
+      const { choose, business } = await setup()
+      await saveAsFund()
+
+      // Act
+      await choose('Sole trader')
+
+      // Assert
+      expect(await screen.findByText(/^This section was changed somewhere else\./)).toBeDefined()
+      expect(business('Sole trader').getAttribute('aria-checked')).toBe('true')
+      expect(await savedBusiness()).toBe('Fund or holding company')
+    })
+
+    it('“Load latest” shows the newer answers, from the top', async () => {
+      // Arrange
+      const { choose, business, loadLatest } = await setup()
+      await saveAsFund()
+      await choose('Sole trader')
+
+      // Act
+      await loadLatest()
+
+      // Assert
+      await waitFor(() => expect(business('Fund or holding company').getAttribute('aria-checked')).toBe('true'))
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Entity type' }))
+      expect(screen.getByRole('status').textContent).toMatch(/^Last saved/)
+    })
+
+    it('saves again once the latest is loaded', async () => {
+      // Arrange
+      const { choose, loadLatest } = await setup()
+      await saveAsFund()
+      await choose('Sole trader')
+      await loadLatest()
+      await screen.findByRole('button', { name: 'Save and continue' })
+
+      // Act
+      await choose('Sole trader')
+
+      // Assert
+      await waitFor(async () => expect(await savedBusiness()).toBe('Sole trader'))
+    })
+
+    it('with nothing changed here, a refetch brings the newer answers, and the next change saves', async () => {
+      // Arrange
+      const { choose, business, refetch } = await setup()
+      await saveAsFund()
+      await refetch()
+      await waitFor(() => expect(business('Fund or holding company').getAttribute('aria-checked')).toBe('true'))
+
+      // Act
+      await choose('Sole trader')
+
+      // Assert
+      await waitFor(async () => expect(await savedBusiness()).toBe('Sole trader'))
+    })
+
+    it('once it is with compliance, there is nothing left to save or to ask about on leaving', async () => {
+      // Arrange
+      const { choose, leave, refetch } = await setup()
+      failSaves()
+      await choose('Sole trader')
+      write((db) => {
+        const mu = db.applications.find(({ id }) => id === MU)
+        if (mu) mu.status = 'Submitted'
+      })
+      await refetch()
+      await screen.findByText(/Read only: this application is with compliance\./)
+
+      // Act
+      await leave()
+
+      // Assert
+      expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
+    })
+
+    it('“Save and leave” stays, where the latest can be loaded', async () => {
+      // Arrange
+      const { user, choose, leave } = await setup()
+      await saveAsFund()
+      await choose('Sole trader')
+      await leave()
+
+      // Act
+      await user.click(await screen.findByRole('button', { name: 'Save and leave' }))
+
+      // Assert
+      expect(await screen.findByRole('button', { name: 'Load latest' })).toBeDefined()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(screen.queryByText(/We couldn’t save your answers/)).toBeNull()
+    })
+
+    it('“Save and continue” stays, and the save bar is all that says why', async () => {
+      // Arrange
+      const { choose, save } = await setup()
+      await saveAsFund()
+      await choose('Sole trader')
+
+      // Act
+      await save()
+
+      // Assert
+      expect(await screen.findByText(/^This section was changed somewhere else\./)).toBeDefined()
+      expect(screen.queryByText(/We couldn’t save your answers/)).toBeNull()
+      expect(screen.queryByText(/^Page at/)).toBeNull()
+    })
   })
 
   it('“Save and continue” with answers missing stays, and says what to fix', async () => {

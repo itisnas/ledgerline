@@ -18,11 +18,16 @@ import { saveSection } from '../store/applications'
 import { recordAudit } from '../store/audit'
 import { openReview, reviewOf, storeResubmission } from '../store/reviews'
 import type { StoredApplication } from '../store/db'
+import { saveAnswers } from '../versions'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
-const saveDeclarations = (application: StoredApplication, answers: DeclarationsAnswers) =>
-  saveSection(application.id, (stored) => withDeclarations(stored, answers))
+const saveDeclarations = (application: StoredApplication, answers: DeclarationsAnswers, seen: number) =>
+  saveAnswers(application, {
+    section: 'Declarations and review',
+    seen,
+    saved: withDeclarations(application, answers),
+  })
 
 /** The 422 Submit and Resubmit both answer while any section is unfinished, naming them. */
 function unfinishedSections(application: StoredApplication) {
@@ -75,10 +80,10 @@ function resubmit(application: StoredApplication, client: Me) {
 
 // Section 7's actions: its declarations, then submitting, and resubmitting once compliance sends it back.
 export const declarationsHandlers = [
-  routeWithBody(endpoints.saveDeclarations, async (answers, { id }) => {
+  routeWithBody(endpoints.saveDeclarations, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, (application) => saveDeclarations(application, answers))
+    return withEditable(id, (application) => saveDeclarations(application, answers, seen))
   }),
 
   route(endpoints.submitApplication, async ({ id }) => {

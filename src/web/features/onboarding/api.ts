@@ -14,7 +14,7 @@ import {
   type PersonDetails,
 } from '@/contract'
 import { apiClient } from '@/web/api/client'
-import { toastOnFailure } from '@/web/api/query-client'
+import { isClientError, toastOnFailure } from '@/web/api/query-client'
 import { mutationKeys, queryKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
 import { required } from './required'
@@ -101,26 +101,42 @@ export function useRename(appId: string) {
 /** Whether a new name is still on its way to the server. */
 export const useRenaming = (appId: string) => useIsMutating({ mutationKey: mutationKeys.rename(appId) }) > 0
 
+/**
+ * Fetches the application again, for a page whose answers were changed somewhere else. A mutation, so the page knows
+ * while it loads, and a failure says so.
+ */
+export function useLoadLatest(appId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => queryClient.fetchQuery({ ...applicationQuery(appId), staleTime: 0 }),
+    meta: toastOnFailure('We couldn’t load the latest answers. Try again.'),
+  })
+}
+
+/** Answers to save, and the version of the section they change. */
+type VersionedAnswers<Answers> = { answers: Answers; version: number }
+
 /** Sends one section's answers. Each section names its own in its rules, and `useSendSection` calls it. */
-export type SendSection<Answers> = (appId: string, answers: Answers) => Promise<Application>
+export type SendSection<Answers> = (appId: string, save: VersionedAnswers<Answers>) => Promise<Application>
 
-export const sendEntityType: SendSection<EntityTypeAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
+export const sendEntityType: SendSection<EntityTypeAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveEntityType, answers, { params: { id }, version })
 
-export const sendCompanyDetails: SendSection<CompanyDetailsAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
+export const sendCompanyDetails: SendSection<CompanyDetailsAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id }, version })
 
-export const sendBusinessProfile: SendSection<BusinessProfileAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } })
+export const sendBusinessProfile: SendSection<BusinessProfileAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id }, version })
 
-export const sendIdentity: SendSection<IdentityAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveIdentity, answers, { params: { id } })
+export const sendIdentity: SendSection<IdentityAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveIdentity, answers, { params: { id }, version })
 
-export const sendDocuments: SendSection<DocumentsAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveDocuments, answers, { params: { id } })
+export const sendDocuments: SendSection<DocumentsAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveDocuments, answers, { params: { id }, version })
 
-export const sendDeclarations: SendSection<DeclarationsAnswers> = (id, answers) =>
-  apiClient.send(endpoints.saveDeclarations, answers, { params: { id } })
+export const sendDeclarations: SendSection<DeclarationsAnswers> = (id, { answers, version }) =>
+  apiClient.send(endpoints.saveDeclarations, answers, { params: { id }, version })
 
 /** Saves a section's answers. No toast: the save bar says when it fails. `onSaved` runs first, with the answer. */
 export function useSendSection<Answers>(
@@ -131,12 +147,21 @@ export function useSendSection<Answers>(
   const storeSaved = useStoreSavedApplication()
 
   return useMutation({
-    mutationFn: (answers: Answers) => send(appId, answers),
+    mutationFn: (save: VersionedAnswers<Answers>) => send(appId, save),
     onSuccess: (application) => {
       onSaved(application)
       storeSaved(application)
     },
   })
+}
+
+/** Refetches the application once a change to its people is refused: they were changed, or taken off, somewhere else. */
+function useRefetchOnRefusal(appId: string) {
+  const queryClient = useQueryClient()
+
+  return (error: unknown) => {
+    if (isClientError(error)) void queryClient.invalidateQueries({ queryKey: queryKeys.applications.one(appId) })
+  }
 }
 
 /** Adds someone to the application or, given a `person`, changes their details: the drawer is both. */
@@ -145,18 +170,24 @@ export function useSavePerson(appId: string, person: ApplicationPerson | undefin
     mutationKey: mutationKeys.peopleChanges(appId),
     mutationFn: (details: PersonDetails) =>
       person
-        ? apiClient.send(endpoints.updatePerson, details, { params: { id: appId, personId: person.id } })
+        ? apiClient.send(endpoints.updatePerson, details, {
+            params: { id: appId, personId: person.id },
+            version: person.version,
+          })
         : apiClient.send(endpoints.addPerson, details, { params: { id: appId } }),
     meta: toastOnFailure('We couldn’t save their details. Try again.'),
     onSuccess: useStoreSavedApplication(),
+    onError: useRefetchOnRefusal(appId),
   })
 }
 
-export function useRemovePerson(appId: string, person: ApplicationPerson) {
+/** Takes someone off the application. */
+export function useRemovePerson(appId: string, { id: personId, version }: ApplicationPerson) {
   return useMutation({
     mutationKey: mutationKeys.peopleChanges(appId),
-    mutationFn: () => apiClient.send(endpoints.removePerson, undefined, { params: { id: appId, personId: person.id } }),
+    mutationFn: () => apiClient.send(endpoints.removePerson, undefined, { params: { id: appId, personId }, version }),
     onSuccess: useStoreSavedApplication(),
+    onError: useRefetchOnRefusal(appId),
   })
 }
 

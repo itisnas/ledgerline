@@ -28,7 +28,10 @@ function parametersOf(endpoint: AnyEndpoint) {
     schema: { type: 'string' },
   })
   const inPath = [...endpoint.path.matchAll(PATH_PARAM)].map(([, name]) => name)
-  const inHeader = needsIdempotencyKey(endpoint.method) ? ['Idempotency-Key'] : []
+  const inHeader = [
+    ...(needsIdempotencyKey(endpoint.method) ? ['Idempotency-Key'] : []),
+    ...(endpoint.versioned ? ['If-Match'] : []),
+  ]
 
   return [
     ...inPath.map(parameter('path')),

@@ -1,11 +1,11 @@
 import {
   API_PREFIX,
+  etagOf,
   needsIdempotencyKey,
   PATH_PARAM,
   Problem,
   type AnyEndpoint,
   type Endpoint,
-  type Method,
 } from '@/contract'
 
 export class ApiError extends Error {
@@ -27,6 +27,11 @@ export function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401
 }
 
+/** A 412: what this would save has changed since it was loaded. The page offers the latest, so no toast says it failed. */
+export function isStale(error: unknown) {
+  return error instanceof ApiError && error.status === 412
+}
+
 /** Values for a path's `:name` parts and for its query; one left undefined is left out of the query. */
 type Params = Record<string, string | number | undefined>
 
@@ -35,6 +40,8 @@ type RequestOptions = {
   body?: unknown
   signal?: AbortSignal
   idempotencyKey?: string
+  /** The version of the answers this changes, for an endpoint that asks for it. */
+  version?: number
 }
 
 /** "/applications/:id" with { id: 'ent_qj6jqcqr' } is "/applications/ent_qj6jqcqr". A missing value is a bug, so it throws. */
@@ -66,11 +73,15 @@ function urlFor(endpoint: AnyEndpoint, params?: Params) {
   return new URL(path, location.origin).href
 }
 
-function headersFor(method: Method, options: RequestOptions) {
+function headersFor({ method, path, versioned }: AnyEndpoint, options: RequestOptions) {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   // Every POST carries a key; one sent again with the same key (`idempotencyKey`) is written once.
   if (needsIdempotencyKey(method)) headers['Idempotency-Key'] = options.idempotencyKey ?? crypto.randomUUID()
+  if (versioned) {
+    if (options.version === undefined) throw new Error(`${method} ${path} needs the version it changes`)
+    headers['If-Match'] = etagOf(options.version)
+  }
 
   return headers
 }
@@ -109,7 +120,7 @@ async function request<Result, Body>(endpoint: Endpoint<Result, Body>, options: 
 
   const res = await fetch(urlFor(endpoint, options.params), {
     method: endpoint.method,
-    headers: headersFor(endpoint.method, options),
+    headers: headersFor(endpoint, options),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
   })
@@ -132,7 +143,7 @@ export const apiClient = {
   send<Result, Body>(
     endpoint: Endpoint<Result, Body>,
     body: Body,
-    options: { idempotencyKey?: string; params?: Params } = {},
+    options: { idempotencyKey?: string; params?: Params; version?: number } = {},
   ) {
     return request(endpoint, { body, ...options })
   },

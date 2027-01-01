@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type IdentityAnswers } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
@@ -19,8 +20,8 @@ const LICENCE: IdentityAnswers = {
   selfieAt: '2026-12-15T09:59:00Z',
 }
 
-const saveIdentity = (answers: IdentityAnswers, id = MU) =>
-  apiClient.send(endpoints.saveIdentity, answers, { params: { id } })
+const saveIdentity = async (answers: IdentityAnswers, id = MU) =>
+  apiClient.send(endpoints.saveIdentity, answers, await seenSection(id, 'Verify your identity'))
 const submitIdentity = (id = MU) => apiClient.send(endpoints.submitIdentity, undefined, { params: { id } })
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
