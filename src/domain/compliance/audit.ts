@@ -14,6 +14,7 @@ import {
   type ScreeningHit,
 } from '@/contract'
 import type { Decision } from '../banking/requests'
+import { SECTION_LABEL } from '../onboarding/section-names'
 import { plural } from '../names'
 import { fieldName, fieldNameInSentence } from './field-names'
 import { withVerdict } from './review'
@@ -55,7 +56,7 @@ const namesIn = (application: Application, refs: FieldRef[], section: SectionNam
 const bySection = (application: Application, refs: FieldRef[]) =>
   SectionName.options
     .filter((section) => refs.some((ref) => ref.section === section))
-    .map((section) => ({ section, names: namesIn(application, refs, section) }))
+    .map((section) => ({ label: SECTION_LABEL[section], names: namesIn(application, refs, section) }))
 
 const VERDICT_ACTION = { Verified: 'Field verified', Flagged: 'Field flagged' } satisfies Record<
   CheckVerdict,
@@ -65,9 +66,9 @@ const VERDICT_ACTION = { Verified: 'Field verified', Flagged: 'Field flagged' } 
 /** One entry per section and verdict, verified first, so a run of checks reads as the reviewer worked. */
 export function checkEvents(application: Application, checks: FieldCheck[]): AuditEvent[] {
   return CheckVerdict.options.flatMap((verdict) =>
-    bySection(application, withVerdict(checks, verdict)).map(({ section, names }) => ({
+    bySection(application, withVerdict(checks, verdict)).map(({ label, names }) => ({
       action: VERDICT_ACTION[verdict],
-      detail: joined([section, names]),
+      detail: joined([label, names]),
       summary: `${verdict} ${names}`,
     })),
   )
@@ -102,7 +103,7 @@ export function infoRequestedEvent(application: Application, requested: FieldRef
 }
 
 export function resubmittedEvent(application: Application, changes: FieldRef[]): AuditEvent {
-  const changed = bySection(application, changes).flatMap(({ section, names }) => [section, names])
+  const changed = bySection(application, changes).flatMap(({ label, names }) => [label, names])
 
   return {
     action: 'Client resubmitted',

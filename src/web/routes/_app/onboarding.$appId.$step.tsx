@@ -7,6 +7,7 @@ import { SectionFrameLoading } from '@/web/features/onboarding/sections/section-
 import { SectionPage } from '@/web/features/onboarding/sections/section-page'
 import { notFoundOn404 } from '@/web/api/not-found'
 import type { PageMeta } from '@/web/features/shell/route-meta'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 
 const routeApi = getRouteApi('/_app/onboarding/$appId/$step')
 
@@ -42,7 +43,7 @@ export const Route = createFileRoute('/_app/onboarding/$appId/$step')({
     const application = await context.queryClient.ensureQueryData(applicationQuery(params.appId)).catch(notFoundOn404)
 
     return {
-      title: section,
+      title: SECTION_LABEL[section],
       parent: {
         label: application.entityName,
         link: linkOptions({ to: '/onboarding/$appId', params: { appId: application.id } }),

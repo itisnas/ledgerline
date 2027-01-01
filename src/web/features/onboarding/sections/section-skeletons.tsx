@@ -189,13 +189,13 @@ function ReviewSkeleton() {
 }
 
 const SKELETON: Record<SectionName, () => ReactNode> = {
-  'Entity type': EntityTypeSkeleton,
-  'Company details': CompanyDetailsSkeleton,
-  'Business profile': BusinessProfileSkeleton,
-  People: PeopleSkeleton,
-  'Verify your identity': IdentitySkeleton,
-  Documents: DocumentsSkeleton,
-  'Declarations and review': ReviewSkeleton,
+  entity_type: EntityTypeSkeleton,
+  company_details: CompanyDetailsSkeleton,
+  business_profile: BusinessProfileSkeleton,
+  people: PeopleSkeleton,
+  identity: IdentitySkeleton,
+  documents: DocumentsSkeleton,
+  declarations: ReviewSkeleton,
 }
 
 export function SectionFormSkeleton({ section }: { section: SectionName }) {

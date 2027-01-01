@@ -160,7 +160,7 @@ describe('Application overview, every section done', () => {
   it('a Draft with every section complete can be submitted, after asking', async () => {
     // Arrange
     await finishMuSections()
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'declarations'))
     const { user } = await setup()
     await user.click(screen.getByRole('button', { name: 'Submit application' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Submit Mu Trading’s application?' })
@@ -178,7 +178,7 @@ describe('Application overview, a Draft whose new name is still saving', () => {
   it('can’t be submitted until it has saved, so one that fails never goes to compliance', async () => {
     // Arrange
     await finishMuSections()
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'declarations'))
     const answer = signal()
     server.use(
       http.patch(api(endpoints.updateApplication.path), async () => {

@@ -1,4 +1,5 @@
 import {
+  SECTION,
   APPLICATION_STATUS,
   ID_CHECK_STATUS,
   SECTION_STATUS,
@@ -83,8 +84,8 @@ export const LAMBDA_PAY: StoredApplication = {
     SECTION_STATUS.complete,
   ]),
   requests: [
-    { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },
-    { section: 'People', message: 'Please confirm Daniel Osei’s date of birth.' },
+    { section: SECTION.documents, message: 'Upload a proof of address dated after 18 September 2026.' },
+    { section: SECTION.people, message: 'Please confirm Daniel Osei’s date of birth.' },
   ],
   people: [ANDREW_DIRECTOR, DANIEL_OSEI],
   identity: verifiedPassport('2026-11-02T16:00:00Z'),

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useRef } from 'react'
-import type { Application } from '@/contract'
+import { SECTION, type Application } from '@/contract'
 import { isEditable } from '@/domain/onboarding/applications'
 import { ownershipTotal } from '@/domain/onboarding/people'
 import { Button } from '@/web/components/button'
@@ -46,11 +46,11 @@ export function PeopleSection({ application: loaded, openPerson, onOpenPerson }:
     return true
   }
 
-  const openNext = useOpenNext(application, 'People')
+  const openNext = useOpenNext(application, SECTION.people)
   const leave = useLeaveAfterSaving(application, save, (saved) => (stopForOwnership() ? undefined : openNext(saved)))
 
   return (
-    <SectionFrame form={{ application, section: 'People', save, leave }}>
+    <SectionFrame form={{ application, section: SECTION.people, save, leave }}>
       {application.people.map((person) => (
         <PersonCard
           key={person.id}

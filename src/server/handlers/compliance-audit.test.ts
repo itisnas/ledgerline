@@ -72,7 +72,7 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await check(KAPPA, [{ section: 'Company details', field: 'website', verdict: 'Verified' }])
+    await check(KAPPA, [{ section: 'company_details', field: 'website', verdict: 'Verified' }])
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
@@ -164,7 +164,7 @@ describe('the audit log', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await signInAs(DEMO_EMAIL.andrew)
     await finishMuSections()
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'declarations'))
 
     // Act
     await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })

@@ -21,7 +21,7 @@ const LICENCE: IdentityAnswers = {
 }
 
 const saveIdentity = async (answers: IdentityAnswers, id = MU) =>
-  apiClient.send(endpoints.saveIdentity, answers, await seenSection(id, 'Verify your identity'))
+  apiClient.send(endpoints.saveIdentity, answers, await seenSection(id, 'identity'))
 const submitIdentity = (id = MU) => apiClient.send(endpoints.submitIdentity, undefined, { params: { id } })
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
@@ -31,7 +31,7 @@ const failureOf = (call: Promise<unknown>) =>
   )
 
 const identityStatus = (application: Application) =>
-  application.sections.find((section) => section.name === 'Verify your identity')?.status
+  application.sections.find((section) => section.name === 'identity')?.status
 const yourCard = (application: Application) => application.people.find((person) => person.isYou)
 
 describe('PUT /applications/:id/sections/identity', () => {

@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, endpoints, type IdentityAnswers } from '@/contract'
+import { PROBLEM_CODE, SECTION, endpoints, type IdentityAnswers } from '@/contract'
 import { withIdentity } from '@/domain/onboarding/application-saves'
 import {
   identityProblems,
@@ -26,7 +26,7 @@ const REFUSED: Record<IdentityRefusal, WordedCode> = {
 
 function saveIdentity(application: StoredApplication, answers: IdentityAnswers, seen: number) {
   const identity = withIdentityAnswers(application.identity, answers, Date.now())
-  const sent = { section: 'Verify your identity', seen, saved: withIdentity(application, identity) } as const
+  const sent = { section: SECTION.identity, seen, saved: withIdentity(application, identity) }
   // First, so a check submitted somewhere else is told as newer answers to load.
   const stale = staleSection(application, sent)
   if (stale) return stale

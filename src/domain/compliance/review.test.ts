@@ -13,17 +13,17 @@ import {
 } from './review'
 import { NADIA, OWEN } from '@/test/people'
 
-const NAME: FieldCheck = { section: 'Company details', field: 'legalName', verdict: 'Verified' }
-const NUMBER: FieldCheck = { section: 'Company details', field: 'companyNumber', verdict: 'Verified' }
+const NAME: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'Verified' }
+const NUMBER: FieldCheck = { section: 'company_details', field: 'companyNumber', verdict: 'Verified' }
 const ADDRESS_FLAG: FieldCheck = {
-  section: 'Company details',
+  section: 'company_details',
   field: 'registeredAddress',
   verdict: 'Flagged',
   message: 'Please confirm your registered address.',
 }
 
-const ADDRESS_VERIFIED: FieldCheck = { section: 'Company details', field: 'registeredAddress', verdict: 'Verified' }
-const ELSEWHERE_FLAG: FieldCheck = { ...ADDRESS_FLAG, section: 'Documents' }
+const ADDRESS_VERIFIED: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'Verified' }
+const ELSEWHERE_FLAG: FieldCheck = { ...ADDRESS_FLAG, section: 'documents' }
 
 const SUBMITTED = submitted(
   newDraft({
@@ -59,9 +59,9 @@ const REFUSALS: [string, string, Refusal | undefined, HeldCase][] = [
 ]
 
 const verifiedAll = (fields: string[]): FieldCheck[] =>
-  fields.map((field) => ({ section: 'Company details', field, verdict: 'Verified' }))
+  fields.map((field) => ({ section: 'company_details', field, verdict: 'Verified' }))
 
-const COMPANY_FIELDS = reviewFields(SUBMITTED, 'Company details')
+const COMPANY_FIELDS = reviewFields(SUBMITTED, 'company_details')
 
 describe('a section’s review state', () => {
   it('is Not reviewed until every field is checked', () => {
@@ -69,7 +69,7 @@ describe('a section’s review state', () => {
     const checks = [NAME, NUMBER]
 
     // Act
-    const state = sectionReview(SUBMITTED, 'Company details', checks)
+    const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
     expect(state).toBe('Not reviewed')
@@ -80,7 +80,7 @@ describe('a section’s review state', () => {
     const checks = verifiedAll(COMPANY_FIELDS)
 
     // Act
-    const state = sectionReview(SUBMITTED, 'Company details', checks)
+    const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
     expect(state).toBe('Verified')
@@ -91,7 +91,7 @@ describe('a section’s review state', () => {
     const checks = [ADDRESS_FLAG]
 
     // Act
-    const state = sectionReview(SUBMITTED, 'Company details', checks)
+    const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
     expect(state).toBe('Needs information')
@@ -102,7 +102,7 @@ describe('a section’s review state', () => {
     const checks = [ELSEWHERE_FLAG]
 
     // Act
-    const state = sectionReview(SUBMITTED, 'Company details', checks)
+    const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
     expect(state).toBe('Not reviewed')
@@ -113,7 +113,7 @@ describe('a section’s review state', () => {
     const nobody: Application = { ...SUBMITTED, people: [] }
 
     // Act
-    const state = sectionReview(nobody, 'People', [])
+    const state = sectionReview(nobody, 'people', [])
 
     // Assert
     expect(state).toBe('Not reviewed')
@@ -123,7 +123,7 @@ describe('a section’s review state', () => {
 describe('fields a check can name', () => {
   it('are the section’s own: any other is named back', () => {
     // Arrange
-    const checks: FieldCheck[] = [NAME, { section: 'Company details', field: 'favouriteColour', verdict: 'Verified' }]
+    const checks: FieldCheck[] = [NAME, { section: 'company_details', field: 'favouriteColour', verdict: 'Verified' }]
 
     // Act
     const unknown = unknownFields(SUBMITTED, checks)
@@ -182,7 +182,7 @@ describe('the fields a reviewer checks', () => {
   it('are the company’s registered and trading details', () => {
     // Arrange
     // Act
-    const fields = reviewFields(SUBMITTED, 'Company details')
+    const fields = reviewFields(SUBMITTED, 'company_details')
 
     // Assert
     expect(fields).toEqual([
@@ -210,7 +210,7 @@ describe('the fields a reviewer checks', () => {
     }
 
     // Act
-    const fields = reviewFields(application, 'People')
+    const fields = reviewFields(application, 'people')
 
     // Assert
     expect(fields).toEqual([
@@ -232,7 +232,7 @@ describe('the fields a reviewer checks', () => {
     const application: Application = { ...SUBMITTED, kind: 'private_limited_company' }
 
     // Act
-    const fields = reviewFields(application, 'Documents')
+    const fields = reviewFields(application, 'documents')
 
     // Assert
     expect(fields).toEqual(['incorporation', 'proofOfAddress', 'ownershipChart', 'bankStatement'])

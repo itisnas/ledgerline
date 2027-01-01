@@ -10,9 +10,9 @@ startMockServer()
 
 describe('PUT /applications/:id/sections/entity-type', () => {
   const saveEntityType = async (id: string, answers: EntityTypeAnswers) =>
-    apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'Entity type'))
+    apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'entity_type'))
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
-  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'Entity type')?.status
+  const sectionStatus = (application: Application) => application.sections.find((s) => s.name === 'entity_type')?.status
   const entityOf = async (id: string) => (await apiClient.get(endpoints.entities)).find((e) => e.id === id)
 
   it('gives a new application and its entity one short id (ent_ and eight random characters), so its address names no business', async () => {

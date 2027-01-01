@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { SECTION_STATUS, Declaration, type Application, type DeclarationsAnswers } from '@/contract'
+import { SECTION, SECTION_STATUS, Declaration, type Application, type DeclarationsAnswers } from '@/contract'
 import { isSentBack, sectionsLeft } from '@/domain/onboarding/applications'
 import { applicableDeclarations, changedDeclarations, declarationsStatus } from '@/domain/onboarding/declarations'
 import { sendDeclarations } from '../api'
@@ -14,7 +14,7 @@ import { useSectionForm, type SectionRules } from '../sections/use-section-form'
 
 /** How the declarations are kept and saved. Nothing to fix: Submit waits until all three are confirmed. */
 const DECLARATIONS_RULES: SectionRules<DeclarationsAnswers, Declaration> = {
-  section: 'Declarations and review',
+  section: SECTION.declarations,
   savedOf: (application) => application.declarations,
   applicable: applicableDeclarations,
   changed: changedDeclarations,
@@ -70,7 +70,7 @@ const Declarations = withForm({
 
 /** Why Submit can't be pressed yet, if it can't. Section 7's own status follows the declarations on screen. */
 function submitReason(application: Application, answers: DeclarationsAnswers) {
-  const othersLeft = sectionsLeft(application).filter((name) => name !== 'Declarations and review')
+  const othersLeft = sectionsLeft(application).filter((name) => name !== SECTION.declarations)
 
   if (isSentBack(application)) return resubmitReason(application)
   if (othersLeft.length > 0) return COMPLETE_ALL_SECTIONS

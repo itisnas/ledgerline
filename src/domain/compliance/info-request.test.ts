@@ -6,20 +6,20 @@ import { NADIA, OWEN } from '@/test/people'
 import type { HeldCase } from './review'
 
 const ADDRESS_FLAG: FieldCheck = {
-  section: 'Company details',
+  section: 'company_details',
   field: 'registeredAddress',
   verdict: 'Flagged',
   message: 'Please confirm your registered address.',
 }
 
 const PROOF_FLAG: FieldCheck = {
-  section: 'Documents',
+  section: 'documents',
   field: 'proofOfAddress',
   verdict: 'Flagged',
   message: 'Please upload a proof of address dated after 18 September 2026.',
 }
 
-const NAME_VERIFIED: FieldCheck = { section: 'Company details', field: 'legalName', verdict: 'Verified' }
+const NAME_VERIFIED: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'Verified' }
 
 /** Kappa Logistics, claimed by Nadia Karim. */
 const IN_REVIEW: Application = {
@@ -43,8 +43,8 @@ describe('flaggedRequests', () => {
 
     // Assert
     expect(requests).toEqual([
-      { section: 'Company details', message: 'Please confirm your registered address.' },
-      { section: 'Documents', message: 'Please upload a proof of address dated after 18 September 2026.' },
+      { section: 'company_details', message: 'Please confirm your registered address.' },
+      { section: 'documents', message: 'Please upload a proof of address dated after 18 September 2026.' },
     ])
   })
 })

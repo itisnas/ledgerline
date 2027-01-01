@@ -37,32 +37,32 @@ const CHANGES: [string, Partial<Application>, FieldRef][] = [
   [
     'country of incorporation',
     { companyDetails: { ...BEFORE.companyDetails, country: 'IE' } },
-    { section: 'Company details', field: 'country' },
+    { section: 'company_details', field: 'country' },
   ],
   [
     'SIC code',
     { companyDetails: { ...BEFORE.companyDetails, sicCode: '62012' } },
-    { section: 'Company details', field: 'sicCode' },
+    { section: 'company_details', field: 'sicCode' },
   ],
   [
     'trading address',
     { companyDetails: { ...BEFORE.companyDetails, tradingAddressSame: false, tradingAddress: '9 Dock Road, Leeds' } },
-    { section: 'Company details', field: 'tradingAddress' },
+    { section: 'company_details', field: 'tradingAddress' },
   ],
   [
     'currencies',
     { businessProfile: { ...BEFORE.businessProfile, currencies: ['GBP', 'AED'] } },
-    { section: 'Business profile', field: 'currencies' },
+    { section: 'business_profile', field: 'currencies' },
   ],
   [
     'purposes',
     { businessProfile: { ...BEFORE.businessProfile, purposes: ['investments'] } },
-    { section: 'Business profile', field: 'purposes' },
+    { section: 'business_profile', field: 'purposes' },
   ],
   [
     'home address',
     { people: [{ ...PRIYA, homeAddress: '7 New Street, Leeds' }] },
-    { section: 'People', field: 'priya.homeAddress' },
+    { section: 'people', field: 'priya.homeAddress' },
   ],
 ]
 
@@ -89,7 +89,7 @@ describe('changedFields', () => {
     const changes = changedFields(BEFORE, after)
 
     // Assert
-    expect(changes).toEqual([{ section: 'Business profile', field: 'monthlyVolume' }])
+    expect(changes).toEqual([{ section: 'business_profile', field: 'monthlyVolume' }])
   })
 
   it('finds a person’s changed detail, and a document uploaded again', () => {
@@ -105,8 +105,8 @@ describe('changedFields', () => {
 
     // Assert
     expect(changes).toEqual([
-      { section: 'People', field: 'priya.dateOfBirth' },
-      { section: 'Documents', field: 'proofOfAddress' },
+      { section: 'people', field: 'priya.dateOfBirth' },
+      { section: 'documents', field: 'proofOfAddress' },
     ])
   })
 
@@ -125,11 +125,11 @@ describe('changedFields', () => {
 describe('withoutChecksOn', () => {
   it('drops the checks on changed fields, so they are reviewed again, and keeps every other', () => {
     // Arrange
-    const volume: FieldCheck = { section: 'Business profile', field: 'monthlyVolume', verdict: 'Verified' }
-    const industry: FieldCheck = { section: 'Business profile', field: 'industry', verdict: 'Verified' }
+    const volume: FieldCheck = { section: 'business_profile', field: 'monthlyVolume', verdict: 'Verified' }
+    const industry: FieldCheck = { section: 'business_profile', field: 'industry', verdict: 'Verified' }
 
     // Act
-    const checks = withoutChecksOn([volume, industry], [{ section: 'Business profile', field: 'monthlyVolume' }])
+    const checks = withoutChecksOn([volume, industry], [{ section: 'business_profile', field: 'monthlyVolume' }])
 
     // Assert
     expect(checks).toEqual([industry])

@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { SendInfoRequest, type CaseFile, type InfoRequest, type Me } from '@/contract'
 import { flaggedRequests, infoRequestRefusal, type InfoRequestRefusal } from '@/domain/compliance/info-request'
 import { clientName } from '@/domain/onboarding/people'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { ToneBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
@@ -38,7 +39,7 @@ function ClientPreview({ requests, note }: { requests: InfoRequest[]; note: stri
         {requests.map((request) => (
           <p key={`${request.section}: ${request.message}`} className="flex items-start gap-2.5 text-table">
             <ToneBadge tone="warning" className="shrink-0">
-              {request.section}
+              {SECTION_LABEL[request.section]}
             </ToneBadge>
             {request.message}
           </p>

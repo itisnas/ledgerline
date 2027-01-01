@@ -13,7 +13,7 @@ export async function answerLambdasDocumentsRequest() {
   await apiClient.send(
     endpoints.saveDocuments,
     { ...documents, proofOfAddress },
-    await seenSection(LAMBDA, 'Documents'),
+    await seenSection(LAMBDA, 'documents'),
   )
 }
 

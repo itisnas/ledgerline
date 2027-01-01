@@ -99,8 +99,8 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
       'a request for more information, naming what it asks for',
       () =>
         infoRequestedEvent(LAMBDA, [
-          { section: 'Documents', field: 'proofOfAddress' },
-          { section: 'People', field: 'daniel.dateOfBirth' },
+          { section: 'documents', field: 'proofOfAddress' },
+          { section: 'people', field: 'daniel.dateOfBirth' },
         ]),
       {
         action: 'Information requested',
@@ -110,7 +110,7 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
     ],
     [
       'a resubmission, naming what changed',
-      () => resubmittedEvent(LAMBDA, [{ section: 'Business profile', field: 'monthlyVolume' }]),
+      () => resubmittedEvent(LAMBDA, [{ section: 'business_profile', field: 'monthlyVolume' }]),
       {
         action: 'Client resubmitted',
         detail: '1 field changed · Business profile · Expected monthly volume',
@@ -191,10 +191,10 @@ describe('checks', () => {
   it('make one entry per section and verdict, naming the fields, verified before flagged', () => {
     // Arrange
     const checks = [
-      verified('Company details', 'legalName'),
-      flagged('Company details', 'registeredAddress'),
-      verified('Company details', 'companyNumber'),
-      verified('Documents', 'incorporation'),
+      verified('company_details', 'legalName'),
+      flagged('company_details', 'registeredAddress'),
+      verified('company_details', 'companyNumber'),
+      verified('documents', 'incorporation'),
     ]
 
     // Act
@@ -222,7 +222,7 @@ describe('checks', () => {
 
   it('name a person’s detail with whose it is', () => {
     // Arrange
-    const ref: FieldRef = { section: 'People', field: 'daniel.nationality' }
+    const ref: FieldRef = { section: 'people', field: 'daniel.nationality' }
 
     // Act
     const [event] = checkEvents(LAMBDA, [verified(ref.section, ref.field)])

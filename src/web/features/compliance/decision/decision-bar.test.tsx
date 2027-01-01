@@ -71,6 +71,8 @@ describe('Request more information', () => {
     expect(dialog.getByText(/2 flagged items go to Andrew Mensah as one request/)).toBeTruthy()
     const preview = within(dialog.getByRole('group', { name: 'What the client will see' }))
     expect(preview.getByText('Compliance needs 2 things from you.')).toBeTruthy()
+    expect(preview.getByText('Company details')).toBeTruthy()
+    expect(preview.getByText('Documents')).toBeTruthy()
     expect(preview.getByText(/doesn’t match Companies House \(Unit 3\)/)).toBeTruthy()
     expect(preview.getByText(/The proof of address is older than 3 months/)).toBeTruthy()
   })

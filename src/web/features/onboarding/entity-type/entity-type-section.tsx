@@ -14,6 +14,7 @@ import {
 import { useId } from 'react'
 import { sendEntityType } from '../api'
 import {
+  SECTION,
   BUSINESS_KIND,
   BusinessKind,
   LicenceType,
@@ -72,7 +73,7 @@ const BUSINESSES: { value: BusinessKind; description: string; icon: LucideIcon }
 
 /** How Entity type's answers are kept, checked and saved. */
 const ENTITY_TYPE_RULES: SectionRules<EntityTypeAnswers, EntityTypeField> = {
-  section: 'Entity type',
+  section: SECTION.entity_type,
   savedOf: (application) => application.entityType,
   applicable: applicableAnswers,
   changed: changedAnswers,

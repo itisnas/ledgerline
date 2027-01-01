@@ -18,13 +18,13 @@ import {
  * the answers in one order, so two sets compare as text.
  */
 const ANSWERS: Record<SectionName, (application: Application) => unknown> = {
-  'Entity type': ({ entityType }) => EntityTypeAnswers.parse(entityType),
-  'Company details': ({ companyDetails }) => CompanyDetailsAnswers.parse(companyDetails),
-  'Business profile': ({ businessProfile }) => BusinessProfileAnswers.parse(businessProfile),
-  People: ({ people }) => people.map((person) => [person.id, PersonDetails.parse(person)]),
-  'Verify your identity': ({ identity }) => IdentityAnswers.parse(identity),
-  Documents: ({ documents }) => DocumentsAnswers.parse(documents),
-  'Declarations and review': ({ declarations }) => DeclarationsAnswers.parse(declarations),
+  entity_type: ({ entityType }) => EntityTypeAnswers.parse(entityType),
+  company_details: ({ companyDetails }) => CompanyDetailsAnswers.parse(companyDetails),
+  business_profile: ({ businessProfile }) => BusinessProfileAnswers.parse(businessProfile),
+  people: ({ people }) => people.map((person) => [person.id, PersonDetails.parse(person)]),
+  identity: ({ identity }) => IdentityAnswers.parse(identity),
+  documents: ({ documents }) => DocumentsAnswers.parse(documents),
+  declarations: ({ declarations }) => DeclarationsAnswers.parse(declarations),
 }
 
 const differ = (one: unknown, other: unknown) => JSON.stringify(one) !== JSON.stringify(other)

@@ -3,6 +3,7 @@ import { CircleX, FileText, TriangleAlert, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Application } from '@/contract'
 import { openRequests } from '@/domain/onboarding/applications'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { ToneBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { formatDate, formatDateTime, plural } from '@/web/lib/format'
@@ -95,15 +96,15 @@ export function RequestsCard({ application }: { application: Application }) {
           const { icon, step } = SECTIONS[request.section]
 
           return (
-            <li key={`${request.section}: ${request.message}`} aria-label={request.section}>
-              <NoteRow icon={icon} title={request.section} text={`“${request.message}”`}>
+            <li key={`${request.section}: ${request.message}`} aria-label={SECTION_LABEL[request.section]}>
+              <NoteRow icon={icon} title={SECTION_LABEL[request.section]} text={`“${request.message}”`}>
                 {!open.includes(request) && <ToneBadge tone="success">Answered</ToneBadge>}
                 <Link
                   to="/onboarding/$appId/$step"
                   params={{ appId: application.id, step }}
                   className={buttonVariants({ variant: 'secondary', size: 'sm' })}
                 >
-                  Go to {request.section}
+                  Go to {SECTION_LABEL[request.section]}
                 </Link>
               </NoteRow>
             </li>

@@ -15,49 +15,49 @@ type Section = {
 
 /** The seven onboarding sections (spec: onboarding sections). */
 export const SECTIONS: Record<SectionName, Section> = {
-  'Entity type': {
+  entity_type: {
     step: 'entity-type',
     hint: 'What kind of business it is.',
     description: 'What kind of business you are.',
     short: 'Type',
     icon: Layers,
   },
-  'Company details': {
+  company_details: {
     step: 'company-details',
     hint: 'Registered name, number and address.',
     description: 'Registered details, found from Companies House.',
     short: 'Company',
     icon: Building2,
   },
-  'Business profile': {
+  business_profile: {
     step: 'business-profile',
     hint: 'What you do and the money you move.',
     description: 'What you do, where, and how much you’ll move.',
     short: 'Profile',
     icon: Briefcase,
   },
-  People: {
+  people: {
     step: 'people',
     hint: 'Directors, owners and signatories.',
     description: 'Directors, owners of 25% or more, and signatories.',
     short: 'People',
     icon: Users,
   },
-  'Verify your identity': {
+  identity: {
     step: 'verify-identity',
     hint: 'Your own ID and a quick selfie.',
     description: 'Your own ID document and a quick selfie.',
     short: 'Identity',
     icon: ScanFace,
   },
-  Documents: {
+  documents: {
     step: 'documents',
     hint: 'Incorporation, proof of address and ownership.',
     description: 'Incorporation, proof of address and ownership.',
     short: 'Documents',
     icon: FileText,
   },
-  'Declarations and review': {
+  declarations: {
     step: 'review',
     hint: 'Check everything and submit.',
     description: 'Check everything and confirm it’s true.',

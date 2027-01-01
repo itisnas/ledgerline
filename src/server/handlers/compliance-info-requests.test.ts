@@ -35,10 +35,10 @@ describe('POST /compliance/applications/:id/info-requests', () => {
 
     // Assert
     expect(kappa).toMatchObject({ status: 'more_information_needed', infoNote: NOTE.note })
-    expect(kappa.requests.map((request) => request.section)).toEqual(['Company details', 'Documents'])
+    expect(kappa.requests.map((request) => request.section)).toEqual(['company_details', 'documents'])
     expect(
       kappa.sections.filter((section) => section.status === 'action_required').map((section) => section.name),
-    ).toEqual(['Company details', 'Documents'])
+    ).toEqual(['company_details', 'documents'])
   })
 
   it('refuses a reviewer who doesn’t hold the case with 403', async () => {
@@ -93,7 +93,7 @@ describe('a resubmitted application', () => {
     const lambda = await apiClient.get(endpoints.complianceCase, undefined, { id: LAMBDA })
 
     // Assert
-    expect(lambda.changes).toContainEqual({ section: 'Documents', field: 'proofOfAddress' })
+    expect(lambda.changes).toContainEqual({ section: 'documents', field: 'proofOfAddress' })
     expect(lambda.previous?.documents.proofOfAddress?.name).not.toBe('new-utility-bill.pdf')
     expect(lambda.application.documents.proofOfAddress?.name).toBe('new-utility-bill.pdf')
   })
@@ -106,7 +106,7 @@ describe('a resubmitted application', () => {
     const rho = await apiClient.get(endpoints.complianceCase, undefined, { id: 'rho' })
 
     // Assert
-    expect(rho.changes).toEqual([{ section: 'Business profile', field: 'monthlyVolume' }])
+    expect(rho.changes).toEqual([{ section: 'business_profile', field: 'monthlyVolume' }])
     expect(rho.previous?.businessProfile.monthlyVolume).toBe('100k_to_500k')
     expect(rho.application.businessProfile.monthlyVolume).toBe('500k_to_2m')
   })
@@ -115,7 +115,7 @@ describe('a resubmitted application', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.owen)
     const flag: FieldCheck = {
-      section: 'Business profile',
+      section: 'business_profile',
       field: 'monthlyVolume',
       verdict: 'Flagged',
       message: 'Why?',
@@ -147,7 +147,7 @@ describe('a resubmitted application', () => {
   it('takes back the reviewer’s check on a changed field, so it is reviewed again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const verifyProof: FieldCheck = { section: 'Documents', field: 'proofOfAddress', verdict: 'Verified' }
+    const verifyProof: FieldCheck = { section: 'documents', field: 'proofOfAddress', verdict: 'Verified' }
     await apiClient.send(endpoints.checkFields, { checks: [verifyProof] }, { params: { id: LAMBDA } })
     await resubmitLambdaThroughApi()
     await signInAs(DEMO_EMAIL.nadia)
@@ -168,7 +168,7 @@ describe('a first approval and a send-back', () => {
     await finishReview('sigma')
     await approve('sigma')
     await check('sigma', [
-      { section: 'Company details', field: 'website', verdict: 'Flagged', message: 'Check the address.' },
+      { section: 'company_details', field: 'website', verdict: 'Flagged', message: 'Check the address.' },
     ])
 
     // Act

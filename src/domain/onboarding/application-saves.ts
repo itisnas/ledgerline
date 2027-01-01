@@ -2,6 +2,7 @@
 // The sections' own rules (what applies, what's missing, their status) live in their modules;
 // this is the one place that puts a section's result into the whole application.
 import {
+  SECTION,
   DETAILS_SOURCE,
   type Application,
   type BusinessProfileAnswers,
@@ -25,12 +26,20 @@ import { peopleStatus } from './people'
 export function withDocuments<A extends Application>(application: A, answers: DocumentsAnswers): A {
   const documents = applicableDocuments(datedDocuments(answers, application.documents), application.kind)
 
-  return withSectionStatus({ ...application, documents }, 'Documents', documentsStatus(documents, application.kind))
+  return withSectionStatus(
+    { ...application, documents },
+    SECTION.documents,
+    documentsStatus(documents, application.kind),
+  )
 }
 
 /** The application with new people, and the People section's status that follows from them. */
 export function withPeople<A extends Application>(application: A, people: A['people']): A {
-  return withSectionStatus({ ...application, people }, 'People', peopleStatus(people, application.entityType.business))
+  return withSectionStatus(
+    { ...application, people },
+    SECTION.people,
+    peopleStatus(people, application.entityType.business),
+  )
 }
 
 /**
@@ -42,7 +51,7 @@ export function withEntityType<A extends Application>(application: A, answers: E
 
   const saved = withSectionStatus(
     { ...application, entityType, kind: completeKind(entityType) },
-    'Entity type',
+    SECTION.entity_type,
     entityTypeStatus(entityType),
   )
 
@@ -82,7 +91,7 @@ export function withCompanyDetails<A extends Application>(
 
   return withSectionStatus(
     { ...application, companyDetails, entityName },
-    'Company details',
+    SECTION.company_details,
     companyDetailsStatus(companyDetails),
   )
 }
@@ -93,25 +102,21 @@ export function withBusinessProfile<A extends Application>(application: A, answe
 
   return withSectionStatus(
     { ...application, businessProfile },
-    'Business profile',
+    SECTION.business_profile,
     businessProfileStatus(businessProfile),
   )
 }
 
 /** Your identity check, and the Verify your identity status that follows from it. */
 export function withIdentity<A extends Application>(application: A, identity: TrackedIdentity): A {
-  return withSectionStatus({ ...application, identity }, 'Verify your identity', identityStatus(identity))
+  return withSectionStatus({ ...application, identity }, SECTION.identity, identityStatus(identity))
 }
 
 /** Saving Declarations: the three confirmations, and the section's status. */
 export function withDeclarations<A extends Application>(application: A, answers: DeclarationsAnswers): A {
   const declarations = applicableDeclarations(answers)
 
-  return withSectionStatus(
-    { ...application, declarations },
-    'Declarations and review',
-    declarationsStatus(declarations),
-  )
+  return withSectionStatus({ ...application, declarations }, SECTION.declarations, declarationsStatus(declarations))
 }
 
 /**

@@ -1,4 +1,5 @@
 import {
+  SECTION,
   PROBLEM_CODE,
   endpoints,
   type BusinessProfileAnswers,
@@ -31,7 +32,7 @@ function rename(application: StoredApplication, entityName: string) {
 }
 
 const saveEntityType = (application: StoredApplication, answers: EntityTypeAnswers, seen: number) =>
-  saveAnswers(application, { section: 'Entity type', seen, saved: withEntityType(application, answers) })
+  saveAnswers(application, { section: SECTION.entity_type, seen, saved: withEntityType(application, answers) })
 
 function saveCompanyDetails(application: StoredApplication, answers: CompanyDetailsAnswers, seen: number) {
   const saved = withCompanyDetails(application, answers, registeredCompany(answers.companyNumber))
@@ -40,11 +41,15 @@ function saveCompanyDetails(application: StoredApplication, answers: CompanyDeta
       errors: { companyNumber: PROBLEMS.company_not_registered.title },
     })
 
-  return saveAnswers(application, { section: 'Company details', seen, saved })
+  return saveAnswers(application, { section: SECTION.company_details, seen, saved })
 }
 
 const saveBusinessProfile = (application: StoredApplication, answers: BusinessProfileAnswers, seen: number) =>
-  saveAnswers(application, { section: 'Business profile', seen, saved: withBusinessProfile(application, answers) })
+  saveAnswers(application, {
+    section: SECTION.business_profile,
+    seen,
+    saved: withBusinessProfile(application, answers),
+  })
 
 export const applicationHandlers = [
   // The Applications page's critical data, so it answers at critical speed.

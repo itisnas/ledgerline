@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, endpoints, type DeclarationsAnswers, type Me } from '@/contract'
+import { PROBLEM_CODE, SECTION, endpoints, type DeclarationsAnswers, type Me, type SectionName } from '@/contract'
 import { withDeclarations } from '@/domain/onboarding/application-saves'
 import {
   isDraft,
@@ -8,6 +8,7 @@ import {
   sectionsLeft,
   submitted,
 } from '@/domain/onboarding/applications'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { resubmittedEvent, submittedEvent } from '@/domain/compliance/audit'
 import { changesSinceReview } from '@/domain/compliance/review-record'
 import { withEditable } from '../guards'
@@ -22,9 +23,12 @@ import { saveAnswers } from '../versions'
 
 const inEnglish = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
+/** "People and Documents" */
+const inWords = (sections: SectionName[]) => inEnglish.format(sections.map((section) => SECTION_LABEL[section]))
+
 const saveDeclarations = (application: StoredApplication, answers: DeclarationsAnswers, seen: number) =>
   saveAnswers(application, {
-    section: 'Declarations and review',
+    section: SECTION.declarations,
     seen,
     saved: withDeclarations(application, answers),
   })
@@ -34,7 +38,7 @@ function unfinishedSections(application: StoredApplication) {
   const left = sectionsLeft(application)
   if (left.length === 0) return undefined
 
-  return problem(PROBLEM_CODE.sections_incomplete, { detail: `Complete ${inEnglish.format(left)} first.` })
+  return problem(PROBLEM_CODE.sections_incomplete, { detail: `Complete ${inWords(left)} first.` })
 }
 
 function submit(application: StoredApplication, client: Me) {
@@ -63,7 +67,7 @@ function resubmit(application: StoredApplication, client: Me) {
   const open = openRequests(application).map((request) => request.section)
   if (open.length > 0)
     return problem(PROBLEM_CODE.requests_unanswered, {
-      detail: `Resolve the requests in ${inEnglish.format(open)} first.`,
+      detail: `Resolve the requests in ${inWords(open)} first.`,
     })
 
   // A change made while it was sent back can undo a section, e.g. a new date of birth resets that person's ID check.

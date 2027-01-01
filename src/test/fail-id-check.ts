@@ -11,7 +11,7 @@ export async function passportCheck(id: string) {
   await apiClient.send(
     endpoints.saveIdentity,
     { document: 'passport', front: { name: 'passport.jpg', size: 2048 }, selfieAt: '2026-12-15T09:59:00Z' },
-    await seenSection(id, 'Verify your identity'),
+    await seenSection(id, 'identity'),
   )
   await apiClient.send(endpoints.submitIdentity, undefined, params)
 }

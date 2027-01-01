@@ -3,6 +3,7 @@ import { approvalGaps, secondNeedsALead, type ApprovalGaps } from '@/domain/comp
 import { checkOf } from '@/domain/compliance/review'
 import { isSentBack } from '@/domain/onboarding/applications'
 import { clientName } from '@/domain/onboarding/people'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { formatDate, formatList, plural } from '@/web/lib/format'
 import { Approve } from './approve'
 import { Reject } from './reject'
@@ -23,7 +24,7 @@ function changesToVerify({ changes, checks }: CaseFile) {
   if (!unchecked.length) return undefined
 
   const fields = unchecked.length === 1 ? 'the changed field' : `the ${unchecked.length} changed fields`
-  const sections = formatList([...new Set(unchecked.map((change) => change.section))])
+  const sections = formatList([...new Set(unchecked.map((change) => SECTION_LABEL[change.section]))])
 
   return `Verify ${fields} in ${sections}`
 }

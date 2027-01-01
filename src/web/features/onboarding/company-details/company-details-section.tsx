@@ -1,5 +1,12 @@
 import { Building2, CalendarDays, Flag as FlagIcon, Globe, Hash, MapPin, Phone, Search, Store, Tag } from 'lucide-react'
-import { COUNTRY, DETAILS_SOURCE, type Application, type CompanyDetailsAnswers, type Country } from '@/contract'
+import {
+  SECTION,
+  COUNTRY,
+  DETAILS_SOURCE,
+  type Application,
+  type CompanyDetailsAnswers,
+  type Country,
+} from '@/contract'
 import {
   applicableCompanyDetails,
   changedCompanyDetails,
@@ -26,7 +33,7 @@ const UK_DIALLING_CODE = COUNTRIES.GB.diallingCode
 
 /** How Company details' answers are kept, checked and saved. */
 const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> = {
-  section: 'Company details',
+  section: SECTION.company_details,
   savedOf: (application) => application.companyDetails,
   applicable: applicableCompanyDetails,
   changed: changedCompanyDetails,

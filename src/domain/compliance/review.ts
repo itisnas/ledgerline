@@ -9,21 +9,21 @@ export const withVerdict = (checks: FieldCheck[], verdict: CheckVerdict) =>
 
 /** The kind, then whichever follow-up answers it asked for. */
 const entityTypeFields = ({ entityType }: Application) =>
-  Object.keys(LABELS['Entity type']).filter((field) => field === 'kind' || Object.hasOwn(entityType, field))
+  Object.keys(LABELS.entity_type).filter((field) => field === 'kind' || Object.hasOwn(entityType, field))
 
-const PERSON_FIELDS = ['details', ...Object.keys(LABELS.People)]
+const PERSON_FIELDS = ['details', ...Object.keys(LABELS.people)]
 
 const peopleFields = ({ people }: Application) =>
   people.flatMap((person) => PERSON_FIELDS.map((field) => `${person.id}.${field}`))
 
 const FIELDS: Record<SectionName, (application: Application) => string[]> = {
-  'Entity type': entityTypeFields,
-  'Company details': () => Object.keys(LABELS['Company details']),
-  'Business profile': () => Object.keys(LABELS['Business profile']),
-  People: peopleFields,
-  'Verify your identity': () => Object.keys(LABELS['Verify your identity']),
-  Documents: ({ kind }) => documentChecklist(kind),
-  'Declarations and review': () => Object.keys(LABELS['Declarations and review']),
+  entity_type: entityTypeFields,
+  company_details: () => Object.keys(LABELS.company_details),
+  business_profile: () => Object.keys(LABELS.business_profile),
+  people: peopleFields,
+  identity: () => Object.keys(LABELS.identity),
+  documents: ({ kind }) => documentChecklist(kind),
+  declarations: () => Object.keys(LABELS.declarations),
 }
 
 /**

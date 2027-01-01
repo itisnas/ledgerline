@@ -16,13 +16,13 @@ interface PageProps extends OpenPersonProps {
 
 /** Each section's page; only People opens anyone. */
 const PAGE: Record<SectionName, (props: PageProps) => ReactNode> = {
-  'Entity type': EntityTypeSection,
-  'Company details': CompanyDetailsSection,
-  'Business profile': BusinessProfileSection,
-  People: PeopleSection,
-  'Verify your identity': IdentitySection,
-  Documents: DocumentsSection,
-  'Declarations and review': ReviewSection,
+  entity_type: EntityTypeSection,
+  company_details: CompanyDetailsSection,
+  business_profile: BusinessProfileSection,
+  people: PeopleSection,
+  identity: IdentitySection,
+  documents: DocumentsSection,
+  declarations: ReviewSection,
 }
 
 interface SectionPageProps extends PageProps {

@@ -1,6 +1,6 @@
 import { Building2, FileText, IdCard, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import type { ApplicationPerson, CaseFile, RegisteredCompany, SectionName } from '@/contract'
+import { SECTION, type ApplicationPerson, type CaseFile, type RegisteredCompany, type SectionName } from '@/contract'
 import { fieldLabel } from '@/domain/compliance/field-names'
 import { documentChecklist } from '@/domain/onboarding/documents'
 import { personName } from '@/domain/onboarding/people'
@@ -33,7 +33,7 @@ function registerFlag(file: CaseFile, register: RegisteredCompany): FlagAction |
   const field = differencesOf(file, register).find((row) => row.field)?.field
   if (!field) return undefined
 
-  return { label: `Flag ${fieldLabel(file.application, { section: 'Company details', field })}`, field }
+  return { label: `Flag ${fieldLabel(file.application, { section: SECTION.company_details, field })}`, field }
 }
 
 /** "Andrew Mensah" for one person, "2 people" for more (canvas CmpPeople). */
@@ -50,7 +50,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
   const { people } = application
   const proof = application.documents.proofOfAddress
 
-  if (sectionName === 'Company details' && register) {
+  if (sectionName === SECTION.company_details && register) {
     return {
       sheet: 'companies-house',
       button: 'Compare with Companies House',
@@ -62,7 +62,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
     }
   }
 
-  if (sectionName === 'People' && people.length > 0) {
+  if (sectionName === SECTION.people && people.length > 0) {
     return {
       sheet: 'identity-results',
       button: 'ID results',
@@ -73,7 +73,7 @@ function evidenceFor(file: CaseFile, sectionName: SectionName): Evidence | undef
     }
   }
 
-  if (sectionName === 'Documents' && proof) {
+  if (sectionName === SECTION.documents && proof) {
     const files = documentChecklist(application.kind)
 
     return {

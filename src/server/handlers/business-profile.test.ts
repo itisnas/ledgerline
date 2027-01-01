@@ -10,7 +10,7 @@ startMockServer()
 
 describe('PUT /applications/:id/sections/business-profile', () => {
   const saveBusinessProfile = async (id: string, answers: BusinessProfileAnswers) =>
-    apiClient.send(endpoints.saveBusinessProfile, answers, await seenSection(id, 'Business profile'))
+    apiClient.send(endpoints.saveBusinessProfile, answers, await seenSection(id, 'business_profile'))
   const failure = (id: string, answers: BusinessProfileAnswers) =>
     saveBusinessProfile(id, answers).then(
       () => undefined,
@@ -18,7 +18,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     )
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
   const sectionStatus = (application: Application) =>
-    application.sections.find((s) => s.name === 'Business profile')?.status
+    application.sections.find((s) => s.name === 'business_profile')?.status
   const OMEGA_PROFILE: BusinessProfileAnswers = {
     description: 'We supply fresh produce to restaurants in London.',
     industry: 'wholesale_trade',

@@ -33,7 +33,7 @@ describe('two people with one name', () => {
     await signInAs(OTHER_NADIA.email)
 
     // Act
-    const status = await failure(check(KAPPA, [{ section: 'Documents', field: 'incorporation', verdict: 'Verified' }]))
+    const status = await failure(check(KAPPA, [{ section: 'documents', field: 'incorporation', verdict: 'Verified' }]))
 
     // Assert
     expect(status).toBe(403)

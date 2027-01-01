@@ -17,7 +17,7 @@ beforeEach(() => {
 })
 
 const saveDeclarations = async (answers: DeclarationsAnswers, id = MU) =>
-  apiClient.send(endpoints.saveDeclarations, answers, await seenSection(id, 'Declarations and review'))
+  apiClient.send(endpoints.saveDeclarations, answers, await seenSection(id, 'declarations'))
 const submit = (id = MU) => apiClient.send(endpoints.submitApplication, undefined, { params: { id } })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -25,7 +25,7 @@ const failureOf = (call: Promise<unknown>) =>
     (e: ApiError) => e,
   )
 
-const statusOf = (application: Application, section = 'Declarations and review') =>
+const statusOf = (application: Application, section = 'declarations') =>
   application.sections.find(({ name }) => name === section)?.status
 
 describe('PUT /applications/:id/sections/declarations', () => {

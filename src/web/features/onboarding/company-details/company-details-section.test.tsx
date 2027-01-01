@@ -24,7 +24,7 @@ const MU_ANSWERS = seededCompanyDetails('14829377', {
 
 beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
-  await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, await seenSection(MU, 'Company details'))
+  await apiClient.send(endpoints.saveCompanyDetails, MU_ANSWERS, await seenSection(MU, 'company_details'))
 })
 
 /** A new entity, with nothing answered yet. */

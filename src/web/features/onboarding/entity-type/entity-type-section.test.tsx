@@ -203,7 +203,7 @@ describe('Entity type section', () => {
       apiClient.send(
         endpoints.saveEntityType,
         { business: 'fund_or_holding_company' },
-        await seenSection(MU, 'Entity type'),
+        await seenSection(MU, 'entity_type'),
       )
     const savedBusiness = async () =>
       (await apiClient.get(endpoints.application, undefined, { id: MU })).entityType.business

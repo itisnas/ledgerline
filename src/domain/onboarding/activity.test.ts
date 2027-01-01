@@ -22,7 +22,7 @@ describe('activityLine', () => {
     const line = activityLine(
       withStatus('in_review'),
       withStatus('more_information_needed', {
-        requests: [{ section: 'Documents', message: 'Please upload a newer one.' }],
+        requests: [{ section: 'documents', message: 'Please upload a newer one.' }],
       }),
     )
 

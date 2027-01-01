@@ -172,7 +172,7 @@ describe('People', () => {
 
   it('offers a sole trader the roles a sole trader has: proprietor and signatory', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'Entity type'))
+    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'entity_type'))
     const { drawer, addPerson } = await setup()
 
     // Act
@@ -188,7 +188,7 @@ describe('People', () => {
 
   it('editing someone on what is now a sole trader keeps only the roles a sole trader has', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'Entity type'))
+    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'entity_type'))
     const { user, card, drawer, chooseFromMenu } = await setup()
     await chooseFromMenu('Amara Kowalski', 'Edit')
 
