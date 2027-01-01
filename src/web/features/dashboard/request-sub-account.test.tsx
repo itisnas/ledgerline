@@ -116,7 +116,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
     // Arrange: the first send reaches the server and is saved, but its answer never arrives.
     server.use(
       http.post(
-        api('/entities/:id/sub-accounts'),
+        api('/sub-account-requests'),
         async ({ request }) => {
           await fetch(request)
 

@@ -6,7 +6,6 @@ import { Button } from '@/web/components/button'
 import { DialogClose } from '@/web/components/dialog'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { useStore } from '@/web/components/form-context'
-import type { SubAccountUnder } from './api'
 import { ChoiceField, DefaultCurrencyField } from './choice-field'
 
 const PURPOSE_ITEMS = SubAccountPurpose.options.map((purpose) => ({
@@ -17,19 +16,17 @@ const PURPOSE_HELP = `${new Intl.ListFormat('en-GB', { type: 'disjunction' }).fo
 
 /** No purpose is chosen at first, nor a parent among several; submitting holds the answers to the API's own rule. */
 const SubAccountDraft = z.object({
-  parentId: z.string().optional(),
+  entityId: z.string().optional(),
   name: z.string(),
   purpose: SubAccountPurpose.optional(),
   currency: Currency,
 })
 type SubAccountDraft = z.infer<typeof SubAccountDraft>
 
-const SubAccountFields = SubAccountDraft.pipe(
-  SubAccountAsked.extend({ parentId: z.string({ error: 'Choose the parent entity' }) }),
-)
+const SubAccountFields = SubAccountDraft.pipe(SubAccountAsked)
 
 const blankDraft = (parents: Entity[]): SubAccountDraft => ({
-  parentId: parents.length === 1 ? parents[0].id : undefined,
+  entityId: parents.length === 1 ? parents[0].id : undefined,
   name: '',
   purpose: undefined,
   currency: 'GBP',
@@ -38,7 +35,7 @@ const blankDraft = (parents: Entity[]): SubAccountDraft => ({
 interface SubAccountFormProps {
   parents: Entity[]
   sending: boolean
-  onRequest: (request: SubAccountUnder) => void
+  onRequest: (asked: SubAccountAsked) => void
 }
 
 export function SubAccountForm({ parents, sending, onRequest }: SubAccountFormProps) {
@@ -46,19 +43,16 @@ export function SubAccountForm({ parents, sending, onRequest }: SubAccountFormPr
     defaultValues: blankDraft(parents),
     validationLogic: VALIDATE_AFTER_SUBMIT,
     validators: { onDynamic: SubAccountFields },
-    onSubmit: ({ value }) => {
-      const { parentId, ...asked } = SubAccountFields.parse(value)
-      onRequest({ parentId, asked })
-    },
+    onSubmit: ({ value }) => onRequest(SubAccountFields.parse(value)),
   })
 
-  const parentId = useStore(form.store, (state) => state.values.parentId)
-  const parent = parents.find((entity) => entity.id === parentId)
+  const entityId = useStore(form.store, (state) => state.values.entityId)
+  const parent = parents.find((entity) => entity.id === entityId)
 
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-3.5">
-        <form.AppField name="parentId">
+        <form.AppField name="entityId">
           {() => (
             <ChoiceField
               label="Parent entity"

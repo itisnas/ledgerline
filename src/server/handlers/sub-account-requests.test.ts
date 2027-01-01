@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { BETA, DELTA, EPSILON, GAMMA, MU } from '@/server/seeds/entity-ids'
 import { ANDREW_ID } from '@/server/seeds/user-ids'
+import { read } from '@/server/store/db'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
@@ -11,8 +12,8 @@ startMockServer()
 
 describe('sub-account requests', () => {
   const requests = () => apiClient.get(endpoints.subAccountRequests)
-  const request = (id: string, name = 'Beta Treasury') =>
-    apiClient.send(endpoints.requestSubAccount, { name, purpose: 'treasury', currency: 'EUR' }, { params: { id } })
+  const request = (entityId: string, name = 'Beta Treasury') =>
+    apiClient.send(endpoints.requestSubAccount, { entityId, name, purpose: 'treasury', currency: 'EUR' })
   const failureOf = (sent: Promise<unknown>) =>
     sent.then(
       () => undefined,
@@ -82,6 +83,19 @@ describe('sub-account requests', () => {
 
     // Assert
     expect(error?.problem).toEqual({ status: 403, code, title })
+  })
+
+  it('answers as if someone else’s entity isn’t there (404), and records nothing', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.sam)
+    const before = structuredClone(read().subAccountRequests)
+
+    // Act
+    const error = await failureOf(request(BETA))
+
+    // Assert
+    expect([error?.status, error?.problem?.code]).toEqual([404, 'entity_not_found'])
+    expect(read().subAccountRequests).toEqual(before)
   })
 
   it('refuses a sub-account as the parent with 422: they are one level deep', async () => {

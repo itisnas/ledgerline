@@ -152,9 +152,6 @@ export function useRequestIban(id: string) {
   })
 }
 
-/** A sub-account asked for, and the entity it would sit under. */
-export type SubAccountUnder = { parentId: string; asked: RequestSubAccount }
-
 /**
  * Sends a sub-account request, sent again with the same key after a failure; the requests and the summary that counts
  * them are asked for again.
@@ -164,18 +161,15 @@ export function useRequestSubAccount() {
   const retryKey = useRetryKey()
 
   return useMutation({
-    mutationFn: ({ parentId, asked }: SubAccountUnder) =>
-      apiClient.send(endpoints.requestSubAccount, asked, {
-        params: { id: parentId },
-        idempotencyKey: retryKey.keyFor({ parentId, asked }),
-      }),
+    mutationFn: (asked: RequestSubAccount) =>
+      apiClient.send(endpoints.requestSubAccount, asked, { idempotencyKey: retryKey.keyFor(asked) }),
     meta: toastOnFailure('We couldn’t send the request. Try again.'),
-    onSuccess: (_sent, { parentId }) => {
+    onSuccess: (_sent, { entityId }) => {
       retryKey.forget()
 
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.entities.subAccountRequests }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.entity(parentId).summary }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.entity(entityId).summary }),
       ])
     },
   })

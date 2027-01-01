@@ -89,11 +89,12 @@ describe('approving a request', () => {
   it('gives a sub-account one empty Main account in the currency asked for', async () => {
     // Arrange
     await asClient()
-    const { id } = await apiClient.send(
-      endpoints.requestSubAccount,
-      { name: 'Beta Treasury', purpose: 'treasury', currency: 'EUR' },
-      { params: { id: BETA } },
-    )
+    const { id } = await apiClient.send(endpoints.requestSubAccount, {
+      entityId: BETA,
+      name: 'Beta Treasury',
+      purpose: 'treasury',
+      currency: 'EUR',
+    })
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
