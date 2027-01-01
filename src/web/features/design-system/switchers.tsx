@@ -1,3 +1,5 @@
+import { ROLE, ROLES, type Role } from '@/contract'
+import { ROLE_LABEL } from '@/domain/banking/access'
 import { useId, useState } from 'react'
 import { FieldError } from '@/web/components/field'
 import { Segmented } from '@/web/components/segmented'
@@ -13,11 +15,11 @@ import {
 import { Box } from './control-box'
 import { LABEL } from './shared'
 
-const ROLES = ['Administrator', 'Approver', 'Reviewer', 'Viewer'].map((role) => ({ value: role, label: role }))
+const ROLE_OPTIONS = ROLES.map((role) => ({ value: role, label: ROLE_LABEL[role] }))
 
 interface SegmentedDemoProps {
   label: string
-  initial?: string
+  initial?: Role
   error?: string
 }
 
@@ -30,7 +32,7 @@ function SegmentedDemo({ label, initial, error }: SegmentedDemoProps) {
       <Segmented
         label={label}
         value={role}
-        options={ROLES}
+        options={ROLE_OPTIONS}
         onChange={setRole}
         describedBy={error && errorId}
         className="self-start"
@@ -50,7 +52,7 @@ export function Switchers() {
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
       <Box title="Segmented control">
-        <SegmentedDemo label="Role" initial="Administrator" />
+        <SegmentedDemo label="Role" initial={ROLE.administrator} />
         <span className={LABEL}>Nothing chosen, with its error</span>
         <SegmentedDemo label="Role, error" error="Choose a role" />
       </Box>

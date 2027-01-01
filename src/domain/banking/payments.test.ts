@@ -39,7 +39,7 @@ describe('what a bulk batch comes to (canvas Payments: BATCH-2207)', () => {
     payee,
     payeeAccount: '20-00-00 12345678',
     city: 'Leeds',
-    country: 'UK',
+    country: 'GB',
     fromCurrency: currency,
     amount,
     currency,

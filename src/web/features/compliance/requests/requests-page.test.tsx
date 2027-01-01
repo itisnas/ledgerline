@@ -135,7 +135,13 @@ describe('Sub-account requests (canvas CmpRequests)', () => {
 
     // Assert
     const rows = tableRows(await table('Virtual IBANs'))
-    expect(rows).toEqual([expect.objectContaining({ 'Parent entity': 'Acme Corp', 'Requested name': 'Treasury' })])
+    expect(rows).toEqual([
+      expect.objectContaining({
+        'Parent entity': 'Acme Corp',
+        'Requested name': 'Treasury',
+        Purpose: 'Treasury and reserves',
+      }),
+    ])
   })
 
   it('says so when a tab has no requests', async () => {

@@ -1308,6 +1308,7 @@ where the stored data breaks the new schema.
 | 40 | Statuses as the words on screen, not codes |
 | 41 | Section names as the words on screen, not codes |
 | 42 | Verdicts, ratings, screening, rejection reasons, audit actions and staff titles as words, not codes |
+| 43 | Banking and access values as the words on screen, not codes, and a payee's `UK` |
 
 ## Performance and test audit
 
@@ -1463,8 +1464,6 @@ stored data.
 - **The reviewer reads "Under £100k",** as the risk panel said already; the answer's own row said "£Under 100k".
 - **The queue's filters list types and countries by their words,** not their codes. An old link's type and country filters
   are dropped, as any value the address can't hold is.
-- **Still words, for later:** an entity's roles, what a requested account is for, kinds of request, payment and transaction,
-  and a payee's country, which says `UK`.
 
 ## Statuses are codes
 
@@ -1501,6 +1500,19 @@ reasons and audit actions (user approved the list): `needs_information`, `true_m
 - **The audit log's CSV has the words,** as the page does, not the codes.
 - **An old link to the queue loses its risk filter, and one to the audit log its action,** as any value the address can't
   hold is dropped.
+
+## Banking and access values are codes
+
+Roles, the kinds of request, what an account or a sub-account is for, transaction types, the rail a payment came in by
+and single or bulk payments (user approved the list): `administrator`, `virtual_iban`, `payment_in`.
+
+- **A role's and a request kind's words are in the domain,** in `access.ts` and `requests.ts` under `src/domain/banking`: a
+  refusal ("Your role (Viewer) can’t make payments."), the client's activity and the audit log say them too. The rest are in
+  `src/web/lib/banking-labels.ts`.
+- **What a sub-account is for is one of its set** wherever it is sent. Entities and sub-accounts sent any text.
+- **A payee's country is its ISO code,** `GB` and not `UK`; the table still says "UK". It is any ISO code, not one of
+  `Country`: that is the list the app onboards from, and payees are in Spain and the Netherlands too.
+- **An old link loses its transaction type filter,** as any value the address can't hold is dropped.
 
 ## Long lists come a page at a time
 

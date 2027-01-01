@@ -14,7 +14,7 @@ const PAYMENTS = [
 describe('awaitingApproval (spec: approvals)', () => {
   it('counts the payments and the bulk batches waiting, for someone who can approve them', () => {
     // Act
-    const waiting = awaitingApproval(PAYMENTS, { role: 'Approver', id: 'u-priya' })
+    const waiting = awaitingApproval(PAYMENTS, { role: 'approver', id: 'u-priya' })
 
     // Assert
     expect(waiting).toEqual({ payments: 3, batches: 1 })
@@ -22,7 +22,7 @@ describe('awaitingApproval (spec: approvals)', () => {
 
   it('leaves out what they created, which someone else must approve', () => {
     // Act
-    const waiting = awaitingApproval(PAYMENTS, { role: 'Administrator', id: 'u-andrew' })
+    const waiting = awaitingApproval(PAYMENTS, { role: 'administrator', id: 'u-andrew' })
 
     // Assert
     expect(waiting).toEqual({ payments: 2, batches: 1 })
@@ -30,7 +30,7 @@ describe('awaitingApproval (spec: approvals)', () => {
 
   it('counts nothing for a role that can’t approve', () => {
     // Act
-    const waiting = awaitingApproval(PAYMENTS, { role: 'Viewer', id: 'u-lena' })
+    const waiting = awaitingApproval(PAYMENTS, { role: 'viewer', id: 'u-lena' })
 
     // Assert
     expect(waiting).toEqual({ payments: 0, batches: 0 })

@@ -1,4 +1,11 @@
-import type { AccountListing, BulkPayment, Payment, SamplePayment, SinglePayment } from '@/contract'
+import {
+  PAYMENT_KIND,
+  type AccountListing,
+  type BulkPayment,
+  type Payment,
+  type SamplePayment,
+  type SinglePayment,
+} from '@/contract'
 
 /** A payment as the table draws it: a preview's sample has no time and no bank details. */
 export type SingleRow = SamplePayment & Partial<Pick<SinglePayment, 'payeeAccount' | 'scheduledFor' | 'createdAt'>>
@@ -7,19 +14,19 @@ export type BatchRow = BulkPayment & { account: string }
 
 /** A payment inside a batch: numbered in it, paid from its account, and as far along as it is. */
 type InBatchRow = BulkPayment['payments'][number] &
-  Pick<BatchRow, 'account' | 'status'> & { kind: 'In batch'; id: string; createdAt?: undefined }
+  Pick<BatchRow, 'account' | 'status'> & { kind: 'in_batch'; id: string; createdAt?: undefined }
 
 export type PaymentRow = SingleRow | BatchRow | InBatchRow
 
 /** A batch's payments, numbered "#01", "#02"… in the order they were uploaded. Nothing else holds any. */
 export function rowsInBatch(row: PaymentRow): InBatchRow[] {
-  if (row.kind !== 'Bulk') return []
+  if (row.kind !== PAYMENT_KIND.bulk) return []
 
   const { payments, account, status } = row
 
   return payments.map((payment, index) => ({
     ...payment,
-    kind: 'In batch',
+    kind: 'in_batch',
     id: `#${String(index + 1).padStart(2, '0')}`,
     account,
     status,

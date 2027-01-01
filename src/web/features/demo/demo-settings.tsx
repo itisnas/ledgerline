@@ -6,6 +6,7 @@ import { toastOnFailure } from '@/web/api/query-client'
 import { queryKeys } from '@/web/api/query-keys'
 import { demoSettingsQuery, useStoreDemoSettings } from '@/web/api/session'
 import { endpoints, ROLES, type DemoSettingsUpdate, type IdCheckOutcome, type TimeSpeed } from '@/contract'
+import { ROLE_LABEL } from '@/domain/banking/access'
 import { Segmented } from '@/web/components/segmented'
 import type { ShellEntity } from '@/web/features/shell'
 import { ControlCard, CHANGE_FAILED } from './control-card'
@@ -46,7 +47,7 @@ export function RoleControl({ entity }: { entity: ShellEntity }) {
       <Segmented
         label={`Role in ${entity.name}`}
         value={role}
-        options={ROLES.map((r) => ({ value: r, label: r }))}
+        options={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
         onChange={(next) => update({ role: { entityId: entity.id, role: next } })}
         className="self-start"
       />

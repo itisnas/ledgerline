@@ -14,7 +14,7 @@ import {
   type RiskRating,
   type ScreeningHit,
 } from '@/contract'
-import type { Decision } from '../banking/requests'
+import { REQUEST_KIND_LABEL, type Decision } from '../banking/requests'
 import { SECTION_LABEL } from '../onboarding/section-names'
 import { plural } from '../names'
 import { fieldName, fieldNameInSentence } from './field-names'
@@ -154,7 +154,7 @@ export const rejectedEvent = (category: RejectionCategory, note?: string): Audit
 
 /** A decision on a live entity's request, with what the client was told if it was turned down. */
 export function requestDecidedEvent({ kind, name }: QueuedRequest, decision: Decision): AuditEvent {
-  const request = `${kind} ${name}`
+  const request = `${REQUEST_KIND_LABEL[kind]} ${name}`
   if (decision.status === REQUEST_STATUS.active)
     return { action: AUDIT_ACTION.approved, detail: request, summary: `Approved ${request}` }
 

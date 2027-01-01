@@ -1,6 +1,6 @@
 import { useQuery, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react'
-import type { QueuedRequest } from '@/contract'
+import { REQUEST_KIND, type QueuedRequest } from '@/contract'
 import { inReview } from '@/domain/banking/requests'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
@@ -23,13 +23,13 @@ type TabSpec = {
 
 const TAB: Record<RequestsTab, TabSpec> = {
   'sub-accounts': {
-    kind: 'Sub-account',
+    kind: REQUEST_KIND.sub_account,
     label: 'Sub-accounts',
     empty: 'No sub-accounts asked for.',
     loadingRows: ['h-[37px]', 'h-9'],
   },
   'virtual-ibans': {
-    kind: 'Virtual IBAN',
+    kind: REQUEST_KIND.virtual_iban,
     label: 'Virtual IBANs',
     empty: 'No virtual IBANs asked for.',
     loadingRows: ['h-9'],

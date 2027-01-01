@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react'
 import { z } from 'zod'
 import { Currency, RequestSubAccount as SubAccountAsked, SubAccountPurpose, type Entity } from '@/contract'
+import { SUB_ACCOUNT_PURPOSE_LABEL } from '@/web/lib/banking-labels'
 import { Button } from '@/web/components/button'
 import { DialogClose } from '@/web/components/dialog'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
@@ -8,8 +9,11 @@ import { useStore } from '@/web/components/form-context'
 import type { SubAccountUnder } from './api'
 import { ChoiceField, DefaultCurrencyField } from './choice-field'
 
-const PURPOSE_ITEMS = SubAccountPurpose.options.map((purpose) => ({ value: purpose, label: purpose }))
-const PURPOSE_HELP = `${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(SubAccountPurpose.options)}.`
+const PURPOSE_ITEMS = SubAccountPurpose.options.map((purpose) => ({
+  value: purpose,
+  label: SUB_ACCOUNT_PURPOSE_LABEL[purpose],
+}))
+const PURPOSE_HELP = `${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(Object.values(SUB_ACCOUNT_PURPOSE_LABEL))}.`
 
 /** No purpose is chosen at first, nor a parent among several; submitting holds the answers to the API's own rule. */
 const SubAccountDraft = z.object({

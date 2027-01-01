@@ -1,4 +1,4 @@
-import { REQUEST_STATUS, type QueuedRequest } from '@/contract'
+import { REQUEST_KIND, REQUEST_STATUS, type QueuedRequest } from '@/contract'
 import { beneficiaryFor, newAccount } from '@/domain/account/going-live'
 import { decisionLine, type Decision } from '@/domain/banking/requests'
 import { MAIN_ACCOUNT, subAccountFrom } from '@/domain/banking/sub-accounts'
@@ -15,12 +15,12 @@ export function allRequests(): QueuedRequest[] {
   const requests: QueuedRequest[] = [
     ...subAccountRequests.map((request) => ({
       ...request,
-      kind: 'Sub-account' as const,
+      kind: REQUEST_KIND.sub_account,
       entityName: entityName(request.entityId),
     })),
     ...virtualIbanRequests.map((request) => ({
       ...request,
-      kind: 'Virtual IBAN' as const,
+      kind: REQUEST_KIND.virtual_iban,
       entityName: entityName(request.entityId),
     })),
   ]
@@ -41,7 +41,7 @@ function open(db: Db, request: QueuedRequest, at: string) {
   const { entityId, name, currency } = request
   const id = shortId('acc')
 
-  if (request.kind === 'Virtual IBAN') {
+  if (request.kind === REQUEST_KIND.virtual_iban) {
     const beneficiary = beneficiaryOf(db, entityId)
     db.accounts.push(newAccount({ id, entityId, name, beneficiary, currency }, openedSinceSeed(db)))
 

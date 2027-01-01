@@ -18,6 +18,9 @@ export const PaymentStatus = z.enum([
 export type PaymentStatus = z.infer<typeof PaymentStatus>
 export const PAYMENT_STATUS = PaymentStatus.enum
 
+export const PaymentKind = z.enum(['single', 'bulk'])
+export const PAYMENT_KIND = PaymentKind.enum
+
 /** Who one payment goes to, how much, and from which currency. */
 const PaidTo = z.object({
   payee: z.string(),
@@ -25,7 +28,10 @@ const PaidTo = z.object({
     .string()
     .describe('As the payee’s bank writes it: an IBAN, a UK sort code and account number, or an account number.'),
   city: z.string().describe('The payee’s.'),
-  country: z.string().length(2).describe('The payee’s, as the table writes it, e.g. "DE", or "UK".'),
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .describe('The payee’s, as its ISO 3166-1 code, e.g. "GB". It can be one the app doesn’t onboard from.'),
   fromCurrency: Currency.describe('The balance it is paid from; it converts when this isn’t `currency`.'),
   amount: z.number().int().describe('What the payee receives, in minor units of `currency`.'),
   currency: Currency,
@@ -45,13 +51,13 @@ const PaymentRecord = z.object({
 
 export const SinglePayment = PaymentRecord.extend({
   ...PaidTo.shape,
-  kind: z.literal('Single'),
+  kind: z.literal(PAYMENT_KIND.single),
   scheduledFor: IsoDate.optional().describe('Scheduled only: the day it goes.'),
 }).describe('One payment to one payee.')
 export type SinglePayment = z.infer<typeof SinglePayment>
 
 export const BulkPayment = PaymentRecord.extend({
-  kind: z.literal('Bulk'),
+  kind: z.literal(PAYMENT_KIND.bulk),
   payee: z.string().describe('The batch’s own name.'),
   reference: z.string(),
   amount: z

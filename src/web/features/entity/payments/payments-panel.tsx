@@ -1,6 +1,6 @@
 import { hashKey, useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import type { PaymentsAsked } from '@/contract'
+import { PAYMENT_KIND, type PaymentsAsked } from '@/contract'
 import type { PaymentTab } from '@/domain/banking/payments'
 import { pageShown, pagesOf } from '@/domain/paging'
 import { entityAccountsQuery } from '@/web/api/entities'
@@ -28,7 +28,7 @@ const EMPTY: Record<PaymentTab, string> = {
 
 /** " · BATCH-2207 counts as one item", so nobody looks for its payments in the total (canvas Payments). */
 function batchNote(rows: PaymentRow[]) {
-  const batches = rows.filter(({ kind }) => kind === 'Bulk').map(({ id }) => id)
+  const batches = rows.filter(({ kind }) => kind === PAYMENT_KIND.bulk).map(({ id }) => id)
   if (!batches.length) return ''
 
   return ` · ${formatList(batches)} ${batches.length === 1 ? 'counts' : 'each count'} as one item`

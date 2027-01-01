@@ -1,4 +1,4 @@
-import { PAYMENT_STATUS, TRADE_STATUS, type EntityPreview } from '@/contract'
+import { PAYMENT_KIND, PAYMENT_STATUS, TRADE_STATUS, TRANSACTION_TYPE, type EntityPreview } from '@/contract'
 
 /** What every entity's banking preview shows (canvas EntityMu and EntityKappa have the same). */
 export const SAMPLE_PREVIEW: EntityPreview = {
@@ -9,7 +9,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
   payments: [
     {
       id: 'sample-1',
-      kind: 'Single',
+      kind: PAYMENT_KIND.single,
       payee: 'Supplier in Guangzhou',
       city: 'Guangzhou',
       country: 'CN',
@@ -22,7 +22,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     },
     {
       id: 'sample-2',
-      kind: 'Single',
+      kind: PAYMENT_KIND.single,
       payee: 'Retailer in Hamburg',
       city: 'Hamburg',
       country: 'DE',
@@ -35,10 +35,10 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     },
     {
       id: 'sample-3',
-      kind: 'Single',
+      kind: PAYMENT_KIND.single,
       payee: 'Freight forwarder',
       city: 'Felixstowe',
-      country: 'UK',
+      country: 'GB',
       account: 'Suppliers',
       fromCurrency: 'GBP',
       amount: 1_850_00,
@@ -56,7 +56,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     {
       id: 'sample-1',
       description: 'Retailer in Hamburg',
-      type: 'Payment in',
+      type: TRANSACTION_TYPE.payment_in,
       account: 'Main account',
       reference: 'INV-0012',
       amount: 18_500_00,
@@ -65,7 +65,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     {
       id: 'sample-2',
       description: 'Supplier in Guangzhou',
-      type: 'Payment out',
+      type: TRANSACTION_TYPE.payment_out,
       account: 'Suppliers',
       reference: 'PO-1184',
       amount: -14_500_00,
@@ -74,7 +74,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     {
       id: 'sample-3',
       description: 'Transfer to Suppliers',
-      type: 'Internal transfer',
+      type: TRANSACTION_TYPE.internal_transfer,
       account: 'Main account',
       reference: 'December float',
       amount: -5_000_00,
@@ -83,7 +83,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
     {
       id: 'sample-4',
       description: 'Monthly account fee',
-      type: 'Fee',
+      type: TRANSACTION_TYPE.fee,
       account: 'Main account',
       reference: 'FEE-2026-11',
       amount: -25_00,

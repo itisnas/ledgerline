@@ -19,14 +19,14 @@ afterEach(() => {
 })
 
 describe('demo settings', () => {
-  const viewerAtAcme: DemoSettingsUpdate = { role: { entityId: ACME, role: 'Viewer' } }
+  const viewerAtAcme: DemoSettingsUpdate = { role: { entityId: ACME, role: 'viewer' } }
 
   it('answers with the role now held in the entity', async () => {
     // Act
     const settings = await apiClient.send(endpoints.updateDemoSettings, viewerAtAcme)
 
     // Assert
-    expect(settings.roles[ACME]).toBe('Viewer')
+    expect(settings.roles[ACME]).toBe('viewer')
   })
 
   it('Fast time speed runs backend timers 5× faster: a scheduled outage starts after 12s and lasts 24s', async () => {
@@ -62,7 +62,7 @@ describe('demo settings', () => {
   it('Reset demo data reseeds the database and sets health to Healthy', async () => {
     // Arrange
     await apiClient.send(endpoints.updateDemoSettings, {
-      role: { entityId: ACME, role: 'Viewer' },
+      role: { entityId: ACME, role: 'viewer' },
       timeSpeed: 'fast',
     })
     await apiClient.send(endpoints.updateDemoHealth, { mode: 'down' })

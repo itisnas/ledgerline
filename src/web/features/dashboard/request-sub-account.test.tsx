@@ -64,7 +64,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await screen.findByText('Beta Treasury requested')).toBeDefined()
     expect(await apiClient.get(endpoints.subAccountRequests)).toContainEqual(
-      expect.objectContaining({ entityId: BETA, name: 'Beta Treasury', purpose: 'Treasury', currency: 'EUR' }),
+      expect.objectContaining({ entityId: BETA, name: 'Beta Treasury', purpose: 'treasury', currency: 'EUR' }),
     )
   })
 
@@ -178,7 +178,7 @@ describe('New sub-account (canvas GlobalDash, dialog)', () => {
   it('is disabled with no entity to put one under, saying why', async () => {
     // Arrange
     for (const entityId of [ACME, BETA, THETA]) {
-      await apiClient.send(endpoints.updateDemoSettings, { role: { entityId, role: 'Viewer' } })
+      await apiClient.send(endpoints.updateDemoSettings, { role: { entityId, role: 'viewer' } })
     }
 
     // Act

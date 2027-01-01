@@ -1,4 +1,5 @@
 import {
+  PAYMENT_KIND,
   PAYMENT_STATUS,
   PaymentSortField,
   type BulkPayment,
@@ -43,7 +44,7 @@ export const payeeCount = ({ payments }: BulkPayment) => new Set(payments.map(({
 /** What a payment comes to in each currency it pays in: only a batch has more than one. */
 export const totalsOf = (payment: Payment) => [
   { amount: payment.amount, currency: payment.currency },
-  ...(payment.kind === 'Bulk' ? otherTotals(payment) : []),
+  ...(payment.kind === PAYMENT_KIND.bulk ? otherTotals(payment) : []),
 ]
 
 /** What the payments are narrowed to; whatever is left out keeps every one. */
@@ -51,7 +52,7 @@ export type PaymentFilter = Omit<PaymentsQuery, 'page' | 'pageSize' | 'sort'>
 
 /** What a search looks through, a line each: a batch is also found by whoever it pays. */
 function searchedText(payment: Payment) {
-  const inBatch = payment.kind === 'Bulk' ? payment.payments : []
+  const inBatch = payment.kind === PAYMENT_KIND.bulk ? payment.payments : []
 
   return [payment.id, ...[payment, ...inBatch].flatMap(({ payee, reference }) => [payee, reference])].join('\n')
 }

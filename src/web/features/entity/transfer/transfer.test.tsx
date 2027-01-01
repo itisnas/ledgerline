@@ -218,7 +218,7 @@ describe('The Internal transfer dialog (canvas AccountTransfer)', () => {
 
   it('shows accounts the user’s role can’t pay into, disabled, saying why (user decision)', async () => {
     // Arrange
-    await setRole(GAMMA, 'Viewer')
+    await setRole(GAMMA, 'viewer')
     const { openTransfer } = setup(<Account entityId={BETA} accountId={BETA_OPERATIONS} />)
 
     // Act
@@ -383,7 +383,7 @@ describe('A transfer in the account’s ledger', () => {
     const { openTransfer, fillIn, submit } = setup()
     const dialog = await openTransfer()
     await fillIn(dialog)
-    await setRole(ACME, 'Viewer')
+    await setRole(ACME, 'viewer')
 
     // Act
     await submit(dialog)

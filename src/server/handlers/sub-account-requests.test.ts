@@ -12,7 +12,7 @@ startMockServer()
 describe('sub-account requests', () => {
   const requests = () => apiClient.get(endpoints.subAccountRequests)
   const request = (id: string, name = 'Beta Treasury') =>
-    apiClient.send(endpoints.requestSubAccount, { name, purpose: 'Treasury', currency: 'EUR' }, { params: { id } })
+    apiClient.send(endpoints.requestSubAccount, { name, purpose: 'treasury', currency: 'EUR' }, { params: { id } })
   const failureOf = (sent: Promise<unknown>) =>
     sent.then(
       () => undefined,
@@ -30,7 +30,7 @@ describe('sub-account requests', () => {
     expect(sent).toMatchObject({
       entityId: BETA,
       name: 'Beta Treasury',
-      purpose: 'Treasury',
+      purpose: 'treasury',
       currency: 'EUR',
       status: 'pending',
       requestedBy: { id: ANDREW_ID, name: 'Andrew Mensah' },

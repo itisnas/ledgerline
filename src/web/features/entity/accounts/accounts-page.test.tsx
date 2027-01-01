@@ -134,7 +134,7 @@ describe('Accounts page (canvas Accounts)', () => {
 
   it('is disabled for an Approver too: Administrators only', async () => {
     // Arrange
-    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Approver' } })
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'approver' } })
 
     // Act
     setup()

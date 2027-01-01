@@ -13,13 +13,13 @@ describe('GET /entities', () => {
   it('answers with the role Demo controls chose for Andrew, and what waits for that role', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Viewer' } })
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'viewer' } })
 
     // Act
     const acme = (await getEntities()).find((entity) => entity.id === ACME)
 
     // Assert
-    expect([acme?.role, acme?.awaitingApproval]).toEqual(['Viewer', { payments: 0, batches: 0 }])
+    expect([acme?.role, acme?.awaitingApproval]).toEqual(['viewer', { payments: 0, batches: 0 }])
   })
 
   it('says what waits for Andrew’s approval in each live entity, and nothing for an application', async () => {

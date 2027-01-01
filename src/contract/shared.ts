@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
-export const Role = z.enum(['Administrator', 'Approver', 'Reviewer', 'Viewer'])
+export const Role = z.enum(['administrator', 'approver', 'reviewer', 'viewer'])
 export type Role = z.infer<typeof Role>
+export const ROLE = Role.enum
 export const ROLES = Role.options
 
 export const TimeSpeed = z.enum(['normal', 'fast']).describe('Normal, or Fast: every backend timer runs 5× faster.')

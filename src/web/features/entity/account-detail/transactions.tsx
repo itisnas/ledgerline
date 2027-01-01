@@ -10,6 +10,7 @@ import { Skeleton } from '@/web/components/skeleton'
 import { TableCell, TableRow } from '@/web/components/table'
 import { formatLogTime } from '@/web/lib/format'
 import { cn, times } from '@/web/lib/utils'
+import { TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { LATEST_LINES, latestTransactionsQuery } from '../api'
 import { ExportLedger } from '../transactions/export-ledger'
 import { useUnsavedTransfers } from '../transfer/transfers'
@@ -23,7 +24,7 @@ function TransactionRow({ transaction }: { transaction: TransactionLine }) {
     <TableRow>
       <TableCell className="text-ink-muted tabular-nums">{formatLogTime(transaction.at)}</TableCell>
       <TableCell className="font-medium">{transaction.description}</TableCell>
-      <TableCell className="text-ink-muted">{transaction.type}</TableCell>
+      <TableCell className="text-ink-muted">{TRANSACTION_TYPE_LABEL[transaction.type]}</TableCell>
       <TableCell className={cn('truncate text-ink-muted', REFERENCE_HIDDEN)}>{transaction.reference}</TableCell>
       <TableCell className="text-end">
         {/* A block, not inline on the text's baseline, so the flag sits in the row's middle, where its skeleton bar is. */}

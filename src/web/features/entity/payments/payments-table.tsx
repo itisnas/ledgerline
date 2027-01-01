@@ -1,3 +1,4 @@
+import { COUNTRY, PAYMENT_KIND } from '@/contract'
 import { Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { otherTotals, payeeCount } from '@/domain/banking/payments'
@@ -8,6 +9,7 @@ import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/w
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '@/web/lib/status'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { rowsInBatch, type BatchRow, type PaymentRow } from './payment-rows'
 import { FRAME } from './payments-search'
 
@@ -38,17 +40,17 @@ function TwoLines({ below, className, children }: TwoLinesProps) {
 }
 
 function Id({ row }: { row: PaymentRow }) {
-  if (row.kind === 'Single' && !row.createdAt) return <Tag>Sample</Tag>
+  if (row.kind === PAYMENT_KIND.single && !row.createdAt) return <Tag>Sample</Tag>
 
   return (
-    <span className={cn('font-mono text-caption', row.kind === 'In batch' && 'ps-2.5 text-ink-muted')}>{row.id}</span>
+    <span className={cn('font-mono text-caption', row.kind === 'in_batch' && 'ps-2.5 text-ink-muted')}>{row.id}</span>
   )
 }
 
 function Payee({ row }: { row: PaymentRow }) {
-  if (row.kind !== 'Bulk') {
+  if (row.kind !== PAYMENT_KIND.bulk) {
     return (
-      <span className={cn('block leading-4 whitespace-normal', row.kind === 'Single' && 'font-medium')}>
+      <span className={cn('block leading-4 whitespace-normal', row.kind === PAYMENT_KIND.single && 'font-medium')}>
         {row.payee}
       </span>
     )
@@ -68,7 +70,7 @@ const IBAN = /^[A-Z]{2}\d{2} /
 
 /** A payee's bank details: an IBAN by its ends, a shorter account number whole. */
 function BankAccount({ row }: { row: PaymentRow }) {
-  if (row.kind === 'Bulk' || !row.payeeAccount) return NONE
+  if (row.kind === PAYMENT_KIND.bulk || !row.payeeAccount) return NONE
 
   const account = IBAN.test(row.payeeAccount) ? maskedIban(row.payeeAccount) : row.payeeAccount
 
@@ -82,7 +84,8 @@ const otherAmounts = (row: BatchRow) =>
     .join(' · ')}`
 
 function Amount({ row }: { row: PaymentRow }) {
-  if (row.kind !== 'Bulk') return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
+  if (row.kind !== PAYMENT_KIND.bulk)
+    return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
 
   const total = <Money amount={row.amount} currency={row.currency} flag={false} />
   if (!otherTotals(row).length) return total
@@ -95,17 +98,17 @@ function Amount({ row }: { row: PaymentRow }) {
 }
 
 function Address({ row }: { row: PaymentRow }) {
-  if (row.kind === 'Bulk') return <span className="text-ink-muted">{plural(payeeCount(row), 'payee')}</span>
+  if (row.kind === PAYMENT_KIND.bulk) return <span className="text-ink-muted">{plural(payeeCount(row), 'payee')}</span>
 
   return (
-    <TwoLines below={row.country}>
+    <TwoLines below={row.country === COUNTRY.GB ? COUNTRIES.GB.short : row.country}>
       <span className="truncate">{row.city}</span>
     </TwoLines>
   )
 }
 
 const conversionOf = (row: PaymentRow) =>
-  row.kind === 'Bulk' ? currencyCount(otherTotals(row).length + 1) : `${row.fromCurrency} → ${row.currency}`
+  row.kind === PAYMENT_KIND.bulk ? currencyCount(otherTotals(row).length + 1) : `${row.fromCurrency} → ${row.currency}`
 
 function FromTo({ row }: { row: PaymentRow }) {
   return (
@@ -117,17 +120,17 @@ function FromTo({ row }: { row: PaymentRow }) {
 
 function Status({ row }: { row: PaymentRow }) {
   // Approved with its batch, so it has no status of its own yet.
-  if (row.kind === 'In batch') return <span className="text-caption text-ink-muted">In batch</span>
+  if (row.kind === 'in_batch') return <span className="text-caption text-ink-muted">In batch</span>
 
   const badge = <StatusBadge status={STATUS_LABEL[row.status]} className="self-start" />
-  if (row.kind === 'Bulk' || !row.scheduledFor) return badge
+  if (row.kind === PAYMENT_KIND.bulk || !row.scheduledFor) return badge
 
   return <TwoLines below={`for ${formatDate(row.scheduledFor)}`}>{badge}</TwoLines>
 }
 
 function Created({ row }: { row: PaymentRow }) {
   // Its batch's row says when.
-  if (row.kind === 'In batch') return null
+  if (row.kind === 'in_batch') return null
   if (!row.createdAt) return NONE
 
   return (

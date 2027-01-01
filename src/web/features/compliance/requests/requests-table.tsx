@@ -1,4 +1,4 @@
-import type { QueuedRequest } from '@/contract'
+import { REQUEST_KIND, type QueuedRequest } from '@/contract'
 import { inReview } from '@/domain/banking/requests'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
@@ -6,6 +6,7 @@ import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { CurrencyFlag } from '@/web/components/money'
 import { formatDate } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
+import { ACCOUNT_PURPOSE_LABEL, SUB_ACCOUNT_PURPOSE_LABEL } from '@/web/lib/banking-labels'
 import { STATUS_LABEL } from '@/web/lib/status'
 import { useApproveRequest, useDeciding } from '../api'
 
@@ -56,6 +57,12 @@ const WHOLE = 'block wrap-break-word whitespace-normal'
 /** The same in a column of fixed width, whose cells have no padding above and below. */
 const WHOLE_NAME = cn(WHOLE, 'py-1')
 
+/** Each kind is asked for with purposes of its own. */
+const purposeOf = (request: QueuedRequest) =>
+  request.kind === REQUEST_KIND.sub_account
+    ? SUB_ACCOUNT_PURPOSE_LABEL[request.purpose]
+    : ACCOUNT_PURPOSE_LABEL[request.purpose]
+
 const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
   {
     id: 'requestedAt',
@@ -82,7 +89,7 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     id: 'purpose',
     header: 'Purpose',
     className: '@max-[940px]:px-2',
-    cell: (request) => <span className={cn(WHOLE, 'text-ink-muted')}>{request.purpose}</span>,
+    cell: (request) => <span className={cn(WHOLE, 'text-ink-muted')}>{purposeOf(request)}</span>,
   },
   {
     id: 'currency',

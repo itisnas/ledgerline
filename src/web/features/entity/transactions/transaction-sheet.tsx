@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import type { AccountListing, InboundDetails, TransactionLine } from '@/contract'
+import { TRANSACTION_TYPE, type AccountListing, type InboundDetails, type TransactionLine } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { CopyField } from '@/web/components/copy-field'
@@ -10,6 +10,7 @@ import { Skeleton } from '@/web/components/skeleton'
 import { formatDateTime } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
+import { RAIL_LABEL, TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { transactionQuery } from '../api'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -109,7 +110,7 @@ function PaymentInDetails({ transaction, account, ...payer }: LineProps & PayerP
       <Section title="To">
         <Detail label="Receiving account">{account.name}</Detail>
         <CopyDetail label="Receiving IBAN" value={account.iban} />
-        {!failed && <Detail label="Rail">{inbound?.rail ?? WAITING}</Detail>}
+        {!failed && <Detail label="Rail">{inbound ? RAIL_LABEL[inbound.rail] : WAITING}</Detail>}
         <Detail label="Reference">{transaction.reference}</Detail>
         <CopyDetail label="Ledgerline ID" value={transaction.id} />
       </Section>
@@ -157,11 +158,15 @@ export function TransactionSheet({ entityId, lineId = '', listed, accounts, onCl
         {transaction && account && (
           <>
             <div className="border-b border-line py-4 ps-5 pe-14">
-              <SheetTitle>{transaction.type === 'Payment in' ? 'Inbound payment' : transaction.type}</SheetTitle>
+              <SheetTitle>
+                {transaction.type === TRANSACTION_TYPE.payment_in
+                  ? 'Inbound payment'
+                  : TRANSACTION_TYPE_LABEL[transaction.type]}
+              </SheetTitle>
             </div>
             <div aria-busy={!data && !failed} className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
               <Summary transaction={transaction} account={account} />
-              {transaction.type === 'Payment in' ? (
+              {transaction.type === TRANSACTION_TYPE.payment_in ? (
                 <PaymentInDetails
                   transaction={transaction}
                   account={account}

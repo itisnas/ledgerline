@@ -21,7 +21,7 @@ import { PaymentsControl } from './payments-control'
 
 const server = startMockServer()
 
-const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
+const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'administrator' }
 
 const payIntoAcme = <PaymentsControl entityId={ACME} onDone={() => {}} />
 const resetDemo = <ResetDemo onDone={() => {}} />
@@ -86,7 +86,7 @@ describe('Role in this entity', () => {
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Viewer', pressed: true })).toBeDefined()
-    expect(read().demo.roles[ACME]).toBe('Viewer')
+    expect(read().demo.roles[ACME]).toBe('viewer')
     await expectNoAxeViolations(container)
   })
 })

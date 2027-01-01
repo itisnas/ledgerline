@@ -207,7 +207,7 @@ describe('Entity dashboard for a Viewer (canvas EntityDash, Epsilon)', () => {
     // Arrange
     const { user } = setup(
       <>
-        <RoleControl entity={{ id: ACME, name: 'Acme Corp', role: 'Administrator' }} />
+        <RoleControl entity={{ id: ACME, name: 'Acme Corp', role: 'administrator' }} />
         <Dashboard entityId={ACME} />
       </>,
     )
@@ -328,7 +328,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
   it('says why a role that can’t ask for a sub-account can’t', async () => {
     // Arrange
     write((db) => {
-      db.demo.roles[BETA] = 'Viewer'
+      db.demo.roles[BETA] = 'viewer'
     })
 
     // Act

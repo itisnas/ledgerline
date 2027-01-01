@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Archive, ArrowLeftRight, CheckCheck } from 'lucide-react'
-import type { AwaitingApproval, Entity, Role } from '@/contract'
-import { APPROVE_PAYMENTS, BOOK_TRADES, MAKE_PAYMENTS, isInactive } from '@/domain/banking/access'
+import type { AwaitingApproval, Entity } from '@/contract'
+import { APPROVE_PAYMENTS, BOOK_TRADES, MAKE_PAYMENTS, ROLE_LABEL, isInactive } from '@/domain/banking/access'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { awaitingOf } from '@/web/api/entities'
 import { Can } from '@/web/components/access'
@@ -15,11 +15,11 @@ import { TYPE_LABEL } from '../type-label'
 import { STATUS_LABEL } from '@/web/lib/status'
 import { NewPaymentMenu } from './new-payment-menu'
 
-const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
+const withArticle = (label: string) => `${/^[AEIOU]/.test(label) ? 'an' : 'a'} ${label}`
 
 /** "You're an Administrator · (1 child account)"; an inactive entity's role is past. */
 function roleLine(entity: Entity, subAccounts: number) {
-  const role = `${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(entity.role)}`
+  const role = `${isInactive(entity) ? 'You were' : 'You’re'} ${withArticle(ROLE_LABEL[entity.role])}`
 
   return subAccounts > 0 ? `${role} · (${plural(subAccounts, 'child account')})` : role
 }

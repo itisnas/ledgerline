@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { EntityStatus } from './entities.ts'
+import { EntityStatus, SubAccountPurpose } from './entities.ts'
 import { Currency } from './onboarding.ts'
 import { Person } from './session.ts'
 import { IsoDateTime } from './shared.ts'
@@ -41,7 +41,7 @@ export const SubAccount = z
     id: z.string(),
     name: z.string(),
     status: EntityStatus,
-    purpose: z.string().optional(),
+    purpose: SubAccountPurpose.optional(),
     iban: z.string().describe('Its first account’s.'),
     accounts: z.number().int().describe('How many accounts it holds.'),
     balances: z.array(Balance).describe('Every balance across its accounts, for the parent’s balance estimate.'),
@@ -50,12 +50,12 @@ export const SubAccount = z
 export type SubAccount = z.infer<typeof SubAccount>
 
 export const AccountPurpose = z
-  .enum(
-    ['Paying suppliers', 'Paying staff salaries', 'Holding client money', 'Treasury and reserves', 'Something else'],
-    { error: 'Choose what it’s for' },
-  )
+  .enum(['supplier_payments', 'staff_salaries', 'client_money', 'treasury_and_reserves', 'other'], {
+    error: 'Choose what it’s for',
+  })
   .describe('What a requested account is for (canvas Accounts: “What it’s for”).')
 export type AccountPurpose = z.infer<typeof AccountPurpose>
+export const ACCOUNT_PURPOSE = AccountPurpose.enum
 
 export const RequestVirtualIban = z
   .object({
@@ -85,11 +85,6 @@ export const VirtualIbanRequest = RequestVirtualIban.extend(RequestRecord.shape)
   'A virtual IBAN request and where compliance has got to with it.',
 )
 export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
-
-export const SubAccountPurpose = z
-  .enum(['Client funds', 'Subsidiary', 'Payroll', 'Treasury', 'Other'], { error: 'Choose what it’s for' })
-  .describe('What a requested sub-account holds money for (canvas GlobalDash).')
-export type SubAccountPurpose = z.infer<typeof SubAccountPurpose>
 
 export const RequestSubAccount = z
   .object({
