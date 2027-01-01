@@ -20,7 +20,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     // Arrange
     const transfers = (ledger: TransactionLine[]) =>
       ledger
-        .filter((transaction) => transaction.type === 'Internal transfer')
+        .filter((transaction) => transaction.type === 'internal_transfer')
         .map(({ description, amount }) => [description, amount])
 
     // Act
@@ -78,7 +78,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
         accounts,
         balanceEstimate(balances, 'GBP'),
       ]),
-    ).toEqual([['Gamma Services', 'Client funds', 2, 612_480_35]])
+    ).toEqual([['Gamma Services', 'client_funds', 2, 612_480_35]])
   })
 
   it('sums up Acme: its 3 accounts, and its virtual IBAN and sub-account requests', async () => {
@@ -134,22 +134,22 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
         .filter((transaction) => transaction.accountId === VENDORS)
         .map(({ description, type, reference, amount, currency }) => [description, type, reference, amount, currency]),
     ).toEqual([
-      ['Trade TRD-5521 · Sell GBP', 'FX sell', 'TRD-5521', -50_000_00, 'GBP'],
-      ['Trade TRD-5521 · Buy USD', 'FX buy', 'TRD-5521', 63_580_00, 'USD'],
-      ['Corvo Logistics GmbH', 'Payment in', 'INV-0039', 18_000_00, 'EUR'],
-      ['Straits Marine Pte Ltd · 5,420.00 SGD', 'Payment out', 'SM-0912', -3_201_12, 'GBP'],
-      ['Transfer to Contractors', 'Internal transfer', 'Q4 float', -25_000_00, 'GBP'],
-      ['Hollis Retail plc', 'Payment in', 'HR-PO-5521', 62_400_00, 'GBP'],
-      ['Trade TRD-5517 · Sell GBP', 'FX sell', 'TRD-5517', -20_000_00, 'GBP'],
-      ['Trade TRD-5517 · Buy SEK', 'FX buy', 'TRD-5517', 264_280_00, 'SEK'],
-      ['Harbourline Ltd', 'Payment out', 'HL-DEC-01', -9_800_00, 'GBP'],
-      ['Southern Cross Supplies Pty Ltd · 7,010.69 AUD', 'Payment out', 'SC-1209', -3_632_48, 'GBP'],
-      ['SWIFT fee · PAY-10469', 'Fee', 'PAY-10469', -15_00, 'GBP'],
-      ['Trade TRD-5515 · Sell EUR', 'FX sell', 'TRD-5515', -18_000_00, 'EUR'],
-      ['Trade TRD-5515 · Buy GBP', 'FX buy', 'TRD-5515', 15_201_00, 'GBP'],
-      ['Abbot Packaging Ltd', 'Payment out', 'AP-3390', -4_120_00, 'GBP'],
-      ['Trade TRD-5514 · Sell GBP', 'FX sell', 'TRD-5514', -12_000_00, 'GBP'],
-      ['Hollis Retail plc', 'Payment in', 'HR-PO-5502', 38_750_00, 'GBP'],
+      ['Trade TRD-5521 · Sell GBP', 'fx_sell', 'TRD-5521', -50_000_00, 'GBP'],
+      ['Trade TRD-5521 · Buy USD', 'fx_buy', 'TRD-5521', 63_580_00, 'USD'],
+      ['Corvo Logistics GmbH', 'payment_in', 'INV-0039', 18_000_00, 'EUR'],
+      ['Straits Marine Pte Ltd · 5,420.00 SGD', 'payment_out', 'SM-0912', -3_201_12, 'GBP'],
+      ['Transfer to Contractors', 'internal_transfer', 'Q4 float', -25_000_00, 'GBP'],
+      ['Hollis Retail plc', 'payment_in', 'HR-PO-5521', 62_400_00, 'GBP'],
+      ['Trade TRD-5517 · Sell GBP', 'fx_sell', 'TRD-5517', -20_000_00, 'GBP'],
+      ['Trade TRD-5517 · Buy SEK', 'fx_buy', 'TRD-5517', 264_280_00, 'SEK'],
+      ['Harbourline Ltd', 'payment_out', 'HL-DEC-01', -9_800_00, 'GBP'],
+      ['Southern Cross Supplies Pty Ltd · 7,010.69 AUD', 'payment_out', 'SC-1209', -3_632_48, 'GBP'],
+      ['SWIFT fee · PAY-10469', 'fee', 'PAY-10469', -15_00, 'GBP'],
+      ['Trade TRD-5515 · Sell EUR', 'fx_sell', 'TRD-5515', -18_000_00, 'EUR'],
+      ['Trade TRD-5515 · Buy GBP', 'fx_buy', 'TRD-5515', 15_201_00, 'GBP'],
+      ['Abbot Packaging Ltd', 'payment_out', 'AP-3390', -4_120_00, 'GBP'],
+      ['Trade TRD-5514 · Sell GBP', 'fx_sell', 'TRD-5514', -12_000_00, 'GBP'],
+      ['Hollis Retail plc', 'payment_in', 'HR-PO-5502', 38_750_00, 'GBP'],
     ])
   })
 
@@ -167,7 +167,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     )
 
     // Assert
-    const wrong = lines.filter((line) => (line.type === 'Payment in') !== Boolean(line.inbound))
+    const wrong = lines.filter((line) => (line.type === 'payment_in') !== Boolean(line.inbound))
     expect(wrong.map(({ id }) => id)).toEqual([])
   })
 

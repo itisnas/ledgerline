@@ -27,6 +27,12 @@ export const AwaitingApproval = z
   )
 export type AwaitingApproval = z.infer<typeof AwaitingApproval>
 
+export const SubAccountPurpose = z
+  .enum(['client_funds', 'subsidiary', 'payroll', 'treasury', 'other'], { error: 'Choose what it’s for' })
+  .describe('What a sub-account holds money for (canvas GlobalDash).')
+export type SubAccountPurpose = z.infer<typeof SubAccountPurpose>
+export const SUB_ACCOUNT_PURPOSE = SubAccountPurpose.enum
+
 export const Entity = z
   .object({
     id: z.string(),
@@ -36,7 +42,7 @@ export const Entity = z
     role: Role.describe('The signed-in user’s role in it.'),
     updatedAt: IsoDateTime,
     parentId: z.string().optional().describe('Sub-accounts only: the parent entity’s id.'),
-    purpose: z.string().optional().describe('Sub-accounts only: what it holds money for, e.g. Client funds.'),
+    purpose: SubAccountPurpose.optional().describe('Sub-accounts only: what it holds money for.'),
     sectionsComplete: z
       .number()
       .int()

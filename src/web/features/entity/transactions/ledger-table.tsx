@@ -3,6 +3,7 @@ import { Tag } from '@/web/components/badges'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { Money } from '@/web/components/money'
 import { formatLogTime } from '@/web/lib/format'
+import { TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import type { LedgerRow } from './ledger-rows'
@@ -57,7 +58,7 @@ const columnsFor = (withBalance: boolean, onOpen?: (id: string) => void): DataCo
     id: 'type',
     header: 'Type',
     width: 124,
-    cell: ({ type }) => <span className="text-ink-muted">{type}</span>,
+    cell: ({ type }) => <span className="text-ink-muted">{TRANSACTION_TYPE_LABEL[type]}</span>,
   },
   {
     id: 'account',

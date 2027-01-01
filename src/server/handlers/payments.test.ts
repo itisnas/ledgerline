@@ -16,7 +16,7 @@ const accountsOf = (id: string) => apiClient.get(endpoints.entityAccounts, undef
 const summaryOf = (id: string) => apiClient.get(endpoints.entitySummary, undefined, { id })
 
 async function acmeBatch() {
-  const batch = (await paymentsOf(ACME)).find((payment) => payment.kind === 'Bulk')
+  const batch = (await paymentsOf(ACME)).find((payment) => payment.kind === 'bulk')
   if (!batch) throw new Error('Acme has no batch')
 
   return batch
@@ -50,7 +50,7 @@ describe('an entity’s payments (canvas Payments)', () => {
     const strays = entities.flatMap(({ accounts, payments }) =>
       payments.filter((payment) => {
         const account = accounts.find(({ id }) => id === payment.accountId)
-        const paidFrom = payment.kind === 'Bulk' ? payment.payments : [payment]
+        const paidFrom = payment.kind === 'bulk' ? payment.payments : [payment]
 
         return !paidFrom.every(({ fromCurrency }) =>
           account?.balances.some(({ currency }) => currency === fromCurrency),
@@ -64,7 +64,7 @@ describe('an entity’s payments (canvas Payments)', () => {
     // Act
     const [payments, ledger] = await Promise.all([
       paymentsOf(ACME),
-      apiClient.get(endpoints.entityTransactions, undefined, { id: ACME, type: 'Payment out', pageSize: 100 }),
+      apiClient.get(endpoints.entityTransactions, undefined, { id: ACME, type: 'payment_out', pageSize: 100 }),
     ])
 
     // Assert

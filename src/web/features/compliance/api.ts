@@ -20,7 +20,7 @@ import {
   type ResolveHitRequest,
   type SendInfoRequest,
 } from '@/contract'
-import { inReview } from '@/domain/banking/requests'
+import { inReview, REQUEST_KIND_LABEL } from '@/domain/banking/requests'
 import { isUnassigned } from '@/domain/compliance/queue'
 import { undoChecks, withChecks } from '@/domain/compliance/review'
 
@@ -190,7 +190,7 @@ export function useApproveRequest({ id, kind, name }: QueuedRequest) {
     meta: toastOnFailure(`We couldn’t approve ${name}. Try again.`),
     onSuccess: (decided) => {
       showDecided(decided)
-      toast.success(`${kind} ${name} is now active`)
+      toast.success(`${REQUEST_KIND_LABEL[kind]} ${name} is now active`)
     },
     onSettled: refreshConsole,
   })
@@ -208,7 +208,7 @@ export function useRejectRequest({ id, kind, name }: QueuedRequest) {
     meta: toastOnFailure(`We couldn’t reject ${name}. Try again.`),
     onSuccess: (decided) => {
       showDecided(decided)
-      toast.success(`${kind} ${name} rejected`)
+      toast.success(`${REQUEST_KIND_LABEL[kind]} ${name} rejected`)
     },
     onSettled: refreshConsole,
   })

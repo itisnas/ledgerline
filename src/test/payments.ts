@@ -17,11 +17,11 @@ const RECORD = {
 export const singlePayment = (about: Partial<SinglePayment> = {}): SinglePayment => ({
   ...RECORD,
   id: 'PAY-1',
-  kind: 'Single',
+  kind: 'single',
   payee: 'Northwind Traders Ltd',
   payeeAccount: 'GB33 NRTH 2045 7741 2398 76',
   city: 'Manchester',
-  country: 'UK',
+  country: 'GB',
   fromCurrency: 'GBP',
   ...about,
 })
@@ -30,7 +30,7 @@ export const singlePayment = (about: Partial<SinglePayment> = {}): SinglePayment
 export const bulkPayment = (about: Partial<BulkPayment> = {}): BulkPayment => ({
   ...RECORD,
   id: 'BATCH-1',
-  kind: 'Bulk',
+  kind: 'bulk',
   payee: 'December suppliers',
   payments: [],
   ...about,

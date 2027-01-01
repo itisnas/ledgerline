@@ -22,7 +22,7 @@ const entityAs = (role: Role, status: EntityStatus = 'active'): Entity => ({
   updatedAt: '2026-12-01T09:00:00Z',
 })
 
-const ROLES: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
+const ROLES: Role[] = ['administrator', 'approver', 'reviewer', 'viewer']
 
 /** Who may, as the spec's roles and permissions table reads: Administrator, Approver, Reviewer, Viewer. */
 const TABLE: [Permission, boolean[]][] = [
@@ -47,7 +47,7 @@ describe('access', () => {
 
   it('says what a role can’t request', () => {
     // Act
-    const answer = access(entityAs('Approver'), REQUEST_IBANS)
+    const answer = access(entityAs('approver'), REQUEST_IBANS)
 
     // Assert
     expect(answer).toEqual({
@@ -59,7 +59,7 @@ describe('access', () => {
 
   it('says why, in the one line a disabled action shows', () => {
     // Act
-    const answer = access(entityAs('Viewer'), MAKE_PAYMENTS)
+    const answer = access(entityAs('viewer'), MAKE_PAYMENTS)
 
     // Assert
     expect(answer).toEqual({
@@ -71,7 +71,7 @@ describe('access', () => {
 
   it('hides everything on an inactive entity, whatever the role', () => {
     // Act
-    const answer = access(entityAs('Administrator', 'inactive'), MAKE_PAYMENTS)
+    const answer = access(entityAs('administrator', 'inactive'), MAKE_PAYMENTS)
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', code: 'entity_inactive', reason: 'This entity is no longer active.' })
@@ -82,7 +82,7 @@ describe('access', () => {
     (status) => {
       // Act
       const answers = ([MAKE_PAYMENTS, REQUEST_IBANS, EXPORT] satisfies Permission[]).map((permission) =>
-        access(entityAs('Administrator', status), permission),
+        access(entityAs('administrator', status), permission),
       )
 
       // Assert
@@ -93,7 +93,7 @@ describe('access', () => {
 
   it('hides every change on a rejected application, which has no preview', () => {
     // Act
-    const answer = access(entityAs('Administrator', 'rejected'), REQUEST_IBANS)
+    const answer = access(entityAs('administrator', 'rejected'), REQUEST_IBANS)
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', code: 'entity_not_live', reason: 'This entity isn’t live yet.' })
@@ -102,7 +102,7 @@ describe('access', () => {
   it('keeps an inactive entity’s history readable and exportable', () => {
     // Act
     const answers = ([VIEW_BANKING, EXPORT] satisfies Permission[]).map(
-      (permission) => access(entityAs('Viewer', 'inactive'), permission).kind,
+      (permission) => access(entityAs('viewer', 'inactive'), permission).kind,
     )
 
     // Assert

@@ -20,6 +20,7 @@ import {
 import { useSignOut } from '@/web/features/auth'
 import { useSwitchSides } from '@/web/features/demo'
 import { setThemePreference, THEME_OPTIONS, useThemePreference } from '@/web/lib/preferences'
+import { ROLE_LABEL } from '@/domain/banking/access'
 import type { ShellEntity } from '../static-shell'
 
 /** The presenter's jump to the other side of the demo, set apart from the product's own items. */
@@ -86,7 +87,7 @@ export function AvatarMenu({ entity }: { entity?: ShellEntity }) {
           </div>
           {entity && (
             <div className="px-2.5 pb-2.5">
-              <RoleBadge role={entity.role} label={`${entity.role} in ${entity.name}`} />
+              <RoleBadge role={entity.role} label={`${ROLE_LABEL[entity.role]} in ${entity.name}`} />
             </div>
           )}
         </DropdownMenuGroup>

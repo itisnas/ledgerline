@@ -43,9 +43,9 @@ describe('compliance’s requests queue (canvas CmpRequests)', () => {
         [kind, entityName, name, purpose, currency, requestedBy.name, status].join(' · '),
       ),
     ).toEqual([
-      'Sub-account · Beta Industries · Beta Payroll · Payroll · GBP · Andrew Mensah · pending',
-      'Sub-account · Acme Corp · Acme Europe · Subsidiary · EUR · Andrew Mensah · pending',
-      'Virtual IBAN · Acme Corp · Treasury · Treasury and reserves · GBP · Andrew Mensah · pending',
+      'sub_account · Beta Industries · Beta Payroll · payroll · GBP · Andrew Mensah · pending',
+      'sub_account · Acme Corp · Acme Europe · subsidiary · EUR · Andrew Mensah · pending',
+      'virtual_iban · Acme Corp · Treasury · treasury_and_reserves · GBP · Andrew Mensah · pending',
     ])
   })
 
@@ -73,14 +73,14 @@ describe('approving a request', () => {
     const answer = await approve(BETA_PAYROLL)
 
     // Assert
-    expect(answer).toMatchObject({ kind: 'Sub-account', name: 'Beta Payroll', status: 'active' })
+    expect(answer).toMatchObject({ kind: 'sub_account', name: 'Beta Payroll', status: 'active' })
     await asClient()
     expect(await betaPayroll()).toMatchObject({
       type: 'sub_account',
       status: 'active',
-      role: 'Administrator',
+      role: 'administrator',
       parentId: BETA,
-      purpose: 'Payroll',
+      purpose: 'payroll',
     })
     expect((await apiClient.get(endpoints.subAccountRequests)).map(({ name }) => name)).toEqual(['Acme Europe'])
     expect((await summaryOf(BETA)).subAccountRequests).toBe(0)
@@ -91,7 +91,7 @@ describe('approving a request', () => {
     await asClient()
     const { id } = await apiClient.send(
       endpoints.requestSubAccount,
-      { name: 'Beta Treasury', purpose: 'Treasury', currency: 'EUR' },
+      { name: 'Beta Treasury', purpose: 'treasury', currency: 'EUR' },
       { params: { id: BETA } },
     )
     await signInAs(DEMO_EMAIL.nadia)
@@ -119,7 +119,7 @@ describe('approving a request', () => {
     const answer = await approve(TREASURY)
 
     // Assert
-    expect(answer).toMatchObject({ kind: 'Virtual IBAN', status: 'active' })
+    expect(answer).toMatchObject({ kind: 'virtual_iban', status: 'active' })
     await asClient()
     expect((await accountsOf(ACME)).at(-1)).toMatchObject({
       name: 'Treasury',

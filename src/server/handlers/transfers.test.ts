@@ -116,9 +116,9 @@ describe('POST /internal-transfers', () => {
 
   it('decides a refused transfer afresh when it is sent again with the same key', async () => {
     // Arrange
-    await setRole(ACME, 'Viewer')
+    await setRole(ACME, 'viewer')
     const refusal = await failureOf(send(asked(), 'float'))
-    await setRole(ACME, 'Administrator')
+    await setRole(ACME, 'administrator')
 
     // Act
     await send(asked(), 'float')
@@ -172,7 +172,7 @@ describe('POST /internal-transfers', () => {
     ['the receiver', GAMMA],
   ])('needs the payments role on both sides: a Viewer in %s is refused', async (_side, entityId) => {
     // Arrange
-    await setRole(entityId, 'Viewer')
+    await setRole(entityId, 'viewer')
 
     // Act
     const error = await failureOf(send(asked({ fromAccountId: BETA_OPERATIONS, toAccountId: GAMMA_OPERATING })))

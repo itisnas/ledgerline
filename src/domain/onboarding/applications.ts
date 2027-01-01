@@ -1,10 +1,11 @@
 import {
+  APPLICATION_SECTIONS,
   APPLICATION_STATUS,
   ENTITY_STATUS,
+  ROLE,
   SECTION_STATUS,
-  type EntityStatus,
-  APPLICATION_SECTIONS,
   SectionName,
+  type EntityStatus,
   type Application,
   type ApplicationSection,
   type ApplicationSummary,
@@ -157,5 +158,5 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
 
 /** The entity a new Draft is for: the user administers it, and it has no type until Entity type is done. */
 export function draftEntity(id: string, name: string, startedAt: string): Entity {
-  return { id, name, status: ENTITY_STATUS.draft, role: 'Administrator', updatedAt: startedAt }
+  return { id, name, status: ENTITY_STATUS.draft, role: ROLE.administrator, updatedAt: startedAt }
 }

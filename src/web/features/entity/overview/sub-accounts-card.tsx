@@ -14,6 +14,7 @@ import { formatDate, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
 import { STATUS_LABEL } from '@/web/lib/status'
+import { SUB_ACCOUNT_PURPOSE_LABEL } from '@/web/lib/banking-labels'
 import { subAccountsQuery } from '../api'
 import { RequestSubAccount } from '../request-sub-account'
 
@@ -38,7 +39,9 @@ function SubAccountsSkeleton({ count }: { count: number }) {
 
 function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
   const { id, name, status, purpose, accounts, iban, balances } = subAccount
-  const details = ['Sub-account', purpose, plural(accounts, 'account')].filter((part) => part !== undefined)
+  const details = ['Sub-account', purpose && SUB_ACCOUNT_PURPOSE_LABEL[purpose], plural(accounts, 'account')].filter(
+    (part) => part !== undefined,
+  )
 
   return (
     // The rule between rows is the item's: the link is its only child, so it always counts as the last.
@@ -79,7 +82,7 @@ function RequestRow({ request }: { request: SubAccountRequest }) {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-table font-semibold">{name}</span>
         <span className="text-caption wrap-break-word text-ink-muted">
-          Sub-account · {purpose}
+          Sub-account · {SUB_ACCOUNT_PURPOSE_LABEL[purpose]}
           {rejectionReason && ` · Compliance’s reason: ${rejectionReason}`}
         </span>
       </span>

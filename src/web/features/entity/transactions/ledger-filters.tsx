@@ -1,4 +1,5 @@
 import { Currency, TransactionType, type AccountListing } from '@/contract'
+import { TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { SearchInput } from '@/web/components/search-input'
 import { DateRange } from '../date-range'
 import { accountChoices, ALL, currencyChoices } from '../filter-choices'
@@ -7,7 +8,7 @@ import { isFiltered, NO_FILTERS, type LedgerSearch } from './ledger-search'
 
 const TYPE_CHOICES = [
   { value: ALL, label: 'All types' },
-  ...TransactionType.options.map((type) => ({ value: type, label: type })),
+  ...TransactionType.options.map((type) => ({ value: type, label: TRANSACTION_TYPE_LABEL[type] })),
 ]
 
 /** The currencies the entity holds. */

@@ -1,12 +1,14 @@
-import type {
-  Account,
-  Currency,
-  InboundDetails,
-  SimulateInbound,
-  Transaction,
-  TransactionDetails,
-  TransactionLine,
-  TransactionsQuery,
+import {
+  RAIL,
+  TRANSACTION_TYPE,
+  type Account,
+  type Currency,
+  type InboundDetails,
+  type SimulateInbound,
+  type Transaction,
+  type TransactionDetails,
+  type TransactionLine,
+  type TransactionsQuery,
 } from '@/contract'
 import { includesText } from '@/domain/includes-text'
 import { ukDay } from '@/domain/uk-day'
@@ -66,10 +68,10 @@ const HANSE = { payerIban: 'DE89 3704 0044 0532 0130 00', payerBank: 'Hanse Hand
 
 /** Where simulated money comes from, and the rail its currency travels by. */
 function originOf(currency: Currency): Omit<InboundDetails, 'payer'> {
-  if (currency === 'GBP') return { ...NORTHBANK, rail: 'Faster Payments' }
-  if (currency === 'EUR') return { ...HANSE, rail: 'SEPA Credit Transfer' }
+  if (currency === 'GBP') return { ...NORTHBANK, rail: RAIL.faster_payments }
+  if (currency === 'EUR') return { ...HANSE, rail: RAIL.sepa_credit_transfer }
 
-  return { ...NORTHBANK, rail: 'SWIFT' }
+  return { ...NORTHBANK, rail: RAIL.swift }
 }
 
 /** Money a presenter pays in, as the receiving account's ledger has it. */
@@ -83,7 +85,7 @@ export const inboundLine = (
   accountId,
   at,
   description: payer,
-  type: 'Payment in',
+  type: TRANSACTION_TYPE.payment_in,
   reference: 'Invoice payment',
   amount,
   currency,

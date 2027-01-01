@@ -6,7 +6,7 @@ const entity = (id: string, name: string, parentId?: string): Entity => ({
   id,
   name,
   status: 'active',
-  role: 'Administrator',
+  role: 'administrator',
   updatedAt: '2026-12-14T09:00:00Z',
   parentId,
 })
@@ -161,7 +161,7 @@ describe('A transfer’s two ledger lines', () => {
       accountId: 'ops',
       at,
       description: 'Transfer to Payroll',
-      type: 'Internal transfer',
+      type: 'internal_transfer',
       reference: 'January float',
       amount: -250_00,
       currency: 'GBP',

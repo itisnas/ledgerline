@@ -1,6 +1,7 @@
 import type { Entity } from '@/contract'
 import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 import { plural } from '@/web/lib/format'
+import { ROLE_LABEL } from '@/domain/banking/access'
 import type { Card } from './sidebar/entity-card'
 import type { ShellEntity } from './static-shell'
 
@@ -25,7 +26,7 @@ export function cardOf(
     const listed = entities?.find((candidate) => candidate.id === entity.id)
     if (listed && isInPreview(listed)) return { name: entity.name, caption: 'In onboarding', preview: true }
 
-    return { name: entity.name, caption: entity.role }
+    return { name: entity.name, caption: ROLE_LABEL[entity.role] }
   }
   if (entityId) return undefined
 

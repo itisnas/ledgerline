@@ -1,3 +1,4 @@
+import { ROLE } from '@/contract'
 import { CountBadge, RoleBadge, StatusBadge, Tag } from '@/web/components/badges'
 import { statusesWithTone, TONES } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
@@ -29,10 +30,10 @@ export function StatusSection() {
         <span className={cn(LABEL, 'me-2')}>Count · role · tag</span>
         <CountBadge count={4} />
         <CountBadge count={26} />
-        <RoleBadge role="Administrator" />
-        <RoleBadge role="Approver" />
-        <RoleBadge role="Reviewer" />
-        <RoleBadge role="Viewer" />
+        <RoleBadge role={ROLE.administrator} />
+        <RoleBadge role={ROLE.approver} />
+        <RoleBadge role={ROLE.reviewer} />
+        <RoleBadge role={ROLE.viewer} />
         <Tag>Sample</Tag>
         <Tag>5 currencies</Tag>
       </div>

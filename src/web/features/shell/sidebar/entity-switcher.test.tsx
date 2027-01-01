@@ -16,7 +16,7 @@ import type { ShellEntity } from '../static-shell'
 
 const server = startMockServer()
 
-const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'Administrator' }
+const acme: ShellEntity = { id: ACME, name: 'Acme Corp', role: 'administrator' }
 
 beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
@@ -24,7 +24,7 @@ beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 function setup({ rail = false } = {}) {
   const { user } = renderApp(
     <TooltipProvider>
-      <Sidebar entityId={acme.id} card={{ name: acme.name, caption: acme.role }} rail={rail} />
+      <Sidebar entityId={acme.id} card={{ name: acme.name, caption: 'Administrator' }} rail={rail} />
     </TooltipProvider>,
   )
 

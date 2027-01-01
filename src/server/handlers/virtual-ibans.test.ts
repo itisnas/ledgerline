@@ -12,7 +12,7 @@ describe('virtual IBAN requests', () => {
   const request = (id: string, name = 'Payroll') =>
     apiClient.send(
       endpoints.requestVirtualIban,
-      { name, purpose: 'Paying staff salaries', currency: 'GBP' },
+      { name, purpose: 'staff_salaries', currency: 'GBP' },
       { params: { id } },
     )
   const failureOf = (sent: Promise<unknown>) =>
@@ -31,7 +31,7 @@ describe('virtual IBAN requests', () => {
     // Assert
     expect(sent).toMatchObject({
       name: 'Payroll',
-      purpose: 'Paying staff salaries',
+      purpose: 'staff_salaries',
       currency: 'GBP',
       status: 'pending',
     })
@@ -64,7 +64,7 @@ describe('virtual IBAN requests', () => {
 
   it('follows the role Demo controls picks', async () => {
     // Arrange
-    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'Approver' } })
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'approver' } })
 
     // Act
     const error = await failureOf(request(ACME))

@@ -1,5 +1,6 @@
 import {
   PROBLEM_CODE,
+  TRANSACTION_TYPE,
   type Account,
   type Balance,
   type Currency,
@@ -107,7 +108,7 @@ const lineOn = ({ entity, account }: Side, { currency, reference }: InternalTran
   entityId: entity.id,
   accountId: account.id,
   at,
-  type: 'Internal transfer' as const,
+  type: TRANSACTION_TYPE.internal_transfer,
   reference,
   currency,
 })

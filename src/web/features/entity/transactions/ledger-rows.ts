@@ -1,6 +1,7 @@
 import type { AccountListing, SampleTransaction, TransactionLine, TransactionsAsked } from '@/contract'
 import { decimalsOf } from '@/domain/banking/balances'
 import { csvOf } from '@/web/lib/csv'
+import { TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 
 /** A line as the table draws it: a preview's sample has no time and left no balance. */
 export type LedgerRow = SampleTransaction & { at?: string; balanceAfter?: number }
@@ -28,7 +29,15 @@ function plainAmount(minor: number, currency: LedgerRow['currency']) {
 /** A line's cells, its time in full so it sorts and converts cleanly. */
 export function lineCells(row: LedgerRow, withBalance: boolean) {
   const { at = '', description, type, account, reference, amount, currency, balanceAfter } = row
-  const cells = [at, description, type, account, reference, plainAmount(amount, currency), currency]
+  const cells = [
+    at,
+    description,
+    TRANSACTION_TYPE_LABEL[type],
+    account,
+    reference,
+    plainAmount(amount, currency),
+    currency,
+  ]
 
   return withBalance ? [...cells, balanceAfter === undefined ? '' : plainAmount(balanceAfter, currency)] : cells
 }

@@ -139,10 +139,10 @@ const BODY: Partial<Record<EndpointName, unknown>> = {
   updatePerson: PERSON,
   requestVirtualIban: {
     name: 'Treasury',
-    purpose: 'Treasury and reserves',
+    purpose: 'treasury_and_reserves',
     currency: 'GBP',
   } satisfies RequestVirtualIban,
-  requestSubAccount: { name: 'Acme Labs', purpose: 'Subsidiary', currency: 'GBP' } satisfies RequestSubAccount,
+  requestSubAccount: { name: 'Acme Labs', purpose: 'subsidiary', currency: 'GBP' } satisfies RequestSubAccount,
   internalTransfer: {
     fromAccountId: VENDORS,
     toAccountId: VENDORS,

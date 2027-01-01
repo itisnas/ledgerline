@@ -42,7 +42,7 @@ describe('the Transactions page’s address', () => {
 
     // Assert
     expect(await screen.findByRole('dialog', { name: 'Inbound payment' })).toBeTruthy()
-    await waitFor(() => expect(address()).toBe(`${LEDGER}?type=Payment+in&line=INB-77120`))
+    await waitFor(() => expect(address()).toBe(`${LEDGER}?type=payment_in&line=INB-77120`))
   })
 
   it('keeps every filter chosen while the ledger is still on its way', async () => {
@@ -57,7 +57,7 @@ describe('the Transactions page’s address', () => {
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Type: Payment in' })).toBeTruthy()
-    expect(address()).toBe(`${LEDGER}?q=corvo&type=Payment+in`)
+    expect(address()).toBe(`${LEDGER}?q=corvo&type=payment_in`)
   })
 
   it('names the page at once, while a filtered link waits for the ledger', async () => {
@@ -65,7 +65,7 @@ describe('the Transactions page’s address', () => {
     server.use(http.get(api('/entities/:id/transactions'), () => delay('infinite')))
 
     // Act
-    setup('?type=Fee')
+    setup('?type=fee')
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Transactions' })).toBeTruthy()
@@ -79,7 +79,7 @@ describe('the Transactions page’s address', () => {
     )
 
     // Act
-    setup('?type=Fee')
+    setup('?type=fee')
 
     // Assert
     expect(await screen.findByRole('alert')).toBeTruthy()

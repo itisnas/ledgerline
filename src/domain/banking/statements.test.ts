@@ -8,7 +8,7 @@ const line = (id: string, at: string, amount: number, changes: Partial<Transacti
   accountId: 'vendors',
   at,
   description: 'Hollis Retail plc',
-  type: 'Payment in',
+  type: 'payment_in',
   reference: 'HR-PO-5521',
   amount,
   currency: 'GBP',
@@ -126,7 +126,7 @@ describe('statementOf (spec: Download statement)', () => {
       payer: 'Hollis Retail plc',
       payerIban: 'GB74 NRTH 2045 7741 2398 76',
       payerBank: 'Northbank plc',
-      rail: 'Faster Payments' as const,
+      rail: 'faster_payments' as const,
     }
 
     // Act

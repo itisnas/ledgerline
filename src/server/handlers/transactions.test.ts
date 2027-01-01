@@ -29,7 +29,7 @@ describe('asking for transactions', () => {
     const { items, ...page } = await transactionsPage({
       accountId: VENDORS,
       currency: 'GBP',
-      type: 'Payment out',
+      type: 'payment_out',
       page: 2,
       pageSize: 1,
     })
@@ -41,11 +41,11 @@ describe('asking for transactions', () => {
 
   it('leaves out the bank details of whoever paid in', async () => {
     // Act: as it is sent, since the app's own client drops what the contract doesn't name.
-    const response = await sendRaw('GET', `/entities/${ACME}/transactions?type=Payment+in`)
+    const response = await sendRaw('GET', `/entities/${ACME}/transactions?type=payment_in`)
 
     // Assert
     const { items } = await response.json()
-    expect(items[0].type).toBe('Payment in')
+    expect(items[0].type).toBe('payment_in')
     expect(items.filter((line: object) => 'inbound' in line)).toEqual([])
   })
 

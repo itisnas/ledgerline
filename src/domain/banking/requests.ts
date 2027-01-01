@@ -1,4 +1,10 @@
-import { REQUEST_STATUS, type QueuedRequest, type SubAccountRequest, type VirtualIbanRequest } from '@/contract'
+import {
+  REQUEST_STATUS,
+  type RequestKind,
+  type QueuedRequest,
+  type SubAccountRequest,
+  type VirtualIbanRequest,
+} from '@/contract'
 import type { ActivityLine } from '../onboarding/activity'
 
 /** What an entity asks compliance for: a virtual IBAN or a sub-account. */
@@ -19,13 +25,19 @@ export const isUnopened = (request: Pick<ComplianceRequest, 'status'>) => reques
 /** What compliance decides, once and for good; a rejection says why, in words the client sees. */
 export type Decision = { status: 'active' } | { status: 'rejected'; rejectionReason: string }
 
-const IN_SENTENCE: Record<QueuedRequest['kind'], string> = {
-  'Sub-account': 'sub-account',
-  'Virtual IBAN': 'virtual IBAN',
+/** Each kind in words, as a sentence starts with it. */
+export const REQUEST_KIND_LABEL: Record<RequestKind, string> = {
+  sub_account: 'Sub-account',
+  virtual_iban: 'Virtual IBAN',
+}
+
+const IN_SENTENCE: Record<RequestKind, string> = {
+  sub_account: 'sub-account',
+  virtual_iban: 'virtual IBAN',
 }
 
 /** What the decision adds to the client's Recent activity. */
 export const decisionLine = ({ kind, name }: QueuedRequest, { status }: Decision): ActivityLine =>
   status === REQUEST_STATUS.active
-    ? { message: `${kind} ${name} is now active`, tone: 'done' }
+    ? { message: `${REQUEST_KIND_LABEL[kind]} ${name} is now active`, tone: 'done' }
     : { message: `Compliance rejected the ${IN_SENTENCE[kind]} ${name}`, tone: 'danger' }

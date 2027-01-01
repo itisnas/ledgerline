@@ -130,10 +130,14 @@ export type RejectRequest = z.infer<typeof RejectRequest>
 /** What the queue adds to a request: whose it is. */
 const Queued = { entityName: z.string().describe('The entity that asked; a sub-account’s parent.') }
 
+export const RequestKind = z.enum(['sub_account', 'virtual_iban'])
+export type RequestKind = z.infer<typeof RequestKind>
+export const REQUEST_KIND = RequestKind.enum
+
 export const QueuedRequest = z
   .discriminatedUnion('kind', [
-    SubAccountRequest.extend({ ...Queued, kind: z.literal('Sub-account') }),
-    VirtualIbanRequest.extend({ ...Queued, kind: z.literal('Virtual IBAN') }),
+    SubAccountRequest.extend({ ...Queued, kind: z.literal(REQUEST_KIND.sub_account) }),
+    VirtualIbanRequest.extend({ ...Queued, kind: z.literal(REQUEST_KIND.virtual_iban) }),
   ])
   .describe('A live entity’s request for a sub-account or a virtual IBAN, as compliance’s queue lists it.')
 export type QueuedRequest = z.infer<typeof QueuedRequest>

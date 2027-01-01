@@ -1,4 +1,4 @@
-import { ENTITY_STATUS, type Account, type Currency, type Entity } from '@/contract'
+import { ENTITY_STATUS, ROLE, type Account, type Currency, type Entity } from '@/contract'
 import { ukIban } from '@/domain/banking/account-details'
 
 const DEFAULT_NAMES = ['Operating', 'Payroll', 'Client funds']
@@ -40,5 +40,5 @@ export function defaultAccounts(
 
 /** Once its accounts open, an approved entity is live, and whoever applied runs it (spec: becoming Active). */
 export function liveEntity<E extends Entity>(entity: E, at: string): E {
-  return { ...entity, status: ENTITY_STATUS.active, role: 'Administrator', updatedAt: at }
+  return { ...entity, status: ENTITY_STATUS.active, role: ROLE.administrator, updatedAt: at }
 }

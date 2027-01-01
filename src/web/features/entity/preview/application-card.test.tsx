@@ -21,7 +21,7 @@ const entityWith = (status: EntityStatus) => ({
   name: 'Mu Trading',
   type: 'company' as const,
   status,
-  role: 'Administrator' as const,
+  role: 'administrator' as const,
   sectionsComplete: 7,
   updatedAt: '2026-12-01T09:00:00Z',
 })

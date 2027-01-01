@@ -5,11 +5,13 @@ import { DEMO_EMAIL, endpoints, type DemoHealth } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { saveHealth } from '@/server/store/demo'
+import { ACME } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { renderApp } from '@/test/render-app'
 import { setThemePreference } from '@/web/lib/preferences'
+import type { ShellEntity } from '../static-shell'
 import { TopBar } from './top-bar'
 
 const server = startMockServer()
@@ -24,9 +26,9 @@ const SIDEBAR = { expanded: true, toggle: () => {} }
 
 beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-/** The top bar as Andrew has it, or, given `still`, as it is while his session loads. */
-function setup(still?: { name: string }) {
-  const { user } = renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} still={still} />)
+/** The top bar as Andrew has it, in `entity` if given; or, given `still`, as it is while his session loads. */
+function setup({ still, entity }: { still?: { name: string }; entity?: ShellEntity } = {}) {
+  const { user } = renderApp(<TopBar crumbs={[]} sidebar={SIDEBAR} still={still} entity={entity} />)
 
   const openAccountMenu = async () =>
     user.click(await screen.findByRole('button', { name: 'Andrew Mensah, account menu' }))
@@ -38,7 +40,7 @@ function setup(still?: { name: string }) {
 describe('Top bar while the session loads', () => {
   it('shows Demo and the initial once the name is known, with nothing to open yet', async () => {
     // Act
-    setup({ name: 'Andrew Mensah' })
+    setup({ still: { name: 'Andrew Mensah' } })
 
     // Assert
     expect(await screen.findByText('Demo')).toBeDefined()
@@ -70,6 +72,17 @@ describe('Account menu', () => {
     // Named by who is signed in, since arrow keys only stop on items.
     const menu = await screen.findByRole('menu', { name: 'Account, Andrew Mensah' })
     await expectNoAxeViolations(menu)
+  })
+
+  it('says the role held in the entity on screen', async () => {
+    // Arrange
+    const { openAccountMenu } = setup({ entity: { id: ACME, name: 'Acme Corp', role: 'administrator' } })
+
+    // Act
+    await openAccountMenu()
+
+    // Assert
+    expect(await screen.findByText('Administrator in Acme Corp')).toBeDefined()
   })
 
   // Menu radio items, so the menu's own arrow keys reach them; buttons inside a menu can't be reached.

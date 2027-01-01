@@ -8,7 +8,7 @@ const line = (id: string, accountId: string, changes: Partial<Transaction> = {})
   accountId,
   at: '2026-12-14T08:05:00Z',
   description: 'Hollis Retail plc',
-  type: 'Payment in',
+  type: 'payment_in',
   reference: 'HR-PO-5521',
   amount: 62_400_00,
   currency: 'GBP',
@@ -34,7 +34,7 @@ describe('matchingLines (spec: filters by account, currency, type, date range an
   const ledger = [
     // 23:30 UTC in July is already the next day in the UK.
     line('late', 'vendors', { at: '2026-07-14T23:30:00Z' }),
-    line('fee', 'vendors', { type: 'Fee', description: 'Monthly account fee', reference: 'FEE-2026-06' }),
+    line('fee', 'vendors', { type: 'fee', description: 'Monthly account fee', reference: 'FEE-2026-06' }),
     line('euros', 'clients', { currency: 'EUR', at: '2026-07-13T09:00:00Z' }),
   ]
 
@@ -42,12 +42,12 @@ describe('matchingLines (spec: filters by account, currency, type, date range an
     ['nothing', {}, ['late', 'fee', 'euros']],
     ['an account', { accountId: 'clients' }, ['euros']],
     ['a currency', { currency: 'GBP' }, ['late', 'fee']],
-    ['a type', { type: 'Fee' }, ['fee']],
+    ['a type', { type: 'fee' }, ['fee']],
     ['words in the description, whatever their case', { q: ' ACCOUNT fee ' }, ['fee']],
     ['words in the reference', { q: 'fee-2026' }, ['fee']],
     ['the UK day it starts on', { from: '2026-07-15', to: '2026-07-15' }, ['late']],
     ['the day it ends on, that day included', { to: '2026-07-13' }, ['euros']],
-    ['several at once', { accountId: 'vendors', currency: 'GBP', type: 'Fee' }, ['fee']],
+    ['several at once', { accountId: 'vendors', currency: 'GBP', type: 'fee' }, ['fee']],
   ])('filtered by %s', (_by, filter, expected) => {
     // Act
     const matching = matchingLines(ledger, filter)
@@ -109,9 +109,9 @@ describe('withBalances, given accounts that don’t hold a line’s currency', (
 
 describe('inboundLine (spec: Simulate inbound payment)', () => {
   it.each([
-    ['GBP' as const, 'Faster Payments'],
-    ['EUR' as const, 'SEPA Credit Transfer'],
-    ['USD' as const, 'SWIFT'],
+    ['GBP' as const, 'faster_payments'],
+    ['EUR' as const, 'sepa_credit_transfer'],
+    ['USD' as const, 'swift'],
   ])('is a payment in from the payer, %s by %s', (currency, rail) => {
     // Arrange
     const asked = { accountId: 'vendors', currency, amount: 12_500_00, payer: 'Northwind Traders' }
@@ -122,7 +122,7 @@ describe('inboundLine (spec: Simulate inbound payment)', () => {
     // Assert
     expect(inbound).toMatchObject({
       accountId: 'vendors',
-      type: 'Payment in',
+      type: 'payment_in',
       description: 'Northwind Traders',
       amount: 12_500_00,
       currency,

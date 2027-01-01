@@ -8,10 +8,14 @@ import { Button } from '@/web/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { useToggle } from '@/web/lib/use-toggle'
+import { ACCOUNT_PURPOSE_LABEL } from '@/web/lib/banking-labels'
 import { useRequestIban } from '../api'
 import { ChoiceField, DefaultCurrencyField } from '../choice-field'
 
-const PURPOSE_ITEMS = AccountPurpose.options.map((purpose) => ({ value: purpose, label: purpose }))
+const PURPOSE_ITEMS = AccountPurpose.options.map((purpose) => ({
+  value: purpose,
+  label: ACCOUNT_PURPOSE_LABEL[purpose],
+}))
 
 const CURRENCY_HELP = `You can hold any of ${Currency.options.length} currencies in it.`
 

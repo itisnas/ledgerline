@@ -1,4 +1,4 @@
-import { ENTITY_STATUS, PROBLEM_CODE, type EntityStatus, type Role } from '@/contract'
+import { ENTITY_STATUS, PROBLEM_CODE, ROLE, ROLES, type EntityStatus, type Role } from '@/contract'
 import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
@@ -35,20 +35,26 @@ export type Access = { kind: 'allowed' } | { kind: 'disabled' | 'hidden'; code: 
 /** `changes` is false for what only reads, which an inactive entity still allows. */
 type Rule = { roles: Role[]; doing: string; changes: boolean }
 
-const EVERYONE: Role[] = ['Administrator', 'Approver', 'Reviewer', 'Viewer']
+/** Each role in words: on its badge, and in the reason an action is refused. */
+export const ROLE_LABEL: Record<Role, string> = {
+  administrator: 'Administrator',
+  approver: 'Approver',
+  reviewer: 'Reviewer',
+  viewer: 'Viewer',
+}
 
 /** The spec's permissions table, one row each; `doing` finishes its disabled reason. */
 const RULES: Record<Permission, Rule> = {
-  [VIEW_BANKING]: { roles: EVERYONE, doing: 'see balances', changes: false },
+  [VIEW_BANKING]: { roles: ROLES, doing: 'see balances', changes: false },
   // The spec's row also covers bulk uploads, payees, bills and invoices.
-  [MAKE_PAYMENTS]: { roles: ['Administrator', 'Approver', 'Reviewer'], doing: 'make payments', changes: true },
-  [APPROVE_PAYMENTS]: { roles: ['Administrator', 'Approver'], doing: 'approve payments', changes: true },
-  [BOOK_TRADES]: { roles: ['Administrator', 'Approver'], doing: 'book trades', changes: true },
-  [EXPORT]: { roles: EVERYONE, doing: 'export', changes: false },
-  [MANAGE_USERS]: { roles: ['Administrator'], doing: 'manage users', changes: true },
-  [REQUEST_SUB_ACCOUNTS]: { roles: ['Administrator'], doing: 'request sub-accounts', changes: true },
+  [MAKE_PAYMENTS]: { roles: [ROLE.administrator, ROLE.approver, ROLE.reviewer], doing: 'make payments', changes: true },
+  [APPROVE_PAYMENTS]: { roles: [ROLE.administrator, ROLE.approver], doing: 'approve payments', changes: true },
+  [BOOK_TRADES]: { roles: [ROLE.administrator, ROLE.approver], doing: 'book trades', changes: true },
+  [EXPORT]: { roles: ROLES, doing: 'export', changes: false },
+  [MANAGE_USERS]: { roles: [ROLE.administrator], doing: 'manage users', changes: true },
+  [REQUEST_SUB_ACCOUNTS]: { roles: [ROLE.administrator], doing: 'request sub-accounts', changes: true },
   // The same spec row as sub-accounts, named apart so each button says what it asks for.
-  [REQUEST_IBANS]: { roles: ['Administrator'], doing: 'request virtual IBANs', changes: true },
+  [REQUEST_IBANS]: { roles: [ROLE.administrator], doing: 'request virtual IBANs', changes: true },
 }
 
 /** An inactive entity keeps its history, read-only, with every action hidden (spec: inactive entities). */
@@ -76,6 +82,6 @@ export function access(membership: Membership, permission: Permission): Access {
   return {
     kind: 'disabled',
     code: PROBLEM_CODE.role_not_allowed,
-    reason: `Your role (${membership.role}) can’t ${doing}.`,
+    reason: `Your role (${ROLE_LABEL[membership.role]}) can’t ${doing}.`,
   }
 }

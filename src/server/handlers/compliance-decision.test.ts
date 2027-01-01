@@ -158,7 +158,7 @@ describe('going live', () => {
     // Assert
     expect(entities.find((entity) => entity.id === KAPPA)).toMatchObject({
       status: 'active',
-      role: 'Administrator',
+      role: 'administrator',
     })
     expect(accounts.map(({ name, iban, balances }) => [name, iban, balances])).toEqual([
       ['Operating', expect.stringMatching(/^GB\d\d LDGR 4012 3456 79\d\d \d\d$/), [{ currency: 'GBP', amount: 0 }]],

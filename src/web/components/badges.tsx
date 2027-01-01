@@ -3,6 +3,7 @@ import { cn } from '@/web/lib/utils'
 import type { RiskRating, Role } from '@/contract'
 import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
 import { RISK_TONE, STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
+import { ROLE_LABEL } from '@/domain/banking/access'
 
 const TONE_CLASS: Record<Tone, string> = {
   success: 'bg-success-bg text-success',
@@ -63,10 +64,10 @@ export function CountBadge({ count, className }: { count: number; className?: st
 }
 
 const ROLE_ICON: Record<Role, LucideIcon> = {
-  Administrator: Shield,
-  Approver: CheckCheck,
-  Reviewer: FilePen,
-  Viewer: Eye,
+  administrator: Shield,
+  approver: CheckCheck,
+  reviewer: FilePen,
+  viewer: Eye,
 }
 
 interface RoleBadgeProps {
@@ -87,7 +88,7 @@ export function RoleBadge({ role, label, className }: RoleBadgeProps) {
       )}
     >
       <Icon aria-hidden="true" className="size-3" strokeWidth={1.75} />
-      {label ?? role}
+      {label ?? ROLE_LABEL[role]}
     </span>
   )
 }
