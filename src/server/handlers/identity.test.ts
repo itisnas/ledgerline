@@ -182,7 +182,10 @@ describe('Verify your identity, as seeded', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const applications = await apiClient.get(endpoints.applications)
+    const listed = await apiClient.get(endpoints.applications)
+    const applications = await Promise.all(
+      listed.map(({ id }) => apiClient.get(endpoints.application, undefined, { id })),
+    )
 
     // Assert
     for (const application of applications) {

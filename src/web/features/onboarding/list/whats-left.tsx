@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Clock } from 'lucide-react'
-import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
+import { APPLICATION_SECTIONS, type ApplicationSummary, type SectionName } from '@/contract'
 import { firstName } from '@/domain/names'
 import { personName } from '@/domain/onboarding/people'
 import { StatusBadge } from '@/web/components/badges'
@@ -10,7 +10,7 @@ import type { CardProps } from './card-columns'
 import { Column, Row } from './card-columns'
 
 interface SectionLinkProps {
-  application: Application
+  application: ApplicationSummary
   section: SectionName
   label: string
   ariaLabel?: string
@@ -45,7 +45,7 @@ function Requests({ application }: CardProps) {
 }
 
 /** People names whoever still needs adding; every other section has a fixed hint. */
-function sectionHint(application: Application, section: SectionName) {
+function sectionHint(application: ApplicationSummary, section: SectionName) {
   const notSent = application.people.find((person) => person.idCheck === 'Not sent')
   if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
 

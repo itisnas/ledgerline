@@ -5,13 +5,13 @@ import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
-import { failAndrewsIdCheck } from '@/test/fail-id-check'
+import { failAndrewsIdCheck, passportCheck } from '@/test/fail-id-check'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
 import { ApplicationsPage } from './applications-page'
-import { LAMBDA, MU, THETA } from '@/server/seeds/entity-ids'
+import { LAMBDA, MU, NORTHLIGHT, THETA } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
 
@@ -182,6 +182,22 @@ describe('Applications', () => {
 
     // Assert
     await waitFor(() => expect(mu.queryByRole('button', { name: /^Resend/ })).toBeNull(), { timeout: 8_000 })
+  })
+
+  it('shows your own identity check finishing, without a refresh', async () => {
+    // Arrange: Sam's application has nobody else on it, so only the identity check keeps the page asking.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-15T10:00:00Z') })
+    await signInAs(DEMO_EMAIL.sam)
+    await passportCheck(NORTHLIGHT)
+    const { card } = await setup()
+    const northlight = card('Northlight Studio')
+    expect(northlight.getByText('Verify your identity')).toBeDefined()
+
+    // Act
+    vi.setSystemTime(new Date('2026-12-15T10:00:15Z'))
+
+    // Assert
+    await waitFor(() => expect(northlight.queryByText('Verify your identity')).toBeNull(), { timeout: 8_000 })
   })
 
   it('if “Resend” fails, it says so', async () => {

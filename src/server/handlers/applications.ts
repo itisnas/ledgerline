@@ -17,7 +17,7 @@ import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
-import { applicationsOf, published, saveSection, startDraft } from '../store/applications'
+import { applicationsOf, published, saveSection, startDraft, summaryOf } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { withApplication, withEditable, withUser } from '../guards'
 
@@ -49,7 +49,7 @@ export const applicationHandlers = [
   route(endpoints.applications, async () => {
     await latency('critical')
 
-    return withUser((user) => applicationsOf(user.id).map(published))
+    return withUser((user) => applicationsOf(user.id).map(summaryOf))
   }),
 
   // The application overview's critical data.

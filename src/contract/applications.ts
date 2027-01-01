@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { BusinessProfileAnswers, CompanyDetailsAnswers, EntityTypeAnswers } from './onboarding.ts'
 import { DeclarationsAnswers } from './declarations.ts'
 import { DocumentsAnswers } from './documents.ts'
-import { Identity } from './identity.ts'
+import { Identity, IdentityCheck } from './identity.ts'
 import { ApplicationPerson } from './people.ts'
 import { APPLICATION_SECTIONS, IsoDateTime, SectionName } from './shared.ts'
 
@@ -80,6 +80,44 @@ export const Application = z
   })
   .describe('An onboarding application: what the client has filled in, and where compliance is with it.')
 export type Application = z.infer<typeof Application>
+
+/** Someone on an application, as a list names them: where their ID check is, and none of their personal details. */
+const PersonSummary = ApplicationPerson.pick({
+  id: true,
+  firstName: true,
+  lastName: true,
+  roles: true,
+  ownership: true,
+  isYou: true,
+  idCheck: true,
+  idCheckChangedAt: true,
+})
+export type PersonSummary = z.infer<typeof PersonSummary>
+
+export const ApplicationSummary = Application.pick({
+  id: true,
+  reference: true,
+  entityName: true,
+  kind: true,
+  status: true,
+  startedAt: true,
+  sectionsFinishedAt: true,
+  submittedAt: true,
+  reviewStartedAt: true,
+  infoRequestedAt: true,
+  decidedAt: true,
+  reviewer: true,
+  rejectionReason: true,
+  sections: true,
+  requests: true,
+  contact: true,
+})
+  .extend({
+    people: z.array(PersonSummary),
+    identityCheck: IdentityCheck.describe('The signed-in user’s own check, as `Identity.check`.'),
+  })
+  .describe('An application as a list shows it: how far it is and who it waits on, without its answers.')
+export type ApplicationSummary = z.infer<typeof ApplicationSummary>
 
 /** The longest name a client can type for an entity: Companies House's limit, so any registered name fits. */
 export const ENTITY_NAME_MAX = 160

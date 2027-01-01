@@ -13,6 +13,10 @@ import { reset } from '../store/db'
 startMockServer()
 
 const getApplications = () => apiClient.get(endpoints.applications)
+const getApplication = (id: string) => apiClient.get(endpoints.application, undefined, { id })
+
+/** Every application in the list, whole. */
+const everyApplication = async () => Promise.all((await getApplications()).map(({ id }) => getApplication(id)))
 
 describe('GET /applications', () => {
   describe('seeded a week after the canvas’s day', () => {
@@ -56,7 +60,7 @@ describe('GET /applications', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const applications = await getApplications()
+    const applications = await everyApplication()
 
     // Assert
     for (const application of applications) expect(application.kind).toBe(completeKind(application.entityType))
@@ -67,7 +71,7 @@ describe('GET /applications', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const applications = await getApplications()
+    const applications = await everyApplication()
 
     // Assert
     for (const application of applications) {
@@ -84,7 +88,7 @@ describe('GET /applications', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const applications = await getApplications()
+    const applications = await everyApplication()
 
     // Assert
     for (const application of applications) {
@@ -94,6 +98,19 @@ describe('GET /applications', () => {
         businessProfileStatus(application.businessProfile),
       ])
     }
+  })
+
+  it('leaves out what a list has no use for: people’s personal details, and the answers', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act: as it was sent, before the app's client drops what the contract doesn't name.
+    const body = await (await sendRaw('GET', endpoints.applications.path)).text()
+
+    // Assert
+    expect(body).toContain('Kowalski')
+    expect(body).not.toMatch(/amara[^"]*@|dateOfBirth|nationality|mobileNumber|homeAddress/)
+    expect(body).not.toMatch(/"(entityType|companyDetails|businessProfile|documents|declarations|identity)"/)
   })
 
   it('Sam sees only his own new application', async () => {
@@ -108,8 +125,6 @@ describe('GET /applications', () => {
     expect(applications[0].sections.every((s) => s.status === 'Not started')).toBe(true)
   })
 })
-
-const getApplication = (id: string) => apiClient.get(endpoints.application, undefined, { id })
 
 describe('GET /applications/:id', () => {
   it('answers with one of the user’s applications, and when it was last saved', async () => {

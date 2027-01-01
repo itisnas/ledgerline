@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import type { Application } from '@/contract'
+import type { ApplicationSummary } from '@/contract'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '../section-list'
 import type { CardProps } from './card-columns'
 
-function firstUnfinishedStep(application: Application) {
+function firstUnfinishedStep(application: ApplicationSummary) {
   const section = application.sections.find((s) => s.status !== 'Complete') ?? application.sections[0]
 
   return SECTIONS[section.name].step

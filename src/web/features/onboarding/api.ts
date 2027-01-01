@@ -17,6 +17,7 @@ import { apiClient } from '@/web/api/client'
 import { toastOnFailure } from '@/web/api/query-client'
 import { mutationKeys, queryKeys } from '@/web/api/query-keys'
 import { toast } from '@/web/lib/toast'
+import { required } from './required'
 
 export function applicationsQuery() {
   return queryOptions({
@@ -160,16 +161,22 @@ export function useRemovePerson(appId: string, person: ApplicationPerson) {
 }
 
 /** Send a person their ID check link, or send it again; a toast says where it went, or that it didn't. */
-export function useSendIdCheck(appId: string, person: ApplicationPerson) {
+export function useSendIdCheck(appId: string, personId: string) {
   const { mutate, isPending } = useMutation({
     mutationKey: mutationKeys.peopleChanges(appId),
-    mutationFn: () => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: appId, personId: person.id } }),
+    mutationFn: () => apiClient.send(endpoints.sendIdCheck, undefined, { params: { id: appId, personId } }),
     onSuccess: useStoreSavedApplication(),
   })
 
   const sendLink = () =>
     mutate(undefined, {
-      onSuccess: () => toast.success(`ID check link sent to ${person.email}`),
+      onSuccess: ({ people }) => {
+        const person = required(
+          people.find(({ id }) => id === personId),
+          'person whose link was sent',
+        )
+        toast.success(`ID check link sent to ${person.email}`)
+      },
       onError: () => toast.error('We couldn’t send the link. Try again.'),
     })
 
