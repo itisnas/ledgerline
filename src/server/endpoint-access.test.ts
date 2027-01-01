@@ -211,8 +211,8 @@ describe('a client', () => {
       // Assert
       expect(response.status).toBe(404)
       // Named, so a 404 for something else (no such person, no preview) can't pass for this one.
-      const missing = endpoints[name].path.startsWith('/entities') ? 'No such entity' : 'No such application'
-      expect(await response.json()).toMatchObject({ title: missing })
+      const missing = endpoints[name].path.startsWith('/entities') ? 'entity_not_found' : 'application_not_found'
+      expect(await response.json()).toMatchObject({ code: missing })
     },
   )
 
@@ -225,7 +225,7 @@ describe('a client', () => {
 
     // Assert
     expect(response.status).toBe(409)
-    expect(await response.json()).toMatchObject({ title: 'This application can’t be changed now' })
+    expect(await response.json()).toMatchObject({ code: 'application_not_editable' })
   })
 
   describe('in the compliance console', () => {

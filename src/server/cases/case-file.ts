@@ -1,10 +1,11 @@
-import type { CaseFile, Me, QueueItem } from '@/contract'
+import { PROBLEM_CODE, type CaseFile, type Me, type QueueItem } from '@/contract'
 import { isSubmitted, queueItem } from '@/domain/compliance/queue'
 import type { Refusal } from '@/domain/compliance/review'
 import { changesSinceReview } from '@/domain/compliance/review-record'
 import { riskAssessment } from '@/domain/compliance/risk'
 import { screened } from '@/domain/compliance/screening'
 import { withStaff } from '../guards'
+import type { WordedCode } from '../problems'
 import { problem } from '../responses'
 import { registeredCompany } from '../seeds/companies-house'
 import { allApplications, published, storeApplication } from '../store/applications'
@@ -19,7 +20,7 @@ export function withCase(
 ) {
   return withStaff((reviewer) => {
     const application = allApplications().find((candidate) => candidate.id === id)
-    if (!application || !isSubmitted(application)) return problem(404, 'No such application')
+    if (!application || !isSubmitted(application)) return problem(PROBLEM_CODE.application_not_found)
 
     return then(reviewer, application)
   })
@@ -65,7 +66,7 @@ export function caseFile(application: StoredApplication): CaseFile {
   }
 }
 
-export const CHECKS_REFUSED: Record<Refusal, { status: number; title: string }> = {
-  'not yours': { status: 403, title: 'Claim this case to verify and flag it' },
-  decided: { status: 409, title: 'This case is decided' },
+export const CHECKS_REFUSED: Record<Refusal, WordedCode> = {
+  'not yours': PROBLEM_CODE.case_not_yours,
+  decided: PROBLEM_CODE.case_decided,
 }

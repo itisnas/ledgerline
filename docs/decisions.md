@@ -1417,6 +1417,25 @@ answers.
 - **Known limits.** A tab left open can still submit without showing the latest answers. If a save's reply is lost and the
   client then changes the same section again, they see the message though nobody else changed it.
 
+## Errors have a code
+
+An error was told apart only by its title, so rewording one changed the API, and every 409 looked the same to the app.
+
+- **Every error has a `code`** from one list, `ProblemCode` (`src/contract/problems.ts`), which the OpenAPI document shows.
+  A code keeps its meaning once published; the title is for people, and can change. Nothing should match on a title.
+- **Code names a code through one object,** `PROBLEM_CODE.email_taken`, made from that list (user decision). Tests write the
+  plain string, so renaming a published code fails them.
+- **`src/server/problems.ts` gives each code its status and title,** so a code can't be answered with two statuses.
+  A refused transfer or role takes its code and its title from the domain rule that refused it, because the title names
+  the role or the account, and the app shows the same words. Elsewhere the server turns a rule's answer into a code.
+- **Four titles changed,** none of them on screen: an applicant's own ID check now reads as anyone's does, "waiting on the
+  client" lost its "already", and an unknown field's name is in `detail`.
+- **The unused `type` is gone.** RFC 9457 identifies a problem by that URL; a short code is easier to read and check
+  (user decision).
+- **The app still reads the status** where it is enough: 401, 404, 412, and a refusal (4xx) from an outage (5xx).
+- **Values are next** (user decision): onboarding's answers and countries, then statuses and section names, then the rest.
+  Each waits for a go-ahead.
+
 ## Long lists come a page at a time
 
 Payments, transactions and the audit log.

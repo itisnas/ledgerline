@@ -53,7 +53,7 @@ describe('an account’s statements (spec: Download statement)', () => {
     const asked = statementOf(CONTRACTORS, '2026-10')
 
     // Assert
-    await expect(asked).rejects.toMatchObject({ status: 404, message: 'No such statement' })
+    await expect(asked).rejects.toMatchObject({ status: 404, problem: { code: 'statement_not_found' } })
   })
 
   it.each([
@@ -64,6 +64,6 @@ describe('an account’s statements (spec: Download statement)', () => {
     const asked = ask()
 
     // Assert
-    await expect(asked).rejects.toMatchObject({ status: 404, message: 'No such account' })
+    await expect(asked).rejects.toMatchObject({ status: 404, problem: { code: 'account_not_found' } })
   })
 })

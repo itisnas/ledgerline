@@ -1,4 +1,4 @@
-import { endpoints, type Application, type BusinessKind, type PersonDetails } from '@/contract'
+import { PROBLEM_CODE, endpoints, type Application, type BusinessKind, type PersonDetails } from '@/contract'
 import {
   canRemove,
   newPerson,
@@ -12,6 +12,7 @@ import { withPeople } from '@/domain/onboarding/application-saves'
 import type { StoredApplication } from '../store/db'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'
+import type { WordedCode } from '../problems'
 import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import { demoSettings } from '../store/demo'
@@ -23,7 +24,7 @@ function invalid(details: PersonDetails, business: BusinessKind | undefined) {
   const problems = personProblems(details, business)
   if (problems.length === 0) return undefined
 
-  return invalidFields('Some details need fixing', problems)
+  return invalidFields(PROBLEM_CODE.person_invalid, problems)
 }
 
 function savePeople(id: string, change: (people: TrackedPerson[]) => TrackedPerson[]) {
@@ -34,9 +35,7 @@ const replacing = (updated: TrackedPerson) => (people: TrackedPerson[]) =>
   people.map((person) => (person.id === updated.id ? updated : person))
 
 function personOn(application: StoredApplication, personId: string): TrackedPerson | Response {
-  return (
-    application.people.find((person) => person.id === personId) ?? problem(404, 'No such person on this application')
-  )
+  return application.people.find((person) => person.id === personId) ?? problem(PROBLEM_CODE.person_not_found)
 }
 
 const addPerson = (id: string, details: PersonDetails) =>
@@ -49,25 +48,25 @@ function updatePerson(id: string, person: TrackedPerson, details: PersonDetails,
 }
 
 function removePerson(id: string, person: TrackedPerson, seen: number) {
-  if (!canRemove(person)) return problem(409, 'You can’t take yourself off the application')
+  if (!canRemove(person)) return problem(PROBLEM_CODE.cannot_remove_yourself)
 
   return (
     stalePerson(person, seen) ?? savePeople(id, (people) => people.filter((candidate) => candidate.id !== person.id))
   )
 }
 
-/** Why a link wasn't sent, in the API's words. */
-const REFUSED: Record<SendRefusal, string> = {
-  yourself: 'You verify your own identity in Section 5',
-  'under way': 'This ID check is already in progress',
-  verified: 'This ID check is already verified',
+/** Why a link wasn't sent, as the API's code. */
+const REFUSED: Record<SendRefusal, WordedCode> = {
+  yourself: PROBLEM_CODE.cannot_send_yourself_id_check,
+  'under way': PROBLEM_CODE.id_check_under_way,
+  verified: PROBLEM_CODE.id_check_verified,
 }
 
 function sendLink(id: string, person: TrackedPerson) {
   const demo = demoSettings()
   const sent = sendIdCheck(person, { now: Date.now(), speed: demo.timeSpeed, outcome: demo.idChecks })
 
-  return typeof sent === 'string' ? problem(409, REFUSED[sent]) : savePeople(id, replacing(sent))
+  return typeof sent === 'string' ? problem(REFUSED[sent]) : savePeople(id, replacing(sent))
 }
 
 type PersonAction = (person: TrackedPerson, application: StoredApplication) => Response | Application

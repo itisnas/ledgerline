@@ -1,4 +1,4 @@
-import { endpoints, type IdentityAnswers } from '@/contract'
+import { PROBLEM_CODE, endpoints, type IdentityAnswers } from '@/contract'
 import { withIdentity } from '@/domain/onboarding/application-saves'
 import {
   identityProblems,
@@ -11,16 +11,17 @@ import {
 import { withEditable } from '../guards'
 import { route, routeWithBody } from '../http'
 import { latency } from '../latency'
+import type { WordedCode } from '../problems'
 import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { demoSettings } from '../store/demo'
 import { staleSection } from '../versions'
 
-/** Why the check can't be changed or submitted, in the API's words. */
-const REFUSED: Record<IdentityRefusal, string> = {
-  'under way': 'Your identity check is already under way',
-  verified: 'Your identity is already verified',
+/** Why the check can't be changed or submitted, as the API's code. */
+const REFUSED: Record<IdentityRefusal, WordedCode> = {
+  'under way': PROBLEM_CODE.id_check_under_way,
+  verified: PROBLEM_CODE.id_check_verified,
 }
 
 function saveIdentity(application: StoredApplication, answers: IdentityAnswers, seen: number) {
@@ -31,20 +32,20 @@ function saveIdentity(application: StoredApplication, answers: IdentityAnswers, 
   if (stale) return stale
 
   const refusal = identityRefusal(application.identity)
-  if (refusal) return problem(409, REFUSED[refusal])
+  if (refusal) return problem(REFUSED[refusal])
 
   const badFiles = uploadProblems(answers)
-  if (badFiles.length > 0) return invalidFields('A file can’t be uploaded', badFiles)
+  if (badFiles.length > 0) return invalidFields(PROBLEM_CODE.file_not_accepted, badFiles)
 
   return saveSection(application.id, () => sent.saved)
 }
 
 function submit(application: StoredApplication) {
   const refusal = identityRefusal(application.identity)
-  if (refusal) return problem(409, REFUSED[refusal])
+  if (refusal) return problem(REFUSED[refusal])
 
   const missing = identityProblems(application.identity)
-  if (missing.length > 0) return invalidFields('Your identity check isn’t finished', missing)
+  if (missing.length > 0) return invalidFields(PROBLEM_CODE.id_check_incomplete, missing)
 
   const demo = demoSettings()
   const options = { now: Date.now(), speed: demo.timeSpeed, outcome: demo.idChecks }

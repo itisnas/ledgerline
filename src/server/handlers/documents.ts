@@ -1,4 +1,4 @@
-import { endpoints, type DocumentsAnswers } from '@/contract'
+import { PROBLEM_CODE, endpoints, type DocumentsAnswers } from '@/contract'
 import { withDocuments } from '@/domain/onboarding/application-saves'
 import { documentUploadProblems } from '@/domain/onboarding/documents'
 import { withEditable } from '../guards'
@@ -10,7 +10,7 @@ import { saveAnswers } from '../versions'
 
 function saveDocuments(application: StoredApplication, answers: DocumentsAnswers, seen: number) {
   const badFiles = documentUploadProblems(answers)
-  if (badFiles.length > 0) return invalidFields('A file can’t be uploaded', badFiles)
+  if (badFiles.length > 0) return invalidFields(PROBLEM_CODE.file_not_accepted, badFiles)
 
   return saveAnswers(application, { section: 'Documents', seen, saved: withDocuments(application, answers) })
 }

@@ -1,5 +1,5 @@
 import {
-  COMPANY_SEARCH_MIN,
+  PROBLEM_CODE,
   endpoints,
   type BusinessProfileAnswers,
   type CompanyDetailsAnswers,
@@ -15,6 +15,7 @@ import {
 } from '@/domain/onboarding/application-saves'
 import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
+import { PROBLEMS } from '../problems'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
 import { applicationsOf, published, saveSection, startDraft, summaryOf } from '../store/applications'
@@ -24,7 +25,7 @@ import { saveAnswers } from '../versions'
 
 function rename(application: StoredApplication, entityName: string) {
   if (!isDraft(application))
-    return problem(409, 'Already sent to compliance', { detail: 'Only a Draft can be renamed.' })
+    return problem(PROBLEM_CODE.application_already_sent, { detail: 'Only a Draft can be renamed.' })
 
   return saveSection(application.id, (stored) => withName(stored, entityName))
 }
@@ -32,12 +33,12 @@ function rename(application: StoredApplication, entityName: string) {
 const saveEntityType = (application: StoredApplication, answers: EntityTypeAnswers, seen: number) =>
   saveAnswers(application, { section: 'Entity type', seen, saved: withEntityType(application, answers) })
 
-const NOT_REGISTERED = 'That company isn’t on the Companies House register'
-
 function saveCompanyDetails(application: StoredApplication, answers: CompanyDetailsAnswers, seen: number) {
   const saved = withCompanyDetails(application, answers, registeredCompany(answers.companyNumber))
   if (saved === 'not on the register')
-    return problem(422, NOT_REGISTERED, { errors: { companyNumber: NOT_REGISTERED } })
+    return problem(PROBLEM_CODE.company_not_registered, {
+      errors: { companyNumber: PROBLEMS.company_not_registered.title },
+    })
 
   return saveAnswers(application, { section: 'Company details', seen, saved })
 }
@@ -90,7 +91,7 @@ export const applicationHandlers = [
     return withUser(() => {
       const found = searchRegister(COMPANIES_HOUSE, q)
 
-      return found === 'too short' ? problem(400, `Type at least ${COMPANY_SEARCH_MIN} letters to search`) : found
+      return found === 'too short' ? problem(PROBLEM_CODE.search_too_short) : found
     })
   }),
 
@@ -98,9 +99,7 @@ export const applicationHandlers = [
     await latency()
 
     return withUser((user) =>
-      user.kind === 'client'
-        ? published(startDraft(user.id, NEW_ENTITY))
-        : problem(403, 'Only clients can start an application'),
+      user.kind === 'client' ? published(startDraft(user.id, NEW_ENTITY)) : problem(PROBLEM_CODE.clients_only),
     )
   }),
 ]

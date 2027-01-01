@@ -4,7 +4,7 @@ import { useId } from 'react'
 import { z } from 'zod'
 import { signUp } from '@/web/api/auth'
 import { ApiError } from '@/web/api/client'
-import { DEMO_EMAIL, PASSWORD_MIN_LENGTH, SignUpRequest } from '@/contract'
+import { PROBLEM_CODE, DEMO_EMAIL, PASSWORD_MIN_LENGTH, SignUpRequest } from '@/contract'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
@@ -22,7 +22,8 @@ const SAM = { name: 'Sam Patel', email: DEMO_EMAIL.sam, mobile: '7700 900318', p
 
 /** Taken emails say so; anything else (an outage) asks to try again. */
 function errorMessage(error: Error) {
-  if (error instanceof ApiError && error.status === 409) return `${error.message} Sign in instead.`
+  if (error instanceof ApiError && error.problem?.code === PROBLEM_CODE.email_taken)
+    return `${error.message} Sign in instead.`
 
   return 'We couldn’t create your account. Try again.'
 }

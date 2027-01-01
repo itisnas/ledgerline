@@ -50,7 +50,11 @@ describe('access', () => {
     const answer = access(entityAs('Approver'), REQUEST_IBANS)
 
     // Assert
-    expect(answer).toEqual({ kind: 'disabled', reason: 'Your role (Approver) can’t request virtual IBANs.' })
+    expect(answer).toEqual({
+      kind: 'disabled',
+      code: 'role_not_allowed',
+      reason: 'Your role (Approver) can’t request virtual IBANs.',
+    })
   })
 
   it('says why, in the one line a disabled action shows', () => {
@@ -58,7 +62,11 @@ describe('access', () => {
     const answer = access(entityAs('Viewer'), MAKE_PAYMENTS)
 
     // Assert
-    expect(answer).toEqual({ kind: 'disabled', reason: 'Your role (Viewer) can’t make payments.' })
+    expect(answer).toEqual({
+      kind: 'disabled',
+      code: 'role_not_allowed',
+      reason: 'Your role (Viewer) can’t make payments.',
+    })
   })
 
   it('hides everything on an inactive entity, whatever the role', () => {
@@ -66,7 +74,7 @@ describe('access', () => {
     const answer = access(entityAs('Administrator', 'Inactive'), MAKE_PAYMENTS)
 
     // Assert
-    expect(answer).toEqual({ kind: 'hidden', reason: 'This entity is no longer active.' })
+    expect(answer).toEqual({ kind: 'hidden', code: 'entity_inactive', reason: 'This entity is no longer active.' })
   })
 
   it.each<EntityStatus>(['Draft', 'Submitted', 'In review', 'More information needed'])(
@@ -78,7 +86,7 @@ describe('access', () => {
       )
 
       // Assert
-      const untilLive = { kind: 'disabled', reason: 'Available once Test Ltd is live' }
+      const untilLive = { kind: 'disabled', code: 'entity_not_live', reason: 'Available once Test Ltd is live' }
       expect(answers).toEqual([untilLive, untilLive, untilLive])
     },
   )
@@ -88,7 +96,7 @@ describe('access', () => {
     const answer = access(entityAs('Administrator', 'Rejected'), REQUEST_IBANS)
 
     // Assert
-    expect(answer).toEqual({ kind: 'hidden', reason: 'This entity isn’t live yet.' })
+    expect(answer).toEqual({ kind: 'hidden', code: 'entity_not_live', reason: 'This entity isn’t live yet.' })
   })
 
   it('keeps an inactive entity’s history readable and exportable', () => {

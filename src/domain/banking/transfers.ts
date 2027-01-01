@@ -1,4 +1,12 @@
-import type { Account, Balance, Currency, Entity, InternalTransfer, Transaction } from '@/contract'
+import {
+  PROBLEM_CODE,
+  type Account,
+  type Balance,
+  type Currency,
+  type Entity,
+  type InternalTransfer,
+  type Transaction,
+} from '@/contract'
 import type { FieldProblem } from '@/domain/field-problem'
 import { access, MAKE_PAYMENTS } from './access'
 import { decimalsOf } from './balances'
@@ -18,25 +26,50 @@ export const transferRelatives = (entity: Relative, others: Entity[]) =>
     (other) => other.id !== entity.id && inSameFamily(entity, other) && access(other, MAKE_PAYMENTS).kind !== 'hidden',
   )
 
-type TransferField = 'toAccountId' | 'currency' | 'amount'
+/** Why a transfer is refused, as the API's code. */
+export type TransferRefusal =
+  | typeof PROBLEM_CODE.transfer_to_same_account
+  | typeof PROBLEM_CODE.transfer_outside_family
+  | typeof PROBLEM_CODE.currency_not_held
+  | typeof PROBLEM_CODE.insufficient_funds
+
+type TransferProblem = FieldProblem<'toAccountId' | 'currency' | 'amount'> & { code: TransferRefusal }
 
 /** What stops a transfer, if anything. Pending payments don't hold money back: Available is the most it can move. */
 export function transferProblem(
   { currency, amount }: InternalTransfer,
   from: Side,
   to: Side,
-): FieldProblem<TransferField> | undefined {
+): TransferProblem | undefined {
   if (from.account.id === to.account.id) {
-    return { field: 'toAccountId', message: 'Choose a different account to transfer to' }
+    return {
+      code: PROBLEM_CODE.transfer_to_same_account,
+      field: 'toAccountId',
+      message: 'Choose a different account to transfer to',
+    }
   }
   if (!inSameFamily(from.entity, to.entity)) {
-    return { field: 'toAccountId', message: 'Choose an account in this entity, its parent or its sub-accounts' }
+    return {
+      code: PROBLEM_CODE.transfer_outside_family,
+      field: 'toAccountId',
+      message: 'Choose an account in this entity, its parent or its sub-accounts',
+    }
   }
 
   const held = from.account.balances.find((balance) => balance.currency === currency)
-  if (!held) return { field: 'currency', message: `${from.account.name} doesn’t hold ${currency}` }
+  if (!held) {
+    return {
+      code: PROBLEM_CODE.currency_not_held,
+      field: 'currency',
+      message: `${from.account.name} doesn’t hold ${currency}`,
+    }
+  }
   if (amount > held.amount) {
-    return { field: 'amount', message: `That’s more than ${from.account.name} has available` }
+    return {
+      code: PROBLEM_CODE.insufficient_funds,
+      field: 'amount',
+      message: `That’s more than ${from.account.name} has available`,
+    }
   }
 
   return undefined

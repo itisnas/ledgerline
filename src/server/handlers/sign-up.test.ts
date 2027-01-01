@@ -52,7 +52,7 @@ describe('sign up', () => {
 
     // Assert
     expect(error?.status).toBe(409)
-    expect(error?.message).toBe('An account with this email already exists.')
+    expect(error?.problem?.code).toBe('email_taken')
   })
 
   it('refuses a short password and terms not accepted, naming each field', async () => {
@@ -139,7 +139,7 @@ describe('verify email', () => {
 
     // Assert
     expect(error?.status).toBe(422)
-    expect(error?.message).toBe('Enter the 6-digit code.')
+    expect(error?.problem?.code).toBe('code_malformed')
   })
 
   it('needs a sign-up first', async () => {

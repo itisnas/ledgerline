@@ -1,12 +1,12 @@
 // Saves that carry the version they have seen: a 412 rather than overwrite newer answers.
-import type { SectionName } from '@/contract'
+import { PROBLEM_CODE, type SectionName } from '@/contract'
 import type { TrackedPerson } from '@/domain/onboarding/id-checks'
 import { overwritesPerson, overwritesSection } from '@/domain/onboarding/versions'
 import { problem } from './responses'
 import { saveSection } from './store/applications'
 import type { StoredApplication } from './store/db'
 
-const stale = () => problem(412, 'Changed since you last loaded it', { detail: 'Load the latest, then try again.' })
+const stale = () => problem(PROBLEM_CODE.version_out_of_date, { detail: 'Load the latest, then try again.' })
 
 /** One section's answers as sent: the version the client has seen, and the application they make. */
 type SentAnswers = { section: SectionName; seen: number; saved: StoredApplication }

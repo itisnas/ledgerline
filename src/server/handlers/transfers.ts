@@ -1,24 +1,24 @@
-import { endpoints, type InternalTransfer, type Me } from '@/contract'
+import { PROBLEM_CODE, endpoints, type InternalTransfer, type Me } from '@/contract'
 import { MAKE_PAYMENTS } from '@/domain/banking/access'
 import { withBalances } from '@/domain/banking/ledger'
 import { afterTransfer, receivedLine, sentLine, transferProblem } from '@/domain/banking/transfers'
 import { refused, withUser } from '../guards'
 import { routeWithBody } from '../http'
 import { latency } from '../latency'
-import { problem } from '../responses'
+import { problem, ruleProblem } from '../responses'
 import { accountHeldBy, storeMovement } from '../store/entities'
 import { shortId } from '../store/short-ids'
 
 function transfer(asked: InternalTransfer, user: Me) {
   const from = accountHeldBy(user.id, asked.fromAccountId)
   const to = accountHeldBy(user.id, asked.toAccountId)
-  if (!from || !to) return problem(404, 'No such account')
+  if (!from || !to) return problem(PROBLEM_CODE.account_not_found)
 
   const refusal = refused(from.entity, MAKE_PAYMENTS) ?? refused(to.entity, MAKE_PAYMENTS)
   if (refusal) return refusal
 
   const wrong = transferProblem(asked, from, to)
-  if (wrong) return problem(422, wrong.message, { errors: { [wrong.field]: wrong.message } })
+  if (wrong) return ruleProblem(wrong.code, wrong.message, { [wrong.field]: wrong.message })
 
   const at = new Date().toISOString()
   const sent = sentLine(asked, from, to, { id: shortId('txn'), at })

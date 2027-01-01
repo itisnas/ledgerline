@@ -45,15 +45,19 @@ describe('sign in', () => {
 
     // Assert
     expect(error?.status).toBe(401)
-    expect(error?.message).toBe('That email and password don’t match.')
+    expect(error?.problem?.code).toBe('wrong_credentials')
   })
 
-  it('an unknown email gets the same message', async () => {
+  it('an unknown email gets the same answer as a wrong password', async () => {
+    // Arrange
+    const wrongPassword = await failure(signIn('andrew@acmecorp.co.uk', 'nope'))
+
     // Act
-    const error = await failure(signIn('who@example.com', 'demo1234'))
+    const unknownEmail = await failure(signIn('who@example.com', 'demo1234'))
 
     // Assert
-    expect(error?.message).toBe('That email and password don’t match.')
+    expect(unknownEmail?.problem?.code).toBe('wrong_credentials')
+    expect(unknownEmail?.problem).toEqual(wrongPassword?.problem)
   })
 })
 
@@ -102,7 +106,7 @@ describe('two-step verification', () => {
 
     // Assert
     expect(error?.status).toBe(422)
-    expect(error?.message).toBe('Enter the 6-digit code.')
+    expect(error?.problem?.code).toBe('code_malformed')
   })
 
   it('without a sign-in first, there is no code to check', async () => {

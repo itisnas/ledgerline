@@ -1,6 +1,7 @@
 import { http, type HttpResponseResolver } from 'msw'
 import type { z } from 'zod'
 import {
+  PROBLEM_CODE,
   API_PREFIX,
   needsIdempotencyKey,
   versionIn,
@@ -46,7 +47,7 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
   return async (info) => {
     const { request } = info
     const key = request.headers.get('Idempotency-Key')
-    if (!key) return problem(400, 'Missing Idempotency-Key header')
+    if (!key) return problem(PROBLEM_CODE.idempotency_key_missing)
 
     // An answer belongs to a user, so with nobody signed in there is none to find or keep.
     const user = currentUser()
@@ -56,8 +57,7 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
     const bodyHash = await hashOfBody(request)
 
     const seen = rememberedAnswer(scopedKey)
-    if (seen && seen.bodyHash !== bodyHash)
-      return problem(422, 'This Idempotency-Key was already used for another request')
+    if (seen && seen.bodyHash !== bodyHash) return problem(PROBLEM_CODE.idempotency_key_reused)
     if (seen) return replay(seen)
 
     const res = await handler(info)
@@ -73,7 +73,7 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
 
 /** Wraps the handler of an endpoint whose answers have a version: the request must say which one it has seen. */
 function versioned(handler: HttpResponseResolver): HttpResponseResolver {
-  return (info) => (info.request.headers.has('If-Match') ? handler(info) : problem(428, 'Missing If-Match header'))
+  return (info) => (info.request.headers.has('If-Match') ? handler(info) : problem(PROBLEM_CODE.version_missing))
 }
 
 /**
@@ -115,7 +115,7 @@ function fieldErrors(error: z.ZodError, whole: 'body' | 'query') {
 
 /** A 400 naming each part of the request the contract doesn't allow. */
 const badRequest = (error: z.ZodError, whole: 'body' | 'query') =>
-  problem(400, 'The request doesn’t match the API', { errors: fieldErrors(error, whole) })
+  problem(PROBLEM_CODE.invalid_request, { errors: fieldErrors(error, whole) })
 
 /** The version of the answers the request has seen. Only a versioned endpoint is sure to be sent one. */
 const versionSeen = (request: Request) => versionIn(request.headers.get('If-Match'))

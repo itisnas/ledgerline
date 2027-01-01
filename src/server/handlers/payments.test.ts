@@ -143,6 +143,6 @@ describe('one payment', () => {
     const answer = payment(paymentId)
 
     // Assert
-    await expect(answer).rejects.toMatchObject({ status: 404, message: 'No such payment' })
+    await expect(answer).rejects.toMatchObject({ status: 404, problem: { code: 'payment_not_found' } })
   })
 })

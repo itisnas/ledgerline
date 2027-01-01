@@ -1,4 +1,4 @@
-import type { EntityStatus, Role } from '@/contract'
+import { PROBLEM_CODE, type EntityStatus, type Role } from '@/contract'
 import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
@@ -25,8 +25,12 @@ export type Permission =
 /** What access asks of an entity: its name, the user's role in it, and whether it's still active. */
 export type Membership = { name: string; role: Role; status: EntityStatus }
 
-/** Allowed; or still in view but disabled, saying why; or not shown at all. */
-export type Access = { kind: 'allowed' } | { kind: 'disabled'; reason: string } | { kind: 'hidden'; reason: string }
+/** Why access is refused, as the API's code. */
+export type AccessRefusal =
+  typeof PROBLEM_CODE.role_not_allowed | typeof PROBLEM_CODE.entity_inactive | typeof PROBLEM_CODE.entity_not_live
+
+/** Allowed; or still in view but disabled, or not shown at all: both say why, in words and as the API's code. */
+export type Access = { kind: 'allowed' } | { kind: 'disabled' | 'hidden'; code: AccessRefusal; reason: string }
 
 /** `changes` is false for what only reads, which an inactive entity still allows. */
 type Rule = { roles: Role[]; doing: string; changes: boolean }
@@ -56,14 +60,22 @@ export const roleMay = (role: Role, permission: Permission) => RULES[permission]
 /** Whether this entity's user may. Hidden still says why, for a form that shows read-only rather than not at all. */
 export function access(membership: Membership, permission: Permission): Access {
   const { doing, changes } = RULES[permission]
-  if (changes && isInactive(membership)) return { kind: 'hidden', reason: 'This entity is no longer active.' }
+  if (changes && isInactive(membership)) {
+    return { kind: 'hidden', code: PROBLEM_CODE.entity_inactive, reason: 'This entity is no longer active.' }
+  }
   // Before it goes live an entity's banking is a preview: every action in view, none of them possible (spec: preview mode).
   if (permission !== VIEW_BANKING && isInPreview(membership)) {
-    return { kind: 'disabled', reason: `Available once ${membership.name} is live` }
+    return { kind: 'disabled', code: PROBLEM_CODE.entity_not_live, reason: `Available once ${membership.name} is live` }
   }
-  if (changes && isApplication(membership)) return { kind: 'hidden', reason: 'This entity isn’t live yet.' }
+  if (changes && isApplication(membership)) {
+    return { kind: 'hidden', code: PROBLEM_CODE.entity_not_live, reason: 'This entity isn’t live yet.' }
+  }
 
   if (roleMay(membership.role, permission)) return { kind: 'allowed' }
 
-  return { kind: 'disabled', reason: `Your role (${membership.role}) can’t ${doing}.` }
+  return {
+    kind: 'disabled',
+    code: PROBLEM_CODE.role_not_allowed,
+    reason: `Your role (${membership.role}) can’t ${doing}.`,
+  }
 }

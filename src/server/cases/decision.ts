@@ -1,4 +1,4 @@
-import type { ApproveRequest, Me, RejectRequest, SendInfoRequest } from '@/contract'
+import { PROBLEM_CODE, type ApproveRequest, type Me, type RejectRequest, type SendInfoRequest } from '@/contract'
 import {
   approvalGaps,
   approverOf,
@@ -20,6 +20,7 @@ import {
 import { riskOf } from '@/domain/compliance/queue'
 import { withVerdict } from '@/domain/compliance/review'
 import { personOf } from '@/domain/names'
+import type { WordedCode } from '../problems'
 import { problem } from '../responses'
 import { published, storeApplication } from '../store/applications'
 import { recordAudit } from '../store/audit'
@@ -27,16 +28,16 @@ import type { StoredApplication } from '../store/db'
 import { reviewOf, storeApprovals, storeDecision, storeSentBack } from '../store/reviews'
 import { caseFile, CHECKS_REFUSED, itemOf } from './case-file'
 
-const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, { status: number; title: string }> = {
+const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, WordedCode> = {
   ...CHECKS_REFUSED,
-  'sent back': { status: 409, title: 'This case is already waiting on the client' },
-  'nothing flagged': { status: 422, title: 'Flag something for the client to do first' },
+  'sent back': PROBLEM_CODE.case_sent_back,
+  'nothing flagged': PROBLEM_CODE.nothing_flagged,
 }
 
 export function requestInfo(reviewer: Me, application: StoredApplication, { note }: SendInfoRequest) {
   const { checks } = reviewOf(application.id)
   const refusal = infoRequestRefusal(itemOf(application), reviewer.id, checks)
-  if (refusal) return problem(INFO_REQUEST_REFUSED[refusal].status, INFO_REQUEST_REFUSED[refusal].title)
+  if (refusal) return problem(INFO_REQUEST_REFUSED[refusal])
 
   const at = new Date().toISOString()
   const changed = sentBack(application, flaggedRequests(checks), note, at)
@@ -48,14 +49,12 @@ export function requestInfo(reviewer: Me, application: StoredApplication, { note
   return caseFile(changed)
 }
 
-const SENT_BACK = { status: 409, title: 'This case is waiting on the client' }
-
-const APPROVAL_REFUSED: Record<ApprovalRefusal, { status: number; title: string }> = {
+const APPROVAL_REFUSED: Record<ApprovalRefusal, WordedCode> = {
   ...CHECKS_REFUSED,
-  'sent back': SENT_BACK,
-  'not ready': { status: 422, title: 'Verify every section and resolve every hit first' },
-  'no lead': { status: 403, title: 'One of the two approvals must come from a compliance lead' },
-  'approved already': { status: 403, title: 'Someone else must give the second approval' },
+  'sent back': PROBLEM_CODE.case_sent_back,
+  'not ready': PROBLEM_CODE.case_not_ready,
+  'no lead': PROBLEM_CODE.approval_needs_lead,
+  'approved already': PROBLEM_CODE.approval_needs_someone_else,
 }
 
 export function approve(me: Me, application: StoredApplication, { note }: ApproveRequest) {
@@ -65,7 +64,7 @@ export function approve(me: Me, application: StoredApplication, { note }: Approv
   const gaps = approvalGaps(application, review.checks, review.screening)
 
   const refusal = approvalRefusal(itemOf(application), approver, gaps, approvals)
-  if (refusal) return problem(APPROVAL_REFUSED[refusal].status, APPROVAL_REFUSED[refusal].title)
+  if (refusal) return problem(APPROVAL_REFUSED[refusal])
 
   const at = new Date().toISOString()
   const given = [...approvals, { note, by: personOf(approver), title: approver.title, at }]
@@ -83,9 +82,9 @@ export function approve(me: Me, application: StoredApplication, { note }: Approv
   return caseFile(changed)
 }
 
-const REJECTION_REFUSED: Record<RejectionRefusal, { status: number; title: string }> = {
+const REJECTION_REFUSED: Record<RejectionRefusal, WordedCode> = {
   ...CHECKS_REFUSED,
-  'sent back': SENT_BACK,
+  'sent back': PROBLEM_CODE.case_sent_back,
 }
 
 export function reject(
@@ -94,7 +93,7 @@ export function reject(
   { reason, message: explanation, note }: RejectRequest,
 ) {
   const refusal = rejectionRefusal(itemOf(application), reviewer.id)
-  if (refusal) return problem(REJECTION_REFUSED[refusal].status, REJECTION_REFUSED[refusal].title)
+  if (refusal) return problem(REJECTION_REFUSED[refusal])
 
   const at = new Date().toISOString()
   const review = reviewOf(application.id)

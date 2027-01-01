@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { delay, http, HttpResponse } from 'msw'
+import { delay, http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL } from '@/contract'
 import { api } from '@/server/http'
+import { problem } from '@/server/responses'
 import { VENDORS } from '@/server/seeds/account-ids'
 import { ACME } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
@@ -74,9 +75,7 @@ describe('the Transactions page’s address', () => {
     // Arrange
     server.use(
       http.get(api('/entities/:id/transactions'), () => delay('infinite')),
-      http.get(api('/entities/:id/accounts'), () =>
-        HttpResponse.json({ title: 'Refused', status: 400 }, { status: 400 }),
-      ),
+      http.get(api('/entities/:id/accounts'), () => problem('invalid_request')),
     )
 
     // Act

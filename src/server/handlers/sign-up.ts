@@ -1,4 +1,4 @@
-import { endpoints, type EmailChallenge, type Me } from '@/contract'
+import { PROBLEM_CODE, endpoints, type EmailChallenge, type Me } from '@/contract'
 import { firstBusinessName, signUpDetails, type SignUpDetails } from '@/domain/account/accounts'
 import { SAM_ID } from '../seeds/user-ids'
 import { route, routeWithBody } from '../http'
@@ -9,7 +9,7 @@ import { awaitSignUpCode, finishSignUp, pendingSignUp } from '../store/session'
 import { addUser, userWithEmail } from '../store/users'
 import { codeProblem } from '../guards'
 
-const noPendingSignUp = () => problem(401, 'Sign up again', { detail: 'Fill in the sign-up form first.' })
+const noPendingSignUp = () => problem(PROBLEM_CODE.no_pending_sign_up, { detail: 'Fill in the sign-up form first.' })
 
 const challengeFor = (pending: SignUpDetails): EmailChallenge => ({ codeSentTo: pending.email })
 
@@ -40,7 +40,7 @@ export const signUpHandlers = [
   routeWithBody(endpoints.signUp, async (request) => {
     await latency('critical')
 
-    if (isTaken(request.email)) return problem(409, 'An account with this email already exists.')
+    if (isTaken(request.email)) return problem(PROBLEM_CODE.email_taken)
 
     const pending = signUpDetails(request)
     awaitSignUpCode(pending)

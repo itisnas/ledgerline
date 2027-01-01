@@ -1,4 +1,4 @@
-import type { FieldCheck, Me, OverrideRiskRequest, ResolveHitRequest } from '@/contract'
+import { PROBLEM_CODE, type FieldCheck, type Me, type OverrideRiskRequest, type ResolveHitRequest } from '@/contract'
 import { assigned, claimed, isLead } from '@/domain/compliance/assignment'
 import {
   assignedEvent,
@@ -12,6 +12,7 @@ import { checksRefusal, unknownFields, withChecks } from '@/domain/compliance/re
 import { overrideRefusal, type OverrideRefusal } from '@/domain/compliance/risk'
 import { hitRefusal, withResolution, type HitRefusal } from '@/domain/compliance/screening'
 import { personOf } from '@/domain/names'
+import type { WordedCode } from '../problems'
 import { problem } from '../responses'
 import { recordAudit } from '../store/audit'
 import type { StoredApplication } from '../store/db'
@@ -29,10 +30,10 @@ import { caseFile, CHECKS_REFUSED, itemOf, storeCase } from './case-file'
 
 export function recordChecks(reviewer: Me, application: StoredApplication, checks: FieldCheck[]) {
   const refusal = checksRefusal(itemOf(application), reviewer.id)
-  if (refusal) return problem(CHECKS_REFUSED[refusal].status, CHECKS_REFUSED[refusal].title)
+  if (refusal) return problem(CHECKS_REFUSED[refusal])
 
   const unknown = unknownFields(application, checks)
-  if (unknown.length) return problem(400, `No such field: ${unknown.join(', ')}`)
+  if (unknown.length) return problem(PROBLEM_CODE.unknown_field, { detail: unknown.join(', ') })
 
   storeChecks(application.id, withChecks(reviewOf(application.id).checks, checks))
   recordAudit({ application, by: reviewer, at: new Date().toISOString() }, checkEvents(application, checks))
@@ -43,8 +44,8 @@ export function recordChecks(reviewer: Me, application: StoredApplication, check
 export function claim(reviewer: Me, application: StoredApplication) {
   const at = new Date().toISOString()
   const result = claimed(application, reviewer.name, at)
-  if (result === 'decided') return problem(409, 'This case is decided')
-  if (result === 'taken') return problem(409, 'Someone has already claimed this case')
+  if (result === 'decided') return problem(PROBLEM_CODE.case_decided)
+  if (result === 'taken') return problem(PROBLEM_CODE.case_already_claimed)
 
   storeReviewer(application.id, personOf(reviewer))
   recordAudit({ application, by: reviewer, at }, [claimedEvent()])
@@ -52,9 +53,9 @@ export function claim(reviewer: Me, application: StoredApplication) {
   return storeCase(result)
 }
 
-const HIT_REFUSED: Record<HitRefusal, { status: number; title: string }> = {
+const HIT_REFUSED: Record<HitRefusal, WordedCode> = {
   ...CHECKS_REFUSED,
-  resolved: { status: 409, title: 'This hit is already resolved' },
+  resolved: PROBLEM_CODE.screening_hit_resolved,
 }
 
 export function resolveHit(reviewer: Me, application: StoredApplication, hitId: string, resolution: ResolveHitRequest) {
@@ -63,7 +64,7 @@ export function resolveHit(reviewer: Me, application: StoredApplication, hitId: 
   if (!screening || !hit) throw new Error(`${hitId} was looked up in a case that doesn’t have it`)
 
   const refusal = hitRefusal(itemOf(application), reviewer.id, hit)
-  if (refusal) return problem(HIT_REFUSED[refusal].status, HIT_REFUSED[refusal].title)
+  if (refusal) return problem(HIT_REFUSED[refusal])
 
   const resolved = { ...resolution, by: personOf(reviewer), at: new Date().toISOString() }
   storeScreening(application.id, withResolution(screening, hitId, resolved))
@@ -72,10 +73,10 @@ export function resolveHit(reviewer: Me, application: StoredApplication, hitId: 
   return caseFile(application)
 }
 
-const OVERRIDE_REFUSED: Record<OverrideRefusal, { status: number; title: string }> = {
-  'not a lead': { status: 403, title: 'Only a compliance lead can override the rating' },
-  decided: { status: 409, title: 'This case is decided' },
-  'has an approval': { status: 409, title: 'The rating can’t change once the case has an approval' },
+const OVERRIDE_REFUSED: Record<OverrideRefusal, WordedCode> = {
+  'not a lead': PROBLEM_CODE.override_needs_lead,
+  decided: PROBLEM_CODE.case_decided,
+  'has an approval': PROBLEM_CODE.case_has_approval,
 }
 
 export function overrideRisk(lead: Me, application: StoredApplication, override: OverrideRiskRequest) {
@@ -83,7 +84,7 @@ export function overrideRisk(lead: Me, application: StoredApplication, override:
 
   const review = reviewOf(application.id)
   const refusal = overrideRefusal(lead.title, application, review.approvals ?? [])
-  if (refusal) return problem(OVERRIDE_REFUSED[refusal].status, OVERRIDE_REFUSED[refusal].title)
+  if (refusal) return problem(OVERRIDE_REFUSED[refusal])
 
   const at = new Date().toISOString()
   const replaced = riskOf(application, review)
@@ -101,14 +102,14 @@ export function addNote(writer: Me, application: StoredApplication, text: string
 }
 
 export function assign(lead: Me, application: StoredApplication, reviewerId: string) {
-  if (!isLead(lead.title)) return problem(403, 'Only a compliance lead can assign cases')
+  if (!isLead(lead.title)) return problem(PROBLEM_CODE.assign_needs_lead)
 
   const to = reviewers().find(({ id }) => id === reviewerId)
-  if (!to) return problem(422, 'That person isn’t on the compliance team')
+  if (!to) return problem(PROBLEM_CODE.not_a_reviewer)
 
   const at = new Date().toISOString()
   const result = assigned(application, to.name, at)
-  if (result === 'decided') return problem(409, 'This case is decided')
+  if (result === 'decided') return problem(PROBLEM_CODE.case_decided)
 
   storeReviewer(application.id, personOf(to))
   storeAssignment(application.id, { by: personOf(lead), at })

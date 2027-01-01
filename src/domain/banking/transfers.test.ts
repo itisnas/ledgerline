@@ -80,7 +80,11 @@ describe('transferProblem', () => {
     const problem = transferProblem(asked({ amount: 1_000_01 }), operations, payroll)
 
     // Assert
-    expect(problem).toEqual({ field: 'amount', message: 'That’s more than Operations has available' })
+    expect(problem).toEqual({
+      code: 'insufficient_funds',
+      field: 'amount',
+      message: 'That’s more than Operations has available',
+    })
   })
 
   it('refuses a currency the sending account doesn’t hold', () => {
@@ -88,7 +92,7 @@ describe('transferProblem', () => {
     const problem = transferProblem(asked({ currency: 'CHF' }), operations, payroll)
 
     // Assert
-    expect(problem).toEqual({ field: 'currency', message: 'Operations doesn’t hold CHF' })
+    expect(problem).toEqual({ code: 'currency_not_held', field: 'currency', message: 'Operations doesn’t hold CHF' })
   })
 
   it('allows a currency the receiving account doesn’t hold yet (user decision)', () => {
@@ -104,7 +108,11 @@ describe('transferProblem', () => {
     const problem = transferProblem(asked({ toAccountId: 'ops' }), operations, operations)
 
     // Assert
-    expect(problem).toEqual({ field: 'toAccountId', message: 'Choose a different account to transfer to' })
+    expect(problem).toEqual({
+      code: 'transfer_to_same_account',
+      field: 'toAccountId',
+      message: 'Choose a different account to transfer to',
+    })
   })
 
   it('refuses an account outside the family', () => {
@@ -112,7 +120,7 @@ describe('transferProblem', () => {
     const problem = transferProblem(asked(), clientFunds, { ...payroll, entity: otherChild })
 
     // Assert
-    expect(problem?.field).toBe('toAccountId')
+    expect(problem).toMatchObject({ code: 'transfer_outside_family', field: 'toAccountId' })
   })
 })
 
