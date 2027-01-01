@@ -1,7 +1,7 @@
 import { lazyRouteComponent } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useEffect } from 'react'
-import type { Entity } from '@/contract'
+import type { Entity, RequestSubAccount as SubAccountAsked } from '@/contract'
 import { Button } from '@/web/components/button'
 import type { Look } from '@/web/components/button-variants'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
@@ -9,7 +9,7 @@ import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
 import { toast } from '@/web/lib/toast'
 import { useToggle } from '@/web/lib/use-toggle'
-import { useRequestSubAccount, type SubAccountUnder } from './api'
+import { useRequestSubAccount } from './api'
 import { FieldSkeleton } from './field-skeleton'
 
 // Apart from the dashboards, which wait for less without it: it brings the form code. Lazy as the transfer's form is.
@@ -63,7 +63,7 @@ export function RequestSubAccount({ parents, variant, size }: RequestSubAccountP
     )
   }
 
-  const send = (asked: SubAccountUnder) => {
+  const send = (asked: SubAccountAsked) => {
     // The dialog takes a moment to fade out, when a second click would ask for another.
     if (!open) return
 

@@ -132,9 +132,9 @@ export const entityEndpoints = {
   } satisfies AnyEndpoint,
   requestSubAccount: {
     method: 'POST',
-    path: '/entities/:id/sub-accounts',
+    path: '/sub-account-requests',
     summary:
-      'Ask for a sub-account under this entity; it waits as `pending` for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
+      'Ask for a sub-account under one of the user’s entities; it waits as `pending` for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
     body: RequestSubAccount,
     response: SubAccountRequest,
   } satisfies AnyEndpoint,

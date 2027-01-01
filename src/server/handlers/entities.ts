@@ -192,11 +192,11 @@ export const entityHandlers = [
     return withUser((user) => subAccountRequestsOf(user.id))
   }),
 
-  routeWithBody(endpoints.requestSubAccount, async (asked, { id }) => {
+  routeWithBody(endpoints.requestSubAccount, async (asked) => {
     await latency()
 
     return withEntity(
-      id,
+      asked.entityId,
       (entity, user) => refused(entity, REQUEST_SUB_ACCOUNTS) ?? requestSubAccount(entity, asked, user),
     )
   }),

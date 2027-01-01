@@ -1145,7 +1145,9 @@ Decided 26/12/26:
 - **A request is its own record, not an entity,** until compliance approves it, as a virtual IBAN request is. The
   switcher, the stat cards, transfers and the entity pages therefore never meet a sub-account with no accounts.
 - **`GET /sub-account-requests` lists them across the user's entities,** in one call, since the dashboard draws them
-  under several parents at once. Asking is `POST /entities/:id/sub-accounts`, the spec's path.
+  under several parents at once. Asking is `POST /sub-account-requests`, with the parent as `entityId` in
+  the body, so a request is made where it is listed. It was first built as `POST /entities/:id/sub-accounts`, which
+  lists the sub-accounts that are open, and moved on 01/01/27 (user decision).
 - **Acme Europe and Beta Payroll are the two seeded requests,** as on the console's board. Its purposes are free text
   ("Monthly salaries, kept apart from trading"), but the dialog's board offers a list, so they are Subsidiary and
   Payroll from that list (user decision).

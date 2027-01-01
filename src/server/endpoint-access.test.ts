@@ -66,7 +66,8 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   startApplication: 'signed in',
   searchCompaniesHouse: 'signed in',
   subAccountRequests: 'signed in',
-  // These name an account in the body, not an entity in the path; their own tests cover someone else's.
+  // These name an account or entity in the body, not an entity in the path; their own tests cover someone else's.
+  requestSubAccount: 'signed in',
   internalTransfer: 'signed in',
   simulateInbound: 'signed in',
 
@@ -83,7 +84,6 @@ const AUDIENCE: Record<EndpointName, Audience> = {
   entitySubAccounts: 'owner',
   virtualIbanRequests: 'owner',
   requestVirtualIban: 'owner',
-  requestSubAccount: 'owner',
   application: 'owner',
 
   updateApplication: 'owner, editing',
@@ -142,7 +142,12 @@ const BODY: Partial<Record<EndpointName, unknown>> = {
     purpose: 'treasury_and_reserves',
     currency: 'GBP',
   } satisfies RequestVirtualIban,
-  requestSubAccount: { name: 'Acme Labs', purpose: 'subsidiary', currency: 'GBP' } satisfies RequestSubAccount,
+  requestSubAccount: {
+    entityId: ACME,
+    name: 'Acme Labs',
+    purpose: 'subsidiary',
+    currency: 'GBP',
+  } satisfies RequestSubAccount,
   internalTransfer: {
     fromAccountId: VENDORS,
     toAccountId: VENDORS,

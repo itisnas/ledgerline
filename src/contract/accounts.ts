@@ -88,6 +88,9 @@ export type VirtualIbanRequest = z.infer<typeof VirtualIbanRequest>
 
 export const RequestSubAccount = z
   .object({
+    entityId: z
+      .string({ error: 'Choose the parent entity' })
+      .describe('The parent: the live entity it would sit under.'),
     name: z.string().trim().min(1, 'Enter a name for the sub-account').max(40, 'Keep the name to 40 characters'),
     purpose: SubAccountPurpose,
     currency: Currency.describe('The currency its first account opens in.'),
