@@ -43,8 +43,8 @@ describe('PUT /applications/:id/sections/identity', () => {
     const saved = await saveIdentity(LICENCE)
 
     // Assert
-    expect(saved.identity).toEqual({ ...LICENCE, check: 'Not submitted', checkChangedAt: '2026-12-14T08:30:00Z' })
-    expect(identityStatus(saved)).toBe('In progress')
+    expect(saved.identity).toEqual({ ...LICENCE, check: 'not_submitted', checkChangedAt: '2026-12-14T08:30:00Z' })
+    expect(identityStatus(saved)).toBe('in_progress')
   })
 
   it('a passport has no back, so a back sent with one isn’t kept', async () => {
@@ -115,14 +115,14 @@ describe('POST /applications/:id/identity', () => {
     const after = await getMu()
 
     // Assert
-    expect(submitted.identity).toMatchObject({ check: 'Submitted', checkChangedAt: '2026-12-15T10:00:00.000Z' })
+    expect(submitted.identity).toMatchObject({ check: 'submitted', checkChangedAt: '2026-12-15T10:00:00.000Z' })
     expect([before.identity.check, identityStatus(before), yourCard(before)?.idCheck]).toEqual([
-      'Submitted',
-      'In progress',
-      'In progress',
+      'submitted',
+      'in_progress',
+      'in_progress',
     ])
-    expect(after.identity).toMatchObject({ check: 'Verified', checkChangedAt: '2026-12-15T10:00:15.000Z' })
-    expect([identityStatus(after), yourCard(after)?.idCheck]).toEqual(['Complete', 'Verified'])
+    expect(after.identity).toMatchObject({ check: 'verified', checkChangedAt: '2026-12-15T10:00:15.000Z' })
+    expect([identityStatus(after), yourCard(after)?.idCheck]).toEqual(['complete', 'verified'])
   })
 
   it('a passed check records its liveness score and when your ID document expires, and your People card shows them', async () => {
@@ -153,10 +153,10 @@ describe('POST /applications/:id/identity', () => {
     const resubmitted = await submitIdentity()
 
     // Assert
-    expect(failed.identity).toMatchObject({ check: 'Failed', checkProblem: 'Photo didn’t match the ID' })
-    expect([identityStatus(failed), yourCard(failed)?.idCheck]).toEqual(['In progress', 'Failed'])
+    expect(failed.identity).toMatchObject({ check: 'failed', checkProblem: 'Photo didn’t match the ID' })
+    expect([identityStatus(failed), yourCard(failed)?.idCheck]).toEqual(['in_progress', 'failed'])
     expect(failed.identity).toMatchObject({ liveness: 0.41 })
-    expect(resubmitted.identity.check).toBe('Submitted')
+    expect(resubmitted.identity.check).toBe('submitted')
     expect([resubmitted.identity.checkProblem, resubmitted.identity.liveness]).toEqual([undefined, undefined])
   })
 
@@ -190,7 +190,7 @@ describe('Verify your identity, as seeded', () => {
 
     // Assert
     for (const application of applications) {
-      const expected = application.identity.check === 'Verified' ? 'Complete' : 'In progress'
+      const expected = application.identity.check === 'verified' ? 'complete' : 'in_progress'
       expect([application.id, identityStatus(application)]).toEqual([application.id, expected])
     }
   })

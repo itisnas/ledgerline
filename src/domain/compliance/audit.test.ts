@@ -28,7 +28,7 @@ const DANIEL: ApplicationPerson = {
   mobileCode: '+44',
   mobileNumber: '7700 900123',
   homeAddress: '2 Low Street, Leeds',
-  idCheck: 'Verified',
+  idCheck: 'verified',
 }
 
 const LAMBDA: Application = {

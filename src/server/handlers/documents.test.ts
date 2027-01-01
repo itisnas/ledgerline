@@ -54,7 +54,7 @@ describe('PUT /applications/:id/sections/documents', () => {
 
     // Assert
     expect(saved.documents).toMatchObject(COMPANY_DOCUMENTS)
-    expect(statusOf(saved)).toBe('Complete')
+    expect(statusOf(saved)).toBe('complete')
   })
 
   it('keeps no regulatory licence for a company that isn’t a fintech', async () => {
@@ -78,7 +78,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const saved = await saveDocuments(withoutLicence, LAMBDA)
 
     // Assert
-    expect(statusOf(saved)).toBe('In progress')
+    expect(statusOf(saved)).toBe('in_progress')
   })
 
   it('a removed document is gone, and with none left the section is Not started', async () => {
@@ -92,8 +92,8 @@ describe('PUT /applications/:id/sections/documents', () => {
 
     // Assert
     expect(oneRemoved.documents.bankStatement).toBeUndefined()
-    expect(statusOf(oneRemoved)).toBe('In progress')
-    expect(statusOf(allRemoved)).toBe('Not started')
+    expect(statusOf(oneRemoved)).toBe('in_progress')
+    expect(statusOf(allRemoved)).toBe('not_started')
   })
 
   it('refuses a file that isn’t a JPG, PNG or PDF, or is over 10 MB, naming the document', async () => {
@@ -124,7 +124,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const saved = await apiClient.send(endpoints.saveEntityType, fintech, await seenSection(MU, 'Entity type'))
 
     // Assert
-    expect(statusOf(saved)).toBe('In progress')
+    expect(statusOf(saved)).toBe('in_progress')
   })
 
   it('reads the date on each new document from the file: two weeks before it was uploaded', async () => {
@@ -163,6 +163,6 @@ describe('PUT /applications/:id/sections/documents', () => {
 
     // Assert
     expect(saved.documents.regulatoryLicence).toBeUndefined()
-    expect(statusOf(saved)).toBe('Complete')
+    expect(statusOf(saved)).toBe('complete')
   })
 })

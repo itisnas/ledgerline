@@ -1,18 +1,19 @@
-import type { Application, QueueItem, StaffTitle } from '@/contract'
+import { APPLICATION_STATUS, type Application, type QueueItem, type StaffTitle } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 
 /** Only a lead hands work to others (spec: compliance console, roles). */
 export const isLead = (title: StaffTitle | undefined) => title === 'Compliance lead'
 
 /** Waiting for a reviewer to claim it. */
-export const isUnclaimed = (item: Application | QueueItem) => item.status === 'Submitted' && !item.reviewer
+export const isUnclaimed = (item: Application | QueueItem) =>
+  item.status === APPLICATION_STATUS.submitted && !item.reviewer
 
 /** In review with `reviewer` from `at`; 'decided' once it has a decision, 'taken' once someone else has it. */
 export function claimed<A extends Application>(application: A, reviewer: string, at: string): A | 'decided' | 'taken' {
   if (!isOpen(application)) return 'decided'
   if (!isUnclaimed(application)) return 'taken'
 
-  return { ...application, status: 'In review', reviewer, reviewStartedAt: at }
+  return { ...application, status: APPLICATION_STATUS.in_review, reviewer, reviewStartedAt: at }
 }
 
 /**
@@ -23,7 +24,7 @@ export function assigned<A extends Application>(application: A, reviewer: string
   if (!isOpen(application)) return 'decided'
 
   const assignedOne = { ...application, reviewer }
-  if (application.status !== 'Submitted') return assignedOne
+  if (application.status !== APPLICATION_STATUS.submitted) return assignedOne
 
-  return { ...assignedOne, status: 'In review', reviewStartedAt: at }
+  return { ...assignedOne, status: APPLICATION_STATUS.in_review, reviewStartedAt: at }
 }

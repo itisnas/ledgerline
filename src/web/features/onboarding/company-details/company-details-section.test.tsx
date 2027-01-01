@@ -71,8 +71,10 @@ describe('Company details', () => {
     await search('mu t')
 
     // Assert
-    expect(await screen.findByRole('option', { name: /MU TRADING LTD/ })).toBeDefined()
-    expect(screen.getByRole('option', { name: /MU TRADING GROUP LIMITED/ }).getAttribute('aria-disabled')).toBe('true')
+    expect(await screen.findByRole('option', { name: /MU TRADING LTD.*Active$/ })).toBeDefined()
+    expect(
+      screen.getByRole('option', { name: /MU TRADING GROUP LIMITED.*Dissolved$/ }).getAttribute('aria-disabled'),
+    ).toBe('true')
     expect(await screen.findByText('2 companies found')).toBeDefined()
   })
 

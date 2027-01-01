@@ -41,7 +41,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
       legalName: 'MUTRADE SOLUTIONS LTD',
       registeredAddress: '7 Temple Quay, Bristol, BS1 6DZ, United Kingdom',
     })
-    expect(sectionStatus(saved)).toBe('Complete')
+    expect(sectionStatus(saved)).toBe('complete')
   })
 
   it('names a new entity after how it trades', async () => {
@@ -108,7 +108,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     // Assert
     expect(saved.companyDetails).toMatchObject({ source: 'entered', tradingAddressSame: true })
     expect(saved.companyDetails.tradingAddress).toBeUndefined()
-    expect(sectionStatus(saved)).toBe('Complete')
+    expect(sectionStatus(saved)).toBe('complete')
   })
 
   it('an incorporation date entered in the future is a problem on that field', async () => {
@@ -129,7 +129,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     })
 
     // Assert
-    expect(sectionStatus(saved)).toBe('In progress')
+    expect(sectionStatus(saved)).toBe('in_progress')
     expect(companyDetailsProblems(saved.companyDetails)).toEqual([
       { field: 'incorporatedOn', message: 'Enter the date the company was incorporated, which can’t be in the future' },
     ])
@@ -144,6 +144,6 @@ describe('PUT /applications/:id/sections/company-details', () => {
     const saved = await saveCompanyDetails(MU, { ...companyDetails, website: 'mutrading' })
 
     // Assert
-    expect(sectionStatus(saved)).toBe('In progress')
+    expect(sectionStatus(saved)).toBe('in_progress')
   })
 })

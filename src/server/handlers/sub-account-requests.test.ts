@@ -32,7 +32,7 @@ describe('sub-account requests', () => {
       name: 'Beta Treasury',
       purpose: 'Treasury',
       currency: 'EUR',
-      status: 'Pending',
+      status: 'pending',
       requestedBy: { id: ANDREW_ID, name: 'Andrew Mensah' },
     })
     expect(waiting.map(({ name }) => name)).toEqual(['Acme Europe', 'Beta Payroll', 'Beta Treasury'])

@@ -1,10 +1,16 @@
-import { APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
+import { SECTION_STATUS, APPLICATION_SECTIONS, type Application, type SectionStatus } from '@/contract'
 import { openRequests, sectionsComplete, sectionsLeft } from '@/domain/onboarding/applications'
 import { workingDaysSince } from '@/domain/compliance/working-days'
 import { formatDate, formatDayAndTime, plural, upperFirst } from '@/web/lib/format'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { required } from './required'
 
-const LEGEND_ORDER: SectionStatus[] = ['Complete', 'In progress', 'Action required', 'Not started']
+const LEGEND_ORDER: SectionStatus[] = [
+  SECTION_STATUS.complete,
+  SECTION_STATUS.in_progress,
+  SECTION_STATUS.action_required,
+  SECTION_STATUS.not_started,
+]
 
 /** "3 complete · 2 in progress · 2 not started": each status that has sections, in the board's order. */
 export function legendOf(application: Application) {
@@ -12,7 +18,7 @@ export function legendOf(application: Application) {
     (status) => [status, application.sections.filter((section) => section.status === status).length] as const,
   )
     .filter(([, count]) => count > 0)
-    .map(([status, count]) => `${count} ${status.toLowerCase()}`)
+    .map(([status, count]) => `${count} ${STATUS_LABEL[status].toLowerCase()}`)
     .join(' · ')
 }
 
@@ -158,8 +164,8 @@ export const VIEW_ACTION = { label: 'View', primary: false }
 
 /** What each section's button says, and whether it's the one to press next. */
 export const SECTION_ACTION: Record<SectionStatus, { label: string; primary: boolean }> = {
-  Complete: { label: 'Review', primary: false },
-  'In progress': { label: 'Continue', primary: true },
-  'Action required': { label: 'Fix this', primary: true },
-  'Not started': { label: 'Start', primary: false },
+  complete: { label: 'Review', primary: false },
+  in_progress: { label: 'Continue', primary: true },
+  action_required: { label: 'Fix this', primary: true },
+  not_started: { label: 'Start', primary: false },
 }

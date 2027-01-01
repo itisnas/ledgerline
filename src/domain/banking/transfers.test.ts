@@ -5,7 +5,7 @@ import { afterTransfer, amountIn, inSameFamily, receivedLine, sentLine, transfer
 const entity = (id: string, name: string, parentId?: string): Entity => ({
   id,
   name,
-  status: 'Active',
+  status: 'active',
   role: 'Administrator',
   updatedAt: '2026-12-14T09:00:00Z',
   parentId,

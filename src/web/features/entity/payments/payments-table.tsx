@@ -7,6 +7,7 @@ import { Money } from '@/web/components/money'
 import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { rowsInBatch, type BatchRow, type PaymentRow } from './payment-rows'
 import { FRAME } from './payments-search'
 
@@ -118,7 +119,7 @@ function Status({ row }: { row: PaymentRow }) {
   // Approved with its batch, so it has no status of its own yet.
   if (row.kind === 'In batch') return <span className="text-caption text-ink-muted">In batch</span>
 
-  const badge = <StatusBadge status={row.status} className="self-start" />
+  const badge = <StatusBadge status={STATUS_LABEL[row.status]} className="self-start" />
   if (row.kind === 'Bulk' || !row.scheduledFor) return badge
 
   return <TwoLines below={`for ${formatDate(row.scheduledFor)}`}>{badge}</TwoLines>

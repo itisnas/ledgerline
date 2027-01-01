@@ -6,9 +6,9 @@ const PAYMENTS = [
   singlePayment(),
   singlePayment(),
   singlePayment({ createdBy: { id: 'u-andrew', name: 'Andrew Mensah' } }),
-  singlePayment({ status: 'Completed' }),
+  singlePayment({ status: 'completed' }),
   bulkPayment(),
-  bulkPayment({ status: 'Completed' }),
+  bulkPayment({ status: 'completed' }),
 ]
 
 describe('awaitingApproval (spec: approvals)', () => {

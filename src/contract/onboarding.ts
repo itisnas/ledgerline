@@ -167,11 +167,15 @@ export const BusinessProfileAnswers = z
   .describe('Section 3, Business profile, as far as it has been answered.')
 export type BusinessProfileAnswers = z.infer<typeof BusinessProfileAnswers>
 
+export const RegisterStatus = z.enum(['active', 'dissolved'])
+export type RegisterStatus = z.infer<typeof RegisterStatus>
+export const REGISTER_STATUS = RegisterStatus.enum
+
 export const RegisteredCompany = z
   .object({
     companyNumber: z.string(),
     legalName: z.string(),
-    status: z.enum(['Active', 'Dissolved']),
+    status: RegisterStatus,
     incorporatedOn: z.iso.date(),
     sicCode: z.string(),
     registeredAddress: z.string(),

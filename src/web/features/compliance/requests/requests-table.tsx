@@ -6,6 +6,7 @@ import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { CurrencyFlag } from '@/web/components/money'
 import { formatDate } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { useApproveRequest, useDeciding } from '../api'
 
 /** Asks for the reason; `opener` is the button to come back to if they cancel. */
@@ -107,7 +108,7 @@ const columnsFor = (onReject: OnReject): DataColumn<QueuedRequest>[] => [
     header: 'Status',
     width: 112,
     className: '@max-[940px]:w-24! @max-[940px]:px-2',
-    cell: (request) => <StatusBadge status={request.status} />,
+    cell: (request) => <StatusBadge status={STATUS_LABEL[request.status]} />,
   },
   {
     id: 'actions',

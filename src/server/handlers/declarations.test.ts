@@ -39,7 +39,7 @@ describe('PUT /applications/:id/sections/declarations', () => {
     const none = await saveDeclarations({ accurate: false, authorised: false, notPoliticallyExposed: false })
 
     // Assert
-    expect([statusOf(one), statusOf(all), statusOf(none)]).toEqual(['In progress', 'Complete', 'Not started'])
+    expect([statusOf(one), statusOf(all), statusOf(none)]).toEqual(['in_progress', 'complete', 'not_started'])
     expect(all.declarations).toEqual(ALL_DECLARED)
   })
 })
@@ -70,11 +70,11 @@ describe('POST /applications/:id/submit', () => {
 
     // Assert
     expect([submitted.status, submitted.submittedAt, submitted.sectionsFinishedAt]).toEqual([
-      'Submitted',
+      'submitted',
       '2026-12-15T10:00:15.000Z',
       '2026-12-15T10:00:15.000Z',
     ])
-    expect(entities.find((entity) => entity.id === MU)?.status).toBe('Submitted')
+    expect(entities.find((entity) => entity.id === MU)?.status).toBe('submitted')
   })
 
   it('isn’t how a sent-back application goes back: that is resubmitting', async () => {
@@ -153,8 +153,8 @@ describe('POST /applications/:id/resubmit', () => {
     const entities = await apiClient.get(endpoints.entities)
 
     // Assert
-    expect([resubmitted.status, resubmitted.reviewer, resubmitted.requests]).toEqual(['In review', 'Nadia Karim', []])
+    expect([resubmitted.status, resubmitted.reviewer, resubmitted.requests]).toEqual(['in_review', 'Nadia Karim', []])
     expect(resubmitted.reviewStartedAt).toBe('2026-12-15T10:00:00.000Z')
-    expect(entities.find((entity) => entity.id === LAMBDA)?.status).toBe('In review')
+    expect(entities.find((entity) => entity.id === LAMBDA)?.status).toBe('in_review')
   })
 })

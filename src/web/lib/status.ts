@@ -1,4 +1,14 @@
-import type { RiskRating } from '@/contract'
+import type {
+  EntityStatus,
+  IdCheckStatus,
+  PaymentStatus,
+  RegisterStatus,
+  RequestStatus,
+  RiskRating,
+  SectionStatus,
+  TradeStatus,
+} from '@/contract'
+
 // Every status uses exactly one colour, everywhere it appears (spec, "Status colours").
 export type Tone = 'success' | 'info' | 'warning' | 'danger' | 'neutral'
 
@@ -54,6 +64,39 @@ export const STATUS_TONE = {
 } as const satisfies Record<string, Tone>
 
 export type Status = keyof typeof STATUS_TONE
+
+/** Every status the API gives a badge; an application's are among its entity's. */
+type StatusCode = EntityStatus | SectionStatus | IdCheckStatus | PaymentStatus | TradeStatus | RequestStatus
+
+/** The words for each status. One list for them all: a code several things share reads the same on each. */
+export const STATUS_LABEL: Record<StatusCode, Status> = {
+  active: 'Active',
+  inactive: 'Inactive',
+  draft: 'Draft',
+  submitted: 'Submitted',
+  in_review: 'In review',
+  more_information_needed: 'More information needed',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  not_started: 'Not started',
+  in_progress: 'In progress',
+  complete: 'Complete',
+  action_required: 'Action required',
+  not_sent: 'Not sent',
+  link_sent: 'Link sent',
+  verified: 'Verified',
+  failed: 'Failed',
+  awaiting_approval: 'Awaiting approval',
+  scheduled: 'Scheduled',
+  processing: 'Processing',
+  sent: 'Sent',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  pending: 'Pending',
+  settled: 'Settled',
+}
+
+export const REGISTER_STATUS_LABEL: Record<RegisterStatus, string> = { active: 'Active', dissolved: 'Dissolved' }
 
 export const TONES: Tone[] = ['success', 'info', 'warning', 'danger', 'neutral']
 

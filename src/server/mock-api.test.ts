@@ -91,7 +91,7 @@ describe('mock API', () => {
     const application = await apiClient.send(endpoints.startApplication, undefined, { idempotencyKey: 'shared' })
 
     // Assert
-    expect(application.status).toBe('Draft')
+    expect(application.status).toBe('draft')
   })
 
   it('a key another user sent is a new write', async () => {
@@ -130,7 +130,7 @@ describe('mock API', () => {
 
     // Assert
     expect(refusal).toMatchObject({ status: 401 })
-    expect(application.status).toBe('Draft')
+    expect(application.status).toBe('draft')
   })
 
   it('rejects a POST without an Idempotency-Key', async () => {

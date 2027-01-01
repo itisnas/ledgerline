@@ -470,7 +470,7 @@ describe('the payments filters (canvas PaymentsFilters)', () => {
 
   it('leave the status to a tab that has its own', async () => {
     // Arrange
-    const { openTab, ids } = setup({ status: 'Completed' })
+    const { openTab, ids } = setup({ status: 'completed' })
 
     // Act
     await openTab('Failed 3')
@@ -544,7 +544,7 @@ describe('the payments filters (canvas PaymentsFilters)', () => {
 
   it.each<[string, PaymentsSearch]>([
     ['a search of only spaces', { q: ' ' }],
-    ['a status on a tab that is one', { tab: 'drafts', status: 'Completed' }],
+    ['a status on a tab that is one', { tab: 'drafts', status: 'completed' }],
     ['a year no payment has', { to: '0026-12-02' }],
     ['a fraction of a penny', { max: 100.005 }],
   ])('take %s in a link as no filter', async (_, link) => {

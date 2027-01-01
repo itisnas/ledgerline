@@ -67,7 +67,7 @@ describe('POST /applications/:id/people', () => {
     const mu = await addPerson(DANIEL)
 
     // Assert
-    expect(personNamed(mu, 'Daniel')).toMatchObject({ ...DANIEL, isYou: false, idCheck: 'Not sent' })
+    expect(personNamed(mu, 'Daniel')).toMatchObject({ ...DANIEL, isYou: false, idCheck: 'not_sent' })
     expect(mu.savedAt).toBe('2026-12-15T10:00:00.000Z')
   })
 
@@ -166,7 +166,7 @@ describe('PUT /applications/:id/people/:personId', () => {
     const mu = await updatePerson(kenji.id, { ...kenji, ownership: 70 })
 
     // Assert
-    expect(personNamed(mu, 'Kenji')).toMatchObject({ ownership: 70, idCheck: 'Verified' })
+    expect(personNamed(mu, 'Kenji')).toMatchObject({ ownership: 70, idCheck: 'verified' })
   })
 
   it('new identity details or email need a new check, so the check starts again', async () => {
@@ -178,7 +178,7 @@ describe('PUT /applications/:id/people/:personId', () => {
     const mu = await updatePerson(kenji.id, { ...kenji, email: 'kenji@mori.jp' })
 
     // Assert
-    expect(personNamed(mu, 'Kenji')).toMatchObject({ email: 'kenji@mori.jp', idCheck: 'Not sent' })
+    expect(personNamed(mu, 'Kenji')).toMatchObject({ email: 'kenji@mori.jp', idCheck: 'not_sent' })
     expect(personNamed(mu, 'Kenji').idCheckChangedAt).toBeUndefined()
   })
 
@@ -237,12 +237,12 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
 
     // Assert
     expect(personNamed(sent, 'Ben')).toMatchObject({
-      idCheck: 'Link sent',
+      idCheck: 'link_sent',
       idCheckChangedAt: '2026-12-15T10:00:00.000Z',
     })
-    expect(personNamed(before, 'Ben').idCheck).toBe('Link sent')
+    expect(personNamed(before, 'Ben').idCheck).toBe('link_sent')
     expect(personNamed(after, 'Ben')).toMatchObject({
-      idCheck: 'Verified',
+      idCheck: 'verified',
       idCheckChangedAt: '2026-12-15T10:00:15.000Z',
     })
   })
@@ -258,7 +258,7 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     const passed = personNamed(await getMu(), 'Ben')
 
     // Assert
-    expect(passed).toMatchObject({ idCheck: 'Verified', liveness: 0.97, documentExpiresOn: '2031-03-14' })
+    expect(passed).toMatchObject({ idCheck: 'verified', liveness: 0.97, documentExpiresOn: '2031-03-14' })
   })
 
   it('with Fast time speed, the check finishes after 3 seconds', async () => {
@@ -273,7 +273,7 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     const mu = await getMu()
 
     // Assert
-    expect(personNamed(mu, 'Ben').idCheck).toBe('Verified')
+    expect(personNamed(mu, 'Ben').idCheck).toBe('verified')
   })
 
   it('with ID checks set to fail in Demo controls, the check fails and says why; a new link can be sent', async () => {
@@ -289,9 +289,9 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
     const resent = personNamed(await sendIdCheck(amara.id), 'Amara')
 
     // Assert
-    expect(failed).toMatchObject({ idCheck: 'Failed', idCheckProblem: 'Photo didn’t match the ID', liveness: 0.41 })
+    expect(failed).toMatchObject({ idCheck: 'failed', idCheckProblem: 'Photo didn’t match the ID', liveness: 0.41 })
     expect(failed.documentExpiresOn).toBeUndefined()
-    expect(resent.idCheck).toBe('Link sent')
+    expect(resent.idCheck).toBe('link_sent')
     expect([resent.idCheckProblem, resent.liveness]).toEqual([undefined, undefined])
   })
 
@@ -339,8 +339,8 @@ describe('the People section’s status', () => {
     const verified = await getMu()
 
     // Assert
-    expect(peopleStatus(sent)).toBe('In progress')
-    expect(peopleStatus(verified)).toBe('Complete')
+    expect(peopleStatus(sent)).toBe('in_progress')
+    expect(peopleStatus(verified)).toBe('complete')
   })
 
   it('stays in progress while ownership adds up to more than 100%, even with everyone verified', async () => {
@@ -356,7 +356,7 @@ describe('the People section’s status', () => {
     const mu = await updatePerson(kenji.id, { ...kenji, ownership: 70 })
 
     // Assert
-    expect(peopleStatus(mu)).toBe('In progress')
+    expect(peopleStatus(mu)).toBe('in_progress')
   })
 
   it.each(LEAD_ROLES)('a $business is complete with a verified $role', async ({ business, role }) => {
@@ -372,7 +372,7 @@ describe('the People section’s status', () => {
     const verified = await apiClient.get(endpoints.application, undefined, { id: draft.id })
 
     // Assert
-    expect(peopleStatus(verified)).toBe('Complete')
+    expect(peopleStatus(verified)).toBe('complete')
   })
 
   it('is checked again when the entity type changes: a sole trader needs a proprietor, not a director', async () => {
@@ -388,8 +388,8 @@ describe('the People section’s status', () => {
     const soleTrader = await saveEntityType(MU, { business: 'sole_trader' })
 
     // Assert
-    expect(peopleStatus(complete)).toBe('Complete')
-    expect(peopleStatus(soleTrader)).toBe('In progress')
+    expect(peopleStatus(complete)).toBe('complete')
+    expect(peopleStatus(soleTrader)).toBe('in_progress')
   })
 
   it('is not started with nobody added', async () => {
@@ -401,7 +401,7 @@ describe('the People section’s status', () => {
     const added = await addPerson(DANIEL, draft.id)
 
     // Assert
-    expect(peopleStatus(draft)).toBe('Not started')
-    expect(peopleStatus(added)).toBe('In progress')
+    expect(peopleStatus(draft)).toBe('not_started')
+    expect(peopleStatus(added)).toBe('in_progress')
   })
 })

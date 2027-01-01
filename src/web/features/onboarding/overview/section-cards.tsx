@@ -5,6 +5,7 @@ import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '../section-list'
 import { isEditable, openRequests } from '@/domain/onboarding/applications'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { SECTION_ACTION, VIEW_ACTION } from '../overview-copy'
 
 /** What compliance asked of the section, while it's still open. */
@@ -64,7 +65,7 @@ function SectionCard({ appId, section, number, viewOnly, request }: SectionCardP
           </p>
         )}
         <div className="mt-2.5 flex items-center justify-between">
-          <StatusBadge status={section.status} />
+          <StatusBadge status={STATUS_LABEL[section.status]} />
           <SectionLink appId={appId} section={section} step={step} viewOnly={viewOnly} />
         </div>
       </div>

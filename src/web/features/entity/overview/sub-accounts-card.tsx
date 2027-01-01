@@ -13,6 +13,7 @@ import { Skeleton } from '@/web/components/skeleton'
 import { formatDate, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { times } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { subAccountsQuery } from '../api'
 import { RequestSubAccount } from '../request-sub-account'
 
@@ -52,7 +53,7 @@ function SubAccountRow({ subAccount }: { subAccount: SubAccount }) {
             {details.join(' · ')} · <span className="font-mono">{maskedIban(iban)}</span>
           </span>
         </span>
-        <StatusBadge status={status} />
+        <StatusBadge status={STATUS_LABEL[status]} />
         <span className="flex w-50 flex-col items-end">
           <span className="text-caption text-ink-muted">Balance estimate</span>
           <span className="text-table font-semibold tabular-nums">
@@ -82,7 +83,7 @@ function RequestRow({ request }: { request: SubAccountRequest }) {
           {rejectionReason && ` · Compliance’s reason: ${rejectionReason}`}
         </span>
       </span>
-      <StatusBadge status={status} />
+      <StatusBadge status={STATUS_LABEL[status]} />
       <span className="flex w-50 flex-col items-end">
         <span className="text-caption text-ink-muted">Requested</span>
         <span className="text-table tabular-nums">{formatDate(requestedAt)}</span>

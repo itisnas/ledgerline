@@ -2,13 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, CornerDownRight } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
-import type { Entity } from '@/contract'
+import { ENTITY_STATUS, type Entity } from '@/contract'
 import { itemsAwaiting } from '@/domain/banking/approvals'
 import { includesText } from '@/domain/includes-text'
 import { awaitingOf, bankingLink, childrenOf, entitiesQuery, onboardingPercent } from '@/web/api/entities'
 import { CountBadge, RoleBadge, StatusBadge } from '@/web/components/badges'
 import { plural } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { byStatus, childrenUnderParents, GROUP_OF, GROUPS, resultLine, type Group } from './switcher-groups'
 
 const TILE: Record<Group, string> = {
@@ -54,10 +55,11 @@ function Lead({ entity, group }: { entity: Entity; group: Group }) {
 
 /** "Action required" while compliance waits on the user, a draft's progress, or the status as it is. */
 function OnboardingBadge({ entity }: { entity: Entity }) {
-  if (entity.status === 'More information needed') return <StatusBadge status="Action required" />
-  if (entity.status === 'Draft') return <StatusBadge status="Draft" label={`Draft · ${onboardingPercent(entity)}%`} />
+  if (entity.status === ENTITY_STATUS.more_information_needed) return <StatusBadge status="Action required" />
+  if (entity.status === ENTITY_STATUS.draft)
+    return <StatusBadge status="Draft" label={`Draft · ${onboardingPercent(entity)}%`} />
 
-  return <StatusBadge status={entity.status} />
+  return <StatusBadge status={STATUS_LABEL[entity.status]} />
 }
 
 function Approvals({ count }: { count: number }) {
@@ -90,7 +92,7 @@ function LiveTrailing({ entity }: { entity: Entity }) {
 /** The row's end: the role for live entities, the status otherwise. */
 function Trailing({ entity, group }: { entity: Entity; group: Group }) {
   if (group === 'In onboarding') return <OnboardingBadge entity={entity} />
-  if (group === 'Inactive') return <StatusBadge status={entity.status} />
+  if (group === 'Inactive') return <StatusBadge status={STATUS_LABEL[entity.status]} />
 
   return <LiveTrailing entity={entity} />
 }

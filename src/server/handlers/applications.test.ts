@@ -46,13 +46,13 @@ describe('GET /applications', () => {
 
     // Assert
     expect(applications.map((a) => [a.entityName, a.status])).toEqual([
-      ['Lambda Pay', 'More information needed'],
-      ['Mu Trading', 'Draft'],
-      ['Kappa Logistics', 'In review'],
-      ['Theta Group', 'Approved'],
-      ['Nu Ventures', 'Rejected'],
-      ['Beta Industries', 'Approved'],
-      ['Acme Corp', 'Approved'],
+      ['Lambda Pay', 'more_information_needed'],
+      ['Mu Trading', 'draft'],
+      ['Kappa Logistics', 'in_review'],
+      ['Theta Group', 'approved'],
+      ['Nu Ventures', 'rejected'],
+      ['Beta Industries', 'approved'],
+      ['Acme Corp', 'approved'],
     ])
   })
 
@@ -122,8 +122,8 @@ describe('GET /applications', () => {
     const applications = await getApplications()
 
     // Assert
-    expect(applications.map((a) => [a.entityName, a.status])).toEqual([['Northlight Studio', 'Draft']])
-    expect(applications[0].sections.every((s) => s.status === 'Not started')).toBe(true)
+    expect(applications.map((a) => [a.entityName, a.status])).toEqual([['Northlight Studio', 'draft']])
+    expect(applications[0].sections.every((s) => s.status === 'not_started')).toBe(true)
   })
 })
 
@@ -139,7 +139,7 @@ describe('GET /applications/:id', () => {
     expect([mu.entityName, mu.reference, mu.status, mu.savedAt]).toEqual([
       'Mu Trading',
       'APP-2026-0457',
-      'Draft',
+      'draft',
       '2026-12-11T15:02:00Z',
     ])
   })
@@ -154,8 +154,8 @@ describe('POST /applications', () => {
     const started = await apiClient.send(endpoints.startApplication, undefined)
 
     // Assert
-    expect([started.entityName, started.status, started.kind]).toEqual(['New entity', 'Draft', undefined])
-    expect(started.sections.every((s) => s.status === 'Not started')).toBe(true)
+    expect([started.entityName, started.status, started.kind]).toEqual(['New entity', 'draft', undefined])
+    expect(started.sections.every((s) => s.status === 'not_started')).toBe(true)
     expect(started.savedAt).toBe(started.startedAt)
   })
 
@@ -171,7 +171,7 @@ describe('POST /applications', () => {
     const entity = (await apiClient.get(endpoints.entities)).find((e) => e.id === started.id)
     expect([entity?.name, entity?.status, entity?.sectionsComplete, entity?.type]).toEqual([
       'New entity',
-      'Draft',
+      'draft',
       0,
       undefined,
     ])
@@ -242,7 +242,7 @@ describe('PATCH /applications/:id', () => {
     const before = await getApplication(MU)
 
     // Act
-    const response = await sendRaw('PATCH', `/applications/${MU}`, { entityName: 'Mu Europe', status: 'Approved' })
+    const response = await sendRaw('PATCH', `/applications/${MU}`, { entityName: 'Mu Europe', status: 'approved' })
 
     // Assert
     expect(response.status).toBe(400)

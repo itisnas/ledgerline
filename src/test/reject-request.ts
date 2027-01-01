@@ -5,5 +5,5 @@ export function rejectRequest(id: string, rejectionReason: string) {
   const request = allRequests().find((candidate) => candidate.id === id)
   if (!request) throw new Error(`No request ${id}`)
 
-  storeRequestDecision(request, { status: 'Rejected', rejectionReason }, new Date().toISOString())
+  storeRequestDecision(request, { status: 'rejected', rejectionReason }, new Date().toISOString())
 }

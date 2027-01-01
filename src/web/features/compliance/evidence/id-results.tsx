@@ -6,7 +6,8 @@ import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { IDENTITY_DOCUMENT_LABEL } from '@/web/lib/answer-labels'
 import { formatFullDate, initialsOf } from '@/web/lib/format'
-import { ID_CHECK, livenessScore, titlesOf } from '../case-copy'
+import { STATUS_LABEL } from '@/web/lib/status'
+import { ID_CHECK_RESULT, livenessScore, titlesOf } from '../case-copy'
 
 /** "Director · born 22/03/1979 · United Kingdom": the seeds hold a country, not a nationality. */
 function personLine(person: ApplicationPerson) {
@@ -51,7 +52,7 @@ function IdResult({ person, document }: IdResultProps) {
       </div>
       <dl className="grid grid-cols-2 gap-3 text-table">
         <Finding label="ID document">
-          <StatusBadge status={person.idCheck} label={ID_CHECK[person.idCheck]} />
+          <StatusBadge status={STATUS_LABEL[person.idCheck]} label={ID_CHECK_RESULT[person.idCheck]} />
         </Finding>
         {person.liveness !== undefined && (
           <Finding label="Liveness">

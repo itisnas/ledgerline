@@ -46,16 +46,16 @@ const PERSON: ApplicationPerson = {
   mobileCode: '+44',
   mobileNumber: '7700 900482',
   homeAddress: '1 High Street, Manchester',
-  idCheck: 'Verified',
+  idCheck: 'verified',
 }
 
-const NADIAS: HeldCase = { status: 'In review', reviewer: NADIA }
+const NADIAS: HeldCase = { status: 'in_review', reviewer: NADIA }
 
 const REFUSALS: [string, string, Refusal | undefined, HeldCase][] = [
   [NADIA.id, 'she holds', undefined, NADIAS],
   [OWEN.id, 'Nadia holds', 'not yours', NADIAS],
-  [NADIA.id, 'nobody has claimed', 'not yours', { status: 'Submitted' }],
-  [NADIA.id, 'that is decided', 'decided', { ...NADIAS, status: 'Approved' }],
+  [NADIA.id, 'nobody has claimed', 'not yours', { status: 'submitted' }],
+  [NADIA.id, 'that is decided', 'decided', { ...NADIAS, status: 'approved' }],
 ]
 
 const verifiedAll = (fields: string[]): FieldCheck[] =>

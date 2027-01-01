@@ -1,3 +1,4 @@
+import { APPLICATION_STATUS } from '@/contract'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { meQuery } from '@/web/api/session'
@@ -63,7 +64,7 @@ export function Progress({ application }: CardProps) {
   const { data: me } = useSuspenseQuery(meQuery())
   // The board shows one letter for "You", as the top bar's avatar does.
   const waiting = waitingOnOf(application, me.name.charAt(0))
-  const warning = application.status === 'More information needed'
+  const warning = application.status === APPLICATION_STATUS.more_information_needed
 
   return (
     <div className="flex flex-col gap-4 border-e border-line px-4.5 py-4 max-[1359px]:col-span-2 max-[1359px]:border-e-0 max-[1359px]:border-b">

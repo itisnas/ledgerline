@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import {
+  ID_CHECK_STATUS,
   ApplicationPerson,
   ID_CHECK_SECONDS,
   type CheckFindings,
   type IdCheckOutcome,
-  type IdCheckStatus,
+  IdCheckStatus,
   type PersonDetails,
   type TimeSpeed,
 } from '@/contract'
@@ -12,7 +13,7 @@ import { applicablePerson, type PersonField } from './people'
 import { TIME_SCALE } from '../demo/time-speed'
 
 /** An ID check whose link has been sent: when the person finishes it, and how it ends. */
-export const PendingCheck = z.object({ endsAt: z.number(), outcome: z.enum(['Verified', 'Failed']) })
+export const PendingCheck = z.object({ endsAt: z.number(), outcome: IdCheckStatus.extract(['verified', 'failed']) })
 export type PendingCheck = z.infer<typeof PendingCheck>
 
 /** A person whose ID check may be under way. */
@@ -23,29 +24,32 @@ export type TrackedPerson = z.infer<typeof TrackedPerson>
 export type SendRefusal = 'yourself' | 'under way' | 'verified'
 
 /** The statuses a link can be sent from: never sent, still waiting, or failed and worth another try. */
-export type SendableStatus = 'Not sent' | 'Link sent' | 'Failed'
+export type SendableStatus = 'not_sent' | 'link_sent' | 'failed'
 
-const SENDABLE: Record<SendableStatus, true> = { 'Not sent': true, 'Link sent': true, Failed: true }
+const SENDABLE: Record<SendableStatus, true> = { not_sent: true, link_sent: true, failed: true }
 
 /**
  * Each status, and whether a link can be sent from it. Every status must be listed, so a new one needs a decision here.
  */
 const SEND_FROM: Record<IdCheckStatus, true | SendRefusal> = {
   ...SENDABLE,
-  'In progress': 'under way',
-  Verified: 'verified',
+  in_progress: 'under way',
+  verified: 'verified',
 }
 
 /** How a check ends, as Demo controls set it. */
-const OUTCOME: Record<IdCheckOutcome, PendingCheck['outcome']> = { pass: 'Verified', fail: 'Failed' }
+const OUTCOME: Record<IdCheckOutcome, PendingCheck['outcome']> = {
+  pass: ID_CHECK_STATUS.verified,
+  fail: ID_CHECK_STATUS.failed,
+}
 
-/** Why a Failed check failed. The demo has one reason. */
+/** Why a failed check failed. The demo has one reason. */
 export const FAILURE = 'Photo didn’t match the ID'
 
 /** The demo's findings are the same for every check that ends the same way (canvas CmpPeople). */
 export const FINDINGS: Record<PendingCheck['outcome'], CheckFindings> = {
-  Verified: { liveness: 0.97, documentExpiresOn: '2031-03-14' },
-  Failed: { liveness: 0.41 },
+  verified: { liveness: 0.97, documentExpiresOn: '2031-03-14' },
+  failed: { liveness: 0.41 },
 }
 
 /**
@@ -63,7 +67,7 @@ export function pendingCheckFrom({ now, speed, outcome }: CheckOptions): Pending
 
 /** Someone added by the client: never you (you're on it from the start), and with no check yet. */
 export function newPerson(id: string, details: PersonDetails): TrackedPerson {
-  return { ...applicablePerson(details), id, version: 1, isYou: false, idCheck: 'Not sent' }
+  return { ...applicablePerson(details), id, version: 1, isYou: false, idCheck: ID_CHECK_STATUS.not_sent }
 }
 
 /** New details. The check stays, unless what it checked changed; then it starts again, Not sent. */
@@ -73,7 +77,7 @@ export function withNewDetails(person: TrackedPerson, details: PersonDetails): T
     person
 
   const checkedChanged = CHECKED_DETAILS.some((field) => updated[field] !== person[field])
-  if (checkedChanged) return { ...updated, id, version, isYou, idCheck: 'Not sent' }
+  if (checkedChanged) return { ...updated, id, version, isYou, idCheck: ID_CHECK_STATUS.not_sent }
 
   return {
     ...updated,
@@ -119,7 +123,7 @@ export function sendIdCheck(person: TrackedPerson, options: CheckOptions): Track
 
   return {
     ...rest,
-    idCheck: 'Link sent',
+    idCheck: ID_CHECK_STATUS.link_sent,
     idCheckChangedAt: new Date(options.now).toISOString(),
     pendingCheck: pendingCheckFrom(options),
   }
@@ -140,7 +144,7 @@ export function settleIdCheck(person: TrackedPerson, now: number): TrackedPerson
     idCheck: pendingCheck.outcome,
     idCheckChangedAt: new Date(pendingCheck.endsAt).toISOString(),
   }
-  if (pendingCheck.outcome === 'Failed') return { ...finished, idCheckProblem: FAILURE }
+  if (pendingCheck.outcome === ID_CHECK_STATUS.failed) return { ...finished, idCheckProblem: FAILURE }
 
   return finished
 }

@@ -10,6 +10,7 @@ import { formatAmount } from '@/web/lib/money'
 import { useToggle } from '@/web/lib/use-toggle'
 import { DownloadStatement } from '../statement/download-statement'
 import { TransferDialog } from '../transfer/transfer-dialog'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { useAccount, useEntityStatus, type AccountProps } from './use-account'
 
 // Below 1280px the actions stack under the balance; phones give Send payment its own row and every button a 44px target.
@@ -76,7 +77,7 @@ export function AccountHeader({ entityId, accountId }: AccountProps) {
             {account.name}
           </h1>
           <span className="count-chip">{currencyCount(account.balances.length)}</span>
-          <StatusBadge status={status} />
+          <StatusBadge status={STATUS_LABEL[status]} />
         </div>
         <span className="text-caption font-medium text-ink-muted">Balance estimate</span>
         <span className="font-serif text-display font-semibold whitespace-nowrap">

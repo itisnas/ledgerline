@@ -19,7 +19,7 @@ const SUBMITTED = submitted(
 
 const inReviewWith = (reviewer: string): Application => ({
   ...SUBMITTED,
-  status: 'In review',
+  status: 'in_review',
   reviewer,
   reviewStartedAt: '2026-12-14T16:00:00Z',
 })
@@ -31,7 +31,7 @@ describe('claiming a case', () => {
     const result = claimed(SUBMITTED, NADIA, AT)
 
     // Assert
-    expect(result).toMatchObject({ status: 'In review', reviewer: NADIA, reviewStartedAt: AT })
+    expect(result).toMatchObject({ status: 'in_review', reviewer: NADIA, reviewStartedAt: AT })
   })
 })
 
@@ -42,7 +42,7 @@ describe('assigning a case', () => {
     const result = assigned(SUBMITTED, OWEN, AT)
 
     // Assert
-    expect(result).toMatchObject({ status: 'In review', reviewer: OWEN, reviewStartedAt: AT })
+    expect(result).toMatchObject({ status: 'in_review', reviewer: OWEN, reviewStartedAt: AT })
   })
 
   it('hands a case in review to another reviewer, keeping when its review started', () => {
@@ -51,17 +51,17 @@ describe('assigning a case', () => {
     const result = assigned(inReviewWith(NADIA), OWEN, AT)
 
     // Assert
-    expect(result).toMatchObject({ status: 'In review', reviewer: OWEN, reviewStartedAt: '2026-12-14T16:00:00Z' })
+    expect(result).toMatchObject({ status: 'in_review', reviewer: OWEN, reviewStartedAt: '2026-12-14T16:00:00Z' })
   })
 
   it('keeps a case waiting on the client waiting, with its new reviewer', () => {
     // Arrange
-    const waiting: Application = { ...inReviewWith(NADIA), status: 'More information needed' }
+    const waiting: Application = { ...inReviewWith(NADIA), status: 'more_information_needed' }
 
     // Act
     const result = assigned(waiting, OWEN, AT)
 
     // Assert
-    expect(result).toMatchObject({ status: 'More information needed', reviewer: OWEN })
+    expect(result).toMatchObject({ status: 'more_information_needed', reviewer: OWEN })
   })
 })

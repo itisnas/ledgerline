@@ -121,7 +121,7 @@ describe('mock database', () => {
 
   it('a refresh keeps what is stored, a case’s earlier copy as the contract has it', async () => {
     // Arrange: beside the seed, what only appears as the demo is used.
-    const pendingCheck = { endsAt: Date.now() + 60_000, outcome: 'Verified' as const }
+    const pendingCheck = { endsAt: Date.now() + 60_000, outcome: 'verified' as const }
     write((db) => {
       db.pendingSignUp = { name: 'Sam Patel', email: DEMO_EMAIL.sam, phone: '7700 900123' }
       db.applications[0].people[0].pendingCheck = pendingCheck

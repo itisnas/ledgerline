@@ -1,6 +1,6 @@
 import { CheckCircle2 } from 'lucide-react'
 import { useId } from 'react'
-import type { Identity, IdentityDocument } from '@/contract'
+import { IDENTITY_CHECK, type Identity, type IdentityDocument } from '@/contract'
 import { formatDateTime } from '@/web/lib/format'
 import { IDENTITY_DOCUMENT_LABEL } from '@/web/lib/answer-labels'
 
@@ -22,7 +22,7 @@ export function SubmittedCard({ identity, firstName }: SubmittedCardProps) {
   const { document, selfieAt } = identity
   if (!document || !selfieAt) throw new Error('A submitted identity check has its document and selfie')
 
-  const verified = identity.check === 'Verified'
+  const verified = identity.check === IDENTITY_CHECK.verified
   const documentInSentence = IDENTITY_DOCUMENT_LABEL[document].toLowerCase()
   const checking = `Thanks, ${firstName}. We’re checking your ${documentInSentence} and selfie. This usually takes a few minutes, and the section shows Complete when it’s done.`
   const passed = `Thanks, ${firstName}. Your ${documentInSentence} and selfie are verified.`

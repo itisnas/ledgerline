@@ -31,7 +31,7 @@ describe('the API contract', () => {
 
   it('the app throws rather than ask with a parameter the contract doesn’t name', async () => {
     // Act
-    const result = apiClient.get(endpoints.entityPayments, undefined, { id: ACME, stauts: 'Failed' })
+    const result = apiClient.get(endpoints.entityPayments, undefined, { id: ACME, stauts: 'failed' })
 
     // Assert
     await expect(result).rejects.toThrow('stauts')

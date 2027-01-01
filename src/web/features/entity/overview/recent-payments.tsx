@@ -9,6 +9,7 @@ import { Money } from '@/web/components/money'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatDateTime } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { recentPaymentsQuery } from '../api'
 
 /** What a row shows of a payment, or of a preview's sample of one. */
@@ -30,7 +31,7 @@ export function PaymentRow({ payment }: { payment: RecentPayment }) {
         </span>
         <span className="text-caption text-ink-muted">Last updated {updatedAt ? formatDateTime(updatedAt) : '—'}</span>
       </div>
-      <StatusBadge status={payment.status} />
+      <StatusBadge status={STATUS_LABEL[payment.status]} />
       <Money amount={payment.amount} currency={payment.currency} className="w-32 justify-end text-table" />
     </li>
   )

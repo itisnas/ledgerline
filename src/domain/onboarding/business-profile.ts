@@ -1,4 +1,4 @@
-import { BusinessProfileAnswers, type SectionStatus } from '@/contract'
+import { SECTION_STATUS, BusinessProfileAnswers, type SectionStatus } from '@/contract'
 import type { FieldProblem } from '../field-problem'
 
 export type BusinessProfileField = keyof BusinessProfileAnswers
@@ -42,9 +42,9 @@ export function applicableBusinessProfile(answers: BusinessProfileAnswers): Busi
 }
 
 export function businessProfileStatus(answers: BusinessProfileAnswers): SectionStatus {
-  if (Object.keys(applicableBusinessProfile(answers)).length === 0) return 'Not started'
+  if (Object.keys(applicableBusinessProfile(answers)).length === 0) return SECTION_STATUS.not_started
 
-  return businessProfileProblems(answers).length === 0 ? 'Complete' : 'In progress'
+  return businessProfileProblems(answers).length === 0 ? SECTION_STATUS.complete : SECTION_STATUS.in_progress
 }
 
 /**

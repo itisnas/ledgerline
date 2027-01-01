@@ -1,4 +1,7 @@
 import {
+  APPLICATION_STATUS,
+  ID_CHECK_STATUS,
+  SECTION_STATUS,
   BUSINESS_KIND,
   ENTITY_KIND,
   INDUSTRY,
@@ -35,9 +38,9 @@ const DANIEL_OSEI: ApplicationPerson = {
   mobileNumber: '7700 900918',
   homeAddress: '12 Mare Street, London E8 4RP',
   ownership: 25,
-  idCheck: 'Verified',
+  idCheck: ID_CHECK_STATUS.verified,
   idCheckChangedAt: '2026-11-01T12:00:00Z',
-  ...FINDINGS.Verified,
+  ...FINDINGS.verified,
 }
 
 /** Lambda Pay: a fintech sent back for more information (canvas, the overview board). */
@@ -61,7 +64,7 @@ export const LAMBDA_PAY: StoredApplication = {
     phoneNumber: '20 7946 0870',
   }),
   businessProfile: ukProfile('We process card and bank payments for online shops.', INDUSTRY.financial_services),
-  status: 'More information needed',
+  status: APPLICATION_STATUS.more_information_needed,
   startedAt: '2026-10-20T10:00:00Z',
   savedAt: '2026-12-12T11:42:00Z',
   sectionsFinishedAt: '2026-11-02T16:00:00Z',
@@ -71,13 +74,13 @@ export const LAMBDA_PAY: StoredApplication = {
   // The canvas's overview board (More information needed): Nadia Karim sent the requests.
   reviewer: 'Nadia Karim',
   sections: sectionsWith([
-    'Complete',
-    'Complete',
-    'Complete',
-    'Action required',
-    'Complete',
-    'Action required',
-    'Complete',
+    SECTION_STATUS.complete,
+    SECTION_STATUS.complete,
+    SECTION_STATUS.complete,
+    SECTION_STATUS.action_required,
+    SECTION_STATUS.complete,
+    SECTION_STATUS.action_required,
+    SECTION_STATUS.complete,
   ]),
   requests: [
     { section: 'Documents', message: 'Upload a proof of address dated after 18 September 2026.' },

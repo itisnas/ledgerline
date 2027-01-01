@@ -170,7 +170,7 @@ describe('Application overview, every section done', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Submitted')
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('submitted')
   })
 })
 
@@ -201,7 +201,7 @@ describe('Application overview, a Draft whose new name is still saving', () => {
     // Assert
     expect(await screen.findByText('We couldn’t save the new name. Try again.')).toBeDefined()
     await waitFor(() => expect(submit).toHaveProperty('disabled', false))
-    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Draft')
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('draft')
   })
 })
 
@@ -425,7 +425,7 @@ describe('Application overview, More information needed', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${LAMBDA}`)).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: LAMBDA })).status).toBe('In review')
+    expect((await apiClient.get(endpoints.application, undefined, { id: LAMBDA })).status).toBe('in_review')
   })
 })
 

@@ -52,7 +52,7 @@ describe('two people with one name', () => {
     const sigma = await approve('sigma')
 
     // Assert
-    expect(sigma.item.status).toBe('Approved')
+    expect(sigma.item.status).toBe('approved')
   })
 
   it('are told apart in the audit log, a client who takes a reviewer’s name too', async () => {

@@ -1,4 +1,4 @@
-import type { AwaitingApproval, Payment, Role } from '@/contract'
+import { PAYMENT_STATUS, type AwaitingApproval, type Payment, type Role } from '@/contract'
 import { APPROVE_PAYMENTS, roleMay } from './access'
 
 /** How many items wait, for a count badge: a bulk batch is one item, however many payments it holds. */
@@ -16,7 +16,7 @@ export function awaitingApproval(payments: Payment[], approver: Approver): Await
   if (!roleMay(approver.role, APPROVE_PAYMENTS)) return { payments: 0, batches: 0 }
 
   const waiting = payments.filter(
-    ({ status, createdBy }) => status === 'Awaiting approval' && createdBy.id !== approver.id,
+    ({ status, createdBy }) => status === PAYMENT_STATUS.awaiting_approval && createdBy.id !== approver.id,
   )
 
   return {

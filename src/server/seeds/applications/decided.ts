@@ -1,4 +1,4 @@
-import { ENTITY_KIND, INDUSTRY, type ApplicationStatus } from '@/contract'
+import { APPLICATION_STATUS, ENTITY_KIND, INDUSTRY, type ApplicationStatus } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -46,7 +46,7 @@ export function closed({ companyNumber, website, phoneNumber, ...application }: 
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
     // Approved before going live took 5 seconds, so live from the decision; without it the live screen would wait forever.
-    liveAt: application.status === 'Approved' ? application.decidedAt : undefined,
+    liveAt: application.status === APPLICATION_STATUS.approved ? application.decidedAt : undefined,
     sections: ALL_COMPLETE,
     requests: [],
     people: [ANDREW_DIRECTOR],

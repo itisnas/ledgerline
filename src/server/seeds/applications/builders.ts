@@ -1,4 +1,7 @@
 import {
+  IDENTITY_CHECK,
+  ID_CHECK_STATUS,
+  SECTION_STATUS,
   BUSINESS_KIND,
   COUNTRY,
   DEMO_EMAIL,
@@ -33,7 +36,7 @@ function allSections(status: SectionStatus): Application['sections'] {
   return SectionName.options.map((name) => ({ name, status, version: 1 }))
 }
 
-export const ALL_COMPLETE = allSections('Complete')
+export const ALL_COMPLETE = allSections(SECTION_STATUS.complete)
 
 export const PRIVATE_LIMITED = { business: BUSINESS_KIND.private_limited_company }
 
@@ -52,7 +55,7 @@ export const SOMEONE_ELSE = {
   isYou: false,
   nationality: COUNTRY.GB,
   mobileCode: '+44',
-  idCheck: 'Not sent',
+  idCheck: ID_CHECK_STATUS.not_sent,
 } as const
 
 /** Andrew as a person on his applications: he verifies his own identity in Section 5. */
@@ -70,7 +73,11 @@ export const ANDREW = {
   homeAddress: '27 Elgin Crescent, London W11 2JD',
 } as const
 
-export const ANDREW_DIRECTOR: ApplicationPerson = { ...ANDREW, roles: [PERSON_ROLE.director], idCheck: 'Verified' }
+export const ANDREW_DIRECTOR: ApplicationPerson = {
+  ...ANDREW,
+  roles: [PERSON_ROLE.director],
+  idCheck: ID_CHECK_STATUS.verified,
+}
 
 /** Another client as a person on their own application: its director, who verified their identity. */
 export function clientDirector(firstName: string, lastName: string, email: string): ApplicationPerson {
@@ -86,7 +93,7 @@ export function clientDirector(firstName: string, lastName: string, email: strin
     mobileNumber: '7700 900100',
     homeAddress: '1 High Street, London EC1A 1AA',
     ownership: 100,
-    idCheck: 'Verified',
+    idCheck: ID_CHECK_STATUS.verified,
   }
 }
 
@@ -112,9 +119,9 @@ export function verifiedPassport(submittedAt: string): Identity {
     document: IDENTITY_DOCUMENT.passport,
     front: { name: 'passport.jpg', size: 2_097_152 },
     selfieAt: submittedAt,
-    check: 'Verified',
+    check: IDENTITY_CHECK.verified,
     checkChangedAt: verifiedAt,
-    ...FINDINGS.Verified,
+    ...FINDINGS.verified,
   }
 }
 

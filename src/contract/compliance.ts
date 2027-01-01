@@ -11,7 +11,7 @@ export const RiskRating = z
 export type RiskRating = z.infer<typeof RiskRating>
 
 /** An application's status once submitted: the queue never holds a draft. */
-export const QueueStatus = ApplicationStatus.exclude(['Draft'])
+export const QueueStatus = ApplicationStatus.exclude(['draft'])
 export type QueueStatus = z.infer<typeof QueueStatus>
 
 export const Assignment = z

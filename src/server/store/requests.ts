@@ -1,4 +1,4 @@
-import type { QueuedRequest } from '@/contract'
+import { REQUEST_STATUS, type QueuedRequest } from '@/contract'
 import { beneficiaryFor, newAccount } from '@/domain/account/going-live'
 import { decisionLine, type Decision } from '@/domain/banking/requests'
 import { MAIN_ACCOUNT, subAccountFrom } from '@/domain/banking/sub-accounts'
@@ -60,7 +60,7 @@ export function storeRequestDecision(request: QueuedRequest, decision: Decision,
     const stored = [...db.subAccountRequests, ...db.virtualIbanRequests].find(({ id }) => id === request.id)
     if (!stored) throw new Error(`No request ${request.id}`)
 
-    if (decision.status === 'Active') open(db, request, at)
+    if (decision.status === REQUEST_STATUS.active) open(db, request, at)
     Object.assign(stored, decision)
     addActivity(db, request.entityId, decisionLine(request, decision), at)
   })

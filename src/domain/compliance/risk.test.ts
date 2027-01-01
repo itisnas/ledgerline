@@ -184,7 +184,7 @@ describe('overrideRefusal', () => {
   const OVERRIDERS: [string, StaffTitle, Application, Approval[], OverrideRefusal | undefined][] = [
     ['a lead', 'Compliance lead', KAPPA, [], undefined],
     ['an analyst', 'Compliance analyst', KAPPA, [], 'not a lead'],
-    ['a lead, on a decided case', 'Compliance lead', { ...KAPPA, status: 'Approved' }, [], 'decided'],
+    ['a lead, on a decided case', 'Compliance lead', { ...KAPPA, status: 'approved' }, [], 'decided'],
     ['a lead, once the case has an approval', 'Compliance lead', KAPPA, [APPROVAL], 'has an approval'],
   ]
 

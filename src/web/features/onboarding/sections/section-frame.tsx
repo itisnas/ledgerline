@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useRef, type ReactNode, type Ref } from 'react'
-import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
+import { APPLICATION_STATUS, APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
 import { isEditable } from '@/domain/onboarding/applications'
 import { Button } from '@/web/components/button'
 import { Skeleton } from '@/web/components/skeleton'
@@ -27,7 +27,7 @@ function saveStateOf(save: SectionSave, loadLatest: LoadLatest | undefined) {
 
 /** Why a section can't be changed: still with compliance, or closed. */
 const readOnlyReason = (application: Application) =>
-  application.status === 'Rejected'
+  application.status === APPLICATION_STATUS.rejected
     ? 'Read only: this application was rejected.'
     : 'Read only: this application is with compliance.'
 

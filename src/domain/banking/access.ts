@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, type EntityStatus, type Role } from '@/contract'
+import { ENTITY_STATUS, PROBLEM_CODE, type EntityStatus, type Role } from '@/contract'
 import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
@@ -52,7 +52,7 @@ const RULES: Record<Permission, Rule> = {
 }
 
 /** An inactive entity keeps its history, read-only, with every action hidden (spec: inactive entities). */
-export const isInactive = (membership: { status: EntityStatus }) => membership.status === 'Inactive'
+export const isInactive = (membership: { status: EntityStatus }) => membership.status === ENTITY_STATUS.inactive
 
 /** Whether the role may, inactive or not: for rules that ask about a role, not an entity. */
 export const roleMay = (role: Role, permission: Permission) => RULES[permission].roles.includes(role)

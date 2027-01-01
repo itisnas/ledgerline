@@ -1,4 +1,4 @@
-import type { Person, QueueItem } from '@/contract'
+import { APPLICATION_STATUS, type Person, type QueueItem } from '@/contract'
 import {
   bySubmission,
   decidedWithin,
@@ -51,8 +51,8 @@ export function overviewStats(items: QueueItem[], reviewerId: string, now = new 
     waitingOnClient: { count: waiting.length, oldest: waiting[0] },
     slaBreaches: inReview.filter((item) => isOverSla(item, now)).length,
     decidedThisWeek: {
-      approved: decided.filter((item) => item.status === 'Approved').length,
-      rejected: decided.filter((item) => item.status === 'Rejected').length,
+      approved: decided.filter((item) => item.status === APPLICATION_STATUS.approved).length,
+      rejected: decided.filter((item) => item.status === APPLICATION_STATUS.rejected).length,
     },
   }
 }

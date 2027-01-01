@@ -1,4 +1,4 @@
-import { ApplicationSummary, type Application } from '@/contract'
+import { ENTITY_STATUS, ApplicationSummary, type Application } from '@/contract'
 import { defaultAccounts, liveEntity } from '@/domain/account/going-live'
 import { isLive } from '@/domain/compliance/approval'
 import { activityLine, wentLive } from '@/domain/onboarding/activity'
@@ -61,7 +61,7 @@ function isOpening(application: StoredApplication, now: number) {
   const entity = read().entities.find((candidate) => candidate.id === application.id)
   if (!entity || !isLive(application, now)) return false
 
-  return entity.status === 'Approved'
+  return entity.status === ENTITY_STATUS.approved
 }
 
 /**
@@ -80,7 +80,7 @@ function openDueAccounts() {
       if (!liveAt) throw new Error(`${id} went live with no time to go live`)
 
       db.entities = db.entities.map((entity) =>
-        entity.id === id && entity.status === 'Approved' ? liveEntity(entity, liveAt) : entity,
+        entity.id === id && entity.status === ENTITY_STATUS.approved ? liveEntity(entity, liveAt) : entity,
       )
       addActivity(db, id, wentLive(entityName), liveAt)
     }

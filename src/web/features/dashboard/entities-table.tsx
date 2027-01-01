@@ -2,7 +2,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Building2, ChevronDown, ClipboardList, CornerDownRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Entity, SubAccountRequest } from '@/contract'
+import { ENTITY_STATUS, type Entity, type SubAccountRequest } from '@/contract'
 import { isApplication } from '@/domain/onboarding/applications'
 import { childrenOf, entitiesQuery, entityLink, onboardingPercent, subAccountRequestsQuery } from '@/web/api/entities'
 import { RoleBadge, StatusBadge } from '@/web/components/badges'
@@ -12,6 +12,7 @@ import { formatDate, plural } from '@/web/lib/format'
 import { useToggle } from '@/web/lib/use-toggle'
 import { cn } from '@/web/lib/utils'
 import { matches, type EntityFilter } from './filters'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { ENTITY_TYPE_LABEL } from '@/web/lib/answer-labels'
 
 const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
@@ -64,12 +65,12 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
       aria-hidden={!shown || undefined}
       className={cn('entities-row', entity.parentId && 'bg-subrow', !shown && 'collapse')}
     >
-      <th scope="row" className={cn('entities-name', entity.status === 'Inactive' && 'text-ink-muted')}>
+      <th scope="row" className={cn('entities-name', entity.status === ENTITY_STATUS.inactive && 'text-ink-muted')}>
         {name}
       </th>
       <td className="text-ink-muted">{entity.type ? ENTITY_TYPE_LABEL[entity.type] : '—'}</td>
       <td>
-        <StatusBadge status={entity.status} />
+        <StatusBadge status={STATUS_LABEL[entity.status]} />
       </td>
       <td>
         <Progress entity={entity} />
@@ -174,7 +175,7 @@ function RequestRow({ request, shown }: { request: SubAccountRequest; shown: boo
         </th>
         <td className="text-ink-muted">Sub-account</td>
         <td>
-          <StatusBadge status={status} />
+          <StatusBadge status={STATUS_LABEL[status]} />
         </td>
         <td className="text-ink-muted">—</td>
         <td className={cn('text-ink-muted', ROLE_HIDDEN)}>—</td>

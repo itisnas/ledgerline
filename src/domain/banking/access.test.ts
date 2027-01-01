@@ -13,7 +13,7 @@ import {
   type Permission,
 } from './access'
 
-const entityAs = (role: Role, status: EntityStatus = 'Active'): Entity => ({
+const entityAs = (role: Role, status: EntityStatus = 'active'): Entity => ({
   id: 'ent_test0001',
   name: 'Test Ltd',
   type: 'company',
@@ -71,13 +71,13 @@ describe('access', () => {
 
   it('hides everything on an inactive entity, whatever the role', () => {
     // Act
-    const answer = access(entityAs('Administrator', 'Inactive'), MAKE_PAYMENTS)
+    const answer = access(entityAs('Administrator', 'inactive'), MAKE_PAYMENTS)
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', code: 'entity_inactive', reason: 'This entity is no longer active.' })
   })
 
-  it.each<EntityStatus>(['Draft', 'Submitted', 'In review', 'More information needed'])(
+  it.each<EntityStatus>(['draft', 'submitted', 'in_review', 'more_information_needed'])(
     'keeps every action in view but disabled while an application is %s (spec: preview mode)',
     (status) => {
       // Act
@@ -93,7 +93,7 @@ describe('access', () => {
 
   it('hides every change on a rejected application, which has no preview', () => {
     // Act
-    const answer = access(entityAs('Administrator', 'Rejected'), REQUEST_IBANS)
+    const answer = access(entityAs('Administrator', 'rejected'), REQUEST_IBANS)
 
     // Assert
     expect(answer).toEqual({ kind: 'hidden', code: 'entity_not_live', reason: 'This entity isn’t live yet.' })
@@ -102,7 +102,7 @@ describe('access', () => {
   it('keeps an inactive entity’s history readable and exportable', () => {
     // Act
     const answers = ([VIEW_BANKING, EXPORT] satisfies Permission[]).map(
-      (permission) => access(entityAs('Viewer', 'Inactive'), permission).kind,
+      (permission) => access(entityAs('Viewer', 'inactive'), permission).kind,
     )
 
     // Assert

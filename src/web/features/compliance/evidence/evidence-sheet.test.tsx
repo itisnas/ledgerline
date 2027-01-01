@@ -46,6 +46,7 @@ describe('Evidence', () => {
     // Assert
     const difference = within(sheet.getByRole('group', { name: 'Registered address' }))
     expect(difference.getByText('Unit 3, Trafford Park, Manchester, M17 1SN, United Kingdom')).toBeTruthy()
+    expect(sheet.getByText('Active')).toBeTruthy()
   })
 
   it('flags the mismatch from the Companies House sheet, the way its row flags it', async () => {

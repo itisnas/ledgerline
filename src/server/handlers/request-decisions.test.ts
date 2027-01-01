@@ -43,9 +43,9 @@ describe('compliance’s requests queue (canvas CmpRequests)', () => {
         [kind, entityName, name, purpose, currency, requestedBy.name, status].join(' · '),
       ),
     ).toEqual([
-      'Sub-account · Beta Industries · Beta Payroll · Payroll · GBP · Andrew Mensah · Pending',
-      'Sub-account · Acme Corp · Acme Europe · Subsidiary · EUR · Andrew Mensah · Pending',
-      'Virtual IBAN · Acme Corp · Treasury · Treasury and reserves · GBP · Andrew Mensah · Pending',
+      'Sub-account · Beta Industries · Beta Payroll · Payroll · GBP · Andrew Mensah · pending',
+      'Sub-account · Acme Corp · Acme Europe · Subsidiary · EUR · Andrew Mensah · pending',
+      'Virtual IBAN · Acme Corp · Treasury · Treasury and reserves · GBP · Andrew Mensah · pending',
     ])
   })
 
@@ -58,9 +58,9 @@ describe('compliance’s requests queue (canvas CmpRequests)', () => {
 
     // Assert
     expect(requests.map(({ name, status }) => [name, status])).toEqual([
-      ['Beta Payroll', 'Pending'],
-      ['Acme Europe', 'Pending'],
-      ['Treasury', 'Active'],
+      ['Beta Payroll', 'pending'],
+      ['Acme Europe', 'pending'],
+      ['Treasury', 'active'],
     ])
   })
 })
@@ -73,11 +73,11 @@ describe('approving a request', () => {
     const answer = await approve(BETA_PAYROLL)
 
     // Assert
-    expect(answer).toMatchObject({ kind: 'Sub-account', name: 'Beta Payroll', status: 'Active' })
+    expect(answer).toMatchObject({ kind: 'Sub-account', name: 'Beta Payroll', status: 'active' })
     await asClient()
     expect(await betaPayroll()).toMatchObject({
       type: 'sub_account',
-      status: 'Active',
+      status: 'active',
       role: 'Administrator',
       parentId: BETA,
       purpose: 'Payroll',
@@ -119,7 +119,7 @@ describe('approving a request', () => {
     const answer = await approve(TREASURY)
 
     // Assert
-    expect(answer).toMatchObject({ kind: 'Virtual IBAN', status: 'Active' })
+    expect(answer).toMatchObject({ kind: 'Virtual IBAN', status: 'active' })
     await asClient()
     expect((await accountsOf(ACME)).at(-1)).toMatchObject({
       name: 'Treasury',
@@ -166,7 +166,7 @@ describe('rejecting a request', () => {
     const answer = await reject(BETA_PAYROLL)
 
     // Assert
-    expect(answer).toMatchObject({ name: 'Beta Payroll', status: 'Rejected', rejectionReason: REASON })
+    expect(answer).toMatchObject({ name: 'Beta Payroll', status: 'rejected', rejectionReason: REASON })
     expect((await queue())[0]).toEqual(answer)
     await asClient()
     expect((await apiClient.get(endpoints.entities)).map(({ name }) => name)).not.toContain('Beta Payroll')
@@ -183,8 +183,8 @@ describe('rejecting a request', () => {
     // Assert
     await asClient()
     expect(await apiClient.get(endpoints.subAccountRequests)).toMatchObject([
-      { name: 'Acme Europe', status: 'Pending' },
-      { name: 'Beta Payroll', status: 'Rejected', rejectionReason: REASON },
+      { name: 'Acme Europe', status: 'pending' },
+      { name: 'Beta Payroll', status: 'rejected', rejectionReason: REASON },
     ])
     expect((await summaryOf(BETA)).subAccountRequests).toBe(1)
   })
@@ -196,7 +196,7 @@ describe('rejecting a request', () => {
     // Assert
     await asClient()
     expect(await apiClient.get(endpoints.virtualIbanRequests, undefined, { id: ACME })).toMatchObject([
-      { name: 'Treasury', status: 'Rejected', rejectionReason: REASON },
+      { name: 'Treasury', status: 'rejected', rejectionReason: REASON },
     ])
     expect(await summaryOf(ACME)).toMatchObject({ accounts: 3, ibanRequests: 1, ibanRequestsInReview: 0 })
   })

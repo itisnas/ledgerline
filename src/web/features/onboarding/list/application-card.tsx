@@ -1,5 +1,5 @@
 import { ClipboardList, Mail } from 'lucide-react'
-import type { ApplicationSummary } from '@/contract'
+import { APPLICATION_STATUS, type ApplicationSummary } from '@/contract'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { initialsOf } from '@/web/lib/format'
@@ -10,6 +10,7 @@ import { Progress } from './card-progress'
 import { IdChecks } from './id-checks'
 import { WhatsLeft } from './whats-left'
 import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
+import { STATUS_LABEL } from '@/web/lib/status'
 
 function CardHeader({ application, headingId }: CardProps & { headingId: string }) {
   const subtitle = [application.reference, application.kind && ENTITY_KIND_LABEL[application.kind]]
@@ -24,7 +25,7 @@ function CardHeader({ application, headingId }: CardProps & { headingId: string 
           <h3 id={headingId} className="text-[15px] leading-5 font-semibold">
             {application.entityName}
           </h3>
-          <StatusBadge status={application.status} />
+          <StatusBadge status={STATUS_LABEL[application.status]} />
         </div>
         <span className="text-caption text-ink-muted">{subtitle}</span>
       </div>
@@ -55,7 +56,7 @@ function ContactFooter({ contact }: { contact: ApplicationSummary['contact'] }) 
  * One open application (canvas "Global / Applications"): where it is, who it waits on, what's left, and the ID checks.
  */
 export function ApplicationCard({ application }: CardProps) {
-  const needsYou = application.status === 'More information needed'
+  const needsYou = application.status === APPLICATION_STATUS.more_information_needed
   const headingId = `application-${application.id}`
 
   return (

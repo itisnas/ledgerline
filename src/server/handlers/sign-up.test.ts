@@ -79,7 +79,7 @@ describe('verify email', () => {
     expect(await apiClient.get(endpoints.me)).toEqual(me)
     const entities = await apiClient.get(endpoints.entities)
     expect(entities).toHaveLength(1)
-    expect(entities[0]).toMatchObject({ name: 'Northlight Studio', status: 'Draft', sectionsComplete: 0 })
+    expect(entities[0]).toMatchObject({ name: 'Northlight Studio', status: 'draft', sectionsComplete: 0 })
   })
 
   it('Sam can sign up again, so the presenter can repeat the journey', async () => {
@@ -111,10 +111,10 @@ describe('verify email', () => {
       kind: 'client',
     })
     const entities = await apiClient.get(endpoints.entities)
-    expect(entities.map((e) => [e.name, e.status, e.sectionsComplete])).toEqual([['Priya’s business', 'Draft', 0]])
+    expect(entities.map((e) => [e.name, e.status, e.sectionsComplete])).toEqual([['Priya’s business', 'draft', 0]])
     const applications = await apiClient.get(endpoints.applications)
     expect(applications.map((a) => [a.id, a.entityName, a.status])).toEqual([
-      [entities[0].id, 'Priya’s business', 'Draft'],
+      [entities[0].id, 'Priya’s business', 'draft'],
     ])
   })
 

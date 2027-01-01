@@ -1,12 +1,20 @@
 import { Link } from '@tanstack/react-router'
 import { useId, type ReactNode } from 'react'
-import type { Application, ApplicationSection, Identity, SectionName } from '@/contract'
+import {
+  ID_CHECK_STATUS,
+  type Application,
+  type ApplicationSection,
+  type Identity,
+  type IdentityCheck,
+  type SectionName,
+} from '@/contract'
 import { isEditable } from '@/domain/onboarding/applications'
 import { documentChecklist } from '@/domain/onboarding/documents'
 import { ownershipTotal, personName } from '@/domain/onboarding/people'
 import { StatusBadge } from '@/web/components/badges'
 import { formatDate } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
+import { STATUS_LABEL } from '@/web/lib/status'
 import {
   ENTITY_KIND_LABEL,
   IDENTITY_DOCUMENT_LABEL,
@@ -27,11 +35,18 @@ function documentOf({ document, selfieAt }: Identity) {
   return `${label} and selfie`
 }
 
+const IDENTITY_CHECK_LABEL: Record<IdentityCheck, string> = {
+  not_submitted: 'Not submitted',
+  submitted: 'Submitted',
+  verified: 'Verified',
+  failed: 'Failed',
+}
+
 function identityFacts({ people, identity }: Application): Fact[] {
   const you = people.find((person) => person.isYou)
 
   return [
-    { label: you ? `${personName(you)} (you)` : 'You', value: identity.check },
+    { label: you ? `${personName(you)} (you)` : 'You', value: IDENTITY_CHECK_LABEL[identity.check] },
     { label: 'Document', value: documentOf(identity) },
   ]
 }
@@ -70,7 +85,7 @@ const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> 
     { label: 'People', value: `${people.length} · ownership ${ownershipTotal(people)}%` },
     {
       label: 'ID checks',
-      value: `${people.filter((person) => person.idCheck === 'Verified').length} of ${people.length} verified`,
+      value: `${people.filter((person) => person.idCheck === ID_CHECK_STATUS.verified).length} of ${people.length} verified`,
     },
   ],
   'Verify your identity': identityFacts,
@@ -96,7 +111,7 @@ function SummaryCard({ appId, section, facts, action }: SummaryCardProps) {
           {section.name}
         </h2>
         <span className="flex-1" />
-        <StatusBadge status={section.status} />
+        <StatusBadge status={STATUS_LABEL[section.status]} />
         <Link
           to="/onboarding/$appId/$step"
           params={{ appId, step: SECTIONS[section.name].step }}

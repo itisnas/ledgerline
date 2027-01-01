@@ -63,6 +63,7 @@ describe('Declarations and review', () => {
     expect(summaryOf('Entity type').getByText('Private limited company')).toBeDefined()
     expect(summaryOf('Business profile').getByText('Wholesale trade')).toBeDefined()
     expect(summaryOf('Verify your identity').getByText('Driving licence')).toBeDefined()
+    expect(summaryOf('Verify your identity').getByText('Not submitted')).toBeDefined()
     expect(summaryOf('Documents').getByText('0 of 4 required')).toBeDefined()
     expect(screen.queryByRole('article', { name: 'Declarations and review' })).toBeNull()
   })
@@ -162,7 +163,7 @@ describe('Declarations and review', () => {
 
     // Assert
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Draft')
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('draft')
   })
 
   it('submitting sends it to compliance and goes to the overview', async () => {
@@ -177,7 +178,7 @@ describe('Declarations and review', () => {
 
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
-    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('Submitted')
+    expect((await apiClient.get(endpoints.application, undefined, { id: MU })).status).toBe('submitted')
   })
 
   it('says when it couldn’t be submitted', async () => {

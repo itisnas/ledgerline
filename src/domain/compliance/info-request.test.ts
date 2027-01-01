@@ -32,7 +32,7 @@ const IN_REVIEW: Application = {
     }),
     '2026-12-08T09:00:00Z',
   ),
-  status: 'In review',
+  status: 'in_review',
   reviewer: 'Nadia Karim',
 }
 
@@ -50,15 +50,15 @@ describe('flaggedRequests', () => {
 })
 
 describe('infoRequestRefusal', () => {
-  const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
+  const HELD: HeldCase = { status: 'in_review', reviewer: NADIA }
   const ASKERS: [string, string, HeldCase, FieldCheck[], InfoRequestRefusal | undefined][] = [
     ['its reviewer, with flags', NADIA.id, HELD, [ADDRESS_FLAG], undefined],
     ['someone else', OWEN.id, HELD, [ADDRESS_FLAG], 'not yours'],
-    ['its reviewer, once decided', NADIA.id, { ...HELD, status: 'Approved' }, [ADDRESS_FLAG], 'decided'],
+    ['its reviewer, once decided', NADIA.id, { ...HELD, status: 'approved' }, [ADDRESS_FLAG], 'decided'],
     [
       'its reviewer, once sent back',
       NADIA.id,
-      { ...HELD, status: 'More information needed' },
+      { ...HELD, status: 'more_information_needed' },
       [ADDRESS_FLAG],
       'sent back',
     ],
@@ -81,7 +81,7 @@ describe('sentBack', () => {
 
     // Assert
     expect(application).toMatchObject({
-      status: 'More information needed',
+      status: 'more_information_needed',
       requests,
       infoRequestedAt: at,
       infoNote: 'Two small things before we can finish.',

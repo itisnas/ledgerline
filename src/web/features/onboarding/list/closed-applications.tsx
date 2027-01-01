@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { Building2, ClipboardList } from 'lucide-react'
-import type { ApplicationSummary } from '@/contract'
+import { APPLICATION_STATUS, type ApplicationSummary } from '@/contract'
 import { buttonVariants } from '@/web/components/button-variants'
 import { CountBadge, StatusBadge } from '@/web/components/badges'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/web/components/table'
 import { dateOf } from './application-copy'
 import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
+import { STATUS_LABEL } from '@/web/lib/status'
 
 const HEADING_ID = 'closed'
 const HEADING = 'Closed'
@@ -14,7 +15,7 @@ const NARROW_HIDDEN = 'max-[1100px]:hidden'
 const ROW_ACTION = buttonVariants({ variant: 'ghost', size: 'sm' })
 
 function ClosedRow({ application }: { application: ApplicationSummary }) {
-  const approved = application.status === 'Approved'
+  const approved = application.status === APPLICATION_STATUS.approved
   const Icon = approved ? Building2 : ClipboardList
   const decided = dateOf(application.decidedAt, 'decision date')
 
@@ -31,7 +32,7 @@ function ClosedRow({ application }: { application: ApplicationSummary }) {
         {application.kind && ENTITY_KIND_LABEL[application.kind]}
       </TableCell>
       <TableCell>
-        <StatusBadge status={application.status} />
+        <StatusBadge status={STATUS_LABEL[application.status]} />
       </TableCell>
       <TableCell className="text-ink-muted tabular-nums">{decided}</TableCell>
       <TableCell className="whitespace-normal text-ink-muted">

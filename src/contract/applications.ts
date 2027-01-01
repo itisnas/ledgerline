@@ -6,18 +6,20 @@ import { Identity, IdentityCheck } from './identity.ts'
 import { ApplicationPerson } from './people.ts'
 import { APPLICATION_SECTIONS, IsoDateTime, SectionName, Version } from './shared.ts'
 
-export const SectionStatus = z.enum(['Not started', 'In progress', 'Complete', 'Action required'])
+export const SectionStatus = z.enum(['not_started', 'in_progress', 'complete', 'action_required'])
 export type SectionStatus = z.infer<typeof SectionStatus>
+export const SECTION_STATUS = SectionStatus.enum
 
 export const ApplicationStatus = z.enum([
-  'Draft',
-  'Submitted',
-  'In review',
-  'More information needed',
-  'Approved',
-  'Rejected',
+  'draft',
+  'submitted',
+  'in_review',
+  'more_information_needed',
+  'approved',
+  'rejected',
 ])
 export type ApplicationStatus = z.infer<typeof ApplicationStatus>
+export const APPLICATION_STATUS = ApplicationStatus.enum
 
 export const EntityKind = z
   .enum([
@@ -67,7 +69,7 @@ export const Application = z
     reviewStartedAt: IsoDateTime.optional(),
     infoRequestedAt: IsoDateTime.optional(),
     decidedAt: IsoDateTime.optional(),
-    liveAt: IsoDateTime.optional().describe('Approved only: when its accounts open, 5 seconds after the approval.'),
+    liveAt: IsoDateTime.optional().describe('`approved` only: when its accounts open, 5 seconds after the approval.'),
     reviewer: z.string().optional().describe('The compliance reviewer, once one has claimed it.'),
     rejectionReason: z.string().optional(),
     sections: z.array(ApplicationSection).length(APPLICATION_SECTIONS),
@@ -133,7 +135,7 @@ export const ApplicationUpdate = z
       .min(1, 'Enter a name for the entity')
       .max(ENTITY_NAME_MAX, `Keep the name to ${ENTITY_NAME_MAX} characters`)
       .describe(
-        'Drafts only. Company details never replaces a name given here, except “New entity”, which means it has none yet.',
+        'While `draft` only. Company details never replaces a name given here, except “New entity”, which means it has none yet.',
       ),
   })
   .describe('What a client can change on an application itself. Any other field is refused, never ignored.')

@@ -1,4 +1,4 @@
-import type { AuditEntry, FieldRef, Person, RejectionCategory } from '@/contract'
+import { APPLICATION_STATUS, type AuditEntry, type FieldRef, type Person, type RejectionCategory } from '@/contract'
 import {
   approvedEvent,
   assignedEvent,
@@ -105,8 +105,8 @@ function resubmittedStep(application: StoredApplication, review: StoredReview): 
 
 function decisionEvents({ id, status }: StoredApplication, { reviewer, decidedRisk }: StoredReview): AuditEvent[] {
   if (!reviewer) return []
-  if (status === 'Rejected') return [rejectedEvent(REJECTED_BECAUSE[id] ?? 'Other')]
-  if (status !== 'Approved' || !decidedRisk) return []
+  if (status === APPLICATION_STATUS.rejected) return [rejectedEvent(REJECTED_BECAUSE[id] ?? 'Other')]
+  if (status !== APPLICATION_STATUS.approved || !decidedRisk) return []
 
   return [approvedEvent({ risk: decidedRisk, given: [{ by: reviewer }], needed: 1 })]
 }

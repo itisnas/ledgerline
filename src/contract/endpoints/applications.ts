@@ -32,7 +32,7 @@ export const applicationEndpoints = {
     method: 'POST',
     path: '/applications',
     summary:
-      'Start a Draft application for a new entity, called “New entity” until its details are filled in. 403 for compliance staff.',
+      'Start an application, as a `draft`, for a new entity, called “New entity” until its details are filled in. 403 for compliance staff.',
     response: Application,
   } satisfies AnyEndpoint,
   updateApplication: {
@@ -72,7 +72,7 @@ export const applicationEndpoints = {
     method: 'POST',
     path: '/applications/:id/people',
     summary:
-      'Add a director, owner or signatory to Section 4, People. Their ID check starts Not sent. 409 once the application is with compliance.',
+      'Add a director, owner or signatory to Section 4, People. Their ID check starts `not_sent`. 409 once the application is with compliance.',
     body: PersonDetails,
     response: Application,
   } satisfies AnyEndpoint,
@@ -94,7 +94,7 @@ export const applicationEndpoints = {
   sendIdCheck: {
     method: 'POST',
     path: '/applications/:id/people/:personId/id-check',
-    summary: `Email a person their ID check link: Link sent, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 409 for the signed-in user, or for a check that is under way or verified.`,
+    summary: `Email a person their ID check link: \`link_sent\`, then \`verified\` (or \`failed\`, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 409 for the signed-in user, or for a check that is under way or verified.`,
     response: Application,
   } satisfies AnyEndpoint,
   saveDocuments: {
@@ -118,7 +118,7 @@ export const applicationEndpoints = {
   submitIdentity: {
     method: 'POST',
     path: '/applications/:id/identity',
-    summary: `Submit the signed-in user’s identity check: Submitted, then Verified (or Failed, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 422 naming what’s still missing; 409 for a check that is under way or verified.`,
+    summary: `Submit the signed-in user’s identity check: \`submitted\`, then \`verified\` (or \`failed\`, per Demo controls) ${ID_CHECK_SECONDS} seconds later. 422 naming what’s still missing; 409 for a check that is under way or verified.`,
     response: Application,
   } satisfies AnyEndpoint,
   saveDeclarations: {
@@ -126,7 +126,7 @@ export const applicationEndpoints = {
     path: '/applications/:id/sections/declarations',
     versioned: true,
     summary:
-      'Save Section 7’s declarations, confirmed or not. Complete once all three are confirmed. 409 once the application is with compliance.',
+      'Save Section 7’s declarations, confirmed or not: `complete` once all three are confirmed. 409 once the application is with compliance.',
     body: DeclarationsAnswers,
     response: Application,
   } satisfies AnyEndpoint,
@@ -134,14 +134,14 @@ export const applicationEndpoints = {
     method: 'POST',
     path: '/applications/:id/submit',
     summary:
-      'Send the application to compliance: it becomes Submitted, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
+      'Send the application to compliance: it becomes `submitted`, and so does its entity. 422 naming the sections that aren’t complete; 409 once it is with compliance.',
     response: Application,
   } satisfies AnyEndpoint,
   resubmitApplication: {
     method: 'POST',
     path: '/applications/:id/resubmit',
     summary:
-      'Send an application compliance sent back to its reviewer again: In review, with its requests closed. 422 while a request’s section still needs action; 409 unless it is waiting on more information.',
+      'Send an application compliance sent back to its reviewer again: `in_review`, with its requests closed. 422 while a request’s section still needs action; 409 unless it is waiting on more information.',
     response: Application,
   } satisfies AnyEndpoint,
   searchCompaniesHouse: {

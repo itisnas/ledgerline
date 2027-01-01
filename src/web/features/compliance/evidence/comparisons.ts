@@ -1,5 +1,6 @@
 import type { CaseFile, RegisteredCompany } from '@/contract'
 import { formatFullDate } from '@/web/lib/format'
+import { REGISTER_STATUS_LABEL } from '@/web/lib/status'
 
 /**
  * One answer on both sides, each as the reviewer reads it. `field` is the Company details field it checks; status and
@@ -12,6 +13,7 @@ const fullDate = (iso: string | undefined) => (iso ? formatFullDate(iso) : '')
 /** The client's answers against the register, in the canvas's order; status and SIC code are the register's alone. */
 export function comparisons(file: CaseFile, register: RegisteredCompany): Comparison[] {
   const details = file.application.companyDetails
+  const status = REGISTER_STATUS_LABEL[register.status]
 
   return [
     { label: 'Name', application: details.legalName ?? '', register: register.legalName, field: 'legalName' },
@@ -22,7 +24,7 @@ export function comparisons(file: CaseFile, register: RegisteredCompany): Compar
       mono: true,
       field: 'companyNumber',
     },
-    { label: 'Status', application: register.status, register: register.status },
+    { label: 'Status', application: status, register: status },
     {
       label: 'Incorporated',
       application: fullDate(details.incorporatedOn),

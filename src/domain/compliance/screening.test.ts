@@ -26,7 +26,7 @@ const ANDREW: ApplicationPerson = {
   mobileCode: '+44',
   mobileNumber: '7700 900482',
   homeAddress: '1 High Street, Manchester',
-  idCheck: 'Verified',
+  idCheck: 'verified',
 }
 
 const SUBMITTED = submitted(
@@ -41,7 +41,7 @@ const SUBMITTED = submitted(
 
 const KAPPA: Application = {
   ...SUBMITTED,
-  status: 'In review',
+  status: 'in_review',
   reviewer: 'Nadia Karim',
   companyDetails: { legalName: 'Kappa Logistics Limited' },
   people: [{ ...ANDREW, roles: ['signatory'], id: 'sam', firstName: 'Sam', lastName: 'Okafor' }, ANDREW],
@@ -191,11 +191,11 @@ describe('screeningSummary', () => {
 })
 
 describe('hitRefusal', () => {
-  const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
+  const HELD: HeldCase = { status: 'in_review', reviewer: NADIA }
   const REFUSALS: [string, HeldCase, string, ScreeningHit, HitRefusal | undefined][] = [
     ['she holds the case', HELD, NADIA.id, PEP_HIT, undefined],
     ['someone else holds it', HELD, OWEN.id, PEP_HIT, 'not yours'],
-    ['it is decided', { ...HELD, status: 'Approved' }, NADIA.id, PEP_HIT, 'decided'],
+    ['it is decided', { ...HELD, status: 'approved' }, NADIA.id, PEP_HIT, 'decided'],
     ['the hit is resolved', HELD, NADIA.id, { ...PEP_HIT, resolution: FALSE_POSITIVE }, 'resolved'],
   ]
 

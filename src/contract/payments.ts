@@ -4,18 +4,19 @@ import { Person } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
 
 export const PaymentStatus = z.enum([
-  'Draft',
-  'Awaiting approval',
-  'Approved',
-  'Scheduled',
-  'Processing',
-  'Sent',
-  'Completed',
-  'Failed',
-  'Rejected',
-  'Cancelled',
+  'draft',
+  'awaiting_approval',
+  'approved',
+  'scheduled',
+  'processing',
+  'sent',
+  'completed',
+  'failed',
+  'rejected',
+  'cancelled',
 ])
 export type PaymentStatus = z.infer<typeof PaymentStatus>
+export const PAYMENT_STATUS = PaymentStatus.enum
 
 /** Who one payment goes to, how much, and from which currency. */
 const PaidTo = z.object({

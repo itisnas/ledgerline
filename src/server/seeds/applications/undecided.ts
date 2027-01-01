@@ -1,4 +1,13 @@
-import { BUSINESS_KIND, COUNTRY, ENTITY_KIND, INDUSTRY, LICENCE_TYPE, MONTHLY_VOLUME, REGULATOR } from '@/contract'
+import {
+  APPLICATION_STATUS,
+  BUSINESS_KIND,
+  COUNTRY,
+  ENTITY_KIND,
+  INDUSTRY,
+  LICENCE_TYPE,
+  MONTHLY_VOLUME,
+  REGULATOR,
+} from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -30,7 +39,7 @@ export const RHO: StoredApplication = {
     ...ukProfile('We build demand-forecasting software for retailers.', INDUSTRY.technology_and_software),
     monthlyVolume: MONTHLY_VOLUME['500k_to_2m'],
   },
-  status: 'In review',
+  status: APPLICATION_STATUS.in_review,
   startedAt: '2026-11-24T10:00:00Z',
   savedAt: '2026-12-14T16:20:00Z',
   sectionsFinishedAt: '2026-12-09T17:00:00Z',
@@ -70,7 +79,7 @@ export const SIGMA: StoredApplication = {
     countries: [COUNTRY.GB, COUNTRY.AE],
     monthlyVolume: MONTHLY_VOLUME['500k_to_2m'],
   },
-  status: 'Submitted',
+  status: APPLICATION_STATUS.submitted,
   startedAt: '2026-11-27T09:00:00Z',
   savedAt: '2026-12-10T17:45:00Z',
   sectionsFinishedAt: '2026-12-10T17:45:00Z',
@@ -99,7 +108,7 @@ export const OMICRON: StoredApplication = {
     'We move containers from Felixstowe to warehouses across the Midlands.',
     INDUSTRY.logistics_and_transport,
   ),
-  status: 'Submitted',
+  status: APPLICATION_STATUS.submitted,
   startedAt: '2026-12-01T09:00:00Z',
   savedAt: '2026-12-14T11:00:00Z',
   sectionsFinishedAt: '2026-12-14T11:00:00Z',

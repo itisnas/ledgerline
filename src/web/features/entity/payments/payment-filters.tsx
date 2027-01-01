@@ -1,5 +1,6 @@
 import { Currency, PaymentStatus, type AccountListing } from '@/contract'
 import { SearchInput } from '@/web/components/search-input'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { DateRange } from '../date-range'
 import { accountChoices, ALL, currencyChoices } from '../filter-choices'
 import { FilterMenu, FilterRow } from '../filter-row'
@@ -8,7 +9,7 @@ import { filtersInUse, NO_FILTERS, type PaymentsSearch } from './payments-search
 
 const STATUS_CHOICES = [
   { value: ALL, label: 'Any status' },
-  ...PaymentStatus.options.map((status) => ({ value: status, label: status })),
+  ...PaymentStatus.options.map((status) => ({ value: status, label: STATUS_LABEL[status] })),
 ]
 
 interface PaymentFiltersProps {

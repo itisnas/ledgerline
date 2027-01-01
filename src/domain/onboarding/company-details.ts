@@ -1,4 +1,5 @@
 import {
+  SECTION_STATUS,
   COMPANY_SEARCH_LIMIT,
   COMPANY_SEARCH_MIN,
   COUNTRY,
@@ -110,9 +111,9 @@ export function applicableCompanyDetails(answers: CompanyDetailsAnswers): Compan
 }
 
 export function companyDetailsStatus(answers: CompanyDetailsAnswers): SectionStatus {
-  if (Object.keys(applicableCompanyDetails(answers)).length === 0) return 'Not started'
+  if (Object.keys(applicableCompanyDetails(answers)).length === 0) return SECTION_STATUS.not_started
 
-  return companyDetailsProblems(answers).length === 0 ? 'Complete' : 'In progress'
+  return companyDetailsProblems(answers).length === 0 ? SECTION_STATUS.complete : SECTION_STATUS.in_progress
 }
 
 /** The questions on screen whose answers differ from the saved ones. The dialling code goes with the number. */

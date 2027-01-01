@@ -20,8 +20,8 @@ describe('activityLine', () => {
   it('says a request for one thing in the singular', () => {
     // Act
     const line = activityLine(
-      withStatus('In review'),
-      withStatus('More information needed', {
+      withStatus('in_review'),
+      withStatus('more_information_needed', {
         requests: [{ section: 'Documents', message: 'Please upload a newer one.' }],
       }),
     )
@@ -32,7 +32,7 @@ describe('activityLine', () => {
 
   it('says nothing when a save leaves the status as it was', () => {
     // Act
-    const line = activityLine(DRAFT, withStatus('Draft', { entityName: 'Kappa' }))
+    const line = activityLine(DRAFT, withStatus('draft', { entityName: 'Kappa' }))
 
     // Assert
     expect(line).toBeUndefined()
@@ -40,7 +40,7 @@ describe('activityLine', () => {
 
   it('says nothing when a reviewer takes the case', () => {
     // Act
-    const line = activityLine(withStatus('Submitted'), withStatus('In review'))
+    const line = activityLine(withStatus('submitted'), withStatus('in_review'))
 
     // Assert
     expect(line).toBeUndefined()

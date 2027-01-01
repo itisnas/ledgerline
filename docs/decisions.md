@@ -223,7 +223,7 @@ Decided 21/12/26:
 - **The declarations are saved like any section:** each tick autosaves, and Section 7 is Complete once all three are confirmed. Submitting needs all seven sections Complete, the overview's rule, so "Submit application" works the same from the overview and from Section 7.
 - **Section 7 shows its summary whatever is done:** the board's line "Shown here once every section is complete" is left out of the intro. Before then, each card's status says what's left and Submit says "Complete all sections to submit".
 - **`POST /applications/:id/submit` answers 422 naming the sections that aren't complete**, and 409 once the application is with compliance. It marks the application Submitted and records when; sections count as finished then, unless they already were.
-- **An entity's status follows its application's** whenever the application is saved, from one table in `domain/onboarding/application-saves`. The contract's entity statuses gain Submitted, which the spec lists for entities in onboarding.
+- **An entity's status follows its application's** whenever the application is saved (`domain/onboarding/application-saves`). The contract's entity statuses gain Submitted, which the spec lists for entities in onboarding.
 - **The proof of address shows its upload date**, not "dated" as on the board: the app keeps a file's name, size and upload date, never what the document says.
 - **Section pages have no read-only view yet:** once submitted, the overview's cards say View, but a section page still shows its form. A change there is refused (409) and the save bar says it couldn't be saved. Closed in slice 2.9: section pages are read only once submitted.
 
@@ -1305,6 +1305,7 @@ where the stored data breaks the new schema.
 | 37 | Who made a payment or asked for an account, by name only |
 | 38 | No versions on sections and people |
 | 39 | Onboarding answers and countries as the words on screen, not codes |
+| 40 | Statuses as the words on screen, not codes |
 
 ## Performance and test audit
 
@@ -1460,8 +1461,22 @@ stored data.
 - **The reviewer reads "Under £100k",** as the risk panel said already; the answer's own row said "£Under 100k".
 - **The queue's filters list types and countries by their words,** not their codes. An old link's type and country filters
   are dropped, as any value the address can't hold is.
-- **Still words, for later:** statuses (the company register's too) and section names; then roles, what a requested
-  account is for, rejection reasons, and a payee's country, which says `UK`.
+- **Still words, for later:** section names; then roles, a reviewer's verdicts and screening results, audit actions, what
+  a requested account is for, rejection reasons, and a payee's country, which says `UK`.
+
+## Statuses are codes
+
+An entity's, an application's, a section's, a person's ID check, your own identity check, a payment's, a trade's, an
+account request's and the company register's (user approved the list): `in_review`, `awaiting_approval`.
+
+- **One list of words for them all,** `STATUS_LABEL` in `src/web/lib/status.ts`: a code several things share reads the
+  same on each. A badge still takes the words, as some it shows are the app's own ("Preview", "Low risk").
+- **Some places word one their own way:** compliance reads "Waiting on client" for `more_information_needed`, and "Passed"
+  for a verified check. Your own identity check and the company register have words apart, as each has a status no badge
+  shows.
+- **Payments sort by status in the same order:** the codes sort as their words did.
+- **An old Payments link loses its status filter,** as any value the address can't hold is dropped.
+- **The audit log's sentences stay as they were:** they are written once, when something happens.
 
 ## Long lists come a page at a time
 

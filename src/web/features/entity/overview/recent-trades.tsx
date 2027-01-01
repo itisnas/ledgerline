@@ -9,6 +9,7 @@ import { Money } from '@/web/components/money'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { formatRate } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { RECENT, tradesQuery } from '../api'
 
 /** A trade, or a preview's sample of one. */
@@ -27,7 +28,7 @@ export function TradeRow({ trade, sample = false }: { trade: SampleTrade; sample
         </span>
         <span className="text-caption text-ink-muted">Rate {formatRate(trade.rate, trade.buy)}</span>
       </div>
-      <StatusBadge status={trade.status} />
+      <StatusBadge status={STATUS_LABEL[trade.status]} />
       <Money amount={trade.bought} currency={trade.buy} className="w-35 justify-end text-table" />
     </li>
   )

@@ -1,4 +1,4 @@
-import type { Application, FieldCheck, InfoRequest } from '@/contract'
+import { APPLICATION_STATUS, SECTION_STATUS, type Application, type FieldCheck, type InfoRequest } from '@/contract'
 import { withSectionStatus } from '../onboarding/applications'
 import { checksRefusal, type HeldCase } from './review'
 
@@ -22,7 +22,7 @@ export function infoRequestRefusal(
 ): InfoRequestRefusal | undefined {
   const refusal = checksRefusal(held, userId)
   if (refusal) return refusal
-  if (held.status === 'More information needed') return 'sent back'
+  if (held.status === APPLICATION_STATUS.more_information_needed) return 'sent back'
 
   return flaggedRequests(checks).length ? undefined : 'nothing flagged'
 }
@@ -33,9 +33,15 @@ export function infoRequestRefusal(
  */
 export function sentBack<A extends Application>(application: A, requests: InfoRequest[], note: string, at: string): A {
   const marked = requests.reduce(
-    (changed, request) => withSectionStatus(changed, request.section, 'Action required'),
+    (changed, request) => withSectionStatus(changed, request.section, SECTION_STATUS.action_required),
     application,
   )
 
-  return { ...marked, status: 'More information needed', requests, infoRequestedAt: at, infoNote: note || undefined }
+  return {
+    ...marked,
+    status: APPLICATION_STATUS.more_information_needed,
+    requests,
+    infoRequestedAt: at,
+    infoNote: note || undefined,
+  }
 }

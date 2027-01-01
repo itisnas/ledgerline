@@ -17,13 +17,13 @@ describe('paymentCounts (canvas Payments: the tabs)', () => {
   it('counts every payment, and those each tab shows, a bulk batch as one', () => {
     // Arrange
     const payments = [
-      inStatus('Awaiting approval'),
-      bulkPayment({ status: 'Awaiting approval' }),
-      inStatus('Scheduled'),
-      inStatus('Draft'),
-      inStatus('Draft'),
-      inStatus('Failed'),
-      inStatus('Completed'),
+      inStatus('awaiting_approval'),
+      bulkPayment({ status: 'awaiting_approval' }),
+      inStatus('scheduled'),
+      inStatus('draft'),
+      inStatus('draft'),
+      inStatus('failed'),
+      inStatus('completed'),
     ]
 
     // Act
@@ -91,7 +91,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
     payee: 'Kyoto Paper KK',
     reference: 'KP-77',
     accountId: 'clients',
-    status: 'Failed',
+    status: 'failed',
     amount: 9_000,
     currency: 'JPY',
     // Just after midnight in the UK, still the day before in UTC.
@@ -100,7 +100,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
   const batch = bulkPayment({
     reference: 'DEC-SUPPLIERS',
     accountId: 'payroll',
-    status: 'Draft',
+    status: 'draft',
     amount: 100_00,
     createdAt: '2026-12-01T12:00:00Z',
     payments: [
@@ -125,7 +125,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
     ['a reference', { q: 'KP-77' }, [yen]],
     ['someone a batch pays', { q: 'viera' }, [batch]],
     ['a reference inside a batch', { q: 'VA-0931' }, [batch]],
-    ['a status', { status: 'Failed' }, [yen]],
+    ['a status', { status: 'failed' }, [yen]],
     ['an account', { accountId: 'clients' }, [yen]],
     ['a currency', { currency: 'JPY' }, [yen]],
     ['a currency a batch pays in beside its main one', { currency: 'EUR' }, [batch]],
@@ -135,7 +135,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
     ['a least amount, in whole units of any currency', { min: 9_000 }, [northwind, yen]],
     ['a most amount, included', { max: 100 }, [batch]],
     ['an amount in the currency chosen', { currency: 'EUR', min: 21 }, []],
-    ['everything at once', { q: 'northwind', status: 'Awaiting approval', currency: 'GBP', min: 1 }, [northwind]],
+    ['everything at once', { q: 'northwind', status: 'awaiting_approval', currency: 'GBP', min: 1 }, [northwind]],
   ])('keeps the payments with %s', (_, filter, kept) => {
     // Act
     const matching = matchingPayments(all, filter)
@@ -148,7 +148,7 @@ describe('matchingPayments (spec: Payments, the filters)', () => {
 describe('sortedPayments (spec: Payments, sortable on ID, amount, status and created)', () => {
   const nine = singlePayment({
     id: 'PAY-9',
-    status: 'Sent',
+    status: 'sent',
     amount: 9_000,
     currency: 'JPY',
     createdAt: '2026-12-03T10:00:00Z',
@@ -156,14 +156,14 @@ describe('sortedPayments (spec: Payments, sortable on ID, amount, status and cre
   })
   const ten = singlePayment({
     id: 'PAY-10',
-    status: 'Draft',
+    status: 'draft',
     amount: 1_200_25,
     createdAt: '2026-12-01T10:00:00Z',
     updatedAt: '2026-12-06T10:00:00Z',
   })
   const eleven = singlePayment({
     id: 'PAY-11',
-    status: 'Draft',
+    status: 'draft',
     amount: 1_200_50,
     createdAt: '2026-12-02T10:00:00Z',
     updatedAt: '2026-12-05T10:00:00Z',

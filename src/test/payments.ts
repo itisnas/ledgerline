@@ -5,7 +5,7 @@ const RECORD = {
   entityId: 'acme',
   accountId: 'vendors',
   reference: 'NW-2291',
-  status: 'Awaiting approval',
+  status: 'awaiting_approval',
   amount: 12_500_00,
   currency: 'GBP',
   createdBy: { id: 'u-sara', name: 'Sara Okafor' },
