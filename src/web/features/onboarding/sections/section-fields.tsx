@@ -85,19 +85,22 @@ export function TextAnswerField(look: TextAnswerLook) {
   return <TextAnswer {...look} {...field} field={name} />
 }
 
+interface ChoiceFieldProps<Value extends string> {
+  label: string
+  options: readonly Value[]
+  /** Each option in words. */
+  labels: Record<Value, string>
+}
+
 /** One answer chosen from a list. */
-export function ChoiceField({ label, options }: { label: string; options: readonly string[] }) {
-  const { name, value, onChange, error } = useBoundField<string | undefined>()
+export function ChoiceField<Value extends string>({ label, options, labels }: ChoiceFieldProps<Value>) {
+  const { name, value, onChange, error } = useBoundField<Value | undefined>()
   const id = fieldId(name)
 
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select
-        items={options.map((option) => ({ value: option, label: option }))}
-        value={value ?? null}
-        onValueChange={(v) => v && onChange(v)}
-      >
+      <Select items={labels} value={value ?? null} onValueChange={(v) => v && onChange(v)}>
         <SelectTrigger
           id={id}
           className="w-full"
@@ -109,7 +112,7 @@ export function ChoiceField({ label, options }: { label: string; options: readon
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option} value={option}>
-              {option}
+              {labels[option]}
             </SelectItem>
           ))}
         </SelectContent>
@@ -119,7 +122,7 @@ export function ChoiceField({ label, options }: { label: string; options: readon
   )
 }
 
-const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: country }))
+const COUNTRY_ITEMS = Country.options.map((country) => ({ value: country, label: COUNTRIES[country].name }))
 
 interface CountryFieldProps {
   label: string
@@ -128,7 +131,7 @@ interface CountryFieldProps {
 }
 
 /** A country from the app's list, with its flag so it's found at a glance. */
-export function CountryField({ label, nameOf = (country) => country }: CountryFieldProps) {
+export function CountryField({ label, nameOf = (country) => COUNTRIES[country].name }: CountryFieldProps) {
   const { name, value, onChange, error } = useBoundField<Country | undefined>()
   const id = fieldId(name)
   const named = (country: Country) => (

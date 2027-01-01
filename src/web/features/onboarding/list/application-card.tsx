@@ -9,9 +9,12 @@ import type { CardProps } from './card-columns'
 import { Progress } from './card-progress'
 import { IdChecks } from './id-checks'
 import { WhatsLeft } from './whats-left'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 function CardHeader({ application, headingId }: CardProps & { headingId: string }) {
-  const subtitle = [application.reference, application.kind].filter(Boolean).join(' · ')
+  const subtitle = [application.reference, application.kind && ENTITY_KIND_LABEL[application.kind]]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className="flex items-center gap-3 border-b border-line px-4.5 py-3.5">

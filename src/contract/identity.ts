@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { DocumentExpiry, IsoDateTime, Liveness, UploadedFile } from './shared.ts'
 
-export const IdentityDocument = z.enum(['Passport', 'Driving licence', 'National ID card'])
+export const IdentityDocument = z.enum(['passport', 'driving_licence', 'national_id_card'])
 export type IdentityDocument = z.infer<typeof IdentityDocument>
+export const IDENTITY_DOCUMENT = IdentityDocument.enum
 
 export const IdentityAnswers = z
   .object({

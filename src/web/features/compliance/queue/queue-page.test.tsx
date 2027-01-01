@@ -158,6 +158,26 @@ describe('Compliance queue', () => {
     expect(screen.getByRole('status').textContent).toBe('3 applications')
   })
 
+  it('lists the countries to filter by in the order of their names', async () => {
+    // Arrange: the demo's cases are all from the UK. By code, the Emirates (AE) would come first.
+    const queue = await apiClient.get(endpoints.complianceQueue)
+    const countries = ['GB', 'AE', 'CN']
+    server.use(
+      http.get(api(endpoints.complianceQueue.path), () =>
+        HttpResponse.json(queue.map((item, index) => ({ ...item, country: countries[index % countries.length] }))),
+      ),
+    )
+    const { user, table, filters } = setup()
+    await table()
+
+    // Act
+    await user.click(filters().getByRole('button', { name: 'Country' }))
+
+    // Assert
+    const options = await screen.findAllByRole('menuitemcheckbox')
+    expect(options.map((option) => option.textContent)).toEqual(['China', 'United Arab Emirates', 'United Kingdom'])
+  })
+
   it('filters by who holds the case', async () => {
     // Arrange
     const { user, table, names, filters } = setup()

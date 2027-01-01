@@ -7,7 +7,7 @@ const PRIYA: ApplicationPerson = {
   id: 'priya',
   version: 1,
   isYou: true,
-  roles: ['Director'],
+  roles: ['director'],
   firstName: 'Priya',
   lastName: 'Shah',
   dateOfBirth: '1984-06-02',
@@ -26,8 +26,8 @@ const BEFORE: Application = {
     newDraft({ id: 'rho', reference: 'APP-2026-0438', entityName: 'Rho Analytics', startedAt: '2026-11-24T10:00:00Z' }),
     '2026-12-10T10:00:00Z',
   ),
-  kind: 'Private limited company',
-  businessProfile: { industry: 'Technology and software', monthlyVolume: '100k–500k', countries: ['United Kingdom'] },
+  kind: 'private_limited_company',
+  businessProfile: { industry: 'technology_and_software', monthlyVolume: '100k_to_500k', countries: ['GB'] },
   people: [PRIYA],
   documents: { proofOfAddress: PROOF },
 }
@@ -36,7 +36,7 @@ const BEFORE: Application = {
 const CHANGES: [string, Partial<Application>, FieldRef][] = [
   [
     'country of incorporation',
-    { companyDetails: { ...BEFORE.companyDetails, country: 'Ireland' } },
+    { companyDetails: { ...BEFORE.companyDetails, country: 'IE' } },
     { section: 'Company details', field: 'country' },
   ],
   [
@@ -56,7 +56,7 @@ const CHANGES: [string, Partial<Application>, FieldRef][] = [
   ],
   [
     'purposes',
-    { businessProfile: { ...BEFORE.businessProfile, purposes: ['Investments'] } },
+    { businessProfile: { ...BEFORE.businessProfile, purposes: ['investments'] } },
     { section: 'Business profile', field: 'purposes' },
   ],
   [
@@ -80,7 +80,10 @@ describe('changedFields', () => {
 
   it('finds an answer the client changed, by section and field', () => {
     // Arrange
-    const after: Application = { ...BEFORE, businessProfile: { ...BEFORE.businessProfile, monthlyVolume: '500k–2m' } }
+    const after: Application = {
+      ...BEFORE,
+      businessProfile: { ...BEFORE.businessProfile, monthlyVolume: '500k_to_2m' },
+    }
 
     // Act
     const changes = changedFields(BEFORE, after)

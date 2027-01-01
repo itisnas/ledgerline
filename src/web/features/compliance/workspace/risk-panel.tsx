@@ -10,6 +10,8 @@ import { useToggle } from '@/web/lib/use-toggle'
 import { cn } from '@/web/lib/utils'
 import { useOverrideRisk } from '../api'
 import { SectionHeading } from '../section-heading'
+import { ENTITY_KIND_LABEL, INDUSTRY_LABEL, volumeInPounds } from '@/web/lib/answer-labels'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 
 const RATINGS = RiskRating.options.map((rating) => ({ value: rating, label: rating }))
 
@@ -57,13 +59,31 @@ function OverrideForm({ file, onDone }: OverrideFormProps) {
   )
 }
 
+/** What a factor counted, in words. */
+function valueText(factor: RiskFactor) {
+  if (factor.value === undefined) return 'Not given'
+
+  switch (factor.name) {
+    case 'Country risk':
+      return COUNTRIES[factor.value].name
+    case 'Industry':
+      return INDUSTRY_LABEL[factor.value]
+    case 'Expected volumes':
+      return `${volumeInPounds(factor.value)} a month`
+    case 'Entity type':
+      return ENTITY_KIND_LABEL[factor.value]
+    case 'Screening':
+      return factor.value
+  }
+}
+
 function FactorRow({ factor }: { factor: RiskFactor }) {
   const raisedByScreening = factor.name === 'Screening' && factor.adds > 0
 
   return (
     <tr className={cn('border-b border-line last:border-b-0', raisedByScreening && 'bg-warning-bg')}>
       <td className={cn('px-4 py-2.5', raisedByScreening && 'font-medium')}>{factor.name}</td>
-      <td className={cn('px-4 py-2.5', !raisedByScreening && 'text-ink-muted')}>{factor.value}</td>
+      <td className={cn('px-4 py-2.5', !raisedByScreening && 'text-ink-muted')}>{valueText(factor)}</td>
       <td
         className={cn('w-16 px-4 py-2.5 text-end tabular-nums', raisedByScreening && 'font-semibold')}
       >{`+${factor.adds}`}</td>

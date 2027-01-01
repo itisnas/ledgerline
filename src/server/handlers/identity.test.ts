@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, MAX_UPLOAD_BYTES, type Application, type IdentityAnswers } from '@/contract'
+import { DEMO_EMAIL, MAX_UPLOAD_BYTES, endpoints, type Application, type IdentityAnswers } from '@/contract'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { MU } from '@/server/seeds/entity-ids'
@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 
 const LICENCE: IdentityAnswers = {
-  document: 'Driving licence',
+  document: 'driving_licence',
   front: { name: 'licence-front.jpg', size: 1_887_437 },
   back: { name: 'licence-back.jpg', size: 1_610_612 },
   selfieAt: '2026-12-15T09:59:00Z',
@@ -52,7 +52,7 @@ describe('PUT /applications/:id/sections/identity', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const saved = await saveIdentity({ ...LICENCE, document: 'Passport' })
+    const saved = await saveIdentity({ ...LICENCE, document: 'passport' })
 
     // Assert
     expect(saved.identity.back).toBeUndefined()
@@ -80,7 +80,7 @@ describe('PUT /applications/:id/sections/identity', () => {
     await submitIdentity()
 
     // Act
-    const error = await failureOf(saveIdentity({ ...LICENCE, document: 'Passport' }))
+    const error = await failureOf(saveIdentity({ ...LICENCE, document: 'passport' }))
 
     // Assert
     expect([error?.status, error?.problem?.code]).toEqual([409, 'id_check_under_way'])

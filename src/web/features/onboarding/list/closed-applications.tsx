@@ -6,6 +6,7 @@ import { CountBadge, StatusBadge } from '@/web/components/badges'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/web/components/table'
 import { dateOf } from './application-copy'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 const HEADING_ID = 'closed'
 const HEADING = 'Closed'
@@ -26,7 +27,9 @@ function ClosedRow({ application }: { application: ApplicationSummary }) {
         </span>
       </TableHead>
       <TableCell className={`font-mono text-ink-muted ${NARROW_HIDDEN}`}>{application.reference}</TableCell>
-      <TableCell className={`text-ink-muted ${NARROW_HIDDEN}`}>{application.kind}</TableCell>
+      <TableCell className={`text-ink-muted ${NARROW_HIDDEN}`}>
+        {application.kind && ENTITY_KIND_LABEL[application.kind]}
+      </TableCell>
       <TableCell>
         <StatusBadge status={application.status} />
       </TableCell>

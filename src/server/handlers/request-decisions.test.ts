@@ -76,7 +76,7 @@ describe('approving a request', () => {
     expect(answer).toMatchObject({ kind: 'Sub-account', name: 'Beta Payroll', status: 'Active' })
     await asClient()
     expect(await betaPayroll()).toMatchObject({
-      type: 'Sub-account',
+      type: 'sub_account',
       status: 'Active',
       role: 'Administrator',
       parentId: BETA,

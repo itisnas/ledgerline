@@ -67,15 +67,25 @@ describe('Review workspace', () => {
     expect((await fields()).getByText(/doesn’t match Companies House \(Unit 3\)/)).toBeTruthy()
   })
 
-  it.each<[string, WorkspaceSection, string]>([
-    ['Country of incorporation', 'company', 'United Kingdom'],
-    ['Trading address', 'company', 'Same as registered address'],
-    ['Currencies', 'profile', 'GBP'],
-    ['Payment purposes', 'profile', 'Paying suppliers and Receiving customer payments'],
-    ['Home address', 'people', '27 Elgin Crescent, London W11 2JD'],
-  ])('shows the client’s answer to %s, to verify or flag', async (label, section, answer) => {
+  it.each<[string, WorkspaceSection, string, string]>([
+    ['Entity type', 'type', 'Fintech (PSP)', LAMBDA],
+    ['Licence type', 'type', 'Payment institution (PSP)', LAMBDA],
+    ['Regulator', 'type', 'Financial Conduct Authority (UK)', LAMBDA],
+    ['Country of incorporation', 'company', 'United Kingdom', KAPPA],
+    ['Trading address', 'company', 'Same as registered address', KAPPA],
+    ['Industry', 'profile', 'Logistics and transport', KAPPA],
+    ['Source of funds', 'profile', 'Revenue from trading', KAPPA],
+    ['Expected monthly volume', 'profile', '£100k–500k', KAPPA],
+    ['Payments a month', 'profile', '50–200', KAPPA],
+    ['Countries', 'profile', 'United Kingdom', KAPPA],
+    ['Currencies', 'profile', 'GBP', KAPPA],
+    ['Payment purposes', 'profile', 'Paying suppliers and Receiving customer payments', KAPPA],
+    ['Nationality', 'people', 'United Kingdom', KAPPA],
+    ['Home address', 'people', '27 Elgin Crescent, London W11 2JD', KAPPA],
+    ['ID document', 'identity', 'Passport', KAPPA],
+  ])('shows the client’s answer to %s, to verify or flag', async (label, section, answer, appId) => {
     // Act
-    const { fields } = setup(KAPPA, section)
+    const { fields } = setup(appId, section)
 
     // Assert
     const row = within((await fields()).getByRole('listitem', { name: label }))

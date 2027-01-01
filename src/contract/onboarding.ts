@@ -1,38 +1,34 @@
 import { z } from 'zod'
 
+// Every answer chosen from a list is a code. Its words are the app's (src/web/lib/answer-labels.ts), so rewording one
+// never changes the API. Each list's codes are named through one object, e.g. `INDUSTRY.retail`.
+
 export const BusinessKind = z
   .enum([
-    'Private limited company',
-    'Public limited company',
-    'LLP or partnership',
-    'Sole trader',
-    'Fintech',
-    'Fund or holding company',
+    'private_limited_company',
+    'public_limited_company',
+    'llp_or_partnership',
+    'sole_trader',
+    'fintech',
+    'fund_or_holding_company',
   ])
   .describe('The radio cards in Entity type. A fintech’s licence type completes its EntityKind.')
 export type BusinessKind = z.infer<typeof BusinessKind>
+export const BUSINESS_KIND = BusinessKind.enum
 
-export const LicenceType = z.enum([
-  'Payment institution (PSP)',
-  'E-money institution (EMI)',
-  'Money service business (MSB)',
-])
+export const LicenceType = z.enum(['payment_institution', 'e_money_institution', 'money_service_business'])
 export type LicenceType = z.infer<typeof LicenceType>
+export const LICENCE_TYPE = LicenceType.enum
 
-export const Regulator = z.enum([
-  'Financial Conduct Authority (UK)',
-  'Central Bank of Ireland',
-  'De Nederlandsche Bank (Netherlands)',
-])
+export const Regulator = z
+  .enum(['fca', 'cbi', 'dnb'])
+  .describe('The Financial Conduct Authority (UK), Central Bank of Ireland or De Nederlandsche Bank (Netherlands).')
 export type Regulator = z.infer<typeof Regulator>
+export const REGULATOR = Regulator.enum
 
-export const InvestorType = z.enum([
-  'Professional investors',
-  'Institutional investors',
-  'High-net-worth individuals',
-  'Retail investors',
-])
+export const InvestorType = z.enum(['professional', 'institutional', 'high_net_worth', 'retail'])
 export type InvestorType = z.infer<typeof InvestorType>
+export const INVESTOR_TYPE = InvestorType.enum
 
 export const EntityTypeAnswers = z
   .object({
@@ -54,36 +50,23 @@ export const COMPANY_SEARCH_MIN = 3
 export const COMPANY_SEARCH_LIMIT = 5
 
 export const Country = z
-  .enum([
-    'United Kingdom',
-    'Australia',
-    'China',
-    'Denmark',
-    'France',
-    'Germany',
-    'Hong Kong',
-    'Ireland',
-    'Japan',
-    'New Zealand',
-    'Norway',
-    'Singapore',
-    'Sweden',
-    'Switzerland',
-    'United Arab Emirates',
-    'United States',
-  ])
-  .describe('The countries the demo knows: the United Kingdom first, then the rest alphabetically.')
+  .enum(['GB', 'AU', 'CN', 'DK', 'FR', 'DE', 'HK', 'IE', 'JP', 'NZ', 'NO', 'SG', 'SE', 'CH', 'AE', 'US'])
+  .describe('The countries the demo knows, by ISO 3166-1 code: the United Kingdom first, then the rest by name.')
 export type Country = z.infer<typeof Country>
+export const COUNTRY = Country.enum
+
+export const DetailsSource = z
+  .enum(['companies_house', 'entered'])
+  .describe(
+    'companies_house: picked from the register, so the registered details are the register’s. entered: typed by the client.',
+  )
+export type DetailsSource = z.infer<typeof DetailsSource>
+export const DETAILS_SOURCE = DetailsSource.enum
 
 export const CompanyDetailsAnswers = z
   .object({
     country: Country.optional().describe('Country of incorporation. Only the United Kingdom has a register to search.'),
-    source: z
-      .enum(['Companies House', 'Entered'])
-      .optional()
-      .describe(
-        'Companies House: picked from the register, so the registered details are the register’s. Entered: typed by the client.',
-      ),
+    source: DetailsSource.optional(),
     legalName: z.string().optional(),
     companyNumber: z.string().optional(),
     incorporatedOn: z.iso.date().optional(),
@@ -122,46 +105,51 @@ export const Currency = z.enum([
 export type Currency = z.infer<typeof Currency>
 
 export const Industry = z.enum([
-  'Wholesale trade',
-  'Retail',
-  'Manufacturing',
-  'Technology and software',
-  'Professional services',
-  'Financial services',
-  'Logistics and transport',
-  'Construction and property',
-  'Hospitality and leisure',
-  'Health and care',
-  'Other',
+  'wholesale_trade',
+  'retail',
+  'manufacturing',
+  'technology_and_software',
+  'professional_services',
+  'financial_services',
+  'logistics_and_transport',
+  'construction_and_property',
+  'hospitality_and_leisure',
+  'health_and_care',
+  'other',
 ])
 export type Industry = z.infer<typeof Industry>
+export const INDUSTRY = Industry.enum
 
 export const FundsSource = z.enum([
-  'Revenue from trading',
-  'Investment from shareholders',
-  'Loans or credit',
-  'Sale of assets',
-  'Grants',
+  'trading_revenue',
+  'shareholder_investment',
+  'loans_or_credit',
+  'asset_sales',
+  'grants',
 ])
 export type FundsSource = z.infer<typeof FundsSource>
+export const FUNDS_SOURCE = FundsSource.enum
 
 export const MonthlyVolume = z
-  .enum(['Under 100k', '100k–500k', '500k–2m', '2m–10m', 'Over 10m'])
+  .enum(['under_100k', '100k_to_500k', '500k_to_2m', '2m_to_10m', 'over_10m'])
   .describe('Expected monthly volume, in GBP.')
 export type MonthlyVolume = z.infer<typeof MonthlyVolume>
+export const MONTHLY_VOLUME = MonthlyVolume.enum
 
-export const PaymentsPerMonth = z.enum(['Under 50', '50–200', '200–1,000', 'Over 1,000'])
+export const PaymentsPerMonth = z.enum(['under_50', '50_to_200', '200_to_1000', 'over_1000'])
 export type PaymentsPerMonth = z.infer<typeof PaymentsPerMonth>
+export const PAYMENTS_PER_MONTH = PaymentsPerMonth.enum
 
 export const PaymentPurpose = z.enum([
-  'Paying suppliers',
-  'Receiving customer payments',
-  'Currency exchange',
-  'Payroll',
-  'Intercompany',
-  'Investments',
+  'supplier_payments',
+  'customer_payments',
+  'currency_exchange',
+  'payroll',
+  'intercompany',
+  'investments',
 ])
 export type PaymentPurpose = z.infer<typeof PaymentPurpose>
+export const PAYMENT_PURPOSE = PaymentPurpose.enum
 
 export const DESCRIPTION_MAX = 500
 

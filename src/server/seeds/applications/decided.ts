@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from '@/contract'
+import { ENTITY_KIND, INDUSTRY, type ApplicationStatus } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -36,10 +36,13 @@ export function closed({ companyNumber, website, phoneNumber, ...application }: 
   return {
     ...ANDREWS,
     ...application,
-    kind: 'Private limited company',
+    kind: ENTITY_KIND.private_limited_company,
     entityType: PRIVATE_LIMITED,
     companyDetails: seededCompanyDetails(companyNumber, { tradingName: application.entityName, website, phoneNumber }),
-    businessProfile: ukProfile(`${application.entityName} sells to businesses across the UK.`, 'Wholesale trade'),
+    businessProfile: ukProfile(
+      `${application.entityName} sells to businesses across the UK.`,
+      INDUSTRY.wholesale_trade,
+    ),
     startedAt: application.decidedAt,
     savedAt: application.decidedAt,
     // Approved before going live took 5 seconds, so live from the decision; without it the live screen would wait forever.
@@ -69,6 +72,6 @@ export function decidedElsewhere({ town, risk: _risk, reviewer, ...application }
     ...otherClients(application.id),
     reviewer,
     people: [clientDirector('Alex', 'Morgan', `alex@${application.id}.co.uk`)],
-    businessProfile: ukProfile(`${application.entityName} serves customers around ${town}.`, 'Wholesale trade'),
+    businessProfile: ukProfile(`${application.entityName} serves customers around ${town}.`, INDUSTRY.wholesale_trade),
   }
 }

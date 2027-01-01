@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { meQuery } from '@/web/api/session'
-import type { Application, IdentityAnswers, IdentityCheck } from '@/contract'
+import { IDENTITY_DOCUMENT, type Application, type IdentityAnswers, type IdentityCheck } from '@/contract'
 import {
   applicableIdentity,
   changedIdentity,
@@ -27,6 +27,7 @@ import { useSectionForm, type SectionRules } from '../sections/use-section-form'
 import { sendIdentity, useSubmitIdentity } from '../api'
 import type { SectionSave } from '../sections/use-section-save'
 import { WhyWeAsk } from '../sections/why-we-ask'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** How Verify your identity's answers are kept, checked and saved. */
 const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
@@ -57,7 +58,7 @@ const useYou = () => useSuspenseQuery(meQuery()).data
 function YouRow({ application }: { application: Application }) {
   const you = useYou()
   const named = application.people.find((person) => person.isYou)
-  const roles = named && sentenceList(named.roles)
+  const roles = named && sentenceList(named.roles.map((role) => PERSON_ROLE_LABEL[role]))
   const caption = roles ? `${roles} at ${application.entityName} · ${you.email}` : you.email
 
   return (
@@ -149,7 +150,7 @@ export function IdentitySection({ application: loaded }: { application: Applicat
           </form.AppField>
           <div className="grid grid-cols-2 gap-3">
             <form.AppField name="front">
-              {() => <UploadCard label={answers.document === 'Passport' ? 'Photo page' : 'Front'} />}
+              {() => <UploadCard label={answers.document === IDENTITY_DOCUMENT.passport ? 'Photo page' : 'Front'} />}
             </form.AppField>
             {needsBack(answers.document) && (
               <form.AppField name="back">{() => <UploadCard label="Back" />}</form.AppField>

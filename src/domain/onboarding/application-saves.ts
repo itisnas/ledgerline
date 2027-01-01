@@ -1,17 +1,18 @@
 // What saving each onboarding section, or a new name, does to its application, and to the entity it's for.
 // The sections' own rules (what applies, what's missing, their status) live in their modules;
 // this is the one place that puts a section's result into the whole application.
-import type {
-  Application,
-  ApplicationStatus,
-  BusinessProfileAnswers,
-  CompanyDetailsAnswers,
-  DeclarationsAnswers,
-  DocumentsAnswers,
-  Entity,
-  EntityStatus,
-  EntityTypeAnswers,
-  RegisteredCompany,
+import {
+  DETAILS_SOURCE,
+  type Application,
+  type ApplicationStatus,
+  type BusinessProfileAnswers,
+  type CompanyDetailsAnswers,
+  type DeclarationsAnswers,
+  type DocumentsAnswers,
+  type Entity,
+  type EntityStatus,
+  type EntityTypeAnswers,
+  type RegisteredCompany,
 } from '@/contract'
 import { NEW_ENTITY, withSectionStatus } from './applications'
 import { applicableBusinessProfile, businessProfileStatus } from './business-profile'
@@ -60,7 +61,7 @@ function withRegister(
   answers: CompanyDetailsAnswers,
   registered: RegisteredCompany | undefined,
 ): CompanyDetailsAnswers {
-  if (answers.source !== 'Companies House' || !registered) return answers
+  if (answers.source !== DETAILS_SOURCE.companies_house || !registered) return answers
 
   return { ...answers, ...registeredDetails(registered) }
 }
@@ -74,7 +75,7 @@ export function withCompanyDetails<A extends Application>(
   answers: CompanyDetailsAnswers,
   registered: RegisteredCompany | undefined,
 ): A | 'not on the register' {
-  if (answers.source === 'Companies House' && !registered) return 'not on the register'
+  if (answers.source === DETAILS_SOURCE.companies_house && !registered) return 'not on the register'
 
   const companyDetails = applicableCompanyDetails(withRegister(answers, registered))
 

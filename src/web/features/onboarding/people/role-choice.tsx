@@ -1,16 +1,15 @@
-import type { PersonRole } from '@/contract'
+import { OWNER_MIN_PERCENT, type PersonRole } from '@/contract'
 import { Checkbox } from '@/web/components/checkbox'
 import { describedBy } from '@/web/components/described-by'
 import { FieldError } from '@/web/components/field'
 import { useBoundField } from '@/web/components/form-context'
 import { fieldId } from '../sections/field-id'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
-const ROLE_LABEL: Record<PersonRole, string> = {
-  Director: 'Director',
-  Proprietor: 'Proprietor',
-  Partner: 'Partner',
-  Owner: 'Owner (25% or more)',
-  Signatory: 'Signatory',
+/** An owner's share is part of the question, so it's said here. */
+const ROLE_CHOICE: Record<PersonRole, string> = {
+  ...PERSON_ROLE_LABEL,
+  owner: `${PERSON_ROLE_LABEL.owner} (${OWNER_MIN_PERCENT}% or more)`,
 }
 
 export interface RoleChoiceProps {
@@ -37,7 +36,7 @@ export function RoleChoice({ entityName, roles }: RoleChoiceProps) {
         {roles.map((role) => (
           <label key={role} className="flex items-center gap-2 text-table">
             <Checkbox checked={value.includes(role)} onCheckedChange={(on) => toggle(role, on)} />
-            {ROLE_LABEL[role]}
+            {ROLE_CHOICE[role]}
           </label>
         ))}
       </div>

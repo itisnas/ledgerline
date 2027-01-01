@@ -12,6 +12,7 @@ import { STATUS_LABEL } from '../queue-copy'
 import { NOBODY } from './queue-search'
 import { ReviewerAvatar } from '../reviewer-avatar'
 import { SlaClock } from '../sla-clock'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 /*
  * The card's widths at which columns give way, in the order the design chose (docs/decisions.md). Every column and
@@ -43,7 +44,7 @@ function CountryCell({ country }: { country: Country | undefined }) {
   return (
     <span className="flex items-center gap-1.5">
       <Flag flag={COUNTRIES[country].flag} />
-      <abbr title={country} className="no-underline">
+      <abbr title={COUNTRIES[country].name} className="no-underline">
         {COUNTRIES[country].short}
       </abbr>
     </span>
@@ -77,7 +78,13 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     cell: (item) => <span className="font-mono text-primary-text">{item.reference}</span>,
   },
   { id: 'entityName', header: 'Entity name', sortBy: (item) => item.entityName, cell: (item) => <Name item={item} /> },
-  { id: 'kind', header: 'Type', width: 172, className: TYPE_HIDDEN, cell: (item) => item.kind },
+  {
+    id: 'kind',
+    header: 'Type',
+    width: 172,
+    className: TYPE_HIDDEN,
+    cell: (item) => item.kind && ENTITY_KIND_LABEL[item.kind],
+  },
   {
     id: 'country',
     header: 'Country',

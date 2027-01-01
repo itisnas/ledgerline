@@ -217,7 +217,7 @@ describe('PATCH /applications/:id', () => {
     // Act
     const saved = await apiClient.send(
       endpoints.saveCompanyDetails,
-      { country: 'United Kingdom', tradingName: 'Omega Foods' },
+      { country: 'GB', tradingName: 'Omega Foods' },
       await seenSection(id, 'Company details'),
     )
 

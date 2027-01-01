@@ -1,15 +1,17 @@
 import { useId, type ReactNode } from 'react'
-import type { ApplicationPerson, CaseFile } from '@/contract'
+import type { ApplicationPerson, CaseFile, IdentityDocument } from '@/contract'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { personName } from '@/domain/onboarding/people'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
+import { IDENTITY_DOCUMENT_LABEL } from '@/web/lib/answer-labels'
 import { formatFullDate, initialsOf } from '@/web/lib/format'
 import { ID_CHECK, livenessScore, titlesOf } from '../case-copy'
 
 /** "Director · born 22/03/1979 · United Kingdom": the seeds hold a country, not a nationality. */
 function personLine(person: ApplicationPerson) {
   const born = person.dateOfBirth ? [`born ${formatFullDate(person.dateOfBirth)}`] : []
-  const nationality = person.nationality ? [person.nationality] : []
+  const nationality = person.nationality ? [COUNTRIES[person.nationality].name] : []
 
   return [...titlesOf(person), ...born, ...nationality].join(' · ')
 }
@@ -25,7 +27,7 @@ function Finding({ label, children }: { label: string; children: ReactNode }) {
 
 interface IdResultProps {
   person: ApplicationPerson
-  document: string | undefined
+  document: IdentityDocument | undefined
 }
 
 /**
@@ -56,7 +58,7 @@ function IdResult({ person, document }: IdResultProps) {
             <span className="tabular-nums">{livenessScore(person.liveness)}</span>
           </Finding>
         )}
-        {document && <Finding label="Document">{document}</Finding>}
+        {document && <Finding label="Document">{IDENTITY_DOCUMENT_LABEL[document]}</Finding>}
         {person.documentExpiresOn && (
           <Finding label="Expires">
             <span className="tabular-nums">{formatFullDate(person.documentExpiresOn)}</span>

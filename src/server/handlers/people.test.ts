@@ -22,11 +22,11 @@ beforeEach(() => {
 })
 
 const DANIEL: PersonDetails = {
-  roles: ['Director', 'Signatory'],
+  roles: ['director', 'signatory'],
   firstName: 'Daniel',
   lastName: 'Hale',
   dateOfBirth: '1985-06-02',
-  nationality: 'United Kingdom',
+  nationality: 'GB',
   email: 'daniel.hale@mutrading.co.uk',
   mobileCode: '+44',
   mobileNumber: '7700 900817',
@@ -116,7 +116,7 @@ describe('POST /applications/:id/people', () => {
   it('an owner holds between 25% and 100%', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    const owner: PersonDetails = { ...DANIEL, roles: ['Owner'] }
+    const owner: PersonDetails = { ...DANIEL, roles: ['owner'] }
 
     // Act
     const errors = await Promise.all(
@@ -145,7 +145,7 @@ describe('POST /applications/:id/people', () => {
   it('refuses a role the business doesn’t have: a sole trader has no director', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
-    await saveEntityType(MU, { business: 'Sole trader' })
+    await saveEntityType(MU, { business: 'sole_trader' })
 
     // Act
     const error = await failureOf(addPerson(DANIEL))
@@ -321,8 +321,8 @@ describe('POST /applications/:id/people/:personId/id-check', () => {
 })
 
 const LEAD_ROLES: { business: BusinessKind; role: PersonRole }[] = [
-  { business: 'Sole trader', role: 'Proprietor' },
-  { business: 'LLP or partnership', role: 'Partner' },
+  { business: 'sole_trader', role: 'proprietor' },
+  { business: 'llp_or_partnership', role: 'partner' },
 ]
 
 describe('the People section’s status', () => {
@@ -385,7 +385,7 @@ describe('the People section’s status', () => {
     const complete = await getMu()
 
     // Act
-    const soleTrader = await saveEntityType(MU, { business: 'Sole trader' })
+    const soleTrader = await saveEntityType(MU, { business: 'sole_trader' })
 
     // Assert
     expect(peopleStatus(complete)).toBe('Complete')

@@ -15,8 +15,9 @@ export const EntityStatus = z.enum([
 ])
 export type EntityStatus = z.infer<typeof EntityStatus>
 
-export const EntityType = z.enum(['Company', 'Sole trader', 'Sub-account', 'Fintech', 'Fund', 'LLP'])
+export const EntityType = z.enum(['company', 'sole_trader', 'sub_account', 'fintech', 'fund', 'llp'])
 export type EntityType = z.infer<typeof EntityType>
+export const ENTITY_TYPE = EntityType.enum
 
 export const AwaitingApproval = z
   .object({ payments: z.number().int(), batches: z.number().int() })

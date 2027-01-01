@@ -59,8 +59,8 @@ describe('queueItem', () => {
     }),
     status: 'Submitted',
     submittedAt: '2026-12-14T11:00:00Z',
-    kind: 'Fintech (MSB)',
-    businessProfile: { industry: 'Financial services', monthlyVolume: 'Over 10m' },
+    kind: 'fintech_money_service_business',
+    businessProfile: { industry: 'financial_services', monthlyVolume: 'over_10m' },
   }
   const OPEN_HIT: Screening = {
     ranAt: '2026-12-14T12:00:00Z',

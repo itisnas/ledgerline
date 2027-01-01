@@ -6,6 +6,7 @@ import { FieldError } from '@/web/components/field'
 import { useBoundField } from '@/web/components/form-context'
 import { Segmented } from '@/web/components/segmented'
 import { fieldId } from '../sections/field-id'
+import { INVESTOR_TYPE_LABEL } from '@/web/lib/answer-labels'
 
 type ClientMoney = 'yes' | 'no'
 
@@ -85,7 +86,7 @@ export function InvestorChoice() {
         {InvestorType.options.map((type) => (
           <label key={type} className="flex items-center gap-2 text-table">
             <Checkbox checked={value.includes(type)} onCheckedChange={(on) => toggle(type, on)} />
-            {type}
+            {INVESTOR_TYPE_LABEL[type]}
           </label>
         ))}
       </div>

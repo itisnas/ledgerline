@@ -1,5 +1,6 @@
-import type { ApplicationPerson, IdCheckStatus, UploadedDocument } from '@/contract'
+import { PERSON_ROLE, type ApplicationPerson, type IdCheckStatus, type UploadedDocument } from '@/contract'
 import { formatDate } from '@/web/lib/format'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** An ID check as compliance words it: a verified check passed. */
 export const ID_CHECK: Record<IdCheckStatus, string> = {
@@ -11,7 +12,8 @@ export const ID_CHECK: Record<IdCheckStatus, string> = {
 }
 
 /** A person's titles, e.g. Director; owning a share is said with its percentage instead. */
-export const titlesOf = (person: ApplicationPerson) => person.roles.filter((role) => role !== 'Owner')
+export const titlesOf = (person: ApplicationPerson) =>
+  person.roles.filter((role) => role !== PERSON_ROLE.owner).map((role) => PERSON_ROLE_LABEL[role])
 
 /** "0.97" */
 export const livenessScore = (liveness: number) => liveness.toFixed(2)

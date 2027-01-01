@@ -21,13 +21,13 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     application.sections.find((s) => s.name === 'Business profile')?.status
   const OMEGA_PROFILE: BusinessProfileAnswers = {
     description: 'We supply fresh produce to restaurants in London.',
-    industry: 'Wholesale trade',
-    fundsSource: 'Revenue from trading',
-    countries: ['United Kingdom', 'France'],
+    industry: 'wholesale_trade',
+    fundsSource: 'trading_revenue',
+    countries: ['GB', 'FR'],
     currencies: ['GBP', 'EUR'],
-    monthlyVolume: 'Under 100k',
-    paymentsPerMonth: 'Under 50',
-    purposes: ['Paying suppliers'],
+    monthlyVolume: 'under_100k',
+    paymentsPerMonth: 'under_50',
+    purposes: ['supplier_payments'],
   }
 
   it('every question answered completes the section', async () => {
@@ -48,10 +48,10 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     const draft = await startDraft()
 
     // Act
-    const saved = await saveBusinessProfile(draft.id, { industry: 'Retail', description: '  ', countries: [] })
+    const saved = await saveBusinessProfile(draft.id, { industry: 'retail', description: '  ', countries: [] })
 
     // Assert
-    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([{ industry: 'Retail' }, 'In progress'])
+    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([{ industry: 'retail' }, 'In progress'])
   })
 
   it('a description over 500 characters is a bad request', async () => {

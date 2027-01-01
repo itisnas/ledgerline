@@ -1,6 +1,6 @@
 import { CalendarDays } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { type QueueItem, Country, RiskRating } from '@/contract'
+import { Country, RiskRating, type QueueItem } from '@/contract'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { RiskMeter } from '@/web/components/badges'
 import { Flag } from '@/web/components/flag'
@@ -10,6 +10,7 @@ import { plural } from '@/web/lib/format'
 import { ReviewerAvatar } from '../reviewer-avatar'
 import { ListMenu, type Option } from './list-menu'
 import { NOBODY, SubmittedWithin, type ListFilter, type QueueSearch } from './queue-search'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 const ANY_DATE = 'any'
 
@@ -44,16 +45,33 @@ function riskMark({ value }: Option) {
 /** A choice that reads as its value. */
 const asOption = (value: string): Option => ({ value, label: value })
 
-/** Each value found in the queue, sorted, once. */
-const valuesOf = (items: QueueItem[], value: (item: QueueItem) => string | undefined) =>
-  [...new Set(items.map(value).filter((found) => found !== undefined))].sort().map(asOption)
+const byLabel = (a: Option, b: Option) => a.label.localeCompare(b.label)
+
+/** Each code found in the queue, once, by its words. */
+function optionsFound<Code extends string>(codes: (Code | undefined)[], labelOf: (code: Code) => string): Option[] {
+  const known = new Set(codes.filter((code) => code !== undefined))
+
+  return [...known].map((code) => ({ value: code, label: labelOf(code) })).sort(byLabel)
+}
+
+const entityKinds = (items: QueueItem[]) =>
+  optionsFound(
+    items.map((item) => item.kind),
+    (kind) => ENTITY_KIND_LABEL[kind],
+  )
+
+const countries = (items: QueueItem[]) =>
+  optionsFound(
+    items.map((item) => item.country),
+    (country) => COUNTRIES[country].name,
+  )
 
 /** Everyone who holds a case, by name, then nobody. */
 function assignees(items: QueueItem[]): Option[] {
   const held = new Map(items.flatMap(({ reviewer }) => (reviewer ? [[reviewer.id, reviewer.name]] : [])))
   const people = [...held].map(([value, label]) => ({ value, label }))
 
-  return [...people.sort((a, b) => a.label.localeCompare(b.label)), asOption(NOBODY)]
+  return [...people.sort(byLabel), asOption(NOBODY)]
 }
 
 type ListFilterSpec = {
@@ -65,8 +83,8 @@ type ListFilterSpec = {
 }
 
 const LIST_FILTERS: ListFilterSpec[] = [
-  { key: 'type', label: 'Entity type', options: (items) => valuesOf(items, (item) => item.kind) },
-  { key: 'country', label: 'Country', options: (items) => valuesOf(items, (item) => item.country), mark: countryMark },
+  { key: 'type', label: 'Entity type', options: entityKinds },
+  { key: 'country', label: 'Country', options: countries, mark: countryMark },
   { key: 'risk', label: 'Risk', options: () => RiskRating.options.map(asOption), mark: riskMark },
   {
     key: 'assignee',

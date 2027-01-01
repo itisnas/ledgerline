@@ -1,3 +1,4 @@
+import { BUSINESS_KIND, COUNTRY, ENTITY_KIND, INDUSTRY, LICENCE_TYPE, MONTHLY_VOLUME, REGULATOR } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -17,7 +18,7 @@ export const RHO: StoredApplication = {
   ...otherClients('rho'),
   reference: 'APP-2026-0438',
   entityName: 'Rho Analytics',
-  kind: 'Private limited company',
+  kind: ENTITY_KIND.private_limited_company,
   entityType: PRIVATE_LIMITED,
   companyDetails: seededCompanyDetails('12480733', {
     tradingName: 'Rho Analytics',
@@ -26,8 +27,8 @@ export const RHO: StoredApplication = {
   }),
   // The one field Rho changed when it resubmitted: 100k–500k before.
   businessProfile: {
-    ...ukProfile('We build demand-forecasting software for retailers.', 'Technology and software'),
-    monthlyVolume: '500k–2m',
+    ...ukProfile('We build demand-forecasting software for retailers.', INDUSTRY.technology_and_software),
+    monthlyVolume: MONTHLY_VOLUME['500k_to_2m'],
   },
   status: 'In review',
   startedAt: '2026-11-24T10:00:00Z',
@@ -50,11 +51,11 @@ export const SIGMA: StoredApplication = {
   ...otherClients('sigma'),
   reference: 'APP-2026-0444',
   entityName: 'Sigma Remit',
-  kind: 'Fintech (EMI)',
+  kind: ENTITY_KIND.fintech_e_money_institution,
   entityType: {
-    business: 'Fintech',
-    licenceType: 'E-money institution (EMI)',
-    regulator: 'Financial Conduct Authority (UK)',
+    business: BUSINESS_KIND.fintech,
+    licenceType: LICENCE_TYPE.e_money_institution,
+    regulator: REGULATOR.fca,
     licenceNumber: '902118',
     holdsClientMoney: true,
   },
@@ -65,9 +66,9 @@ export const SIGMA: StoredApplication = {
   }),
   // Remittances to the Gulf at volume: High risk on its factors alone (canvas CmpQueue).
   businessProfile: {
-    ...ukProfile('We send money home for workers in the UK, mostly to the Gulf.', 'Financial services'),
-    countries: ['United Kingdom', 'United Arab Emirates'],
-    monthlyVolume: '500k–2m',
+    ...ukProfile('We send money home for workers in the UK, mostly to the Gulf.', INDUSTRY.financial_services),
+    countries: [COUNTRY.GB, COUNTRY.AE],
+    monthlyVolume: MONTHLY_VOLUME['500k_to_2m'],
   },
   status: 'Submitted',
   startedAt: '2026-11-27T09:00:00Z',
@@ -87,7 +88,7 @@ export const OMICRON: StoredApplication = {
   ...otherClients('omicron'),
   reference: 'APP-2026-0449',
   entityName: 'Omicron Freight',
-  kind: 'Private limited company',
+  kind: ENTITY_KIND.private_limited_company,
   entityType: PRIVATE_LIMITED,
   companyDetails: seededCompanyDetails('12650318', {
     tradingName: 'Omicron Freight',
@@ -96,7 +97,7 @@ export const OMICRON: StoredApplication = {
   }),
   businessProfile: ukProfile(
     'We move containers from Felixstowe to warehouses across the Midlands.',
-    'Logistics and transport',
+    INDUSTRY.logistics_and_transport,
   ),
   status: 'Submitted',
   startedAt: '2026-12-01T09:00:00Z',

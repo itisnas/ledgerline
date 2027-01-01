@@ -1,7 +1,9 @@
 import {
   COMPANY_SEARCH_LIMIT,
   COMPANY_SEARCH_MIN,
+  COUNTRY,
   CompanyDetailsAnswers,
+  DETAILS_SOURCE,
   type Country,
   type RegisteredCompany,
   type SectionStatus,
@@ -14,7 +16,7 @@ export type CompanyField = keyof CompanyDetailsAnswers
 type Check = { field: CompanyField; message: string; fails: (answers: CompanyDetailsAnswers) => boolean }
 
 const isBlank = (value: string | undefined) => !value?.trim()
-const isEntered = (answers: CompanyDetailsAnswers) => answers.source === 'Entered'
+const isEntered = (answers: CompanyDetailsAnswers) => answers.source === DETAILS_SOURCE.entered
 
 /** A full web address: http or https, and a host with a dot in it. */
 function isWebAddress(value: string) {
@@ -88,7 +90,7 @@ export function companyDetailsProblems(answers: CompanyDetailsAnswers): FieldPro
 
 /** A country's answer, and outside the United Kingdom, which has the only register, that the details are entered. */
 export function answersForCountry(country: Country): CompanyDetailsAnswers {
-  return country === 'United Kingdom' ? { country } : { country, source: 'Entered' }
+  return country === COUNTRY.GB ? { country } : { country, source: DETAILS_SOURCE.entered }
 }
 
 /**
@@ -127,8 +129,8 @@ export function registeredDetails(company: RegisteredCompany): CompanyDetailsAns
   const { companyNumber, legalName, incorporatedOn, sicCode, registeredAddress } = company
 
   return {
-    country: 'United Kingdom',
-    source: 'Companies House',
+    country: COUNTRY.GB,
+    source: DETAILS_SOURCE.companies_house,
     companyNumber,
     legalName,
     incorporatedOn,

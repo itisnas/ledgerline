@@ -3,12 +3,13 @@ import { useId } from 'react'
 import { IdentityDocument } from '@/contract'
 import { useBoundField } from '@/web/components/form-context'
 import { RadioCard, RadioCards } from '@/web/components/radio-cards'
+import { IDENTITY_DOCUMENT_LABEL } from '@/web/lib/answer-labels'
 
 /** Each document's card (canvas OnbS5Identity). */
 const DOCUMENTS: Record<IdentityDocument, { description: string; icon: LucideIcon }> = {
-  Passport: { description: 'Photo page only', icon: BookUser },
-  'Driving licence': { description: 'Front and back, UK or EU', icon: CreditCard },
-  'National ID card': { description: 'Front and back', icon: IdCard },
+  passport: { description: 'Photo page only', icon: BookUser },
+  driving_licence: { description: 'Front and back, UK or EU', icon: CreditCard },
+  national_id_card: { description: 'Front and back', icon: IdCard },
 }
 
 /** "1. Your ID document": which one you'll upload. */
@@ -28,7 +29,12 @@ export function DocumentChoice() {
         onValueChange={(chosen) => onChange(IdentityDocument.parse(chosen))}
       >
         {IdentityDocument.options.map((document) => (
-          <RadioCard key={document} value={document} title={document} {...DOCUMENTS[document]} />
+          <RadioCard
+            key={document}
+            value={document}
+            title={IDENTITY_DOCUMENT_LABEL[document]}
+            {...DOCUMENTS[document]}
+          />
         ))}
       </RadioCards>
     </div>

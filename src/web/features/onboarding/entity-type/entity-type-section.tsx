@@ -13,7 +13,14 @@ import {
 } from 'lucide-react'
 import { useId } from 'react'
 import { sendEntityType } from '../api'
-import { BusinessKind, LicenceType, Regulator, type Application, type EntityTypeAnswers } from '@/contract'
+import {
+  BUSINESS_KIND,
+  BusinessKind,
+  LicenceType,
+  Regulator,
+  type Application,
+  type EntityTypeAnswers,
+} from '@/contract'
 import {
   applicableAnswers,
   changedAnswers,
@@ -31,23 +38,36 @@ import { summaryItems, type Question } from '../sections/summary-items'
 import { ClientMoneyQuestion, FollowUpCard, InvestorChoice } from './entity-type-fields'
 import { ChoiceField, TextAnswerField } from '../sections/section-fields'
 import { useSectionForm, type SectionRules } from '../sections/use-section-form'
+import { BUSINESS_KIND_LABEL, LICENCE_TYPE_LABEL, REGULATOR_LABEL } from '@/web/lib/answer-labels'
 
 /** The radio cards, in the canvas's order and words. */
 const BUSINESSES: { value: BusinessKind; description: string; icon: LucideIcon }[] = [
   {
-    value: 'Private limited company',
+    value: BUSINESS_KIND.private_limited_company,
     description: 'A company limited by shares and registered at Companies House.',
     icon: Building2,
   },
-  { value: 'Public limited company', description: 'A plc whose shares can be offered to the public.', icon: Landmark },
-  { value: 'LLP or partnership', description: 'Two or more partners running the business together.', icon: Users },
-  { value: 'Sole trader', description: 'You run the business on your own, in your own name.', icon: User },
   {
-    value: 'Fintech',
+    value: BUSINESS_KIND.public_limited_company,
+    description: 'A plc whose shares can be offered to the public.',
+    icon: Landmark,
+  },
+  {
+    value: BUSINESS_KIND.llp_or_partnership,
+    description: 'Two or more partners running the business together.',
+    icon: Users,
+  },
+  { value: BUSINESS_KIND.sole_trader, description: 'You run the business on your own, in your own name.', icon: User },
+  {
+    value: BUSINESS_KIND.fintech,
     description: 'You hold or move money for your own clients and need segregated accounts.',
     icon: Wallet,
   },
-  { value: 'Fund or holding company', description: 'You hold investments or own other companies.', icon: PieChart },
+  {
+    value: BUSINESS_KIND.fund_or_holding_company,
+    description: 'You hold investments or own other companies.',
+    icon: PieChart,
+  },
 ]
 
 /** How Entity type's answers are kept, checked and saved. */
@@ -98,7 +118,7 @@ function BusinessChoice({ entityName }: { entityName: string }) {
           <RadioCard
             key={business.value}
             value={business.value}
-            title={business.value}
+            title={BUSINESS_KIND_LABEL[business.value]}
             description={business.description}
             icon={business.icon}
           />
@@ -124,10 +144,10 @@ const LicenceFields = withForm({
         intro={`Because ${entityName} is a fintech, we also need its regulatory details.`}
       >
         <form.AppField name="licenceType">
-          {() => <ChoiceField label="Licence type" options={LicenceType.options} />}
+          {() => <ChoiceField label="Licence type" options={LicenceType.options} labels={LICENCE_TYPE_LABEL} />}
         </form.AppField>
         <form.AppField name="regulator">
-          {() => <ChoiceField label="Regulator" options={Regulator.options} />}
+          {() => <ChoiceField label="Regulator" options={Regulator.options} labels={REGULATOR_LABEL} />}
         </form.AppField>
         <form.AppField name="licenceNumber">
           {() => (
@@ -177,8 +197,10 @@ export function EntityTypeSection({ application }: { application: Application })
     <SectionFrame form={section}>
       <ErrorSummary items={summaryItems(section.problems, QUESTIONS)} ref={section.summaryRef} />
       <form.AppField name="business">{() => <BusinessChoice entityName={application.entityName} />}</form.AppField>
-      {business === 'Fintech' && <LicenceFields form={form} entityName={application.entityName} />}
-      {business === 'Fund or holding company' && <FundFields form={form} entityName={application.entityName} />}
+      {business === BUSINESS_KIND.fintech && <LicenceFields form={form} entityName={application.entityName} />}
+      {business === BUSINESS_KIND.fund_or_holding_company && (
+        <FundFields form={form} entityName={application.entityName} />
+      )}
       <p className="info-banner">
         <Info aria-hidden="true" className="size-4 shrink-0 text-info" />
         Changing this later checks People and Documents again against the new type.

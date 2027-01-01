@@ -2,6 +2,7 @@ import type { ApplicationPerson, CaseFile, ScreeningHit, ScreeningList } from '@
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { formatFullDate } from '@/web/lib/format'
 import { titlesOf } from '../case-copy'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** How the caption names the list the entry is on (canvas CmpScreening). */
 export const LIST_NAME: Record<ScreeningList, string> = {
@@ -27,7 +28,7 @@ const nationalityOf = (person: ApplicationPerson) =>
 /** The applicant beside the list entry, field by field; the name is what made it a possible match. */
 export function comparisons(file: CaseFile, hit: ScreeningHit, person: ApplicationPerson): Comparison[] {
   const { profile } = hit
-  const position = `${titlesOf(person)[0] ?? 'Signatory'}, ${file.application.entityName}`
+  const position = `${titlesOf(person)[0] ?? PERSON_ROLE_LABEL.signatory}, ${file.application.entityName}`
 
   return [
     {

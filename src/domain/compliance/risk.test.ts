@@ -26,8 +26,8 @@ const KAPPA: Application = {
     }),
     '2026-12-08T09:00:00Z',
   ),
-  kind: 'Private limited company',
-  businessProfile: { industry: 'Logistics and transport', countries: ['United Kingdom'], monthlyVolume: '100k–500k' },
+  kind: 'private_limited_company',
+  businessProfile: { industry: 'logistics_and_transport', countries: ['GB'], monthlyVolume: '100k_to_500k' },
 }
 
 const PEP_HIT: ScreeningHit = {
@@ -56,7 +56,7 @@ const PRESS_MATCH = resolvedAs({ ...PEP_HIT, list: 'Adverse media' }, 'True matc
 /** A UK business's answers, which with its country's 4 points decide its score before screening. */
 const scoring = (kind: EntityKind, industry: Industry, monthlyVolume: MonthlyVolume): Partial<Application> => ({
   kind,
-  businessProfile: { industry, countries: ['United Kingdom'], monthlyVolume },
+  businessProfile: { industry, countries: ['GB'], monthlyVolume },
 })
 
 const OVERRIDE: RiskOverride = {
@@ -76,10 +76,10 @@ describe('riskAssessment', () => {
       score: 46,
       automatic: 'Medium',
       factors: [
-        { name: 'Country risk', value: 'United Kingdom', adds: 4 },
-        { name: 'Industry', value: 'Logistics and transport', adds: 8 },
-        { name: 'Expected volumes', value: '£100k–500k a month', adds: 12 },
-        { name: 'Entity type', value: 'Private limited company', adds: 4 },
+        { name: 'Country risk', value: 'GB', adds: 4 },
+        { name: 'Industry', value: 'logistics_and_transport', adds: 8 },
+        { name: 'Expected volumes', value: '100k_to_500k', adds: 12 },
+        { name: 'Entity type', value: 'private_limited_company', adds: 4 },
         { name: 'Screening', value: '1 open PEP hit', adds: 18 },
       ],
     })
@@ -89,14 +89,14 @@ describe('riskAssessment', () => {
     // Arrange
     const trading: Application = {
       ...KAPPA,
-      businessProfile: { ...KAPPA.businessProfile, countries: ['United Kingdom', 'China'] },
+      businessProfile: { ...KAPPA.businessProfile, countries: ['GB', 'CN'] },
     }
 
     // Act
     const { factors } = riskAssessment(trading, screening())
 
     // Assert
-    expect(factors[0]).toEqual({ name: 'Country risk', value: 'China', adds: 12 })
+    expect(factors[0]).toEqual({ name: 'Country risk', value: 'CN', adds: 12 })
   })
 
   it.each([
@@ -120,10 +120,10 @@ describe('riskAssessment', () => {
 
   // Each side of the canvas's two boundaries, reached by what the client answered and what screening found.
   const BOUNDARIES: [number, RiskRating, Partial<Application>, Screening][] = [
-    [34, 'Low', scoring('Fund or holding company', 'Retail', '100k–500k'), screening()],
-    [35, 'Medium', scoring('Private limited company', 'Wholesale trade', 'Under 100k'), screening(PRESS_MATCH)],
-    [64, 'Medium', scoring('Fintech (MSB)', 'Wholesale trade', '2m–10m'), screening()],
-    [65, 'High', scoring('Fintech (EMI)', 'Wholesale trade', 'Under 100k'), screening(PEP_MATCH)],
+    [34, 'Low', scoring('fund_or_holding_company', 'retail', '100k_to_500k'), screening()],
+    [35, 'Medium', scoring('private_limited_company', 'wholesale_trade', 'under_100k'), screening(PRESS_MATCH)],
+    [64, 'Medium', scoring('fintech_money_service_business', 'wholesale_trade', '2m_to_10m'), screening()],
+    [65, 'High', scoring('fintech_e_money_institution', 'wholesale_trade', 'under_100k'), screening(PEP_MATCH)],
   ]
 
   it.each(BOUNDARIES)('rates a score of %i %s', (score, rating, answers, screened) => {

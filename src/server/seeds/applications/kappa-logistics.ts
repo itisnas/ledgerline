@@ -1,3 +1,4 @@
+import { ENTITY_KIND, INDUSTRY } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -19,7 +20,7 @@ export const KAPPA_LOGISTICS: StoredApplication = {
   id: KAPPA,
   reference: 'APP-2026-0431',
   entityName: 'Kappa Logistics',
-  kind: 'Private limited company',
+  kind: ENTITY_KIND.private_limited_company,
   entityType: PRIVATE_LIMITED,
   companyDetails: {
     ...seededCompanyDetails('11208456', {
@@ -32,7 +33,7 @@ export const KAPPA_LOGISTICS: StoredApplication = {
   },
   businessProfile: ukProfile(
     'We run same-day freight between warehouses in the North West.',
-    'Logistics and transport',
+    INDUSTRY.logistics_and_transport,
   ),
   status: 'In review',
   startedAt: '2026-11-03T10:00:00Z',

@@ -1,4 +1,12 @@
-import type { ApplicationPerson } from '@/contract'
+import {
+  BUSINESS_KIND,
+  ENTITY_KIND,
+  INDUSTRY,
+  LICENCE_TYPE,
+  PERSON_ROLE,
+  REGULATOR,
+  type ApplicationPerson,
+} from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { FINDINGS } from '@/domain/onboarding/id-checks'
 import type { StoredApplication } from '../../store/db'
@@ -19,7 +27,7 @@ import {
 const DANIEL_OSEI: ApplicationPerson = {
   ...SOMEONE_ELSE,
   id: DANIEL,
-  roles: ['Director', 'Owner'],
+  roles: [PERSON_ROLE.director, PERSON_ROLE.owner],
   firstName: 'Daniel',
   lastName: 'Osei',
   dateOfBirth: '1984-11-07',
@@ -38,12 +46,12 @@ export const LAMBDA_PAY: StoredApplication = {
   id: LAMBDA,
   reference: 'APP-2026-0422',
   entityName: 'Lambda Pay',
-  kind: 'Fintech (PSP)',
+  kind: ENTITY_KIND.fintech_payment_institution,
   // The canvas's Entity type board, Fintech variant.
   entityType: {
-    business: 'Fintech',
-    licenceType: 'Payment institution (PSP)',
-    regulator: 'Financial Conduct Authority (UK)',
+    business: BUSINESS_KIND.fintech,
+    licenceType: LICENCE_TYPE.payment_institution,
+    regulator: REGULATOR.fca,
     licenceNumber: '931452',
     holdsClientMoney: true,
   },
@@ -52,7 +60,7 @@ export const LAMBDA_PAY: StoredApplication = {
     website: 'https://lambdapay.io',
     phoneNumber: '20 7946 0870',
   }),
-  businessProfile: ukProfile('We process card and bank payments for online shops.', 'Financial services'),
+  businessProfile: ukProfile('We process card and bank payments for online shops.', INDUSTRY.financial_services),
   status: 'More information needed',
   startedAt: '2026-10-20T10:00:00Z',
   savedAt: '2026-12-12T11:42:00Z',

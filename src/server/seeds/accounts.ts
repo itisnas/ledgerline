@@ -1,4 +1,4 @@
-import { DEMO_EMAIL, type Entity, type Me } from '@/contract'
+import { DEMO_EMAIL, ENTITY_TYPE, type Entity, type Me } from '@/contract'
 import type { StoredActivity, StoredEntity } from '../store/db'
 import { ANDREW, ANDREW_ID, NADIA, OWEN, SAM_ID } from './user-ids'
 import {
@@ -32,19 +32,19 @@ export const SEED_USERS: Me[] = [
 // One row per line, so the seed reads as a table.
 // prettier-ignore
 const ANDREW_ENTITIES: Entity[] = [
-  { id: ACME, name: 'Acme Corp', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
-  { id: BETA, name: 'Beta Industries', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
-  { id: GAMMA, name: 'Gamma Services', type: 'Sub-account', status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: BETA, purpose: 'Client funds' },
-  { id: EPSILON, name: 'Epsilon Systems', type: 'Fintech', status: 'Active', role: 'Viewer', updatedAt: '2026-12-12T10:05:00Z' },
-  { id: ZETA, name: 'Zeta Holdings', type: 'Fund', status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
-  { id: THETA, name: 'Theta Group', type: 'Company', status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },
-  { id: KAPPA, name: 'Kappa Logistics', type: 'Company', status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z' },
-  { id: LAMBDA, name: 'Lambda Pay', type: 'Fintech', status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z' },
-  { id: MU, name: 'Mu Trading', type: 'Company', status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z' },
-  { id: NU, name: 'Nu Ventures', type: 'Company', status: 'Rejected', role: 'Administrator', updatedAt: '2026-11-28T12:00:00Z' },
-  { id: DELTA, name: 'Delta Solutions', type: 'Company', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
-  { id: ETA, name: 'Eta Enterprises', type: 'LLP', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
-  { id: IOTA, name: 'Iota Investments', type: 'Fund', status: 'Inactive', role: 'Approver', updatedAt: '2026-10-12T12:00:00Z' },
+  { id: ACME, name: 'Acme Corp', type: ENTITY_TYPE.company, status: 'Active', role: 'Administrator', updatedAt: '2026-12-14T09:42:00Z' },
+  { id: BETA, name: 'Beta Industries', type: ENTITY_TYPE.company, status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z' },
+  { id: GAMMA, name: 'Gamma Services', type: ENTITY_TYPE.sub_account, status: 'Active', role: 'Administrator', updatedAt: '2026-12-13T16:10:00Z', parentId: BETA, purpose: 'Client funds' },
+  { id: EPSILON, name: 'Epsilon Systems', type: ENTITY_TYPE.fintech, status: 'Active', role: 'Viewer', updatedAt: '2026-12-12T10:05:00Z' },
+  { id: ZETA, name: 'Zeta Holdings', type: ENTITY_TYPE.fund, status: 'Active', role: 'Viewer', updatedAt: '2026-12-09T14:20:00Z' },
+  { id: THETA, name: 'Theta Group', type: ENTITY_TYPE.company, status: 'Active', role: 'Administrator', updatedAt: '2026-11-02T11:00:00Z' },
+  { id: KAPPA, name: 'Kappa Logistics', type: ENTITY_TYPE.company, status: 'In review', role: 'Administrator', updatedAt: '2026-12-10T09:15:00Z' },
+  { id: LAMBDA, name: 'Lambda Pay', type: ENTITY_TYPE.fintech, status: 'More information needed', role: 'Administrator', updatedAt: '2026-12-12T11:30:00Z' },
+  { id: MU, name: 'Mu Trading', type: ENTITY_TYPE.company, status: 'Draft', role: 'Administrator', updatedAt: '2026-12-11T15:02:00Z' },
+  { id: NU, name: 'Nu Ventures', type: ENTITY_TYPE.company, status: 'Rejected', role: 'Administrator', updatedAt: '2026-11-28T12:00:00Z' },
+  { id: DELTA, name: 'Delta Solutions', type: ENTITY_TYPE.company, status: 'Inactive', role: 'Approver', updatedAt: '2026-10-30T12:00:00Z' },
+  { id: ETA, name: 'Eta Enterprises', type: ENTITY_TYPE.llp, status: 'Inactive', role: 'Approver', updatedAt: '2026-10-24T12:00:00Z' },
+  { id: IOTA, name: 'Iota Investments', type: ENTITY_TYPE.fund, status: 'Inactive', role: 'Approver', updatedAt: '2026-10-12T12:00:00Z' },
 ]
 
 export const SEED_ENTITIES: StoredEntity[] = [

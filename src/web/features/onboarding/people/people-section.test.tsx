@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { seenPerson, seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, PersonDetails, type Application } from '@/contract'
+import { DEMO_EMAIL, PersonDetails, endpoints, type Application } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -172,7 +172,7 @@ describe('People', () => {
 
   it('offers a sole trader the roles a sole trader has: proprietor and signatory', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, await seenSection(MU, 'Entity type'))
+    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'Entity type'))
     const { drawer, addPerson } = await setup()
 
     // Act
@@ -188,7 +188,7 @@ describe('People', () => {
 
   it('editing someone on what is now a sole trader keeps only the roles a sole trader has', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, await seenSection(MU, 'Entity type'))
+    await apiClient.send(endpoints.saveEntityType, { business: 'sole_trader' }, await seenSection(MU, 'Entity type'))
     const { user, card, drawer, chooseFromMenu } = await setup()
     await chooseFromMenu('Amara Kowalski', 'Edit')
 

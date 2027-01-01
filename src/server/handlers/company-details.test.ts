@@ -29,8 +29,8 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Act
     const saved = await saveCompanyDetails(draft.id, {
-      country: 'United Kingdom',
-      source: 'Companies House',
+      country: 'GB',
+      source: 'companies_house',
       companyNumber: '09917342',
       legalName: 'SOMETHING ELSE LTD',
       ...HOW_OMEGA_TRADES,
@@ -50,7 +50,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     const draft = await startDraft()
 
     // Act
-    const saved = await saveCompanyDetails(draft.id, { country: 'United Kingdom', ...HOW_OMEGA_TRADES })
+    const saved = await saveCompanyDetails(draft.id, { country: 'GB', ...HOW_OMEGA_TRADES })
 
     // Assert
     expect(saved.entityName).toBe('Omega Foods')
@@ -64,8 +64,8 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Act
     const error = await failure(MU, {
-      country: 'United Kingdom',
-      source: 'Companies House',
+      country: 'GB',
+      source: 'companies_house',
       companyNumber: '00000000',
     })
 
@@ -95,7 +95,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Act
     const saved = await saveCompanyDetails(draft.id, {
-      country: 'Ireland',
+      country: 'IE',
       legalName: 'Omega Foods Limited',
       companyNumber: '698123',
       incorporatedOn: '2022-04-01',
@@ -106,7 +106,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     })
 
     // Assert
-    expect(saved.companyDetails).toMatchObject({ source: 'Entered', tradingAddressSame: true })
+    expect(saved.companyDetails).toMatchObject({ source: 'entered', tradingAddressSame: true })
     expect(saved.companyDetails.tradingAddress).toBeUndefined()
     expect(sectionStatus(saved)).toBe('Complete')
   })
@@ -119,7 +119,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
 
     // Act
     const saved = await saveCompanyDetails(draft.id, {
-      country: 'Ireland',
+      country: 'IE',
       legalName: 'Omega Foods Limited',
       companyNumber: '698123',
       incorporatedOn: tomorrow,

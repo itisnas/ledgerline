@@ -1,6 +1,6 @@
 import { Building2, Wallet } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode } from 'react'
-import { MonthlyVolume } from '@/contract/onboarding'
+import { MONTHLY_VOLUME, MonthlyVolume } from '@/contract/onboarding'
 import { Checkbox } from '@/web/components/checkbox'
 import { ChoiceChips } from '@/web/components/choice-chips'
 import { FieldError } from '@/web/components/field'
@@ -8,6 +8,7 @@ import { RadioCard, RadioCards, RadioRow } from '@/web/components/radio-cards'
 import { ReadOnly } from '@/web/components/read-only'
 import { Box } from './control-box'
 import { LABEL } from './shared'
+import { MONTHLY_VOLUME_LABEL } from '@/web/lib/answer-labels'
 
 type CheckboxDemo = ComponentProps<typeof Checkbox> & { state: string; 'data-demo-focus'?: string }
 
@@ -84,7 +85,7 @@ function BusinessCards() {
 function ChipsDemo({ label }: { label: string }) {
   const id = useId()
   const labelId = useId()
-  const [volume, setVolume] = useState<MonthlyVolume>(MonthlyVolume.options[1])
+  const [volume, setVolume] = useState<MonthlyVolume>(MONTHLY_VOLUME['100k_to_500k'])
 
   return (
     <>
@@ -95,6 +96,7 @@ function ChipsDemo({ label }: { label: string }) {
         id={id}
         labelId={labelId}
         options={MonthlyVolume.options}
+        labels={MONTHLY_VOLUME_LABEL}
         value={volume}
         onChange={setVolume}
         describedBy={undefined}

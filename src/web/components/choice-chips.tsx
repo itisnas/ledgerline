@@ -6,6 +6,7 @@ interface ChoiceChipsProps<Value extends string> {
   id: string
   labelId: string
   options: readonly Value[]
+  labels: Record<Value, string>
   value: Value | undefined
   onChange: (value: Value) => void
   describedBy: string | undefined
@@ -20,6 +21,7 @@ export function ChoiceChips<Value extends string>({
   id,
   labelId,
   options,
+  labels,
   value,
   onChange,
   describedBy,
@@ -46,7 +48,7 @@ export function ChoiceChips<Value extends string>({
       {options.map((option) => (
         <label key={option} className="choice-chip">
           <RadioGroupItem value={option} className="absolute inset-0 size-full rounded-full opacity-0" />
-          {option}
+          {labels[option]}
         </label>
       ))}
     </RadioGroup>

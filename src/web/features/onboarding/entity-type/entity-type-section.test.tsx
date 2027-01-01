@@ -202,7 +202,7 @@ describe('Entity type section', () => {
     const saveAsFund = async () =>
       apiClient.send(
         endpoints.saveEntityType,
-        { business: 'Fund or holding company' },
+        { business: 'fund_or_holding_company' },
         await seenSection(MU, 'Entity type'),
       )
     const savedBusiness = async () =>
@@ -219,7 +219,7 @@ describe('Entity type section', () => {
       // Assert
       expect(await screen.findByText(/^This section was changed somewhere else\./)).toBeDefined()
       expect(business('Sole trader').getAttribute('aria-checked')).toBe('true')
-      expect(await savedBusiness()).toBe('Fund or holding company')
+      expect(await savedBusiness()).toBe('fund_or_holding_company')
     })
 
     it('“Load latest” shows the newer answers, from the top', async () => {
@@ -249,7 +249,7 @@ describe('Entity type section', () => {
       await choose('Sole trader')
 
       // Assert
-      await waitFor(async () => expect(await savedBusiness()).toBe('Sole trader'))
+      await waitFor(async () => expect(await savedBusiness()).toBe('sole_trader'))
     })
 
     it('with nothing changed here, a refetch brings the newer answers, and the next change saves', async () => {
@@ -263,7 +263,7 @@ describe('Entity type section', () => {
       await choose('Sole trader')
 
       // Assert
-      await waitFor(async () => expect(await savedBusiness()).toBe('Sole trader'))
+      await waitFor(async () => expect(await savedBusiness()).toBe('sole_trader'))
     })
 
     it('once it is with compliance, there is nothing left to save or to ask about on leaving', async () => {
@@ -386,7 +386,7 @@ describe('Entity type section', () => {
     await screen.findByText(`Page at /onboarding/${MU}/company-details`)
     await act(() => vi.advanceTimersByTimeAsync(800)) // past the slow save's answer
     const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
-    expect(saved.kind).toBe('LLP or partnership')
+    expect(saved.kind).toBe('llp_or_partnership')
   })
 
   it('leaving with unsaved changes asks first, counting the answers changed', async () => {
@@ -460,6 +460,6 @@ describe('Entity type section', () => {
     // Assert
     expect(await screen.findByText(`Page at /onboarding/${MU}`)).toBeDefined()
     const saved = await apiClient.get(endpoints.application, undefined, { id: MU })
-    expect(saved.kind).toBe('Sole trader')
+    expect(saved.kind).toBe('sole_trader')
   })
 })

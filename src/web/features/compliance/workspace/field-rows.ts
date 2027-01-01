@@ -1,15 +1,33 @@
 import {
+  DETAILS_SOURCE,
   DocumentField,
   type ApplicationPerson,
+  type BusinessProfileAnswers,
   type CaseFile,
+  type Country,
+  type EntityTypeAnswers,
+  type IdentityDocument,
   type IdentityCheck,
   type SectionName,
   type UploadedDocument,
 } from '@/contract'
 import { fieldLabel, personField, type CompanyField, type PersonField } from '@/domain/compliance/field-names'
+import { COUNTRIES } from '@/domain/onboarding/countries'
 import { reviewFields } from '@/domain/compliance/review'
 import { formatDate, formatFileSize, formatFullDate, formatList } from '@/web/lib/format'
 import { datedPart, ID_CHECK, livenessScore, titlesOf } from '../case-copy'
+import {
+  ENTITY_KIND_LABEL,
+  FUNDS_SOURCE_LABEL,
+  IDENTITY_DOCUMENT_LABEL,
+  INDUSTRY_LABEL,
+  INVESTOR_TYPE_LABEL,
+  LICENCE_TYPE_LABEL,
+  PAYMENT_PURPOSE_LABEL,
+  PAYMENTS_PER_MONTH_LABEL,
+  REGULATOR_LABEL,
+  volumeInPounds,
+} from '@/web/lib/answer-labels'
 
 /** One field as the reviewer reads it (canvas CmpWorkspace `.frow`). */
 export type FieldRow = { field: string; label: string; value: string; note?: string; mono?: boolean }
@@ -21,8 +39,13 @@ type RowOf = (file: CaseFile, field: string) => RowValue
 
 const NOT_GIVEN = 'Not given'
 
-/** An answer as words: a list joined, a yes or no spelled out. */
-function answerText(answer: string | boolean | string[] | undefined) {
+const countryName = (country: Country) => COUNTRIES[country].name
+
+/** An answer, its codes already put into words. */
+type Answer = string | boolean | string[] | undefined
+
+/** An answer as one line: a list joined, a yes or no spelled out. */
+function answerText(answer: Answer) {
   if (answer === undefined) return NOT_GIVEN
   if (Array.isArray(answer)) return formatList(answer)
   if (typeof answer === 'boolean') return answer ? 'Yes' : 'No'
@@ -31,10 +54,20 @@ function answerText(answer: string | boolean | string[] | undefined) {
 }
 
 const entityTypeRow: RowOf = ({ application }, field) => {
-  const { entityType, kind } = application
-  const answers: Record<string, string | boolean | string[] | undefined> = { ...entityType, kind }
+  const { kind, entityType } = application
+  const { licenceType, regulator, investorTypes } = entityType
+  const answers: Record<'kind' | keyof Omit<EntityTypeAnswers, 'business'>, Answer> = {
+    kind: kind && ENTITY_KIND_LABEL[kind],
+    licenceType: licenceType && LICENCE_TYPE_LABEL[licenceType],
+    regulator: regulator && REGULATOR_LABEL[regulator],
+    licenceNumber: entityType.licenceNumber,
+    holdsClientMoney: entityType.holdsClientMoney,
+    fundAdministrator: entityType.fundAdministrator,
+    investorTypes: investorTypes?.map((type) => INVESTOR_TYPE_LABEL[type]),
+  }
+  const rows: Record<string, Answer> = answers
 
-  return { value: answerText(answers[field]) }
+  return { value: answerText(rows[field]) }
 }
 
 /** The first line of an address, e.g. "Unit 3", which is where two addresses usually differ. */
@@ -44,9 +77,9 @@ const withoutScheme = (website: string) => website.replace(/^https?:\/\//, '')
 
 const companyRow: RowOf = ({ application, register }, field) => {
   const details = application.companyDetails
-  const fromRegister = details.source === 'Companies House' ? 'From Companies House' : undefined
+  const fromRegister = details.source === DETAILS_SOURCE.companies_house ? 'From Companies House' : undefined
   const answers: Record<CompanyField, RowValue> = {
-    country: { value: details.country ?? NOT_GIVEN },
+    country: { value: details.country ? countryName(details.country) : NOT_GIVEN },
     legalName: { value: details.legalName ?? NOT_GIVEN, note: fromRegister },
     companyNumber: { value: details.companyNumber ?? NOT_GIVEN, note: fromRegister, mono: true },
     incorporatedOn: { value: details.incorporatedOn ? formatFullDate(details.incorporatedOn) : NOT_GIVEN },
@@ -71,13 +104,21 @@ const companyRow: RowOf = ({ application, register }, field) => {
 }
 
 const profileRow: RowOf = ({ application }, field) => {
-  const { monthlyVolume, ...profile } = application.businessProfile
-  const answers: Record<string, string | string[] | undefined> = {
-    ...profile,
-    monthlyVolume: monthlyVolume && `£${monthlyVolume}`,
+  const profile = application.businessProfile
+  const { industry, fundsSource, monthlyVolume, paymentsPerMonth } = profile
+  const answers: Record<keyof BusinessProfileAnswers, Answer> = {
+    description: profile.description,
+    industry: industry && INDUSTRY_LABEL[industry],
+    fundsSource: fundsSource && FUNDS_SOURCE_LABEL[fundsSource],
+    monthlyVolume: monthlyVolume && volumeInPounds(monthlyVolume),
+    paymentsPerMonth: paymentsPerMonth && PAYMENTS_PER_MONTH_LABEL[paymentsPerMonth],
+    countries: profile.countries?.map(countryName),
+    currencies: profile.currencies,
+    purposes: profile.purposes?.map((purpose) => PAYMENT_PURPOSE_LABEL[purpose]),
   }
+  const rows: Record<string, Answer> = answers
 
-  return { value: answerText(answers[field]) }
+  return { value: answerText(rows[field]) }
 }
 
 /** "Director · 100% owner" */
@@ -92,21 +133,21 @@ function rolesOf(person: ApplicationPerson) {
  * "Passed · Passport · liveness 0.97": the applicant's own check names the document they showed; others' checks are by
  * link. A finished check gives its liveness score.
  */
-function idCheckText(person: ApplicationPerson, document: string | undefined) {
-  const shown = person.isYou && document ? [document] : []
+function idCheckText(person: ApplicationPerson, document: IdentityDocument | undefined) {
+  const shown = person.isYou && document ? [IDENTITY_DOCUMENT_LABEL[document]] : []
   const liveness = person.liveness === undefined ? [] : [`liveness ${livenessScore(person.liveness)}`]
 
   return [ID_CHECK[person.idCheck], ...shown, ...liveness].join(' · ')
 }
 
-function personRow(person: ApplicationPerson, detail: string, document?: string): RowValue {
+function personRow(person: ApplicationPerson, detail: string, document?: IdentityDocument): RowValue {
   const details: Record<PersonField, RowValue> = {
     details: {
       value: rolesOf(person),
       note: `${person.email} · ${person.mobileCode} ${person.mobileNumber}`,
     },
     dateOfBirth: { value: person.dateOfBirth ? formatFullDate(person.dateOfBirth) : NOT_GIVEN },
-    nationality: { value: person.nationality ?? NOT_GIVEN },
+    nationality: { value: person.nationality ? countryName(person.nationality) : NOT_GIVEN },
     homeAddress: { value: person.homeAddress },
     idCheck: { value: idCheckText(person, document), note: person.idCheckProblem },
   }
@@ -132,7 +173,7 @@ const identityRow: RowOf = ({ application }, field) => {
   const { identity } = application
   const rows: Record<string, RowValue> = {
     document: {
-      value: identity.document ?? NOT_GIVEN,
+      value: identity.document ? IDENTITY_DOCUMENT_LABEL[identity.document] : NOT_GIVEN,
       note: identity.selfieAt ? `Selfie taken ${formatDate(identity.selfieAt)}` : undefined,
     },
     check: { value: IDENTITY_CHECK[identity.check], note: identity.checkProblem },

@@ -16,7 +16,7 @@ import {
 const entityAs = (role: Role, status: EntityStatus = 'Active'): Entity => ({
   id: 'ent_test0001',
   name: 'Test Ltd',
-  type: 'Company',
+  type: 'company',
   status,
   role,
   updatedAt: '2026-12-01T09:00:00Z',

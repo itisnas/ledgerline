@@ -1,4 +1,7 @@
 import {
+  BUSINESS_KIND,
+  ENTITY_KIND,
+  ENTITY_TYPE,
   EntityTypeAnswers,
   type BusinessKind,
   type Entity,
@@ -13,28 +16,28 @@ type Field = EntityTypeField
 
 /** The extra questions each kind of business answers, beyond choosing it. */
 const FOLLOW_UPS: Record<BusinessKind, Field[]> = {
-  'Private limited company': [],
-  'Public limited company': [],
-  'LLP or partnership': [],
-  'Sole trader': [],
-  Fintech: ['licenceType', 'regulator', 'licenceNumber', 'holdsClientMoney'],
-  'Fund or holding company': ['fundAdministrator', 'investorTypes'],
+  private_limited_company: [],
+  public_limited_company: [],
+  llp_or_partnership: [],
+  sole_trader: [],
+  fintech: ['licenceType', 'regulator', 'licenceNumber', 'holdsClientMoney'],
+  fund_or_holding_company: ['fundAdministrator', 'investorTypes'],
 }
 
 const FINTECH_KIND: Record<LicenceType, EntityKind> = {
-  'Payment institution (PSP)': 'Fintech (PSP)',
-  'E-money institution (EMI)': 'Fintech (EMI)',
-  'Money service business (MSB)': 'Fintech (MSB)',
+  payment_institution: ENTITY_KIND.fintech_payment_institution,
+  e_money_institution: ENTITY_KIND.fintech_e_money_institution,
+  money_service_business: ENTITY_KIND.fintech_money_service_business,
 }
 
 /** How the dashboard's Type column names each kind. */
-const ENTITY_TYPE: Record<BusinessKind, Entity['type']> = {
-  'Private limited company': 'Company',
-  'Public limited company': 'Company',
-  'LLP or partnership': 'LLP',
-  'Sole trader': 'Sole trader',
-  Fintech: 'Fintech',
-  'Fund or holding company': 'Fund',
+const TYPE_OF_BUSINESS: Record<BusinessKind, Entity['type']> = {
+  private_limited_company: ENTITY_TYPE.company,
+  public_limited_company: ENTITY_TYPE.company,
+  llp_or_partnership: ENTITY_TYPE.llp,
+  sole_trader: ENTITY_TYPE.sole_trader,
+  fintech: ENTITY_TYPE.fintech,
+  fund_or_holding_company: ENTITY_TYPE.fund,
 }
 
 /** The questions this business answers: what kind it is, then its follow-ups. */
@@ -87,7 +90,7 @@ function completedBusiness(answers: EntityTypeAnswers) {
 /** The full kind, e.g. "Fintech (EMI)", once the section is complete. */
 export function completeKind(answers: EntityTypeAnswers): EntityKind | undefined {
   const business = completedBusiness(answers)
-  if (business !== 'Fintech') return business
+  if (business !== BUSINESS_KIND.fintech) return business
 
   return answers.licenceType && FINTECH_KIND[answers.licenceType]
 }
@@ -96,7 +99,7 @@ export function completeKind(answers: EntityTypeAnswers): EntityKind | undefined
 export function completeEntityType(answers: EntityTypeAnswers): Entity['type'] {
   const business = completedBusiness(answers)
 
-  return business && ENTITY_TYPE[business]
+  return business && TYPE_OF_BUSINESS[business]
 }
 
 /**

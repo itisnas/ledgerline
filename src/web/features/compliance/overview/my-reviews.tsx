@@ -9,6 +9,7 @@ import { cn } from '@/web/lib/utils'
 import { queueQuery } from '../api'
 import { STATUS_LABEL } from '../queue-copy'
 import { CardHeader, CaseName, CaseTile, CaseTime, ListHead, ListSkeleton, ScrollList } from './case-list'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 // Every column and a 134px name need 900px; a narrower card lets Type go, and the rest need 684px.
 const MY_GRID =
@@ -40,7 +41,9 @@ function MyReviewsList() {
           <li key={item.id} className={cn('list-row', MY_GRID)}>
             <CaseTile name={item.entityName} />
             <CaseName item={item} />
-            <span className={cn('truncate text-table', MY_TYPE_HIDDEN)}>{item.kind}</span>
+            <span className={cn('truncate text-table', MY_TYPE_HIDDEN)}>
+              {item.kind && ENTITY_KIND_LABEL[item.kind]}
+            </span>
             <span>
               <RiskBadge risk={item.risk} />
             </span>

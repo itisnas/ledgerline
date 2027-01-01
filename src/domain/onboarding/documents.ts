@@ -19,14 +19,14 @@ const FINTECH: DocumentField[] = [...COMPANY, 'regulatoryLicence']
 
 /** The checklist for each entity type. Every type must be listed. */
 const CHECKLIST: Record<EntityKind, DocumentField[]> = {
-  'Private limited company': COMPANY,
-  'Public limited company': COMPANY,
-  'LLP or partnership': COMPANY,
-  'Sole trader': COMPANY,
-  'Fintech (PSP)': FINTECH,
-  'Fintech (EMI)': FINTECH,
-  'Fintech (MSB)': FINTECH,
-  'Fund or holding company': COMPANY,
+  private_limited_company: COMPANY,
+  public_limited_company: COMPANY,
+  llp_or_partnership: COMPANY,
+  sole_trader: COMPANY,
+  fintech_payment_institution: FINTECH,
+  fintech_e_money_institution: FINTECH,
+  fintech_money_service_business: FINTECH,
+  fund_or_holding_company: COMPANY,
 }
 
 /** What's missing, in the words the checklist uses. */

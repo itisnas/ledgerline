@@ -1,10 +1,17 @@
 import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
-import { APPLICATION_SECTIONS, type ApplicationSummary, type PersonSummary } from '@/contract'
+import {
+  APPLICATION_SECTIONS,
+  PERSON_ROLE,
+  type ApplicationSummary,
+  type PersonRole,
+  type PersonSummary,
+} from '@/contract'
 import { personName } from '@/domain/onboarding/people'
 import type { AvatarTone } from '@/web/components/avatar'
 import { formatDate, initialsOf, plural } from '@/web/lib/format'
 import { workingDaysSince } from '@/domain/compliance/working-days'
 import { required } from '../required'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** How long compliance usually takes, from the spec's "usually within 2 working days". */
 const USUAL_REVIEW_DAYS = 2
@@ -126,7 +133,10 @@ export function idChecksHeading(people: PersonSummary[]) {
 
 /** E.g. "Director · 25% owner". */
 function rolesLine(person: PersonSummary) {
-  return person.roles.map((role) => (role === 'Owner' ? `${person.ownership}% owner` : role)).join(' · ')
+  const labelOf = (role: PersonRole) =>
+    role === PERSON_ROLE.owner ? `${person.ownership}% owner` : PERSON_ROLE_LABEL[role]
+
+  return person.roles.map(labelOf).join(' · ')
 }
 
 /**

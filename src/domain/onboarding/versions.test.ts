@@ -5,11 +5,11 @@ import { newPerson } from './id-checks'
 import { overwritesPerson, overwritesSection, versionOf, withNewVersions } from './versions'
 
 const BEN: PersonDetails = {
-  roles: ['Signatory'],
+  roles: ['signatory'],
   firstName: 'Ben',
   lastName: 'Adeyemi',
   dateOfBirth: '1990-01-19',
-  nationality: 'United Kingdom',
+  nationality: 'GB',
   email: 'ben@example.com',
   mobileCode: '+44',
   mobileNumber: '7700 900744',
@@ -33,7 +33,7 @@ const DRAFT: Application = {
 describe('withNewVersions', () => {
   it('moves up only the section whose answers changed', () => {
     // Act
-    const saved = withNewVersions(DRAFT, { ...DRAFT, businessProfile: { industry: 'Retail' } })
+    const saved = withNewVersions(DRAFT, { ...DRAFT, businessProfile: { industry: 'retail' } })
 
     // Assert
     expect(versionOf(saved, 'Business profile')).toBe(2)
@@ -42,7 +42,7 @@ describe('withNewVersions', () => {
 
   it('moves up every section a save changed, such as documents that no longer apply', () => {
     // Act
-    const saved = withNewVersions(DRAFT, { ...DRAFT, entityType: { business: 'Sole trader' }, documents: {} })
+    const saved = withNewVersions(DRAFT, { ...DRAFT, entityType: { business: 'sole_trader' }, documents: {} })
 
     // Assert
     expect(versionOf(saved, 'Entity type')).toBe(2)
@@ -65,12 +65,12 @@ describe('withNewVersions', () => {
 })
 
 describe('a save that hasn’t seen the newest version', () => {
-  const newest = withNewVersions(DRAFT, { ...DRAFT, businessProfile: { industry: 'Retail' } })
+  const newest = withNewVersions(DRAFT, { ...DRAFT, businessProfile: { industry: 'retail' } })
 
   it.each([
-    ['seen, with other answers', 2, 'Manufacturing', false],
-    ['not seen, with other answers', 1, 'Manufacturing', true],
-    ['not seen, with the answers already stored', 1, 'Retail', false],
+    ['seen, with other answers', 2, 'manufacturing', false],
+    ['not seen, with other answers', 1, 'manufacturing', true],
+    ['not seen, with the answers already stored', 1, 'retail', false],
   ] as const)('%s', (_case, seen, industry, overwrites) => {
     // Act
     const saved = { ...newest, businessProfile: { industry } }
