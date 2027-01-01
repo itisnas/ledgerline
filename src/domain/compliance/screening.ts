@@ -1,9 +1,17 @@
-import type { Application, HitResolution, Screening, ScreeningHit, ScreeningList } from '@/contract'
+import {
+  HIT_VERDICT,
+  SCREENING_LIST,
+  type Application,
+  type HitResolution,
+  type Screening,
+  type ScreeningHit,
+  type ScreeningList,
+} from '@/contract'
 import { personName, rolesFor } from '../onboarding/people'
 import { checksRefusal, type HeldCase } from './review'
 
 /** In the canvas's order (CmpScreening). */
-const LISTS: ScreeningList[] = ['Sanctions', 'Adverse media', 'PEP']
+const LISTS: ScreeningList[] = [SCREENING_LIST.sanctions, SCREENING_LIST.adverse_media, SCREENING_LIST.pep]
 
 /** The mock list entry's age gap and history, so every possible match reads as someone else on a closer look. */
 const YEARS_OLDER = 18
@@ -23,7 +31,7 @@ function sanctionsHits(application: Application): ScreeningHit[] {
     .filter((person) => personName(person) === SANCTIONED.name)
     .map((person) => ({
       id: `${application.id}-sanctions-${person.id}`,
-      list: 'Sanctions',
+      list: SCREENING_LIST.sanctions,
       personId: person.id,
       similarity: 100,
       profile: { ...SANCTIONED, born: person.dateOfBirth.slice(0, 4) },
@@ -44,7 +52,7 @@ export function screened(application: Application, ranAt: string): Screening {
 
   const pep: ScreeningHit = {
     id: `${application.id}-pep`,
-    list: 'PEP',
+    list: SCREENING_LIST.pep,
     personId: lead.id,
     similarity: 82,
     profile: {
@@ -78,11 +86,11 @@ export function withResolution(screening: Screening, hitId: string, resolution: 
 export const openHits = (screening: Screening | undefined) => screening?.hits.filter((hit) => !hit.resolution) ?? []
 
 /** A hit the reviewer confirmed as the person on the list. */
-export const isTrueMatch = (hit: ScreeningHit) => hit.resolution?.verdict === 'True match'
+export const isTrueMatch = (hit: ScreeningHit) => hit.resolution?.verdict === HIT_VERDICT.true_match
 
 /** A true match on a sanctions list (spec: blocks approval). */
 export const blocksApproval = (screening: Screening | undefined) =>
-  screening?.hits.some((hit) => hit.list === 'Sanctions' && isTrueMatch(hit)) ?? false
+  screening?.hits.some((hit) => hit.list === SCREENING_LIST.sanctions && isTrueMatch(hit)) ?? false
 
 /** Where screening stands, in a word or two (canvas CmpWorkspace, the sections list). */
 export function screeningSummary(screening: Screening | undefined) {

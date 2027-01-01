@@ -6,8 +6,9 @@ export const UserKind = z.enum(['client', 'compliance'])
 export type UserKind = z.infer<typeof UserKind>
 
 /** Ledgerline's compliance roles: a lead can do all an analyst can, and also assign work (spec: compliance console). */
-export const StaffTitle = z.enum(['Compliance lead', 'Compliance analyst'])
+export const StaffTitle = z.enum(['compliance_lead', 'compliance_analyst'])
 export type StaffTitle = z.infer<typeof StaffTitle>
+export const STAFF_TITLE = StaffTitle.enum
 
 /** Who did something, or who holds it. Rules compare ids: two people can share a name. */
 export const Person = z.object({

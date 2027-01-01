@@ -110,4 +110,4 @@ export function statusesWithTone(tone: Tone): Status[] {
 }
 
 /** A risk rating's tone, wherever it shows: its meter and its badge. */
-export const RISK_TONE: Record<RiskRating, Tone> = { Low: 'success', Medium: 'warning', High: 'danger' }
+export const RISK_TONE: Record<RiskRating, Tone> = { low: 'success', medium: 'warning', high: 'danger' }

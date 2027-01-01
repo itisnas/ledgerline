@@ -66,7 +66,7 @@ describe('POST /compliance/applications/:id/approve', () => {
     expect(first.item.status).toBe('in_review')
     expect(first.approvals).toMatchObject([{ by: OWEN, note: 'Licence and volumes verified.' }])
     expect(again).toBe(403)
-    expect(second.item).toMatchObject({ status: 'approved', risk: 'High' })
+    expect(second.item).toMatchObject({ status: 'approved', risk: 'high' })
   })
 
   it('lets an analyst give the second approval when a lead gave the first: one of the two is a lead', async () => {
@@ -81,13 +81,13 @@ describe('POST /compliance/applications/:id/approve', () => {
     const second = await approve('sigma', 'Agree with Nadia.')
 
     // Assert
-    expect(second.item).toMatchObject({ status: 'approved', risk: 'High' })
+    expect(second.item).toMatchObject({ status: 'approved', risk: 'high' })
   })
 })
 
 describe('POST /compliance/applications/:id/reject', () => {
   const SOURCE_OF_FUNDS: RejectRequest = {
-    reason: 'Source of funds',
+    reason: 'source_of_funds',
     message: 'We couldn’t verify the source of funds for the volumes you expect.',
     note: 'Bank statement doesn’t support £100k–500k a month.',
   }

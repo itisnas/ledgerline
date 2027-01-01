@@ -1,6 +1,7 @@
 import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/web/lib/utils'
 import type { RiskRating, Role } from '@/contract'
+import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
 import { RISK_TONE, STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
 
 const TONE_CLASS: Record<Tone, string> = {
@@ -105,7 +106,7 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
   )
 }
 
-const RISK_LEVEL: Record<RiskRating, number> = { Low: 1, Medium: 2, High: 3 }
+const RISK_LEVEL: Record<RiskRating, number> = { low: 1, medium: 2, high: 3 }
 
 const TONE_TEXT: Record<Tone, string> = {
   success: 'text-success',
@@ -136,7 +137,7 @@ export function RiskBadge({ risk, className }: { risk: RiskRating; className?: s
   return (
     <span className={cn('tone-badge', TONE_CLASS[RISK_TONE[risk]], className)}>
       <RiskMeter risk={risk} />
-      {risk}
+      {RISK_RATING_LABEL[risk]}
     </span>
   )
 }

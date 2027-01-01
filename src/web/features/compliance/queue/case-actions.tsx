@@ -19,7 +19,7 @@ import { queueQuery, reviewersQuery, useAssign, useClaim } from '../api'
 import { ReviewerAvatar } from '../reviewer-avatar'
 
 /** A title as the Assign to… menu shortens it (canvas CmpQueue, Unassigned). */
-const ROLE: Record<StaffTitle, string> = { 'Compliance lead': 'Lead', 'Compliance analyst': 'Analyst' }
+const ROLE: Record<StaffTitle, string> = { compliance_lead: 'Lead', compliance_analyst: 'Analyst' }
 
 interface ReviewerChoiceProps {
   reviewer: Reviewer

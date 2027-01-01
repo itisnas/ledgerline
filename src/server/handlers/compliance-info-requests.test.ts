@@ -117,7 +117,7 @@ describe('a resubmitted application', () => {
     const flag: FieldCheck = {
       section: 'business_profile',
       field: 'monthlyVolume',
-      verdict: 'Flagged',
+      verdict: 'flagged',
       message: 'Why?',
     }
     await apiClient.send(endpoints.checkFields, { checks: [flag] }, { params: { id: 'rho' } })
@@ -147,7 +147,7 @@ describe('a resubmitted application', () => {
   it('takes back the reviewer’s check on a changed field, so it is reviewed again', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const verifyProof: FieldCheck = { section: 'documents', field: 'proofOfAddress', verdict: 'Verified' }
+    const verifyProof: FieldCheck = { section: 'documents', field: 'proofOfAddress', verdict: 'verified' }
     await apiClient.send(endpoints.checkFields, { checks: [verifyProof] }, { params: { id: LAMBDA } })
     await resubmitLambdaThroughApi()
     await signInAs(DEMO_EMAIL.nadia)
@@ -168,7 +168,7 @@ describe('a first approval and a send-back', () => {
     await finishReview('sigma')
     await approve('sigma')
     await check('sigma', [
-      { section: 'company_details', field: 'website', verdict: 'Flagged', message: 'Check the address.' },
+      { section: 'company_details', field: 'website', verdict: 'flagged', message: 'Check the address.' },
     ])
 
     // Act

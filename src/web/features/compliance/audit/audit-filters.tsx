@@ -1,5 +1,6 @@
 import { CalendarDays } from 'lucide-react'
 import { AuditAction, type Person } from '@/contract'
+import { AUDIT_ACTION_LABEL } from './audit-action'
 import { ChoiceMenu } from '@/web/components/choice-menu'
 import { SearchInput } from '@/web/components/search-input'
 import { AuditWithin, DEFAULT_WITHIN, type AuditSearch } from './audit-search'
@@ -9,7 +10,7 @@ const ANYONE = 'anyone'
 
 const ACTION_CHOICES = [
   { value: ALL, label: 'all' },
-  ...AuditAction.options.map((action) => ({ value: action, label: action })),
+  ...AuditAction.options.map((action) => ({ value: action, label: AUDIT_ACTION_LABEL[action] })),
 ]
 
 const WITHIN_LABEL: Record<AuditWithin, string> = { '7': 'last 7 days', '30': 'last 30 days', all: 'all time' }

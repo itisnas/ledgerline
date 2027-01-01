@@ -67,7 +67,7 @@ describe('queueItem', () => {
     hits: [
       {
         id: 'omicron-pep',
-        list: 'PEP',
+        list: 'pep',
         personId: 'graham',
         similarity: 82,
         profile: { name: 'Graham K. Whitlock', born: '1962', nationality: 'Ghanaian', position: 'Official' },
@@ -80,13 +80,13 @@ describe('queueItem', () => {
     const item = queueItem(OMICRON, { ...newReview(), screening: OPEN_HIT })
 
     // Assert
-    expect(item.risk).toBe('High')
+    expect(item.risk).toBe('high')
   })
 
   it('rates it as a lead overrode it', () => {
     // Arrange
     const override: RiskOverride = {
-      rating: 'Low',
+      rating: 'low',
       reason: 'Known to us.',
       by: NADIA,
       at: '2026-12-14T12:00:00Z',
@@ -96,14 +96,14 @@ describe('queueItem', () => {
     const item = queueItem(OMICRON, { ...newReview(), riskOverride: override })
 
     // Assert
-    expect(item.risk).toBe('Low')
+    expect(item.risk).toBe('low')
   })
 
   it('keeps a decided case at the rating it was decided at', () => {
     // Act
-    const item = queueItem({ ...OMICRON, status: 'approved' }, { ...newReview(), decidedRisk: 'Medium' })
+    const item = queueItem({ ...OMICRON, status: 'approved' }, { ...newReview(), decidedRisk: 'medium' })
 
     // Assert
-    expect(item.risk).toBe('Medium')
+    expect(item.risk).toBe('medium')
   })
 })

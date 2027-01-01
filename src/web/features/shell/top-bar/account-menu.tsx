@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, LogOut, Settings } from 'lucide-react'
 import type { Me } from '@/contract'
+import { STAFF_TITLE_LABEL } from '@/web/lib/staff-title'
 import { meQuery } from '@/web/api/session'
 import { Avatar } from '@/web/components/avatar'
 import { RoleBadge } from '@/web/components/badges'
@@ -60,7 +61,7 @@ function ThemeChoice() {
 
 /** "Nadia Karim · Compliance lead" for staff; clients have no title, so just their name. */
 function nameAndTitle(me: Me) {
-  return me.title ? `${me.name} · ${me.title}` : me.name
+  return me.title ? `${me.name} · ${STAFF_TITLE_LABEL[me.title]}` : me.name
 }
 
 export function AvatarMenu({ entity }: { entity?: ShellEntity }) {

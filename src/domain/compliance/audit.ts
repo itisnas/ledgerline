@@ -1,4 +1,5 @@
 import {
+  AUDIT_ACTION,
   REQUEST_STATUS,
   CheckVerdict,
   SectionName,
@@ -17,6 +18,13 @@ import type { Decision } from '../banking/requests'
 import { SECTION_LABEL } from '../onboarding/section-names'
 import { plural } from '../names'
 import { fieldName, fieldNameInSentence } from './field-names'
+import {
+  CHECK_VERDICT_LABEL,
+  HIT_VERDICT_LABEL,
+  REJECTION_CATEGORY_LABEL,
+  RISK_RATING_LABEL,
+  SCREENING_LIST_LABEL,
+} from './labels'
 import { withVerdict } from './review'
 
 /** What an action did, worded twice: for the Audit log page, and as a sentence for the case's own log. */
@@ -28,19 +36,19 @@ const quoted = (words: string) => `“${words}”`
 const joined = (parts: (string | undefined)[]) => parts.filter((part) => part !== undefined).join(' · ')
 
 export const submittedEvent = (): AuditEvent => ({
-  action: 'Submitted',
+  action: AUDIT_ACTION.submitted,
   detail: `${SectionName.options.length} of ${SectionName.options.length} sections`,
   summary: 'Submitted the application',
 })
 
 export const claimedEvent = (): AuditEvent => ({
-  action: 'Claimed',
+  action: AUDIT_ACTION.claimed,
   detail: 'Moved to In review',
   summary: 'Claimed the application',
 })
 
 export const assignedEvent = (reviewer: string): AuditEvent => ({
-  action: 'Assigned',
+  action: AUDIT_ACTION.assigned,
   detail: `To ${reviewer}`,
   summary: `Assigned the application to ${reviewer}`,
 })
@@ -58,7 +66,7 @@ const bySection = (application: Application, refs: FieldRef[]) =>
     .filter((section) => refs.some((ref) => ref.section === section))
     .map((section) => ({ label: SECTION_LABEL[section], names: namesIn(application, refs, section) }))
 
-const VERDICT_ACTION = { Verified: 'Field verified', Flagged: 'Field flagged' } satisfies Record<
+const VERDICT_ACTION = { verified: AUDIT_ACTION.field_verified, flagged: AUDIT_ACTION.field_flagged } satisfies Record<
   CheckVerdict,
   AuditAction
 >
@@ -69,7 +77,7 @@ export function checkEvents(application: Application, checks: FieldCheck[]): Aud
     bySection(application, withVerdict(checks, verdict)).map(({ label, names }) => ({
       action: VERDICT_ACTION[verdict],
       detail: joined([label, names]),
-      summary: `${verdict} ${names}`,
+      summary: `${CHECK_VERDICT_LABEL[verdict]} ${names}`,
     })),
   )
 }
@@ -78,25 +86,25 @@ export const hitResolvedEvent = (
   hit: ScreeningHit,
   { verdict, note }: { verdict: HitVerdict; note: string },
 ): AuditEvent => ({
-  action: 'Hit resolved',
-  detail: joined([hit.list, verdict.toLowerCase(), quoted(note)]),
-  summary: `Resolved the ${hit.list} hit as a ${verdict.toLowerCase()}`,
+  action: AUDIT_ACTION.hit_resolved,
+  detail: joined([SCREENING_LIST_LABEL[hit.list], HIT_VERDICT_LABEL[verdict].toLowerCase(), quoted(note)]),
+  summary: `Resolved the ${SCREENING_LIST_LABEL[hit.list]} hit as a ${HIT_VERDICT_LABEL[verdict].toLowerCase()}`,
 })
 
 export const riskOverriddenEvent = (
   from: RiskRating,
   { rating, reason }: { rating: RiskRating; reason: string },
 ): AuditEvent => ({
-  action: 'Risk overridden',
-  detail: joined([`${from} to ${rating}`, quoted(reason)]),
-  summary: `Changed the risk rating to ${rating}`,
+  action: AUDIT_ACTION.risk_overridden,
+  detail: joined([`${RISK_RATING_LABEL[from]} to ${RISK_RATING_LABEL[rating]}`, quoted(reason)]),
+  summary: `Changed the risk rating to ${RISK_RATING_LABEL[rating]}`,
 })
 
 export function infoRequestedEvent(application: Application, requested: FieldRef[]): AuditEvent {
   const names = requested.map((ref) => fieldNameInSentence(application, ref)).join(', ')
 
   return {
-    action: 'Information requested',
+    action: AUDIT_ACTION.information_requested,
     detail: joined([plural(requested.length, 'item'), names]),
     summary: `Asked the client for ${plural(requested.length, 'item')}`,
   }
@@ -106,7 +114,7 @@ export function resubmittedEvent(application: Application, changes: FieldRef[]):
   const changed = bySection(application, changes).flatMap(({ label, names }) => [label, names])
 
   return {
-    action: 'Client resubmitted',
+    action: AUDIT_ACTION.client_resubmitted,
     detail: changes.length ? joined([`${plural(changes.length, 'field')} changed`, ...changed]) : 'Nothing changed',
     summary: 'Resubmitted the application',
   }
@@ -121,26 +129,26 @@ type ApprovalGiven = { risk: RiskRating; given: GivenApproval[]; needed: number 
 /** Which approval this is, for a case that needs two. */
 function approvalOfTwo(risk: RiskRating, given: GivenApproval[]) {
   const [first] = given
-  if (given.length === 1) return `First approval (${risk} risk)`
+  if (given.length === 1) return `First approval (${RISK_RATING_LABEL[risk]} risk)`
 
-  return joined([`Second approval (${risk} risk)`, `first by ${first.by.name}`])
+  return joined([`Second approval (${RISK_RATING_LABEL[risk]} risk)`, `first by ${first.by.name}`])
 }
 
 export function approvedEvent({ risk, given, needed }: ApprovalGiven): AuditEvent {
   const note = given.at(-1)?.note
-  const which = needed === 1 ? `${risk} risk` : approvalOfTwo(risk, given)
+  const which = needed === 1 ? `${RISK_RATING_LABEL[risk]} risk` : approvalOfTwo(risk, given)
   const waiting = given.length < needed
 
   return {
-    action: 'Approved',
+    action: AUDIT_ACTION.approved,
     detail: joined([which, note && quoted(note)]),
     summary: waiting ? 'Gave the first of two approvals' : 'Approved the application',
   }
 }
 
 export const rejectedEvent = (category: RejectionCategory, note?: string): AuditEvent => ({
-  action: 'Rejected',
-  detail: joined([category, note && quoted(note)]),
+  action: AUDIT_ACTION.rejected,
+  detail: joined([REJECTION_CATEGORY_LABEL[category], note && quoted(note)]),
   summary: 'Rejected the application',
 })
 
@@ -148,10 +156,10 @@ export const rejectedEvent = (category: RejectionCategory, note?: string): Audit
 export function requestDecidedEvent({ kind, name }: QueuedRequest, decision: Decision): AuditEvent {
   const request = `${kind} ${name}`
   if (decision.status === REQUEST_STATUS.active)
-    return { action: 'Approved', detail: request, summary: `Approved ${request}` }
+    return { action: AUDIT_ACTION.approved, detail: request, summary: `Approved ${request}` }
 
   return {
-    action: 'Rejected',
+    action: AUDIT_ACTION.rejected,
     detail: joined([request, quoted(decision.rejectionReason)]),
     summary: `Rejected ${request}`,
   }

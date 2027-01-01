@@ -1,6 +1,7 @@
 import { UserSearch } from 'lucide-react'
 import { useRef } from 'react'
-import type { CaseFile, Screening, ScreeningHit, ScreeningList } from '@/contract'
+import { HIT_VERDICT, type CaseFile, type Screening, type ScreeningHit, type ScreeningList } from '@/contract'
+import { HIT_VERDICT_LABEL, SCREENING_LIST_LABEL } from '@/domain/compliance/labels'
 import { clearResults, openHits } from '@/domain/compliance/screening'
 import { personName } from '@/domain/onboarding/people'
 import { ToneBadge } from '@/web/components/badges'
@@ -14,14 +15,16 @@ import { LIST_NAME, matchTitle, personOf } from './hit-details'
 import { HitSheet } from './hit-sheet'
 
 /** The mock checks four sanctions lists; the canvas says so on the row. */
-const LIST_COUNT_SUFFIX: Record<ScreeningList, string> = { Sanctions: ' · 4 lists', 'Adverse media': '', PEP: '' }
+const LIST_COUNT_SUFFIX: Record<ScreeningList, string> = { sanctions: ' · 4 lists', adverse_media: '', pep: '' }
 
 function HitBadge({ hit }: { hit: ScreeningHit }) {
   if (!hit.resolution) return <ToneBadge tone="danger">Open</ToneBadge>
 
   const { verdict } = hit.resolution
 
-  return <ToneBadge tone={verdict === 'True match' ? 'danger' : 'neutral'}>{verdict}</ToneBadge>
+  return (
+    <ToneBadge tone={verdict === HIT_VERDICT.true_match ? 'danger' : 'neutral'}>{HIT_VERDICT_LABEL[verdict]}</ToneBadge>
+  )
 }
 
 interface HitRowProps {
@@ -52,9 +55,9 @@ function HitRow({ file, screening, hit }: HitRowProps) {
 
 function ClearRow({ list, subjects }: { list: ScreeningList; subjects: string[] }) {
   return (
-    <li aria-label={list} className="screening-row">
+    <li aria-label={SCREENING_LIST_LABEL[list]} className="screening-row">
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-table font-medium">{list}</span>
+        <span className="text-table font-medium">{SCREENING_LIST_LABEL[list]}</span>
         <span className="text-caption text-ink-muted">{`${formatList(subjects)}${LIST_COUNT_SUFFIX[list]}`}</span>
       </span>
       <ToneBadge tone="success">No matches</ToneBadge>
@@ -98,7 +101,7 @@ export function ScreeningPanel({ file, locked, sheet, onSheet }: ScreeningPanelP
             onClick={() => onSheet(hitToReview.id)}
           >
             <UserSearch aria-hidden="true" className="size-4" />
-            {`Review ${hitToReview.list} hit`}
+            {`Review ${SCREENING_LIST_LABEL[hitToReview.list]} hit`}
           </Button>
         )}
       </SectionHeading>

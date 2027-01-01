@@ -22,7 +22,7 @@ describe('asking for the audit log', () => {
     const { items, page, pageSize, total } = await auditPage()
 
     // Assert
-    expect(items[0]).toMatchObject({ action: 'Claimed', entityName: 'Omicron Freight' })
+    expect(items[0]).toMatchObject({ action: 'claimed', entityName: 'Omicron Freight' })
     expect([page, pageSize, items.length]).toEqual([1, 25, 25])
     expect(total).toBeGreaterThan(25)
     expect(items.map(({ at }) => at)).toEqual(
@@ -47,11 +47,11 @@ describe('asking for the audit log', () => {
 
   it('filters every entry before it takes the page', async () => {
     // Act
-    const { items, ...page } = await auditPage({ action: 'Rejected', page: 2, pageSize: 1 })
+    const { items, ...page } = await auditPage({ action: 'rejected', page: 2, pageSize: 1 })
 
     // Assert
     expect(page).toEqual({ page: 2, pageSize: 1, total: 3 })
-    expect(items.map(({ action }) => action)).toEqual(['Rejected'])
+    expect(items.map(({ action }) => action)).toEqual(['rejected'])
   })
 
   it.each([

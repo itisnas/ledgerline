@@ -1,4 +1,6 @@
 import {
+  REVIEW_STATE,
+  RISK_RATING,
   APPLICATION_STATUS,
   SectionName,
   type Application,
@@ -27,8 +29,9 @@ export function approvalGaps(
   screening: Screening | undefined,
 ): ApprovalGaps {
   return {
-    sections: SectionName.options.filter((section) => sectionReview(application, section, checks) !== 'Verified')
-      .length,
+    sections: SectionName.options.filter(
+      (section) => sectionReview(application, section, checks) !== REVIEW_STATE.verified,
+    ).length,
     hits: openHits(screening).length,
     sanctionsMatch: blocksApproval(screening),
   }
@@ -37,7 +40,7 @@ export function approvalGaps(
 const isReady = ({ sections, hits, sanctionsMatch }: ApprovalGaps) => !sections && !hits && !sanctionsMatch
 
 /** High risk needs a second approval (spec: four-eyes rule). */
-export const approvalsNeeded = (risk: RiskRating) => (risk === 'High' ? 2 : 1)
+export const approvalsNeeded = (risk: RiskRating) => (risk === RISK_RATING.high ? 2 : 1)
 
 export type Approver = Person & { title: StaffTitle }
 

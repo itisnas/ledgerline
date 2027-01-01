@@ -1307,6 +1307,7 @@ where the stored data breaks the new schema.
 | 39 | Onboarding answers and countries as the words on screen, not codes |
 | 40 | Statuses as the words on screen, not codes |
 | 41 | Section names as the words on screen, not codes |
+| 42 | Verdicts, ratings, screening, rejection reasons, audit actions and staff titles as words, not codes |
 
 ## Performance and test audit
 
@@ -1458,12 +1459,12 @@ stored data.
   typecheck. A country's name is with its flag and dialling code, in `src/domain/onboarding/countries.ts`. The typecheck
   can't see a code shown as it is, so a page's tests read its words.
 - **A risk factor carries the answer it counted, as a code,** and the page words it ("£100k–500k a month"). An answer not
-  given is absent; it was "Not given". What screening found is still a sentence, until compliance's own values are codes.
+  given is absent; it was "Not given".
 - **The reviewer reads "Under £100k",** as the risk panel said already; the answer's own row said "£Under 100k".
 - **The queue's filters list types and countries by their words,** not their codes. An old link's type and country filters
   are dropped, as any value the address can't hold is.
-- **Still words, for later:** roles, a reviewer's verdicts and screening results, audit actions, what
-  a requested account is for, rejection reasons, and a payee's country, which says `UK`.
+- **Still words, for later:** an entity's roles, what a requested account is for, kinds of request, payment and transaction,
+  and a payee's country, which says `UK`.
 
 ## Statuses are codes
 
@@ -1487,7 +1488,19 @@ The seven onboarding sections (user approved the list): `entity_type`, `company_
 - **Their words are in the domain,** `SECTION_LABEL` in `src/domain/onboarding/section-names.ts`, not in the app as other
   labels are: the API's refusals ("Complete People first.") and the audit log name sections too.
 - **The compliance console keeps its own short label,** "Declarations", beside its address keys in `review-sections.ts`.
-- **The risk factor "Entity type" is still words:** it names a factor, not the section, and goes with the other factors.
+
+## Compliance values are codes
+
+Staff titles, a section's review state, a field's verdict, risk ratings and factors, screening lists and verdicts, rejection
+reasons and audit actions (user approved the list): `needs_information`, `true_match`, `field_verified`.
+
+- **Five sets have their words in the domain,** `src/domain/compliance/labels.ts`, as the audit log's sentences say them:
+  the field's and the hit's verdict, the rating, the screening list and the rejection reason. The app holds the rest.
+- **The screening risk factor no longer carries a sentence** (user decision). The API sent "1 open PEP hit"; the page now
+  says it from the case's own screening (`screeningFinding`). The factor still says what it adds to the score.
+- **The audit log's CSV has the words,** as the page does, not the codes.
+- **An old link to the queue loses its risk filter, and one to the audit log its action,** as any value the address can't
+  hold is dropped.
 
 ## Long lists come a page at a time
 

@@ -6,9 +6,10 @@ import { Person, StaffTitle } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, SectionName } from './shared.ts'
 
 export const RiskRating = z
-  .enum(['Low', 'Medium', 'High'])
+  .enum(['low', 'medium', 'high'])
   .describe('The compliance team’s rating. Clients never see it.')
 export type RiskRating = z.infer<typeof RiskRating>
+export const RISK_RATING = RiskRating.enum
 
 /** An application's status once submitted: the queue never holds a draft. */
 export const QueueStatus = ApplicationStatus.exclude(['draft'])
@@ -54,13 +55,15 @@ export const AssignRequest = z.object({ reviewerId: z.string().describe('As `Rev
 export type AssignRequest = z.infer<typeof AssignRequest>
 
 export const ReviewState = z
-  .enum(['Not reviewed', 'Verified', 'Needs information'])
-  .describe('Where a reviewer is with one of the client’s sections: Verified once every field is.')
+  .enum(['not_reviewed', 'verified', 'needs_information'])
+  .describe('Where a reviewer is with one of the client’s sections: `verified` once every field is.')
 export type ReviewState = z.infer<typeof ReviewState>
+export const REVIEW_STATE = ReviewState.enum
 
 /** A reviewer's verdict on one field. */
-export const CheckVerdict = z.enum(['Verified', 'Flagged'])
+export const CheckVerdict = z.enum(['verified', 'flagged'])
 export type CheckVerdict = z.infer<typeof CheckVerdict>
+export const CHECK_VERDICT = CheckVerdict.enum
 
 export const FieldCheck = z
   .object({
@@ -72,13 +75,13 @@ export const FieldCheck = z
       .trim()
       .min(1, 'Say what the client needs to do.')
       .optional()
-      .describe('Flagged only: what the client is asked, in their words.'),
+      .describe('`flagged` only: what the client is asked, in their words.'),
   })
-  .refine((check) => check.verdict === 'Verified' || check.message, {
+  .refine((check) => check.verdict === CHECK_VERDICT.verified || check.message, {
     message: 'Say what the client needs to do.',
     path: ['message'],
   })
-  .refine((check) => check.verdict === 'Flagged' || !check.message, {
+  .refine((check) => check.verdict === CHECK_VERDICT.flagged || !check.message, {
     message: 'Only a flag carries a message to the client.',
     path: ['message'],
   })
@@ -107,10 +110,11 @@ export const Approval = ApproveRequest.extend({ by: Person, title: StaffTitle, a
 export type Approval = z.infer<typeof Approval>
 
 export const RejectionCategory = z.enum(
-  ['Unable to verify identity', 'Source of funds', 'High-risk jurisdiction', 'Prohibited business', 'Other'],
+  ['identity_unverified', 'source_of_funds', 'high_risk_jurisdiction', 'prohibited_business', 'other'],
   { error: 'Choose a reason.' },
 )
 export type RejectionCategory = z.infer<typeof RejectionCategory>
+export const REJECTION_CATEGORY = RejectionCategory.enum
 
 export const RejectRequest = z.object({
   reason: RejectionCategory,
@@ -143,11 +147,13 @@ export const RejectQueuedRequest = z.object({
 })
 export type RejectQueuedRequest = z.infer<typeof RejectQueuedRequest>
 
-export const ScreeningList = z.enum(['Sanctions', 'Adverse media', 'PEP']).describe('PEP: politically exposed persons.')
+export const ScreeningList = z.enum(['sanctions', 'adverse_media', 'pep']).describe('PEP: politically exposed persons.')
 export type ScreeningList = z.infer<typeof ScreeningList>
+export const SCREENING_LIST = ScreeningList.enum
 
-export const HitVerdict = z.enum(['False positive', 'True match'], { error: 'Choose false positive or true match.' })
+export const HitVerdict = z.enum(['false_positive', 'true_match'], { error: 'Choose false positive or true match.' })
 export type HitVerdict = z.infer<typeof HitVerdict>
+export const HIT_VERDICT = HitVerdict.enum
 
 export const ResolveHitRequest = z.object({
   verdict: HitVerdict,
@@ -179,25 +185,31 @@ export const Screening = z
   )
 export type Screening = z.infer<typeof Screening>
 
+/** What the risk score counts. */
+export const RiskFactorName = z.enum(['country_risk', 'industry', 'expected_volumes', 'entity_type', 'screening'])
+export type RiskFactorName = z.infer<typeof RiskFactorName>
+export const RISK_FACTOR = RiskFactorName.enum
+
 const FactorPoints = { adds: z.number().int().describe('Points it adds to the score.') }
 
 export const RiskFactor = z
   .discriminatedUnion('name', [
     z.object({
-      name: z.literal('Country risk'),
+      name: z.literal(RISK_FACTOR.country_risk),
       value: Country.optional().describe('The riskiest country it is from or trades with.'),
       ...FactorPoints,
     }),
-    z.object({ name: z.literal('Industry'), value: Industry.optional(), ...FactorPoints }),
-    z.object({ name: z.literal('Expected volumes'), value: MonthlyVolume.optional(), ...FactorPoints }),
-    z.object({ name: z.literal('Entity type'), value: EntityKind.optional(), ...FactorPoints }),
+    z.object({ name: z.literal(RISK_FACTOR.industry), value: Industry.optional(), ...FactorPoints }),
+    z.object({ name: z.literal(RISK_FACTOR.expected_volumes), value: MonthlyVolume.optional(), ...FactorPoints }),
+    z.object({ name: z.literal(RISK_FACTOR.entity_type), value: EntityKind.optional(), ...FactorPoints }),
     z.object({
-      name: z.literal('Screening'),
-      value: z.string().describe('What it found, e.g. "1 open PEP hit".'),
+      name: z.literal(RISK_FACTOR.screening),
       ...FactorPoints,
     }),
   ])
-  .describe('Something the score counts, and the answer it counted: absent when the client hasn’t given it.')
+  .describe(
+    'Something the score counts, and the answer it counted: absent when the client hasn’t given it. What screening found is in `CaseFile.screening`.',
+  )
 export type RiskFactor = z.infer<typeof RiskFactor>
 
 export const OverrideRiskRequest = z.object({
@@ -212,7 +224,7 @@ export type RiskOverride = z.infer<typeof RiskOverride>
 export const RiskAssessment = z
   .object({
     score: z.number().int().min(0).max(100),
-    automatic: RiskRating.describe('From the score: Low 0–34, Medium 35–64, High 65 and over.'),
+    automatic: RiskRating.describe('From the score: `low` 0–34, `medium` 35–64, `high` 65 and over.'),
     factors: z.array(RiskFactor),
     override: RiskOverride.optional().describe('A lead’s rating, which stands in for the automatic one.'),
   })
@@ -220,19 +232,20 @@ export const RiskAssessment = z
 export type RiskAssessment = z.infer<typeof RiskAssessment>
 
 export const AuditAction = z.enum([
-  'Submitted',
-  'Claimed',
-  'Assigned',
-  'Field verified',
-  'Field flagged',
-  'Hit resolved',
-  'Risk overridden',
-  'Information requested',
-  'Client resubmitted',
-  'Approved',
-  'Rejected',
+  'submitted',
+  'claimed',
+  'assigned',
+  'field_verified',
+  'field_flagged',
+  'hit_resolved',
+  'risk_overridden',
+  'information_requested',
+  'client_resubmitted',
+  'approved',
+  'rejected',
 ])
 export type AuditAction = z.infer<typeof AuditAction>
+export const AUDIT_ACTION = AuditAction.enum
 
 export const AuditEntry = z
   .object({
@@ -290,7 +303,7 @@ export const CaseFile = z
     screening: Screening.optional().describe('Absent until the case is first claimed or assigned.'),
     risk: RiskAssessment,
     changes: z.array(FieldRef).describe('The fields the client changed when they last resubmitted.'),
-    approvals: z.array(Approval).describe('Approvals given so far: one while a High risk case waits for its second.'),
+    approvals: z.array(Approval).describe('Approvals given so far: one while a `high` risk case waits for its second.'),
     notes: z.array(Note).describe('Oldest first.'),
     audit: z.array(AuditEntry).describe('Everything done on the case, newest first.'),
     previous: Application.optional().describe(

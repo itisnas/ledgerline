@@ -48,7 +48,7 @@ const CASE: Application = {
 
 const HIT: ScreeningHit = {
   id: 'kappa-pep',
-  list: 'PEP',
+  list: 'pep',
   personId: 'andrew',
   similarity: 82,
   profile: { name: 'Andrew K. Mensah', born: '1961', nationality: 'Ghanaian', position: 'Official' },
@@ -56,8 +56,8 @@ const HIT: ScreeningHit = {
 
 const TRUE_SANCTIONS: ScreeningHit = {
   ...HIT,
-  list: 'Sanctions',
-  resolution: { verdict: 'True match', note: 'Same person.', by: NADIA, at: '2026-12-14T10:00:00Z' },
+  list: 'sanctions',
+  resolution: { verdict: 'true_match', note: 'Same person.', by: NADIA, at: '2026-12-14T10:00:00Z' },
 }
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: '2026-12-08T10:00:00Z', hits })
@@ -90,9 +90,9 @@ describe('approvalGaps', () => {
 
 const HELD: HeldCase = { status: 'in_review', reviewer: NADIA }
 const READY = { sections: 0, hits: 0, sanctionsMatch: false }
-const LEAD: Approver = { ...NADIA, title: 'Compliance lead' }
-const ANALYST: Approver = { ...OWEN, title: 'Compliance analyst' }
-const PRIYA: Approver = { id: 'u-priya', name: 'Priya Shah', title: 'Compliance analyst' }
+const LEAD: Approver = { ...NADIA, title: 'compliance_lead' }
+const ANALYST: Approver = { ...OWEN, title: 'compliance_analyst' }
+const PRIYA: Approver = { id: 'u-priya', name: 'Priya Shah', title: 'compliance_analyst' }
 
 const firstBy = ({ id, name, title }: Approver): Approval => ({
   by: { id, name },
@@ -158,7 +158,7 @@ describe('approvalRefusal', () => {
 describe('approvalsNeeded', () => {
   it('needs two approvals for High risk and one otherwise', () => {
     // Act
-    const needed = [approvalsNeeded('Low'), approvalsNeeded('Medium'), approvalsNeeded('High')]
+    const needed = [approvalsNeeded('low'), approvalsNeeded('medium'), approvalsNeeded('high')]
 
     // Assert
     expect(needed).toEqual([1, 1, 2])

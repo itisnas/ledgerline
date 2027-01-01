@@ -51,7 +51,7 @@ const RAN_AT = '2026-12-08T10:00:00Z'
 
 const PEP_HIT: ScreeningHit = {
   id: 'kappa-pep',
-  list: 'PEP',
+  list: 'pep',
   personId: 'andrew',
   similarity: 82,
   profile: {
@@ -63,13 +63,13 @@ const PEP_HIT: ScreeningHit = {
 }
 
 const FALSE_POSITIVE: HitResolution = {
-  verdict: 'False positive',
+  verdict: 'false_positive',
   note: 'Different date of birth (1961) and nationality. Not our applicant.',
   by: NADIA,
   at: '2026-12-14T10:00:00Z',
 }
 
-const TRUE_MATCH: HitResolution = { ...FALSE_POSITIVE, verdict: 'True match', note: 'Same person.' }
+const TRUE_MATCH: HitResolution = { ...FALSE_POSITIVE, verdict: 'true_match', note: 'Same person.' }
 
 const screening = (...hits: ScreeningHit[]): Screening => ({ ranAt: RAN_AT, hits })
 
@@ -98,8 +98,8 @@ describe('screened', () => {
 
     // Assert
     expect(result.hits).toMatchObject([
-      { list: 'Sanctions', personId: 'graham', profile: { name: 'Graham Whitlock', born: '1980' } },
-      { list: 'PEP', personId: 'graham' },
+      { list: 'sanctions', personId: 'graham', profile: { name: 'Graham Whitlock', born: '1980' } },
+      { list: 'pep', personId: 'graham' },
     ])
   })
 
@@ -111,7 +111,7 @@ describe('screened', () => {
     const result = screened({ ...KAPPA, entityType: { business: 'sole_trader' }, people: [proprietor] }, RAN_AT)
 
     // Assert
-    expect(result.hits.map((hit) => [hit.list, hit.personId])).toEqual([['PEP', 'andrew']])
+    expect(result.hits.map((hit) => [hit.list, hit.personId])).toEqual([['pep', 'andrew']])
   })
 
   it('finds nothing for an application without a director', () => {
@@ -130,9 +130,9 @@ describe('clearResults', () => {
 
     // Assert
     expect(results).toEqual([
-      { list: 'Sanctions', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
-      { list: 'Adverse media', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
-      { list: 'PEP', subjects: ['Sam Okafor', 'Kappa Logistics Limited'] },
+      { list: 'sanctions', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
+      { list: 'adverse_media', subjects: ['Sam Okafor', 'Andrew Mensah', 'Kappa Logistics Limited'] },
+      { list: 'pep', subjects: ['Sam Okafor', 'Kappa Logistics Limited'] },
     ])
   })
 })
@@ -160,9 +160,9 @@ describe('openHits and blocksApproval', () => {
   })
 
   const BLOCKERS: [string, ScreeningHit, boolean][] = [
-    ['an open sanctions hit', { ...PEP_HIT, list: 'Sanctions' }, false],
+    ['an open sanctions hit', { ...PEP_HIT, list: 'sanctions' }, false],
     ['a true PEP match', { ...PEP_HIT, resolution: TRUE_MATCH }, false],
-    ['a true sanctions match', { ...PEP_HIT, list: 'Sanctions', resolution: TRUE_MATCH }, true],
+    ['a true sanctions match', { ...PEP_HIT, list: 'sanctions', resolution: TRUE_MATCH }, true],
   ]
 
   it.each(BLOCKERS)('blocks approval for %s: %s', (_hit, hit, blocks) => {

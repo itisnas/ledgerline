@@ -125,8 +125,8 @@ describe('changedFields', () => {
 describe('withoutChecksOn', () => {
   it('drops the checks on changed fields, so they are reviewed again, and keeps every other', () => {
     // Arrange
-    const volume: FieldCheck = { section: 'business_profile', field: 'monthlyVolume', verdict: 'Verified' }
-    const industry: FieldCheck = { section: 'business_profile', field: 'industry', verdict: 'Verified' }
+    const volume: FieldCheck = { section: 'business_profile', field: 'monthlyVolume', verdict: 'verified' }
+    const industry: FieldCheck = { section: 'business_profile', field: 'industry', verdict: 'verified' }
 
     // Act
     const checks = withoutChecksOn([volume, industry], [{ section: 'business_profile', field: 'monthlyVolume' }])

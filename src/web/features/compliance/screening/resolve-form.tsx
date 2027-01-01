@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { z } from 'zod'
-import { HitVerdict, ResolveHitRequest } from '@/contract'
+import { HIT_VERDICT, HitVerdict, ResolveHitRequest } from '@/contract'
+import { HIT_VERDICT_LABEL } from '@/domain/compliance/labels'
 import { FieldError } from '@/web/components/field'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { useBoundField } from '@/web/components/form-context'
@@ -19,10 +20,14 @@ function VerdictField() {
         aria-invalid={error ? true : undefined}
         className="grid-cols-1 gap-2"
       >
-        <RadioCard value="False positive" title="False positive" description="A different person. The hit closes." />
         <RadioCard
-          value="True match"
-          title="True match"
+          value={HIT_VERDICT.false_positive}
+          title={HIT_VERDICT_LABEL.false_positive}
+          description="A different person. The hit closes."
+        />
+        <RadioCard
+          value={HIT_VERDICT.true_match}
+          title={HIT_VERDICT_LABEL.true_match}
           description="Raises the risk. On a sanctions list, blocks approval."
         />
       </RadioCards>

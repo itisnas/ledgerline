@@ -4,7 +4,7 @@ import { apiClient } from '@/web/api/client'
 
 export const everyFieldVerified = (application: Application): FieldCheck[] =>
   SectionName.options.flatMap((section) =>
-    reviewFields(application, section).map((field) => ({ section, field, verdict: 'Verified' })),
+    reviewFields(application, section).map((field) => ({ section, field, verdict: 'verified' })),
   )
 
 /**
@@ -18,6 +18,6 @@ export async function finishReview(id: string) {
 
   for (const hit of screening?.hits ?? []) {
     const note = 'Different date of birth and nationality. Not our applicant.'
-    await apiClient.send(endpoints.resolveHit, { verdict: 'False positive', note }, { params: { id: hit.id } })
+    await apiClient.send(endpoints.resolveHit, { verdict: 'false_positive', note }, { params: { id: hit.id } })
   }
 }

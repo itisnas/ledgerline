@@ -21,11 +21,11 @@ describe('GET /compliance/queue', () => {
       .filter((item) => !item.decidedAt)
       .map((item) => [item.entityName, item.status, item.risk, item.reviewer?.name])
     expect(open).toEqual([
-      ['Lambda Pay', 'more_information_needed', 'Low', 'Nadia Karim'],
-      ['Kappa Logistics', 'in_review', 'Medium', 'Nadia Karim'],
-      ['Rho Analytics', 'in_review', 'Low', 'Owen Price'],
-      ['Sigma Remit', 'submitted', 'High', undefined],
-      ['Omicron Freight', 'submitted', 'Low', undefined],
+      ['Lambda Pay', 'more_information_needed', 'low', 'Nadia Karim'],
+      ['Kappa Logistics', 'in_review', 'medium', 'Nadia Karim'],
+      ['Rho Analytics', 'in_review', 'low', 'Owen Price'],
+      ['Sigma Remit', 'submitted', 'high', undefined],
+      ['Omicron Freight', 'submitted', 'low', undefined],
     ])
   })
 

@@ -2,6 +2,7 @@ import { TriangleAlert } from 'lucide-react'
 import { useId } from 'react'
 import { z } from 'zod'
 import { RejectionCategory, RejectRequest, type CaseFile, type Me } from '@/contract'
+import { REJECTION_CATEGORY_LABEL } from '@/domain/compliance/labels'
 import { rejectionRefusal, type RejectionRefusal } from '@/domain/compliance/approval'
 import { Button } from '@/web/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
@@ -37,7 +38,7 @@ function ReasonField() {
         className="grid-cols-1 gap-1.5"
       >
         {RejectionCategory.options.map((reason) => (
-          <RadioRow key={reason} value={reason} label={reason} />
+          <RadioRow key={reason} value={reason} label={REJECTION_CATEGORY_LABEL[reason]} />
         ))}
       </RadioCards>
       <FieldError id={`${id}-error`}>{error}</FieldError>
