@@ -1,30 +1,23 @@
-import { Link } from '@tanstack/react-router'
+import { lazyRouteComponent } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { Panel } from '@/web/components/panel'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/web/components/sheet'
+import { Skeleton } from '@/web/components/skeleton'
 import type { ShellEntity } from '@/web/features/shell'
-import { BackendHealth } from './backend-health'
-import { ConsoleControl } from './console-control'
-import { IdChecksControl, RoleControl, TimeSpeedControl } from './demo-settings'
-import { PaymentsControl } from './payments-control'
-import { ResetDemo } from './reset-demo'
 import { useToggle } from '@/web/lib/use-toggle'
 
-/** The sheet's contents, in the canvas order. Only rendered while open, so nothing polls when it's closed. */
-function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => void }) {
+// Apart from the shell, which every page waits for: it brings the form code. Lazy as the transfer dialog's form is.
+const Controls = lazyRouteComponent(() => import('./controls'), 'Controls')
+
+const loadControls = () => void Controls.preload?.()
+
+/** Three cards' worth: it shows only when the sheet is opened before its code is here. */
+function SheetSkeleton() {
   return (
-    <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-paper px-5 py-4">
-      {entity && <RoleControl entity={entity} />}
-      <BackendHealth />
-      {entity && <PaymentsControl entityId={entity.id} onDone={onClose} />}
-      <TimeSpeedControl />
-      <IdChecksControl />
-      <ConsoleControl onSwitch={onClose} />
-      <div className="flex-1" />
-      <div className="flex items-center justify-between gap-3">
-        <ResetDemo onDone={onClose} />
-        <Link to="/design-system" onClick={onClose} className="link text-table">
-          Open the design system
-        </Link>
-      </div>
+    <div className="flex flex-col gap-2.5 px-5 py-4">
+      <Skeleton className="h-32" />
+      <Skeleton className="h-32" />
+      <Skeleton className="h-32" />
     </div>
   )
 }
@@ -32,6 +25,9 @@ function Controls({ entity, onClose }: { entity?: ShellEntity; onClose: () => vo
 /** The “Demo” pill and the Demo controls sheet. Presenter tools, not part of the product. */
 export function DemoControls({ entity }: { entity?: ShellEntity }) {
   const [open, sheet] = useToggle()
+
+  // Once the page has drawn, so they are ready before anyone opens them, and still open if the connection drops.
+  useEffect(loadControls, [])
 
   return (
     <Sheet open={open} onOpenChange={sheet.set}>
@@ -41,7 +37,14 @@ export function DemoControls({ entity }: { entity?: ShellEntity }) {
           <span className="demo-pill h-6 px-2 text-caption">Demo</span>
           <SheetTitle>Demo controls</SheetTitle>
         </div>
-        {open && <Controls entity={entity} onClose={sheet.off} />}
+        <Panel
+          className="min-h-0 flex-1 rounded-none border-0 bg-paper shadow-none"
+          skeleton={<SheetSkeleton />}
+          what="the demo controls"
+          onRetry={loadControls}
+        >
+          {open && <Controls entity={entity} onClose={sheet.off} />}
+        </Panel>
         <p className="border-t border-line px-5 py-2.5 text-caption text-ink-muted">
           Internal tool. Not part of the product.
         </p>

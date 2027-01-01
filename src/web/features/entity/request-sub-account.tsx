@@ -1,88 +1,33 @@
-import { Info, Plus } from 'lucide-react'
-import { z } from 'zod'
-import { Currency, RequestSubAccount as SubAccountAsked, SubAccountPurpose, type Entity } from '@/contract'
+import { lazyRouteComponent } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
+import { useEffect } from 'react'
+import type { Entity } from '@/contract'
 import { Button } from '@/web/components/button'
 import type { Look } from '@/web/components/button-variants'
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
-import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
-import { useStore } from '@/web/components/form-context'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/web/components/dialog'
+import { Panel } from '@/web/components/panel'
+import { Skeleton } from '@/web/components/skeleton'
 import { toast } from '@/web/lib/toast'
 import { useToggle } from '@/web/lib/use-toggle'
 import { useRequestSubAccount, type SubAccountUnder } from './api'
-import { ChoiceField, DefaultCurrencyField } from './choice-field'
+import { FieldSkeleton } from './field-skeleton'
 
-const PURPOSE_ITEMS = SubAccountPurpose.options.map((purpose) => ({ value: purpose, label: purpose }))
-const PURPOSE_HELP = `${new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(SubAccountPurpose.options)}.`
+// Apart from the dashboards, which wait for less without it: it brings the form code. Lazy as the transfer's form is.
+const SubAccountForm = lazyRouteComponent(() => import('./sub-account-form'), 'SubAccountForm')
 
-/** No purpose is chosen at first, nor a parent among several; submitting holds the answers to the API's own rule. */
-const SubAccountDraft = z.object({
-  parentId: z.string().optional(),
-  name: z.string(),
-  purpose: SubAccountPurpose.optional(),
-  currency: Currency,
-})
-type SubAccountDraft = z.infer<typeof SubAccountDraft>
+const loadForm = () => void SubAccountForm.preload?.()
 
-const SubAccountFields = SubAccountDraft.pipe(
-  SubAccountAsked.extend({ parentId: z.string({ error: 'Choose the parent entity' }) }),
-)
-
-const blankDraft = (parents: Entity[]): SubAccountDraft => ({
-  parentId: parents.length === 1 ? parents[0].id : undefined,
-  name: '',
-  purpose: undefined,
-  currency: 'GBP',
-})
-
-interface SubAccountFormProps {
-  parents: Entity[]
-  sending: boolean
-  onRequest: (request: SubAccountUnder) => void
-}
-
-function SubAccountForm({ parents, sending, onRequest }: SubAccountFormProps) {
-  const form = useAppForm({
-    defaultValues: blankDraft(parents),
-    validationLogic: VALIDATE_AFTER_SUBMIT,
-    validators: { onDynamic: SubAccountFields },
-    onSubmit: ({ value }) => {
-      const { parentId, ...asked } = SubAccountFields.parse(value)
-      onRequest({ parentId, asked })
-    },
-  })
-
-  const parentId = useStore(form.store, (state) => state.values.parentId)
-  const parent = parents.find((entity) => entity.id === parentId)
-
+/** The form's fields, its note and its buttons. It shows only when the dialog is opened before the form's code is here. */
+function SubAccountSkeleton() {
   return (
-    <form.AppForm>
-      <form.Form className="flex flex-col gap-3.5">
-        <form.AppField name="parentId">
-          {() => (
-            <ChoiceField
-              label="Parent entity"
-              items={parents.map((entity) => ({ value: entity.id, label: entity.name }))}
-              help="Only live entities where you’re an Administrator."
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="name">{(field) => <field.TextField label="Sub-account name" />}</form.AppField>
-        <form.AppField name="purpose">
-          {() => <ChoiceField label="Purpose" items={PURPOSE_ITEMS} help={PURPOSE_HELP} />}
-        </form.AppField>
-        <form.AppField name="currency">{() => <DefaultCurrencyField />}</form.AppField>
-        <p className="info-banner">
-          <Info aria-hidden="true" className="size-4.5 shrink-0 text-info" />
-          {`Ledgerline will review this request, usually within one working day. It shows as Pending under ${parent?.name ?? 'its parent'} until then.`}
-        </p>
-        <div className="mt-1 flex justify-end gap-2">
-          <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-          <Button type="submit" variant="primary" loading={sending}>
-            {sending ? 'Sending…' : 'Send request'}
-          </Button>
-        </div>
-      </form.Form>
-    </form.AppForm>
+    <div aria-hidden="true" className="flex flex-col gap-3.5">
+      <FieldSkeleton help />
+      <FieldSkeleton />
+      <FieldSkeleton help />
+      <FieldSkeleton />
+      <Skeleton className="h-15 rounded-card" />
+      <Skeleton className="mt-1 h-8 w-48 self-end rounded-control" />
+    </div>
   )
 }
 
@@ -106,6 +51,9 @@ interface RequestSubAccountProps extends Pick<Look, 'variant' | 'size'> {
 export function RequestSubAccount({ parents, variant, size }: RequestSubAccountProps) {
   const [open, dialog] = useToggle()
   const request = useRequestSubAccount()
+
+  // Once the page has drawn, so the form is ready before anyone opens it.
+  useEffect(loadForm, [])
 
   if (parents.length === 0) {
     return (
@@ -140,7 +88,14 @@ export function RequestSubAccount({ parents, variant, size }: RequestSubAccountP
           A child entity under one of your live entities, with its own accounts and IBANs. You can move money to it
           instantly.
         </p>
-        <SubAccountForm parents={parents} sending={request.isPending} onRequest={send} />
+        <Panel
+          className="overflow-visible rounded-none border-0 bg-transparent shadow-none"
+          skeleton={<SubAccountSkeleton />}
+          what="the form"
+          onRetry={loadForm}
+        >
+          <SubAccountForm parents={parents} sending={request.isPending} onRequest={send} />
+        </Panel>
       </DialogContent>
     </Dialog>
   )

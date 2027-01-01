@@ -1,11 +1,6 @@
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/web/components/ui/input-otp'
-
-const LENGTH = 6
-
-/** One box, canvas board 0: 44px square, large digit; the active box gets FOCUS_RING's ring and border. */
-const BOX =
-  'size-11 rounded-lg border border-control bg-surface text-section font-semibold tabular-nums first:rounded-lg last:rounded-lg data-[active=true]:border-primary-text data-[active=true]:ring-0 data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-solid data-[active=true]:outline-primary-text'
+import { CODE_BOX, CODE_LENGTH } from './code-boxes'
 
 /** Keeps only digits: a pasted "654 321" becomes "654321". */
 function digitsIn(text: string) {
@@ -27,7 +22,7 @@ export function CodeInput({ label, onChange, onComplete, disabled }: CodeInputPr
   return (
     <InputOTP
       aria-label={label}
-      maxLength={LENGTH}
+      maxLength={CODE_LENGTH}
       pattern={REGEXP_ONLY_DIGITS}
       pasteTransformer={digitsIn}
       disabled={disabled}
@@ -36,8 +31,8 @@ export function CodeInput({ label, onChange, onComplete, disabled }: CodeInputPr
       containerClassName="has-disabled:opacity-45"
     >
       <InputOTPGroup className="gap-2">
-        {Array.from({ length: LENGTH }, (_, index) => (
-          <InputOTPSlot key={index} index={index} className={BOX} />
+        {Array.from({ length: CODE_LENGTH }, (_, index) => (
+          <InputOTPSlot key={index} index={index} className={CODE_BOX} />
         ))}
       </InputOTPGroup>
     </InputOTP>

@@ -10,7 +10,7 @@ import { Panel } from '@/web/components/panel'
 import { Skeleton } from '@/web/components/skeleton'
 import { useToggle } from '@/web/lib/use-toggle'
 import { useAccount, type AccountProps } from '../account-detail/use-account'
-import { FieldSkeleton } from '../transfer/transfer-skeleton'
+import { FieldSkeleton } from '../field-skeleton'
 import { StatementForm } from './statement-form'
 import { StatementPaper, type StatementPaperProps } from './statement-paper'
 

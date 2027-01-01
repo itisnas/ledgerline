@@ -310,7 +310,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     await screen.findByRole('list', { name: 'Sub-accounts' })
     await user.click(screen.getByRole('button', { name: 'New sub-account' }))
     const dialog = within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
-    const parent = dialog.getByRole('combobox', { name: 'Parent entity' }).textContent
+    const parent = (await dialog.findByRole('combobox', { name: 'Parent entity' })).textContent
     await user.type(dialog.getByRole('textbox', { name: 'Sub-account name' }), 'Beta Treasury')
     await user.click(dialog.getByRole('combobox', { name: 'Purpose' }))
     await user.click(await screen.findByRole('option', { name: 'Treasury' }))
