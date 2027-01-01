@@ -17,7 +17,8 @@ Mandatory for any behaviour change.
 Fewer tests that matter, not more tests. A test stays only if it **fails for something a user, the presenter, an auditor
 or an attacker would notice**, and **nothing cheaper already catches it**.
 - Prove a rule's cases once, in the domain; the API and the page each need one test that they use it.
-- Who may call an endpoint is a row in `src/server/endpoint-access.test.ts`, never a test per handler.
+- Who may call an endpoint is its `access` in the contract, which `src/server/endpoint-access.test.ts` checks, never a test
+  per handler.
 - Don't test what the seed holds, a library, a test helper, the design system's gallery, or what a shared component's
   own tests cover (a `Panel` marked busy).
 - Never cut for being slow or repetitive: money, permissions, idempotency, the audit log, persistence, the demo journeys.

@@ -94,6 +94,16 @@ describe('the API contract', () => {
     }
   })
 
+  it('the OpenAPI document says who may call each endpoint: anyone, a signed-in user or compliance staff', () => {
+    // Act
+    const { paths } = openApiDocument()
+
+    // Assert
+    expect(paths['/auth/sign-in'].post).toMatchObject({ security: [] })
+    expect(paths['/entities'].get).toMatchObject({ security: [{ session: [] }] })
+    expect(paths['/compliance/queue'].get).toMatchObject({ security: [{ session: ['compliance'] }] })
+  })
+
   it('the OpenAPI document is valid OpenAPI 3.1 and lists every endpoint', async () => {
     // Act
     const document = openApiDocument()
