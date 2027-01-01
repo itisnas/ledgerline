@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Application, ApplicationUpdate } from '../applications.ts'
+import { Application, ApplicationSummary, ApplicationUpdate } from '../applications.ts'
 import { DeclarationsAnswers } from '../declarations.ts'
 import { DocumentsAnswers } from '../documents.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
@@ -19,8 +19,8 @@ export const applicationEndpoints = {
   applications: {
     method: 'GET',
     path: '/applications',
-    summary: 'Every application the signed-in user has started.',
-    response: z.array(Application),
+    summary: 'A summary of every application the signed-in user has started.',
+    response: z.array(ApplicationSummary),
   } satisfies AnyEndpoint,
   application: {
     method: 'GET',

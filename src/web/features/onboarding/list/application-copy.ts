@@ -1,5 +1,5 @@
 import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
-import { APPLICATION_SECTIONS, type Application, type ApplicationPerson } from '@/contract'
+import { APPLICATION_SECTIONS, type ApplicationSummary, type PersonSummary } from '@/contract'
 import { personName } from '@/domain/onboarding/people'
 import type { AvatarTone } from '@/web/components/avatar'
 import { formatDate, initialsOf, plural } from '@/web/lib/format'
@@ -15,12 +15,12 @@ type WaitingOn = { initials: string; tone: AvatarTone; who: string; detail: stri
 
 export const dateOf = (iso: string | undefined, what: string) => formatDate(required(iso, what))
 
-const draftDone = (a: Application): Stage => ({
+const draftDone = (a: ApplicationSummary): Stage => ({
   label: 'Draft',
   caption: `Finished ${dateOf(a.sectionsFinishedAt, 'finish date')}`,
   state: 'done',
 })
-const submittedDone = (a: Application): Stage => ({
+const submittedDone = (a: ApplicationSummary): Stage => ({
   label: 'Submitted',
   caption: `On ${dateOf(a.submittedAt, 'submit date')}`,
   state: 'done',
@@ -29,7 +29,7 @@ const REVIEW_NEXT: Stage = { label: 'In review', caption: `Usually ${USUAL_REVIE
 const APPROVED_NEXT: Stage = { label: 'Approved', caption: 'Accounts and IBANs issued', state: 'next' }
 
 /** The four steps of the tracker, Draft to Approved, for each open status. */
-const STAGES: Record<OpenStatus, (a: Application) => Stage[]> = {
+const STAGES: Record<OpenStatus, (a: ApplicationSummary) => Stage[]> = {
   Draft: (a) => [
     {
       label: 'Draft',
@@ -69,7 +69,7 @@ function theItems(count: number) {
   return `all ${count} items`
 }
 
-function waitingOnDraft(application: Application, you: string): WaitingOn {
+function waitingOnDraft(application: ApplicationSummary, you: string): WaitingOn {
   const left = `${plural(APPLICATION_SECTIONS - sectionsComplete(application), 'section')} to finish`
   const unopened = application.people.filter((person) => person.idCheck === 'Link sent')
   if (unopened.length === 0) return { initials: you, tone: 'neutral', who: 'You', detail: `${left}.` }
@@ -88,7 +88,7 @@ function waitingOnDraft(application: Application, you: string): WaitingOn {
   }
 }
 
-function waitingOnReview(application: Application): WaitingOn {
+function waitingOnReview(application: ApplicationSummary): WaitingOn {
   const reviewer = required(application.reviewer, 'reviewer')
   const late = workingDaysSince(required(application.reviewStartedAt, 'review date')) > USUAL_REVIEW_DAYS
   const detail = `${reviewer} is reviewing it.${late ? ` This is taking longer than the usual ${USUAL_REVIEW_DAYS} working days.` : ''}`
@@ -115,7 +115,7 @@ export function waitingOnOf(application: OpenApplication, you: string): WaitingO
 }
 
 /** "ID checks · 1 of 4 verified", or "· all verified" once everyone is. */
-export function idChecksHeading(people: ApplicationPerson[]) {
+export function idChecksHeading(people: PersonSummary[]) {
   if (people.length === 0) return 'ID checks'
 
   const verified = people.filter((person) => person.idCheck === 'Verified').length
@@ -125,7 +125,7 @@ export function idChecksHeading(people: ApplicationPerson[]) {
 }
 
 /** E.g. "Director · 25% owner". */
-function rolesLine(person: ApplicationPerson) {
+function rolesLine(person: PersonSummary) {
   return person.roles.map((role) => (role === 'Owner' ? `${person.ownership}% owner` : role)).join(' · ')
 }
 
@@ -133,10 +133,10 @@ function rolesLine(person: ApplicationPerson) {
  * The line under a person's name: their roles once verified, otherwise where their check is. You don't get a link: you
  * check yourself in Section 5.
  */
-export function personCaption(person: ApplicationPerson) {
+export function personCaption(person: PersonSummary) {
   if (person.isYou && person.idCheck === 'Failed') return 'Your check failed. Try again in Verify your identity.'
 
-  const CAPTION: Record<ApplicationPerson['idCheck'], () => string> = {
+  const CAPTION: Record<PersonSummary['idCheck'], () => string> = {
     Verified: () => rolesLine(person),
     'Link sent': () => `Link sent ${dateOf(person.idCheckChangedAt, 'link date')} · not opened`,
     'In progress': () => `Started ${dateOf(person.idCheckChangedAt, 'check date')}`,

@@ -1,5 +1,5 @@
 import { ClipboardList, Mail } from 'lucide-react'
-import type { Application } from '@/contract'
+import type { ApplicationSummary } from '@/contract'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { initialsOf } from '@/web/lib/format'
@@ -31,7 +31,7 @@ function CardHeader({ application, headingId }: CardProps & { headingId: string 
   )
 }
 
-function ContactFooter({ contact }: { contact: Application['contact'] }) {
+function ContactFooter({ contact }: { contact: ApplicationSummary['contact'] }) {
   return (
     <div className="flex items-center gap-2 border-t border-line bg-paper px-4.5 py-2.5 text-caption text-ink-muted">
       <Avatar initials={initialsOf(contact.name)} className="size-5" />

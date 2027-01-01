@@ -1,4 +1,4 @@
-import type { ApplicationPerson } from '@/contract'
+import type { PersonSummary } from '@/contract'
 import { personName } from '@/domain/onboarding/people'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
@@ -11,11 +11,11 @@ import { Column } from './card-columns'
 
 interface PersonProps {
   appId: string
-  person: ApplicationPerson
+  person: PersonSummary
 }
 
 function ResendButton({ appId, person }: PersonProps) {
-  const { sendLink, sending } = useSendIdCheck(appId, person)
+  const { sendLink, sending } = useSendIdCheck(appId, person.id)
 
   return (
     <Button

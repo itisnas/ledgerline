@@ -4,6 +4,7 @@ import {
   SectionName,
   type Application,
   type ApplicationSection,
+  type ApplicationSummary,
   type Entity,
   type SectionStatus,
 } from '@/contract'
@@ -24,9 +25,9 @@ export const isInPreview = (entity: { status: EntityStatus }) =>
 
 /** Still with the client or compliance: not yet approved or rejected. */
 export type OpenStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed'
-export type OpenApplication = Application & { status: OpenStatus }
+export type OpenApplication = ApplicationSummary & { status: OpenStatus }
 
-export const sectionsComplete = (application: Application) =>
+export const sectionsComplete = (application: Pick<Application, 'sections'>) =>
   application.sections.filter((section) => section.status === 'Complete').length
 
 /** Sections complete as a whole percentage, as the overview's ring and the dashboard show it. */

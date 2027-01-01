@@ -1,4 +1,4 @@
-import type { Application } from '@/contract'
+import { ApplicationSummary, type Application } from '@/contract'
 import { defaultAccounts, liveEntity } from '@/domain/account/going-live'
 import { isLive } from '@/domain/compliance/approval'
 import { activityLine, wentLive } from '@/domain/onboarding/activity'
@@ -20,6 +20,10 @@ export function published({ userId: _owner, ...application }: StoredApplication)
 
   return { ...application, identity, people: withYourCheck(shownPeople, identity) }
 }
+
+/** The application as a list answers with it. The contract's schema drops everything a summary doesn't name. */
+export const summaryOf = (application: StoredApplication) =>
+  ApplicationSummary.parse({ ...published(application), identityCheck: application.identity.check })
 
 const hasCheckDue = (application: StoredApplication, now: number) =>
   application.people.some((person) => isCheckDue(person, now)) || isIdentityDue(application.identity, now)

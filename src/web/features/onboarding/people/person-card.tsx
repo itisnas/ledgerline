@@ -49,7 +49,7 @@ const IDENTITY = 'Verify your identity'
  * Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified.
  */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
-  const { sendLink, sending } = useSendIdCheck(application.id, person)
+  const { sendLink, sending } = useSendIdCheck(application.id, person.id)
   if (person.isYou && person.idCheck === 'Verified') return null
 
   if (person.isYou) {

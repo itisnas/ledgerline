@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Building2, ClipboardList } from 'lucide-react'
-import type { Application } from '@/contract'
+import type { ApplicationSummary } from '@/contract'
 import { buttonVariants } from '@/web/components/button-variants'
 import { CountBadge, StatusBadge } from '@/web/components/badges'
 import { PanelEmpty } from '@/web/components/panel-empty'
@@ -12,7 +12,7 @@ const HEADING = 'Closed'
 const NARROW_HIDDEN = 'max-[1100px]:hidden'
 const ROW_ACTION = buttonVariants({ variant: 'ghost', size: 'sm' })
 
-function ClosedRow({ application }: { application: Application }) {
+function ClosedRow({ application }: { application: ApplicationSummary }) {
   const approved = application.status === 'Approved'
   const Icon = approved ? Building2 : ClipboardList
   const decided = dateOf(application.decidedAt, 'decision date')
@@ -50,7 +50,7 @@ function ClosedRow({ application }: { application: Application }) {
 }
 
 /** Decided applications (canvas "Global / Applications"): approved ones are live entities, rejected ones are final. */
-export function ClosedApplications({ applications }: { applications: Application[] }) {
+export function ClosedApplications({ applications }: { applications: ApplicationSummary[] }) {
   return (
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-section font-semibold">
