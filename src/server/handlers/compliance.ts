@@ -1,4 +1,4 @@
-import { endpoints } from '@/contract'
+import { PROBLEM_CODE, endpoints } from '@/contract'
 import { matchingEntries, peopleIn } from '@/domain/compliance/audit-log'
 import { bySubmission, isSubmitted, queueItem } from '@/domain/compliance/queue'
 import { pageOf } from '@/domain/paging'
@@ -46,7 +46,7 @@ export const complianceHandlers = [
     await latency()
 
     const review = reviewWithHit(id)
-    if (!review) return withStaff(() => problem(404, 'No such screening hit'))
+    if (!review) return withStaff(() => problem(PROBLEM_CODE.screening_hit_not_found))
 
     return withCase(review.applicationId, (reviewer, application) => resolveHit(reviewer, application, id, resolution))
   }),

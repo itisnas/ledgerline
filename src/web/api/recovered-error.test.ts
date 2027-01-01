@@ -19,7 +19,7 @@ describe('an error React recovered from', () => {
     const { report } = setup()
 
     // Act
-    onRecoveredError(recoveredFrom(new ApiError(503, { title: 'Down', status: 503 })))
+    onRecoveredError(recoveredFrom(new ApiError(503, { code: 'unavailable', title: 'Down', status: 503 })))
 
     // Assert
     expect(report).not.toHaveBeenCalled()

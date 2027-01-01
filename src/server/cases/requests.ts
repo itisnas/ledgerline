@@ -1,3 +1,4 @@
+import { PROBLEM_CODE } from '@/contract'
 import { inReview, type Decision } from '@/domain/banking/requests'
 import { requestDecidedEvent } from '@/domain/compliance/audit'
 import { withStaff } from '../guards'
@@ -9,8 +10,8 @@ import { allRequests, storeRequestDecision } from '../store/requests'
 const decide = (id: string, decision: Decision) =>
   withStaff((reviewer) => {
     const request = allRequests().find((candidate) => candidate.id === id)
-    if (!request) return problem(404, 'No such request')
-    if (!inReview(request)) return problem(409, 'This request is decided')
+    if (!request) return problem(PROBLEM_CODE.request_not_found)
+    if (!inReview(request)) return problem(PROBLEM_CODE.request_decided)
 
     const at = new Date().toISOString()
     const decided = storeRequestDecision(request, decision, at)

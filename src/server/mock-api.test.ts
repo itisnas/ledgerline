@@ -35,7 +35,7 @@ startMockServer(
   ),
   http.get(api('/__test/problem'), () =>
     HttpResponse.json(
-      { title: 'Check the amount', status: 422, errors: { amount: 'Enter an amount' } },
+      { code: 'insufficient_funds', title: 'Check the amount', status: 422, errors: { amount: 'Enter an amount' } },
       { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
     ),
   ),

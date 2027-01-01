@@ -7,7 +7,7 @@ import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints } from '@/contract'
+import { DEMO_EMAIL, endpoints, ProblemCode } from '@/contract'
 import { openApiDocument, openApiPath } from '@/contract/openapi'
 import { ACME } from '@/server/seeds/entity-ids'
 
@@ -57,6 +57,17 @@ describe('the API contract', () => {
     // Assert
     expect(response.status).toBe(400)
     expect(Object.keys((await response.json()).errors)).toEqual(['body'])
+  })
+
+  it('the OpenAPI document lists every code an error can have', () => {
+    // Act
+    const { components } = openApiDocument()
+
+    // Assert
+    expect(components.schemas.Problem).toMatchObject({
+      properties: { code: { enum: ProblemCode.options } },
+      required: expect.arrayContaining(['code']),
+    })
   })
 
   it('the OpenAPI document asks a save of answers for an If-Match header', () => {

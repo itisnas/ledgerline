@@ -1,4 +1,4 @@
-import { endpoints, type MfaChallenge } from '@/contract'
+import { PROBLEM_CODE, endpoints, type MfaChallenge } from '@/contract'
 import { isRightPassword } from '@/domain/account/accounts'
 import { codeProblem } from '../guards'
 import { route, routeWithBody } from '../http'
@@ -10,7 +10,8 @@ import { userById, userWithEmail } from '../store/users'
 /** The spec's demo phone ending, shown for every user: no real code is sent. */
 const CHALLENGE: MfaChallenge = { codeSentTo: '•••• ••• 4821' }
 
-const noPendingSignIn = () => problem(401, 'Sign in again', { detail: 'Enter your email and password first.' })
+const noPendingSignIn = () =>
+  problem(PROBLEM_CODE.no_pending_sign_in, { detail: 'Enter your email and password first.' })
 
 export const authHandlers = [
   routeWithBody(endpoints.signIn, async ({ email, password }) => {
@@ -18,7 +19,7 @@ export const authHandlers = [
 
     const user = userWithEmail(email)
     // One message for both cases, so the form never reveals which emails have accounts.
-    if (!user || !isRightPassword(password)) return problem(401, 'That email and password don’t match.')
+    if (!user || !isRightPassword(password)) return problem(PROBLEM_CODE.wrong_credentials)
 
     awaitSignInCode(user.id)
 

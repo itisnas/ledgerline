@@ -1,4 +1,4 @@
-import { endpoints, type Me, type SimulateInbound } from '@/contract'
+import { PROBLEM_CODE, endpoints, type Me, type SimulateInbound } from '@/contract'
 import { inboundLine } from '@/domain/banking/ledger'
 import { credited } from '@/domain/banking/transfers'
 import { DEMO_USER_EMAIL, withHealthUpdate, withSettingsUpdate } from '@/domain/demo/demo-controls'
@@ -15,7 +15,7 @@ import { userWithEmail } from '../store/users'
 /** Money from outside, whatever the user's role: it's the presenter who sends it. A closed entity takes none. */
 function simulateInbound(asked: SimulateInbound, user: Me) {
   const held = accountHeldBy(user.id, asked.accountId)
-  if (held?.entity.status !== 'Active') return problem(404, 'No such live account')
+  if (held?.entity.status !== 'Active') return problem(PROBLEM_CODE.live_account_not_found)
 
   const line = inboundLine(asked, held.entity.id, { id: shortId('txn'), at: new Date().toISOString() })
   storeMovement([credited(held.account, asked.currency, asked.amount)], [line])

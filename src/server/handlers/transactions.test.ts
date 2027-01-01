@@ -89,6 +89,6 @@ describe('one transaction', () => {
     const answer = transaction(transactionId)
 
     // Assert
-    await expect(answer).rejects.toMatchObject({ status: 404, message: 'No such transaction' })
+    await expect(answer).rejects.toMatchObject({ status: 404, problem: { code: 'transaction_not_found' } })
   })
 })

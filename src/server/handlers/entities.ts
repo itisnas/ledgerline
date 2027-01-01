@@ -1,4 +1,5 @@
 import {
+  PROBLEM_CODE,
   endpoints,
   type Account,
   type AccountListing,
@@ -10,7 +11,7 @@ import {
 } from '@/contract'
 import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { inReview, newRequest } from '@/domain/banking/requests'
-import { parentProblem } from '@/domain/banking/sub-accounts'
+import { isSubAccount } from '@/domain/banking/sub-accounts'
 import { awaitingApproval } from '@/domain/banking/approvals'
 import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
 import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
@@ -93,8 +94,7 @@ function requestIban(entity: StoredEntity, asked: RequestVirtualIban, user: Me) 
 }
 
 function requestSubAccount(parent: StoredEntity, asked: RequestSubAccount, user: Me) {
-  const refusal = parentProblem(parent)
-  if (refusal) return problem(422, refusal)
+  if (isSubAccount(parent)) return problem(PROBLEM_CODE.sub_account_cannot_be_parent)
 
   const request = newRequest(asked, madeNow(parent, user))
   storeSubAccountRequest(request)
@@ -107,7 +107,7 @@ function withEntity<Result>(id: string, then: (entity: StoredEntity, user: Me) =
   return withUser((user) => {
     settle()
     const entity = entitiesOf(user.id).find((candidate) => candidate.id === id)
-    if (!entity) return problem(404, 'No such entity')
+    if (!entity) return problem(PROBLEM_CODE.entity_not_found)
 
     return then(entity, user)
   })
@@ -117,7 +117,7 @@ function withEntity<Result>(id: string, then: (entity: StoredEntity, user: Me) =
 function withAccount<Result>(id: string, accountId: string, then: (account: Account) => Result) {
   return withEntity(id, () => {
     const account = accountsOf(id).find((candidate) => candidate.id === accountId)
-    if (!account) return problem(404, 'No such account')
+    if (!account) return problem(PROBLEM_CODE.account_not_found)
 
     return then(account)
   })
@@ -152,9 +152,7 @@ export const entityHandlers = [
   route(endpoints.entityPreview, async ({ id }) => {
     await latency('critical')
 
-    return withEntity(id, (entity) =>
-      isInPreview(entity) ? SAMPLE_PREVIEW : problem(404, 'This entity has no preview'),
-    )
+    return withEntity(id, (entity) => (isInPreview(entity) ? SAMPLE_PREVIEW : problem(PROBLEM_CODE.preview_not_found)))
   }),
 
   route(endpoints.entityAccounts, async ({ id }) => {
@@ -178,7 +176,7 @@ export const entityHandlers = [
 
     return withEntity(
       id,
-      () => paymentsOf(id).find((payment) => payment.id === paymentId) ?? problem(404, 'No such payment'),
+      () => paymentsOf(id).find((payment) => payment.id === paymentId) ?? problem(PROBLEM_CODE.payment_not_found),
     )
   }),
 
@@ -218,7 +216,7 @@ export const entityHandlers = [
 
     return withEntity(
       id,
-      () => balancedLedger(id).find((line) => line.id === transactionId) ?? problem(404, 'No such transaction'),
+      () => balancedLedger(id).find((line) => line.id === transactionId) ?? problem(PROBLEM_CODE.transaction_not_found),
     )
   }),
 
@@ -234,7 +232,8 @@ export const entityHandlers = [
     return withAccount(
       id,
       accountId,
-      (account) => statementOf(transactionsOf(id), account, month, new Date()) ?? problem(404, 'No such statement'),
+      (account) =>
+        statementOf(transactionsOf(id), account, month, new Date()) ?? problem(PROBLEM_CODE.statement_not_found),
     )
   }),
 

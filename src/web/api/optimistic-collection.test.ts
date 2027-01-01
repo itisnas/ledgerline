@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Endpoint } from '@/contract'
 import { api, idempotent } from '@/server/http'
+import { problem } from '@/server/responses'
 import { startMockServer } from '@/test/mock-server'
 import { apiClient } from './client'
 import { createOptimisticCollection, useOptimisticRows, type OptimisticCollection } from './optimistic-collection'
@@ -38,14 +39,14 @@ const server = startMockServer(
   ),
 )
 
-function failNextPost(status = 503) {
+function failNextPost(code: 'unavailable' | 'invalid_request' = 'unavailable') {
   server.use(
     http.post(
       api('/__test/notes'),
       ({ request }) => {
         keysSeen.push(request.headers.get('Idempotency-Key') ?? 'missing')
 
-        return HttpResponse.json({ title: 'Not this time', status }, { status })
+        return problem(code)
       },
       { once: true },
     ),
@@ -162,7 +163,7 @@ describe('optimistic writes', () => {
 
   it('a refusal is marked apart: sent again as it is, it would be turned down again', async () => {
     // Arrange
-    failNextPost(422)
+    failNextPost('invalid_request')
 
     // Act
     await notes.insert({ id: 'n1', text: 'Call the bank' })

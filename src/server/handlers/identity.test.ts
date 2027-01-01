@@ -83,7 +83,7 @@ describe('PUT /applications/:id/sections/identity', () => {
     const error = await failureOf(saveIdentity({ ...LICENCE, document: 'Passport' }))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([409, 'Your identity check is already under way'])
+    expect([error?.status, error?.problem?.code]).toEqual([409, 'id_check_under_way'])
   })
 })
 
@@ -172,8 +172,8 @@ describe('POST /applications/:id/identity', () => {
     const verified = await failureOf(submitIdentity())
 
     // Assert
-    expect([underWay?.status, underWay?.problem?.title]).toEqual([409, 'Your identity check is already under way'])
-    expect([verified?.status, verified?.problem?.title]).toEqual([409, 'Your identity is already verified'])
+    expect([underWay?.status, underWay?.problem?.code]).toEqual([409, 'id_check_under_way'])
+    expect([verified?.status, verified?.problem?.code]).toEqual([409, 'id_check_verified'])
   })
 })
 

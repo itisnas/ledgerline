@@ -1,5 +1,6 @@
 import { delay } from 'msw'
 import {
+  PROBLEM_CODE,
   endpoints,
   SERVICE_LABEL,
   type DemoHealth,
@@ -49,8 +50,8 @@ function partialFailure(path: string, partialService: Service) {
 /** 10% of requests fail: half with 500, half with 502. */
 function degradedFailure() {
   const roll = Math.random()
-  if (roll < 0.05) return problem(500, 'Internal server error')
-  if (roll < 0.1) return problem(502, 'Bad gateway')
+  if (roll < 0.05) return problem(PROBLEM_CODE.internal_error)
+  if (roll < 0.1) return problem(PROBLEM_CODE.bad_gateway)
 
   return undefined
 }
@@ -61,10 +62,10 @@ async function flakyFailure() {
   if (roll < 0.05) {
     await delay(15_000)
 
-    return problem(504, 'The request timed out')
+    return problem(PROBLEM_CODE.timed_out)
   }
 
-  if (roll < 0.35) return problem(503, 'Service unavailable')
+  if (roll < 0.35) return problem(PROBLEM_CODE.unavailable)
 
   return undefined
 }

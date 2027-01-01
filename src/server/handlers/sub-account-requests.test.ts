@@ -73,15 +73,15 @@ describe('sub-account requests', () => {
   })
 
   it.each([
-    ['a role that can’t ask', EPSILON, 'Your role (Viewer) can’t request sub-accounts.'],
-    ['an inactive entity', DELTA, 'This entity is no longer active.'],
-    ['an application that isn’t live yet', MU, 'Available once Mu Trading is live'],
-  ])('refuses %s with 403, saying why', async (_who, id, reason) => {
+    ['a role that can’t ask', EPSILON, 'role_not_allowed', 'Your role (Viewer) can’t request sub-accounts.'],
+    ['an inactive entity', DELTA, 'entity_inactive', 'This entity is no longer active.'],
+    ['an application that isn’t live yet', MU, 'entity_not_live', 'Available once Mu Trading is live'],
+  ])('refuses %s with 403, saying why', async (_who, id, code, title) => {
     // Act
     const error = await failureOf(request(id))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, reason])
+    expect(error?.problem).toEqual({ status: 403, code, title })
   })
 
   it('refuses a sub-account as the parent with 422: they are one level deep', async () => {
@@ -89,7 +89,7 @@ describe('sub-account requests', () => {
     const error = await failureOf(request(GAMMA))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([422, 'A sub-account can’t have sub-accounts of its own'])
+    expect([error?.status, error?.problem?.code]).toEqual([422, 'sub_account_cannot_be_parent'])
   })
 
   it('asks for a name', async () => {

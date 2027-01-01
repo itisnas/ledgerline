@@ -4,13 +4,12 @@ import { access, REQUEST_SUB_ACCOUNTS, type Membership } from './access'
 /** Under a parent entity. */
 export const isSubAccount = (entity: { parentId?: string }) => entity.parentId !== undefined
 
-/** What stops an entity having sub-accounts, if anything: they are one level deep (spec: global dashboard). */
-export const parentProblem = (entity: { parentId?: string }) =>
-  isSubAccount(entity) ? 'A sub-account can’t have sub-accounts of its own' : undefined
-
-/** Whether its user may ask for a sub-account under it: a live, top-level entity they administer. */
+/**
+ * Whether its user may ask for a sub-account under it: a live entity they administer, and top-level, as sub-accounts
+ * are one level deep (spec: global dashboard).
+ */
 export const mayHaveSubAccount = (entity: Membership & { parentId?: string }) =>
-  !parentProblem(entity) && access(entity, REQUEST_SUB_ACCOUNTS).kind === 'allowed'
+  !isSubAccount(entity) && access(entity, REQUEST_SUB_ACCOUNTS).kind === 'allowed'
 
 /** The account a sub-account opens with (spec: global dashboard). */
 export const MAIN_ACCOUNT = 'Main account'

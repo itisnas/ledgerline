@@ -110,10 +110,7 @@ describe('POST /internal-transfers', () => {
     const error = await failureOf(send(asked({ amount: 9_999_00 }), 'float'))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([
-      422,
-      'This Idempotency-Key was already used for another request',
-    ])
+    expect([error?.status, error?.problem?.code]).toEqual([422, 'idempotency_key_reused'])
     expect(await balanceOf(ACME, VENDORS, 'GBP')).toBe(973_698_16 - 100_00)
   })
 
@@ -143,27 +140,22 @@ describe('POST /internal-transfers', () => {
   })
 
   it.each<[string, Partial<InternalTransfer>, number, string]>([
-    ['more than is available', { amount: 973_698_17 }, 422, 'That’s more than Vendors has available'],
-    ['a currency the sender doesn’t hold', { currency: 'JPY' }, 422, 'Vendors doesn’t hold JPY'],
-    ['an account to itself', { toAccountId: VENDORS }, 422, 'Choose a different account to transfer to'],
-    [
-      'an unrelated entity',
-      { toAccountId: BETA_OPERATIONS },
-      422,
-      'Choose an account in this entity, its parent or its sub-accounts',
-    ],
-    ['an account that isn’t there', { toAccountId: 'acc_nowhere0' }, 404, 'No such account'],
-    ['nothing at all', { amount: 0 }, 400, 'The request doesn’t match the API'],
-    ['a negative amount', { amount: -1 }, 400, 'The request doesn’t match the API'],
-    ['no reference', { reference: '  ' }, 400, 'The request doesn’t match the API'],
+    ['more than is available', { amount: 973_698_17 }, 422, 'insufficient_funds'],
+    ['a currency the sender doesn’t hold', { currency: 'JPY' }, 422, 'currency_not_held'],
+    ['an account to itself', { toAccountId: VENDORS }, 422, 'transfer_to_same_account'],
+    ['an unrelated entity', { toAccountId: BETA_OPERATIONS }, 422, 'transfer_outside_family'],
+    ['an account that isn’t there', { toAccountId: 'acc_nowhere0' }, 404, 'account_not_found'],
+    ['nothing at all', { amount: 0 }, 400, 'invalid_request'],
+    ['a negative amount', { amount: -1 }, 400, 'invalid_request'],
+    ['no reference', { reference: '  ' }, 400, 'invalid_request'],
     [
       'a role that can’t make payments',
       { fromAccountId: EPSILON_CLIENT_MONEY, toAccountId: EPSILON_OPERATING },
       403,
-      'Your role (Viewer) can’t make payments.',
+      'role_not_allowed',
     ],
-    ['an inactive entity', { fromAccountId: DELTA_MAIN }, 403, 'This entity is no longer active.'],
-  ])('refuses %s, and changes nothing', async (_what, changes, status, title) => {
+    ['an inactive entity', { fromAccountId: DELTA_MAIN }, 403, 'entity_inactive'],
+  ])('refuses %s, and changes nothing', async (_what, changes, status, code) => {
     // Arrange
     const before = await everything()
 
@@ -171,7 +163,7 @@ describe('POST /internal-transfers', () => {
     const error = await failureOf(send(asked(changes)))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([status, title])
+    expect([error?.status, error?.problem?.code]).toEqual([status, code])
     expect(await everything()).toEqual(before)
   })
 
@@ -186,7 +178,7 @@ describe('POST /internal-transfers', () => {
     const error = await failureOf(send(asked({ fromAccountId: BETA_OPERATIONS, toAccountId: GAMMA_OPERATING })))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, 'Your role (Viewer) can’t make payments.'])
+    expect([error?.status, error?.problem?.code]).toEqual([403, 'role_not_allowed'])
   })
 
   it('answers 404 for someone else’s account, as for one that isn’t there', async () => {
@@ -197,7 +189,7 @@ describe('POST /internal-transfers', () => {
     const error = await failureOf(send(asked()))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([404, 'No such account'])
+    expect([error?.status, error?.problem?.code]).toEqual([404, 'account_not_found'])
   })
 
   it('fails with the payments service, leaving both balances as they were; sent again, it moves once', async () => {

@@ -1,9 +1,10 @@
 import { screen, within } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
+import { problem } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { answerLambdasRequestsWithANewDateOfBirth } from '@/test/answer-lambda'
 import { finishMuSections, submitMu } from '@/test/finish-mu'
@@ -184,9 +185,7 @@ describe('Declarations and review', () => {
     await finishMuSections()
     const { user, confirmAllThree, openSubmit } = await setup()
     await confirmAllThree()
-    server.use(
-      http.post(api('/applications/:id/submit'), () => HttpResponse.json({ title: 'Server error' }, { status: 500 })),
-    )
+    server.use(http.post(api('/applications/:id/submit'), () => problem('internal_error')))
     const dialog = await openSubmit()
 
     // Act

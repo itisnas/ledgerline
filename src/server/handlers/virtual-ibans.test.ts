@@ -43,7 +43,7 @@ describe('virtual IBAN requests', () => {
     const error = await failureOf(request(EPSILON))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, 'Your role (Viewer) can’t request virtual IBANs.'])
+    expect([error?.status, error?.problem?.code]).toEqual([403, 'role_not_allowed'])
   })
 
   it('refuses an inactive entity with 403', async () => {
@@ -51,7 +51,7 @@ describe('virtual IBAN requests', () => {
     const error = await failureOf(request(DELTA))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, 'This entity is no longer active.'])
+    expect([error?.status, error?.problem?.code]).toEqual([403, 'entity_inactive'])
   })
 
   it('refuses an application that isn’t live yet with 403 (spec: preview mode)', async () => {
@@ -59,7 +59,7 @@ describe('virtual IBAN requests', () => {
     const error = await failureOf(request(MU))
 
     // Assert
-    expect([error?.status, error?.problem?.title]).toEqual([403, 'Available once Mu Trading is live'])
+    expect([error?.status, error?.problem?.code]).toEqual([403, 'entity_not_live'])
   })
 
   it('follows the role Demo controls picks', async () => {

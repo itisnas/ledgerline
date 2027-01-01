@@ -73,17 +73,6 @@ export const Version = z
   .int()
   .describe('From 1, and up by one whenever the answers change. Saving sends the one it has seen, in If-Match.')
 
-export const Problem = z
-  .object({
-    type: z.string().optional(),
-    title: z.string(),
-    status: z.number().int(),
-    detail: z.string().optional(),
-    errors: z.record(z.string(), z.string()).optional().describe('Field paths to messages, for forms.'),
-  })
-  .describe('RFC 9457 problem details. Every error response uses this shape.')
-export type Problem = z.infer<typeof Problem>
-
 /** A number in a query string, in digits: coerced alone, an empty one would read as 0 and "1e1" as 10. */
 export const queryNumber = (number: z.ZodCoercedNumber) =>
   z.preprocess((value) => (typeof value === 'string' && !/^\d+(\.\d+)?$/.test(value) ? undefined : value), number)

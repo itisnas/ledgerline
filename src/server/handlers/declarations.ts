@@ -1,4 +1,4 @@
-import { endpoints, type DeclarationsAnswers, type Me } from '@/contract'
+import { PROBLEM_CODE, endpoints, type DeclarationsAnswers, type Me } from '@/contract'
 import { withDeclarations } from '@/domain/onboarding/application-saves'
 import {
   isDraft,
@@ -34,12 +34,12 @@ function unfinishedSections(application: StoredApplication) {
   const left = sectionsLeft(application)
   if (left.length === 0) return undefined
 
-  return problem(422, 'Finish every section first', { detail: `Complete ${inEnglish.format(left)} first.` })
+  return problem(PROBLEM_CODE.sections_incomplete, { detail: `Complete ${inEnglish.format(left)} first.` })
 }
 
 function submit(application: StoredApplication, client: Me) {
   if (!isDraft(application))
-    return problem(409, 'Already sent to compliance', {
+    return problem(PROBLEM_CODE.application_already_sent, {
       detail: 'An application compliance sent back is resubmitted instead.',
     })
 
@@ -56,13 +56,13 @@ function submit(application: StoredApplication, client: Me) {
 
 function resubmit(application: StoredApplication, client: Me) {
   if (!isSentBack(application))
-    return problem(409, 'Not waiting on you', {
+    return problem(PROBLEM_CODE.application_not_sent_back, {
       detail: 'Only an application compliance sent back can be resubmitted.',
     })
 
   const open = openRequests(application).map((request) => request.section)
   if (open.length > 0)
-    return problem(422, 'Answer every request first', {
+    return problem(PROBLEM_CODE.requests_unanswered, {
       detail: `Resolve the requests in ${inEnglish.format(open)} first.`,
     })
 
