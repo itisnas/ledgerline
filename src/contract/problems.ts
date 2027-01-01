@@ -44,6 +44,7 @@ export const ProblemCode = z
     'id_check_under_way',
     'id_check_verified',
     'cannot_remove_yourself',
+    'idempotency_key_in_use',
     'request_decided',
     'screening_hit_resolved',
     'version_out_of_date',

@@ -1,6 +1,6 @@
 import { MutationObserver, type QueryClient } from '@tanstack/react-query'
 import { createCollection, localOnlyCollectionOptions, useLiveQuery } from '@tanstack/react-db'
-import { ApiError } from './client'
+import { ApiError, isStillRunning } from './client'
 import { onForgetFailedWrites } from './failed-writes'
 import { isClientError } from './query-client'
 
@@ -13,6 +13,7 @@ import { isClientError } from './query-client'
  * - The row's id is its Idempotency-Key, so a retry can never create it twice.
  *   (So never reuse an id for a different row: the server would refuse it.)
  * - A write the server turned down is `refused`, not `failed`: sent again as it is, it would be turned down again.
+ *   One whose first send is still running is `failed`, as sending it again finds out how that went.
  * - Writes go through TanStack Query, so they pause while the browser is offline and resume when it's back.
  */
 
@@ -45,6 +46,9 @@ function isWriteError(error: unknown) {
   return error instanceof ApiError || error instanceof TypeError
 }
 
+/** The server's last word on a write. */
+const isRefusal = (error: unknown) => isClientError(error) && !isStillRunning(error)
+
 /** Sends one new row. As a TanStack Query mutation it waits while offline and resumes when back online. */
 function sendRow<T extends Row>({ queryClient, create }: Options<T>, row: T) {
   return new MutationObserver(queryClient, { mutationFn: create }).mutate(row)
@@ -72,7 +76,7 @@ function createSending<T extends Row>(options: Options<T>, failed: FailedWrites<
           } catch (error) {
             // Recorded before TanStack DB rolls the optimistic row back, so the row is never missing.
             if (isWriteError(error)) {
-              failed.insert({ id: modified.id, row: modified, status: isClientError(error) ? 'refused' : 'failed' })
+              failed.insert({ id: modified.id, row: modified, status: isRefusal(error) ? 'refused' : 'failed' })
               options.onNotSaved(error)
             }
             throw error

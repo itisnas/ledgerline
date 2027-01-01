@@ -59,6 +59,7 @@ export const PROBLEMS: Record<WordedCode, { status: number; title: string }> = {
   id_check_under_way: { status: 409, title: 'This ID check is already in progress' },
   id_check_verified: { status: 409, title: 'This ID check is already verified' },
   cannot_remove_yourself: { status: 409, title: 'You can’t take yourself off the application' },
+  idempotency_key_in_use: { status: 409, title: 'The first request with this Idempotency-Key is still running' },
   request_decided: { status: 409, title: 'This request is decided' },
   screening_hit_resolved: { status: 409, title: 'This hit is already resolved' },
   version_out_of_date: { status: 412, title: 'Changed since you last loaded it' },

@@ -516,7 +516,7 @@ Decided 21/12/26:
   reuse the key until it succeeds, and changed details get a new one, since the server refuses a key already used for
   another request. Request virtual IBAN and Request sub-account use it; optimistic rows already use their id. The other
   mutations send a new key each time: their buttons are disabled while sending, and none is retried automatically (`mutations: { retry: false }`).
-- **Two sends with one key at the same moment would both run;** the buttons are disabled while sending, so they can't.
+- **Two sends with one key at the same moment** both ran; now the second is refused: "The same request sent twice at once", below.
 - **"POST needs a key" is one rule**, `needsIdempotencyKey` in the contract, read by the client, the mock, `sendRaw` in
   tests and the OpenAPI document.
 
@@ -534,6 +534,23 @@ Decided 28/12/26. It replaces #133's rule that a key alone finds its answer, 401
   still offers no Retry on a transfer the server turned down.
 - **With nobody signed in, nothing is looked up or remembered**, though the key is still required. Sign-in, sign-up and
   their codes run each time: a repeat creates no second account, as the code step answers 401 once it has been used.
+
+## The same request sent twice at once
+
+User approved the contract on 01/01/27. An answer is remembered once its write is done, so a repeat that came sooner ran
+too, and a transfer could move its money twice. Only the app's disabled buttons stopped it.
+
+- **A repeat gets a 409, `idempotency_key_in_use`, while the first is still running,** and writes nothing. Sent again once
+  the first is done, it gets that answer. With a different body it gets the 422 a used key always got.
+- **Waiting, then giving both the first answer, was turned down:** it holds requests open, and is harder for a backend with
+  several servers. Stripe answers 409 too, and so does the draft standard for the header.
+- **A transfer keeps its Retry for this 409,** unlike any other refusal: nobody knows yet how the first went. It says
+  "This transfer is still going through. Try again in a moment.", not "Nothing was moved".
+  Its row still says "Not saved", as the app has no answer yet. The virtual IBAN and sub-account forms keep their key and
+  their usual words, "We couldn’t send the request. Try again."
+- **The mock knows only its own page's running requests,** so one key sent from two tabs is missed. Each tab makes its own
+  keys, so the app never does that. A real backend keeps them in its database.
+- **Sign-in and sign-up are as they were:** nobody is signed in to own the key.
 
 ## Fix: an onboarding outage leaves banking up (#134)
 

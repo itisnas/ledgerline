@@ -40,8 +40,15 @@ function replay({ status, body }: StoredResponse) {
 }
 
 /**
+ * The requests being answered now: each one's key, and the hash of its body.
+ * ponytail: one page's memory, so a key sent from two tabs at once is missed; a real backend keeps these in its database.
+ */
+const running = new Map<string, string>()
+
+/**
  * Wraps a POST handler. The request must carry an Idempotency-Key; when the same user sends the same request with a key
- * seen before, it gets the first response back, and the write does not run again.
+ * seen before, it gets the first response back, and the write does not run again. While the first is still running there
+ * is no response to give, so it gets a 409.
  */
 export function idempotent(handler: HttpResponseResolver): HttpResponseResolver {
   return async (info) => {
@@ -57,17 +64,24 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
     const bodyHash = await hashOfBody(request)
 
     const seen = rememberedAnswer(scopedKey)
-    if (seen && seen.bodyHash !== bodyHash) return problem(PROBLEM_CODE.idempotency_key_reused)
+    const firstHash = seen?.bodyHash ?? running.get(scopedKey)
+    if (firstHash && firstHash !== bodyHash) return problem(PROBLEM_CODE.idempotency_key_reused)
     if (seen) return replay(seen)
+    if (firstHash) return problem(PROBLEM_CODE.idempotency_key_in_use)
 
-    const res = await handler(info)
-    // A refusal or a server error wrote nothing, so the same request can be sent again and decided afresh.
-    if (res instanceof Response && res.ok) {
-      const body: unknown = await res.clone().json()
-      rememberAnswer(scopedKey, { bodyHash, status: res.status, body })
+    running.set(scopedKey, bodyHash)
+    try {
+      const res = await handler(info)
+      // A refusal or a server error wrote nothing, so the same request can be sent again and decided afresh.
+      if (res instanceof Response && res.ok) {
+        const body: unknown = await res.clone().json()
+        rememberAnswer(scopedKey, { bodyHash, status: res.status, body })
+      }
+
+      return res
+    } finally {
+      running.delete(scopedKey)
     }
-
-    return res
   }
 }
 
