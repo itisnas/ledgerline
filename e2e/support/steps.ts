@@ -45,3 +45,9 @@ export async function signUpAsSam(page: Page) {
 
 /** A storage state with nobody signed in, for specs that start from the sign-in page. */
 export const SIGNED_OUT = { cookies: [], origins: [] }
+
+/**
+ * Waits for the page itself, not the shell drawn while it starts. That shell's sidebar, heading and any open sheet are
+ * replaced when the page arrives, and for a moment there is nothing to measure.
+ */
+export const waitForPayments = (page: Page) => page.getByRole('tablist', { name: 'Payments' }).waitFor()
