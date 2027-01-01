@@ -7,7 +7,7 @@ const DANIEL: ApplicationPerson = {
   id: 'daniel',
   version: 1,
   isYou: false,
-  roles: ['Director'],
+  roles: ['director'],
   firstName: 'Daniel',
   lastName: 'Osei',
   dateOfBirth: '1984-06-02',

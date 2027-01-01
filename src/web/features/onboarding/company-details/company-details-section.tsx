@@ -1,5 +1,5 @@
 import { Building2, CalendarDays, Flag as FlagIcon, Globe, Hash, MapPin, Phone, Search, Store, Tag } from 'lucide-react'
-import type { Application, CompanyDetailsAnswers, Country } from '@/contract'
+import { COUNTRY, DETAILS_SOURCE, type Application, type CompanyDetailsAnswers, type Country } from '@/contract'
 import {
   applicableCompanyDetails,
   changedCompanyDetails,
@@ -22,7 +22,7 @@ import { TradingAddressSame } from './trading-address-same'
 import { CompanySearch } from './company-search'
 import { NO_REGISTERED_DETAILS, RegisteredDetails } from './registered-details'
 
-const UK_DIALLING_CODE = COUNTRIES['United Kingdom'].diallingCode
+const UK_DIALLING_CODE = COUNTRIES.GB.diallingCode
 
 /** How Company details' answers are kept, checked and saved. */
 const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> = {
@@ -55,7 +55,7 @@ const QUESTIONS: Record<CompanyField, Question> = {
 export function CompanyDetailsSection({ application }: { application: Application }) {
   const { form, section } = useSectionForm(application, COMPANY_DETAILS_RULES)
   const { answers } = section
-  const searchable = answers.country === 'United Kingdom' && answers.source !== 'Entered'
+  const searchable = answers.country === COUNTRY.GB && answers.source !== DETAILS_SOURCE.entered
 
   /** The registered details arrive together: picked from the register, typed in, or cleared to search again. */
   function fillRegistered(details: CompanyDetailsAnswers) {
@@ -92,7 +92,7 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
               <CompanySearch
                 error={fieldErrorOf(field.state.meta.errors)}
                 onPick={(company) => fillRegistered(registeredDetails(company))}
-                onEnterYourself={() => fillRegistered({ ...NO_REGISTERED_DETAILS, source: 'Entered' })}
+                onEnterYourself={() => fillRegistered({ ...NO_REGISTERED_DETAILS, source: DETAILS_SOURCE.entered })}
               />
             )}
           </form.AppField>
@@ -100,7 +100,7 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
       </div>
       <RegisteredDetails
         form={form}
-        canSearchInstead={answers.country === 'United Kingdom'}
+        canSearchInstead={answers.country === COUNTRY.GB}
         onSearchInstead={() => fillRegistered(NO_REGISTERED_DETAILS)}
       />
       <div className="form-grid">

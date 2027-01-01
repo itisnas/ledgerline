@@ -38,7 +38,7 @@ const PERSON: ApplicationPerson = {
   id: 'andrew',
   version: 1,
   isYou: true,
-  roles: ['Director'],
+  roles: ['director'],
   firstName: 'Andrew',
   lastName: 'Mensah',
   dateOfBirth: '1979-03-22',
@@ -229,7 +229,7 @@ describe('the fields a reviewer checks', () => {
 
   it('are the documents the entity type needs', () => {
     // Arrange
-    const application: Application = { ...SUBMITTED, kind: 'Private limited company' }
+    const application: Application = { ...SUBMITTED, kind: 'private_limited_company' }
 
     // Act
     const fields = reviewFields(application, 'Documents')

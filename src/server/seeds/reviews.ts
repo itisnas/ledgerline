@@ -1,4 +1,11 @@
-import type { Application, FieldCheck, Person, Screening, SectionName } from '@/contract'
+import {
+  MONTHLY_VOLUME,
+  type Application,
+  type FieldCheck,
+  type Person,
+  type Screening,
+  type SectionName,
+} from '@/contract'
 import { reviewFields } from '@/domain/compliance/review'
 import { screened, withResolution } from '@/domain/compliance/screening'
 import type { StoredReview } from '../store/db'
@@ -67,7 +74,10 @@ const RHO_CHECKS: FieldCheck[] = [
 ]
 
 /** Rho as Owen sent it back on 11 December, before Priya raised its monthly volume (canvas CmpResubmitted). */
-const RHO_BEFORE: Application = { ...RHO, businessProfile: { ...RHO.businessProfile, monthlyVolume: '100k–500k' } }
+const RHO_BEFORE: Application = {
+  ...RHO,
+  businessProfile: { ...RHO.businessProfile, monthlyVolume: MONTHLY_VOLUME['100k_to_500k'] },
+}
 
 const LAMBDA_APPLICATION = seeded(LAMBDA)
 

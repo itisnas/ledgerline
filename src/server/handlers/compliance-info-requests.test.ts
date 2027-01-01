@@ -107,8 +107,8 @@ describe('a resubmitted application', () => {
 
     // Assert
     expect(rho.changes).toEqual([{ section: 'Business profile', field: 'monthlyVolume' }])
-    expect(rho.previous?.businessProfile.monthlyVolume).toBe('100k–500k')
-    expect(rho.application.businessProfile.monthlyVolume).toBe('500k–2m')
+    expect(rho.previous?.businessProfile.monthlyVolume).toBe('100k_to_500k')
+    expect(rho.application.businessProfile.monthlyVolume).toBe('500k_to_2m')
   })
 
   it('is no longer a resubmission once its reviewer sends it back again', async () => {

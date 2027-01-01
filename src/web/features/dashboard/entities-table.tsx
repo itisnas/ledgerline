@@ -12,6 +12,7 @@ import { formatDate, plural } from '@/web/lib/format'
 import { useToggle } from '@/web/lib/use-toggle'
 import { cn } from '@/web/lib/utils'
 import { matches, type EntityFilter } from './filters'
+import { ENTITY_TYPE_LABEL } from '@/web/lib/answer-labels'
 
 const COLUMNS = ['Name', 'Type', 'Status', 'Onboarding', 'Role', 'Updated']
 /** Every column and the name's 160px need 760px; a narrower card lets Role, the least read, go first. */
@@ -66,7 +67,7 @@ function EntityRow({ entity, name, shown }: EntityRowProps) {
       <th scope="row" className={cn('entities-name', entity.status === 'Inactive' && 'text-ink-muted')}>
         {name}
       </th>
-      <td className="text-ink-muted">{entity.type ?? '—'}</td>
+      <td className="text-ink-muted">{entity.type ? ENTITY_TYPE_LABEL[entity.type] : '—'}</td>
       <td>
         <StatusBadge status={entity.status} />
       </td>

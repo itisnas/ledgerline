@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { SubAccountRequest, VirtualIbanRequest } from './accounts.ts'
 import { Application, ApplicationStatus, EntityKind } from './applications.ts'
-import { Country, RegisteredCompany } from './onboarding.ts'
+import { Country, Industry, MonthlyVolume, RegisteredCompany } from './onboarding.ts'
 import { Person, StaffTitle } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, SectionName } from './shared.ts'
 
@@ -179,11 +179,25 @@ export const Screening = z
   )
 export type Screening = z.infer<typeof Screening>
 
-export const RiskFactor = z.object({
-  name: z.enum(['Country risk', 'Industry', 'Expected volumes', 'Entity type', 'Screening']),
-  value: z.string().describe('What the application says, e.g. "United Kingdom".'),
-  adds: z.number().int().describe('Points it adds to the score.'),
-})
+const FactorPoints = { adds: z.number().int().describe('Points it adds to the score.') }
+
+export const RiskFactor = z
+  .discriminatedUnion('name', [
+    z.object({
+      name: z.literal('Country risk'),
+      value: Country.optional().describe('The riskiest country it is from or trades with.'),
+      ...FactorPoints,
+    }),
+    z.object({ name: z.literal('Industry'), value: Industry.optional(), ...FactorPoints }),
+    z.object({ name: z.literal('Expected volumes'), value: MonthlyVolume.optional(), ...FactorPoints }),
+    z.object({ name: z.literal('Entity type'), value: EntityKind.optional(), ...FactorPoints }),
+    z.object({
+      name: z.literal('Screening'),
+      value: z.string().describe('What it found, e.g. "1 open PEP hit".'),
+      ...FactorPoints,
+    }),
+  ])
+  .describe('Something the score counts, and the answer it counted: absent when the client hasn’t given it.')
 export type RiskFactor = z.infer<typeof RiskFactor>
 
 export const OverrideRiskRequest = z.object({

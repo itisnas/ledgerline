@@ -27,13 +27,13 @@ const CASE: Application = {
   ),
   status: 'In review',
   reviewer: 'Nadia Karim',
-  kind: 'Private limited company',
+  kind: 'private_limited_company',
   people: [
     {
       id: 'andrew',
       version: 1,
       isYou: true,
-      roles: ['Director'],
+      roles: ['director'],
       firstName: 'Andrew',
       lastName: 'Mensah',
       dateOfBirth: '1979-03-22',

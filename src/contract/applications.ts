@@ -21,17 +21,18 @@ export type ApplicationStatus = z.infer<typeof ApplicationStatus>
 
 export const EntityKind = z
   .enum([
-    'Private limited company',
-    'Public limited company',
-    'LLP or partnership',
-    'Sole trader',
-    'Fintech (PSP)',
-    'Fintech (EMI)',
-    'Fintech (MSB)',
-    'Fund or holding company',
+    'private_limited_company',
+    'public_limited_company',
+    'llp_or_partnership',
+    'sole_trader',
+    'fintech_payment_institution',
+    'fintech_e_money_institution',
+    'fintech_money_service_business',
+    'fund_or_holding_company',
   ])
   .describe('The entity type chosen in the application’s first section.')
 export type EntityKind = z.infer<typeof EntityKind>
+export const ENTITY_KIND = EntityKind.enum
 
 const ApplicationSection = z.object({ name: SectionName, status: SectionStatus, version: Version })
 export type ApplicationSection = z.infer<typeof ApplicationSection>

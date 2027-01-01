@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { DEMO_EMAIL, endpoints, ID_CHECK_SECONDS } from '@/contract'
+import { DEMO_EMAIL, ID_CHECK_SECONDS, endpoints } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import { seenSection } from './seen'
 import { apiClient } from '@/web/api/client'
@@ -19,8 +19,8 @@ export async function finishMuSections() {
   await apiClient.send(
     endpoints.saveCompanyDetails,
     {
-      country: 'United Kingdom',
-      source: 'Companies House',
+      country: 'GB',
+      source: 'companies_house',
       companyNumber: '14829377',
       tradingName: 'Mu Trading',
       phoneCode: '+44',
@@ -43,7 +43,7 @@ export async function finishMuSections() {
   await apiClient.send(
     endpoints.saveIdentity,
     {
-      document: 'Driving licence',
+      document: 'driving_licence',
       front: { name: 'licence-front.jpg', size: 1_000_000 },
       back: { name: 'licence-back.jpg', size: 1_000_000 },
       selfieAt: uploadedAt,

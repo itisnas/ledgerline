@@ -5,8 +5,9 @@ import { DocumentExpiry, IsoDateTime, Liveness, Version } from './shared.ts'
 export const IdCheckStatus = z.enum(['Not sent', 'Link sent', 'In progress', 'Verified', 'Failed'])
 export type IdCheckStatus = z.infer<typeof IdCheckStatus>
 
-export const PersonRole = z.enum(['Director', 'Proprietor', 'Partner', 'Owner', 'Signatory'])
+export const PersonRole = z.enum(['director', 'proprietor', 'partner', 'owner', 'signatory'])
 export type PersonRole = z.infer<typeof PersonRole>
+export const PERSON_ROLE = PersonRole.enum
 
 /** An owner holds at least this share; anyone with less isn't asked about (spec: people). */
 export const OWNER_MIN_PERCENT = 25

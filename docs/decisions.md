@@ -1304,6 +1304,7 @@ where the stored data breaks the new schema.
 | 36 | Reviewers, and who did what on a case, by name only |
 | 37 | Who made a payment or asked for an account, by name only |
 | 38 | No versions on sections and people |
+| 39 | Onboarding answers and countries as the words on screen, not codes |
 
 ## Performance and test audit
 
@@ -1437,8 +1438,30 @@ An error was told apart only by its title, so rewording one changed the API, and
 - **The unused `type` is gone.** RFC 9457 identifies a problem by that URL; a short code is easier to read and check
   (user decision).
 - **The app still reads the status** where it is enough: 401, 404, 412, and a refusal (4xx) from an outage (5xx).
-- **Values are next** (user decision): onboarding's answers and countries, then statuses and section names, then the rest.
+- **Values follow** (user decision): onboarding's answers and countries first (below), then statuses and section names, then the rest.
   Each waits for a go-ahead.
+
+## Onboarding answers are codes
+
+The API sent the words on screen (`Private limited company`, `100k–500k`), so rewording a choice changed the API and the
+stored data.
+
+- **Fifteen sets are codes** (user approved the list): the answers of Entity type, Company details, Business profile,
+  People and Verify your identity, and the entity's type made from them. Countries are ISO 3166-1 codes (`GB`), for
+  nationality too. Currencies already were codes.
+- **Each set names its codes through one object,** `INDUSTRY.retail`, as errors do. Nothing needs `INVESTOR_TYPE` yet; it is there so
+  that no set is an exception. Tests write the plain string.
+- **The words are the app's,** one list per set in `src/web/lib/answer-labels.ts` (an entity's own page has
+  longer ones for its type, in `type-label.ts`); a code without a label fails the
+  typecheck. A country's name is with its flag and dialling code, in `src/domain/onboarding/countries.ts`. The typecheck
+  can't see a code shown as it is, so a page's tests read its words.
+- **A risk factor carries the answer it counted, as a code,** and the page words it ("£100k–500k a month"). An answer not
+  given is absent; it was "Not given". What screening found is still a sentence, until compliance's own values are codes.
+- **The reviewer reads "Under £100k",** as the risk panel said already; the answer's own row said "£Under 100k".
+- **The queue's filters list types and countries by their words,** not their codes. An old link's type and country filters
+  are dropped, as any value the address can't hold is.
+- **Still words, for later:** statuses (the company register's too) and section names; then roles, what a requested
+  account is for, rejection reasons, and a payee's country, which says `UK`.
 
 ## Long lists come a page at a time
 

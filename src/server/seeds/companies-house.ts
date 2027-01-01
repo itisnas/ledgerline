@@ -144,6 +144,6 @@ export function seededCompanyDetails(companyNumber: string, trading: HowTheyTrad
     ...registeredDetails(company),
     ...trading,
     tradingAddressSame: true,
-    phoneCode: COUNTRIES['United Kingdom'].diallingCode,
+    phoneCode: COUNTRIES.GB.diallingCode,
   }
 }

@@ -18,7 +18,7 @@ const ANDREW: ApplicationPerson = {
   id: 'andrew',
   version: 1,
   isYou: true,
-  roles: ['Director'],
+  roles: ['director'],
   firstName: 'Andrew',
   lastName: 'Mensah',
   dateOfBirth: '1979-03-22',
@@ -44,7 +44,7 @@ const KAPPA: Application = {
   status: 'In review',
   reviewer: 'Nadia Karim',
   companyDetails: { legalName: 'Kappa Logistics Limited' },
-  people: [{ ...ANDREW, roles: ['Signatory'], id: 'sam', firstName: 'Sam', lastName: 'Okafor' }, ANDREW],
+  people: [{ ...ANDREW, roles: ['signatory'], id: 'sam', firstName: 'Sam', lastName: 'Okafor' }, ANDREW],
 }
 
 const RAN_AT = '2026-12-08T10:00:00Z'
@@ -105,10 +105,10 @@ describe('screened', () => {
 
   it('finds the PEP match on a sole trader’s proprietor', () => {
     // Arrange
-    const proprietor: ApplicationPerson = { ...ANDREW, roles: ['Proprietor'] }
+    const proprietor: ApplicationPerson = { ...ANDREW, roles: ['proprietor'] }
 
     // Act
-    const result = screened({ ...KAPPA, entityType: { business: 'Sole trader' }, people: [proprietor] }, RAN_AT)
+    const result = screened({ ...KAPPA, entityType: { business: 'sole_trader' }, people: [proprietor] }, RAN_AT)
 
     // Assert
     expect(result.hits.map((hit) => [hit.list, hit.personId])).toEqual([['PEP', 'andrew']])

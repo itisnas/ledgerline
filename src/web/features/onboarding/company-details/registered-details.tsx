@@ -1,4 +1,4 @@
-import type { CompanyDetailsAnswers } from '@/contract'
+import { DETAILS_SOURCE, type CompanyDetailsAnswers } from '@/contract'
 import { withForm } from '@/web/components/form'
 import { useStore } from '@/web/components/form-context'
 import { EnteredByHand, NO_ANSWERS } from './entered-details'
@@ -26,7 +26,7 @@ export const RegisteredDetails = withForm({
     const answers = useStore(form.store, (state) => state.values)
     if (!answers.source) return null
 
-    const fromRegister = answers.source === 'Companies House'
+    const fromRegister = answers.source === DETAILS_SOURCE.companies_house
 
     return (
       <section aria-labelledby="registered-details" className="card flex flex-col gap-3.5 p-4 shadow-none">

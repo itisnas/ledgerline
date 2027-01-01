@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { expectNoAxeViolations } from '@/test/a11y'
 import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
+import { tableRows } from '@/test/table-rows'
 import { setupCase } from '@/test/setup-case'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
@@ -29,8 +30,13 @@ describe('Risk assessment', () => {
     const { factors } = setup()
 
     // Assert
-    const table = within(await factors())
-    expect(table.getByRole('row', { name: 'Screening 1 open PEP hit +18' })).toBeTruthy()
+    expect(tableRows(await factors())).toEqual([
+      { Factor: 'Country risk', Value: 'United Kingdom', Adds: '+4' },
+      { Factor: 'Industry', Value: 'Logistics and transport', Adds: '+8' },
+      { Factor: 'Expected volumes', Value: '£100k–500k a month', Adds: '+12' },
+      { Factor: 'Entity type', Value: 'Private limited company', Adds: '+4' },
+      { Factor: 'Screening', Value: '1 open PEP hit', Adds: '+18' },
+    ])
     expect(screen.getByText('Score 46 of 100')).toBeTruthy()
     expect(
       screen.getByText(

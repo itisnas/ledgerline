@@ -26,9 +26,9 @@ export const NO_IDENTITY: Identity = { check: 'Not submitted' }
 
 /** What each document needs uploaded: a passport is its photo page only (canvas OnbS5Identity). */
 const SIDES: Record<IdentityDocument, { front: string; back?: string }> = {
-  Passport: { front: 'Upload your passport’s photo page' },
-  'Driving licence': { front: 'Upload the front of your licence', back: 'Upload the back of your licence' },
-  'National ID card': { front: 'Upload the front of your ID card', back: 'Upload the back of your ID card' },
+  passport: { front: 'Upload your passport’s photo page' },
+  driving_licence: { front: 'Upload the front of your licence', back: 'Upload the back of your licence' },
+  national_id_card: { front: 'Upload the front of your ID card', back: 'Upload the back of your ID card' },
 }
 
 /** Each check, and whether the answers can be changed and submitted from it. Every check must be listed. */

@@ -19,7 +19,7 @@ beforeEach(async () => {
 const entityWith = (status: EntityStatus) => ({
   id: MU,
   name: 'Mu Trading',
-  type: 'Company' as const,
+  type: 'company' as const,
   status,
   role: 'Administrator' as const,
   sectionsComplete: 7,

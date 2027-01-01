@@ -96,7 +96,7 @@ describe('The entity’s name on a Draft’s overview', () => {
   it('Escape saves nothing, even when the name has a double space from Company details', async () => {
     // Arrange
     const { id } = await apiClient.send(endpoints.startApplication, undefined)
-    const answers = { country: 'United Kingdom', tradingName: 'Omega  Foods' } as const
+    const answers = { country: 'GB', tradingName: 'Omega  Foods' } as const
     const before = await apiClient.send(endpoints.saveCompanyDetails, answers, await seenSection(id, 'Company details'))
     const { user, nameButton } = await setup(id)
     await user.click(await nameButton('Omega Foods'))

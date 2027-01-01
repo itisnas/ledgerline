@@ -21,89 +21,86 @@ import { isTrueMatch, openHits } from './screening'
 
 /** Where the money goes: the usual trading partners, then those with weaker money-laundering controls. */
 const COUNTRY_POINTS: Record<Country, number> = {
-  'United Kingdom': 4,
-  Australia: 4,
-  China: 12,
-  Denmark: 4,
-  France: 4,
-  Germany: 4,
-  'Hong Kong': 12,
-  Ireland: 4,
-  Japan: 4,
-  'New Zealand': 4,
-  Norway: 4,
-  Singapore: 4,
-  Sweden: 4,
-  Switzerland: 4,
-  'United Arab Emirates': 12,
-  'United States': 4,
+  GB: 4,
+  AU: 4,
+  CN: 12,
+  DK: 4,
+  FR: 4,
+  DE: 4,
+  HK: 12,
+  IE: 4,
+  JP: 4,
+  NZ: 4,
+  NO: 4,
+  SG: 4,
+  SE: 4,
+  CH: 4,
+  AE: 12,
+  US: 4,
 }
 
 const INDUSTRY_POINTS: Record<Industry, number> = {
-  'Wholesale trade': 8,
-  Retail: 6,
-  Manufacturing: 6,
-  'Technology and software': 6,
-  'Professional services': 4,
-  'Financial services': 16,
-  'Logistics and transport': 8,
-  'Construction and property': 10,
-  'Hospitality and leisure': 8,
-  'Health and care': 4,
-  Other: 12,
+  wholesale_trade: 8,
+  retail: 6,
+  manufacturing: 6,
+  technology_and_software: 6,
+  professional_services: 4,
+  financial_services: 16,
+  logistics_and_transport: 8,
+  construction_and_property: 10,
+  hospitality_and_leisure: 8,
+  health_and_care: 4,
+  other: 12,
 }
 
 const VOLUME_POINTS: Record<MonthlyVolume, number> = {
-  'Under 100k': 4,
-  '100k–500k': 12,
-  '500k–2m': 16,
-  '2m–10m': 24,
-  'Over 10m': 32,
+  under_100k: 4,
+  '100k_to_500k': 12,
+  '500k_to_2m': 16,
+  '2m_to_10m': 24,
+  over_10m: 32,
 }
 
 /** Firms that hold or move other people's money score highest. */
 const KIND_POINTS: Record<EntityKind, number> = {
-  'Private limited company': 4,
-  'Public limited company': 4,
-  'LLP or partnership': 6,
-  'Sole trader': 6,
-  'Fintech (PSP)': 20,
-  'Fintech (EMI)': 24,
-  'Fintech (MSB)': 28,
-  'Fund or holding company': 12,
+  private_limited_company: 4,
+  public_limited_company: 4,
+  llp_or_partnership: 6,
+  sole_trader: 6,
+  fintech_payment_institution: 20,
+  fintech_e_money_institution: 24,
+  fintech_money_service_business: 28,
+  fund_or_holding_company: 12,
 }
 
 const OPEN_HIT_POINTS = 18
 
 const TRUE_MATCH_POINTS: Record<ScreeningList, number> = { Sanctions: 40, PEP: 25, 'Adverse media': 15 }
 
-const NOT_GIVEN = { value: 'Not given', adds: 0 }
-
 /** The riskiest country the business is from or trades with. */
 function countryRisk({ companyDetails, businessProfile }: Application): RiskFactor {
   const countries = [...(companyDetails.country ? [companyDetails.country] : []), ...(businessProfile.countries ?? [])]
-  const riskiest = countries.toSorted((a, b) => COUNTRY_POINTS[b] - COUNTRY_POINTS[a])[0]
-  if (!riskiest) return { name: 'Country risk', ...NOT_GIVEN }
+  const [riskiest] = countries.toSorted((a, b) => COUNTRY_POINTS[b] - COUNTRY_POINTS[a])
+  if (!riskiest) return { name: 'Country risk', adds: 0 }
 
   return { name: 'Country risk', value: riskiest, adds: COUNTRY_POINTS[riskiest] }
 }
 
 function industry({ businessProfile }: Application): RiskFactor {
-  if (!businessProfile.industry) return { name: 'Industry', ...NOT_GIVEN }
+  if (!businessProfile.industry) return { name: 'Industry', adds: 0 }
 
   return { name: 'Industry', value: businessProfile.industry, adds: INDUSTRY_POINTS[businessProfile.industry] }
 }
 
-/** "£100k–500k a month", from the client's "100k–500k". */
 function expectedVolumes({ businessProfile }: Application): RiskFactor {
   const volume = businessProfile.monthlyVolume
-  if (!volume) return { name: 'Expected volumes', ...NOT_GIVEN }
+  if (!volume) return { name: 'Expected volumes', adds: 0 }
 
-  return { name: 'Expected volumes', value: `${volume.replace(/\d/, '£$&')} a month`, adds: VOLUME_POINTS[volume] }
+  return { name: 'Expected volumes', value: volume, adds: VOLUME_POINTS[volume] }
 }
 
 function entityType({ kind }: Application): RiskFactor {
-  if (!kind) return { name: 'Entity type', ...NOT_GIVEN }
+  if (!kind) return { name: 'Entity type', adds: 0 }
 
   return { name: 'Entity type', value: kind, adds: KIND_POINTS[kind] }
 }

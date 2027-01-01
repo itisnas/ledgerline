@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEMO_EMAIL, endpoints, PersonDetails } from '@/contract'
+import { DEMO_EMAIL, PersonDetails, endpoints } from '@/contract'
 import { passportCheck } from '@/test/fail-id-check'
 import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
@@ -31,22 +31,22 @@ async function benOnMu() {
 describe('saving a section someone else has changed since', () => {
   it('is refused (412), and the newer answers stay', async () => {
     // Arrange: one tab saves, and the other still has the first version.
-    await saveProfile('Retail', FIRST)
+    await saveProfile('retail', FIRST)
 
     // Act
-    const stale = await saveProfile('Technology and software', FIRST)
+    const stale = await saveProfile('technology_and_software', FIRST)
 
     // Assert
     expect(stale.status).toBe(412)
-    expect((await getMu()).businessProfile.industry).toBe('Retail')
+    expect((await getMu()).businessProfile.industry).toBe('retail')
   })
 
   it('succeeds when it brings the same answers: a save sent again after its reply was lost', async () => {
     // Arrange
-    await saveProfile('Retail', FIRST)
+    await saveProfile('retail', FIRST)
 
     // Act
-    const again = await saveProfile('Retail', FIRST)
+    const again = await saveProfile('retail', FIRST)
 
     // Assert
     expect(again.status).toBe(200)
@@ -54,7 +54,7 @@ describe('saving a section someone else has changed since', () => {
 
   it('must say which version it has seen (428)', async () => {
     // Act
-    const unsaid = await saveProfile('Retail')
+    const unsaid = await saveProfile('retail')
 
     // Assert
     expect(unsaid.status).toBe(428)
@@ -67,7 +67,7 @@ describe('an identity check submitted somewhere else', () => {
     await passportCheck(MU)
 
     // Act
-    const stale = await sendRaw('PUT', `/applications/${MU}/sections/identity`, { document: 'Driving licence' }, FIRST)
+    const stale = await sendRaw('PUT', `/applications/${MU}/sections/identity`, { document: 'driving_licence' }, FIRST)
 
     // Assert
     expect(stale.status).toBe(412)

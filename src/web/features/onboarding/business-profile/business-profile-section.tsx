@@ -8,6 +8,7 @@ import {
   type BusinessProfileField,
 } from '@/domain/onboarding/business-profile'
 import {
+  COUNTRY,
   Country,
   Currency,
   FundsSource,
@@ -26,6 +27,12 @@ import { ChoiceField } from '../sections/section-fields'
 import { SectionFrame } from '../sections/section-frame'
 import { summaryItems, type Question } from '../sections/summary-items'
 import { useSectionForm, type SectionRules } from '../sections/use-section-form'
+import {
+  FUNDS_SOURCE_LABEL,
+  INDUSTRY_LABEL,
+  MONTHLY_VOLUME_LABEL,
+  PAYMENTS_PER_MONTH_LABEL,
+} from '@/web/lib/answer-labels'
 
 /** How Business profile's answers are kept, checked and saved. */
 const BUSINESS_PROFILE_RULES: SectionRules<BusinessProfileAnswers, BusinessProfileField> = {
@@ -51,7 +58,7 @@ const QUESTIONS: Record<BusinessProfileField, Question> = {
 
 const COUNTRY_OPTIONS: PickOption<Country>[] = Country.options.map((country) => ({
   value: country,
-  label: country,
+  label: COUNTRIES[country].name,
   flag: COUNTRIES[country].flag,
 }))
 const CURRENCY_OPTIONS: PickOption<Currency>[] = Currency.options.map((currency) => ({
@@ -62,8 +69,8 @@ const CURRENCY_OPTIONS: PickOption<Currency>[] = Currency.options.map((currency)
 
 /** Countries whose payments need a purpose code, and how a sentence names them (canvas: "China and the UAE"). */
 const PURPOSE_CODE_COUNTRIES: { country: Country; inSentence: string }[] = [
-  { country: 'China', inSentence: 'China' },
-  { country: 'United Arab Emirates', inSentence: 'the UAE' },
+  { country: COUNTRY.CN, inSentence: 'China' },
+  { country: COUNTRY.AE, inSentence: 'the UAE' },
 ]
 
 /** The note under currencies when a chosen country needs a purpose code on each payment. */
@@ -90,10 +97,10 @@ export function BusinessProfileSection({ application }: { application: Applicati
       </form.AppField>
       <div className="form-grid">
         <form.AppField name="industry">
-          {() => <ChoiceField label="Industry" options={Industry.options} />}
+          {() => <ChoiceField label="Industry" options={Industry.options} labels={INDUSTRY_LABEL} />}
         </form.AppField>
         <form.AppField name="fundsSource">
-          {() => <ChoiceField label="Main source of funds" options={FundsSource.options} />}
+          {() => <ChoiceField label="Main source of funds" options={FundsSource.options} labels={FUNDS_SOURCE_LABEL} />}
         </form.AppField>
       </div>
       <form.AppField name="countries">
@@ -116,10 +123,22 @@ export function BusinessProfileSection({ application }: { application: Applicati
         )}
       </form.AppField>
       <form.AppField name="monthlyVolume">
-        {() => <ChipsQuestion label="Expected monthly volume, in GBP" options={MonthlyVolume.options} />}
+        {() => (
+          <ChipsQuestion
+            label="Expected monthly volume, in GBP"
+            options={MonthlyVolume.options}
+            labels={MONTHLY_VOLUME_LABEL}
+          />
+        )}
       </form.AppField>
       <form.AppField name="paymentsPerMonth">
-        {() => <ChipsQuestion label="Payments per month" options={PaymentsPerMonth.options} />}
+        {() => (
+          <ChipsQuestion
+            label="Payments per month"
+            options={PaymentsPerMonth.options}
+            labels={PAYMENTS_PER_MONTH_LABEL}
+          />
+        )}
       </form.AppField>
       <form.AppField name="purposes">{() => <PurposeCards />}</form.AppField>
     </SectionFrame>

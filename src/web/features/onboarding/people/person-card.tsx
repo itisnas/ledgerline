@@ -27,6 +27,7 @@ import { PersonDrawer } from './person-drawer'
 import { useRemovePerson, useSendIdCheck } from '../api'
 import { isStale } from '@/web/api/client'
 import { useToggle } from '@/web/lib/use-toggle'
+import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -191,7 +192,7 @@ export function PersonCard(props: PersonCardProps) {
           <ul aria-label="Roles" className="flex flex-wrap gap-1">
             {person.roles.map((role) => (
               <li key={role} className="role-tag">
-                {role}
+                {PERSON_ROLE_LABEL[role]}
               </li>
             ))}
           </ul>

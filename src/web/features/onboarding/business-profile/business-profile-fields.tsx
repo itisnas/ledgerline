@@ -9,6 +9,7 @@ import { MultiPick, type PickOption } from '@/web/components/multi-pick'
 import { Textarea } from '@/web/components/textarea'
 import { fieldId } from '../sections/field-id'
 import { HelpAndError } from '../sections/section-fields'
+import { PAYMENT_PURPOSE_LABEL } from '@/web/lib/answer-labels'
 
 /** What the business does, with how much room is left (canvas: "182 of 500 characters"). */
 export function DescriptionAnswer({ label }: { label: string }) {
@@ -80,27 +81,37 @@ export function PickQuestion<Value extends string>({ options, addLabel, ...quest
 
 interface ChipsQuestionProps<Value extends string> extends QuestionProps {
   options: readonly Value[]
+  labels: Record<Value, string>
 }
 
 /** One answer picked from a row of chips. */
-export function ChipsQuestion<Value extends string>({ options, ...question }: ChipsQuestionProps<Value>) {
+export function ChipsQuestion<Value extends string>({ options, labels, ...question }: ChipsQuestionProps<Value>) {
   const { name, value, onChange, error } = useBoundField<Value | undefined>()
 
   return (
     <Question {...question} field={name} error={error}>
-      {(ids) => <ChoiceChips {...ids} options={options} value={value} onChange={onChange} invalid={Boolean(error)} />}
+      {(ids) => (
+        <ChoiceChips
+          {...ids}
+          options={options}
+          labels={labels}
+          value={value}
+          onChange={onChange}
+          invalid={Boolean(error)}
+        />
+      )}
     </Question>
   )
 }
 
-/** Each purpose in the canvas's words, with what it covers. */
+/** What each purpose covers, in the canvas's words. */
 const PURPOSES: Record<PaymentPurpose, string> = {
-  'Paying suppliers': 'Invoices from manufacturers and vendors',
-  'Receiving customer payments': 'From the businesses you sell to',
-  'Currency exchange': 'Converting for trade',
-  Payroll: 'Paying your own staff',
-  Intercompany: 'Between your own entities',
-  Investments: 'Moving money to invest',
+  supplier_payments: 'Invoices from manufacturers and vendors',
+  customer_payments: 'From the businesses you sell to',
+  currency_exchange: 'Converting for trade',
+  payroll: 'Paying your own staff',
+  intercompany: 'Between your own entities',
+  investments: 'Moving money to invest',
 }
 
 /** What the account is for. */
@@ -119,7 +130,7 @@ export function PurposeCards() {
           <label key={purpose} className="check-card">
             <Checkbox checked={value.includes(purpose)} onCheckedChange={(on) => set(purpose, on)} className="mt-0.5" />
             <span className="flex min-w-0 flex-col">
-              <span className="text-table font-medium">{purpose}</span>
+              <span className="text-table font-medium">{PAYMENT_PURPOSE_LABEL[purpose]}</span>
               <span className="text-caption text-ink-muted">{PURPOSES[purpose]}</span>
             </span>
           </label>

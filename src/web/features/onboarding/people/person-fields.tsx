@@ -1,4 +1,4 @@
-import type { PersonDetails } from '@/contract'
+import { PERSON_ROLE, type PersonDetails } from '@/contract'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { withForm } from '@/web/components/form'
 import { fieldErrorOf, useStore } from '@/web/components/form-context'
@@ -13,7 +13,7 @@ export const NO_DETAILS: PersonDetails = {
   lastName: '',
   dateOfBirth: '',
   email: '',
-  mobileCode: COUNTRIES['United Kingdom'].diallingCode,
+  mobileCode: COUNTRIES.GB.diallingCode,
   mobileNumber: '',
   homeAddress: '',
 }
@@ -25,7 +25,7 @@ export const PersonFields = withForm({
   defaultValues: NO_DETAILS,
   props: NO_PROPS,
   render: function PersonFields({ form, entityName, roles }) {
-    const isOwner = useStore(form.store, (state) => state.values.roles.includes('Owner'))
+    const isOwner = useStore(form.store, (state) => state.values.roles.includes(PERSON_ROLE.owner))
 
     return (
       <>

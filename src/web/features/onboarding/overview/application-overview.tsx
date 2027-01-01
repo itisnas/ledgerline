@@ -31,6 +31,7 @@ import { OverviewAside } from './overview-aside'
 import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
 import { SubmitApplication } from '../submit-dialog'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 /** The reference to copy, the entity type once chosen, and when it was last saved or submitted. */
 function HeaderFacts({ application, when }: { application: Application; when: string }) {
@@ -40,7 +41,7 @@ function HeaderFacts({ application, when }: { application: Application; when: st
       {application.kind && (
         <>
           <span aria-hidden="true">·</span>
-          <span>{application.kind}</span>
+          <span>{ENTITY_KIND_LABEL[application.kind]}</span>
         </>
       )}
       <span aria-hidden="true">·</span>

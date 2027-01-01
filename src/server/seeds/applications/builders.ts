@@ -1,5 +1,13 @@
 import {
+  BUSINESS_KIND,
+  COUNTRY,
   DEMO_EMAIL,
+  FUNDS_SOURCE,
+  IDENTITY_DOCUMENT,
+  MONTHLY_VOLUME,
+  PAYMENTS_PER_MONTH,
+  PAYMENT_PURPOSE,
+  PERSON_ROLE,
   SectionName,
   type Application,
   type ApplicationPerson,
@@ -27,7 +35,7 @@ function allSections(status: SectionStatus): Application['sections'] {
 
 export const ALL_COMPLETE = allSections('Complete')
 
-export const PRIVATE_LIMITED = { business: 'Private limited company' } as const
+export const PRIVATE_LIMITED = { business: BUSINESS_KIND.private_limited_company }
 
 /** What Andrew's seeded applications share: they're his, and Elena is their contact. */
 export const ANDREWS = { userId: ANDREW_ID, contact: ONBOARDING_CONTACT } as const
@@ -42,7 +50,7 @@ export const otherClients = (id: string) => ({ id, userId: `u-${id}`, contact: O
 export const SOMEONE_ELSE = {
   version: 1,
   isYou: false,
-  nationality: 'United Kingdom',
+  nationality: COUNTRY.GB,
   mobileCode: '+44',
   idCheck: 'Not sent',
 } as const
@@ -55,14 +63,14 @@ export const ANDREW = {
   firstName: 'Andrew',
   lastName: 'Mensah',
   dateOfBirth: '1979-03-22',
-  nationality: 'United Kingdom',
+  nationality: COUNTRY.GB,
   email: DEMO_EMAIL.andrew,
   mobileCode: '+44',
   mobileNumber: '7700 900482',
   homeAddress: '27 Elgin Crescent, London W11 2JD',
 } as const
 
-export const ANDREW_DIRECTOR: ApplicationPerson = { ...ANDREW, roles: ['Director'], idCheck: 'Verified' }
+export const ANDREW_DIRECTOR: ApplicationPerson = { ...ANDREW, roles: [PERSON_ROLE.director], idCheck: 'Verified' }
 
 /** Another client as a person on their own application: its director, who verified their identity. */
 export function clientDirector(firstName: string, lastName: string, email: string): ApplicationPerson {
@@ -70,7 +78,7 @@ export function clientDirector(firstName: string, lastName: string, email: strin
     ...SOMEONE_ELSE,
     id: firstName.toLowerCase(),
     isYou: true,
-    roles: ['Director', 'Owner'],
+    roles: [PERSON_ROLE.director, PERSON_ROLE.owner],
     firstName,
     lastName,
     dateOfBirth: '1980-06-15',
@@ -87,12 +95,12 @@ export function ukProfile(description: string, industry: Industry): BusinessProf
   return {
     description,
     industry,
-    fundsSource: 'Revenue from trading',
-    countries: ['United Kingdom'],
+    fundsSource: FUNDS_SOURCE.trading_revenue,
+    countries: [COUNTRY.GB],
     currencies: ['GBP'],
-    monthlyVolume: '100k–500k',
-    paymentsPerMonth: '50–200',
-    purposes: ['Paying suppliers', 'Receiving customer payments'],
+    monthlyVolume: MONTHLY_VOLUME['100k_to_500k'],
+    paymentsPerMonth: PAYMENTS_PER_MONTH['50_to_200'],
+    purposes: [PAYMENT_PURPOSE.supplier_payments, PAYMENT_PURPOSE.customer_payments],
   }
 }
 
@@ -101,7 +109,7 @@ export function verifiedPassport(submittedAt: string): Identity {
   const verifiedAt = new Date(Date.parse(submittedAt) + 5 * 60_000).toISOString()
 
   return {
-    document: 'Passport',
+    document: IDENTITY_DOCUMENT.passport,
     front: { name: 'passport.jpg', size: 2_097_152 },
     selfieAt: submittedAt,
     check: 'Verified',

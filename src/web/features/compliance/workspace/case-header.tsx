@@ -14,6 +14,7 @@ import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '../queue-copy'
 import { changesIn } from './field-rows'
 import { CLIENT_SECTIONS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from '../review-sections'
+import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 function InQueue({ days }: { days: number }) {
   const over = ageTone(days) === 'danger'
@@ -45,7 +46,7 @@ function CaseSummary({ file, me, onClaim, claiming }: CaseSummaryProps) {
       <h1 className="font-serif text-[22px] leading-7 font-semibold">{item.entityName}</h1>
       <span className="text-table text-ink-muted">
         <span className="font-mono">{item.reference}</span>
-        {item.kind && ` · ${item.kind}`}
+        {item.kind && ` · ${ENTITY_KIND_LABEL[item.kind]}`}
       </span>
       <div className="flex flex-wrap gap-1.5">
         <ToneBadge tone={RISK_TONE[item.risk]}>{`${item.risk} risk`}</ToneBadge>

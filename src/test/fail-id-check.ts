@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { endpoints, ID_CHECK_SECONDS } from '@/contract'
+import { ID_CHECK_SECONDS, endpoints } from '@/contract'
 import { MU } from '@/server/seeds/entity-ids'
 import { seenSection } from './seen'
 import { apiClient } from '@/web/api/client'
@@ -10,7 +10,7 @@ export async function passportCheck(id: string) {
 
   await apiClient.send(
     endpoints.saveIdentity,
-    { document: 'Passport', front: { name: 'passport.jpg', size: 2048 }, selfieAt: '2026-12-15T09:59:00Z' },
+    { document: 'passport', front: { name: 'passport.jpg', size: 2048 }, selfieAt: '2026-12-15T09:59:00Z' },
     await seenSection(id, 'Verify your identity'),
   )
   await apiClient.send(endpoints.submitIdentity, undefined, params)

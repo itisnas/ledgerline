@@ -1,4 +1,17 @@
-import type { ApplicationPerson, BusinessProfileAnswers, Identity } from '@/contract'
+import {
+  COUNTRY,
+  ENTITY_KIND,
+  FUNDS_SOURCE,
+  IDENTITY_DOCUMENT,
+  INDUSTRY,
+  MONTHLY_VOLUME,
+  PAYMENTS_PER_MONTH,
+  PAYMENT_PURPOSE,
+  PERSON_ROLE,
+  type ApplicationPerson,
+  type BusinessProfileAnswers,
+  type Identity,
+} from '@/contract'
 import { NO_DECLARATIONS } from '@/domain/onboarding/declarations'
 import { NO_DOCUMENTS } from '@/domain/onboarding/documents'
 import { FINDINGS } from '@/domain/onboarding/id-checks'
@@ -9,15 +22,20 @@ import { ANDREW, ANDREWS, PRIVATE_LIMITED, sectionsWith, SOMEONE_ELSE } from './
 
 /** Mu Trading's people, as on the canvas (OnbS4People). */
 const MU_PEOPLE: ApplicationPerson[] = [
-  { ...ANDREW, roles: ['Director', 'Signatory'], idCheck: 'In progress', idCheckChangedAt: '2026-12-14T08:30:00Z' },
+  {
+    ...ANDREW,
+    roles: [PERSON_ROLE.director, PERSON_ROLE.signatory],
+    idCheck: 'In progress',
+    idCheckChangedAt: '2026-12-14T08:30:00Z',
+  },
   {
     ...SOMEONE_ELSE,
     id: KENJI,
-    roles: ['Director', 'Owner'],
+    roles: [PERSON_ROLE.director, PERSON_ROLE.owner],
     firstName: 'Kenji',
     lastName: 'Mori',
     dateOfBirth: '1981-08-14',
-    nationality: 'Japan',
+    nationality: COUNTRY.JP,
     email: 'kenji.mori@mutrading.co.uk',
     mobileNumber: '7700 900233',
     homeAddress: '8 Cleveland Square, London W2 6DH',
@@ -29,7 +47,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   {
     ...SOMEONE_ELSE,
     id: AMARA,
-    roles: ['Director', 'Owner', 'Signatory'],
+    roles: [PERSON_ROLE.director, PERSON_ROLE.owner, PERSON_ROLE.signatory],
     firstName: 'Amara',
     lastName: 'Kowalski',
     dateOfBirth: '1987-05-02',
@@ -43,7 +61,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   {
     ...SOMEONE_ELSE,
     id: BEN,
-    roles: ['Signatory'],
+    roles: [PERSON_ROLE.signatory],
     firstName: 'Ben',
     lastName: 'Adeyemi',
     dateOfBirth: '1990-01-19',
@@ -57,18 +75,18 @@ const MU_PEOPLE: ApplicationPerson[] = [
 const MU_PROFILE: BusinessProfileAnswers = {
   description:
     'We import kitchenware and small appliances from manufacturers in China and the UAE and sell them wholesale to independent retailers across the UK and Germany.',
-  industry: 'Wholesale trade',
-  fundsSource: 'Revenue from trading',
-  countries: ['United Kingdom', 'Germany', 'China', 'United Arab Emirates', 'United States'],
+  industry: INDUSTRY.wholesale_trade,
+  fundsSource: FUNDS_SOURCE.trading_revenue,
+  countries: [COUNTRY.GB, COUNTRY.DE, COUNTRY.CN, COUNTRY.AE, COUNTRY.US],
   currencies: ['GBP', 'EUR', 'USD', 'CNY', 'AED'],
-  monthlyVolume: '100k–500k',
-  paymentsPerMonth: '50–200',
-  purposes: ['Paying suppliers', 'Receiving customer payments', 'Currency exchange'],
+  monthlyVolume: MONTHLY_VOLUME['100k_to_500k'],
+  paymentsPerMonth: PAYMENTS_PER_MONTH['50_to_200'],
+  purposes: [PAYMENT_PURPOSE.supplier_payments, PAYMENT_PURPOSE.customer_payments, PAYMENT_PURPOSE.currency_exchange],
 }
 
 /** Mu Trading's, as on the canvas (OnbS5Identity): his licence chosen, only its front uploaded so far. */
 const MU_IDENTITY: Identity = {
-  document: 'Driving licence',
+  document: IDENTITY_DOCUMENT.driving_licence,
   front: { name: 'licence-front.jpg', size: 1_887_437 },
   check: 'Not submitted',
   checkChangedAt: '2026-12-14T08:30:00Z',
@@ -80,7 +98,7 @@ export const MU_TRADING: StoredApplication = {
   id: MU,
   reference: 'APP-2026-0457',
   entityName: 'Mu Trading',
-  kind: 'Private limited company',
+  kind: ENTITY_KIND.private_limited_company,
   entityType: PRIVATE_LIMITED,
   // Left empty for the demo's first journey: find Mu Trading on Companies House.
   companyDetails: {},

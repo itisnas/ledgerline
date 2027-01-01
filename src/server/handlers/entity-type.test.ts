@@ -33,16 +33,16 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const draft = await startDraft()
 
     // Act
-    const saved = await saveEntityType(draft.id, { business: 'Private limited company' })
+    const saved = await saveEntityType(draft.id, { business: 'private_limited_company' })
 
     // Assert
     expect([sectionStatus(saved), saved.kind, saved.entityType]).toEqual([
       'Complete',
-      'Private limited company',
-      { business: 'Private limited company' },
+      'private_limited_company',
+      { business: 'private_limited_company' },
     ])
     expect(saved.savedAt >= draft.savedAt).toBe(true)
-    expect((await entityOf(draft.id))?.type).toBe('Company')
+    expect((await entityOf(draft.id))?.type).toBe('company')
   })
 
   it('types a sole trader’s entity as Sole trader', async () => {
@@ -51,10 +51,10 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const draft = await startDraft()
 
     // Act
-    await saveEntityType(draft.id, { business: 'Sole trader' })
+    await saveEntityType(draft.id, { business: 'sole_trader' })
 
     // Assert
-    expect((await entityOf(draft.id))?.type).toBe('Sole trader')
+    expect((await entityOf(draft.id))?.type).toBe('sole_trader')
   })
 
   it('a fintech without its licence is still in progress, with no kind yet', async () => {
@@ -63,7 +63,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const draft = await startDraft()
 
     // Act
-    const saved = await saveEntityType(draft.id, { business: 'Fintech', regulator: 'Financial Conduct Authority (UK)' })
+    const saved = await saveEntityType(draft.id, { business: 'fintech', regulator: 'fca' })
 
     // Assert
     expect([sectionStatus(saved), saved.kind]).toEqual(['In progress', undefined])
@@ -77,16 +77,16 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
     // Act
     const saved = await saveEntityType(draft.id, {
-      business: 'Fintech',
-      licenceType: 'E-money institution (EMI)',
-      regulator: 'Financial Conduct Authority (UK)',
+      business: 'fintech',
+      licenceType: 'e_money_institution',
+      regulator: 'fca',
       licenceNumber: '900123',
       holdsClientMoney: true,
     })
 
     // Assert
-    expect([sectionStatus(saved), saved.kind]).toEqual(['Complete', 'Fintech (EMI)'])
-    expect((await entityOf(draft.id))?.type).toBe('Fintech')
+    expect([sectionStatus(saved), saved.kind]).toEqual(['Complete', 'fintech_e_money_institution'])
+    expect((await entityOf(draft.id))?.type).toBe('fintech')
   })
 
   it('keeps only the answers that apply to the chosen kind', async () => {
@@ -96,17 +96,17 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
     // Act
     const saved = await saveEntityType(draft.id, {
-      business: 'Fund or holding company',
+      business: 'fund_or_holding_company',
       licenceNumber: '900123',
       fundAdministrator: 'Harbour Fund Services',
-      investorTypes: ['Professional investors'],
+      investorTypes: ['professional'],
     })
 
     // Assert
     expect(saved.entityType).toEqual({
-      business: 'Fund or holding company',
+      business: 'fund_or_holding_company',
       fundAdministrator: 'Harbour Fund Services',
-      investorTypes: ['Professional investors'],
+      investorTypes: ['professional'],
     })
 
     expect(sectionStatus(saved)).toBe('Complete')
@@ -117,9 +117,9 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const saved = await saveEntityType(LAMBDA, { business: 'Sole trader' })
+    const saved = await saveEntityType(LAMBDA, { business: 'sole_trader' })
 
     // Assert
-    expect([saved.status, saved.entityType.business]).toEqual(['More information needed', 'Sole trader'])
+    expect([saved.status, saved.entityType.business]).toEqual(['More information needed', 'sole_trader'])
   })
 })

@@ -7,6 +7,12 @@ import { ownershipTotal, personName } from '@/domain/onboarding/people'
 import { StatusBadge } from '@/web/components/badges'
 import { formatDate } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
+import {
+  ENTITY_KIND_LABEL,
+  IDENTITY_DOCUMENT_LABEL,
+  INDUSTRY_LABEL,
+  MONTHLY_VOLUME_LABEL,
+} from '@/web/lib/answer-labels'
 
 type Fact = { label: string; value: ReactNode }
 
@@ -15,9 +21,10 @@ const NOT_YET = 'Not answered yet'
 /** "Driving licence and selfie", or as much as has been given. */
 function documentOf({ document, selfieAt }: Identity) {
   if (!document) return NOT_YET
-  if (!selfieAt) return document
+  const label = IDENTITY_DOCUMENT_LABEL[document]
+  if (!selfieAt) return label
 
-  return `${document} and selfie`
+  return `${label} and selfie`
 }
 
 function identityFacts({ people, identity }: Application): Fact[] {
@@ -44,7 +51,7 @@ function documentFacts({ documents, kind }: Application): Fact[] {
 
 /** What each section's card shows (canvas OnbS7Review). The review is the page itself, so it has no card. */
 const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> = {
-  'Entity type': ({ kind }) => [{ label: 'Type', value: kind ?? NOT_YET }],
+  'Entity type': ({ kind }) => [{ label: 'Type', value: kind ? ENTITY_KIND_LABEL[kind] : NOT_YET }],
   'Company details': ({ companyDetails }) => [
     { label: 'Legal name', value: companyDetails.legalName ?? NOT_YET },
     {
@@ -53,10 +60,10 @@ const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> 
     },
   ],
   'Business profile': ({ businessProfile }) => [
-    { label: 'Industry', value: businessProfile.industry ?? NOT_YET },
+    { label: 'Industry', value: businessProfile.industry ? INDUSTRY_LABEL[businessProfile.industry] : NOT_YET },
     {
       label: 'Monthly volume',
-      value: businessProfile.monthlyVolume ? `${businessProfile.monthlyVolume} GBP` : NOT_YET,
+      value: businessProfile.monthlyVolume ? `${MONTHLY_VOLUME_LABEL[businessProfile.monthlyVolume]} GBP` : NOT_YET,
     },
   ],
   People: ({ people }) => [

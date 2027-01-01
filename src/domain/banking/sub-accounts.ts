@@ -1,4 +1,4 @@
-import type { Entity, SubAccountRequest } from '@/contract'
+import { ENTITY_TYPE, type Entity, type SubAccountRequest } from '@/contract'
 import { access, REQUEST_SUB_ACCOUNTS, type Membership } from './access'
 
 /** Under a parent entity. */
@@ -18,7 +18,7 @@ export const MAIN_ACCOUNT = 'Main account'
 export const subAccountFrom = (request: SubAccountRequest, id: string, at: string): Entity => ({
   id,
   name: request.name,
-  type: 'Sub-account',
+  type: ENTITY_TYPE.sub_account,
   status: 'Active',
   role: 'Administrator',
   updatedAt: at,

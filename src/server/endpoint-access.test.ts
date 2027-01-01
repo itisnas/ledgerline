@@ -121,11 +121,11 @@ const AUDIENCE: Record<EndpointName, Audience> = {
 }
 
 const PERSON: PersonDetails = {
-  roles: ['Signatory'],
+  roles: ['signatory'],
   firstName: 'Daniel',
   lastName: 'Osei',
   dateOfBirth: '1988-04-12',
-  nationality: 'United Kingdom',
+  nationality: 'GB',
   email: 'daniel@example.com',
   mobileCode: '+44',
   mobileNumber: '7700 900123',

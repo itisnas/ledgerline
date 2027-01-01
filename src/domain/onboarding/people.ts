@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
+  BUSINESS_KIND,
   OWNER_MIN_PERCENT,
+  PERSON_ROLE,
   PersonRole,
   type Application,
   type ApplicationPerson,
@@ -16,7 +18,7 @@ export type PersonField = keyof PersonDetails
 type Check = { field: PersonField; message: string; fails: (details: PersonDetails, offered: PersonRole[]) => boolean }
 
 const isBlank = (value: string) => value.trim() === ''
-const isOwner = (details: PersonDetails) => details.roles.includes('Owner')
+const isOwner = (details: PersonDetails) => details.roles.includes(PERSON_ROLE.owner)
 const isEmail = (value: string) => z.email().safeParse(value.trim()).success
 
 /** A real date, e.g. "1990-01-19", before today. */
@@ -30,20 +32,20 @@ function holdsOwnersShare({ ownership }: PersonDetails) {
   return ownership !== undefined && ownership >= OWNER_MIN_PERCENT && ownership <= 100
 }
 
-const COMPANY_ROLES: PersonRole[] = ['Director', 'Owner', 'Signatory']
+const COMPANY_ROLES: PersonRole[] = [PERSON_ROLE.director, PERSON_ROLE.owner, PERSON_ROLE.signatory]
 
 /** The roles a person can hold in each kind of business. The first is the one People can't be complete without. */
 const ROLES: Record<BusinessKind, PersonRole[]> = {
-  'Private limited company': COMPANY_ROLES,
-  'Public limited company': COMPANY_ROLES,
-  'LLP or partnership': ['Partner', 'Owner', 'Signatory'],
-  'Sole trader': ['Proprietor', 'Signatory'],
-  Fintech: COMPANY_ROLES,
-  'Fund or holding company': COMPANY_ROLES,
+  private_limited_company: COMPANY_ROLES,
+  public_limited_company: COMPANY_ROLES,
+  llp_or_partnership: [PERSON_ROLE.partner, PERSON_ROLE.owner, PERSON_ROLE.signatory],
+  sole_trader: [PERSON_ROLE.proprietor, PERSON_ROLE.signatory],
+  fintech: COMPANY_ROLES,
+  fund_or_holding_company: COMPANY_ROLES,
 }
 
 /** The roles on offer. Before the business is chosen, a company's. */
-export const rolesFor = (business: BusinessKind | undefined) => ROLES[business ?? 'Private limited company']
+export const rolesFor = (business: BusinessKind | undefined) => ROLES[business ?? BUSINESS_KIND.private_limited_company]
 
 /** Every rule a person's details must meet, in the order the drawer asks them. */
 const CHECKS: Check[] = [
