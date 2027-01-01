@@ -1358,7 +1358,8 @@ where the stored data breaks the new schema.
   `verify-email-frame`): a page's loading view is in the first load, so it must not share a file with a form.
 - **No memoisation was added.** At 4× slower CPU the slowest interaction took 72ms, so there was nothing to fix.
 - **Who may call each endpoint is one table** (`src/server/endpoint-access.test.ts`), in place of the same checks in every
-  handler's tests. It is typed by the endpoints, so a new one doesn't compile until it says who may use it.
+  handler's tests. It is typed by the endpoints, so a new one doesn't compile until it says who may use it. Since replaced
+  by each endpoint's `access`: "The OpenAPI document says who may call what", below.
 - **Axe checks 200% zoom in the light theme only,** and focus rings are checked in one theme: contrast is checked in both
   themes at full size, and zoom changes the layout, not the colours.
 - **What the cuts were checked against:** 250 or so small breaks of the app's code, and both ownership checks removed. What
@@ -1604,3 +1605,16 @@ Transactions, Payments and the audit log (user decision).
   loading view hid the page for 300ms and then showed the skeleton, headings and all. The
   loaders read the address instead. Unit tests set that 300ms to nothing, so only a browser test sees it
   (`e2e/layout/paged-tables.spec.ts`).
+
+## The OpenAPI document says who may call what
+
+User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. This is the first.
+
+- **Every endpoint has an `access`:** `public`, `signed_in` or `compliance`. It is required, so a new endpoint doesn't
+  compile without one. The OpenAPI document and `endpoint-access.test.ts` both read it; the test had a table of its own,
+  which said anyone could call `switchDemoMode` when it answers 401 signed out.
+- **Ownership is read from the path:** a `signed_in` endpoint that names one thing in its path answers 404 to anyone but
+  its owner.
+- **The document describes a session cookie, and says this demo sends none.** The mock keeps who is signed in in the
+  browser, and OpenAPI can't say "no credential is sent". A bearer token was turned down: page scripts would have to hold
+  it. Prose alone was too: tools can't read it.

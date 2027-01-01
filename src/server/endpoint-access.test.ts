@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   DEMO_EMAIL,
+  DEMO_PASSWORD,
   endpoints,
   etagOf,
   type AnyEndpoint,
@@ -11,6 +12,7 @@ import {
   type RequestSubAccount,
   type RequestVirtualIban,
   type ResolveHitRequest,
+  type SignUpRequest,
   type SimulateInbound,
 } from '@/contract'
 import { ACME, KAPPA, MU } from '@/server/seeds/entity-ids'
@@ -24,101 +26,6 @@ import { OWEN } from './seeds/user-ids'
 startMockServer()
 
 type EndpointName = keyof typeof endpoints
-
-/** Whose data an endpoint answers with or changes, which decides who is turned away. */
-type Audience =
-  /** Works signed out: signing in and up, the health check and the presenter's controls. */
-  | 'anyone'
-  /** Any signed-in user. */
-  | 'signed in'
-  /** The client who owns the entity or application in its path. */
-  | 'owner'
-  /** As `owner`, and only while the application isn't with compliance. */
-  | 'owner, editing'
-  | 'compliance'
-
-/**
- * Who each endpoint is for. A new endpoint doesn't compile until it's here. Look twice at `anyone`: nothing below checks
- * it.
- */
-const AUDIENCE: Record<EndpointName, Audience> = {
-  signIn: 'anyone',
-  mfaChallenge: 'anyone',
-  verifyCode: 'anyone',
-  signOut: 'anyone',
-  signUp: 'anyone',
-  emailChallenge: 'anyone',
-  verifyEmail: 'anyone',
-  resendEmailCode: 'anyone',
-  sendResetLink: 'anyone',
-  health: 'anyone',
-  demoHealth: 'anyone',
-  updateDemoHealth: 'anyone',
-  demoSettings: 'anyone',
-  updateDemoSettings: 'anyone',
-  switchDemoMode: 'anyone',
-  resetDemo: 'anyone',
-
-  me: 'signed in',
-  entities: 'signed in',
-  activity: 'signed in',
-  applications: 'signed in',
-  startApplication: 'signed in',
-  searchCompaniesHouse: 'signed in',
-  subAccountRequests: 'signed in',
-  // These name an account or entity in the body, not an entity in the path; their own tests cover someone else's.
-  requestSubAccount: 'signed in',
-  internalTransfer: 'signed in',
-  simulateInbound: 'signed in',
-
-  entityAccounts: 'owner',
-  entitySummary: 'owner',
-  entityPreview: 'owner',
-  entityPayments: 'owner',
-  entityPayment: 'owner',
-  entityTrades: 'owner',
-  entityTransactions: 'owner',
-  entityTransaction: 'owner',
-  accountStatements: 'owner',
-  accountStatement: 'owner',
-  entitySubAccounts: 'owner',
-  virtualIbanRequests: 'owner',
-  requestVirtualIban: 'owner',
-  application: 'owner',
-
-  updateApplication: 'owner, editing',
-  saveEntityType: 'owner, editing',
-  saveCompanyDetails: 'owner, editing',
-  saveBusinessProfile: 'owner, editing',
-  addPerson: 'owner, editing',
-  updatePerson: 'owner, editing',
-  removePerson: 'owner, editing',
-  sendIdCheck: 'owner, editing',
-  saveDocuments: 'owner, editing',
-  saveIdentity: 'owner, editing',
-  submitIdentity: 'owner, editing',
-  saveDeclarations: 'owner, editing',
-  submitApplication: 'owner, editing',
-  resubmitApplication: 'owner, editing',
-
-  complianceQueue: 'compliance',
-  complianceCase: 'compliance',
-  checkFields: 'compliance',
-  resolveHit: 'compliance',
-  overrideRisk: 'compliance',
-  requestInfo: 'compliance',
-  approveApplication: 'compliance',
-  rejectApplication: 'compliance',
-  addNote: 'compliance',
-  complianceAudit: 'compliance',
-  complianceAuditPeople: 'compliance',
-  complianceRequests: 'compliance',
-  approveRequest: 'compliance',
-  rejectRequest: 'compliance',
-  complianceReviewers: 'compliance',
-  claimApplication: 'compliance',
-  assignApplication: 'compliance',
-}
 
 const PERSON: PersonDetails = {
   roles: ['signatory'],
@@ -134,6 +41,18 @@ const PERSON: PersonDetails = {
 
 /** A body the contract allows, where `{}` isn't one: a wrong body gets a 400 before anyone is turned away. */
 const BODY: Partial<Record<EndpointName, unknown>> = {
+  signIn: { email: DEMO_EMAIL.andrew, password: DEMO_PASSWORD },
+  verifyCode: { code: '000000' },
+  signUp: {
+    name: 'Priya Shah',
+    email: 'priya@example.com',
+    phone: '+44 7700 900318',
+    password: DEMO_PASSWORD,
+    acceptedTerms: true,
+  } satisfies SignUpRequest,
+  verifyEmail: { code: '000000' },
+  sendResetLink: { email: DEMO_EMAIL.andrew },
+  switchDemoMode: { mode: 'compliance' },
   updateApplication: { entityName: 'Omega Foods' },
   addPerson: PERSON,
   updatePerson: PERSON,
@@ -176,10 +95,22 @@ const BODY: Partial<Record<EndpointName, unknown>> = {
   assignApplication: { reviewerId: OWEN.id },
 }
 
-const namesFor = (...audiences: Audience[]) =>
+const namesWhere = (matches: (endpoint: AnyEndpoint) => boolean) =>
   Object.keys(endpoints)
     .filter((name): name is EndpointName => name in endpoints)
-    .filter((name) => audiences.includes(AUDIENCE[name]))
+    .filter((name) => matches(endpoints[name]))
+
+const isPublic = ({ access }: AnyEndpoint) => access === 'public'
+const isForCompliance = ({ access }: AnyEndpoint) => access === 'compliance'
+
+/**
+ * Its path names one entity or application, which only the client who owns it may reach. An endpoint that names one in its
+ * body has its own test for someone else's.
+ */
+const isForTheOwner = ({ access, path }: AnyEndpoint) => access === 'signed_in' && path.includes('/:')
+
+/** It changes an application, which its owner may do only while compliance doesn't have it. */
+const isEditing = ({ method, path }: AnyEndpoint) => method !== 'GET' && path.startsWith('/applications/:id')
 
 /** What `name` answers, asked about the entity or application `id`. */
 function ask(name: EndpointName, id: string) {
@@ -193,18 +124,37 @@ function ask(name: EndpointName, id: string) {
 /** An entity with banking for the banking endpoints, and an application for the rest. */
 const andrews = (name: EndpointName) => (endpoints[name].path.startsWith('/entities') ? ACME : MU)
 
+it('the compliance console’s endpoints, and no others, are for compliance staff', () => {
+  // Act
+  const forCompliance = namesWhere(isForCompliance)
+
+  // Assert
+  expect(forCompliance).toEqual(namesWhere(({ path }) => path.startsWith('/compliance/')))
+})
+
 describe('signed out', () => {
-  it.each(namesFor('signed in', 'owner', 'owner, editing', 'compliance'))('%s is refused (401)', async (name) => {
+  it.each(namesWhere(isPublic))('%s never asks who is calling', async (name) => {
+    // Act
+    const response = await ask(name, MU)
+
+    // Assert: not a 400 either, which would come before anyone is turned away.
+    expect(response.status).not.toBe(400)
+    expect(await response.json()).not.toMatchObject({ code: 'signed_out' })
+  })
+
+  it.each(namesWhere((endpoint) => !isPublic(endpoint)))('%s is refused (401)', async (name) => {
     // Act
     const response = await ask(name, andrews(name))
 
     // Assert
     expect(response.status).toBe(401)
+    // Named, so a 401 for something else (no code waiting) can't pass for this one.
+    expect(await response.json()).toMatchObject({ code: 'signed_out' })
   })
 })
 
 describe('a client', () => {
-  it.each(namesFor('owner', 'owner, editing'))(
+  it.each(namesWhere(isForTheOwner))(
     'can’t reach someone else’s through %s, which answers as if it isn’t there (404)',
     async (name) => {
       // Arrange
@@ -221,7 +171,7 @@ describe('a client', () => {
     },
   )
 
-  it.each(namesFor('owner, editing'))('can’t use %s while compliance has the application (409)', async (name) => {
+  it.each(namesWhere(isEditing))('can’t use %s while compliance has the application (409)', async (name) => {
     // Arrange
     await signInAs(DEMO_EMAIL.andrew)
 
@@ -236,7 +186,7 @@ describe('a client', () => {
   describe('in the compliance console', () => {
     beforeEach(() => signInAs(DEMO_EMAIL.andrew))
 
-    it.each(namesFor('compliance'))('is refused %s (403), and nothing changes', async (name) => {
+    it.each(namesWhere(isForCompliance))('is refused %s (403), and nothing changes', async (name) => {
       // Arrange
       const before = structuredClone(read())
 

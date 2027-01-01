@@ -1,7 +1,31 @@
 import { z } from 'zod'
-import { API_PREFIX, endpoints, needsIdempotencyKey, PATH_PARAM, Problem, type AnyEndpoint } from './index.ts'
+import {
+  API_PREFIX,
+  endpoints,
+  needsIdempotencyKey,
+  PATH_PARAM,
+  Problem,
+  type Access,
+  type AnyEndpoint,
+} from './index.ts'
 
 const PROBLEM_REF = { $ref: '#/components/schemas/Problem' }
+
+/** What a request needs of the session, in OpenAPI's form: none, one, or one of a compliance reviewer. */
+const SECURITY: Record<Access, object[]> = {
+  public: [],
+  signed_in: [{ session: [] }],
+  compliance: [{ session: ['compliance'] }],
+}
+
+/** OpenAPI can't say "no credential is sent", so this is the cookie a real backend would use, and says so. */
+const SESSION_SCHEME = {
+  type: 'apiKey',
+  in: 'cookie',
+  name: 'session',
+  description:
+    'The session that signing in starts. This demo sends no cookie: its mock backend runs in the browser and remembers there who is signed in. A real backend would set this one, HttpOnly.',
+}
 
 const json = (schema: z.ZodType, io: 'input' | 'output') => ({ schema: z.toJSONSchema(schema, { io }) })
 
@@ -46,6 +70,7 @@ function operation(name: string, endpoint: AnyEndpoint) {
   return {
     operationId: name,
     summary: endpoint.summary,
+    security: SECURITY[endpoint.access],
     ...(parameters.length > 0 && { parameters }),
     ...(endpoint.body && { requestBody: requestBodyOf(endpoint.body) }),
     responses: {
@@ -75,6 +100,6 @@ export function openApiDocument() {
     },
     servers: [{ url: API_PREFIX }],
     paths,
-    components: { schemas: { Problem: z.toJSONSchema(Problem) } },
+    components: { schemas: { Problem: z.toJSONSchema(Problem) }, securitySchemes: { session: SESSION_SCHEME } },
   }
 }

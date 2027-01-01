@@ -23,10 +23,17 @@ export const PATH_PARAM = /:(\w+)/g
 /** Values for a path's `:name` parts, e.g. { id: 'ent_qj6jqcqr' } for "/applications/:id". */
 export type PathParams = Record<string, string>
 
+/**
+ * Who may call an endpoint: anyone, signed in or not; any signed-in user; or compliance staff only. To a client, someone
+ * else's entity or application is a 404.
+ */
+export type Access = 'public' | 'signed_in' | 'compliance'
+
 /** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */
 export type Endpoint<Result, Body = undefined> = {
   method: Method
   path: string
+  access: Access
   summary: string
   /** What the query string may hold: strict, so a parameter it doesn't name is refused rather than ignored. */
   query?: z.ZodObject

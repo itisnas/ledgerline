@@ -18,6 +18,7 @@ type Note = z.infer<typeof Note>
 const createNote: Endpoint<Note, Note> = {
   method: 'POST',
   path: '/__test/notes',
+  access: 'public',
   summary: 'Add a test note.',
   body: Note,
   response: Note,

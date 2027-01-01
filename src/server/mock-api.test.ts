@@ -13,6 +13,7 @@ import { signOut } from '@/web/api/auth'
 const echo: Endpoint<{ n: number; key: string | null }, object> = {
   method: 'POST',
   path: '/__test/echo',
+  access: 'public',
   summary: 'Counts writes and echoes the Idempotency-Key.',
   body: z.object({}),
   response: z.object({ n: z.number(), key: z.string().nullable() }),
@@ -21,6 +22,7 @@ const echo: Endpoint<{ n: number; key: string | null }, object> = {
 const failsWithProblem: Endpoint<unknown> = {
   method: 'GET',
   path: '/__test/problem',
+  access: 'public',
   summary: 'Always a 422.',
   response: z.unknown(),
 }
