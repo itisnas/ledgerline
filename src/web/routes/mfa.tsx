@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { mfaChallengeQuery } from '@/web/api/auth'
-import { MfaLoading, MfaPage } from '@/web/features/auth/mfa'
+import { MfaPage } from '@/web/features/auth/mfa'
+import { MfaLoading } from '@/web/features/auth/mfa-frame'
 import { redirectOn401 } from '@/web/features/auth/redirect-on-401'
 
 export const Route = createFileRoute('/mfa')({

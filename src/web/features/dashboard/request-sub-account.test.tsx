@@ -25,7 +25,11 @@ function setup() {
     await screen.findByRole('table', { name: 'Your entities' })
     await user.click(screen.getByRole('button', { name: 'New sub-account' }))
 
-    return within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Request a sub-account' }))
+    // The form's code comes apart from the page's.
+    await dialog.findByRole('button', { name: 'Send request' })
+
+    return dialog
   }
   type OpenDialog = Awaited<ReturnType<typeof openDialog>>
 

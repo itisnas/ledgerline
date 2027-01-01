@@ -60,7 +60,7 @@ export function FormTextareaField({ label, needed, help, className, autoFocus }:
 }
 
 /** A six-digit code bound to its form field. The form submits itself once the sixth digit is in. */
-export function FormCodeField({ label, disabled = false }: { label: string; disabled?: boolean }) {
+export function FormCodeField({ label }: { label: string }) {
   const field = useFieldContext<string>()
   const form = useFormContext()
   const submitting = useSubmitting()
@@ -70,7 +70,7 @@ export function FormCodeField({ label, disabled = false }: { label: string; disa
       label={label}
       onChange={field.handleChange}
       onComplete={() => void form.handleSubmit()}
-      disabled={disabled || submitting}
+      disabled={submitting}
     />
   )
 }

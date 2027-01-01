@@ -4,8 +4,7 @@ import { mfaChallengeQuery, verifyCode } from '@/web/api/auth'
 import { isUnauthorized } from '@/web/api/client'
 import { HOME, useStartSession } from '@/web/api/session'
 import type { Me } from '@/contract'
-import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
-import { AuthLayout } from './auth-layout'
+import { MfaFrame } from './mfa-frame'
 import { useCodeForm } from './use-code-form'
 
 function useVerifyCode() {
@@ -25,25 +24,15 @@ function useVerifyCode() {
   })
 }
 
-function MfaForm({ sentTo }: { sentTo?: string }) {
+function MfaForm({ sentTo }: { sentTo: string }) {
   const { mutateAsync, error } = useVerifyCode()
   const { form, incomplete } = useCodeForm(mutateAsync)
 
   return (
-    <AuthLayout>
-      <div className="flex flex-col gap-1.5">
-        <h1 className="font-serif text-page font-semibold">Two-step verification</h1>
-        {sentTo ? (
-          <p className="text-ink-muted">We sent a code to {sentTo}</p>
-        ) : (
-          <SkeletonLine size="body" className="w-56" />
-        )}
-      </div>
+    <MfaFrame sentTo={sentTo}>
       <form.AppForm>
         <form.Form className="flex flex-col gap-4">
-          <form.AppField name="code">
-            {(field) => <field.CodeField label="Verification code" disabled={!sentTo} />}
-          </form.AppField>
+          <form.AppField name="code">{(field) => <field.CodeField label="Verification code" />}</form.AppField>
           <p role="alert" className="form-error">
             {error && !isUnauthorized(error) && 'We couldn’t check the code. Try again.'}
           </p>
@@ -52,7 +41,7 @@ function MfaForm({ sentTo }: { sentTo?: string }) {
           </form.SubmitButton>
         </form.Form>
       </form.AppForm>
-    </AuthLayout>
+    </MfaFrame>
   )
 }
 
@@ -60,13 +49,4 @@ export function MfaPage() {
   const { data: challenge } = useSuspenseQuery(mfaChallengeQuery())
 
   return <MfaForm sentTo={challenge.codeSentTo} />
-}
-
-/** The page while the challenge loads: everything but where the code went, and nothing to type into yet. */
-export function MfaLoading() {
-  return (
-    <LoadingRegion what="two-step verification">
-      <MfaForm />
-    </LoadingRegion>
-  )
 }

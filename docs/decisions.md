@@ -1326,8 +1326,12 @@ where the stored data breaks the new schema.
   | Entity dashboard | 1068 → 796 | 2001 → 1959 |
   | Transactions | 1044 → 764 | 1452 → 943 |
 
-- **CI fails a build over 420 kB** of JavaScript and CSS (gzip) for a first visit (`pnpm check:size`). It was 652 kB and is
-  394 kB.
+- **CI fails a build over 420 kB** of JavaScript and CSS (gzip) for a first visit (`pnpm check:size`). It was 652 kB and
+  became 394 kB.
+- **Code nobody needs at first loads just after the page appears** (user decision: trim before adding codes' wording). It was
+  419 kB and is 399 kB. Demo controls and "New sub-account" load their forms then, as Internal transfer does, so they are
+  ready before anyone opens them. The two code pages draw their loading views without the form code (`mfa-frame`,
+  `verify-email-frame`): a page's loading view is in the first load, so it must not share a file with a form.
 - **No memoisation was added.** At 4× slower CPU the slowest interaction took 72ms, so there was nothing to fix.
 - **Who may call each endpoint is one table** (`src/server/endpoint-access.test.ts`), in place of the same checks in every
   handler's tests. It is typed by the endpoints, so a new one doesn't compile until it says who may use it.
