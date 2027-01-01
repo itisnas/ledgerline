@@ -1,6 +1,6 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { endpoints, type InternalTransfer, type Transaction, type TransactionLine } from '@/contract'
-import { apiClient } from '@/web/api/client'
+import { apiClient, isStillRunning } from '@/web/api/client'
 import { refetchMoney } from '@/web/api/entities'
 import {
   createOptimisticCollection,
@@ -20,6 +20,11 @@ function sayItMoved({ amount, currency, description }: Transaction) {
 }
 
 function sayWhyNot(error: unknown) {
+  if (isStillRunning(error)) {
+    toast.info('This transfer is still going through', { description: 'Try again in a moment.' })
+    return
+  }
+
   const why = isClientError(error) ? error.message : 'Nothing was moved. Try again.'
   toast.error('Transfer not made', { description: why })
 }

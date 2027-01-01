@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints, type Role } from '@/contract'
 import { api } from '@/server/http'
-import { unavailable } from '@/server/responses'
+import { problem, unavailable } from '@/server/responses'
 import { BETA_OPERATIONS, CONTRACTORS, GAMMA_OPERATING, THETA_MAIN, VENDORS } from '@/server/seeds/account-ids'
 import { ACME, BETA, GAMMA, THETA } from '@/server/seeds/entity-ids'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -392,6 +392,23 @@ describe('A transfer in the account’s ledger', () => {
     expect(await screen.findByText('Your role (Viewer) can’t make payments.')).toBeDefined()
     expect(await screen.findByRole('button', { name: 'Dismiss: Transfer to Contractors' })).toBeDefined()
     expect(screen.queryByRole('button', { name: /^Retry/ })).toBeNull()
+  })
+
+  it('one whose first send is still running never says nothing was moved, and offers Retry', async () => {
+    // Arrange
+    server.use(http.post(api(endpoints.internalTransfer.path), () => problem('idempotency_key_in_use'), { once: true }))
+    const { openTransfer, fillIn, submit } = setup()
+    const dialog = await openTransfer()
+    await fillIn(dialog)
+
+    // Act
+    await submit(dialog)
+
+    // Assert
+    expect(await screen.findByText('This transfer is still going through')).toBeDefined()
+    expect(screen.getByText('Try again in a moment.')).toBeDefined()
+    expect(screen.queryByText('Transfer not made')).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Retry: Transfer to Contractors' })).toBeDefined()
   })
 
   it('a first transaction takes the place of “No transactions yet”', async () => {

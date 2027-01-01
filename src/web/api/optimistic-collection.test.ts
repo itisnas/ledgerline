@@ -39,7 +39,7 @@ const server = startMockServer(
   ),
 )
 
-function failNextPost(code: 'unavailable' | 'invalid_request' = 'unavailable') {
+function failNextPost(code: 'unavailable' | 'invalid_request' | 'idempotency_key_in_use' = 'unavailable') {
   server.use(
     http.post(
       api('/__test/notes'),
@@ -170,6 +170,17 @@ describe('optimistic writes', () => {
 
     // Assert
     expect(showRows().current).toMatchObject([{ id: 'n1', status: 'refused' }])
+  })
+
+  it('one whose first send is still running can be sent again, as nobody knows yet how that went', async () => {
+    // Arrange
+    failNextPost('idempotency_key_in_use')
+
+    // Act
+    await notes.insert({ id: 'n1', text: 'Call the bank' })
+
+    // Assert
+    expect(showRows().current).toMatchObject([{ id: 'n1', status: 'failed' }])
   })
 
   it('failed rows are forgotten with the session or the demo data they came from', async () => {

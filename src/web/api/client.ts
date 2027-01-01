@@ -4,6 +4,7 @@ import {
   needsIdempotencyKey,
   PATH_PARAM,
   Problem,
+  PROBLEM_CODE,
   type AnyEndpoint,
   type Endpoint,
 } from '@/contract'
@@ -30,6 +31,11 @@ export function isUnauthorized(error: unknown) {
 /** A 412: what this would save has changed since it was loaded. The page offers the latest, so no toast says it failed. */
 export function isStale(error: unknown) {
   return error instanceof ApiError && error.status === 412
+}
+
+/** The first send of this request is still running, so nobody knows yet whether it will succeed. */
+export function isStillRunning(error: unknown) {
+  return error instanceof ApiError && error.problem?.code === PROBLEM_CODE.idempotency_key_in_use
 }
 
 /** Values for a path's `:name` parts and for its query; one left undefined is left out of the query. */

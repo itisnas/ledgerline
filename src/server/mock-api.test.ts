@@ -6,6 +6,7 @@ import { DEMO_EMAIL, endpoints, type Endpoint } from '@/contract'
 import { api, idempotent } from './http'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { signal } from '@/test/signal'
 import { signOut } from '@/web/api/auth'
 
 // Test-only endpoints to exercise the shared plumbing.
@@ -25,12 +26,20 @@ const failsWithProblem: Endpoint<unknown> = {
 }
 
 let writes = 0
+/** What the next write waits for before it answers. */
+let held: Promise<void> | undefined
+
 startMockServer(
   http.post(
     api('/__test/echo'),
     idempotent(async ({ request }) => {
       writes++
-      return HttpResponse.json({ n: writes, key: request.headers.get('Idempotency-Key') }, { status: 201 })
+      const n = writes
+      const hold = held
+      held = undefined
+      await hold
+
+      return HttpResponse.json({ n, key: request.headers.get('Idempotency-Key') }, { status: 201 })
     }),
   ),
   http.get(api('/__test/problem'), () =>
@@ -40,6 +49,22 @@ startMockServer(
     ),
   ),
 )
+
+/** A write that is still running, until `finish` lets it answer. */
+async function startWrite(idempotencyKey: string) {
+  const release = signal()
+  held = release.promise
+  const answer = apiClient.send(echo, {}, { idempotencyKey })
+  await vi.waitFor(() => expect(writes).toBe(1))
+
+  const finish = () => {
+    release.resolve()
+
+    return answer
+  }
+
+  return { finish }
+}
 
 beforeEach(async () => {
   // These tests use /me as an ordinary endpoint, so Andrew is signed in.
@@ -69,6 +94,34 @@ describe('mock API', () => {
 
     // Assert
     expect(repeated).toEqual(first)
+    expect(writes).toBe(1)
+  })
+
+  it('a repeat is refused while the first is still running, then gets the first answer', async () => {
+    // Arrange
+    const repeat = () => apiClient.send(echo, {}, { idempotencyKey: 'twice' })
+    const { finish } = await startWrite('twice')
+
+    // Act
+    const tooSoon = await repeat().catch((e: unknown) => e)
+    const first = await finish()
+
+    // Assert
+    expect(tooSoon).toMatchObject({ status: 409, problem: { code: 'idempotency_key_in_use' } })
+    expect(await repeat()).toEqual(first)
+    expect(writes).toBe(1)
+  })
+
+  it('a different request with the key of one still running is told the key is taken', async () => {
+    // Arrange
+    const { finish } = await startWrite('taken')
+
+    // Act
+    const other = await apiClient.send(echo, { other: true }, { idempotencyKey: 'taken' }).catch((e: unknown) => e)
+    await finish()
+
+    // Assert
+    expect(other).toMatchObject({ status: 422, problem: { code: 'idempotency_key_reused' } })
     expect(writes).toBe(1)
   })
 
