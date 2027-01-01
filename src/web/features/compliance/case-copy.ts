@@ -3,12 +3,12 @@ import { formatDate } from '@/web/lib/format'
 import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** An ID check as compliance words it: a verified check passed. */
-export const ID_CHECK: Record<IdCheckStatus, string> = {
-  'Not sent': 'Not sent',
-  'Link sent': 'Link sent, not started',
-  'In progress': 'In progress',
-  Verified: 'Passed',
-  Failed: 'Failed',
+export const ID_CHECK_RESULT: Record<IdCheckStatus, string> = {
+  not_sent: 'Not sent',
+  link_sent: 'Link sent, not started',
+  in_progress: 'In progress',
+  verified: 'Passed',
+  failed: 'Failed',
 }
 
 /** A person's titles, e.g. Director; owning a share is said with its percentage instead. */

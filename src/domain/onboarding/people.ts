@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import {
+  ID_CHECK_STATUS,
+  SECTION_STATUS,
   BUSINESS_KIND,
   OWNER_MIN_PERCENT,
   PERSON_ROLE,
@@ -118,11 +120,13 @@ export function ownershipTotal(people: readonly PersonDetails[]) {
  * partnership's partner), no more than 100% is owned, and everyone but you is verified (you verify in Section 5).
  */
 export function peopleStatus(people: readonly ApplicationPerson[], business: BusinessKind | undefined): SectionStatus {
-  if (people.length === 0) return 'Not started'
+  if (people.length === 0) return SECTION_STATUS.not_started
 
   const [leadRole] = rolesFor(business)
   const hasLead = people.some((person) => person.roles.includes(leadRole))
-  const othersVerified = people.every((person) => person.isYou || person.idCheck === 'Verified')
+  const othersVerified = people.every((person) => person.isYou || person.idCheck === ID_CHECK_STATUS.verified)
 
-  return hasLead && othersVerified && ownershipTotal(people) <= 100 ? 'Complete' : 'In progress'
+  return hasLead && othersVerified && ownershipTotal(people) <= 100
+    ? SECTION_STATUS.complete
+    : SECTION_STATUS.in_progress
 }

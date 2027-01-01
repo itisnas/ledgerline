@@ -1,4 +1,4 @@
-import { ENTITY_KIND, INDUSTRY } from '@/contract'
+import { APPLICATION_STATUS, ENTITY_KIND, INDUSTRY } from '@/contract'
 import { ALL_DECLARED } from '@/domain/onboarding/declarations'
 import type { StoredApplication } from '../../store/db'
 import { seededCompanyDetails } from '../companies-house'
@@ -35,7 +35,7 @@ export const KAPPA_LOGISTICS: StoredApplication = {
     'We run same-day freight between warehouses in the North West.',
     INDUSTRY.logistics_and_transport,
   ),
-  status: 'In review',
+  status: APPLICATION_STATUS.in_review,
   startedAt: '2026-11-03T10:00:00Z',
   savedAt: '2026-12-08T09:00:00Z',
   sectionsFinishedAt: '2026-11-18T15:00:00Z',

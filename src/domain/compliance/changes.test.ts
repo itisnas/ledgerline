@@ -15,7 +15,7 @@ const PRIYA: ApplicationPerson = {
   mobileCode: '+44',
   mobileNumber: '7700 900311',
   homeAddress: '2 Mill Lane, Leeds',
-  idCheck: 'Verified',
+  idCheck: 'verified',
 }
 
 const PROOF: UploadedDocument = { name: 'utility-bill.pdf', size: 389_000, uploadedAt: '2026-11-18T10:00:00Z' }

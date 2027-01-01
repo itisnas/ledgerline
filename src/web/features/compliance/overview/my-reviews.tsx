@@ -7,7 +7,7 @@ import { Panel } from '@/web/components/panel'
 import { PanelEmpty } from '@/web/components/panel-empty'
 import { cn } from '@/web/lib/utils'
 import { queueQuery } from '../api'
-import { STATUS_LABEL } from '../queue-copy'
+import { QUEUE_STATUS_LABEL } from '../queue-copy'
 import { CardHeader, CaseName, CaseTile, CaseTime, ListHead, ListSkeleton, ScrollList } from './case-list'
 import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
@@ -49,7 +49,7 @@ function MyReviewsList() {
             </span>
             <CaseTime item={item} />
             <span>
-              <StatusBadge status={STATUS_LABEL[item.status]} />
+              <StatusBadge status={QUEUE_STATUS_LABEL[item.status]} />
             </span>
           </li>
         ))}

@@ -4,16 +4,17 @@ import { PaymentCounts } from './payments.ts'
 import { APPLICATION_SECTIONS, IsoDateTime, Role } from './shared.ts'
 
 export const EntityStatus = z.enum([
-  'Active',
-  'Inactive',
-  'Draft',
-  'Submitted',
-  'In review',
-  'More information needed',
-  'Approved',
-  'Rejected',
+  'active',
+  'inactive',
+  'draft',
+  'submitted',
+  'in_review',
+  'more_information_needed',
+  'approved',
+  'rejected',
 ])
 export type EntityStatus = z.infer<typeof EntityStatus>
+export const ENTITY_STATUS = EntityStatus.enum
 
 export const EntityType = z.enum(['company', 'sole_trader', 'sub_account', 'fintech', 'fund', 'llp'])
 export type EntityType = z.infer<typeof EntityType>
@@ -45,7 +46,7 @@ export const Entity = z
       .number()
       .int()
       .optional()
-      .describe('More information needed only: how many of compliance’s requests are still open.'),
+      .describe('`more_information_needed` only: how many of compliance’s requests are still open.'),
     awaitingApproval: AwaitingApproval.optional().describe(
       'Live and inactive entities only, so its banner and badges are known with the entity list.',
     ),

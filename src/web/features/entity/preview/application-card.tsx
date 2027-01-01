@@ -1,6 +1,6 @@
 import { useQueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { APPLICATION_SECTIONS, type Application, type Entity } from '@/contract'
+import { ENTITY_STATUS, APPLICATION_SECTIONS, type Application, type Entity } from '@/contract'
 import {
   isDraft,
   isEditable,
@@ -16,17 +16,18 @@ import { Progress } from '@/web/components/progress'
 import { Skeleton } from '@/web/components/skeleton'
 import { applicationQuery } from '@/web/features/onboarding'
 import { formatDate, plural } from '@/web/lib/format'
+import { STATUS_LABEL } from '@/web/lib/status'
 
 /** Where the application has got to, as its entity says it, so the card's title is right in the first frame. */
 function titleOf({ name, status, sectionsComplete: complete }: Entity) {
-  if (status === 'Draft') {
+  if (status === ENTITY_STATUS.draft) {
     if (complete === undefined) throw new Error(`${name} is a draft but has no section count`)
 
     return `Your application · ${complete} of ${APPLICATION_SECTIONS} sections complete`
   }
-  if (status === 'In review') return 'Your application · in compliance review'
+  if (status === ENTITY_STATUS.in_review) return 'Your application · in compliance review'
 
-  return `Your application · ${status.toLowerCase()}`
+  return `Your application · ${STATUS_LABEL[status].toLowerCase()}`
 }
 
 /** What happens next: the client's next step while it's theirs, then compliance's. */

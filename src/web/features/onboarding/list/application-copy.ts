@@ -1,5 +1,7 @@
 import { sectionsComplete, type OpenApplication, type OpenStatus } from '@/domain/onboarding/applications'
 import {
+  APPLICATION_STATUS,
+  ID_CHECK_STATUS,
   APPLICATION_SECTIONS,
   PERSON_ROLE,
   type ApplicationSummary,
@@ -37,7 +39,7 @@ const APPROVED_NEXT: Stage = { label: 'Approved', caption: 'Accounts and IBANs i
 
 /** The four steps of the tracker, Draft to Approved, for each open status. */
 const STAGES: Record<OpenStatus, (a: ApplicationSummary) => Stage[]> = {
-  Draft: (a) => [
+  draft: (a) => [
     {
       label: 'Draft',
       caption: `${sectionsComplete(a)} of ${APPLICATION_SECTIONS} sections · started ${formatDate(a.startedAt)}`,
@@ -47,14 +49,14 @@ const STAGES: Record<OpenStatus, (a: ApplicationSummary) => Stage[]> = {
     REVIEW_NEXT,
     APPROVED_NEXT,
   ],
-  Submitted: (a) => [draftDone(a), { ...submittedDone(a), state: 'current' }, REVIEW_NEXT, APPROVED_NEXT],
-  'In review': (a) => [
+  submitted: (a) => [draftDone(a), { ...submittedDone(a), state: 'current' }, REVIEW_NEXT, APPROVED_NEXT],
+  in_review: (a) => [
     draftDone(a),
     submittedDone(a),
     { label: 'In review', caption: `Since ${dateOf(a.reviewStartedAt, 'review date')}`, state: 'current' },
     APPROVED_NEXT,
   ],
-  'More information needed': (a) => [
+  more_information_needed: (a) => [
     draftDone(a),
     submittedDone(a),
     {
@@ -78,7 +80,7 @@ function theItems(count: number) {
 
 function waitingOnDraft(application: ApplicationSummary, you: string): WaitingOn {
   const left = `${plural(APPLICATION_SECTIONS - sectionsComplete(application), 'section')} to finish`
-  const unopened = application.people.filter((person) => person.idCheck === 'Link sent')
+  const unopened = application.people.filter((person) => person.idCheck === ID_CHECK_STATUS.link_sent)
   if (unopened.length === 0) return { initials: you, tone: 'neutral', who: 'You', detail: `${left}.` }
 
   const names = unopened.map(personName).join(' and ')
@@ -106,10 +108,10 @@ function waitingOnReview(application: ApplicationSummary): WaitingOn {
 /** Who has the next move, and what it is. `you` is the signed-in user's initial. */
 export function waitingOnOf(application: OpenApplication, you: string): WaitingOn {
   const status = application.status
-  if (status === 'Draft') return waitingOnDraft(application, you)
-  if (status === 'In review') return waitingOnReview(application)
+  if (status === APPLICATION_STATUS.draft) return waitingOnDraft(application, you)
+  if (status === APPLICATION_STATUS.in_review) return waitingOnReview(application)
 
-  if (status === 'Submitted')
+  if (status === APPLICATION_STATUS.submitted)
     return {
       initials: 'LL',
       tone: 'compliance',
@@ -125,7 +127,7 @@ export function waitingOnOf(application: OpenApplication, you: string): WaitingO
 export function idChecksHeading(people: PersonSummary[]) {
   if (people.length === 0) return 'ID checks'
 
-  const verified = people.filter((person) => person.idCheck === 'Verified').length
+  const verified = people.filter((person) => person.idCheck === ID_CHECK_STATUS.verified).length
   if (verified === people.length) return 'ID checks · all verified'
 
   return `ID checks · ${verified} of ${people.length} verified`
@@ -144,14 +146,15 @@ function rolesLine(person: PersonSummary) {
  * check yourself in Section 5.
  */
 export function personCaption(person: PersonSummary) {
-  if (person.isYou && person.idCheck === 'Failed') return 'Your check failed. Try again in Verify your identity.'
+  if (person.isYou && person.idCheck === ID_CHECK_STATUS.failed)
+    return 'Your check failed. Try again in Verify your identity.'
 
   const CAPTION: Record<PersonSummary['idCheck'], () => string> = {
-    Verified: () => rolesLine(person),
-    'Link sent': () => `Link sent ${dateOf(person.idCheckChangedAt, 'link date')} · not opened`,
-    'In progress': () => `Started ${dateOf(person.idCheckChangedAt, 'check date')}`,
-    'Not sent': () => 'Add their details in People first',
-    Failed: () => 'The check failed. Send a new link.',
+    verified: () => rolesLine(person),
+    link_sent: () => `Link sent ${dateOf(person.idCheckChangedAt, 'link date')} · not opened`,
+    in_progress: () => `Started ${dateOf(person.idCheckChangedAt, 'check date')}`,
+    not_sent: () => 'Add their details in People first',
+    failed: () => 'The check failed. Send a new link.',
   }
 
   return CAPTION[person.idCheck]()

@@ -104,7 +104,7 @@ export const entityEndpoints = {
     method: 'POST',
     path: '/entities/:id/virtual-iban-requests',
     summary:
-      'Ask for a new account with its own IBAN; it waits as Pending for compliance. 403 unless an Administrator of an active entity.',
+      'Ask for a new account with its own IBAN; it waits as `pending` for compliance. 403 unless an Administrator of an active entity.',
     body: RequestVirtualIban,
     response: VirtualIbanRequest,
   } satisfies AnyEndpoint,
@@ -134,7 +134,7 @@ export const entityEndpoints = {
     method: 'POST',
     path: '/entities/:id/sub-accounts',
     summary:
-      'Ask for a sub-account under this entity; it waits as Pending for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
+      'Ask for a sub-account under this entity; it waits as `pending` for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
     body: RequestSubAccount,
     response: SubAccountRequest,
   } satisfies AnyEndpoint,

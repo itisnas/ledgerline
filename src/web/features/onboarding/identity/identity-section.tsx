@@ -1,7 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { meQuery } from '@/web/api/session'
-import { IDENTITY_DOCUMENT, type Application, type IdentityAnswers, type IdentityCheck } from '@/contract'
+import {
+  IDENTITY_CHECK,
+  IDENTITY_DOCUMENT,
+  type Application,
+  type IdentityAnswers,
+  type IdentityCheck,
+} from '@/contract'
 import {
   applicableIdentity,
   changedIdentity,
@@ -41,10 +47,10 @@ const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
 
 /** The badge by your name for each check (canvas OnbS5Identity). */
 const BADGE: Record<IdentityCheck, Status> = {
-  'Not submitted': 'In progress',
-  Submitted: 'Submitted',
-  Verified: 'Verified',
-  Failed: 'Failed',
+  not_submitted: 'In progress',
+  submitted: 'Submitted',
+  verified: 'Verified',
+  failed: 'Failed',
 }
 
 /** "Upload the back of your licence and take your selfie first", from what's still missing. */
@@ -140,7 +146,7 @@ export function IdentitySection({ application: loaded }: { application: Applicat
       <YouRow application={application} />
       {open ? (
         <>
-          {identity.check === 'Failed' && (
+          {identity.check === IDENTITY_CHECK.failed && (
             <p role="alert" className="danger-banner">
               Your check failed. {identity.checkProblem}. Check your photos, then submit again.
             </p>

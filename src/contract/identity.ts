@@ -15,13 +15,14 @@ export const IdentityAnswers = z
   .describe('Section 5: the signed-in user’s own ID document and selfie.')
 export type IdentityAnswers = z.infer<typeof IdentityAnswers>
 
-export const IdentityCheck = z.enum(['Not submitted', 'Submitted', 'Verified', 'Failed'])
+export const IdentityCheck = z.enum(['not_submitted', 'submitted', 'verified', 'failed'])
 export type IdentityCheck = z.infer<typeof IdentityCheck>
+export const IDENTITY_CHECK = IdentityCheck.enum
 
 export const Identity = IdentityAnswers.extend({
   check: IdentityCheck,
   checkChangedAt: IsoDateTime.optional().describe('When the check last moved: started, submitted, or finished.'),
-  checkProblem: z.string().optional().describe('Why a Failed check failed, e.g. "Photo didn’t match the ID".'),
+  checkProblem: z.string().optional().describe('Why a failed check failed, e.g. "Photo didn’t match the ID".'),
   liveness: Liveness.optional(),
   documentExpiresOn: DocumentExpiry.optional(),
 })

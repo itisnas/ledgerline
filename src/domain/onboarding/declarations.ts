@@ -1,4 +1,4 @@
-import { Declaration, DeclarationsAnswers, type SectionStatus } from '@/contract'
+import { SECTION_STATUS, Declaration, DeclarationsAnswers, type SectionStatus } from '@/contract'
 
 /** A new application's: nothing confirmed yet. */
 export const NO_DECLARATIONS: DeclarationsAnswers = {}
@@ -14,10 +14,10 @@ export const applicableDeclarations = (answers: DeclarationsAnswers): Declaratio
 export function declarationsStatus(answers: DeclarationsAnswers): SectionStatus {
   const confirmed = Declaration.options.filter((declaration) => answers[declaration]).length
 
-  if (confirmed === 0) return 'Not started'
-  if (confirmed < Declaration.options.length) return 'In progress'
+  if (confirmed === 0) return SECTION_STATUS.not_started
+  if (confirmed < Declaration.options.length) return SECTION_STATUS.in_progress
 
-  return 'Complete'
+  return SECTION_STATUS.complete
 }
 
 /** The declarations whose answer differs between the two. */

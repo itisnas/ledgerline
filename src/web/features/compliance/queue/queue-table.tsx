@@ -8,7 +8,7 @@ import { Flag } from '@/web/components/flag'
 import { formatDate } from '@/web/lib/format'
 import { cn } from '@/web/lib/utils'
 import { CaseActions } from './case-actions'
-import { STATUS_LABEL } from '../queue-copy'
+import { QUEUE_STATUS_LABEL } from '../queue-copy'
 import { NOBODY } from './queue-search'
 import { ReviewerAvatar } from '../reviewer-avatar'
 import { SlaClock } from '../sla-clock'
@@ -129,8 +129,8 @@ const columnsFor = (me: Me): DataColumn<QueueItem>[] => [
     id: 'status',
     header: 'Status',
     width: 144,
-    sortBy: (item) => STATUS_LABEL[item.status],
-    cell: (item) => <StatusBadge status={STATUS_LABEL[item.status]} />,
+    sortBy: (item) => QUEUE_STATUS_LABEL[item.status],
+    cell: (item) => <StatusBadge status={QUEUE_STATUS_LABEL[item.status]} />,
   },
   {
     id: 'actions',

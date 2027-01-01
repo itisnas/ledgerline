@@ -1,4 +1,8 @@
 import {
+  APPLICATION_STATUS,
+  IDENTITY_CHECK,
+  ID_CHECK_STATUS,
+  SECTION_STATUS,
   COUNTRY,
   ENTITY_KIND,
   FUNDS_SOURCE,
@@ -25,7 +29,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
   {
     ...ANDREW,
     roles: [PERSON_ROLE.director, PERSON_ROLE.signatory],
-    idCheck: 'In progress',
+    idCheck: ID_CHECK_STATUS.in_progress,
     idCheckChangedAt: '2026-12-14T08:30:00Z',
   },
   {
@@ -40,9 +44,9 @@ const MU_PEOPLE: ApplicationPerson[] = [
     mobileNumber: '7700 900233',
     homeAddress: '8 Cleveland Square, London W2 6DH',
     ownership: 60,
-    idCheck: 'Verified',
+    idCheck: ID_CHECK_STATUS.verified,
     idCheckChangedAt: '2026-12-02T10:15:00Z',
-    ...FINDINGS.Verified,
+    ...FINDINGS.verified,
   },
   {
     ...SOMEONE_ELSE,
@@ -55,7 +59,7 @@ const MU_PEOPLE: ApplicationPerson[] = [
     mobileNumber: '7700 900561',
     homeAddress: '41 Albion Street, Leeds LS1 6HX',
     ownership: 40,
-    idCheck: 'Link sent',
+    idCheck: ID_CHECK_STATUS.link_sent,
     idCheckChangedAt: '2026-12-12T09:00:00Z',
   },
   {
@@ -88,7 +92,7 @@ const MU_PROFILE: BusinessProfileAnswers = {
 const MU_IDENTITY: Identity = {
   document: IDENTITY_DOCUMENT.driving_licence,
   front: { name: 'licence-front.jpg', size: 1_887_437 },
-  check: 'Not submitted',
+  check: IDENTITY_CHECK.not_submitted,
   checkChangedAt: '2026-12-14T08:30:00Z',
 }
 
@@ -103,17 +107,17 @@ export const MU_TRADING: StoredApplication = {
   // Left empty for the demo's first journey: find Mu Trading on Companies House.
   companyDetails: {},
   businessProfile: MU_PROFILE,
-  status: 'Draft',
+  status: APPLICATION_STATUS.draft,
   startedAt: '2026-11-21T14:00:00Z',
   savedAt: '2026-12-11T15:02:00Z',
   sections: sectionsWith([
-    'Complete',
-    'Not started',
-    'Complete',
-    'In progress',
-    'In progress',
-    'Not started',
-    'Not started',
+    SECTION_STATUS.complete,
+    SECTION_STATUS.not_started,
+    SECTION_STATUS.complete,
+    SECTION_STATUS.in_progress,
+    SECTION_STATUS.in_progress,
+    SECTION_STATUS.not_started,
+    SECTION_STATUS.not_started,
   ]),
   requests: [],
   people: MU_PEOPLE,

@@ -21,9 +21,9 @@ describe('POST /compliance/applications/:id/approve', () => {
     const kappa = await approve(KAPPA)
 
     // Assert
-    expect(kappa.item.status).toBe('Approved')
-    expect(read().applications.find((application) => application.id === KAPPA)?.status).toBe('Approved')
-    expect(entityOf(KAPPA)?.status).toBe('Approved')
+    expect(kappa.item.status).toBe('approved')
+    expect(read().applications.find((application) => application.id === KAPPA)?.status).toBe('approved')
+    expect(entityOf(KAPPA)?.status).toBe('approved')
   })
 
   it('refuses with 422 while a section is unverified or a hit open', async () => {
@@ -63,10 +63,10 @@ describe('POST /compliance/applications/:id/approve', () => {
     const second = await approve('sigma', 'Agree with Owen.')
 
     // Assert
-    expect(first.item.status).toBe('In review')
+    expect(first.item.status).toBe('in_review')
     expect(first.approvals).toMatchObject([{ by: OWEN, note: 'Licence and volumes verified.' }])
     expect(again).toBe(403)
-    expect(second.item).toMatchObject({ status: 'Approved', risk: 'High' })
+    expect(second.item).toMatchObject({ status: 'approved', risk: 'High' })
   })
 
   it('lets an analyst give the second approval when a lead gave the first: one of the two is a lead', async () => {
@@ -81,7 +81,7 @@ describe('POST /compliance/applications/:id/approve', () => {
     const second = await approve('sigma', 'Agree with Nadia.')
 
     // Assert
-    expect(second.item).toMatchObject({ status: 'Approved', risk: 'High' })
+    expect(second.item).toMatchObject({ status: 'approved', risk: 'High' })
   })
 })
 
@@ -102,8 +102,8 @@ describe('POST /compliance/applications/:id/reject', () => {
     const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
 
     // Assert
-    expect(kappa).toMatchObject({ status: 'Rejected', rejectionReason: SOURCE_OF_FUNDS.message })
-    expect(entityOf(KAPPA)?.status).toBe('Rejected')
+    expect(kappa).toMatchObject({ status: 'rejected', rejectionReason: SOURCE_OF_FUNDS.message })
+    expect(entityOf(KAPPA)?.status).toBe('rejected')
   })
 
   it('refuses with 403 someone else’s case, and with 409 a decided one', async () => {
@@ -142,7 +142,7 @@ describe('going live', () => {
     const accounts = await accountsOf(KAPPA)
 
     // Assert
-    expect(entities.find((entity) => entity.id === KAPPA)?.status).toBe('Approved')
+    expect(entities.find((entity) => entity.id === KAPPA)?.status).toBe('approved')
     expect(accounts).toEqual([])
   })
 
@@ -157,7 +157,7 @@ describe('going live', () => {
 
     // Assert
     expect(entities.find((entity) => entity.id === KAPPA)).toMatchObject({
-      status: 'Active',
+      status: 'active',
       role: 'Administrator',
     })
     expect(accounts.map(({ name, iban, balances }) => [name, iban, balances])).toEqual([

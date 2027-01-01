@@ -1,9 +1,10 @@
-import type { PersonSummary } from '@/contract'
+import { ID_CHECK_STATUS, type PersonSummary } from '@/contract'
 import { personName } from '@/domain/onboarding/people'
 import { Avatar } from '@/web/components/avatar'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
 import { initialsOf } from '@/web/lib/format'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { useSendIdCheck } from '../api'
 import type { CardProps } from './card-columns'
 import { idChecksHeading, personCaption } from './application-copy'
@@ -41,15 +42,15 @@ function PersonRow({ appId, person }: PersonProps) {
         <span className="text-table font-medium">{person.isYou ? `${name} (you)` : name}</span>
         <span className="text-caption text-ink-muted">{personCaption(person)}</span>
       </div>
-      {person.idCheck === 'Link sent' && <ResendButton appId={appId} person={person} />}
-      <StatusBadge status={person.idCheck} />
+      {person.idCheck === ID_CHECK_STATUS.link_sent && <ResendButton appId={appId} person={person} />}
+      <StatusBadge status={STATUS_LABEL[person.idCheck]} />
     </div>
   )
 }
 
 export function IdChecks({ application }: CardProps) {
   const { id, people } = application
-  const allVerified = people.length > 0 && people.every((person) => person.idCheck === 'Verified')
+  const allVerified = people.length > 0 && people.every((person) => person.idCheck === ID_CHECK_STATUS.verified)
 
   return (
     <Column title={idChecksHeading(people)}>

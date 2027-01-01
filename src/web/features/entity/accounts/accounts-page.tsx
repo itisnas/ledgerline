@@ -16,6 +16,7 @@ import { times } from '@/web/lib/utils'
 import { AccountCard, AccountCardSkeleton, SampleAccountCard } from '../account-card'
 import { Total, TotalEstimate } from '../total-estimate'
 import { ibanRequestsQuery, previewQuery } from '../api'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { RequestIban } from './request-iban'
 
 const withoutSpaces = (text: string) => text.replace(/\s/g, '')
@@ -43,10 +44,13 @@ function RequestCard({ entityId, index }: { entityId: string; index: number }) {
   const { name, status, requestedBy, requestedAt, rejectionReason } = request
 
   return (
-    <article aria-label={`${name}, ${status.toLowerCase()}`} className="flex min-h-59 flex-col gap-2.5 p-4">
+    <article
+      aria-label={`${name}, ${STATUS_LABEL[status].toLowerCase()}`}
+      className="flex min-h-59 flex-col gap-2.5 p-4"
+    >
       <div className="flex items-center justify-between">
         <h3 className="text-card-title font-semibold text-ink-muted">{name}</h3>
-        <StatusBadge status={status} />
+        <StatusBadge status={STATUS_LABEL[status]} />
       </div>
       <p className="text-table text-ink-muted">
         Virtual IBAN requested by {requestedBy.name} on {formatDate(requestedAt)}.

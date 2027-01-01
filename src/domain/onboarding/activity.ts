@@ -12,15 +12,15 @@ const nothing = () => undefined
  * is listed, so a new one needs a decision here.
  */
 const LINES: Record<ApplicationStatus, (application: Application) => ActivityLine | undefined> = {
-  Draft: nothing,
-  Submitted: ({ entityName }) => ({ message: `${entityName} was submitted to compliance`, tone: 'info' }),
-  'In review': nothing,
-  'More information needed': ({ entityName, requests }) => ({
+  draft: nothing,
+  submitted: ({ entityName }) => ({ message: `${entityName} was submitted to compliance`, tone: 'info' }),
+  in_review: nothing,
+  more_information_needed: ({ entityName, requests }) => ({
     message: `Compliance asked ${entityName} for ${plural(requests.length, 'more item')}`,
     tone: 'warning',
   }),
-  Approved: ({ entityName }) => ({ message: `Compliance approved ${entityName}`, tone: 'done' }),
-  Rejected: ({ entityName }) => ({ message: `Compliance rejected ${entityName}`, tone: 'danger' }),
+  approved: ({ entityName }) => ({ message: `Compliance approved ${entityName}`, tone: 'done' }),
+  rejected: ({ entityName }) => ({ message: `Compliance rejected ${entityName}`, tone: 'danger' }),
 }
 
 /** What a change to an application adds to its client's activity; most changes add nothing. */

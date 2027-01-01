@@ -18,7 +18,7 @@ describe('POST /compliance/applications/:id/claim', () => {
     const item = await claim('omicron')
 
     // Assert
-    expect(item).toMatchObject({ entityName: 'Omicron Freight', status: 'In review', reviewer: OWEN })
+    expect(item).toMatchObject({ entityName: 'Omicron Freight', status: 'in_review', reviewer: OWEN })
   })
 
   it('moves the client’s side too: their entity is In review', async () => {
@@ -30,7 +30,7 @@ describe('POST /compliance/applications/:id/claim', () => {
     await claim(MU)
 
     // Assert
-    expect(entityOf(MU)?.status).toBe('In review')
+    expect(entityOf(MU)?.status).toBe('in_review')
   })
 
   it('refuses a case someone has already claimed with 409', async () => {
@@ -76,7 +76,7 @@ describe('POST /compliance/applications/:id/assign', () => {
     const item = await assign('sigma', OWEN.id)
 
     // Assert
-    expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'In review', reviewer: OWEN })
+    expect(item).toMatchObject({ entityName: 'Sigma Remit', status: 'in_review', reviewer: OWEN })
   })
 
   it('records who gave the case to its reviewer, and when', async () => {

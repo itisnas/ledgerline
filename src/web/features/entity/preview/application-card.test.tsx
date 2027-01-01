@@ -29,7 +29,7 @@ const entityWith = (status: EntityStatus) => ({
 /** An application's seed with every section done, and the changes given. */
 async function finished(id: string, changes: Partial<Application>): Promise<Application> {
   const application = await apiClient.get(endpoints.application, undefined, { id })
-  const sections = application.sections.map((section) => ({ ...section, status: 'Complete' as const }))
+  const sections = application.sections.map((section) => ({ ...section, status: 'complete' as const }))
 
   return { ...application, id: MU, sections, ...changes }
 }
@@ -39,25 +39,36 @@ function setup(status: EntityStatus) {
 }
 
 describe('the application card of a preview', () => {
-  it.each<[EntityStatus, string, Partial<Application>, string]>([
-    ['Draft', MU, {}, 'Every section is done. Submit your application when you’re ready.'],
-    ['More information needed', LAMBDA, {}, 'Every request is answered. Resubmit your application when you’re ready.'],
+  it.each<[EntityStatus, string, string, Partial<Application>, string]>([
+    ['draft', '7 of 7 sections complete', MU, {}, 'Every section is done. Submit your application when you’re ready.'],
     [
-      'Submitted',
+      'more_information_needed',
+      'more information needed',
+      LAMBDA,
+      {},
+      'Every request is answered. Resubmit your application when you’re ready.',
+    ],
+    [
+      'submitted',
+      'submitted',
       MU,
-      { status: 'Submitted', submittedAt: '2026-12-10T09:00:00Z' },
+      { status: 'submitted', submittedAt: '2026-12-10T09:00:00Z' },
       'Submitted 10/12/26. Banking unlocks when compliance approves your application.',
     ],
-  ])('says what comes next once a %s application has every section done', async (status, seed, changes, next) => {
-    // Arrange
-    const application = await finished(seed, changes)
-    server.use(http.get(api(endpoints.application.path), () => HttpResponse.json(application)))
+  ])(
+    'says what comes next once a %s application has every section done',
+    async (status, stage, seed, changes, next) => {
+      // Arrange
+      const application = await finished(seed, changes)
+      server.use(http.get(api(endpoints.application.path), () => HttpResponse.json(application)))
 
-    // Act
-    setup(status)
+      // Act
+      setup(status)
 
-    // Assert
-    expect(await screen.findByText(next)).toBeTruthy()
-    expect(screen.getByText('100%')).toBeTruthy()
-  })
+      // Assert
+      expect(await screen.findByText(next)).toBeTruthy()
+      expect(screen.getByRole('region', { name: `Your application · ${stage}` })).toBeTruthy()
+      expect(screen.getByText('100%')).toBeTruthy()
+    },
+  )
 })

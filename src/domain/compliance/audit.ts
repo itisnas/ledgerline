@@ -1,4 +1,5 @@
 import {
+  REQUEST_STATUS,
   CheckVerdict,
   SectionName,
   type Application,
@@ -145,7 +146,8 @@ export const rejectedEvent = (category: RejectionCategory, note?: string): Audit
 /** A decision on a live entity's request, with what the client was told if it was turned down. */
 export function requestDecidedEvent({ kind, name }: QueuedRequest, decision: Decision): AuditEvent {
   const request = `${kind} ${name}`
-  if (decision.status === 'Active') return { action: 'Approved', detail: request, summary: `Approved ${request}` }
+  if (decision.status === REQUEST_STATUS.active)
+    return { action: 'Approved', detail: request, summary: `Approved ${request}` }
 
   return {
     action: 'Rejected',

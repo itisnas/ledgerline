@@ -1,4 +1,4 @@
-import { PROBLEM_CODE } from '@/contract'
+import { PROBLEM_CODE, REQUEST_STATUS } from '@/contract'
 import { inReview, type Decision } from '@/domain/banking/requests'
 import { requestDecidedEvent } from '@/domain/compliance/audit'
 import { withStaff } from '../guards'
@@ -22,7 +22,7 @@ const decide = (id: string, decision: Decision) =>
     return decided
   })
 
-export const approveRequest = (id: string) => decide(id, { status: 'Active' })
+export const approveRequest = (id: string) => decide(id, { status: REQUEST_STATUS.active })
 
 export const rejectRequest = (id: string, rejectionReason: string) =>
-  decide(id, { status: 'Rejected', rejectionReason })
+  decide(id, { status: REQUEST_STATUS.rejected, rejectionReason })

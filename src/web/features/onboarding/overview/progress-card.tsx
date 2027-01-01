@@ -11,10 +11,10 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 /** Each section's bar colour; its label stands out only where work is under way. */
 const SEGMENT: Record<SectionStatus, { bar: string; label: string }> = {
-  Complete: { bar: 'bg-primary-text', label: 'text-ink-muted' },
-  'In progress': { bar: 'bg-info', label: 'text-ink' },
-  'Action required': { bar: 'bg-warning', label: 'text-ink' },
-  'Not started': { bar: 'bg-neutral-bg', label: 'text-ink-muted' },
+  complete: { bar: 'bg-primary-text', label: 'text-ink-muted' },
+  in_progress: { bar: 'bg-info', label: 'text-ink' },
+  action_required: { bar: 'bg-warning', label: 'text-ink' },
+  not_started: { bar: 'bg-neutral-bg', label: 'text-ink-muted' },
 }
 
 function Ring({ percent }: { percent: number }) {

@@ -96,7 +96,7 @@ describe('asking for payments', () => {
 
   it('filters and sorts every payment before it takes the page', async () => {
     // Act
-    const { items, ...page } = await paymentsPage(ACME, { status: 'Completed', sort: 'id', page: 2, pageSize: 4 })
+    const { items, ...page } = await paymentsPage(ACME, { status: 'completed', sort: 'id', page: 2, pageSize: 4 })
 
     // Assert
     expect(page).toEqual({ page: 2, pageSize: 4, total: 6 })

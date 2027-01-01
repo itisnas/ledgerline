@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { companySearchQuery } from '../api'
-import { COMPANY_SEARCH_MIN, type RegisteredCompany } from '@/contract'
+import { REGISTER_STATUS, COMPANY_SEARCH_MIN, type RegisteredCompany } from '@/contract'
 import { ToneBadge } from '@/web/components/badges'
 import {
   Combobox,
@@ -16,6 +16,7 @@ import {
 import { describedBy } from '@/web/components/described-by'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/web/components/field'
 import { formatFullDate } from '@/web/lib/format'
+import { REGISTER_STATUS_LABEL } from '@/web/lib/status'
 import { fieldId } from '../sections/field-id'
 
 const id = fieldId('source')
@@ -45,7 +46,9 @@ function CompanyOption({ company }: { company: RegisteredCompany }) {
           {formatFullDate(company.incorporatedOn)} · {company.town}
         </span>
       </span>
-      <ToneBadge tone={company.status === 'Active' ? 'success' : 'neutral'}>{company.status}</ToneBadge>
+      <ToneBadge tone={company.status === REGISTER_STATUS.active ? 'success' : 'neutral'}>
+        {REGISTER_STATUS_LABEL[company.status]}
+      </ToneBadge>
     </>
   )
 }
@@ -93,7 +96,11 @@ export function CompanySearch({ error, onPick, onEnterYourself }: CompanySearchP
           <ComboboxEmpty>{emptyText(typed, search.isFetching, search.isError)}</ComboboxEmpty>
           <ComboboxList>
             {(company: RegisteredCompany) => (
-              <ComboboxItem key={company.companyNumber} value={company} disabled={company.status === 'Dissolved'}>
+              <ComboboxItem
+                key={company.companyNumber}
+                value={company}
+                disabled={company.status === REGISTER_STATUS.dissolved}
+              >
                 <CompanyOption company={company} />
               </ComboboxItem>
             )}

@@ -1,4 +1,4 @@
-import type { EntityPreview } from '@/contract'
+import { PAYMENT_STATUS, TRADE_STATUS, type EntityPreview } from '@/contract'
 
 /** What every entity's banking preview shows (canvas EntityMu and EntityKappa have the same). */
 export const SAMPLE_PREVIEW: EntityPreview = {
@@ -18,7 +18,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
       amount: 14_500_00,
       currency: 'CNY',
       reference: 'PO-1184',
-      status: 'Completed',
+      status: PAYMENT_STATUS.completed,
     },
     {
       id: 'sample-2',
@@ -31,7 +31,7 @@ export const SAMPLE_PREVIEW: EntityPreview = {
       amount: 3_200_00,
       currency: 'EUR',
       reference: 'RH-0093',
-      status: 'Awaiting approval',
+      status: PAYMENT_STATUS.awaiting_approval,
     },
     {
       id: 'sample-3',
@@ -44,13 +44,13 @@ export const SAMPLE_PREVIEW: EntityPreview = {
       amount: 1_850_00,
       currency: 'GBP',
       reference: 'FF-2207',
-      status: 'Processing',
+      status: PAYMENT_STATUS.processing,
     },
   ],
   trades: [
-    { id: 'sample-1', sell: 'GBP', buy: 'CNY', rate: 9.184, bought: 91_840_00, status: 'Settled' },
-    { id: 'sample-2', sell: 'EUR', buy: 'GBP', rate: 0.845, bought: 4_225_00, status: 'Pending' },
-    { id: 'sample-3', sell: 'GBP', buy: 'AED', rate: 4.671, bought: 23_355_00, status: 'Settled' },
+    { id: 'sample-1', sell: 'GBP', buy: 'CNY', rate: 9.184, bought: 91_840_00, status: TRADE_STATUS.settled },
+    { id: 'sample-2', sell: 'EUR', buy: 'GBP', rate: 0.845, bought: 4_225_00, status: TRADE_STATUS.pending },
+    { id: 'sample-3', sell: 'GBP', buy: 'AED', rate: 4.671, bought: 23_355_00, status: TRADE_STATUS.settled },
   ],
   transactions: [
     {

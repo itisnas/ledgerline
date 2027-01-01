@@ -1,3 +1,4 @@
+import { APPLICATION_STATUS } from '@/contract'
 import { newDraft } from '@/domain/onboarding/applications'
 import type { StoredApplication } from '../store/db'
 import { closed, decidedElsewhere } from './applications/decided'
@@ -29,7 +30,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     id: THETA,
     reference: 'APP-2026-0388',
     entityName: 'Theta Group',
-    status: 'Approved',
+    status: APPLICATION_STATUS.approved,
     decidedAt: '2026-11-02T11:00:00Z',
     companyNumber: '10564233',
     website: 'https://thetagroup.co.uk',
@@ -39,7 +40,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     id: NU,
     reference: 'APP-2026-0409',
     entityName: 'Nu Ventures',
-    status: 'Rejected',
+    status: APPLICATION_STATUS.rejected,
     decidedAt: '2026-11-28T12:00:00Z',
     rejectionReason: 'We couldn’t verify the source of funds. This decision is final.',
     // The canvas's overview board (Rejected).
@@ -54,7 +55,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     id: BETA,
     reference: 'APP-2025-0214',
     entityName: 'Beta Industries',
-    status: 'Approved',
+    status: APPLICATION_STATUS.approved,
     decidedAt: '2025-06-18T10:00:00Z',
     companyNumber: '08814552',
     website: 'https://betaindustries.co.uk',
@@ -64,7 +65,7 @@ export const SEED_APPLICATIONS: StoredApplication[] = [
     id: ACME,
     reference: 'APP-2024-0087',
     entityName: 'Acme Corp',
-    status: 'Approved',
+    status: APPLICATION_STATUS.approved,
     decidedAt: '2024-04-03T10:00:00Z',
     companyNumber: '07340981',
     website: 'https://acmecorp.co.uk',

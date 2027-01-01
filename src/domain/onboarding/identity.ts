@@ -1,5 +1,8 @@
 import type { z } from 'zod'
 import {
+  IDENTITY_CHECK,
+  ID_CHECK_STATUS,
+  SECTION_STATUS,
   Identity,
   IdentityAnswers,
   type ApplicationPerson,
@@ -22,7 +25,7 @@ export type IdentityField = 'document' | 'front' | 'back' | 'selfieAt'
 export type IdentityRefusal = 'under way' | 'verified'
 
 /** A new application's: nothing uploaded, nothing submitted. */
-export const NO_IDENTITY: Identity = { check: 'Not submitted' }
+export const NO_IDENTITY: Identity = { check: IDENTITY_CHECK.not_submitted }
 
 /** What each document needs uploaded: a passport is its photo page only (canvas OnbS5Identity). */
 const SIDES: Record<IdentityDocument, { front: string; back?: string }> = {
@@ -33,18 +36,18 @@ const SIDES: Record<IdentityDocument, { front: string; back?: string }> = {
 
 /** Each check, and whether the answers can be changed and submitted from it. Every check must be listed. */
 const OPEN_FROM: Record<IdentityCheck, true | IdentityRefusal> = {
-  'Not submitted': true,
-  Failed: true,
-  Submitted: 'under way',
-  Verified: 'verified',
+  not_submitted: true,
+  failed: true,
+  submitted: 'under way',
+  verified: 'verified',
 }
 
 /** How your card in People shows each check. */
 const AS_ID_CHECK: Record<IdentityCheck, IdCheckStatus> = {
-  'Not submitted': 'In progress',
-  Submitted: 'In progress',
-  Verified: 'Verified',
-  Failed: 'Failed',
+  not_submitted: ID_CHECK_STATUS.in_progress,
+  submitted: ID_CHECK_STATUS.in_progress,
+  verified: ID_CHECK_STATUS.verified,
+  failed: ID_CHECK_STATUS.failed,
 }
 
 /** The answers alone, without where the check is. */
@@ -57,7 +60,7 @@ export const identityAnswersOf = ({ document, front, back, selfieAt }: Identity)
 
 /** Nothing answered and nothing submitted: the check hasn't started. */
 const isUntouched = (identity: Identity) =>
-  identity.check === 'Not submitted' &&
+  identity.check === IDENTITY_CHECK.not_submitted &&
   Object.values(identityAnswersOf(identity)).every((answer) => answer === undefined)
 
 /** A passport has no back to upload. */
@@ -108,11 +111,11 @@ export function identityRefusal(identity: Identity): IdentityRefusal | undefined
 
 /** The section's status: complete once the check passes. */
 export function identityStatus(identity: Identity): SectionStatus {
-  if (identity.check === 'Verified') return 'Complete'
+  if (identity.check === IDENTITY_CHECK.verified) return SECTION_STATUS.complete
 
-  if (isUntouched(identity)) return 'Not started'
+  if (isUntouched(identity)) return SECTION_STATUS.not_started
 
-  return 'In progress'
+  return SECTION_STATUS.in_progress
 }
 
 /** New answers; the check stays as it was until they are submitted. The first answers start it, now. */
@@ -132,7 +135,7 @@ export function submittedIdentity(identity: TrackedIdentity, options: CheckOptio
 
   return {
     ...rest,
-    check: 'Submitted',
+    check: IDENTITY_CHECK.submitted,
     checkChangedAt: new Date(options.now).toISOString(),
     pendingCheck: pendingCheckFrom(options),
   }
@@ -153,14 +156,14 @@ export function settledIdentity(identity: TrackedIdentity, now: number): Tracked
     check: pendingCheck.outcome,
     checkChangedAt: new Date(pendingCheck.endsAt).toISOString(),
   }
-  if (pendingCheck.outcome === 'Failed') return { ...finished, checkProblem: FAILURE }
+  if (pendingCheck.outcome === ID_CHECK_STATUS.failed) return { ...finished, checkProblem: FAILURE }
 
   return finished
 }
 
 /** How your card in People shows your check: Not sent until you've started it. */
 function yourIdCheck(identity: Identity): IdCheckStatus {
-  if (isUntouched(identity)) return 'Not sent'
+  if (isUntouched(identity)) return ID_CHECK_STATUS.not_sent
 
   return AS_ID_CHECK[identity.check]
 }

@@ -33,7 +33,7 @@ describe('virtual IBAN requests', () => {
       name: 'Payroll',
       purpose: 'Paying staff salaries',
       currency: 'GBP',
-      status: 'Pending',
+      status: 'pending',
     })
     expect(requests.map((pending) => pending.name)).toEqual(['Treasury', 'Payroll'])
   })

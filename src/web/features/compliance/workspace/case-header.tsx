@@ -11,7 +11,7 @@ import { StatusBadge, ToneBadge } from '@/web/components/badges'
 import { formatDateTime, plural } from '@/web/lib/format'
 import { RISK_TONE } from '@/web/lib/status'
 import { cn } from '@/web/lib/utils'
-import { STATUS_LABEL } from '../queue-copy'
+import { QUEUE_STATUS_LABEL } from '../queue-copy'
 import { changesIn } from './field-rows'
 import { CLIENT_SECTIONS, REVIEW_TOOLS, type ToolSection, type WorkspaceSection } from '../review-sections'
 import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
@@ -50,7 +50,7 @@ function CaseSummary({ file, me, onClaim, claiming }: CaseSummaryProps) {
       </span>
       <div className="flex flex-wrap gap-1.5">
         <ToneBadge tone={RISK_TONE[item.risk]}>{`${item.risk} risk`}</ToneBadge>
-        <StatusBadge status={STATUS_LABEL[item.status]} />
+        <StatusBadge status={QUEUE_STATUS_LABEL[item.status]} />
       </div>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-table">
         <dt className="text-ink-muted">Assignee</dt>

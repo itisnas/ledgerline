@@ -4,13 +4,11 @@
 import {
   DETAILS_SOURCE,
   type Application,
-  type ApplicationStatus,
   type BusinessProfileAnswers,
   type CompanyDetailsAnswers,
   type DeclarationsAnswers,
   type DocumentsAnswers,
   type Entity,
-  type EntityStatus,
   type EntityTypeAnswers,
   type RegisteredCompany,
 } from '@/contract'
@@ -116,25 +114,15 @@ export function withDeclarations<A extends Application>(application: A, answers:
   )
 }
 
-/** The entity's status for each of its application's. An approved application's entity is live. */
-const ENTITY_STATUS: Record<ApplicationStatus, EntityStatus> = {
-  Draft: 'Draft',
-  Submitted: 'Submitted',
-  'In review': 'In review',
-  'More information needed': 'More information needed',
-  // Active once its accounts open (server: settleActivations).
-  Approved: 'Approved',
-  Rejected: 'Rejected',
-}
-
 /**
  * An entity takes its application's name, type and status whenever the application is saved, so the two never disagree.
+ * An approved one is active once its accounts open (server: openDueAccounts).
  */
 export function matchingEntity<E extends Entity>(entity: E, application: Application): E {
   return {
     ...entity,
     name: application.entityName,
     type: completeEntityType(application.entityType),
-    status: ENTITY_STATUS[application.status],
+    status: application.status,
   }
 }

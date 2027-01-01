@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import type { Entity, EntityPreview } from '@/contract'
+import { ENTITY_STATUS, type Entity, type EntityPreview } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { PageHeader } from '@/web/components/page-header'
 import { LoadingRegion } from '@/web/components/skeletons'
@@ -14,7 +14,7 @@ import { ApplicationCard } from './application-card'
 
 /** "Private limited company · In onboarding"; the type is unknown until its section is done. */
 function subtitleOf({ type, status }: Entity) {
-  const stage = status === 'In review' ? 'In compliance review' : 'In onboarding'
+  const stage = status === ENTITY_STATUS.in_review ? 'In compliance review' : 'In onboarding'
 
   return type ? `${TYPE_LABEL[type]} · ${stage}` : stage
 }

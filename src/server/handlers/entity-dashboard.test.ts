@@ -183,7 +183,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
   it('Vendors’ pending is Acme’s payments approved but not yet sent, as its caption says', async () => {
     // Act
     const [approved, accounts] = await Promise.all([
-      apiClient.get(endpoints.entityPayments, undefined, { id: ACME, status: 'Approved' }),
+      apiClient.get(endpoints.entityPayments, undefined, { id: ACME, status: 'approved' }),
       apiClient.get(endpoints.entityAccounts, undefined, { id: ACME }),
     ])
 

@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import type { ApplicationSummary } from '@/contract'
+import { APPLICATION_STATUS, SECTION_STATUS, type ApplicationSummary } from '@/contract'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '../section-list'
 import type { CardProps } from './card-columns'
 
 function firstUnfinishedStep(application: ApplicationSummary) {
-  const section = application.sections.find((s) => s.status !== 'Complete') ?? application.sections[0]
+  const section = application.sections.find((s) => s.status !== SECTION_STATUS.complete) ?? application.sections[0]
 
   return SECTIONS[section.name].step
 }
@@ -21,13 +21,13 @@ export function CardActions({ application }: CardProps) {
       <Link {...overview} className={small('ghost')}>
         Open overview
       </Link>
-      {application.status === 'More information needed' && (
+      {application.status === APPLICATION_STATUS.more_information_needed && (
         <Link {...overview} className={small('primary')}>
           Respond
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>
       )}
-      {application.status === 'Draft' && (
+      {application.status === APPLICATION_STATUS.draft && (
         <Link
           to="/onboarding/$appId/$step"
           params={{ appId: application.id, step: firstUnfinishedStep(application) }}
@@ -36,7 +36,7 @@ export function CardActions({ application }: CardProps) {
           Continue
         </Link>
       )}
-      {(application.status === 'In review' || application.status === 'Submitted') && (
+      {(application.status === APPLICATION_STATUS.in_review || application.status === APPLICATION_STATUS.submitted) && (
         <Link {...overview} className={small('secondary')}>
           View status
         </Link>

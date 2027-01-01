@@ -2,7 +2,7 @@ import { Navigate } from '@tanstack/react-router'
 import { Clock, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { isDraft, sectionsComplete } from '@/domain/onboarding/applications'
-import { APPLICATION_SECTIONS, type Application } from '@/contract'
+import { APPLICATION_STATUS, APPLICATION_SECTIONS, type Application } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { ButtonLink } from '@/web/components/button-link'
 import { CopyField } from '@/web/components/copy-field'
@@ -31,6 +31,7 @@ import { OverviewAside } from './overview-aside'
 import { ProgressCard } from './progress-card'
 import { SectionCards } from './section-cards'
 import { SubmitApplication } from '../submit-dialog'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { ENTITY_KIND_LABEL } from '@/web/lib/answer-labels'
 
 /** The reference to copy, the entity type once chosen, and when it was last saved or submitted. */
@@ -82,7 +83,7 @@ function OverviewLayout({ application, view, banner, children }: OverviewLayoutP
         title={
           isDraft(application) ? <EntityName key={application.id} application={application} /> : application.entityName
         }
-        badge={<StatusBadge status={application.status} />}
+        badge={<StatusBadge status={STATUS_LABEL[application.status]} />}
         subtitle={<HeaderFacts application={application} when={view.when} />}
         actions={view.explore && <ExploreBanking entityId={application.id} />}
       />
@@ -209,20 +210,21 @@ function RejectedOverview({ application }: OverviewProps) {
 }
 
 /** Every status but Approved, which has its own screen. */
-type OverviewStatus = 'Draft' | 'Submitted' | 'In review' | 'More information needed' | 'Rejected'
+type OverviewStatus = 'draft' | 'submitted' | 'in_review' | 'more_information_needed' | 'rejected'
 
 const OVERVIEW: Record<OverviewStatus, (props: OverviewProps) => ReactNode> = {
-  Draft: DraftOverview,
-  Submitted: SubmittedOverview,
-  'In review': InReviewOverview,
-  'More information needed': SentBackOverview,
-  Rejected: RejectedOverview,
+  draft: DraftOverview,
+  submitted: SubmittedOverview,
+  in_review: InReviewOverview,
+  more_information_needed: SentBackOverview,
+  rejected: RejectedOverview,
 }
 
 /** /onboarding/:appId, for each status. An approved application has its own screen (spec: the approved screen). */
 export function ApplicationOverview({ application }: { application: Application }) {
   const status = application.status
-  if (status === 'Approved') return <Navigate to="/onboarding/$appId/live" params={{ appId: application.id }} replace />
+  if (status === APPLICATION_STATUS.approved)
+    return <Navigate to="/onboarding/$appId/live" params={{ appId: application.id }} replace />
 
   const Overview = OVERVIEW[status]
 

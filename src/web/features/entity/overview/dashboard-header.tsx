@@ -12,6 +12,7 @@ import { PageHeader } from '@/web/components/page-header'
 import { SkeletonLine } from '@/web/components/skeletons'
 import { formatDate, plural } from '@/web/lib/format'
 import { TYPE_LABEL } from '../type-label'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { NewPaymentMenu } from './new-payment-menu'
 
 const withArticle = (role: Role) => `${/^[AEIOU]/.test(role) ? 'an' : 'a'} ${role}`
@@ -132,7 +133,7 @@ export function DashboardHeader({ entity, parent, subAccounts }: DashboardHeader
       {inactive && <InactiveBanner entity={entity} />}
       <PageHeader
         title={entity.name}
-        badge={inactive && <StatusBadge status={entity.status} />}
+        badge={inactive && <StatusBadge status={STATUS_LABEL[entity.status]} />}
         subtitle={<Subtitle entity={entity} parent={parent} subAccounts={subAccounts} />}
         actions={<DashboardActions entityId={entity.id} />}
       />

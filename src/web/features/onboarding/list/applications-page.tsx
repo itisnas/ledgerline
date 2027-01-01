@@ -12,10 +12,10 @@ import { ClosedApplications } from './closed-applications'
 type Waiting = 'you' | 'drafting' | 'compliance'
 
 const WAITING_ON: Record<OpenStatus, Waiting> = {
-  'More information needed': 'you',
-  Draft: 'drafting',
-  Submitted: 'compliance',
-  'In review': 'compliance',
+  more_information_needed: 'you',
+  draft: 'drafting',
+  submitted: 'compliance',
+  in_review: 'compliance',
 }
 
 /** Cards go in this order: what needs the user first. */

@@ -1,4 +1,4 @@
-import { Application, type QueueItem, type QueueStatus } from '@/contract'
+import { APPLICATION_STATUS, Application, type QueueItem, type QueueStatus } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { changesSinceReview, ReviewRecord } from './review-record'
 import { ratingOf, riskAssessment } from './risk'
@@ -8,7 +8,7 @@ import { DAY_MS, workingDaysSince } from './working-days'
 export type SubmittedApplication = Application & { status: QueueStatus; submittedAt: string }
 
 export function isSubmitted(application: Application): application is SubmittedApplication {
-  return application.status !== 'Draft' && application.submittedAt !== undefined
+  return application.status !== APPLICATION_STATUS.draft && application.submittedAt !== undefined
 }
 
 /** The rating a case goes by: the automatic one or a lead's, until a decision fixes it. */
@@ -73,13 +73,14 @@ export const decidedWithin = (item: QueueItem, days: number, now: Date) =>
   item.decidedAt !== undefined && withinDays(item.decidedAt, days, now)
 
 /** Waiting for a reviewer to claim it: the queue's Unassigned tab and the console's Applications badge. */
-export const isUnassigned = (item: QueueItem) => item.status === 'Submitted' && item.reviewer === undefined
+export const isUnassigned = (item: QueueItem) =>
+  item.status === APPLICATION_STATUS.submitted && item.reviewer === undefined
 
-export const isInReview = (item: QueueItem) => item.status === 'In review'
+export const isInReview = (item: QueueItem) => item.status === APPLICATION_STATUS.in_review
 
 export const isOverSla = (item: QueueItem, now: Date) => isInReview(item) && timeInQueue(item, now) > SLA_DAYS
 
-export const isWaitingOnClient = (item: QueueItem) => item.status === 'More information needed'
+export const isWaitingOnClient = (item: QueueItem) => item.status === APPLICATION_STATUS.more_information_needed
 
 /** Whether the case belongs on the tab, for the reviewer. */
 export function inTab(tab: QueueTab, item: QueueItem, reviewerId: string, now = new Date()) {

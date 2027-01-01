@@ -57,7 +57,7 @@ describe('queueItem', () => {
       entityName: 'Omicron',
       startedAt: '2026-12-01T09:00:00Z',
     }),
-    status: 'Submitted',
+    status: 'submitted',
     submittedAt: '2026-12-14T11:00:00Z',
     kind: 'fintech_money_service_business',
     businessProfile: { industry: 'financial_services', monthlyVolume: 'over_10m' },
@@ -101,7 +101,7 @@ describe('queueItem', () => {
 
   it('keeps a decided case at the rating it was decided at', () => {
     // Act
-    const item = queueItem({ ...OMICRON, status: 'Approved' }, { ...newReview(), decidedRisk: 'Medium' })
+    const item = queueItem({ ...OMICRON, status: 'approved' }, { ...newReview(), decidedRisk: 'Medium' })
 
     // Assert
     expect(item.risk).toBe('Medium')

@@ -226,7 +226,7 @@ describe('Applications', () => {
   it('with nothing open, it says so and offers a new entity', async () => {
     // Arrange: only decided applications.
     const decided = (await apiClient.get(endpoints.applications)).filter(
-      (a) => a.status === 'Approved' || a.status === 'Rejected',
+      (a) => a.status === 'approved' || a.status === 'rejected',
     )
     server.use(http.get(api(endpoints.applications.path), () => HttpResponse.json(decided)))
 

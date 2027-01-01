@@ -25,7 +25,7 @@ const CASE: Application = {
     }),
     '2026-12-08T09:00:00Z',
   ),
-  status: 'In review',
+  status: 'in_review',
   reviewer: 'Nadia Karim',
   kind: 'private_limited_company',
   people: [
@@ -41,7 +41,7 @@ const CASE: Application = {
       mobileCode: '+44',
       mobileNumber: '7700 900482',
       homeAddress: '1 High Street, Manchester',
-      idCheck: 'Verified',
+      idCheck: 'verified',
     },
   ],
 }
@@ -88,7 +88,7 @@ describe('approvalGaps', () => {
   })
 })
 
-const HELD: HeldCase = { status: 'In review', reviewer: NADIA }
+const HELD: HeldCase = { status: 'in_review', reviewer: NADIA }
 const READY = { sections: 0, hits: 0, sanctionsMatch: false }
 const LEAD: Approver = { ...NADIA, title: 'Compliance lead' }
 const ANALYST: Approver = { ...OWEN, title: 'Compliance analyst' }
@@ -132,8 +132,8 @@ describe('approvalRefusal', () => {
 
   it('refuses a case waiting on the client, and one already decided', () => {
     // Act
-    const sentBack = approvalRefusal({ ...HELD, status: 'More information needed' }, LEAD, READY, [])
-    const decided = approvalRefusal({ ...HELD, status: 'Rejected' }, LEAD, READY, [])
+    const sentBack = approvalRefusal({ ...HELD, status: 'more_information_needed' }, LEAD, READY, [])
+    const decided = approvalRefusal({ ...HELD, status: 'rejected' }, LEAD, READY, [])
 
     // Assert
     expect(sentBack).toBe('sent back')
@@ -172,7 +172,7 @@ describe('approved and rejected', () => {
 
     // Assert
     expect(result).toMatchObject({
-      status: 'Approved',
+      status: 'approved',
       decidedAt: '2026-12-15T10:12:00.000Z',
       liveAt: '2026-12-15T10:12:05.000Z',
     })
@@ -196,7 +196,7 @@ describe('approved and rejected', () => {
 
     // Assert
     expect(result).toMatchObject({
-      status: 'Rejected',
+      status: 'rejected',
       decidedAt: '2026-12-15T10:12:00.000Z',
       rejectionReason: 'We couldn’t verify the source of funds.',
     })
@@ -216,8 +216,8 @@ describe('rejectionRefusal', () => {
     // Act
     const refusals = [
       rejectionRefusal(HELD, OWEN.id),
-      rejectionRefusal({ ...HELD, status: 'More information needed' }, NADIA.id),
-      rejectionRefusal({ ...HELD, status: 'Approved' }, NADIA.id),
+      rejectionRefusal({ ...HELD, status: 'more_information_needed' }, NADIA.id),
+      rejectionRefusal({ ...HELD, status: 'approved' }, NADIA.id),
     ]
 
     // Assert

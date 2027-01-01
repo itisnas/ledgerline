@@ -273,7 +273,7 @@ describe('Entity type section', () => {
       await choose('Sole trader')
       write((db) => {
         const mu = db.applications.find(({ id }) => id === MU)
-        if (mu) mu.status = 'Submitted'
+        if (mu) mu.status = 'submitted'
       })
       await refetch()
       await screen.findByText(/Read only: this application is with compliance\./)

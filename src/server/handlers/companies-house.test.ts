@@ -23,8 +23,8 @@ describe('GET /companies-house/search', () => {
 
     // Assert
     expect(results.map((c) => [c.legalName, c.status])).toEqual([
-      ['MU TRADING LTD', 'Active'],
-      ['MU TRADING GROUP LIMITED', 'Dissolved'],
+      ['MU TRADING LTD', 'active'],
+      ['MU TRADING GROUP LIMITED', 'dissolved'],
     ])
     expect(results[0]).toMatchObject({ companyNumber: '14829377', incorporatedOn: '2021-03-03', town: 'Leeds' })
   })

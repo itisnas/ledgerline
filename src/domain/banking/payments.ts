@@ -1,4 +1,5 @@
 import {
+  PAYMENT_STATUS,
   PaymentSortField,
   type BulkPayment,
   type Currency,
@@ -19,10 +20,10 @@ export type PaymentTab = keyof PaymentCounts
 /** The status each tab shows; All shows every one. */
 export const TAB_STATUS: Record<PaymentTab, PaymentStatus | undefined> = {
   all: undefined,
-  awaitingApproval: 'Awaiting approval',
-  scheduled: 'Scheduled',
-  drafts: 'Draft',
-  failed: 'Failed',
+  awaitingApproval: PAYMENT_STATUS.awaiting_approval,
+  scheduled: PAYMENT_STATUS.scheduled,
+  drafts: PAYMENT_STATUS.draft,
+  failed: PAYMENT_STATUS.failed,
 }
 
 /** What a batch comes to in each currency but its main one, which is its own `amount`; in the order they come. */

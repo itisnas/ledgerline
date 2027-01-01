@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { QueueItem } from '@/contract'
+import { APPLICATION_STATUS, type QueueItem } from '@/contract'
 import { timeInQueue } from '@/domain/compliance/queue'
 import { Tag } from '@/web/components/badges'
 import { SkeletonLine } from '@/web/components/skeletons'
@@ -29,7 +29,7 @@ export function CaseName({ item }: { item: QueueItem }) {
 
 /** What the time column says: requests waiting on the client, or the working days in the queue. */
 export function CaseTime({ item }: { item: QueueItem }) {
-  if (item.status === 'More information needed' && item.infoRequestedAt) {
+  if (item.status === APPLICATION_STATUS.more_information_needed && item.infoRequestedAt) {
     return <ClientWait requests={item.openRequests} since={item.infoRequestedAt} />
   }
 

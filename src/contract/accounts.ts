@@ -66,14 +66,19 @@ export const RequestVirtualIban = z
   .describe('A new account with its own IBAN, as an Administrator asks for it.')
 export type RequestVirtualIban = z.infer<typeof RequestVirtualIban>
 
+/** Where a request an entity made has got to: compliance decides. */
+export const RequestStatus = z.enum(['pending', 'active', 'rejected'])
+export type RequestStatus = z.infer<typeof RequestStatus>
+export const REQUEST_STATUS = RequestStatus.enum
+
 /** What the server adds to anything an entity asks compliance for. */
 const RequestRecord = z.object({
   id: z.string(),
   entityId: z.string().describe('The entity that asked; a sub-account’s parent.'),
-  status: z.enum(['Pending', 'Active', 'Rejected']).describe('Compliance decides (spec: lifecycles).'),
+  status: RequestStatus.describe('Compliance decides (spec: lifecycles).'),
   requestedBy: Person,
   requestedAt: IsoDateTime,
-  rejectionReason: z.string().optional().describe('Rejected only: compliance’s words to the client.'),
+  rejectionReason: z.string().optional().describe('`rejected` only: compliance’s words to the client.'),
 })
 
 export const VirtualIbanRequest = RequestVirtualIban.extend(RequestRecord.shape).describe(

@@ -372,7 +372,7 @@ describe('Entity dashboard for a parent entity (canvas EntityDash, Beta)', () =>
     // Arrange
     write((db) => {
       const beta = db.entities.find((entity) => entity.id === BETA)
-      if (beta) beta.status = 'Inactive'
+      if (beta) beta.status = 'inactive'
     })
 
     // Act

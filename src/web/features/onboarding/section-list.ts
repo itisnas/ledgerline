@@ -1,5 +1,5 @@
 import { Building2, Briefcase, FileText, Layers, ListChecks, ScanFace, Users, type LucideIcon } from 'lucide-react'
-import { SectionName, type ApplicationSection } from '@/contract'
+import { SECTION_STATUS, SectionName, type ApplicationSection } from '@/contract'
 
 type Section = {
   /** Its page under /onboarding/:appId/. */
@@ -82,7 +82,7 @@ export function sectionAt(step: string): SectionName | undefined {
 export function nextIncompleteStep(sections: ApplicationSection[], current: SectionName) {
   const from = SectionName.options.indexOf(current)
   const after = [...sections.slice(from + 1), ...sections.slice(0, from)]
-  const next = after.find((section) => section.status !== 'Complete')
+  const next = after.find((section) => section.status !== SECTION_STATUS.complete)
 
   return next && SECTIONS[next.name].step
 }

@@ -15,7 +15,7 @@ import { fieldLabel, personField, type CompanyField, type PersonField } from '@/
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { reviewFields } from '@/domain/compliance/review'
 import { formatDate, formatFileSize, formatFullDate, formatList } from '@/web/lib/format'
-import { datedPart, ID_CHECK, livenessScore, titlesOf } from '../case-copy'
+import { datedPart, ID_CHECK_RESULT, livenessScore, titlesOf } from '../case-copy'
 import {
   ENTITY_KIND_LABEL,
   FUNDS_SOURCE_LABEL,
@@ -137,7 +137,7 @@ function idCheckText(person: ApplicationPerson, document: IdentityDocument | und
   const shown = person.isYou && document ? [IDENTITY_DOCUMENT_LABEL[document]] : []
   const liveness = person.liveness === undefined ? [] : [`liveness ${livenessScore(person.liveness)}`]
 
-  return [ID_CHECK[person.idCheck], ...shown, ...liveness].join(' · ')
+  return [ID_CHECK_RESULT[person.idCheck], ...shown, ...liveness].join(' · ')
 }
 
 function personRow(person: ApplicationPerson, detail: string, document?: IdentityDocument): RowValue {
@@ -162,11 +162,11 @@ const peopleRow: RowOf = ({ application }, field) => {
   return personRow(person, detail, application.identity.document)
 }
 
-const IDENTITY_CHECK: Record<IdentityCheck, string> = {
-  'Not submitted': 'Not submitted',
-  Submitted: 'Submitted, not finished',
-  Verified: 'Passed',
-  Failed: 'Failed',
+const IDENTITY_CHECK_RESULT: Record<IdentityCheck, string> = {
+  not_submitted: 'Not submitted',
+  submitted: 'Submitted, not finished',
+  verified: 'Passed',
+  failed: 'Failed',
 }
 
 const identityRow: RowOf = ({ application }, field) => {
@@ -176,7 +176,7 @@ const identityRow: RowOf = ({ application }, field) => {
       value: identity.document ? IDENTITY_DOCUMENT_LABEL[identity.document] : NOT_GIVEN,
       note: identity.selfieAt ? `Selfie taken ${formatDate(identity.selfieAt)}` : undefined,
     },
-    check: { value: IDENTITY_CHECK[identity.check], note: identity.checkProblem },
+    check: { value: IDENTITY_CHECK_RESULT[identity.check], note: identity.checkProblem },
   }
 
   return rows[field]

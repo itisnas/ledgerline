@@ -21,11 +21,11 @@ describe('GET /compliance/queue', () => {
       .filter((item) => !item.decidedAt)
       .map((item) => [item.entityName, item.status, item.risk, item.reviewer?.name])
     expect(open).toEqual([
-      ['Lambda Pay', 'More information needed', 'Low', 'Nadia Karim'],
-      ['Kappa Logistics', 'In review', 'Medium', 'Nadia Karim'],
-      ['Rho Analytics', 'In review', 'Low', 'Owen Price'],
-      ['Sigma Remit', 'Submitted', 'High', undefined],
-      ['Omicron Freight', 'Submitted', 'Low', undefined],
+      ['Lambda Pay', 'more_information_needed', 'Low', 'Nadia Karim'],
+      ['Kappa Logistics', 'in_review', 'Medium', 'Nadia Karim'],
+      ['Rho Analytics', 'in_review', 'Low', 'Owen Price'],
+      ['Sigma Remit', 'submitted', 'High', undefined],
+      ['Omicron Freight', 'submitted', 'Low', undefined],
     ])
   })
 
@@ -50,7 +50,7 @@ describe('GET /compliance/queue', () => {
     // Assert
     const monthAgo = Date.parse('2026-11-15T12:00:00Z')
     expect(queue.filter((item) => item.decidedAt && Date.parse(item.decidedAt) >= monthAgo)).toHaveLength(15)
-    expect(queue.map((item) => item.status)).not.toContain('Draft')
+    expect(queue.map((item) => item.status)).not.toContain('draft')
   })
 })
 
@@ -65,7 +65,7 @@ describe('a newly submitted application', () => {
 
     // Assert
     const mu = queue.find((item) => item.id === MU)
-    expect(mu?.status).toBe('Submitted')
+    expect(mu?.status).toBe('submitted')
     expect(mu?.reviewer).toBeUndefined()
   })
 })

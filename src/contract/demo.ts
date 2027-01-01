@@ -32,7 +32,7 @@ export type DemoHealthUpdate = z.infer<typeof DemoHealthUpdate>
 
 export const IdCheckOutcome = z
   .enum(['pass', 'fail'])
-  .describe('How ID checks sent from now on end: Verified, or Failed.')
+  .describe('How ID checks sent from now on end: verified, or failed.')
 export type IdCheckOutcome = z.infer<typeof IdCheckOutcome>
 
 export const DemoSettings = z

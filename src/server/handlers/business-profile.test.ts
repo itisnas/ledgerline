@@ -39,7 +39,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     const saved = await saveBusinessProfile(draft.id, OMEGA_PROFILE)
 
     // Assert
-    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([OMEGA_PROFILE, 'Complete'])
+    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([OMEGA_PROFILE, 'complete'])
   })
 
   it('some questions answered leave it in progress, without the blank ones', async () => {
@@ -51,7 +51,7 @@ describe('PUT /applications/:id/sections/business-profile', () => {
     const saved = await saveBusinessProfile(draft.id, { industry: 'retail', description: '  ', countries: [] })
 
     // Assert
-    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([{ industry: 'retail' }, 'In progress'])
+    expect([saved.businessProfile, sectionStatus(saved)]).toEqual([{ industry: 'retail' }, 'in_progress'])
   })
 
   it('a description over 500 characters is a bad request', async () => {

@@ -21,7 +21,7 @@ describe('POST /compliance/applications/:id/info-requests', () => {
     const kappa = await requestInfo(KAPPA, NOTE)
 
     // Assert
-    expect(kappa.item).toMatchObject({ status: 'More information needed', openRequests: 2 })
+    expect(kappa.item).toMatchObject({ status: 'more_information_needed', openRequests: 2 })
   })
 
   it('shows the client the requests, the note and the sections to fix straight away', async () => {
@@ -34,10 +34,10 @@ describe('POST /compliance/applications/:id/info-requests', () => {
     const kappa = await apiClient.get(endpoints.application, undefined, { id: KAPPA })
 
     // Assert
-    expect(kappa).toMatchObject({ status: 'More information needed', infoNote: NOTE.note })
+    expect(kappa).toMatchObject({ status: 'more_information_needed', infoNote: NOTE.note })
     expect(kappa.requests.map((request) => request.section)).toEqual(['Company details', 'Documents'])
     expect(
-      kappa.sections.filter((section) => section.status === 'Action required').map((section) => section.name),
+      kappa.sections.filter((section) => section.status === 'action_required').map((section) => section.name),
     ).toEqual(['Company details', 'Documents'])
   })
 
@@ -139,7 +139,7 @@ describe('a resubmitted application', () => {
     const lambda = (await getQueue()).find((item) => item.entityName === 'Lambda Pay')
 
     // Assert
-    expect(lambda?.status).toBe('In review')
+    expect(lambda?.status).toBe('in_review')
     expect(lambda?.resubmittedAt).toBeDefined()
     expect(lambda?.changedFields).toBeGreaterThan(0)
   })

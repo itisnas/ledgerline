@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useId, useRef, type ReactNode } from 'react'
 import { toast } from '@/web/lib/toast'
-import type { Application, ApplicationPerson } from '@/contract'
+import { ID_CHECK_STATUS, type Application, type ApplicationPerson } from '@/contract'
 import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/onboarding/id-checks'
 import { personName } from '@/domain/onboarding/people'
 import {
@@ -27,6 +27,7 @@ import { PersonDrawer } from './person-drawer'
 import { useRemovePerson, useSendIdCheck } from '../api'
 import { isStale } from '@/web/api/client'
 import { useToggle } from '@/web/lib/use-toggle'
+import { STATUS_LABEL } from '@/web/lib/status'
 import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
@@ -40,9 +41,9 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 
 /** The card's button for each check a link can be sent from. */
 const SEND_LABEL: Record<SendableStatus, string> = {
-  'Not sent': 'Send ID check link',
-  'Link sent': 'Resend',
-  Failed: 'Send new link',
+  not_sent: 'Send ID check link',
+  link_sent: 'Resend',
+  failed: 'Send new link',
 }
 
 const IDENTITY = 'Verify your identity'
@@ -52,7 +53,7 @@ const IDENTITY = 'Verify your identity'
  */
 function CheckAction({ application, person }: { application: Application; person: ApplicationPerson }) {
   const { sendLink, sending } = useSendIdCheck(application.id, person.id)
-  if (person.isYou && person.idCheck === 'Verified') return null
+  if (person.isYou && person.idCheck === ID_CHECK_STATUS.verified) return null
 
   if (person.isYou) {
     return (
@@ -204,7 +205,7 @@ export function PersonCard(props: PersonCardProps) {
       </Detail>
       <div className="flex flex-col items-start gap-0.5">
         <span className="text-caption text-ink-muted">ID check</span>
-        <StatusBadge status={person.idCheck} />
+        <StatusBadge status={STATUS_LABEL[person.idCheck]} />
         {person.idCheckProblem && <span className="text-caption text-danger">{person.idCheckProblem}</span>}
       </div>
       <div className="flex items-center justify-end gap-1">

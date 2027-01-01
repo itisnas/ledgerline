@@ -55,7 +55,7 @@ describe('withNewVersions', () => {
 
     // Act
     const moved = withNewVersions(DRAFT, { ...DRAFT, people: [{ ...ben, homeAddress: '2 New Road, Leeds' }] })
-    const checked = withNewVersions(DRAFT, { ...DRAFT, people: [{ ...ben, idCheck: 'Link sent' }] })
+    const checked = withNewVersions(DRAFT, { ...DRAFT, people: [{ ...ben, idCheck: 'link_sent' }] })
 
     // Assert
     expect(moved.people[0].version).toBe(2)

@@ -1,4 +1,5 @@
 import {
+  SECTION_STATUS,
   BUSINESS_KIND,
   ENTITY_KIND,
   ENTITY_TYPE,
@@ -77,14 +78,14 @@ export function entityTypeProblems(answers: EntityTypeAnswers): FieldProblem<Fie
 }
 
 export function entityTypeStatus(answers: EntityTypeAnswers): SectionStatus {
-  if (!answers.business) return 'Not started'
+  if (!answers.business) return SECTION_STATUS.not_started
 
-  return entityTypeProblems(answers).length === 0 ? 'Complete' : 'In progress'
+  return entityTypeProblems(answers).length === 0 ? SECTION_STATUS.complete : SECTION_STATUS.in_progress
 }
 
 /** The chosen business, once every question it asks is answered. */
 function completedBusiness(answers: EntityTypeAnswers) {
-  return entityTypeStatus(answers) === 'Complete' ? answers.business : undefined
+  return entityTypeStatus(answers) === SECTION_STATUS.complete ? answers.business : undefined
 }
 
 /** The full kind, e.g. "Fintech (EMI)", once the section is complete. */

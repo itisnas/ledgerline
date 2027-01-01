@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { Declaration, type Application, type DeclarationsAnswers } from '@/contract'
+import { SECTION_STATUS, Declaration, type Application, type DeclarationsAnswers } from '@/contract'
 import { isSentBack, sectionsLeft } from '@/domain/onboarding/applications'
 import { applicableDeclarations, changedDeclarations, declarationsStatus } from '@/domain/onboarding/declarations'
 import { sendDeclarations } from '../api'
@@ -74,7 +74,7 @@ function submitReason(application: Application, answers: DeclarationsAnswers) {
 
   if (isSentBack(application)) return resubmitReason(application)
   if (othersLeft.length > 0) return COMPLETE_ALL_SECTIONS
-  if (declarationsStatus(answers) !== 'Complete') return 'Confirm all three declarations to submit'
+  if (declarationsStatus(answers) !== SECTION_STATUS.complete) return 'Confirm all three declarations to submit'
 
   return undefined
 }

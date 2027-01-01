@@ -1,4 +1,5 @@
 import {
+  SECTION_STATUS,
   DocumentsAnswers,
   type DocumentField,
   type EntityKind,
@@ -104,9 +105,9 @@ export function documentProblems(
 
 /** The section's status: complete once every document on the checklist is in. */
 export function documentsStatus(answers: DocumentsAnswers, kind: EntityKind | undefined): SectionStatus {
-  if (Object.values(answers).every((file) => file === undefined)) return 'Not started'
+  if (Object.values(answers).every((file) => file === undefined)) return SECTION_STATUS.not_started
 
-  if (documentProblems(answers, kind).length > 0) return 'In progress'
+  if (documentProblems(answers, kind).length > 0) return SECTION_STATUS.in_progress
 
-  return 'Complete'
+  return SECTION_STATUS.complete
 }

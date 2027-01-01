@@ -14,6 +14,7 @@ import { buttonVariants } from '@/web/components/button-variants'
 import { formatDate } from '@/web/lib/format'
 import { firstName } from '@/domain/names'
 import { cn } from '@/web/lib/utils'
+import { STATUS_LABEL } from '@/web/lib/status'
 
 const WELCOME_HEADING_ID = 'welcome'
 const STEPS_HEADING_ID = 'how-it-works'
@@ -41,7 +42,7 @@ function ApplicationProgress({ application }: { application: Entity }) {
             Application · Last updated {formatDate(application.updatedAt)}
           </span>
         </div>
-        <StatusBadge status={application.status} />
+        <StatusBadge status={STATUS_LABEL[application.status]} />
       </div>
       <div className="flex items-center gap-3">
         <Progress aria-label="Application progress" value={done} max={APPLICATION_SECTIONS} className="flex-1" />

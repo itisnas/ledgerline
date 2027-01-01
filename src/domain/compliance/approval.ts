@@ -1,4 +1,5 @@
 import {
+  APPLICATION_STATUS,
   SectionName,
   type Application,
   type Approval,
@@ -63,7 +64,7 @@ export function approvalRefusal(
   approvals: Approval[],
 ): ApprovalRefusal | undefined {
   if (!isOpen(held)) return 'decided'
-  if (held.status === 'More information needed') return 'sent back'
+  if (held.status === APPLICATION_STATUS.more_information_needed) return 'sent back'
   if (!isReady(gaps)) return 'not ready'
   if (!approvals.length) return held.reviewer?.id === approver.id ? undefined : 'not yours'
   if (approvals.some((approval) => approval.by.id === approver.id)) return 'approved already'
@@ -78,7 +79,7 @@ const OPENING_MS = 5000
 export function approved<A extends Application>(application: A, at: string): A {
   const liveAt = new Date(Date.parse(at) + OPENING_MS).toISOString()
 
-  return { ...application, status: 'Approved', decidedAt: at, liveAt }
+  return { ...application, status: APPLICATION_STATUS.approved, decidedAt: at, liveAt }
 }
 
 export const isLive = (application: Application, now: number) =>
@@ -91,10 +92,10 @@ export function rejectionRefusal(held: HeldCase, userId: string): RejectionRefus
   const refusal = checksRefusal(held, userId)
   if (refusal) return refusal
 
-  return held.status === 'More information needed' ? 'sent back' : undefined
+  return held.status === APPLICATION_STATUS.more_information_needed ? 'sent back' : undefined
 }
 
 /** Rejected for good, with the explanation the client sees word for word. */
 export function rejected<A extends Application>(application: A, explanation: string, at: string): A {
-  return { ...application, status: 'Rejected', decidedAt: at, rejectionReason: explanation }
+  return { ...application, status: APPLICATION_STATUS.rejected, decidedAt: at, rejectionReason: explanation }
 }

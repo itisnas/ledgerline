@@ -37,7 +37,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
 
     // Assert
     expect([sectionStatus(saved), saved.kind, saved.entityType]).toEqual([
-      'Complete',
+      'complete',
       'private_limited_company',
       { business: 'private_limited_company' },
     ])
@@ -66,7 +66,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const saved = await saveEntityType(draft.id, { business: 'fintech', regulator: 'fca' })
 
     // Assert
-    expect([sectionStatus(saved), saved.kind]).toEqual(['In progress', undefined])
+    expect([sectionStatus(saved), saved.kind]).toEqual(['in_progress', undefined])
     expect((await entityOf(draft.id))?.type).toBeUndefined()
   })
 
@@ -85,7 +85,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     })
 
     // Assert
-    expect([sectionStatus(saved), saved.kind]).toEqual(['Complete', 'fintech_e_money_institution'])
+    expect([sectionStatus(saved), saved.kind]).toEqual(['complete', 'fintech_e_money_institution'])
     expect((await entityOf(draft.id))?.type).toBe('fintech')
   })
 
@@ -109,7 +109,7 @@ describe('PUT /applications/:id/sections/entity-type', () => {
       investorTypes: ['professional'],
     })
 
-    expect(sectionStatus(saved)).toBe('Complete')
+    expect(sectionStatus(saved)).toBe('complete')
   })
 
   it('takes changes again once compliance asks for more information', async () => {
@@ -120,6 +120,6 @@ describe('PUT /applications/:id/sections/entity-type', () => {
     const saved = await saveEntityType(LAMBDA, { business: 'sole_trader' })
 
     // Assert
-    expect([saved.status, saved.entityType.business]).toEqual(['More information needed', 'sole_trader'])
+    expect([saved.status, saved.entityType.business]).toEqual(['more_information_needed', 'sole_trader'])
   })
 })

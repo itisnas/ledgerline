@@ -6,14 +6,14 @@ export type Group = 'Live' | 'In onboarding' | 'Inactive'
 export const GROUPS: Group[] = ['Live', 'In onboarding', 'Inactive']
 
 export const GROUP_OF: Record<EntityStatus, Group> = {
-  Active: 'Live',
-  Draft: 'In onboarding',
-  Submitted: 'In onboarding',
-  'In review': 'In onboarding',
-  'More information needed': 'In onboarding',
-  Approved: 'In onboarding',
-  Inactive: 'Inactive',
-  Rejected: 'Inactive',
+  active: 'Live',
+  draft: 'In onboarding',
+  submitted: 'In onboarding',
+  in_review: 'In onboarding',
+  more_information_needed: 'In onboarding',
+  approved: 'In onboarding',
+  inactive: 'Inactive',
+  rejected: 'Inactive',
 }
 
 /**
@@ -21,14 +21,14 @@ export const GROUP_OF: Record<EntityStatus, Group> = {
  * can't be left out.
  */
 const STATUS_ORDER: Record<EntityStatus, number> = {
-  Active: 0,
-  Approved: 1,
-  'In review': 2,
-  Submitted: 3,
-  'More information needed': 4,
-  Draft: 5,
-  Inactive: 6,
-  Rejected: 7,
+  active: 0,
+  approved: 1,
+  in_review: 2,
+  submitted: 3,
+  more_information_needed: 4,
+  draft: 5,
+  inactive: 6,
+  rejected: 7,
 }
 
 export const byStatus = (a: Entity, b: Entity) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
