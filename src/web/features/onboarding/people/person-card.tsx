@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useId, useRef, type ReactNode } from 'react'
 import { toast } from '@/web/lib/toast'
-import { ID_CHECK_STATUS, type Application, type ApplicationPerson } from '@/contract'
+import { ID_CHECK_STATUS, SECTION, type Application, type ApplicationPerson } from '@/contract'
 import { canRemove, canSendIdCheck, type SendableStatus } from '@/domain/onboarding/id-checks'
 import { personName } from '@/domain/onboarding/people'
 import {
@@ -46,8 +46,6 @@ const SEND_LABEL: Record<SendableStatus, string> = {
   failed: 'Send new link',
 }
 
-const IDENTITY = 'Verify your identity'
-
 /**
  * Send or resend their link. You verify yourself in Section 5, so your card goes there instead, until you're verified.
  */
@@ -59,10 +57,10 @@ function CheckAction({ application, person }: { application: Application; person
     return (
       <Link
         to="/onboarding/$appId/$step"
-        params={{ appId: application.id, step: SECTIONS[IDENTITY].step }}
+        params={{ appId: application.id, step: SECTIONS.identity.step }}
         className={buttonVariants({ variant: 'secondary', size: 'sm' })}
       >
-        Go to section {sectionNumber(IDENTITY)}
+        Go to section {sectionNumber(SECTION.identity)}
       </Link>
     )
   }

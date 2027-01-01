@@ -156,7 +156,7 @@ const BODY: Partial<Record<EndpointName, unknown>> = {
     amount: 100,
     payer: 'Northwind Traders Ltd',
   } satisfies SimulateInbound,
-  checkFields: { checks: [{ section: 'Company details', field: 'website', verdict: 'Verified' }] },
+  checkFields: { checks: [{ section: 'company_details', field: 'website', verdict: 'Verified' }] },
   resolveHit: { verdict: 'False positive', note: 'Another person.' } satisfies ResolveHitRequest,
   overrideRisk: { rating: 'High', reason: 'Cash-heavy customers.' } satisfies OverrideRiskRequest,
   requestInfo: { note: '' },

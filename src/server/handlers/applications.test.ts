@@ -76,7 +76,7 @@ describe('GET /applications', () => {
 
     // Assert
     for (const application of applications) {
-      const section = application.sections.find((s) => s.name === 'Company details')
+      const section = application.sections.find((s) => s.name === 'company_details')
       expect([application.id, section?.status]).toEqual([
         application.id,
         companyDetailsStatus(application.companyDetails),
@@ -93,7 +93,7 @@ describe('GET /applications', () => {
 
     // Assert
     for (const application of applications) {
-      const section = application.sections.find((s) => s.name === 'Business profile')
+      const section = application.sections.find((s) => s.name === 'business_profile')
       expect([application.id, section?.status]).toEqual([
         application.id,
         businessProfileStatus(application.businessProfile),
@@ -111,7 +111,7 @@ describe('GET /applications', () => {
     // Assert
     expect(body).toContain('Kowalski')
     expect(body).not.toMatch(/amara[^"]*@|dateOfBirth|nationality|mobileNumber|homeAddress/)
-    expect(body).not.toMatch(/"(entityType|companyDetails|businessProfile|documents|declarations|identity)"/)
+    expect(body).not.toMatch(/"(entityType|companyDetails|businessProfile|documents|declarations|identity)":/)
   })
 
   it('Sam sees only his own new application', async () => {
@@ -218,7 +218,7 @@ describe('PATCH /applications/:id', () => {
     const saved = await apiClient.send(
       endpoints.saveCompanyDetails,
       { country: 'GB', tradingName: 'Omega Foods' },
-      await seenSection(id, 'Company details'),
+      await seenSection(id, 'company_details'),
     )
 
     // Assert

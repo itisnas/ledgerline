@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useRef, type ReactNode, type Ref } from 'react'
 import { APPLICATION_STATUS, APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
 import { isEditable } from '@/domain/onboarding/applications'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { Button } from '@/web/components/button'
 import { Skeleton } from '@/web/components/skeleton'
 import { LoadingRegion, SkeletonLine } from '@/web/components/skeletons'
@@ -56,7 +57,7 @@ function SectionHeader({ appId, section, name, intro, titleRef }: SectionHeaderP
           {positionOf(section)} · {name}
         </span>
         <h1 ref={titleRef} tabIndex={-1} className="font-serif text-page font-semibold tracking-title outline-none">
-          {section}
+          {SECTION_LABEL[section]}
         </h1>
         <p className="text-ink-muted">{intro}</p>
       </div>
@@ -165,7 +166,7 @@ export function SectionFrameLoading({ appId, section }: { appId: string; section
   const copy = SECTION_COPY[section]
 
   return (
-    <LoadingRegion what={section}>
+    <LoadingRegion what={SECTION_LABEL[section]}>
       <SectionHeader
         appId={appId}
         section={section}

@@ -28,11 +28,11 @@ const LAMBDA: Application = {
 
 describe('a field’s label, in its section’s list', () => {
   const LABELS: [FieldRef, string][] = [
-    [{ section: 'Company details', field: 'incorporatedOn' }, 'Incorporated'],
-    [{ section: 'Business profile', field: 'monthlyVolume' }, 'Expected monthly volume'],
-    [{ section: 'Documents', field: 'proofOfAddress' }, 'Proof of address'],
-    [{ section: 'People', field: 'daniel.details' }, 'Daniel Osei'],
-    [{ section: 'People', field: 'daniel.dateOfBirth' }, 'Date of birth'],
+    [{ section: 'company_details', field: 'incorporatedOn' }, 'Incorporated'],
+    [{ section: 'business_profile', field: 'monthlyVolume' }, 'Expected monthly volume'],
+    [{ section: 'documents', field: 'proofOfAddress' }, 'Proof of address'],
+    [{ section: 'people', field: 'daniel.details' }, 'Daniel Osei'],
+    [{ section: 'people', field: 'daniel.dateOfBirth' }, 'Date of birth'],
   ]
 
   it.each(LABELS)('%o is “%s”', (ref, label) => {
@@ -46,10 +46,10 @@ describe('a field’s label, in its section’s list', () => {
 
 describe('a field’s name, on its own outside its section', () => {
   const NAMES: [FieldRef, string][] = [
-    [{ section: 'Company details', field: 'registeredAddress' }, 'Registered address'],
-    [{ section: 'People', field: 'daniel.details' }, 'Daniel Osei'],
-    [{ section: 'People', field: 'daniel.dateOfBirth' }, 'Daniel Osei’s date of birth'],
-    [{ section: 'People', field: 'daniel.idCheck' }, 'Daniel Osei’s ID check'],
+    [{ section: 'company_details', field: 'registeredAddress' }, 'Registered address'],
+    [{ section: 'people', field: 'daniel.details' }, 'Daniel Osei'],
+    [{ section: 'people', field: 'daniel.dateOfBirth' }, 'Daniel Osei’s date of birth'],
+    [{ section: 'people', field: 'daniel.idCheck' }, 'Daniel Osei’s ID check'],
   ]
 
   it.each(NAMES)('%o is “%s”, saying whose a person’s detail is', (ref, name) => {

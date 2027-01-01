@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { CaseFile, FieldCheck, SectionName } from '@/contract'
+import { SECTION, type CaseFile, type FieldCheck, type SectionName } from '@/contract'
 import { checkOf } from '@/domain/compliance/review'
 import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
@@ -14,8 +14,8 @@ import { VerifyOrFlag } from './verify-or-flag'
 /** How much the section holds, e.g. "7 fields", "1 person" or "4 files" (canvas CmpWorkspace). */
 function sectionSize(section: SectionName, file: CaseFile, rows: FieldRow[]) {
   const people = file.application.people.length
-  if (section === 'People') return people === 1 ? '1 person' : `${people} people`
-  if (section === 'Documents') return plural(rows.length, 'file')
+  if (section === SECTION.people) return people === 1 ? '1 person' : `${people} people`
+  if (section === SECTION.documents) return plural(rows.length, 'file')
 
   return plural(rows.length, 'field')
 }

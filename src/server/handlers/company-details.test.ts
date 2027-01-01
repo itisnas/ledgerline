@@ -11,7 +11,7 @@ startMockServer()
 
 describe('PUT /applications/:id/sections/company-details', () => {
   const saveCompanyDetails = async (id: string, answers: CompanyDetailsAnswers) =>
-    apiClient.send(endpoints.saveCompanyDetails, answers, await seenSection(id, 'Company details'))
+    apiClient.send(endpoints.saveCompanyDetails, answers, await seenSection(id, 'company_details'))
   const failure = (id: string, answers: CompanyDetailsAnswers) =>
     saveCompanyDetails(id, answers).then(
       () => undefined,
@@ -19,7 +19,7 @@ describe('PUT /applications/:id/sections/company-details', () => {
     )
   const startDraft = () => apiClient.send(endpoints.startApplication, undefined)
   const sectionStatus = (application: Application) =>
-    application.sections.find((s) => s.name === 'Company details')?.status
+    application.sections.find((s) => s.name === 'company_details')?.status
   const HOW_OMEGA_TRADES = { tradingName: 'Omega Foods', phoneCode: '+44', phoneNumber: '113 496 0000' }
 
   it('a company picked from the register keeps the register’s details, whatever the body says', async () => {

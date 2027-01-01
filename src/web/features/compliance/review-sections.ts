@@ -1,6 +1,7 @@
 import { FileText, Search, Shield, type LucideIcon } from 'lucide-react'
 import { z } from 'zod'
-import type { SectionName } from '@/contract'
+import { SECTION, type SectionName } from '@/contract'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 
 /** The client's sections, then the reviewer's own, as the workspace's address names them. */
 export const WorkspaceSection = z.enum([
@@ -33,13 +34,13 @@ export type ClientSection = { key: WorkspaceSection; name: SectionName; label: s
 
 /** In the client's order (canvas CmpWorkspace, "Client’s sections"). */
 export const CLIENT_SECTIONS: ClientSection[] = [
-  { key: 'type', name: 'Entity type', label: 'Entity type' },
-  { key: 'company', name: 'Company details', label: 'Company details' },
-  { key: 'profile', name: 'Business profile', label: 'Business profile' },
-  { key: 'people', name: 'People', label: 'People' },
-  { key: 'identity', name: 'Verify your identity', label: 'Verify your identity' },
-  { key: 'documents', name: 'Documents', label: 'Documents' },
-  { key: 'declarations', name: 'Declarations and review', label: 'Declarations' },
+  { key: 'type', name: SECTION.entity_type, label: SECTION_LABEL.entity_type },
+  { key: 'company', name: SECTION.company_details, label: SECTION_LABEL.company_details },
+  { key: 'profile', name: SECTION.business_profile, label: SECTION_LABEL.business_profile },
+  { key: 'people', name: SECTION.people, label: SECTION_LABEL.people },
+  { key: 'identity', name: SECTION.identity, label: SECTION_LABEL.identity },
+  { key: 'documents', name: SECTION.documents, label: SECTION_LABEL.documents },
+  { key: 'declarations', name: SECTION.declarations, label: 'Declarations' },
 ]
 
 /** The client's section the address names; none for the reviewer's own. */

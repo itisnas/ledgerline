@@ -33,7 +33,7 @@ const COMPANY_DOCUMENTS: DocumentsAnswers = {
 }
 
 const saveDocuments = async (answers: DocumentsAnswers, id = MU) =>
-  apiClient.send(endpoints.saveDocuments, answers, await seenSection(id, 'Documents'))
+  apiClient.send(endpoints.saveDocuments, answers, await seenSection(id, 'documents'))
 const getApplication = (id = MU) => apiClient.get(endpoints.application, undefined, { id })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -41,7 +41,7 @@ const failureOf = (call: Promise<unknown>) =>
     (e: ApiError) => e,
   )
 
-const statusOf = (application: Application, section = 'Documents') =>
+const statusOf = (application: Application, section = 'documents') =>
   application.sections.find(({ name }) => name === section)?.status
 
 describe('PUT /applications/:id/sections/documents', () => {
@@ -121,7 +121,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const { entityType: fintech } = await getApplication(LAMBDA)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, fintech, await seenSection(MU, 'Entity type'))
+    const saved = await apiClient.send(endpoints.saveEntityType, fintech, await seenSection(MU, 'entity_type'))
 
     // Assert
     expect(statusOf(saved)).toBe('in_progress')
@@ -159,7 +159,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const { entityType: company } = await getApplication(MU)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, company, await seenSection(LAMBDA, 'Entity type'))
+    const saved = await apiClient.send(endpoints.saveEntityType, company, await seenSection(LAMBDA, 'entity_type'))
 
     // Assert
     expect(saved.documents.regulatoryLicence).toBeUndefined()

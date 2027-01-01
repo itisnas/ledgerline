@@ -1,4 +1,11 @@
-import { APPLICATION_STATUS, type AuditEntry, type FieldRef, type Person, type RejectionCategory } from '@/contract'
+import {
+  SECTION,
+  APPLICATION_STATUS,
+  type AuditEntry,
+  type FieldRef,
+  type Person,
+  type RejectionCategory,
+} from '@/contract'
 import {
   approvedEvent,
   assignedEvent,
@@ -33,10 +40,10 @@ const CHECKED_AT: Record<string, { verified: string; flagged: string }> = {
 /** What a seeded request for more information asked for, as the client's requests now read (canvas CmpAudit). */
 const REQUESTED: Record<string, FieldRef[]> = {
   [LAMBDA]: [
-    { section: 'Documents', field: 'proofOfAddress' },
-    { section: 'People', field: `${DANIEL}.dateOfBirth` },
+    { section: SECTION.documents, field: 'proofOfAddress' },
+    { section: SECTION.people, field: `${DANIEL}.dateOfBirth` },
   ],
-  rho: [{ section: 'Business profile', field: 'monthlyVolume' }],
+  rho: [{ section: SECTION.business_profile, field: 'monthlyVolume' }],
 }
 
 /** Why each seeded rejection was made; Nu Ventures's explanation to Andrew names its source of funds. */

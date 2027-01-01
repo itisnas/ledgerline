@@ -86,7 +86,7 @@ describe('the banking preview (canvas EntityMu, EntityKappa)', () => {
   })
 
   it.each([
-    ['a draft', MU, 'Continue application', 'Your application · 2 of 7 sections complete', /^Next: /],
+    ['a draft', MU, 'Continue application', 'Your application · 2 of 7 sections complete', /^Next: Company details\./],
     [
       'an application sent back',
       LAMBDA,

@@ -1306,6 +1306,7 @@ where the stored data breaks the new schema.
 | 38 | No versions on sections and people |
 | 39 | Onboarding answers and countries as the words on screen, not codes |
 | 40 | Statuses as the words on screen, not codes |
+| 41 | Section names as the words on screen, not codes |
 
 ## Performance and test audit
 
@@ -1461,7 +1462,7 @@ stored data.
 - **The reviewer reads "Under £100k",** as the risk panel said already; the answer's own row said "£Under 100k".
 - **The queue's filters list types and countries by their words,** not their codes. An old link's type and country filters
   are dropped, as any value the address can't hold is.
-- **Still words, for later:** section names; then roles, a reviewer's verdicts and screening results, audit actions, what
+- **Still words, for later:** roles, a reviewer's verdicts and screening results, audit actions, what
   a requested account is for, rejection reasons, and a payee's country, which says `UK`.
 
 ## Statuses are codes
@@ -1477,6 +1478,16 @@ account request's and the company register's (user approved the list): `in_revie
 - **Payments sort by status in the same order:** the codes sort as their words did.
 - **An old Payments link loses its status filter,** as any value the address can't hold is dropped.
 - **The audit log's sentences stay as they were:** they are written once, when something happens.
+
+## Section names are codes
+
+The seven onboarding sections (user approved the list): `entity_type`, `company_details`, `business_profile`, `people`,
+`identity`, `documents`, `declarations`.
+
+- **Their words are in the domain,** `SECTION_LABEL` in `src/domain/onboarding/section-names.ts`, not in the app as other
+  labels are: the API's refusals ("Complete People first.") and the audit log name sections too.
+- **The compliance console keeps its own short label,** "Declarations", beside its address keys in `review-sections.ts`.
+- **The risk factor "Entity type" is still words:** it names a factor, not the section, and goes with the other factors.
 
 ## Long lists come a page at a time
 

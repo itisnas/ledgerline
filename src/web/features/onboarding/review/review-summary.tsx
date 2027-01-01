@@ -11,6 +11,7 @@ import {
 import { isEditable } from '@/domain/onboarding/applications'
 import { documentChecklist } from '@/domain/onboarding/documents'
 import { ownershipTotal, personName } from '@/domain/onboarding/people'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { StatusBadge } from '@/web/components/badges'
 import { formatDate } from '@/web/lib/format'
 import { SECTIONS, sectionNumber } from '../section-list'
@@ -66,31 +67,31 @@ function documentFacts({ documents, kind }: Application): Fact[] {
 
 /** What each section's card shows (canvas OnbS7Review). The review is the page itself, so it has no card. */
 const FACTS: Record<SectionName, ((application: Application) => Fact[]) | null> = {
-  'Entity type': ({ kind }) => [{ label: 'Type', value: kind ? ENTITY_KIND_LABEL[kind] : NOT_YET }],
-  'Company details': ({ companyDetails }) => [
+  entity_type: ({ kind }) => [{ label: 'Type', value: kind ? ENTITY_KIND_LABEL[kind] : NOT_YET }],
+  company_details: ({ companyDetails }) => [
     { label: 'Legal name', value: companyDetails.legalName ?? NOT_YET },
     {
       label: 'Company number',
       value: companyDetails.companyNumber ? <span className="font-mono">{companyDetails.companyNumber}</span> : NOT_YET,
     },
   ],
-  'Business profile': ({ businessProfile }) => [
+  business_profile: ({ businessProfile }) => [
     { label: 'Industry', value: businessProfile.industry ? INDUSTRY_LABEL[businessProfile.industry] : NOT_YET },
     {
       label: 'Monthly volume',
       value: businessProfile.monthlyVolume ? `${MONTHLY_VOLUME_LABEL[businessProfile.monthlyVolume]} GBP` : NOT_YET,
     },
   ],
-  People: ({ people }) => [
+  people: ({ people }) => [
     { label: 'People', value: `${people.length} · ownership ${ownershipTotal(people)}%` },
     {
       label: 'ID checks',
       value: `${people.filter((person) => person.idCheck === ID_CHECK_STATUS.verified).length} of ${people.length} verified`,
     },
   ],
-  'Verify your identity': identityFacts,
-  Documents: documentFacts,
-  'Declarations and review': null,
+  identity: identityFacts,
+  documents: documentFacts,
+  declarations: null,
 }
 
 interface SummaryCardProps {
@@ -108,14 +109,14 @@ function SummaryCard({ appId, section, facts, action }: SummaryCardProps) {
       <div className="flex items-center gap-2">
         <span className="text-caption text-ink-muted">{sectionNumber(section.name)}</span>
         <h2 id={headingId} className="text-card-title font-semibold">
-          {section.name}
+          {SECTION_LABEL[section.name]}
         </h2>
         <span className="flex-1" />
         <StatusBadge status={STATUS_LABEL[section.status]} />
         <Link
           to="/onboarding/$appId/$step"
           params={{ appId, step: SECTIONS[section.name].step }}
-          aria-label={`${action} ${section.name}`}
+          aria-label={`${action} ${SECTION_LABEL[section.name]}`}
           className="link ms-2 text-table font-medium"
         >
           {action}

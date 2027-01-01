@@ -41,7 +41,7 @@ const removePerson = async (personId: string) =>
 const sendIdCheck = (personId: string, id = MU) =>
   apiClient.send(endpoints.sendIdCheck, undefined, { params: { id, personId } })
 const saveEntityType = async (id: string, answers: EntityTypeAnswers) =>
-  apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'Entity type'))
+  apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'entity_type'))
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -50,7 +50,7 @@ const failureOf = (call: Promise<unknown>) =>
   )
 
 const peopleStatus = (application: Application) =>
-  application.sections.find((section) => section.name === 'People')?.status
+  application.sections.find((section) => section.name === 'people')?.status
 const personNamed = (application: Application, firstName: string) => {
   const person = application.people.find((candidate) => candidate.firstName === firstName)
   if (!person) throw new Error(`${firstName} isn’t on ${application.entityName}`)

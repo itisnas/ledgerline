@@ -26,7 +26,7 @@ export async function finishMuSections() {
       phoneCode: '+44',
       phoneNumber: '113 496 0712',
     },
-    await seenSection(MU, 'Company details'),
+    await seenSection(MU, 'company_details'),
   )
 
   await apiClient.send(
@@ -37,7 +37,7 @@ export async function finishMuSections() {
       ownershipChart: { name: 'ownership-chart.png', size: 200_000, uploadedAt },
       bankStatement: { name: 'bank-statement.pdf', size: 400_000, uploadedAt },
     },
-    await seenSection(MU, 'Documents'),
+    await seenSection(MU, 'documents'),
   )
 
   await apiClient.send(
@@ -48,7 +48,7 @@ export async function finishMuSections() {
       back: { name: 'licence-back.jpg', size: 1_000_000 },
       selfieAt: uploadedAt,
     },
-    await seenSection(MU, 'Verify your identity'),
+    await seenSection(MU, 'identity'),
   )
   await apiClient.send(endpoints.submitIdentity, undefined, params)
 
@@ -62,7 +62,7 @@ export async function finishMuSections() {
 /** Mu Trading submitted, as at the end of Journey 1: every section finished and the declarations ticked. */
 export async function submitMu() {
   await finishMuSections()
-  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
+  await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'declarations'))
   await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })
 }
 

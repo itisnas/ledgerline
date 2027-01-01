@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { meQuery } from '@/web/api/session'
 import {
+  SECTION,
   IDENTITY_CHECK,
   IDENTITY_DOCUMENT,
   type Application,
@@ -37,7 +38,7 @@ import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** How Verify your identity's answers are kept, checked and saved. */
 const IDENTITY_RULES: SectionRules<IdentityAnswers, IdentityField> = {
-  section: 'Verify your identity',
+  section: SECTION.identity,
   savedOf: (application) => identityAnswersOf(application.identity),
   applicable: applicableIdentity,
   changed: changedIdentity,

@@ -28,25 +28,25 @@ const personValue: ReadAnswer = ({ people }, field) => {
 
 /** What each of a section's fields holds, as the client gave it: the reviewer's rows are drawn from these. */
 const ANSWER_OF: Record<SectionName, ReadAnswer> = {
-  'Entity type': ({ kind, entityType }, field) => {
+  entity_type: ({ kind, entityType }, field) => {
     const answers: Record<string, unknown> = { ...entityType, kind }
 
     return answers[field]
   },
-  'Company details': ({ companyDetails }, field) => {
+  company_details: ({ companyDetails }, field) => {
     const { phoneCode, phoneNumber } = companyDetails
     const phone: Record<PhoneAnswer, unknown> = { phoneCode, phoneNumber }
     const answers: Record<string, unknown> = { ...companyDetails, phone }
 
     return answers[field]
   },
-  'Business profile': ({ businessProfile }, field) => {
+  business_profile: ({ businessProfile }, field) => {
     const answers: Record<string, unknown> = businessProfile
 
     return answers[field]
   },
-  People: personValue,
-  'Verify your identity': ({ identity }, field) => {
+  people: personValue,
+  identity: ({ identity }, field) => {
     const answers: Record<string, unknown> = {
       document: [identity.document, identity.selfieAt],
       check: [identity.check, identity.checkProblem],
@@ -54,12 +54,12 @@ const ANSWER_OF: Record<SectionName, ReadAnswer> = {
 
     return answers[field]
   },
-  Documents: ({ documents }, field) => {
+  documents: ({ documents }, field) => {
     const answers: Record<string, unknown> = documents
 
     return answers[field]
   },
-  'Declarations and review': ({ declarations }, field) => {
+  declarations: ({ declarations }, field) => {
     const answers: Record<string, unknown> = declarations
 
     return answers[field]

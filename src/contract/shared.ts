@@ -26,15 +26,16 @@ export const DEMO_EMAIL = {
 
 /** The seven onboarding sections, in the overview's order (spec: onboarding). */
 export const SectionName = z.enum([
-  'Entity type',
-  'Company details',
-  'Business profile',
-  'People',
-  'Verify your identity',
-  'Documents',
-  'Declarations and review',
+  'entity_type',
+  'company_details',
+  'business_profile',
+  'people',
+  'identity',
+  'documents',
+  'declarations',
 ])
 export type SectionName = z.infer<typeof SectionName>
+export const SECTION = SectionName.enum
 
 /** Every onboarding application has this many sections (spec: onboarding). */
 export const APPLICATION_SECTIONS = SectionName.options.length

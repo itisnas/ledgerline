@@ -19,7 +19,7 @@ import { NADIA } from '../seeds/user-ids'
 
 startMockServer()
 
-const VERIFY_WEBSITE: FieldCheck = { section: 'Company details', field: 'website', verdict: 'Verified' }
+const VERIFY_WEBSITE: FieldCheck = { section: 'company_details', field: 'website', verdict: 'Verified' }
 
 describe('GET /compliance/applications/:id', () => {
   it('opens a case with its checks so far and its company on the register', async () => {
@@ -54,13 +54,13 @@ describe('POST /compliance/applications/:id/checks', () => {
   it('records the reviewer’s check, replacing the field’s earlier one', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const verifyAddress: FieldCheck = { section: 'Company details', field: 'registeredAddress', verdict: 'Verified' }
+    const verifyAddress: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'Verified' }
 
     // Act
     const kappa = await check(KAPPA, [VERIFY_WEBSITE, verifyAddress])
 
     // Assert
-    const company = kappa.checks.filter((fieldCheck) => fieldCheck.section === 'Company details')
+    const company = kappa.checks.filter((fieldCheck) => fieldCheck.section === 'company_details')
     expect(company.filter((fieldCheck) => fieldCheck.verdict === 'Flagged')).toEqual([])
     expect(company).toContainEqual(VERIFY_WEBSITE)
   })
@@ -77,12 +77,12 @@ describe('POST /compliance/applications/:id/checks', () => {
   })
 
   const BAD_CHECKS: [string, FieldCheck][] = [
-    ['a flag with nothing for the client to do', { section: 'Company details', field: 'website', verdict: 'Flagged' }],
+    ['a flag with nothing for the client to do', { section: 'company_details', field: 'website', verdict: 'Flagged' }],
     [
       'a verified field with a message',
-      { section: 'Company details', field: 'website', verdict: 'Verified', message: 'Looks fine.' },
+      { section: 'company_details', field: 'website', verdict: 'Verified', message: 'Looks fine.' },
     ],
-    ['a field the section doesn’t have', { section: 'Company details', field: 'favouriteColour', verdict: 'Verified' }],
+    ['a field the section doesn’t have', { section: 'company_details', field: 'favouriteColour', verdict: 'Verified' }],
   ]
 
   it.each(BAD_CHECKS)('refuses %s with 400', async (_case, badCheck) => {

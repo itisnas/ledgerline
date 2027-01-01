@@ -9,6 +9,7 @@ import {
   sectionsLeft,
   sectionsPercent,
 } from '@/domain/onboarding/applications'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { previewAction } from '@/web/api/entities'
 import { buttonVariants } from '@/web/components/button-variants'
 import { Panel } from '@/web/components/panel'
@@ -42,7 +43,7 @@ function nextStep(application: Application) {
   if (requests > 0) return `Resolve ${plural(requests, 'request')} from compliance, then resubmit your application.`
 
   const section = sectionsLeft(application).at(0)
-  if (section) return `Next: ${section}. Your progress is saved as you go.`
+  if (section) return `Next: ${SECTION_LABEL[section]}. Your progress is saved as you go.`
 
   return isDraft(application)
     ? 'Every section is done. Submit your application when you’re ready.'

@@ -1,7 +1,7 @@
 import { FileText } from 'lucide-react'
 import { useMemo } from 'react'
 import { sendDocuments } from '../api'
-import { DocumentField, type Application, type DocumentsAnswers, type EntityKind } from '@/contract'
+import { SECTION, DocumentField, type Application, type DocumentsAnswers, type EntityKind } from '@/contract'
 import {
   applicableDocuments,
   changedDocuments,
@@ -47,7 +47,7 @@ const DOCUMENTS: Record<DocumentField, DocumentCopy> = {
 /** How Documents is kept, checked and saved: the checklist follows the entity type. */
 function documentsRules(kind: EntityKind | undefined): SectionRules<DocumentsAnswers, DocumentField> {
   return {
-    section: 'Documents',
+    section: SECTION.documents,
     savedOf: (application) => application.documents,
     applicable: (answers) => applicableDocuments(answers, kind),
     changed: changedDocuments,

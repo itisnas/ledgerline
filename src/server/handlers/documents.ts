@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, endpoints, type DocumentsAnswers } from '@/contract'
+import { SECTION, PROBLEM_CODE, endpoints, type DocumentsAnswers } from '@/contract'
 import { withDocuments } from '@/domain/onboarding/application-saves'
 import { documentUploadProblems } from '@/domain/onboarding/documents'
 import { withEditable } from '../guards'
@@ -12,7 +12,7 @@ function saveDocuments(application: StoredApplication, answers: DocumentsAnswers
   const badFiles = documentUploadProblems(answers)
   if (badFiles.length > 0) return invalidFields(PROBLEM_CODE.file_not_accepted, badFiles)
 
-  return saveAnswers(application, { section: 'Documents', seen, saved: withDocuments(application, answers) })
+  return saveAnswers(application, { section: SECTION.documents, seen, saved: withDocuments(application, answers) })
 }
 
 export const documentsHandlers = [

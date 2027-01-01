@@ -10,7 +10,7 @@ type SectionCopy = { intro: string; aside: ReactNode }
  * Verify your identity has none here: its copy names the applicant and the entity, so it brings its own.
  */
 export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
-  'Entity type': {
+  entity_type: {
     intro: 'Tell us what kind of business you are, so we ask only what applies to you.',
     aside: (
       <WhyWeAsk>
@@ -19,7 +19,7 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
       </WhyWeAsk>
     ),
   },
-  'Company details': {
+  company_details: {
     intro: 'Search Companies House and we’ll fill in what it holds. Check the rest and add how you trade.',
     aside: (
       <WhyWeAsk>
@@ -31,7 +31,7 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
       </WhyWeAsk>
     ),
   },
-  'Business profile': {
+  business_profile: {
     intro: 'Tell us what you do and how you expect to use your account. Estimates are fine.',
     aside: (
       <WhyWeAsk>
@@ -40,7 +40,7 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
       </WhyWeAsk>
     ),
   },
-  People: {
+  people: {
     intro:
       'Add every director, everyone who owns 25% or more, and anyone who’ll sign for the business. Each person verifies their own identity.',
     aside: (
@@ -53,8 +53,8 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
       </WhyWeAsk>
     ),
   },
-  'Verify your identity': undefined,
-  Documents: {
+  identity: undefined,
+  documents: {
     intro: 'Upload the documents below. We check each one is valid, readable and recent.',
     aside: (
       <WhyWeAsk title="What we accept">
@@ -66,7 +66,7 @@ export const SECTION_COPY: Record<SectionName, SectionCopy | undefined> = {
       </WhyWeAsk>
     ),
   },
-  'Declarations and review': {
+  declarations: {
     intro: 'Check your answers, confirm the declarations, then submit.',
     aside: (
       <WhyWeAsk title="After you submit">

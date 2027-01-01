@@ -8,6 +8,7 @@ import {
   type BusinessProfileField,
 } from '@/domain/onboarding/business-profile'
 import {
+  SECTION,
   COUNTRY,
   Country,
   Currency,
@@ -36,7 +37,7 @@ import {
 
 /** How Business profile's answers are kept, checked and saved. */
 const BUSINESS_PROFILE_RULES: SectionRules<BusinessProfileAnswers, BusinessProfileField> = {
-  section: 'Business profile',
+  section: SECTION.business_profile,
   savedOf: (application) => application.businessProfile,
   applicable: applicableBusinessProfile,
   changed: changedBusinessProfile,

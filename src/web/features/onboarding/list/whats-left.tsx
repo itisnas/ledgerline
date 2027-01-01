@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Clock } from 'lucide-react'
 import {
+  SECTION,
   APPLICATION_STATUS,
   ID_CHECK_STATUS,
   SECTION_STATUS,
@@ -10,6 +11,7 @@ import {
 } from '@/contract'
 import { firstName } from '@/domain/names'
 import { personName } from '@/domain/onboarding/people'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { StatusBadge } from '@/web/components/badges'
 import { plural } from '@/web/lib/format'
 import { SECTIONS } from '../section-list'
@@ -41,8 +43,12 @@ function Requests({ application }: CardProps) {
   return (
     <Column title={`What’s left · ${plural(application.requests.length, 'request')}`} className="border-e border-line">
       {application.requests.map((request) => (
-        <Row key={request.section} title={request.section} detail={`“${request.message}”`}>
-          <SectionLink application={application} section={request.section} label={`Go to ${request.section}`} />
+        <Row key={request.section} title={SECTION_LABEL[request.section]} detail={`“${request.message}”`}>
+          <SectionLink
+            application={application}
+            section={request.section}
+            label={`Go to ${SECTION_LABEL[request.section]}`}
+          />
         </Row>
       ))}
       <p className="border-t border-line pt-2 text-caption text-ink-muted">
@@ -55,7 +61,7 @@ function Requests({ application }: CardProps) {
 /** People names whoever still needs adding; every other section has a fixed hint. */
 function sectionHint(application: ApplicationSummary, section: SectionName) {
   const notSent = application.people.find((person) => person.idCheck === ID_CHECK_STATUS.not_sent)
-  if (section === 'People' && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
+  if (section === SECTION.people && notSent) return `Add ${personName(notSent)}’s details and send the ID check link.`
 
   return SECTIONS[section].hint
 }
@@ -70,14 +76,14 @@ function SectionsLeft({ application }: CardProps) {
         const action = section.status === SECTION_STATUS.not_started ? 'Start' : 'Continue'
 
         return (
-          <Row key={section.name} title={section.name} detail={sectionHint(application, section.name)}>
+          <Row key={section.name} title={SECTION_LABEL[section.name]} detail={sectionHint(application, section.name)}>
             <StatusBadge status={STATUS_LABEL[section.status]} />
-            {section.name !== 'Declarations and review' && (
+            {section.name !== SECTION.declarations && (
               <SectionLink
                 application={application}
                 section={section.name}
                 label={action}
-                ariaLabel={`${action} ${section.name}`}
+                ariaLabel={`${action} ${SECTION_LABEL[section.name]}`}
               />
             )}
           </Row>

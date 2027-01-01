@@ -36,8 +36,8 @@ describe('withNewVersions', () => {
     const saved = withNewVersions(DRAFT, { ...DRAFT, businessProfile: { industry: 'retail' } })
 
     // Assert
-    expect(versionOf(saved, 'Business profile')).toBe(2)
-    expect(versionOf(saved, 'Documents')).toBe(1)
+    expect(versionOf(saved, 'business_profile')).toBe(2)
+    expect(versionOf(saved, 'documents')).toBe(1)
   })
 
   it('moves up every section a save changed, such as documents that no longer apply', () => {
@@ -45,8 +45,8 @@ describe('withNewVersions', () => {
     const saved = withNewVersions(DRAFT, { ...DRAFT, entityType: { business: 'sole_trader' }, documents: {} })
 
     // Assert
-    expect(versionOf(saved, 'Entity type')).toBe(2)
-    expect(versionOf(saved, 'Documents')).toBe(2)
+    expect(versionOf(saved, 'entity_type')).toBe(2)
+    expect(versionOf(saved, 'documents')).toBe(2)
   })
 
   it('moves up a person with new details, and not one whose ID check moved on', () => {
@@ -60,7 +60,7 @@ describe('withNewVersions', () => {
     // Assert
     expect(moved.people[0].version).toBe(2)
     expect(checked.people[0].version).toBe(1)
-    expect(versionOf(checked, 'People')).toBe(1)
+    expect(versionOf(checked, 'people')).toBe(1)
   })
 })
 
@@ -76,7 +76,7 @@ describe('a save that hasn’t seen the newest version', () => {
     const saved = { ...newest, businessProfile: { industry } }
 
     // Assert
-    expect(overwritesSection('Business profile', { seen, before: newest, after: saved })).toBe(overwrites)
+    expect(overwritesSection('business_profile', { seen, before: newest, after: saved })).toBe(overwrites)
   })
 
   it('would overwrite a person with other details, or remove them, but not with the same ones', () => {

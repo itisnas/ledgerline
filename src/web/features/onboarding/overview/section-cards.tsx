@@ -5,6 +5,7 @@ import { StatusBadge } from '@/web/components/badges'
 import { buttonVariants } from '@/web/components/button-variants'
 import { SECTIONS } from '../section-list'
 import { isEditable, openRequests } from '@/domain/onboarding/applications'
+import { SECTION_LABEL } from '@/domain/onboarding/section-names'
 import { STATUS_LABEL } from '@/web/lib/status'
 import { SECTION_ACTION, VIEW_ACTION } from '../overview-copy'
 
@@ -27,7 +28,7 @@ function SectionLink({ appId, section, step, viewOnly }: SectionLinkProps) {
     <Link
       to="/onboarding/$appId/$step"
       params={{ appId, step }}
-      aria-label={`${label} ${section.name}`}
+      aria-label={`${label} ${SECTION_LABEL[section.name]}`}
       className={buttonVariants({ variant: primary ? 'primary' : 'secondary', size: 'sm' })}
     >
       {label}
@@ -55,7 +56,7 @@ function SectionCard({ appId, section, number, viewOnly, request }: SectionCardP
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-caption text-ink-muted">Section {number}</span>
         <h3 id={headingId} className="text-card-title font-semibold">
-          {section.name}
+          {SECTION_LABEL[section.name]}
         </h3>
         <p className="text-table text-ink-muted">{description}</p>
         {request && (

@@ -1,13 +1,14 @@
-import type {
-  Application,
-  BusinessProfileAnswers,
-  CompanyDetailsAnswers,
-  Declaration,
-  DocumentField,
-  EntityTypeAnswers,
-  FieldRef,
-  PersonDetails,
-  SectionName,
+import {
+  SECTION,
+  type Application,
+  type BusinessProfileAnswers,
+  type CompanyDetailsAnswers,
+  type Declaration,
+  type DocumentField,
+  type EntityTypeAnswers,
+  type FieldRef,
+  type PersonDetails,
+  type SectionName,
 } from '@/contract'
 import { personName } from '../onboarding/people'
 
@@ -90,13 +91,13 @@ const DECLARATIONS: Record<Declaration, string> = {
 
 /** Each section's names by field; People's by detail, the part of the field after the person's id. */
 export const LABELS: Record<SectionName, Record<string, string>> = {
-  'Entity type': ENTITY_TYPE,
-  'Company details': COMPANY,
-  'Business profile': PROFILE,
-  People: PERSON,
-  'Verify your identity': IDENTITY,
-  Documents: DOCUMENTS,
-  'Declarations and review': DECLARATIONS,
+  entity_type: ENTITY_TYPE,
+  company_details: COMPANY,
+  business_profile: PROFILE,
+  people: PERSON,
+  identity: IDENTITY,
+  documents: DOCUMENTS,
+  declarations: DECLARATIONS,
 }
 
 /** A People field's person, by the id before the dot ("daniel.dateOfBirth"), and which of their details it is. */
@@ -110,11 +111,11 @@ export function personField(application: Application, field: string) {
 
 /** What a field is called in its section's list, as the reviewer reads it; a person's first row is their name. */
 export function fieldLabel(application: Application, { section, field }: FieldRef) {
-  if (section !== 'People') return LABELS[section][field]
+  if (section !== SECTION.people) return LABELS[section][field]
 
   const { person, detail } = personField(application, field)
 
-  return detail === 'details' ? personName(person) : LABELS.People[detail]
+  return detail === 'details' ? personName(person) : LABELS.people[detail]
 }
 
 /** "Date of birth" mid-sentence; an initialism such as "ID" keeps its capitals. */
@@ -122,17 +123,17 @@ const midSentence = (label: string) => (label[1] === label[1].toUpperCase() ? la
 
 /** A field named outside its section, as the audit log does: a person's detail says whose it is. */
 export function fieldName(application: Application, ref: FieldRef) {
-  if (ref.section !== 'People') return fieldLabel(application, ref)
+  if (ref.section !== SECTION.people) return fieldLabel(application, ref)
 
   const { person, detail } = personField(application, ref.field)
   const name = personName(person)
 
-  return detail === 'details' ? name : `${name}’s ${midSentence(LABELS.People[detail])}`
+  return detail === 'details' ? name : `${name}’s ${midSentence(LABELS.people[detail])}`
 }
 
 /** A field named mid-sentence: "proof of address", while a person's detail starts with their name. */
 export function fieldNameInSentence(application: Application, ref: FieldRef) {
   const name = fieldName(application, ref)
 
-  return ref.section === 'People' ? name : midSentence(name)
+  return ref.section === SECTION.people ? name : midSentence(name)
 }

@@ -206,13 +206,13 @@ const declarationRow: RowOf = ({ application }, field) => {
 }
 
 const ROW_OF: Record<SectionName, RowOf> = {
-  'Entity type': entityTypeRow,
-  'Company details': companyRow,
-  'Business profile': profileRow,
-  People: peopleRow,
-  'Verify your identity': identityRow,
-  Documents: documentRow,
-  'Declarations and review': declarationRow,
+  entity_type: entityTypeRow,
+  company_details: companyRow,
+  business_profile: profileRow,
+  people: peopleRow,
+  identity: identityRow,
+  documents: documentRow,
+  declarations: declarationRow,
 }
 
 /** The section's fields, in the order the reviewer checks them. */

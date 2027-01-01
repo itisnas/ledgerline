@@ -1,4 +1,5 @@
 import {
+  SECTION,
   MONTHLY_VOLUME,
   type Application,
   type FieldCheck,
@@ -30,47 +31,47 @@ const KAPPA_APPLICATION = seeded(KAPPA)
 
 /** Nadia's review so far (canvas CmpWorkspace): two flags, Declarations not reached yet. */
 const KAPPA_CHECKS: FieldCheck[] = [
-  ...verifiedSection(KAPPA_APPLICATION, 'Entity type'),
-  verified('Company details', 'legalName'),
-  verified('Company details', 'companyNumber'),
-  verified('Company details', 'incorporatedOn'),
+  ...verifiedSection(KAPPA_APPLICATION, SECTION.entity_type),
+  verified(SECTION.company_details, 'legalName'),
+  verified(SECTION.company_details, 'companyNumber'),
+  verified(SECTION.company_details, 'incorporatedOn'),
   {
-    section: 'Company details',
+    section: SECTION.company_details,
     field: 'registeredAddress',
     verdict: 'Flagged',
     message:
       'The registered address you gave (Unit 5) doesn’t match Companies House (Unit 3). Please confirm your registered address, or update it with Companies House.',
   },
-  verified('Company details', 'tradingName'),
-  ...verifiedSection(KAPPA_APPLICATION, 'Business profile'),
-  ...verifiedSection(KAPPA_APPLICATION, 'People'),
-  ...verifiedSection(KAPPA_APPLICATION, 'Verify your identity'),
-  verified('Documents', 'incorporation'),
+  verified(SECTION.company_details, 'tradingName'),
+  ...verifiedSection(KAPPA_APPLICATION, SECTION.business_profile),
+  ...verifiedSection(KAPPA_APPLICATION, SECTION.people),
+  ...verifiedSection(KAPPA_APPLICATION, SECTION.identity),
+  verified(SECTION.documents, 'incorporation'),
   {
-    section: 'Documents',
+    section: SECTION.documents,
     field: 'proofOfAddress',
     verdict: 'Flagged',
     message: 'The proof of address is older than 3 months. Please upload one dated after 18 September 2026.',
   },
-  verified('Documents', 'ownershipChart'),
+  verified(SECTION.documents, 'ownershipChart'),
 ]
 
 const RHO = seeded('rho')
 const CLIENT_SECTIONS: SectionName[] = [
-  'Entity type',
-  'Company details',
-  'People',
-  'Verify your identity',
-  'Documents',
-  'Declarations and review',
+  SECTION.entity_type,
+  SECTION.company_details,
+  SECTION.people,
+  SECTION.identity,
+  SECTION.documents,
+  SECTION.declarations,
 ]
 
 /** Owen's review before the resubmission: everything but the changed monthly volume (canvas CmpResubmitted). */
 const RHO_CHECKS: FieldCheck[] = [
   ...CLIENT_SECTIONS.flatMap((section) => verifiedSection(RHO, section)),
-  ...reviewFields(RHO, 'Business profile')
+  ...reviewFields(RHO, SECTION.business_profile)
     .filter((field) => field !== 'monthlyVolume')
-    .map((field) => verified('Business profile', field)),
+    .map((field) => verified(SECTION.business_profile, field)),
 ]
 
 /** Rho as Owen sent it back on 11 December, before Priya raised its monthly volume (canvas CmpResubmitted). */
