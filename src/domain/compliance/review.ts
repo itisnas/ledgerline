@@ -1,4 +1,14 @@
-import type { Application, CheckVerdict, FieldCheck, FieldRef, ReviewState, SectionName, QueueItem } from '@/contract'
+import {
+  CHECK_VERDICT,
+  REVIEW_STATE,
+  type Application,
+  type CheckVerdict,
+  type FieldCheck,
+  type FieldRef,
+  type ReviewState,
+  type SectionName,
+  type QueueItem,
+} from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { documentChecklist } from '../onboarding/documents'
 import { LABELS } from './field-names'
@@ -66,10 +76,10 @@ export const checkOf = (checks: FieldCheck[], section: SectionName, field: strin
 export function sectionReview(application: Application, section: SectionName, checks: FieldCheck[]): ReviewState {
   const fields = reviewFields(application, section)
   const own = fields.flatMap((field) => checkOf(checks, section, field) ?? [])
-  if (own.some((check) => check.verdict === 'Flagged')) return 'Needs information'
-  if (fields.length && own.length === fields.length) return 'Verified'
+  if (own.some((check) => check.verdict === CHECK_VERDICT.flagged)) return REVIEW_STATE.needs_information
+  if (fields.length && own.length === fields.length) return REVIEW_STATE.verified
 
-  return 'Not reviewed'
+  return REVIEW_STATE.not_reviewed
 }
 
 /** The fields `checks` name that their section doesn't have. */

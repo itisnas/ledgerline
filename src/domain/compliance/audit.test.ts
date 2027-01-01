@@ -42,19 +42,19 @@ const LAMBDA: Application = {
 const verified = (section: FieldCheck['section'], field: string): FieldCheck => ({
   section,
   field,
-  verdict: 'Verified',
+  verdict: 'verified',
 })
 
 const flagged = (section: FieldCheck['section'], field: string): FieldCheck => ({
   section,
   field,
-  verdict: 'Flagged',
+  verdict: 'flagged',
   message: 'Please check this.',
 })
 
 const PEP_HIT: ScreeningHit = {
   id: 'lambda-pep',
-  list: 'PEP',
+  list: 'pep',
   personId: 'daniel',
   similarity: 91,
   profile: { name: 'Daniel Osei', born: '1961', nationality: 'Ghana', position: 'Former minister' },
@@ -65,32 +65,32 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
     [
       'a submission',
       () => submittedEvent(),
-      { action: 'Submitted', detail: '7 of 7 sections', summary: 'Submitted the application' },
+      { action: 'submitted', detail: '7 of 7 sections', summary: 'Submitted the application' },
     ],
     [
       'a claim',
       () => claimedEvent(),
-      { action: 'Claimed', detail: 'Moved to In review', summary: 'Claimed the application' },
+      { action: 'claimed', detail: 'Moved to In review', summary: 'Claimed the application' },
     ],
     [
       'an assignment',
       () => assignedEvent('Nadia Karim'),
-      { action: 'Assigned', detail: 'To Nadia Karim', summary: 'Assigned the application to Nadia Karim' },
+      { action: 'assigned', detail: 'To Nadia Karim', summary: 'Assigned the application to Nadia Karim' },
     ],
     [
       'a resolved hit, with its note',
-      () => hitResolvedEvent(PEP_HIT, { verdict: 'False positive', note: 'Different company, same name.' }),
+      () => hitResolvedEvent(PEP_HIT, { verdict: 'false_positive', note: 'Different company, same name.' }),
       {
-        action: 'Hit resolved',
+        action: 'hit_resolved',
         detail: 'PEP · false positive · “Different company, same name.”',
         summary: 'Resolved the PEP hit as a false positive',
       },
     ],
     [
       'a lead’s rating, with the one it replaced and why',
-      () => riskOverriddenEvent('High', { rating: 'Medium', reason: 'Volumes confirmed by bank reference.' }),
+      () => riskOverriddenEvent('high', { rating: 'medium', reason: 'Volumes confirmed by bank reference.' }),
       {
-        action: 'Risk overridden',
+        action: 'risk_overridden',
         detail: 'High to Medium · “Volumes confirmed by bank reference.”',
         summary: 'Changed the risk rating to Medium',
       },
@@ -103,7 +103,7 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
           { section: 'people', field: 'daniel.dateOfBirth' },
         ]),
       {
-        action: 'Information requested',
+        action: 'information_requested',
         detail: '2 items · proof of address, Daniel Osei’s date of birth',
         summary: 'Asked the client for 2 items',
       },
@@ -112,7 +112,7 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
       'a resubmission, naming what changed',
       () => resubmittedEvent(LAMBDA, [{ section: 'business_profile', field: 'monthlyVolume' }]),
       {
-        action: 'Client resubmitted',
+        action: 'client_resubmitted',
         detail: '1 field changed · Business profile · Expected monthly volume',
         summary: 'Resubmitted the application',
       },
@@ -120,13 +120,13 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
     [
       'a resubmission that changed nothing',
       () => resubmittedEvent(LAMBDA, []),
-      { action: 'Client resubmitted', detail: 'Nothing changed', summary: 'Resubmitted the application' },
+      { action: 'client_resubmitted', detail: 'Nothing changed', summary: 'Resubmitted the application' },
     ],
     [
       'a rejection, with its reason and internal note',
-      () => rejectedEvent('Prohibited business', 'Sells weapons parts.'),
+      () => rejectedEvent('prohibited_business', 'Sells weapons parts.'),
       {
-        action: 'Rejected',
+        action: 'rejected',
         detail: 'Prohibited business · “Sells weapons parts.”',
         summary: 'Rejected the application',
       },
@@ -145,11 +145,11 @@ describe('how the audit log words each action (canvas CmpAudit, and the workspac
 describe('an approval', () => {
   it('that decides the case says the rating it was approved at, and the decision note', () => {
     // Act
-    const event = approvedEvent({ risk: 'Low', given: [{ by: NADIA, note: 'All clear.' }], needed: 1 })
+    const event = approvedEvent({ risk: 'low', given: [{ by: NADIA, note: 'All clear.' }], needed: 1 })
 
     // Assert
     expect(event).toEqual({
-      action: 'Approved',
+      action: 'approved',
       detail: 'Low risk · “All clear.”',
       summary: 'Approved the application',
     })
@@ -157,11 +157,11 @@ describe('an approval', () => {
 
   it('that is the first of two waits for a lead', () => {
     // Act
-    const event = approvedEvent({ risk: 'High', given: [{ by: OWEN, note: 'Checked.' }], needed: 2 })
+    const event = approvedEvent({ risk: 'high', given: [{ by: OWEN, note: 'Checked.' }], needed: 2 })
 
     // Assert
     expect(event).toEqual({
-      action: 'Approved',
+      action: 'approved',
       detail: 'First approval (High risk) · “Checked.”',
       summary: 'Gave the first of two approvals',
     })
@@ -170,7 +170,7 @@ describe('an approval', () => {
   it('that is the second says who gave the first (canvas CmpAudit)', () => {
     // Act
     const event = approvedEvent({
-      risk: 'High',
+      risk: 'high',
       given: [
         { by: OWEN, note: 'Checked.' },
         { by: NADIA, note: 'Agreed.' },
@@ -180,7 +180,7 @@ describe('an approval', () => {
 
     // Assert
     expect(event).toEqual({
-      action: 'Approved',
+      action: 'approved',
       detail: 'Second approval (High risk) · first by Owen Price · “Agreed.”',
       summary: 'Approved the application',
     })
@@ -203,17 +203,17 @@ describe('checks', () => {
     // Assert
     expect(events).toEqual([
       {
-        action: 'Field verified',
+        action: 'field_verified',
         detail: 'Company details · Legal name, Company number',
         summary: 'Verified Legal name, Company number',
       },
       {
-        action: 'Field verified',
+        action: 'field_verified',
         detail: 'Documents · Certificate of incorporation',
         summary: 'Verified Certificate of incorporation',
       },
       {
-        action: 'Field flagged',
+        action: 'field_flagged',
         detail: 'Company details · Registered address',
         summary: 'Flagged Registered address',
       },

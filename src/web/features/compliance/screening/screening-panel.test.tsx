@@ -74,6 +74,7 @@ describe('Screening', () => {
     expect(birth.getByText('22/03/1979')).toBeTruthy()
     expect(birth.getByText('1961')).toBeTruthy()
     expect(sheet.getByText('Andrew K. Mensah · 82%')).toBeTruthy()
+    expect(sheet.getByText('Source: mock PEP list (fictional).')).toBeTruthy()
   })
 
   it('has no accessibility violations, the hit open', async () => {

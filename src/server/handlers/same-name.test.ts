@@ -20,7 +20,7 @@ const OTHER_NADIA: Me = {
   name: 'Nadia Karim',
   email: 'other.nadia@ledgerline.test',
   kind: 'compliance',
-  title: 'Compliance analyst',
+  title: 'compliance_analyst',
 }
 
 const waitingAtAcme = async () =>
@@ -33,7 +33,7 @@ describe('two people with one name', () => {
     await signInAs(OTHER_NADIA.email)
 
     // Act
-    const status = await failure(check(KAPPA, [{ section: 'documents', field: 'incorporation', verdict: 'Verified' }]))
+    const status = await failure(check(KAPPA, [{ section: 'documents', field: 'incorporation', verdict: 'verified' }]))
 
     // Assert
     expect(status).toBe(403)
@@ -67,7 +67,7 @@ describe('two people with one name', () => {
     const { audit } = await getCase(MU)
 
     // Assert
-    expect(audit[0]).toMatchObject({ action: 'Submitted', by: { id: 'u-andrew', name: 'Nadia Karim' } })
+    expect(audit[0]).toMatchObject({ action: 'submitted', by: { id: 'u-andrew', name: 'Nadia Karim' } })
   })
 })
 

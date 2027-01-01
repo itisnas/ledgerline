@@ -1,4 +1,6 @@
 import {
+  CHECK_VERDICT,
+  REJECTION_CATEGORY,
   SECTION,
   APPLICATION_STATUS,
   type AuditEntry,
@@ -48,10 +50,10 @@ const REQUESTED: Record<string, FieldRef[]> = {
 
 /** Why each seeded rejection was made; Nu Ventures's explanation to Andrew names its source of funds. */
 const REJECTED_BECAUSE: Record<string, RejectionCategory> = {
-  [NU]: 'Source of funds',
-  tidewell: 'High-risk jurisdiction',
-  northgate: 'Unable to verify identity',
-  redwood: 'Prohibited business',
+  [NU]: REJECTION_CATEGORY.source_of_funds,
+  tidewell: REJECTION_CATEGORY.high_risk_jurisdiction,
+  northgate: REJECTION_CATEGORY.identity_unverified,
+  redwood: REJECTION_CATEGORY.prohibited_business,
 }
 
 type Step = { at: string | undefined; by: Person | undefined; events: AuditEvent[] }
@@ -80,12 +82,12 @@ function checkSteps(application: StoredApplication, review: StoredReview): Step[
     {
       at: at?.verified,
       by: review.reviewer,
-      events: checkEvents(application, withVerdict(review.checks, 'Verified')),
+      events: checkEvents(application, withVerdict(review.checks, CHECK_VERDICT.verified)),
     },
     {
       at: at?.flagged,
       by: review.reviewer,
-      events: checkEvents(application, withVerdict(review.checks, 'Flagged')),
+      events: checkEvents(application, withVerdict(review.checks, CHECK_VERDICT.flagged)),
     },
   ]
 }
@@ -112,7 +114,7 @@ function resubmittedStep(application: StoredApplication, review: StoredReview): 
 
 function decisionEvents({ id, status }: StoredApplication, { reviewer, decidedRisk }: StoredReview): AuditEvent[] {
   if (!reviewer) return []
-  if (status === APPLICATION_STATUS.rejected) return [rejectedEvent(REJECTED_BECAUSE[id] ?? 'Other')]
+  if (status === APPLICATION_STATUS.rejected) return [rejectedEvent(REJECTED_BECAUSE[id] ?? REJECTION_CATEGORY.other)]
   if (status !== APPLICATION_STATUS.approved || !decidedRisk) return []
 
   return [approvedEvent({ risk: decidedRisk, given: [{ by: reviewer }], needed: 1 })]
@@ -120,7 +122,7 @@ function decisionEvents({ id, status }: StoredApplication, { reviewer, decidedRi
 
 /** What the client was asked for: as their requests read, or else every field the reviewer flagged. */
 const requestedOf = (application: StoredApplication, review: StoredReview) =>
-  REQUESTED[application.id] ?? withVerdict(review.checks, 'Flagged')
+  REQUESTED[application.id] ?? withVerdict(review.checks, CHECK_VERDICT.flagged)
 
 /** A seeded case's past, in the order it happened, as its reviewers and client would have left it. */
 function historyOf(application: StoredApplication, review: StoredReview): Step[] {

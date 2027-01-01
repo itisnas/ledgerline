@@ -36,6 +36,7 @@ describe('Compliance overview', () => {
     const { statCard, linkCard } = setup()
 
     // Assert
+    expect(await screen.findByText(/Nadia Karim, Compliance lead$/)).toBeTruthy()
     expect((await linkCard('Unassigned')).getAttribute('href')).toBe('/compliance/applications?tab=unassigned')
     expect((await statCard('Unassigned')).textContent).toBe('Unassigned2Oldest waiting 3 days')
     expect((await statCard('In review')).textContent).toBe('In review21 yours, 1 Owen’s')

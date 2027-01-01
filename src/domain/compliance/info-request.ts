@@ -1,11 +1,18 @@
-import { APPLICATION_STATUS, SECTION_STATUS, type Application, type FieldCheck, type InfoRequest } from '@/contract'
+import {
+  CHECK_VERDICT,
+  APPLICATION_STATUS,
+  SECTION_STATUS,
+  type Application,
+  type FieldCheck,
+  type InfoRequest,
+} from '@/contract'
 import { withSectionStatus } from '../onboarding/applications'
 import { checksRefusal, type HeldCase } from './review'
 
 /** Every flagged field, as what the client is asked to do and where (spec: one "more information" request). */
 export function flaggedRequests(checks: FieldCheck[]): InfoRequest[] {
   return checks.flatMap(({ section, verdict, message }) => {
-    if (verdict !== 'Flagged') return []
+    if (verdict !== CHECK_VERDICT.flagged) return []
     if (!message) throw new Error(`A flag in ${section} reached the request without a message`)
 
     return [{ section, message }]

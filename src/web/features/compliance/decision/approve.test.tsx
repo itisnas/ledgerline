@@ -32,7 +32,7 @@ function setup(appId?: string) {
 }
 
 describe('Approve', () => {
-  const FALSE_POSITIVE: ResolveHitRequest = { verdict: 'False positive', note: 'A different person.' }
+  const FALSE_POSITIVE: ResolveHitRequest = { verdict: 'false_positive', note: 'A different person.' }
   const NOTE = 'Address confirmed with the lease. Hit is a different person.'
 
   it('is off while anything is left to verify or resolve', async () => {

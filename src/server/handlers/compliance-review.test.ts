@@ -19,7 +19,7 @@ import { NADIA } from '../seeds/user-ids'
 
 startMockServer()
 
-const VERIFY_WEBSITE: FieldCheck = { section: 'company_details', field: 'website', verdict: 'Verified' }
+const VERIFY_WEBSITE: FieldCheck = { section: 'company_details', field: 'website', verdict: 'verified' }
 
 describe('GET /compliance/applications/:id', () => {
   it('opens a case with its checks so far and its company on the register', async () => {
@@ -31,7 +31,7 @@ describe('GET /compliance/applications/:id', () => {
 
     // Assert
     expect(kappa.item).toMatchObject({ entityName: 'Kappa Logistics', reviewer: NADIA })
-    expect(kappa.checks.filter((fieldCheck) => fieldCheck.verdict === 'Flagged').map(({ field }) => field)).toEqual([
+    expect(kappa.checks.filter((fieldCheck) => fieldCheck.verdict === 'flagged').map(({ field }) => field)).toEqual([
       'registeredAddress',
       'proofOfAddress',
     ])
@@ -54,14 +54,14 @@ describe('POST /compliance/applications/:id/checks', () => {
   it('records the reviewer’s check, replacing the field’s earlier one', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const verifyAddress: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'Verified' }
+    const verifyAddress: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'verified' }
 
     // Act
     const kappa = await check(KAPPA, [VERIFY_WEBSITE, verifyAddress])
 
     // Assert
     const company = kappa.checks.filter((fieldCheck) => fieldCheck.section === 'company_details')
-    expect(company.filter((fieldCheck) => fieldCheck.verdict === 'Flagged')).toEqual([])
+    expect(company.filter((fieldCheck) => fieldCheck.verdict === 'flagged')).toEqual([])
     expect(company).toContainEqual(VERIFY_WEBSITE)
   })
 
@@ -77,12 +77,12 @@ describe('POST /compliance/applications/:id/checks', () => {
   })
 
   const BAD_CHECKS: [string, FieldCheck][] = [
-    ['a flag with nothing for the client to do', { section: 'company_details', field: 'website', verdict: 'Flagged' }],
+    ['a flag with nothing for the client to do', { section: 'company_details', field: 'website', verdict: 'flagged' }],
     [
       'a verified field with a message',
-      { section: 'company_details', field: 'website', verdict: 'Verified', message: 'Looks fine.' },
+      { section: 'company_details', field: 'website', verdict: 'verified', message: 'Looks fine.' },
     ],
-    ['a field the section doesn’t have', { section: 'company_details', field: 'favouriteColour', verdict: 'Verified' }],
+    ['a field the section doesn’t have', { section: 'company_details', field: 'favouriteColour', verdict: 'verified' }],
   ]
 
   it.each(BAD_CHECKS)('refuses %s with 400', async (_case, badCheck) => {
@@ -108,12 +108,12 @@ describe('screening', () => {
 
     // Assert
     expect(omicron.screening?.hits).toMatchObject([
-      { list: 'Sanctions', profile: { name: 'Graham Whitlock' } },
-      { list: 'PEP', profile: { name: 'Graham K. Whitlock' } },
+      { list: 'sanctions', profile: { name: 'Graham Whitlock' } },
+      { list: 'pep', profile: { name: 'Graham K. Whitlock' } },
     ])
-    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: '2 open hits', adds: 36 })
+    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'screening', adds: 36 })
     // Still Medium, so its usual journey needs one approval.
-    expect(omicron.item.risk).toBe('Medium')
+    expect(omicron.item.risk).toBe('medium')
   })
 
   it('hasn’t run on a case nobody has claimed', async () => {
@@ -125,7 +125,7 @@ describe('screening', () => {
 
     // Assert
     expect(omicron.screening).toBeUndefined()
-    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'Screening', value: 'Not run', adds: 0 })
+    expect(omicron.risk.factors.at(-1)).toEqual({ name: 'screening', adds: 0 })
   })
 
   it('has found Kappa’s possible PEP match, which makes it Medium risk (canvas CmpRisk)', async () => {
@@ -137,7 +137,7 @@ describe('screening', () => {
 
     // Assert
     expect(kappa.screening?.hits.map(({ id, resolution }) => [id, resolution])).toEqual([[`${KAPPA}-pep`, undefined]])
-    expect(kappa.risk).toMatchObject({ score: 46, automatic: 'Medium' })
+    expect(kappa.risk).toMatchObject({ score: 46, automatic: 'medium' })
   })
 })
 
@@ -151,8 +151,8 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
 
     // Assert
     expect(kappa.screening?.hits[0].resolution).toMatchObject({ ...FALSE_POSITIVE, by: NADIA })
-    expect(kappa.risk).toMatchObject({ score: 28, automatic: 'Low' })
-    expect(kappa.item.risk).toBe('Low')
+    expect(kappa.risk).toMatchObject({ score: 28, automatic: 'low' })
+    expect(kappa.item.risk).toBe('low')
   })
 
   it('refuses a resolution without a note with 400', async () => {
@@ -161,7 +161,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
 
     // Act
     const response = await sendRaw('POST', '/compliance/screening-hits/kappa-pep/resolve', {
-      verdict: 'False positive',
+      verdict: 'false_positive',
       note: '  ',
     })
 
@@ -186,7 +186,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
     await resolveHit(`${KAPPA}-pep`, FALSE_POSITIVE)
 
     // Act
-    const status = await failure(resolveHit(`${KAPPA}-pep`, { ...FALSE_POSITIVE, verdict: 'True match' }))
+    const status = await failure(resolveHit(`${KAPPA}-pep`, { ...FALSE_POSITIVE, verdict: 'true_match' }))
 
     // Assert
     expect(status).toBe(409)
@@ -205,7 +205,7 @@ describe('POST /compliance/screening-hits/:id/resolve', () => {
 })
 
 describe('POST /compliance/applications/:id/risk-override', () => {
-  const HIGH: OverrideRiskRequest = { rating: 'High', reason: 'Cash-heavy customers the factors don’t see.' }
+  const HIGH: OverrideRiskRequest = { rating: 'high', reason: 'Cash-heavy customers the factors don’t see.' }
 
   it('lets a lead set the rating, kept beside the automatic one', async () => {
     // Arrange
@@ -215,8 +215,8 @@ describe('POST /compliance/applications/:id/risk-override', () => {
     const kappa = await overrideRisk(KAPPA, HIGH)
 
     // Assert
-    expect(kappa.risk).toMatchObject({ automatic: 'Medium', override: { ...HIGH, by: NADIA } })
-    expect(kappa.item.risk).toBe('High')
+    expect(kappa.risk).toMatchObject({ automatic: 'medium', override: { ...HIGH, by: NADIA } })
+    expect(kappa.item.risk).toBe('high')
   })
 
   it('refuses an analyst with 403: only leads override', async () => {
@@ -239,7 +239,7 @@ describe('POST /compliance/applications/:id/risk-override', () => {
 
     // Act
     await signInAs(DEMO_EMAIL.nadia)
-    const status = await failure(overrideRisk('sigma', { rating: 'Low', reason: 'Volumes are smaller than declared.' }))
+    const status = await failure(overrideRisk('sigma', { rating: 'low', reason: 'Volumes are smaller than declared.' }))
 
     // Assert
     expect(status).toBe(409)
@@ -262,7 +262,7 @@ describe('POST /compliance/applications/:id/risk-override', () => {
 
     // Act
     const response = await sendRaw('POST', `/compliance/applications/${KAPPA}/risk-override`, {
-      rating: 'High',
+      rating: 'high',
       reason: '',
     })
 

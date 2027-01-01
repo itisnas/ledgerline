@@ -1,6 +1,7 @@
 import { UserSearch } from 'lucide-react'
 import { useId, type RefObject } from 'react'
 import { ResolveHitRequest, type CaseFile, type ScreeningHit } from '@/contract'
+import { HIT_VERDICT_LABEL, SCREENING_LIST_LABEL } from '@/domain/compliance/labels'
 import { Button } from '@/web/components/button'
 import { Sheet } from '@/web/components/sheet'
 import { formatDate, plural } from '@/web/lib/format'
@@ -17,7 +18,7 @@ function Resolution({ hit }: { hit: ScreeningHit }) {
 
   return (
     <div className="inset-box flex flex-col gap-1 p-3 text-table">
-      <span className="font-semibold">{`${verdict} · ${by.name} · ${formatDate(at)}`}</span>
+      <span className="font-semibold">{`${HIT_VERDICT_LABEL[verdict]} · ${by.name} · ${formatDate(at)}`}</span>
       <span>{note}</span>
     </div>
   )
@@ -49,7 +50,7 @@ export function HitSheet({ file, hit, locked, open, onClose, finalFocus }: HitSh
     <Sheet open={open} onOpenChange={onClose}>
       <EvidenceFrame
         icon={UserSearch}
-        title={`${hit.list} hit`}
+        title={`${SCREENING_LIST_LABEL[hit.list]} hit`}
         sub={`${hit.similarity}% name match`}
         finalFocus={finalFocus}
         action={
@@ -74,7 +75,7 @@ export function HitSheet({ file, hit, locked, open, onClose, finalFocus }: HitSh
           <ul className="flex flex-col">
             <Match label="Name" value={`${hit.profile.name} · ${hit.similarity}%`} />
           </ul>
-          <p className="text-caption text-ink-muted">{`Source: mock ${hit.list} list (fictional).`}</p>
+          <p className="text-caption text-ink-muted">{`Source: mock ${SCREENING_LIST_LABEL[hit.list]} list (fictional).`}</p>
           {resolvable ? <ResolveForm formId={formId} onResolve={resolve} /> : <Resolution hit={hit} />}
         </div>
       </EvidenceFrame>

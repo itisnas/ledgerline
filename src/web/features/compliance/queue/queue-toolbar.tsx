@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Country, RiskRating, type QueueItem } from '@/contract'
+import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { RiskMeter } from '@/web/components/badges'
 import { Flag } from '@/web/components/flag'
@@ -42,9 +43,6 @@ function riskMark({ value }: Option) {
   return risk.success && <RiskMeter risk={risk.data} />
 }
 
-/** A choice that reads as its value. */
-const asOption = (value: string): Option => ({ value, label: value })
-
 const byLabel = (a: Option, b: Option) => a.label.localeCompare(b.label)
 
 /** Each code found in the queue, once, by its words. */
@@ -71,7 +69,7 @@ function assignees(items: QueueItem[]): Option[] {
   const held = new Map(items.flatMap(({ reviewer }) => (reviewer ? [[reviewer.id, reviewer.name]] : [])))
   const people = [...held].map(([value, label]) => ({ value, label }))
 
-  return [...people.sort(byLabel), asOption(NOBODY)]
+  return [...people.sort(byLabel), { value: NOBODY, label: NOBODY }]
 }
 
 type ListFilterSpec = {
@@ -85,7 +83,12 @@ type ListFilterSpec = {
 const LIST_FILTERS: ListFilterSpec[] = [
   { key: 'type', label: 'Entity type', options: entityKinds },
   { key: 'country', label: 'Country', options: countries, mark: countryMark },
-  { key: 'risk', label: 'Risk', options: () => RiskRating.options.map(asOption), mark: riskMark },
+  {
+    key: 'risk',
+    label: 'Risk',
+    options: () => RiskRating.options.map((rating) => ({ value: rating, label: RISK_RATING_LABEL[rating] })),
+    mark: riskMark,
+  },
   {
     key: 'assignee',
     label: 'Assignee',

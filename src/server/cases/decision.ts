@@ -1,4 +1,11 @@
-import { PROBLEM_CODE, type ApproveRequest, type Me, type RejectRequest, type SendInfoRequest } from '@/contract'
+import {
+  CHECK_VERDICT,
+  PROBLEM_CODE,
+  type ApproveRequest,
+  type Me,
+  type RejectRequest,
+  type SendInfoRequest,
+} from '@/contract'
 import {
   approvalGaps,
   approverOf,
@@ -44,7 +51,9 @@ export function requestInfo(reviewer: Me, application: StoredApplication, { note
   storeApplication(application.id, () => changed)
   storeSentBack(application.id, published(application))
 
-  recordAudit({ application, by: reviewer, at }, [infoRequestedEvent(application, withVerdict(checks, 'Flagged'))])
+  recordAudit({ application, by: reviewer, at }, [
+    infoRequestedEvent(application, withVerdict(checks, CHECK_VERDICT.flagged)),
+  ])
 
   return caseFile(changed)
 }

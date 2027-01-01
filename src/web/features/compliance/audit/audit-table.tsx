@@ -1,5 +1,6 @@
 import { hashKey, useSuspenseQuery } from '@tanstack/react-query'
 import { AuditAction, type AuditAsked, type AuditEntry } from '@/contract'
+import { AUDIT_ACTION_LABEL } from './audit-action'
 import { meQuery } from '@/web/api/session'
 import { useAnswered } from '@/web/api/use-answered'
 import { ToneBadge } from '@/web/components/badges'
@@ -13,17 +14,17 @@ import { ReviewerAvatar } from '../reviewer-avatar'
 import { FRAME } from './audit-search'
 
 const ACTION_TONE: Record<AuditAction, Tone> = {
-  Submitted: 'info',
-  Claimed: 'neutral',
-  Assigned: 'neutral',
-  'Field verified': 'success',
-  'Field flagged': 'danger',
-  'Hit resolved': 'success',
-  'Risk overridden': 'neutral',
-  'Information requested': 'warning',
-  'Client resubmitted': 'info',
-  Approved: 'success',
-  Rejected: 'danger',
+  submitted: 'info',
+  claimed: 'neutral',
+  assigned: 'neutral',
+  field_verified: 'success',
+  field_flagged: 'danger',
+  hit_resolved: 'success',
+  risk_overridden: 'neutral',
+  information_requested: 'warning',
+  client_resubmitted: 'info',
+  approved: 'success',
+  rejected: 'danger',
 }
 
 /** Without Application, the fixed columns and a 200px detail need this; narrower, the table scrolls sideways. */
@@ -54,7 +55,7 @@ function columnsFor(you: string): DataColumn<AuditEntry>[] {
       id: 'action',
       header: 'Action',
       width: 188,
-      cell: (entry) => <ToneBadge tone={ACTION_TONE[entry.action]}>{entry.action}</ToneBadge>,
+      cell: (entry) => <ToneBadge tone={ACTION_TONE[entry.action]}>{AUDIT_ACTION_LABEL[entry.action]}</ToneBadge>,
     },
     {
       id: 'application',

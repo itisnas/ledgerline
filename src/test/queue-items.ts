@@ -7,7 +7,7 @@ export const BASE: QueueItem = {
   id: 'x',
   reference: 'APP-2026-0001',
   entityName: 'X',
-  risk: 'Low',
+  risk: 'low',
   status: 'submitted',
   submittedAt: '2026-12-14T09:00:00Z',
   openRequests: 0,

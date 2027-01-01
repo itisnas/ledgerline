@@ -1,5 +1,5 @@
 import { Check, Flag } from 'lucide-react'
-import { FieldCheck, type SectionName } from '@/contract'
+import { CHECK_VERDICT, FieldCheck, type SectionName } from '@/contract'
 import { Button } from '@/web/components/button'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/web/components/popover'
@@ -59,7 +59,7 @@ interface VerifyOrFlagProps {
 export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, onFlaggingChange }: VerifyOrFlagProps) {
   const verdict = check?.verdict
 
-  const verify = () => onCheck({ section, field: row.field, verdict: 'Verified' })
+  const verify = () => onCheck({ section, field: row.field, verdict: CHECK_VERDICT.verified })
   const stopFlagging = () => onFlaggingChange(false)
   const flagWith = (flagged: FieldCheck) => {
     onCheck(flagged)
@@ -70,7 +70,7 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, o
     <div role="group" aria-label={`Check ${row.label}`} className="check-track">
       <button
         type="button"
-        aria-pressed={verdict === 'Verified'}
+        aria-pressed={verdict === CHECK_VERDICT.verified}
         aria-disabled={locked || undefined}
         onClick={locked ? undefined : verify}
         className="check-option check-verify"
@@ -84,7 +84,7 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, o
           render={
             <button
               type="button"
-              aria-pressed={verdict === 'Flagged'}
+              aria-pressed={verdict === CHECK_VERDICT.flagged}
               aria-disabled={locked || undefined}
               className="check-option check-flag"
             />
@@ -96,7 +96,7 @@ export function VerifyOrFlag({ section, row, check, locked, onCheck, flagging, o
         <PopoverContent align="end" aria-label={`Flag ${row.label}`} className="w-95 p-3.5">
           <FlagMessage
             label={row.label}
-            flag={{ section, field: row.field, verdict: 'Flagged', message: check?.message ?? '' }}
+            flag={{ section, field: row.field, verdict: CHECK_VERDICT.flagged, message: check?.message ?? '' }}
             onFlag={flagWith}
           />
         </PopoverContent>

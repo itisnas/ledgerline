@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId } from 'react'
 import { ApproveRequest, type CaseFile, type Me } from '@/contract'
+import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
 import {
   approvalGaps,
   approverOf,
@@ -52,7 +53,7 @@ function Checked({ file }: { file: CaseFile }) {
     <div className="flex items-center justify-between gap-2 text-table">
       <Done>{`All ${file.application.sections.length} sections verified`}</Done>
       <Done>{`${plural(hits, 'hit')} resolved`}</Done>
-      <ToneBadge tone={RISK_TONE[file.item.risk]}>{`${file.item.risk} risk`}</ToneBadge>
+      <ToneBadge tone={RISK_TONE[file.item.risk]}>{`${RISK_RATING_LABEL[file.item.risk]} risk`}</ToneBadge>
     </div>
   )
 }

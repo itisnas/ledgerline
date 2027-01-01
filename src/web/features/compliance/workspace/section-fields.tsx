@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { SECTION, type CaseFile, type FieldCheck, type SectionName } from '@/contract'
+import { CHECK_VERDICT, SECTION, type CaseFile, type FieldCheck, type SectionName } from '@/contract'
 import { checkOf } from '@/domain/compliance/review'
 import { Button } from '@/web/components/button'
 import { plural } from '@/web/lib/format'
@@ -42,7 +42,7 @@ interface RowProps {
 }
 
 function Row({ section, row, changed, old, check, locked, onCheck, flagging, onFlaggingChange }: RowProps) {
-  const flagged = check?.verdict === 'Flagged'
+  const flagged = check?.verdict === CHECK_VERDICT.flagged
   const labelId = useId()
 
   return (
@@ -99,7 +99,7 @@ export function SectionFields({ file, section: { name: section, label }, locked,
   const unchecked = rows.filter((row) => !checkOf(file.checks, section, row.field))
   const check = (fieldCheck: FieldCheck) => checkFields.mutate([fieldCheck])
   const verifyAll = () =>
-    checkFields.mutate(unchecked.map((row) => ({ section, field: row.field, verdict: 'Verified' })))
+    checkFields.mutate(unchecked.map((row) => ({ section, field: row.field, verdict: CHECK_VERDICT.verified })))
 
   return (
     <>

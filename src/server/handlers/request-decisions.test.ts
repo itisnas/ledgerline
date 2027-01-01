@@ -212,8 +212,8 @@ describe('rejecting a request', () => {
 
 describe('any decision on a request', () => {
   it.each([
-    ['approval', () => approve(BETA_PAYROLL), 'Approved', 'Beta Industries', 'Sub-account Beta Payroll'],
-    ['rejection', () => reject(TREASURY), 'Rejected', 'Acme Corp', `Virtual IBAN Treasury · “${REASON}”`],
+    ['approval', () => approve(BETA_PAYROLL), 'approved', 'Beta Industries', 'Sub-account Beta Payroll'],
+    ['rejection', () => reject(TREASURY), 'rejected', 'Acme Corp', `Virtual IBAN Treasury · “${REASON}”`],
   ])('goes in the audit log, under the entity that asked: %s', async (_which, decide, action, entityName, detail) => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)

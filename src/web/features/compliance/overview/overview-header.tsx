@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { STAFF_TITLE_LABEL } from '@/web/lib/staff-title'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
@@ -74,7 +75,7 @@ export function OverviewHeader() {
   return (
     <PageHeader
       title="Overview"
-      subtitle={`${formatLongDate(today)} · ${[me.name, me.title].filter(Boolean).join(', ')}`}
+      subtitle={`${formatLongDate(today)} · ${[me.name, me.title && STAFF_TITLE_LABEL[me.title]].filter(Boolean).join(', ')}`}
       actions={actions}
     />
   )

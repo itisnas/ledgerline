@@ -54,6 +54,7 @@ describe('Review workspace', () => {
     expect(sections.getByRole('link', { name: /Company details/ }).textContent).toContain('Needs information')
     expect(sections.getByRole('link', { name: /Business profile/ }).textContent).toContain('Verified')
     expect(sections.getByRole('link', { name: /Declarations/ }).textContent).toContain('Not reviewed')
+    expect(sections.getByRole('link', { name: /Risk assessment/ }).textContent).toContain('Medium')
     expect(sections.getByRole('link', { name: /Company details/ }).getAttribute('aria-current')).toBe('page')
   })
 

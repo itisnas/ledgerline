@@ -105,7 +105,7 @@ describe('what happens to an application', () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
     const rejection = {
-      reason: 'Source of funds',
+      reason: 'source_of_funds',
       message: 'We couldn’t verify it.',
       note: 'Volumes look off.',
     } as const

@@ -64,7 +64,7 @@ describe('Audit log (canvas CmpAudit)', () => {
     expect(shown[0]).toEqual({
       When: expect.any(String),
       Who: expect.stringContaining(newest.by.name),
-      Action: newest.action,
+      Action: 'Client resubmitted',
       Application: newest.entityName,
       Detail: newest.detail,
     })
@@ -166,7 +166,7 @@ describe('Audit log (canvas CmpAudit)', () => {
 
   it('shows the last page when its address asks for one past the end', async () => {
     // Act
-    const { rows } = setup({ action: 'Rejected', within: 'all', page: 99 })
+    const { rows } = setup({ action: 'rejected', within: 'all', page: 99 })
 
     // Assert
     expect(await screen.findByText('1–3 of 3 entries')).toBeTruthy()

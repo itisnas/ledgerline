@@ -8,18 +8,18 @@ import type { HeldCase } from './review'
 const ADDRESS_FLAG: FieldCheck = {
   section: 'company_details',
   field: 'registeredAddress',
-  verdict: 'Flagged',
+  verdict: 'flagged',
   message: 'Please confirm your registered address.',
 }
 
 const PROOF_FLAG: FieldCheck = {
   section: 'documents',
   field: 'proofOfAddress',
-  verdict: 'Flagged',
+  verdict: 'flagged',
   message: 'Please upload a proof of address dated after 18 September 2026.',
 }
 
-const NAME_VERIFIED: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'Verified' }
+const NAME_VERIFIED: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'verified' }
 
 /** Kappa Logistics, claimed by Nadia Karim. */
 const IN_REVIEW: Application = {

@@ -1,4 +1,5 @@
 import type { ApplicationPerson, CaseFile, ScreeningHit, ScreeningList } from '@/contract'
+import { SCREENING_LIST_LABEL } from '@/domain/compliance/labels'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { formatFullDate } from '@/web/lib/format'
 import { titlesOf } from '../case-copy'
@@ -6,9 +7,9 @@ import { PERSON_ROLE_LABEL } from '@/web/lib/answer-labels'
 
 /** How the caption names the list the entry is on (canvas CmpScreening). */
 export const LIST_NAME: Record<ScreeningList, string> = {
-  Sanctions: 'sanctions list',
-  'Adverse media': 'adverse media',
-  PEP: 'politically exposed persons list',
+  sanctions: 'sanctions list',
+  adverse_media: 'adverse media',
+  pep: 'politically exposed persons list',
 }
 
 export function personOf(file: CaseFile, hit: ScreeningHit) {
@@ -18,7 +19,8 @@ export function personOf(file: CaseFile, hit: ScreeningHit) {
   return person
 }
 
-export const matchTitle = (hit: ScreeningHit) => `Possible ${hit.list} match: ${hit.similarity}% name similarity`
+export const matchTitle = (hit: ScreeningHit) =>
+  `Possible ${SCREENING_LIST_LABEL[hit.list]} match: ${hit.similarity}% name similarity`
 
 type Comparison = { label: string; applicant: string; matched: string; same: boolean }
 

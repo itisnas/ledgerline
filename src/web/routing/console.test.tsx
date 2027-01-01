@@ -133,7 +133,7 @@ describe('in the Compliance console', () => {
 
   it('opens the queue on the view its address holds, as after a reload', async () => {
     // Act
-    startApp('/compliance/applications?tab=decided&risk=%5B%22High%22%5D')
+    startApp('/compliance/applications?tab=decided&risk=%5B%22high%22%5D')
 
     // Assert
     const decided = within(await screen.findByRole('table', { name: 'Decided' }))
@@ -154,7 +154,7 @@ describe('in the Compliance console', () => {
 
   it('opens the audit log on the view its address holds, and drops what it can’t read', async () => {
     // Act
-    startApp('/compliance/audit?action=%22Rejected%22&within=%22all%22&page=%22two%22')
+    startApp('/compliance/audit?action=%22rejected%22&within=%22all%22&page=%22two%22')
 
     // Assert
     const log = within(await screen.findByRole('table', { name: 'Audit log' }))

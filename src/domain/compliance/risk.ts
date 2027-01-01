@@ -1,22 +1,26 @@
-import type {
-  Application,
-  Approval,
-  Country,
-  EntityKind,
-  HitResolution,
-  Industry,
-  MonthlyVolume,
-  RiskAssessment,
-  RiskFactor,
-  RiskOverride,
-  RiskRating,
-  Screening,
-  ScreeningHit,
-  ScreeningList,
-  StaffTitle,
+import {
+  HIT_VERDICT,
+  RISK_FACTOR,
+  RISK_RATING,
+  type Application,
+  type Approval,
+  type Country,
+  type EntityKind,
+  type HitResolution,
+  type Industry,
+  type MonthlyVolume,
+  type RiskAssessment,
+  type RiskFactor,
+  type RiskOverride,
+  type RiskRating,
+  type Screening,
+  type ScreeningHit,
+  type ScreeningList,
+  type StaffTitle,
 } from '@/contract'
 import { isOpen } from '../onboarding/applications'
 import { isLead } from './assignment'
+import { RISK_RATING_LABEL, SCREENING_LIST_LABEL } from './labels'
 import { isTrueMatch, openHits } from './screening'
 
 /** Where the money goes: the usual trading partners, then those with weaker money-laundering controls. */
@@ -75,68 +79,75 @@ const KIND_POINTS: Record<EntityKind, number> = {
 
 const OPEN_HIT_POINTS = 18
 
-const TRUE_MATCH_POINTS: Record<ScreeningList, number> = { Sanctions: 40, PEP: 25, 'Adverse media': 15 }
+const TRUE_MATCH_POINTS: Record<ScreeningList, number> = { sanctions: 40, pep: 25, adverse_media: 15 }
 
 /** The riskiest country the business is from or trades with. */
 function countryRisk({ companyDetails, businessProfile }: Application): RiskFactor {
   const countries = [...(companyDetails.country ? [companyDetails.country] : []), ...(businessProfile.countries ?? [])]
   const [riskiest] = countries.toSorted((a, b) => COUNTRY_POINTS[b] - COUNTRY_POINTS[a])
-  if (!riskiest) return { name: 'Country risk', adds: 0 }
+  if (!riskiest) return { name: RISK_FACTOR.country_risk, adds: 0 }
 
-  return { name: 'Country risk', value: riskiest, adds: COUNTRY_POINTS[riskiest] }
+  return { name: RISK_FACTOR.country_risk, value: riskiest, adds: COUNTRY_POINTS[riskiest] }
 }
 
 function industry({ businessProfile }: Application): RiskFactor {
-  if (!businessProfile.industry) return { name: 'Industry', adds: 0 }
+  if (!businessProfile.industry) return { name: RISK_FACTOR.industry, adds: 0 }
 
-  return { name: 'Industry', value: businessProfile.industry, adds: INDUSTRY_POINTS[businessProfile.industry] }
+  return {
+    name: RISK_FACTOR.industry,
+    value: businessProfile.industry,
+    adds: INDUSTRY_POINTS[businessProfile.industry],
+  }
 }
 
 function expectedVolumes({ businessProfile }: Application): RiskFactor {
   const volume = businessProfile.monthlyVolume
-  if (!volume) return { name: 'Expected volumes', adds: 0 }
+  if (!volume) return { name: RISK_FACTOR.expected_volumes, adds: 0 }
 
-  return { name: 'Expected volumes', value: volume, adds: VOLUME_POINTS[volume] }
+  return { name: RISK_FACTOR.expected_volumes, value: volume, adds: VOLUME_POINTS[volume] }
 }
 
 function entityType({ kind }: Application): RiskFactor {
-  if (!kind) return { name: 'Entity type', adds: 0 }
+  if (!kind) return { name: RISK_FACTOR.entity_type, adds: 0 }
 
-  return { name: 'Entity type', value: kind, adds: KIND_POINTS[kind] }
+  return { name: RISK_FACTOR.entity_type, value: kind, adds: KIND_POINTS[kind] }
 }
 
 /** "1 open PEP hit", "2 open hits". */
 function openHitsText(open: ScreeningHit[]) {
-  if (open.length === 1) return `1 open ${open[0].list} hit`
+  if (open.length === 1) return `1 open ${SCREENING_LIST_LABEL[open[0].list]} hit`
 
   return `${open.length} open hits`
 }
 
-/** True matches first, as they weigh most; then hits still open. */
-function screeningText({ hits }: Screening, open: ScreeningHit[]) {
-  const matches = hits.filter(isTrueMatch).map((hit) => `True ${hit.list} match`)
+/** What screening found, in words: true matches first, as they weigh most; then hits still open. */
+export function screeningFinding(screening: Screening | undefined) {
+  if (!screening) return 'Not run'
+
+  const open = openHits(screening)
+  const matches = screening.hits.filter(isTrueMatch).map((hit) => `True ${SCREENING_LIST_LABEL[hit.list]} match`)
   const parts = [...matches, ...(open.length ? [openHitsText(open)] : [])]
   if (parts.length) return parts.join(' · ')
 
-  return hits.length ? 'No open hits' : 'No hits'
+  return screening.hits.length ? 'No open hits' : 'No hits'
 }
 
 function screeningRisk(screening: Screening | undefined): RiskFactor {
-  if (!screening) return { name: 'Screening', value: 'Not run', adds: 0 }
+  if (!screening) return { name: RISK_FACTOR.screening, adds: 0 }
 
   const open = openHits(screening)
   const matched = screening.hits.filter(isTrueMatch)
   const adds = open.length * OPEN_HIT_POINTS + matched.reduce((sum, hit) => sum + TRUE_MATCH_POINTS[hit.list], 0)
 
-  return { name: 'Screening', value: screeningText(screening, open), adds }
+  return { name: RISK_FACTOR.screening, adds }
 }
 
 /** Low 0–34, Medium 35–64, High 65 and over (canvas CmpRisk). */
 function ratingFor(score: number): RiskRating {
-  if (score >= 65) return 'High'
-  if (score >= 35) return 'Medium'
+  if (score >= 65) return RISK_RATING.high
+  if (score >= 35) return RISK_RATING.medium
 
-  return 'Low'
+  return RISK_RATING.low
 }
 
 /** The rating the case goes by: a lead's override stands in for the automatic one. */
@@ -166,7 +177,7 @@ export function riskAssessment(application: Application, screening?: Screening, 
 /** The score were every open hit closed as a false positive. */
 function ifResolvedAsFalsePositives(application: Application, screening: Screening) {
   const resolution: HitResolution = {
-    verdict: 'False positive',
+    verdict: HIT_VERDICT.false_positive,
     note: '',
     by: { id: '', name: '' },
     at: screening.ranAt,
@@ -186,10 +197,10 @@ export function whatResolvingWouldDo(application: Application, screening: Screen
   const adds = open.length * OPEN_HIT_POINTS
   const because =
     open.length === 1
-      ? `the open ${open[0].list} hit adds ${adds}. Resolving it as a false positive`
+      ? `the open ${SCREENING_LIST_LABEL[open[0].list]} hit adds ${adds}. Resolving it as a false positive`
       : `the ${open.length} open hits add ${adds}. Resolving them as false positives`
 
-  return `${automatic} because ${because} brings the score to ${cleared.score}, ${cleared.automatic}.`
+  return `${RISK_RATING_LABEL[automatic]} because ${because} brings the score to ${cleared.score}, ${RISK_RATING_LABEL[cleared.automatic]}.`
 }
 
 export type OverrideRefusal = 'not a lead' | 'decided' | 'has an approval'

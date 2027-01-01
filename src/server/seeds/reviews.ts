@@ -1,4 +1,7 @@
 import {
+  CHECK_VERDICT,
+  HIT_VERDICT,
+  RISK_RATING,
   SECTION,
   MONTHLY_VOLUME,
   type Application,
@@ -22,7 +25,11 @@ function seeded(id: string) {
   return application
 }
 
-const verified = (section: SectionName, field: string): FieldCheck => ({ section, field, verdict: 'Verified' })
+const verified = (section: SectionName, field: string): FieldCheck => ({
+  section,
+  field,
+  verdict: CHECK_VERDICT.verified,
+})
 
 const verifiedSection = (application: Application, section: SectionName) =>
   reviewFields(application, section).map((field) => verified(section, field))
@@ -38,7 +45,7 @@ const KAPPA_CHECKS: FieldCheck[] = [
   {
     section: SECTION.company_details,
     field: 'registeredAddress',
-    verdict: 'Flagged',
+    verdict: CHECK_VERDICT.flagged,
     message:
       'The registered address you gave (Unit 5) doesn’t match Companies House (Unit 3). Please confirm your registered address, or update it with Companies House.',
   },
@@ -50,7 +57,7 @@ const KAPPA_CHECKS: FieldCheck[] = [
   {
     section: SECTION.documents,
     field: 'proofOfAddress',
-    verdict: 'Flagged',
+    verdict: CHECK_VERDICT.flagged,
     message: 'The proof of address is older than 3 months. Please upload one dated after 18 September 2026.',
   },
   verified(SECTION.documents, 'ownershipChart'),
@@ -89,7 +96,7 @@ function falsePositive(application: Application, ranAt: string, by: Person, at: 
   if (!hit) throw new Error(`${application.id} was seeded without a director to screen`)
 
   return withResolution(screening, hit.id, {
-    verdict: 'False positive',
+    verdict: HIT_VERDICT.false_positive,
     note: 'Different date of birth and nationality. Not our applicant.',
     by,
     at,
@@ -106,7 +113,7 @@ const RECORDS: StoredReview[] = [
     screening: falsePositive(LAMBDA_APPLICATION, '2026-12-03T10:00:00Z', NADIA, '2026-12-03T11:00:00Z'),
     // Its factors make it Medium; the canvas's queue has it Low.
     riskOverride: {
-      rating: 'Low',
+      rating: RISK_RATING.low,
       reason: 'Authorised by the FCA since 2019, with its safeguarding audited every year.',
       by: NADIA,
       at: '2026-12-03T11:30:00Z',
@@ -142,10 +149,10 @@ const RECORDS: StoredReview[] = [
   },
   { applicationId: 'sigma', checks: [] },
   { applicationId: 'omicron', checks: [] },
-  { applicationId: THETA, decidedRisk: 'Low', checks: [] },
-  { applicationId: NU, decidedRisk: 'High', checks: [] },
-  { applicationId: BETA, decidedRisk: 'Low', checks: [] },
-  { applicationId: ACME, decidedRisk: 'Low', checks: [] },
+  { applicationId: THETA, decidedRisk: RISK_RATING.low, checks: [] },
+  { applicationId: NU, decidedRisk: RISK_RATING.high, checks: [] },
+  { applicationId: BETA, decidedRisk: RISK_RATING.low, checks: [] },
+  { applicationId: ACME, decidedRisk: RISK_RATING.low, checks: [] },
   ...DECIDED_ELSEWHERE.map(({ id, risk }) => ({ applicationId: id, decidedRisk: risk, checks: [] })),
 ]
 

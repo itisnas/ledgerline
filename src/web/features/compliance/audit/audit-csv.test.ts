@@ -6,7 +6,7 @@ const ENTRY: AuditEntry = {
   id: 'a1',
   at: '2026-12-11T14:02:00Z',
   by: { id: 'u-owen', name: 'Owen Price' },
-  action: 'Hit resolved',
+  action: 'hit_resolved',
   applicationId: 'rho',
   entityName: 'Rho Analytics',
   detail: 'Adverse media · false positive · “Different company, same name.”',

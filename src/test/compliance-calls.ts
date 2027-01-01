@@ -41,7 +41,7 @@ export const overrideRisk = (id: string, body: OverrideRiskRequest) =>
   apiClient.send(endpoints.overrideRisk, body, { params: { id } })
 
 export const FALSE_POSITIVE: ResolveHitRequest = {
-  verdict: 'False positive',
+  verdict: 'false_positive',
   note: 'Different date of birth (1961) and nationality. Not our applicant.',
 }
 

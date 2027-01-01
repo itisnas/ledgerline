@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import type { CaseFile, Me, Person, ReviewState, Screening } from '@/contract'
+import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
 import { isUnclaimed } from '@/domain/compliance/assignment'
 import { ageTone, timeInQueue } from '@/domain/compliance/queue'
 import { sectionReview } from '@/domain/compliance/review'
@@ -49,7 +50,7 @@ function CaseSummary({ file, me, onClaim, claiming }: CaseSummaryProps) {
         {item.kind && ` · ${ENTITY_KIND_LABEL[item.kind]}`}
       </span>
       <div className="flex flex-wrap gap-1.5">
-        <ToneBadge tone={RISK_TONE[item.risk]}>{`${item.risk} risk`}</ToneBadge>
+        <ToneBadge tone={RISK_TONE[item.risk]}>{`${RISK_RATING_LABEL[item.risk]} risk`}</ToneBadge>
         <StatusBadge status={QUEUE_STATUS_LABEL[item.status]} />
       </div>
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-table">
@@ -73,11 +74,17 @@ function CaseSummary({ file, me, onClaim, claiming }: CaseSummaryProps) {
   )
 }
 
+const REVIEW_STATE_LABEL: Record<ReviewState, string> = {
+  not_reviewed: 'Not reviewed',
+  verified: 'Verified',
+  needs_information: 'Needs information',
+}
+
 /** A review state's dot and words (canvas `.sdot` and `.sst`); the words carry it, not the colour. */
 const STATE_LOOK: Record<ReviewState, { dot: string; text: string }> = {
-  Verified: { dot: 'bg-success', text: 'text-success' },
-  'Needs information': { dot: 'bg-danger', text: 'text-danger' },
-  'Not reviewed': { dot: 'shadow-[inset_0_0_0_1.5px_var(--color-control)]', text: '' },
+  verified: { dot: 'bg-success', text: 'text-success' },
+  needs_information: { dot: 'bg-danger', text: 'text-danger' },
+  not_reviewed: { dot: 'shadow-[inset_0_0_0_1.5px_var(--color-control)]', text: '' },
 }
 
 interface SectionLinkProps {
@@ -108,7 +115,7 @@ function SectionLink({ appId, sectionKey, label, state, changed, open }: Section
         </ToneBadge>
       )}
       {/* A changed section's tag takes its words' place, so the row fits; a screen reader still hears them. */}
-      <span className={cn('section-state', look.text, changed && 'sr-only')}>{state}</span>
+      <span className={cn('section-state', look.text, changed && 'sr-only')}>{REVIEW_STATE_LABEL[state]}</span>
     </Link>
   )
 }
@@ -125,7 +132,7 @@ type ToolState = { state: string; stateClass: string }
 
 const TOOL_STATE: Record<ToolSection, (file: CaseFile) => ToolState> = {
   screening: (file) => ({ state: screeningSummary(file.screening), stateClass: screeningTone(file.screening) }),
-  risk: (file) => ({ state: ratingOf(file.risk), stateClass: '' }),
+  risk: (file) => ({ state: RISK_RATING_LABEL[ratingOf(file.risk)], stateClass: '' }),
   notes: ({ notes }) => ({ state: notes.length ? plural(notes.length, 'note') : '', stateClass: '' }),
 }
 

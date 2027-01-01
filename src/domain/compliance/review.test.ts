@@ -13,16 +13,16 @@ import {
 } from './review'
 import { NADIA, OWEN } from '@/test/people'
 
-const NAME: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'Verified' }
-const NUMBER: FieldCheck = { section: 'company_details', field: 'companyNumber', verdict: 'Verified' }
+const NAME: FieldCheck = { section: 'company_details', field: 'legalName', verdict: 'verified' }
+const NUMBER: FieldCheck = { section: 'company_details', field: 'companyNumber', verdict: 'verified' }
 const ADDRESS_FLAG: FieldCheck = {
   section: 'company_details',
   field: 'registeredAddress',
-  verdict: 'Flagged',
+  verdict: 'flagged',
   message: 'Please confirm your registered address.',
 }
 
-const ADDRESS_VERIFIED: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'Verified' }
+const ADDRESS_VERIFIED: FieldCheck = { section: 'company_details', field: 'registeredAddress', verdict: 'verified' }
 const ELSEWHERE_FLAG: FieldCheck = { ...ADDRESS_FLAG, section: 'documents' }
 
 const SUBMITTED = submitted(
@@ -59,7 +59,7 @@ const REFUSALS: [string, string, Refusal | undefined, HeldCase][] = [
 ]
 
 const verifiedAll = (fields: string[]): FieldCheck[] =>
-  fields.map((field) => ({ section: 'company_details', field, verdict: 'Verified' }))
+  fields.map((field) => ({ section: 'company_details', field, verdict: 'verified' }))
 
 const COMPANY_FIELDS = reviewFields(SUBMITTED, 'company_details')
 
@@ -72,7 +72,7 @@ describe('a section’s review state', () => {
     const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
-    expect(state).toBe('Not reviewed')
+    expect(state).toBe('not_reviewed')
   })
 
   it('is Verified once every field is verified', () => {
@@ -83,7 +83,7 @@ describe('a section’s review state', () => {
     const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
-    expect(state).toBe('Verified')
+    expect(state).toBe('verified')
   })
 
   it('needs information as soon as one field is flagged', () => {
@@ -94,7 +94,7 @@ describe('a section’s review state', () => {
     const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
-    expect(state).toBe('Needs information')
+    expect(state).toBe('needs_information')
   })
 
   it('ignores checks on another section’s fields', () => {
@@ -105,7 +105,7 @@ describe('a section’s review state', () => {
     const state = sectionReview(SUBMITTED, 'company_details', checks)
 
     // Assert
-    expect(state).toBe('Not reviewed')
+    expect(state).toBe('not_reviewed')
   })
 
   it('is Not reviewed for a section with nothing in it, so it never counts toward approval', () => {
@@ -116,14 +116,14 @@ describe('a section’s review state', () => {
     const state = sectionReview(nobody, 'people', [])
 
     // Assert
-    expect(state).toBe('Not reviewed')
+    expect(state).toBe('not_reviewed')
   })
 })
 
 describe('fields a check can name', () => {
   it('are the section’s own: any other is named back', () => {
     // Arrange
-    const checks: FieldCheck[] = [NAME, { section: 'company_details', field: 'favouriteColour', verdict: 'Verified' }]
+    const checks: FieldCheck[] = [NAME, { section: 'company_details', field: 'favouriteColour', verdict: 'verified' }]
 
     // Act
     const unknown = unknownFields(SUBMITTED, checks)

@@ -45,7 +45,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry('omicron')).toMatchObject({
-      action: 'Claimed',
+      action: 'claimed',
       by: NADIA,
       entityName: 'Omicron Freight',
       detail: 'Moved to In review',
@@ -61,7 +61,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry('omicron')).toMatchObject({
-      action: 'Assigned',
+      action: 'assigned',
       by: NADIA,
       detail: 'To Owen Price',
     })
@@ -72,11 +72,11 @@ describe('the audit log', () => {
     await signInAs(DEMO_EMAIL.nadia)
 
     // Act
-    await check(KAPPA, [{ section: 'company_details', field: 'website', verdict: 'Verified' }])
+    await check(KAPPA, [{ section: 'company_details', field: 'website', verdict: 'verified' }])
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Field verified',
+      action: 'field_verified',
       detail: 'Company details · Website',
       summary: 'Verified Website',
     })
@@ -91,7 +91,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Hit resolved',
+      action: 'hit_resolved',
       detail: `PEP · false positive · “${FALSE_POSITIVE.note}”`,
     })
   })
@@ -99,15 +99,14 @@ describe('the audit log', () => {
   it('records a lead’s rating with the one it replaced and why', async () => {
     // Arrange
     await signInAs(DEMO_EMAIL.nadia)
-    const { risk } = await getCase(KAPPA)
 
     // Act
-    await overrideRisk(KAPPA, { rating: 'High', reason: 'New director, no history.' })
+    await overrideRisk(KAPPA, { rating: 'high', reason: 'New director, no history.' })
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Risk overridden',
-      detail: `${risk.override?.rating ?? risk.automatic} to High · “New director, no history.”`,
+      action: 'risk_overridden',
+      detail: 'Medium to High · “New director, no history.”',
     })
   })
 
@@ -120,7 +119,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Information requested',
+      action: 'information_requested',
       detail: '2 items · registered address, proof of address',
     })
   })
@@ -135,7 +134,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Approved',
+      action: 'approved',
       summary: 'Approved the application',
       detail: expect.stringMatching(/ · “Address confirmed by the client\.”$/),
     })
@@ -147,14 +146,14 @@ describe('the audit log', () => {
 
     // Act
     await reject(KAPPA, {
-      reason: 'Source of funds',
+      reason: 'source_of_funds',
       message: 'We can’t offer you an account.',
       note: 'Funds unclear.',
     })
 
     // Assert
     expect(await latestEntry(KAPPA)).toMatchObject({
-      action: 'Rejected',
+      action: 'rejected',
       detail: 'Source of funds · “Funds unclear.”',
     })
   })
@@ -171,7 +170,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry(MU)).toMatchObject({
-      action: 'Submitted',
+      action: 'submitted',
       by: { id: ANDREW_ID, name: 'Andrew Mensah' },
       detail: '7 of 7 sections',
     })
@@ -187,7 +186,7 @@ describe('the audit log', () => {
 
     // Assert
     expect(await latestEntry(LAMBDA)).toMatchObject({
-      action: 'Client resubmitted',
+      action: 'client_resubmitted',
       by: { id: ANDREW_ID, name: 'Andrew Mensah' },
       detail: expect.stringMatching(/^1 field changed · Documents · Proof of address/),
     })
