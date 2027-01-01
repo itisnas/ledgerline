@@ -5,6 +5,7 @@ import { activityLine, wentLive } from '@/domain/onboarding/activity'
 import { isCheckDue, settleIdCheck } from '@/domain/onboarding/id-checks'
 import { draftEntity, newDraft, referenceFor } from '@/domain/onboarding/applications'
 import { matchingEntity, withIdentity, withPeople } from '@/domain/onboarding/application-saves'
+import { withNewVersions } from '@/domain/onboarding/versions'
 import { isIdentityDue, settledIdentity, withYourCheck } from '@/domain/onboarding/identity'
 import { addActivity } from './activity'
 import { openedSinceSeed, read, write, type StoredApplication } from './db'
@@ -143,7 +144,10 @@ export function storeApplication(id: string, change: (application: StoredApplica
 export function saveSection(id: string, change: (application: StoredApplication) => StoredApplication) {
   if (!read().entities.some((entity) => entity.id === id)) throw new Error(`Application ${id} has no entity`)
 
-  return storeApplication(id, (application) => ({ ...change(application), savedAt: new Date().toISOString() }))
+  return storeApplication(id, (application) => ({
+    ...withNewVersions(application, change(application)),
+    savedAt: new Date().toISOString(),
+  }))
 }
 
 /** A new Draft for a new entity of this user's, sharing one id, stored together. */

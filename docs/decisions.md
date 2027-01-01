@@ -809,8 +809,9 @@ Decided 28/12/26. It replaces #133's rule that a key alone finds its answer, 401
 - **"Your entities" stays a hand-written table** (user decision, over the spec's "TanStack Table for every data table").
   Our `DataTable` has fixed columns and, until slice 5.1, had no expandable rows; this one's parents expand and its
   columns fit their content.
-- **Applications in review don't poll** (user decision, over the spec). Each tab holds its own copy of the mock database,
-  so nothing another tab does would show.
+- **Applications in review don't poll** (user decision, over the spec). Each tab held its own copy of the mock database
+  then, so nothing another tab did would show. Tabs share it since "Saves say which answers they have seen"; still no
+  polling.
 
 ## Fix: compliance sheets in the address
 
@@ -1302,6 +1303,7 @@ where the stored data breaks the new schema.
 | 35 | Idempotency keys shared by every user and path, with no hash of the body |
 | 36 | Reviewers, and who did what on a case, by name only |
 | 37 | Who made a payment or asked for an account, by name only |
+| 38 | No versions on sections and people |
 
 ## Performance and test audit
 
@@ -1388,6 +1390,32 @@ where the stored data breaks the new schema.
   `.oxlintrc.json`: each leaves the list when it moves.
 - **The mutation hooks open the next page where that has to happen** (a started or submitted application), since the
   component that asked can be gone before the answer is back.
+
+## Saves say which answers they have seen
+
+Saving a section replaces all of it, so with one section open in two tabs the older tab silently overwrote the newer
+answers.
+
+- **Each section and each person has a `version`**, up by one whenever their answers change, whatever changed them: a
+  company that stops being a fintech loses its licence, so its Documents go up too. An ID check's progress isn't an
+  answer, and doesn't count.
+- **Saving a section, and changing or removing a person, sends the version in `If-Match`.** The endpoint says so with
+  `versioned: true`, which the client, the mock and the OpenAPI document all read. Without it the answer is a 428; with
+  one that is out of date, a 412, and nothing is saved.
+- **Bringing the answers already stored succeeds whatever the version,** so a save sent again after its reply was lost
+  isn't taken for a conflict. Removing a person brings no answers, so it has no such exception.
+- **On screen,** autosave stops, what was typed stays, and the save bar offers "Load latest", which replaces it. The
+  person drawer does the same. Removing someone who has changed shows their latest details first. Someone taken off
+  somewhere else goes from the page once a change to them is refused. With nothing typed, a section takes in newer
+  answers when the page refetches, and asks nothing.
+- **Tabs share the mock database.** Each loaded its own copy and wrote all of it back, so a second tab never saw a
+  conflict and its next save undid everything the first had done. A tab now takes in what another saves (the browser's
+  `storage` event). Who is signed in stays each tab's own until it is refreshed, as before.
+- **Not chosen:** one version for the whole application (tabs on different sections would conflict, and so would an ID
+  check that finishes meanwhile); the version in the body (it mixes with the answers, and a removal has no body); merging
+  both tabs' answers.
+- **Known limits.** A tab left open can still submit without showing the latest answers. If a save's reply is lost and the
+  client then changes the same section again, they see the message though nobody else changed it.
 
 ## Long lists come a page at a time
 

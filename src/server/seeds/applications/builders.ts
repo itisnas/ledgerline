@@ -17,12 +17,12 @@ import { ANDREW_ID } from '../user-ids'
 
 /** The seven sections, in order, with these statuses. */
 export function sectionsWith(statuses: SectionStatus[]): Application['sections'] {
-  return SectionName.options.map((name, i) => ({ name, status: statuses[i] }))
+  return SectionName.options.map((name, i) => ({ name, status: statuses[i], version: 1 }))
 }
 
 /** Every section with the same status. */
 function allSections(status: SectionStatus): Application['sections'] {
-  return SectionName.options.map((name) => ({ name, status }))
+  return SectionName.options.map((name) => ({ name, status, version: 1 }))
 }
 
 export const ALL_COMPLETE = allSections('Complete')
@@ -40,6 +40,7 @@ export const otherClients = (id: string) => ({ id, userId: `u-${id}`, contact: O
 
 /** What most seeded people share: someone other than you, British, with a UK mobile, whose check hasn't started. */
 export const SOMEONE_ELSE = {
+  version: 1,
   isYou: false,
   nationality: 'United Kingdom',
   mobileCode: '+44',
@@ -49,6 +50,7 @@ export const SOMEONE_ELSE = {
 /** Andrew as a person on his applications: he verifies his own identity in Section 5. */
 export const ANDREW = {
   id: ANDREW_PERSON,
+  version: 1,
   isYou: true,
   firstName: 'Andrew',
   lastName: 'Mensah',

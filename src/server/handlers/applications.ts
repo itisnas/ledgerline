@@ -20,6 +20,7 @@ import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
 import { applicationsOf, published, saveSection, startDraft, summaryOf } from '../store/applications'
 import type { StoredApplication } from '../store/db'
 import { withApplication, withEditable, withUser } from '../guards'
+import { saveAnswers } from '../versions'
 
 function rename(application: StoredApplication, entityName: string) {
   if (!isDraft(application))
@@ -28,21 +29,21 @@ function rename(application: StoredApplication, entityName: string) {
   return saveSection(application.id, (stored) => withName(stored, entityName))
 }
 
-const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
-  saveSection(id, (application) => withEntityType(application, answers))
+const saveEntityType = (application: StoredApplication, answers: EntityTypeAnswers, seen: number) =>
+  saveAnswers(application, { section: 'Entity type', seen, saved: withEntityType(application, answers) })
 
 const NOT_REGISTERED = 'That company isn’t on the Companies House register'
 
-function saveCompanyDetails(id: string, application: StoredApplication, answers: CompanyDetailsAnswers) {
+function saveCompanyDetails(application: StoredApplication, answers: CompanyDetailsAnswers, seen: number) {
   const saved = withCompanyDetails(application, answers, registeredCompany(answers.companyNumber))
   if (saved === 'not on the register')
     return problem(422, NOT_REGISTERED, { errors: { companyNumber: NOT_REGISTERED } })
 
-  return saveSection(id, () => saved)
+  return saveAnswers(application, { section: 'Company details', seen, saved })
 }
 
-const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) =>
-  saveSection(id, (application) => withBusinessProfile(application, answers))
+const saveBusinessProfile = (application: StoredApplication, answers: BusinessProfileAnswers, seen: number) =>
+  saveAnswers(application, { section: 'Business profile', seen, saved: withBusinessProfile(application, answers) })
 
 export const applicationHandlers = [
   // The Applications page's critical data, so it answers at critical speed.
@@ -65,22 +66,22 @@ export const applicationHandlers = [
     return withEditable(id, (application) => rename(application, entityName))
   }),
 
-  routeWithBody(endpoints.saveEntityType, async (answers, { id }) => {
+  routeWithBody(endpoints.saveEntityType, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, () => saveEntityType(id, answers))
+    return withEditable(id, (application) => saveEntityType(application, answers, seen))
   }),
 
-  routeWithBody(endpoints.saveCompanyDetails, async (answers, { id }) => {
+  routeWithBody(endpoints.saveCompanyDetails, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, (application) => saveCompanyDetails(id, application, answers))
+    return withEditable(id, (application) => saveCompanyDetails(application, answers, seen))
   }),
 
-  routeWithBody(endpoints.saveBusinessProfile, async (answers, { id }) => {
+  routeWithBody(endpoints.saveBusinessProfile, async (answers, { id }, seen) => {
     await latency()
 
-    return withEditable(id, () => saveBusinessProfile(id, answers))
+    return withEditable(id, (application) => saveBusinessProfile(application, answers, seen))
   }),
 
   routeWithQuery(endpoints.searchCompaniesHouse, async ({ q }) => {

@@ -5,6 +5,7 @@ import { changedFields, withoutChecksOn } from './changes'
 
 const PRIYA: ApplicationPerson = {
   id: 'priya',
+  version: 1,
   isYou: true,
   roles: ['Director'],
   firstName: 'Priya',

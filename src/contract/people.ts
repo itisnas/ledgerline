@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Country } from './onboarding.ts'
-import { DocumentExpiry, IsoDateTime, Liveness } from './shared.ts'
+import { DocumentExpiry, IsoDateTime, Liveness, Version } from './shared.ts'
 
 export const IdCheckStatus = z.enum(['Not sent', 'Link sent', 'In progress', 'Verified', 'Failed'])
 export type IdCheckStatus = z.infer<typeof IdCheckStatus>
@@ -29,6 +29,7 @@ export type PersonDetails = z.infer<typeof PersonDetails>
 
 export const ApplicationPerson = PersonDetails.extend({
   id: z.string(),
+  version: Version,
   isYou: z.boolean().describe('The signed-in user, who verifies their own identity in Section 5.'),
   idCheck: IdCheckStatus,
   idCheckChangedAt: IsoDateTime.optional().describe(

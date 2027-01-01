@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { seenPerson, seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 import {
   DEMO_EMAIL,
@@ -33,14 +34,14 @@ const DANIEL: PersonDetails = {
 }
 
 const addPerson = (details: PersonDetails, id = MU) => apiClient.send(endpoints.addPerson, details, { params: { id } })
-const updatePerson = (personId: string, details: PersonDetails) =>
-  apiClient.send(endpoints.updatePerson, details, { params: { id: MU, personId } })
-const removePerson = (personId: string) =>
-  apiClient.send(endpoints.removePerson, undefined, { params: { id: MU, personId } })
+const updatePerson = async (personId: string, details: PersonDetails) =>
+  apiClient.send(endpoints.updatePerson, details, await seenPerson(MU, personId))
+const removePerson = async (personId: string) =>
+  apiClient.send(endpoints.removePerson, undefined, await seenPerson(MU, personId))
 const sendIdCheck = (personId: string, id = MU) =>
   apiClient.send(endpoints.sendIdCheck, undefined, { params: { id, personId } })
-const saveEntityType = (id: string, answers: EntityTypeAnswers) =>
-  apiClient.send(endpoints.saveEntityType, answers, { params: { id } })
+const saveEntityType = async (id: string, answers: EntityTypeAnswers) =>
+  apiClient.send(endpoints.saveEntityType, answers, await seenSection(id, 'Entity type'))
 const getMu = () => apiClient.get(endpoints.application, undefined, { id: MU })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -186,7 +187,9 @@ describe('PUT /applications/:id/people/:personId', () => {
     await signInAs(DEMO_EMAIL.andrew)
 
     // Act
-    const error = await failureOf(updatePerson('nobody', DANIEL))
+    const error = await failureOf(
+      apiClient.send(endpoints.updatePerson, DANIEL, { params: { id: MU, personId: 'nobody' }, version: 1 }),
+    )
 
     // Assert
     expect(error?.status).toBe(404)

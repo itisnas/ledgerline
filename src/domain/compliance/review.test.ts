@@ -36,6 +36,7 @@ const SUBMITTED = submitted(
 )
 const PERSON: ApplicationPerson = {
   id: 'andrew',
+  version: 1,
   isYou: true,
   roles: ['Director'],
   firstName: 'Andrew',

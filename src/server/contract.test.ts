@@ -59,6 +59,16 @@ describe('the API contract', () => {
     expect(Object.keys((await response.json()).errors)).toEqual(['body'])
   })
 
+  it('the OpenAPI document asks a save of answers for an If-Match header', () => {
+    // Act
+    const { paths } = openApiDocument()
+
+    // Assert
+    expect(paths['/applications/{id}/sections/documents'].put).toMatchObject({
+      parameters: expect.arrayContaining([expect.objectContaining({ name: 'If-Match', in: 'header', required: true })]),
+    })
+  })
+
   it('the OpenAPI document asks every POST for an Idempotency-Key header', () => {
     // Arrange
     const Operation = z.object({ parameters: z.array(z.object({ name: z.string(), in: z.string() })) })

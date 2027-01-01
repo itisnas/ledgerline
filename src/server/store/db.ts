@@ -39,7 +39,7 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 38
+export const DB_VERSION = 39
 
 /** The first answer to a POST, and a hash of the body it answered, to tell a repeat from a different request. */
 const StoredResponse = z.object({ bodyHash: z.string(), status: z.number(), body: z.unknown() })
@@ -177,6 +177,21 @@ function load(): Db {
 }
 
 let state = load()
+
+/**
+ * What another tab saves is every tab's database, as with a real backend; otherwise this tab's next write would undo it.
+ * Who is signed in here stays, so a client's tab and a reviewer's can be open side by side.
+ */
+function takeInOtherTabs({ key }: StorageEvent) {
+  const stored = key === DB_KEY && readStored()
+  if (!stored) return
+
+  const { sessionUserId, pendingSignInUserId, pendingSignUp } = state
+  state = { ...stored, sessionUserId, pendingSignInUserId, pendingSignUp }
+}
+
+// The browser tells every tab but the one that saved.
+window.addEventListener('storage', takeInOtherTabs)
 
 /** Read the database. Change it only through `write`. */
 export function read(): Readonly<Db> {

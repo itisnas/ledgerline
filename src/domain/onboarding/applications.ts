@@ -133,7 +133,7 @@ export function newDraft({ id, reference, entityName, startedAt }: DraftStart): 
     companyDetails: {},
     businessProfile: {},
     status: 'Draft',
-    sections: SectionName.options.map((name) => ({ name, status: 'Not started' })),
+    sections: SectionName.options.map((name) => ({ name, status: 'Not started', version: 1 })),
     requests: [],
     people: [],
     identity: NO_IDENTITY,

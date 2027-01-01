@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { toast } from '@/web/lib/toast'
-import { ApiError } from './client'
+import { ApiError, isStale } from './client'
 import { isDataQuery } from './session'
 import { queryKeys } from './query-keys'
 
@@ -52,9 +52,9 @@ export function toastOnFailure(message: string) {
   return { failure: message }
 }
 
-function sayWhatFailed(meta: Record<string, unknown> | undefined) {
+function sayWhatFailed(error: unknown, meta: Record<string, unknown> | undefined) {
   const failure = meta?.failure
-  if (typeof failure === 'string') toast.error(failure)
+  if (typeof failure === 'string' && !isStale(error)) toast.error(failure)
 }
 
 export function createQueryClient() {
@@ -74,7 +74,7 @@ export function createQueryClient() {
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) => {
         watcher.failed(error)
-        sayWhatFailed(mutation.meta)
+        sayWhatFailed(error, mutation.meta)
       },
     }),
     defaultOptions: {

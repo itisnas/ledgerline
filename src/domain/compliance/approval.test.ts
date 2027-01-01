@@ -31,6 +31,7 @@ const CASE: Application = {
   people: [
     {
       id: 'andrew',
+      version: 1,
       isYou: true,
       roles: ['Director'],
       firstName: 'Andrew',

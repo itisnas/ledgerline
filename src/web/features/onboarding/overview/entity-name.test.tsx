@@ -11,6 +11,7 @@ import { expectNoAxeViolations } from '@/test/a11y'
 import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 import { applicationQuery } from '../api'
 import { ApplicationOverview } from './application-overview'
@@ -96,7 +97,7 @@ describe('The entity’s name on a Draft’s overview', () => {
     // Arrange
     const { id } = await apiClient.send(endpoints.startApplication, undefined)
     const answers = { country: 'United Kingdom', tradingName: 'Omega  Foods' } as const
-    const before = await apiClient.send(endpoints.saveCompanyDetails, answers, { params: { id } })
+    const before = await apiClient.send(endpoints.saveCompanyDetails, answers, await seenSection(id, 'Company details'))
     const { user, nameButton } = await setup(id)
     await user.click(await nameButton('Omega Foods'))
 

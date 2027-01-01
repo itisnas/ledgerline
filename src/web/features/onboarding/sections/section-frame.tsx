@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode, type Ref } from 'react'
 import { APPLICATION_SECTIONS, type Application, type SectionName } from '@/contract'
 import { isEditable } from '@/domain/onboarding/applications'
 import { Button } from '@/web/components/button'
@@ -13,11 +13,12 @@ import { sectionNumber } from '../section-list'
 import { LeaveDialog } from './leave-dialog'
 import { SECTION_COPY } from './section-copy'
 import { AsideSkeleton, SectionFormSkeleton } from './section-skeletons'
-import type { SectionLeave } from './use-section-form'
+import type { LoadLatest, SectionLeave } from './use-section-form'
 import type { SectionSave } from './use-section-save'
 
 /** The save bar's words for where saving has got to. */
-function saveStateOf(save: SectionSave) {
+function saveStateOf(save: SectionSave, loadLatest: LoadLatest | undefined) {
+  if (loadLatest) return 'This section was changed somewhere else. Loading the latest replaces what’s here.'
   if (save.saving) return 'Saving…'
   if (save.failed) return 'Couldn’t save your changes'
 
@@ -39,10 +40,11 @@ interface SectionHeaderProps {
   name: ReactNode
   /** The line under the title, or its skeleton while it loads. */
   intro: ReactNode
+  titleRef?: Ref<HTMLHeadingElement>
 }
 
 /** Back link, "Section 2 of 7 · Mu Trading", the title and its intro: the same before and after the answers load. */
-function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
+function SectionHeader({ appId, section, name, intro, titleRef }: SectionHeaderProps) {
   return (
     <>
       <Link to="/onboarding/$appId" params={{ appId }} className="back-link">
@@ -53,7 +55,9 @@ function SectionHeader({ appId, section, name, intro }: SectionHeaderProps) {
         <span className="text-caption text-ink-muted">
           {positionOf(section)} · {name}
         </span>
-        <h1 className="font-serif text-page font-semibold tracking-title">{section}</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="font-serif text-page font-semibold tracking-title outline-none">
+          {section}
+        </h1>
         <p className="text-ink-muted">{intro}</p>
       </div>
     </>
@@ -72,7 +76,13 @@ function IntroSkeleton() {
 
 interface SectionFrameProps {
   /** What the frame needs from the section's form (useSectionForm). */
-  form: { application: Application; section: SectionName; save: SectionSave; leave: SectionLeave }
+  form: {
+    application: Application
+    section: SectionName
+    save: SectionSave
+    leave: SectionLeave
+    loadLatest?: LoadLatest | undefined
+  }
   /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
   intro?: string
   aside?: ReactNode
@@ -86,10 +96,11 @@ interface SectionFrameProps {
  * then the save bar. Leaving with unsaved answers asks first.
  */
 export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
-  const { application, section, save, leave } = form
+  const { application, section, save, leave, loadLatest } = form
   const copy = SECTION_COPY[section]
   const position = positionOf(section)
   const editable = isEditable(application)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   return (
     <>
@@ -98,6 +109,7 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
         section={section}
         name={application.entityName}
         intro={intro ?? copy?.intro}
+        titleRef={titleRef}
       />
       <div className="section-grid">
         {/* Once it's with compliance, nothing in the form can change: the fieldset disables native controls, ReadOnly
@@ -111,18 +123,30 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
       </div>
       <ActionBar>
         <span className="text-table text-ink-muted">
-          {position} · {editable ? <span role="status">{saveStateOf(save)}</span> : readOnlyReason(application)}
+          {position} ·{' '}
+          {editable ? <span role="status">{saveStateOf(save, loadLatest)}</span> : readOnlyReason(application)}
         </span>
         {editable && (
           <>
             <span className="flex-1" />
-            <Button variant="secondary" onClick={() => void leave.toOverview()} disabled={leave.busy}>
+            <Button
+              variant="secondary"
+              onClick={() => void leave.toOverview()}
+              disabled={leave.busy || loadLatest !== undefined}
+            >
               Save and exit
             </Button>
-            {primary ?? (
-              <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
-                Save and continue
+            {loadLatest ? (
+              // The answers are all new then, so the client reads on from the title.
+              <Button onClick={() => loadLatest.load(() => titleRef.current?.focus())} loading={loadLatest.loading}>
+                Load latest
               </Button>
+            ) : (
+              (primary ?? (
+                <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
+                  Save and continue
+                </Button>
+              ))
             )}
           </>
         )}

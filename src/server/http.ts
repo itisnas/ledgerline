@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import {
   API_PREFIX,
   needsIdempotencyKey,
+  versionIn,
   type AnyEndpoint,
   type Endpoint,
   type EndpointWithBody,
@@ -70,9 +71,18 @@ export function idempotent(handler: HttpResponseResolver): HttpResponseResolver 
   }
 }
 
-/** Every route is made here, so a new POST can't forget its Idempotency-Key (spec: realistic behaviour). */
+/** Wraps the handler of an endpoint whose answers have a version: the request must say which one it has seen. */
+function versioned(handler: HttpResponseResolver): HttpResponseResolver {
+  return (info) => (info.request.headers.has('If-Match') ? handler(info) : problem(428, 'Missing If-Match header'))
+}
+
+/**
+ * Every route is made here, so a new POST can't forget its Idempotency-Key (spec: realistic behaviour), nor a versioned
+ * one its If-Match.
+ */
 function handle(endpoint: AnyEndpoint, resolver: HttpResponseResolver) {
-  const resolve = needsIdempotencyKey(endpoint.method) ? idempotent(resolver) : resolver
+  const checked = endpoint.versioned ? versioned(resolver) : resolver
+  const resolve = needsIdempotencyKey(endpoint.method) ? idempotent(checked) : checked
 
   return HANDLER_FOR[endpoint.method](api(endpoint.path), resolve)
 }
@@ -107,9 +117,18 @@ function fieldErrors(error: z.ZodError, whole: 'body' | 'query') {
 const badRequest = (error: z.ZodError, whole: 'body' | 'query') =>
   problem(400, 'The request doesn’t match the API', { errors: fieldErrors(error, whole) })
 
-/** A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values. */
-export function route<Result>(endpoint: Endpoint<Result>, resolve: (params: PathParams) => Answer<Result>) {
-  return handle(endpoint, async ({ params }) => reply(await resolve(asStrings(params))))
+/** The version of the answers the request has seen. Only a versioned endpoint is sure to be sent one. */
+const versionSeen = (request: Request) => versionIn(request.headers.get('If-Match'))
+
+/**
+ * A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values, and the
+ * version a versioned endpoint was sent.
+ */
+export function route<Result>(
+  endpoint: Endpoint<Result>,
+  resolve: (params: PathParams, seen: number) => Answer<Result>,
+) {
+  return handle(endpoint, async ({ request, params }) => reply(await resolve(asStrings(params), versionSeen(request))))
 }
 
 /** The query's values by name. One given twice is a list, which no parameter takes, so it is refused, not half read. */
@@ -144,17 +163,17 @@ export function routeWithQuery<Result, Query>(
 /**
  * A mock route for a contract endpoint that takes a request body. The body is checked against the
  * contract first: one that isn't JSON, or breaks the contract, gets a 400 naming each bad field.
- * `resolve` also gets the path's `:name` values.
+ * `resolve` also gets the path's `:name` values, and the version a versioned endpoint was sent.
  */
 export function routeWithBody<Result, Body>(
   endpoint: EndpointWithBody<Result, Body>,
-  resolve: (body: Body, params: PathParams) => Answer<Result>,
+  resolve: (body: Body, params: PathParams, seen: number) => Answer<Result>,
 ) {
   return handle(endpoint, async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)
     const body = endpoint.body.safeParse(json)
     if (!body.success) return badRequest(body.error, 'body')
 
-    return reply(await resolve(body.data, asStrings(params)))
+    return reply(await resolve(body.data, asStrings(params), versionSeen(request)))
   })
 }

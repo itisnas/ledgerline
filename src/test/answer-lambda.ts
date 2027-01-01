@@ -1,4 +1,5 @@
 import { endpoints, PersonDetails } from '@/contract'
+import { seenPerson, seenSection } from './seen'
 import { apiClient } from '@/web/api/client'
 import { LAMBDA } from '@/server/seeds/entity-ids'
 
@@ -9,7 +10,11 @@ export async function answerLambdasDocumentsRequest() {
   const { documents } = await lambda()
   const proofOfAddress = { name: 'new-utility-bill.pdf', size: 300_000, uploadedAt: '2026-12-15T10:00:00Z' }
 
-  await apiClient.send(endpoints.saveDocuments, { ...documents, proofOfAddress }, { params: { id: LAMBDA } })
+  await apiClient.send(
+    endpoints.saveDocuments,
+    { ...documents, proofOfAddress },
+    await seenSection(LAMBDA, 'Documents'),
+  )
 }
 
 async function saveDaniel(change: { dateOfBirth?: string } = {}) {
@@ -19,7 +24,7 @@ async function saveDaniel(change: { dateOfBirth?: string } = {}) {
   await apiClient.send(
     endpoints.updatePerson,
     { ...PersonDetails.parse(daniel), ...change },
-    { params: { id: LAMBDA, personId: daniel.id } },
+    await seenPerson(LAMBDA, daniel.id),
   )
 }
 

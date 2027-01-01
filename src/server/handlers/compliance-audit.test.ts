@@ -19,6 +19,7 @@ import { finishMuSections } from '@/test/finish-mu'
 import { finishReview } from '@/test/finish-review'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 import { ANDREW_ID, NADIA, OWEN } from '../seeds/user-ids'
 
@@ -163,7 +164,7 @@ describe('the audit log', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     await signInAs(DEMO_EMAIL.andrew)
     await finishMuSections()
-    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, { params: { id: MU } })
+    await apiClient.send(endpoints.saveDeclarations, ALL_DECLARED, await seenSection(MU, 'Declarations and review'))
 
     // Act
     await apiClient.send(endpoints.submitApplication, undefined, { params: { id: MU } })

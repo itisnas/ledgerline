@@ -18,6 +18,7 @@ import { NADIA, OWEN } from '@/test/people'
 
 const DANIEL: ApplicationPerson = {
   id: 'daniel',
+  version: 1,
   isYou: false,
   roles: ['Director'],
   firstName: 'Daniel',

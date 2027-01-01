@@ -8,6 +8,7 @@ import { ANDREW_PERSON, BEN, DANIEL, KENJI } from '@/server/seeds/person-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { startApp } from '@/test/start-app'
+import { seenPerson } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
 
 const server = startMockServer()
@@ -97,7 +98,7 @@ describe('as a client', () => {
 
   it('a link to someone since removed opens without a drawer', async () => {
     // Arrange
-    await apiClient.send(endpoints.removePerson, undefined, { params: { id: MU, personId: BEN } })
+    await apiClient.send(endpoints.removePerson, undefined, await seenPerson(MU, BEN))
 
     // Act
     startApp(`/onboarding/${MU}/people?person=${BEN}`)

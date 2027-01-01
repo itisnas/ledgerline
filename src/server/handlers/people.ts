@@ -16,6 +16,7 @@ import { invalidFields, problem } from '../responses'
 import { saveSection } from '../store/applications'
 import { demoSettings } from '../store/demo'
 import { withEditable } from '../guards'
+import { stalePerson } from '../versions'
 
 /** A 422 naming each detail to fix, or undefined when the details are fine. */
 function invalid(details: PersonDetails, business: BusinessKind | undefined) {
@@ -41,13 +42,18 @@ function personOn(application: StoredApplication, personId: string): TrackedPers
 const addPerson = (id: string, details: PersonDetails) =>
   savePeople(id, (people) => [...people, newPerson(crypto.randomUUID(), details)])
 
-const updatePerson = (id: string, person: TrackedPerson, details: PersonDetails) =>
-  savePeople(id, replacing(withNewDetails(person, details)))
+function updatePerson(id: string, person: TrackedPerson, details: PersonDetails, seen: number) {
+  const updated = withNewDetails(person, details)
 
-function removePerson(id: string, person: TrackedPerson) {
+  return stalePerson(person, seen, updated) ?? savePeople(id, replacing(updated))
+}
+
+function removePerson(id: string, person: TrackedPerson, seen: number) {
   if (!canRemove(person)) return problem(409, 'You can’t take yourself off the application')
 
-  return savePeople(id, (people) => people.filter((candidate) => candidate.id !== person.id))
+  return (
+    stalePerson(person, seen) ?? savePeople(id, (people) => people.filter((candidate) => candidate.id !== person.id))
+  )
 }
 
 /** Why a link wasn't sent, in the API's words. */
@@ -85,20 +91,21 @@ export const peopleHandlers = [
     )
   }),
 
-  routeWithBody(endpoints.updatePerson, async (details, { id, personId }) => {
+  routeWithBody(endpoints.updatePerson, async (details, { id, personId }, seen) => {
     await latency()
 
     return withPerson(
       id,
       personId,
-      (person, application) => invalid(details, application.entityType.business) ?? updatePerson(id, person, details),
+      (person, application) =>
+        invalid(details, application.entityType.business) ?? updatePerson(id, person, details, seen),
     )
   }),
 
-  route(endpoints.removePerson, async ({ id, personId }) => {
+  route(endpoints.removePerson, async ({ id, personId }, seen) => {
     await latency()
 
-    return withPerson(id, personId, (person) => removePerson(id, person))
+    return withPerson(id, personId, (person) => removePerson(id, person, seen))
   }),
 
   route(endpoints.sendIdCheck, async ({ id, personId }) => {

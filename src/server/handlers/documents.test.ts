@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 import {
   DEMO_EMAIL,
@@ -31,8 +32,8 @@ const COMPANY_DOCUMENTS: DocumentsAnswers = {
   bankStatement: uploaded('bank-statement-nov-2026.pdf'),
 }
 
-const saveDocuments = (answers: DocumentsAnswers, id = MU) =>
-  apiClient.send(endpoints.saveDocuments, answers, { params: { id } })
+const saveDocuments = async (answers: DocumentsAnswers, id = MU) =>
+  apiClient.send(endpoints.saveDocuments, answers, await seenSection(id, 'Documents'))
 const getApplication = (id = MU) => apiClient.get(endpoints.application, undefined, { id })
 const failureOf = (call: Promise<unknown>) =>
   call.then(
@@ -120,7 +121,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const { entityType: fintech } = await getApplication(LAMBDA)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, fintech, { params: { id: MU } })
+    const saved = await apiClient.send(endpoints.saveEntityType, fintech, await seenSection(MU, 'Entity type'))
 
     // Assert
     expect(statusOf(saved)).toBe('In progress')
@@ -158,7 +159,7 @@ describe('PUT /applications/:id/sections/documents', () => {
     const { entityType: company } = await getApplication(MU)
 
     // Act
-    const saved = await apiClient.send(endpoints.saveEntityType, company, { params: { id: LAMBDA } })
+    const saved = await apiClient.send(endpoints.saveEntityType, company, await seenSection(LAMBDA, 'Entity type'))
 
     // Assert
     expect(saved.documents.regulatoryLicence).toBeUndefined()

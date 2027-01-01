@@ -2,8 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { http } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { seenPerson, seenSection } from '@/test/seen'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, type Application } from '@/contract'
+import { DEMO_EMAIL, endpoints, PersonDetails, type Application } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
 import { expectNoAxeViolations } from '@/test/a11y'
@@ -12,7 +13,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { PeopleSection } from './people-section'
 import { LAMBDA, MU } from '@/server/seeds/entity-ids'
-import { AMARA } from '@/server/seeds/person-ids'
+import { AMARA, BEN } from '@/server/seeds/person-ids'
 
 const server = startMockServer()
 
@@ -171,7 +172,7 @@ describe('People', () => {
 
   it('offers a sole trader the roles a sole trader has: proprietor and signatory', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
+    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, await seenSection(MU, 'Entity type'))
     const { drawer, addPerson } = await setup()
 
     // Act
@@ -187,7 +188,7 @@ describe('People', () => {
 
   it('editing someone on what is now a sole trader keeps only the roles a sole trader has', async () => {
     // Arrange
-    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, { params: { id: MU } })
+    await apiClient.send(endpoints.saveEntityType, { business: 'Sole trader' }, await seenSection(MU, 'Entity type'))
     const { user, card, drawer, chooseFromMenu } = await setup()
     await chooseFromMenu('Amara Kowalski', 'Edit')
 
@@ -232,6 +233,63 @@ describe('People', () => {
 
     // Assert
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Ben Adeyemi' })).toBeNull())
+  })
+
+  describe('someone changed in another tab since the page was opened', () => {
+    /** Another tab gives Ben a new last name. */
+    async function renameBen() {
+      const { people } = await apiClient.get(endpoints.application, undefined, { id: MU })
+      const ben = PersonDetails.parse(people.find(({ id }) => id === BEN))
+
+      await apiClient.send(endpoints.updatePerson, { ...ben, lastName: 'Cole' }, await seenPerson(MU, BEN))
+    }
+
+    it('editing them says so, and “Load latest” shows their newer details', async () => {
+      // Arrange
+      const { user, drawer, chooseFromMenu } = await setup()
+      await chooseFromMenu('Ben Adeyemi', 'Edit')
+      await renameBen()
+      await user.type(drawer().getByRole('textbox', { name: 'First name' }), 'ny')
+      await user.click(drawer().getByRole('button', { name: 'Save changes' }))
+      const alert = await drawer().findByRole('alert')
+
+      // Act
+      await user.click(drawer().getByRole('button', { name: 'Load latest' }))
+
+      // Assert
+      expect(alert.textContent).toContain('Their details were changed somewhere else.')
+      expect(await drawer().findByDisplayValue('Cole')).toBeDefined()
+      expect(drawer().getByRole('textbox', { name: 'First name' })).toBe(drawer().getByDisplayValue('Ben'))
+      expect(drawer().getByRole('button', { name: 'Save changes' })).toBeDefined()
+    })
+
+    it('removing them says to check first, and shows their newer details', async () => {
+      // Arrange
+      const { user, chooseFromMenu } = await setup()
+      await renameBen()
+      await chooseFromMenu('Ben Adeyemi', 'Remove')
+
+      // Act
+      await user.click(await screen.findByRole('button', { name: 'Remove' }))
+
+      // Assert
+      expect(await screen.findByText(/^Ben Adeyemi’s details were changed somewhere else\./)).toBeDefined()
+      expect(await screen.findByRole('alertdialog', { name: 'Remove Ben Cole?' })).toBeDefined()
+    })
+  })
+
+  it('someone removed in another tab goes from here too, once changing them is refused', async () => {
+    // Arrange
+    const { user, drawer, chooseFromMenu } = await setup()
+    await chooseFromMenu('Ben Adeyemi', 'Edit')
+    await apiClient.send(endpoints.removePerson, undefined, await seenPerson(MU, BEN))
+
+    // Act
+    await user.click(drawer().getByRole('button', { name: 'Save changes' }))
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('article', { name: 'Ben Adeyemi' })).toBeNull())
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('your own card goes to Section 5, where you verify yourself', async () => {

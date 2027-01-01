@@ -3,13 +3,14 @@ import { DEMO_EMAIL, endpoints, type Application, type BusinessProfileAnswers } 
 import { MU } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
+import { seenSection } from '@/test/seen'
 import { ApiError, apiClient } from '@/web/api/client'
 
 startMockServer()
 
 describe('PUT /applications/:id/sections/business-profile', () => {
-  const saveBusinessProfile = (id: string, answers: BusinessProfileAnswers) =>
-    apiClient.send(endpoints.saveBusinessProfile, answers, { params: { id } })
+  const saveBusinessProfile = async (id: string, answers: BusinessProfileAnswers) =>
+    apiClient.send(endpoints.saveBusinessProfile, answers, await seenSection(id, 'Business profile'))
   const failure = (id: string, answers: BusinessProfileAnswers) =>
     saveBusinessProfile(id, answers).then(
       () => undefined,

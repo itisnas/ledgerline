@@ -46,6 +46,7 @@ export const applicationEndpoints = {
   saveEntityType: {
     method: 'PUT',
     path: '/applications/:id/sections/entity-type',
+    versioned: true,
     summary: 'Save Section 1, Entity type, complete or not. 409 once the application is with compliance.',
     body: EntityTypeAnswers,
     response: Application,
@@ -53,6 +54,7 @@ export const applicationEndpoints = {
   saveCompanyDetails: {
     method: 'PUT',
     path: '/applications/:id/sections/company-details',
+    versioned: true,
     summary:
       'Save Section 2, Company details, complete or not. Picked from Companies House, the registered details are the register’s, whatever the body says. 422 for a company number not on the register; 409 once the application is with compliance.',
     body: CompanyDetailsAnswers,
@@ -61,6 +63,7 @@ export const applicationEndpoints = {
   saveBusinessProfile: {
     method: 'PUT',
     path: '/applications/:id/sections/business-profile',
+    versioned: true,
     summary: 'Save Section 3, Business profile, complete or not. 409 once the application is with compliance.',
     body: BusinessProfileAnswers,
     response: Application,
@@ -76,6 +79,7 @@ export const applicationEndpoints = {
   updatePerson: {
     method: 'PUT',
     path: '/applications/:id/people/:personId',
+    versioned: true,
     summary: 'Change a person’s details. 404 if they aren’t on the application; 409 once it is with compliance.',
     body: PersonDetails,
     response: Application,
@@ -83,6 +87,7 @@ export const applicationEndpoints = {
   removePerson: {
     method: 'DELETE',
     path: '/applications/:id/people/:personId',
+    versioned: true,
     summary: 'Take a person off the application. 409 for the signed-in user, or once it is with compliance.',
     response: Application,
   } satisfies AnyEndpoint,
@@ -95,6 +100,7 @@ export const applicationEndpoints = {
   saveDocuments: {
     method: 'PUT',
     path: '/applications/:id/sections/documents',
+    versioned: true,
     summary:
       'Save Section 6, Documents, complete or not: upload or remove one. 422 for a file that isn’t a JPG, PNG or PDF, or is over 10 MB. 409 once the application is with compliance.',
     body: DocumentsAnswers,
@@ -103,6 +109,7 @@ export const applicationEndpoints = {
   saveIdentity: {
     method: 'PUT',
     path: '/applications/:id/sections/identity',
+    versioned: true,
     summary:
       'Save Section 5, Verify your identity, before it is submitted. A passport has no back. 422 for a file that isn’t JPG, PNG or PDF, or is over 10 MB; 409 once the check is submitted, or the application is with compliance.',
     body: IdentityAnswers,
@@ -117,6 +124,7 @@ export const applicationEndpoints = {
   saveDeclarations: {
     method: 'PUT',
     path: '/applications/:id/sections/declarations',
+    versioned: true,
     summary:
       'Save Section 7’s declarations, confirmed or not. Complete once all three are confirmed. 409 once the application is with compliance.',
     body: DeclarationsAnswers,
