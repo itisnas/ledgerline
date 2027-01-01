@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { boxOf } from '../support/layout.ts'
+import { waitForPayments } from '../support/steps.ts'
 import { ACME, LAMBDA, MU } from '@/server/seeds/entity-ids'
 
 test('the sidebar sits on the frame beside the inset page', async ({ page }) => {
@@ -8,9 +9,10 @@ test('the sidebar sits on the frame beside the inset page', async ({ page }) => 
 
   // Act
   await page.goto(`/entities/${ACME}/payments`)
+  await waitForPayments(page)
 
   // Assert
-  expect(await page.getByRole('navigation', { name: 'Main' }).boundingBox()).toEqual({
+  expect(await boxOf(page.getByRole('navigation', { name: 'Main' }))).toEqual({
     x: 8,
     y: 8,
     width: 240,
@@ -22,6 +24,7 @@ test('collapsed, the sidebar is a floating rail the page clears', async ({ page 
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(`/entities/${ACME}/payments`)
+  await waitForPayments(page)
 
   // Act
   await page.getByRole('banner').getByRole('button', { name: 'Collapse sidebar' }).click()
@@ -77,8 +80,7 @@ test('below 1024px the sidebar opens as a sheet from the top bar', async ({ page
   // Arrange
   await page.setViewportSize({ width: 900, height: 800 })
   await page.goto(`/entities/${ACME}/payments`)
-  // The page, not the shell drawn while it starts: that one is replaced, sheet and all, when the page arrives.
-  await page.getByRole('tablist', { name: 'Payments' }).waitFor()
+  await waitForPayments(page)
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 
   // Act

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectNoLayoutShift, trackLayoutShift } from '../support/layout.ts'
-import { demoSetting, openConsole } from '../support/steps.ts'
+import { boxOf, expectNoLayoutShift, trackLayoutShift } from '../support/layout.ts'
+import { demoSetting, openConsole, waitForPayments } from '../support/steps.ts'
 import { ACME } from '@/server/seeds/entity-ids'
 
 const connection = (page: Page) => page.getByRole('status', { name: 'Connection' })
@@ -25,11 +25,12 @@ test('the presenter takes the backend down: the danger banner moves nothing, and
   // Arrange
   await trackLayoutShift(page)
   await page.goto(`/entities/${ACME}/payments`)
-  const heading = await page.getByRole('heading', { level: 1, name: 'Payments' }).boundingBox()
+  await waitForPayments(page)
+  const heading = await boxOf(page.getByRole('heading', { level: 1, name: 'Payments' }))
   await demoSetting(page, 'Down')
   await expect(connection(page)).toContainText(/We can’t reach Ledgerline right now\. Showing data from \d\d:\d\d\./)
   await expect(page.getByRole('status').filter({ hasText: 'Outage' })).toBeVisible()
-  expect(await page.getByRole('heading', { level: 1 }).boundingBox()).toEqual(heading)
+  expect(await boxOf(page.getByRole('heading', { level: 1 }))).toEqual(heading)
 
   // Act
   await demoSetting(page, 'Healthy')
