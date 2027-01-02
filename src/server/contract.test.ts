@@ -7,11 +7,24 @@ import { startMockServer } from '@/test/mock-server'
 import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
-import { DEMO_EMAIL, endpoints, ProblemCode } from '@/contract'
+import { DEMO_EMAIL, endpoints, ProblemCode, type AnyEndpoint } from '@/contract'
 import { openApiDocument, openApiPath } from '@/contract/openapi'
 import { ACME } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
+
+const codesNamedIn = (description = '') => ProblemCode.options.filter((code) => description.includes(`\`${code}\``))
+
+const Responses = z.record(z.string(), z.object({ description: z.string().optional() }))
+const OperationResponses = z.object({ responses: Responses })
+
+/** The codes the document names for each error status of an endpoint. One that only points elsewhere names none. */
+function documentedCodes({ path, method }: AnyEndpoint) {
+  const { responses } = OperationResponses.parse(openApiDocument().paths[openApiPath(path)][method.toLowerCase()])
+  const errors = Object.entries(responses).filter(([status]) => status !== '200' && status !== 'default')
+
+  return Object.fromEntries(errors.map(([status, { description }]) => [status, codesNamedIn(description)]))
+}
 
 beforeEach(async () => {
   await signInAs(DEMO_EMAIL.andrew)
@@ -102,6 +115,74 @@ describe('the API contract', () => {
     expect(paths['/auth/sign-in'].post).toMatchObject({ security: [] })
     expect(paths['/entities'].get).toMatchObject({ security: [{ session: [] }] })
     expect(paths['/compliance/queue'].get).toMatchObject({ security: [{ session: ['compliance'] }] })
+  })
+
+  it('the OpenAPI document lists the errors an endpoint shares with others like it, by status', () => {
+    // Act
+    const errors = {
+      publicRead: documentedCodes(endpoints.mfaChallenge),
+      search: documentedCodes(endpoints.searchCompaniesHouse),
+      versionedSave: documentedCodes(endpoints.saveCompanyDetails),
+      compliancePost: documentedCodes(endpoints.approveApplication),
+    }
+
+    // Assert
+    expect(errors).toEqual({
+      publicRead: { '5XX': [] },
+      search: { 400: ['invalid_request'], 401: ['signed_out'], '5XX': [] },
+      versionedSave: {
+        400: ['invalid_request'],
+        401: ['signed_out'],
+        412: ['version_out_of_date'],
+        428: ['version_missing'],
+        '5XX': [],
+      },
+      compliancePost: {
+        400: ['invalid_request', 'idempotency_key_missing'],
+        401: ['signed_out'],
+        403: ['compliance_only'],
+        409: ['idempotency_key_in_use'],
+        422: ['idempotency_key_reused'],
+        '5XX': [],
+      },
+    })
+  })
+
+  it('the OpenAPI document says any endpoint can fail, except the health check and Demo controls', () => {
+    // Act
+    const { paths, components } = openApiDocument()
+    const neverFail = Object.entries(endpoints)
+      .filter(([, endpoint]) => !('5XX' in documentedCodes(endpoint)))
+      .map(([name]) => name)
+
+    // Assert
+    expect(paths['/me'].get).toMatchObject({ responses: { '5XX': { $ref: '#/components/responses/ServerError' } } })
+    expect(components.responses.ServerError.headers).toHaveProperty('Retry-After')
+    expect(codesNamedIn(components.responses.ServerError.description)).toEqual([
+      'internal_error',
+      'bad_gateway',
+      'unavailable',
+      'timed_out',
+    ])
+    expect(neverFail.toSorted()).toEqual([
+      'demoHealth',
+      'demoSettings',
+      'health',
+      'resetDemo',
+      'simulateInbound',
+      'switchDemoMode',
+      'updateDemoHealth',
+      'updateDemoSettings',
+    ])
+  })
+
+  it('the OpenAPI document says a repeated POST is marked as a replay, and no other answer is', () => {
+    // Act
+    const { paths } = openApiDocument()
+
+    // Assert
+    expect(paths['/auth/sign-in'].post).toHaveProperty(['responses', '200', 'headers', 'Idempotent-Replayed'])
+    expect(paths['/me'].get).not.toHaveProperty(['responses', '200', 'headers'])
   })
 
   it('the OpenAPI document is valid OpenAPI 3.1 and lists every endpoint', async () => {

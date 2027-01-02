@@ -1454,7 +1454,8 @@ An error was told apart only by its title, so rewording one changed the API, and
   A code keeps its meaning once published; the title is for people, and can change. Nothing should match on a title.
 - **Code names a code through one object,** `PROBLEM_CODE.email_taken`, made from that list (user decision). Tests write the
   plain string, so renaming a published code fails them.
-- **`src/server/problems.ts` gives each code its status and title,** so a code can't be answered with two statuses.
+- **`src/contract/problem-status.ts` gives each code its status,** so a code can't be answered with two and the OpenAPI
+  document can read it. `src/server/problems.ts` gives it its title.
   A refused transfer or role takes its code and its title from the domain rule that refused it, because the title names
   the role or the account, and the app shows the same words. Elsewhere the server turns a rule's answer into a code.
 - **Four titles changed,** none of them on screen: an applicant's own ID check now reads as anyone's does, "waiting on the
@@ -1608,7 +1609,7 @@ Transactions, Payments and the audit log (user decision).
 
 ## The OpenAPI document says who may call what
 
-User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. This is the first.
+User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. The first two are built.
 
 - **Every endpoint has an `access`:** `public`, `signed_in` or `compliance`. It is required, so a new endpoint doesn't
   compile without one. The OpenAPI document and `endpoint-access.test.ts` both read it; the test had a table of its own,
@@ -1618,3 +1619,12 @@ User agreed the contract on 01/01/27, in four parts: access, shared errors, each
 - **The document describes a session cookie, and says this demo sends none.** The mock keeps who is signed in in the
   browser, and OpenAPI can't say "no credential is sent". A bearer token was turned down: page scripts would have to hold
   it. Prose alone was too: tools can't read it.
+- **The errors endpoints share are worked out, never listed.** A body or a query means `invalid_request`; `access` gives
+  the 401 and 403; a POST has the three Idempotency-Key refusals, and a versioned endpoint the 412 and 428. Any endpoint
+  can fail (`5XX`) except the health check and Demo controls: `isAlwaysUp` tells both the mock and the document.
+- **One response per status, naming its codes in its description.** OpenAPI allows one. The codes aren't an `enum` yet,
+  as an endpoint's own errors can share the status (`search_too_short` is a 400 too) and a closed list would be wrong. For the
+  same reason the catch-all `default` stays until each endpoint lists its own.
+- **The document has the `Retry-After` and `Idempotent-Replayed` headers,** which the server already sent. It lists the
+  replay, and its 409 and 422, on sign-in and the other public POSTs too, though only a signed-in caller can get them:
+  the server keeps answers by user.

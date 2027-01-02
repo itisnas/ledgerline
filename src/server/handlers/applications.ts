@@ -16,7 +16,7 @@ import {
 } from '@/domain/onboarding/application-saves'
 import { route, routeWithBody, routeWithQuery } from '../http'
 import { latency } from '../latency'
-import { PROBLEMS } from '../problems'
+import { PROBLEM_TITLE } from '../problems'
 import { problem } from '../responses'
 import { COMPANIES_HOUSE, registeredCompany } from '../seeds/companies-house'
 import { applicationsOf, published, saveSection, startDraft, summaryOf } from '../store/applications'
@@ -38,7 +38,7 @@ function saveCompanyDetails(application: StoredApplication, answers: CompanyDeta
   const saved = withCompanyDetails(application, answers, registeredCompany(answers.companyNumber))
   if (saved === 'not on the register')
     return problem(PROBLEM_CODE.company_not_registered, {
-      errors: { companyNumber: PROBLEMS.company_not_registered.title },
+      errors: { companyNumber: PROBLEM_TITLE.company_not_registered },
     })
 
   return saveAnswers(application, { section: SECTION.company_details, seen, saved })
