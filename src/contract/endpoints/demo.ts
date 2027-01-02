@@ -7,6 +7,7 @@ import {
   SimulateInbound,
 } from '../demo.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
+import { PROBLEM_CODE } from '../problems.ts'
 import { Me } from '../session.ts'
 import { Transaction } from '../transactions.ts'
 
@@ -47,7 +48,7 @@ export const demoEndpoints = {
     path: '/__demo/mode',
     access: 'signed_in',
     summary:
-      'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app. 401 when signed out.',
+      'Demo controls: sign in as the other side’s demo user, Nadia for the Compliance console or Andrew for the client app.',
     body: DemoModeSwitch,
     response: Me,
   } satisfies AnyEndpoint,
@@ -55,9 +56,9 @@ export const demoEndpoints = {
     method: 'POST',
     path: '/__demo/inbound-payment',
     access: 'signed_in',
-    summary:
-      'Demo controls: pay money into one of the signed-in user’s live accounts. 404 for any other account, 401 when signed out.',
+    summary: 'Demo controls: pay money into one of the signed-in user’s live accounts.',
     body: SimulateInbound,
+    errors: [PROBLEM_CODE.live_account_not_found],
     response: Transaction,
   } satisfies AnyEndpoint,
   resetDemo: {

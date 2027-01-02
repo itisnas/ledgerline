@@ -35,11 +35,11 @@ import type { StoredApplication } from '../store/db'
 import { reviewOf, storeApprovals, storeDecision, storeSentBack } from '../store/reviews'
 import { caseFile, CHECKS_REFUSED, itemOf } from './case-file'
 
-const INFO_REQUEST_REFUSED: Record<InfoRequestRefusal, WordedCode> = {
+const INFO_REQUEST_REFUSED = {
   ...CHECKS_REFUSED,
   'sent back': PROBLEM_CODE.case_sent_back,
   'nothing flagged': PROBLEM_CODE.nothing_flagged,
-}
+} satisfies Record<InfoRequestRefusal, WordedCode>
 
 export function requestInfo(reviewer: Me, application: StoredApplication, { note }: SendInfoRequest) {
   const { checks } = reviewOf(application.id)
@@ -58,13 +58,13 @@ export function requestInfo(reviewer: Me, application: StoredApplication, { note
   return caseFile(changed)
 }
 
-const APPROVAL_REFUSED: Record<ApprovalRefusal, WordedCode> = {
+const APPROVAL_REFUSED = {
   ...CHECKS_REFUSED,
   'sent back': PROBLEM_CODE.case_sent_back,
   'not ready': PROBLEM_CODE.case_not_ready,
   'no lead': PROBLEM_CODE.approval_needs_lead,
   'approved already': PROBLEM_CODE.approval_needs_someone_else,
-}
+} satisfies Record<ApprovalRefusal, WordedCode>
 
 export function approve(me: Me, application: StoredApplication, { note }: ApproveRequest) {
   const approver = approverOf(me)
@@ -91,10 +91,10 @@ export function approve(me: Me, application: StoredApplication, { note }: Approv
   return caseFile(changed)
 }
 
-const REJECTION_REFUSED: Record<RejectionRefusal, WordedCode> = {
+const REJECTION_REFUSED = {
   ...CHECKS_REFUSED,
   'sent back': PROBLEM_CODE.case_sent_back,
-}
+} satisfies Record<RejectionRefusal, WordedCode>
 
 export function reject(
   reviewer: Me,

@@ -53,10 +53,10 @@ export function claim(reviewer: Me, application: StoredApplication) {
   return storeCase(result)
 }
 
-const HIT_REFUSED: Record<HitRefusal, WordedCode> = {
+const HIT_REFUSED = {
   ...CHECKS_REFUSED,
   resolved: PROBLEM_CODE.screening_hit_resolved,
-}
+} satisfies Record<HitRefusal, WordedCode>
 
 export function resolveHit(reviewer: Me, application: StoredApplication, hitId: string, resolution: ResolveHitRequest) {
   const { screening } = reviewOf(application.id)
@@ -73,11 +73,11 @@ export function resolveHit(reviewer: Me, application: StoredApplication, hitId: 
   return caseFile(application)
 }
 
-const OVERRIDE_REFUSED: Record<OverrideRefusal, WordedCode> = {
+const OVERRIDE_REFUSED = {
   'not a lead': PROBLEM_CODE.override_needs_lead,
   decided: PROBLEM_CODE.case_decided,
   'has an approval': PROBLEM_CODE.case_has_approval,
-}
+} satisfies Record<OverrideRefusal, WordedCode>
 
 export function overrideRisk(lead: Me, application: StoredApplication, override: OverrideRiskRequest) {
   if (!lead.title) throw new Error('withStaff let a user without a staff title through')

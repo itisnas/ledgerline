@@ -1,6 +1,6 @@
 // Answers a handler gives instead of doing its work: signed out, not theirs, can't be changed, wrong code.
 // Shared here so each handler file stands alone.
-import { PROBLEM_CODE, type Application, type Me } from '@/contract'
+import { PROBLEM_CODE, type Me } from '@/contract'
 import { access, type Membership, type Permission } from '@/domain/banking/access'
 import { isVerificationCode } from '@/domain/account/accounts'
 import { isEditable } from '@/domain/onboarding/applications'
@@ -35,10 +35,8 @@ export function codeProblem(code: string) {
   return isVerificationCode(code) ? undefined : problem(PROBLEM_CODE.code_malformed)
 }
 
-type ApplicationAction = (application: StoredApplication, user: Me) => Response | Application
-
 /** Runs `then` with one of the signed-in user's applications. */
-export function withApplication(id: string, then: ApplicationAction) {
+export function withApplication<Result>(id: string, then: (application: StoredApplication, user: Me) => Result) {
   return withUser((user) => {
     // Someone else's application is answered as missing, so ids can't be probed.
     const application = applicationsOf(user.id).find((candidate) => candidate.id === id)
@@ -49,7 +47,7 @@ export function withApplication(id: string, then: ApplicationAction) {
 }
 
 /** Runs `then` with the application, if the signed-in user may change it now; otherwise answers why not. */
-export function withEditable(id: string, then: ApplicationAction) {
+export function withEditable<Result>(id: string, then: (application: StoredApplication, user: Me) => Result) {
   return withApplication(id, (application, user) =>
     isEditable(application) ? then(application, user) : problem(PROBLEM_CODE.application_not_editable),
   )
