@@ -12,3 +12,7 @@ export const SAM_ID = 'u-sam'
 /** The compliance team, as the records they left name them. */
 export const NADIA: Person = { id: 'u-nadia', name: 'Nadia Karim' }
 export const OWEN: Person = { id: 'u-owen', name: 'Owen Price' }
+
+/** Who else approves Acme's payments (spec: Acme Corp users). Neither signs in. */
+export const PRIYA: Person = { id: 'u-priya', name: 'Priya Shah' }
+export const TOM: Person = { id: 'u-tom', name: 'Tom Ellis' }

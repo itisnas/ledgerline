@@ -11,7 +11,7 @@ import {
 import type { AnyEndpoint } from '../endpoint.ts'
 import { PROBLEM_CODE } from '../problems.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
-import { Payment, PageOfPayments, PaymentsQuery } from '../payments.ts'
+import { PaymentDetails, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
 import { Statement, StatementListing } from '../statements.ts'
@@ -68,9 +68,9 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/payments/:paymentId',
     access: 'signed_in',
-    summary: 'One payment or bulk batch.',
+    summary: 'One payment or bulk batch, with its history and approvals.',
     errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.payment_not_found],
-    response: Payment,
+    response: PaymentDetails,
   } satisfies AnyEndpoint,
   entityTrades: {
     method: 'GET',

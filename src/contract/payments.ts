@@ -73,6 +73,53 @@ export type BulkPayment = z.infer<typeof BulkPayment>
 export const Payment = z.discriminatedUnion('kind', [SinglePayment, BulkPayment]).describe('Money an entity sends.')
 export type Payment = z.infer<typeof Payment>
 
+export const PaymentEventType = z.enum([
+  'created',
+  'approved',
+  'rejected',
+  'cancelled',
+  'processing',
+  'sent',
+  'completed',
+  'failed',
+])
+export type PaymentEventType = z.infer<typeof PaymentEventType>
+export const PAYMENT_EVENT = PaymentEventType.enum
+
+export const FailureReason = z
+  .enum(['beneficiary_account_closed', 'invalid_iban', 'rejected_by_beneficiary_bank'])
+  .describe('Why the money never arrived, or came back.')
+export type FailureReason = z.infer<typeof FailureReason>
+export const FAILURE_REASON = FailureReason.enum
+
+export const PaymentEvent = z
+  .object({
+    type: PaymentEventType,
+    at: IsoDateTime,
+    by: Person.optional().describe('Whoever did it; absent for what the bank does.'),
+    failure: FailureReason.optional().describe('`failed` only.'),
+  })
+  .describe('One thing that has happened to a payment.')
+export type PaymentEvent = z.infer<typeof PaymentEvent>
+
+export const PaymentHistory = z.array(PaymentEvent).describe('What has happened to it, oldest first.')
+
+/** What only a payment opened on its own says. */
+const DETAILS = {
+  history: PaymentHistory,
+  approvalsNeeded: z
+    .union([z.literal(1), z.literal(2)])
+    .describe('Two when it is worth more than 10,000.00 GBP; a batch, all its currencies together.'),
+  approvers: z
+    .array(Person)
+    .describe('Who can still approve it; nobody unless it awaits approval. Their limits are never sent.'),
+}
+
+export const PaymentDetails = z
+  .discriminatedUnion('kind', [SinglePayment.extend(DETAILS), BulkPayment.extend(DETAILS)])
+  .describe('A payment or bulk batch with its history and approvals.')
+export type PaymentDetails = z.infer<typeof PaymentDetails>
+
 export const PaymentCounts = z
   .object({
     all: z.number().int(),

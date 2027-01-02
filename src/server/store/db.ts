@@ -9,12 +9,13 @@ import {
   Entity,
   IsoDateTime,
   Me,
-  Payment,
   SubAccountRequest,
   Trade,
   Transaction,
   VirtualIbanRequest,
 } from '@/contract'
+import { Approver } from '@/domain/banking/approvals'
+import { TrackedPayment } from '@/domain/banking/payments'
 import { ReviewRecord } from '@/domain/compliance/review-record'
 import { SignUpDetails } from '@/domain/account/accounts'
 import { TrackedPerson } from '@/domain/onboarding/id-checks'
@@ -39,7 +40,7 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 44
+export const DB_VERSION = 45
 
 /** The first answer to a POST, and a hash of the body it answered, to tell a repeat from a different request. */
 const StoredResponse = z.object({ bodyHash: z.string(), status: z.number(), body: z.unknown() })
@@ -70,8 +71,8 @@ export type StoredApplication = z.infer<typeof StoredApplication>
 const StoredReview = ReviewRecord.extend({ applicationId: z.string() })
 export type StoredReview = z.infer<typeof StoredReview>
 
-/** An entity as stored: with the one user who sees it. */
-const StoredEntity = Entity.extend({ userId: z.string() })
+/** An entity as stored: with the one user who sees it, and who else in it can approve payments. */
+const StoredEntity = Entity.extend({ userId: z.string(), colleagues: z.array(Approver).optional() })
 export type StoredEntity = z.infer<typeof StoredEntity>
 
 const Db = z.object({
@@ -93,7 +94,7 @@ const Db = z.object({
   virtualIbanRequests: z.array(VirtualIbanRequest),
   subAccountRequests: z.array(SubAccountRequest),
   transactions: z.array(Transaction),
-  payments: z.array(Payment),
+  payments: z.array(TrackedPayment),
   trades: z.array(Trade),
   health: DemoHealth,
   demo: DemoSettings,

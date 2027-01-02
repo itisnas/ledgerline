@@ -366,7 +366,7 @@ Decided 21/12/26:
   shows at once.
 - **`otherwise="read"` makes fields read-only, not disabled**, so they stay readable and in the tab order, and a
   Save button can still say why. On an inactive entity a read form still shows, read-only, as its history does.
-- **`payments:approve` checks the role only.** Approval limits ("within limit") come with Approvals (6.x).
+- **`payments:approve` checks the role only.** What one person may approve also depends on the payment (5.3, below).
 - **The API's 403 guard comes with the first write endpoint** (slice 4.3's virtual IBAN request), using the same
   `access()`. Today no endpoint writes on an entity's behalf, so a guard would have no caller.
 
@@ -1244,6 +1244,26 @@ Decided 26/12/26:
 - **Only an IBAN is shortened:** a sort code and account number, or a short foreign account number, fits whole.
 - **An IBAN is shortened to whole groups,** so a 24-character one ends "…1332", not "…05 1332".
 
+## Payment history and approvals (slice 5.3)
+
+- **Opening one payment says more than the list does:** `GET /entities/:id/payments/:paymentId` adds its `history`, the
+  `approvalsNeeded` and the `approvers` who can still approve it. The list stays as it was, as no row shows them.
+- **The history is stored; the rest is worked out** from it and the team, so neither can disagree with what it counts.
+- **The caller's own limit is on the entity** (`approvalLimit`), beside their role. Nobody else's is ever sent: `approvers` only
+  says who can.
+- **An entity with no limit set has none.** One that has just gone live has a single user and nowhere yet to set a limit.
+- **A new sub-account keeps its parent's limit** for whoever asked for it, so opening one is no way round it.
+- **What waits for you now respects your limit, and leaves out what you have approved.** The banner, badge and bell still
+  say 4 for Acme.
+- **A batch is held to the rules by its total,** every currency turned into pounds at the app's fixed rates. BATCH-2207 is
+  worth about £56,447 and needs two people.
+- **Priya Shah's limit is £75,000,** where the spec had £50,000 (user decision). Sara created BATCH-2207 and Tom may approve
+  up to £25,000, so at £50,000 only Andrew could have approved it, and it would have waited for ever.
+- **A payment's last update is its last event,** so three seeded ones move: PAY-10482 to 14/12/26 at 09:05 (Priya's approval),
+  PAY-10478 to 13/12/26 at 11:48 and PAY-10476 to 12/12/26 at 10:31.
+- **Two payments failed before the money left,** PAY-10463 (the IBAN is wrong) and PAY-10459 (the payee's bank refused it), as
+  neither has a line in the ledger.
+
 ## Payment filters (slice 5.2)
 
 - **The Filters button opens one row,** as on the board: search, status, currency, account, created and amount, then Clear
@@ -1339,6 +1359,7 @@ where the stored data breaks the new schema.
 | 41 | Section names as the words on screen, not codes |
 | 42 | Verdicts, ratings, screening, rejection reasons, audit actions and staff titles as words, not codes |
 | 43 | Banking and access values as the words on screen, not codes, and a payee's `UK` |
+| 44 | Payments with no history, and entities with no approval limit or colleagues |
 
 ## Performance and test audit
 
@@ -1559,7 +1580,7 @@ Payments, transactions and the audit log.
 - **A query is a strict schema in the contract.** A parameter it doesn't name, or a bad value, is a 400: ignored, a mistyped
   filter would answer with the wrong payments. A client that sends one throws before it asks.
 - **`GET /entities/:id/payments/:paymentId` reads one payment,** whichever page it is on. The side sheet (5.3) is the first
-  to need it; no page uses it yet.
+  to need it, and adds the history and approvals to it.
 - **The summary names the currencies payments pay in** (`paymentCurrencies`), for the currency filter. One page can't.
 - **A new page shows placeholder rows at once** (user decision), and so does a new filter or order, under the same headings, until its rows are
   here; the footer says "Loading payments…". It used to keep the last rows, muted under a thin progress line. A page already

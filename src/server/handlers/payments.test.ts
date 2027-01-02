@@ -135,6 +135,38 @@ describe('one payment', () => {
     expect([id, payee]).toEqual(['PAY-10458', 'Fernhill Design Studio'])
   })
 
+  it('says what has happened to it, and who can still approve it', async () => {
+    // Act
+    const { history, approvalsNeeded, approvers } = await payment('PAY-10482')
+
+    // Assert
+    expect(history.map(({ type, by }) => [type, by?.name])).toEqual([
+      ['created', 'Sara Okafor'],
+      ['approved', 'Priya Shah'],
+    ])
+    expect(approvalsNeeded).toBe(2)
+    expect(approvers.map(({ name }) => name)).toEqual(['Andrew Mensah', 'Tom Ellis'])
+  })
+
+  it('holds the caller to the role Demo controls chose, and never sends anyone’s limit', async () => {
+    // Arrange
+    await apiClient.send(endpoints.updateDemoSettings, { role: { entityId: ACME, role: 'viewer' } })
+
+    // Act
+    const response = await sendRaw('GET', `/entities/${ACME}/payments/PAY-10482`)
+
+    // Assert
+    expect((await response.json()).approvers).toEqual([{ id: 'u-tom', name: 'Tom Ellis' }])
+  })
+
+  it('keeps its history out of the list', async () => {
+    // Act
+    const response = await sendRaw('GET', `/entities/${ACME}/payments`)
+
+    // Assert
+    expect((await response.json()).items[0]).not.toHaveProperty('history')
+  })
+
   it.each([
     ['there isn’t', 'PAY-1'],
     ['another of the user’s entities made', 'PAY-20118'],

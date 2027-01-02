@@ -8,8 +8,9 @@ import {
   type Entity,
   type Me,
 } from '@/contract'
+import type { Approver } from '@/domain/banking/approvals'
 import type { StoredActivity, StoredEntity } from '../store/db'
-import { ANDREW, ANDREW_ID, NADIA, OWEN, SAM_ID } from './user-ids'
+import { ANDREW, ANDREW_ID, NADIA, OWEN, PRIYA, SAM_ID, TOM } from './user-ids'
 import {
   ACME,
   BETA,
@@ -56,8 +57,22 @@ const ANDREW_ENTITIES: Entity[] = [
   { id: IOTA, name: 'Iota Investments', type: ENTITY_TYPE.fund, status: ENTITY_STATUS.inactive, role: ROLE.approver, updatedAt: '2026-10-12T12:00:00Z' },
 ]
 
+/** The most Andrew may approve in any of his entities, in pence (spec: Acme Corp users). */
+const ANDREWS_LIMIT = 250_000_00
+
+/** Who else can approve Acme's payments. No other entity has one waiting. */
+const ACME_COLLEAGUES: Approver[] = [
+  { ...PRIYA, role: ROLE.approver, approvalLimit: 75_000_00 },
+  { ...TOM, role: ROLE.approver, approvalLimit: 25_000_00 },
+]
+
 export const SEED_ENTITIES: StoredEntity[] = [
-  ...ANDREW_ENTITIES.map((entity) => ({ ...entity, userId: ANDREW_ID })),
+  ...ANDREW_ENTITIES.map((entity) => ({
+    ...entity,
+    userId: ANDREW_ID,
+    approvalLimit: ANDREWS_LIMIT,
+    colleagues: entity.id === ACME ? ACME_COLLEAGUES : [],
+  })),
   {
     id: NORTHLIGHT,
     name: 'Northlight Studio',

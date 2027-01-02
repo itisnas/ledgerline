@@ -13,6 +13,7 @@ import {
   ZETA_HOLDINGS,
 } from './account-ids'
 import { ACME, BETA, DELTA, EPSILON, GAMMA, ZETA } from './entity-ids'
+import { withHistory } from './payment-history'
 import { ANDREW } from './user-ids'
 
 // Who else creates payments (spec: Acme Corp users; the rest are the other entities'). None of them signs in.
@@ -83,15 +84,15 @@ const BATCH_PAYMENTS: BulkPayment['payments'] = [
  */
 // One row per line, so the seed reads as a table.
 // prettier-ignore
-export const SEED_PAYMENTS: Payment[] = [
-  { id: 'PAY-10482', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, payee: 'Northwind Traders Ltd', payeeAccount: 'GB33 NRTH 2045 7741 2398 76', city: 'Manchester', country: 'GB', fromCurrency: 'GBP', amount: 12_500_00, currency: 'GBP', reference: 'NW-2291', status: PAYMENT_STATUS.awaiting_approval, createdBy: SARA, createdAt: '2026-12-14T08:22:00Z', updatedAt: '2026-12-14T08:22:00Z' },
+const PAYMENTS: Payment[] = [
+  { id: 'PAY-10482', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, payee: 'Northwind Traders Ltd', payeeAccount: 'GB33 NRTH 2045 7741 2398 76', city: 'Manchester', country: 'GB', fromCurrency: 'GBP', amount: 12_500_00, currency: 'GBP', reference: 'NW-2291', status: PAYMENT_STATUS.awaiting_approval, createdBy: SARA, createdAt: '2026-12-14T08:22:00Z', updatedAt: '2026-12-14T09:05:00Z' },
   { id: 'PAY-10481', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, payee: 'Corvo Logistics GmbH', payeeAccount: 'DE89 3704 0044 0532 0130 00', city: 'Hamburg', country: 'DE', fromCurrency: 'EUR', amount: 2_100_00, currency: 'EUR', reference: 'INV 7781', status: PAYMENT_STATUS.awaiting_approval, createdBy: SARA, createdAt: '2026-12-14T08:10:00Z', updatedAt: '2026-12-14T08:10:00Z' },
   { id: 'PAY-10480', entityId: ACME, accountId: CONTRACTORS, kind: PAYMENT_KIND.single, payee: 'Halden Print Co', payeeAccount: '20-45-77 41239876', city: 'Leeds', country: 'GB', fromCurrency: 'GBP', amount: 5_950_00, currency: 'GBP', reference: 'HP-1104', status: PAYMENT_STATUS.awaiting_approval, createdBy: SARA, createdAt: '2026-12-13T14:02:00Z', updatedAt: '2026-12-13T14:02:00Z' },
   { id: 'PAY-10479', entityId: ACME, accountId: CONTRACTORS, kind: PAYMENT_KIND.single, payee: 'Ardent Studio Ltd', payeeAccount: '30-91-22 77120345', city: 'Bristol', country: 'GB', fromCurrency: 'GBP', amount: 14_200_00, currency: 'GBP', reference: 'ARD-Q4-FEE', status: PAYMENT_STATUS.awaiting_approval, createdBy: ANDREW, createdAt: '2026-12-13T13:45:00Z', updatedAt: '2026-12-13T13:45:00Z' },
   { id: 'BATCH-2207', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.bulk, payee: 'December suppliers', amount: 48_920_00, currency: 'GBP', reference: 'DEC-SUPPLIERS', payments: BATCH_PAYMENTS, status: PAYMENT_STATUS.awaiting_approval, createdBy: SARA, createdAt: '2026-12-13T12:30:00Z', updatedAt: '2026-12-13T12:30:00Z' },
-  { id: 'PAY-10478', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, payee: 'Kestrel Facilities', payeeAccount: '40-11-62 90817263', city: 'London', country: 'GB', fromCurrency: 'GBP', amount: 3_200_00, currency: 'GBP', reference: 'KF-DEC-RENT', status: PAYMENT_STATUS.scheduled, scheduledFor: '2026-12-31', createdBy: SARA, createdAt: '2026-12-13T11:20:00Z', updatedAt: '2026-12-13T11:20:00Z' },
+  { id: 'PAY-10478', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, payee: 'Kestrel Facilities', payeeAccount: '40-11-62 90817263', city: 'London', country: 'GB', fromCurrency: 'GBP', amount: 3_200_00, currency: 'GBP', reference: 'KF-DEC-RENT', status: PAYMENT_STATUS.scheduled, scheduledFor: '2026-12-31', createdBy: SARA, createdAt: '2026-12-13T11:20:00Z', updatedAt: '2026-12-13T11:48:00Z' },
   { id: 'PAY-10477', entityId: ACME, accountId: CONTRACTORS, kind: PAYMENT_KIND.single, payee: 'Marlow & Finch LLP', payeeAccount: '83-06-08 55102947', city: 'Edinburgh', country: 'GB', fromCurrency: 'GBP', amount: 1_200_00, currency: 'GBP', reference: 'MF-LEGAL-11', status: PAYMENT_STATUS.failed, createdBy: SARA, createdAt: '2026-12-12T15:44:00Z', updatedAt: '2026-12-14T09:41:00Z' },
-  { id: 'PAY-10476', entityId: ACME, accountId: CLIENTS, kind: PAYMENT_KIND.single, payee: 'Lumen Cloud Inc', payeeAccount: '4471992055', city: 'Austin', country: 'US', fromCurrency: 'USD', amount: 6_480_00, currency: 'USD', reference: 'LC-INV-889', status: PAYMENT_STATUS.scheduled, scheduledFor: '2026-12-28', createdBy: JAMES, createdAt: '2026-12-12T10:05:00Z', updatedAt: '2026-12-12T10:05:00Z' },
+  { id: 'PAY-10476', entityId: ACME, accountId: CLIENTS, kind: PAYMENT_KIND.single, payee: 'Lumen Cloud Inc', payeeAccount: '4471992055', city: 'Austin', country: 'US', fromCurrency: 'USD', amount: 6_480_00, currency: 'USD', reference: 'LC-INV-889', status: PAYMENT_STATUS.scheduled, scheduledFor: '2026-12-28', createdBy: JAMES, createdAt: '2026-12-12T10:05:00Z', updatedAt: '2026-12-12T10:31:00Z' },
   { id: 'PAY-10475', entityId: ACME, accountId: VENDORS, kind: PAYMENT_KIND.single, ...OAKRIDGE, fromCurrency: 'GBP', amount: 870_00, currency: 'GBP', reference: 'OAK-5521', status: PAYMENT_STATUS.draft, createdBy: JAMES, createdAt: '2026-12-12T09:30:00Z', updatedAt: '2026-12-12T09:30:00Z' },
   { id: 'PAY-10474', entityId: ACME, accountId: CLIENTS, kind: PAYMENT_KIND.single, payee: 'Brightwater Media BV', payeeAccount: 'NL91 ABNA 0417 1643 00', city: 'Rotterdam', country: 'NL', fromCurrency: 'EUR', amount: 1_150_00, currency: 'EUR', reference: 'BWM-2026-14', status: PAYMENT_STATUS.draft, createdBy: SARA, createdAt: '2026-12-11T16:12:00Z', updatedAt: '2026-12-11T16:12:00Z' },
   { id: 'PAY-10473', entityId: ACME, accountId: CONTRACTORS, kind: PAYMENT_KIND.single, ...BLUEFIN, fromCurrency: 'GBP', amount: 4_750_00, currency: 'USD', reference: 'BF-SUB-DEC', status: PAYMENT_STATUS.processing, createdBy: SARA, createdAt: '2026-12-11T14:00:00Z', updatedAt: '2026-12-13T17:20:00Z' },
@@ -137,3 +138,5 @@ export const SEED_PAYMENTS: Payment[] = [
   { id: 'PAY-19866', entityId: DELTA, accountId: DELTA_MAIN, kind: PAYMENT_KIND.single, ...ARDEN, fromCurrency: 'GBP', amount: 5_980_00, currency: 'GBP', reference: 'AS-7698', status: PAYMENT_STATUS.completed, createdBy: ANDREW, createdAt: '2026-10-14T10:40:00Z', updatedAt: '2026-10-14T11:31:00Z' },
   { id: 'PAY-19860', entityId: DELTA, accountId: DELTA_MAIN, kind: PAYMENT_KIND.single, payee: 'Halcyon Office Ltd', payeeAccount: '20-66-94 35710082', city: 'Reading', country: 'GB', fromCurrency: 'GBP', amount: 1_450_00, currency: 'GBP', reference: 'HO-OCT', status: PAYMENT_STATUS.completed, createdBy: ANDREW, createdAt: '2026-10-07T08:05:00Z', updatedAt: '2026-10-07T08:52:00Z' },
 ]
+
+export const SEED_PAYMENTS = PAYMENTS.map(withHistory)

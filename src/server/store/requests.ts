@@ -48,9 +48,10 @@ function open(db: Db, request: QueuedRequest, at: string) {
     return
   }
 
+  const { userId, approvalLimit } = entityById(entityId)
   const child = subAccountFrom(request, shortId('ent'), at)
   const main = { id, entityId: child.id, name: MAIN_ACCOUNT, beneficiary: beneficiaryFor(name), currency }
-  db.entities.push({ ...child, userId: entityById(entityId).userId })
+  db.entities.push({ ...child, userId, approvalLimit })
   db.accounts.push(newAccount(main, openedSinceSeed(db)))
 }
 
