@@ -86,7 +86,7 @@ function PaymentTabs({ entityId, search: asked, onSearch }: PaymentsPageProps) {
             label={tableLabel(tab)}
             count={summary.payments[tab]}
             search={search}
-            onPage={(page) => onSearch({ page })}
+            onSearch={onSearch}
           />
         </TabsContent>
       ))}

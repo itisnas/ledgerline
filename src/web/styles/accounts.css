@@ -86,4 +86,22 @@
   .timeline-dot {
     @apply relative z-1 mt-0.5 size-3.75 shrink-0 rounded-full border-2 border-control bg-raised;
   }
+
+  /* A payment's progress (canvas `.tl-i.past`, `.tl-d.on`): the steps behind it and the line between them are green;
+     where it is now has its status's colour and a halo, filled in once it is over. */
+  .timeline-item.is-past {
+    @apply before:bg-success;
+  }
+
+  .is-past > .timeline-dot {
+    @apply border-success bg-success;
+  }
+
+  .timeline-dot.is-now {
+    @apply border-current ring-3 ring-current/18;
+  }
+
+  .timeline-dot.is-over {
+    @apply bg-current;
+  }
 }

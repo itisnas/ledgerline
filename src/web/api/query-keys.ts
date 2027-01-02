@@ -16,6 +16,7 @@ function entity(id: string) {
     preview: [...all, 'preview'],
     accounts: [...all, 'accounts'],
     payments: (asked: PaymentsAsked) => [...all, 'payments', asked],
+    payment: (paymentId: string) => [...all, 'payments', paymentId],
     trades: [...all, 'trades'],
     subAccounts: [...all, 'sub-accounts'],
     ibanRequests: [...all, 'iban-requests'],

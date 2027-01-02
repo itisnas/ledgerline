@@ -32,6 +32,14 @@ export function paymentsQuery(id: string, asked: PaymentsAsked) {
   })
 }
 
+/** One payment, with its history, approvals and bank details. */
+export function paymentQuery(id: string, paymentId: string) {
+  return queryOptions({
+    queryKey: queryKeys.entity(id).payment(paymentId),
+    queryFn: () => apiClient.get(endpoints.entityPayment, undefined, { id, paymentId }),
+  })
+}
+
 /** The dashboard shows the latest few; "View all" has the rest. */
 export const RECENT = 5
 

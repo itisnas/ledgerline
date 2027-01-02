@@ -80,6 +80,13 @@ export function formatDateTime(when: string | number) {
 
 const isToday = (date: Date) => dateFormat.format(date) === dateFormat.format(new Date())
 
+/** A date that says so when it is today, e.g. "14/12/26 (today)" (canvas Payments). */
+export function formatDayOrToday(day: string) {
+  const date = new Date(day)
+
+  return isToday(date) ? `${formatDate(day)} (today)` : formatDate(day)
+}
+
 /** UK time on its own, e.g. "08:22", under its date (canvas Payments). */
 export const formatUkTime = (when: string) => ukTime.format(new Date(when))
 
@@ -129,6 +136,18 @@ export function formatList(items: string[]) {
   return listFormat.format(items)
 }
 
+const choiceFormat = new Intl.ListFormat('en-GB', { type: 'disjunction' })
+
+/** Items joined as a choice, e.g. "Priya Shah or Tom Ellis". */
+export function formatChoice(items: string[]) {
+  return choiceFormat.format(items)
+}
+
+const countryNames = new Intl.DisplayNames('en-GB', { type: 'region' })
+
+/** Any country by its ISO code, e.g. "United Kingdom"; the ones the app onboards from are in the domain. */
+export const countryName = (code: string) => countryNames.of(code)
+
 const lowerFirst = (phrase: string) => phrase.charAt(0).toLowerCase() + phrase.slice(1)
 
 /** The phrase starting a sentence: "Today at 14:31". */
@@ -138,6 +157,9 @@ export const upperFirst = (phrase: string) => phrase.charAt(0).toUpperCase() + p
 export function sentenceList([first = '', ...rest]: string[]) {
   return formatList([first, ...rest.map(lowerFirst)])
 }
+
+/** Whether an account is written as an IBAN rather than by its number. */
+export const isIban = (account: string) => /^[A-Z]{2}\d{2} /.test(account)
 
 /**
  * The start and end of an IBAN, which is enough to tell accounts apart (canvas: "GB29 LDGR…7890 12"). Whole groups only:

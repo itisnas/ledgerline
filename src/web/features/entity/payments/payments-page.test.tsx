@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { delay, http } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
@@ -13,6 +13,7 @@ import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
 import { watchDownload } from '@/test/watch-download'
+import { apiClient } from '@/web/api/client'
 import { EntityAccess } from '@/web/components/access'
 import { PaymentsPage } from './payments-page'
 import { PaymentsSearch } from './payments-search'
@@ -655,5 +656,165 @@ describe('an entity with no payments (canvas PaymentsEmpty)', () => {
     expect(await screen.findByText('No payments')).toBeTruthy()
     expect(screen.getByText('Eta Enterprises made no payments while it was active.')).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+describe('a payment’s side sheet (canvas Payments)', () => {
+  const details = (sheet: HTMLElement, title: string) => within(within(sheet).getByRole('region', { name: title }))
+  const timeline = async (sheet: HTMLElement) =>
+    within(await within(sheet).findByRole('list', { name: 'Timeline' }))
+      .getAllByRole('listitem')
+      .map(({ textContent }) => textContent)
+
+  it('opens from its row, and says where the payment is, where it goes and who can still approve it', async () => {
+    // Arrange
+    const { user } = setup()
+
+    // Act
+    await user.click(await screen.findByRole('button', { name: 'Northwind Traders Ltd' }))
+
+    // Assert
+    const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10482' })
+    expect(await timeline(sheet)).toEqual([
+      'CreatedSara Okafor · 14/12/26 at 08:22',
+      'Approved 1 of 2Priya Shah · 14/12/26 at 09:05',
+      'Waiting for 1 more approvalApprovers: Andrew Mensah, Tom Ellis',
+      'ProcessingNext',
+      'Sent—',
+      'Completed—',
+    ])
+    const { getByText, getByRole } = within(sheet)
+    expect(getByText('12,500.00')).toBeTruthy()
+    expect(getByRole('button', { name: 'PAY-10482, copy payment ID' })).toBeTruthy()
+    expect(getByText('Priya Shah approved · waiting for 1 more')).toBeTruthy()
+    expect(getByText(/^Your approval limit is 250,000\.00 GBP\./)).toBeTruthy()
+
+    const { getByText: detail, getByRole: copy } = details(sheet, 'Details')
+    expect(detail('Vendors · GB26 LDGR…7890 12')).toBeTruthy()
+    expect(detail('Northbank plc · Manchester, United Kingdom')).toBeTruthy()
+    expect(copy('button', { name: 'GB33 NRTH 2045 7741 2398 76, copy IBAN' })).toBeTruthy()
+    expect(detail('Faster Payments · usually within minutes')).toBeTruthy()
+    expect(detail('Not needed for this destination')).toBeTruthy()
+    await expectNoAxeViolations(sheet)
+  })
+
+  it('offers what the user can do with it, disabled until it is built', async () => {
+    // Act
+    setup({ payment: 'PAY-10482' })
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Approve', description: 'Not available yet.' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reject', description: 'Not available yet.' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Cancel payment' })).toBeNull()
+  })
+
+  it('lets nobody approve their own, and says who can', async () => {
+    // Act
+    setup({ payment: 'PAY-10479' })
+
+    // Assert
+    const sheet = within(await screen.findByRole('dialog', { name: 'Payment PAY-10479' }))
+    expect(await sheet.findByText('Waiting for 2 approvals from Priya Shah or Tom Ellis')).toBeTruthy()
+    expect(sheet.getByText(/^You created this payment, so someone else must approve it\./)).toBeTruthy()
+    expect(sheet.getByRole('button', { name: 'Cancel payment' })).toBeTruthy()
+    expect(sheet.queryByRole('button', { name: 'Approve' })).toBeNull()
+  })
+
+  it('tells someone whose limit is too low why they can’t approve it', async () => {
+    // Arrange
+    const entities = await apiClient.get(endpoints.entities)
+    const payment = await apiClient.get(endpoints.entityPayment, undefined, { id: ACME, paymentId: 'PAY-10482' })
+    server.use(
+      http.get(api(endpoints.entities.path), () =>
+        HttpResponse.json(entities.map((entity) => ({ ...entity, approvalLimit: 5_000_00 }))),
+      ),
+      http.get(api(endpoints.entityPayment.path), () => HttpResponse.json({ ...payment, approvers: [] })),
+    )
+
+    // Act
+    setup({ payment: 'PAY-10482' })
+
+    // Assert
+    expect(
+      await screen.findByRole('button', { name: 'Approve', description: 'Exceeds your approval limit.' }),
+    ).toBeTruthy()
+    expect(screen.getByText(/^Your approval limit is 5,000\.00 GBP/)).toBeTruthy()
+  })
+
+  it('shows what a conversion cost, both ways round', async () => {
+    // Act
+    setup({ payment: 'PAY-10469' })
+
+    // Assert
+    const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10469' })
+    await within(sheet).findByText('Currency conversion')
+    const { getByText } = details(sheet, 'Currency conversion')
+    expect(getByText('3,632.48')).toBeTruthy()
+    expect(getByText('1 GBP = 1.9300 AUD · 1 AUD = 0.5181 GBP')).toBeTruthy()
+    expect(getByText('15.00')).toBeTruthy()
+  })
+
+  it('says why a returned payment failed, and where its money is', async () => {
+    // Act
+    setup({ payment: 'PAY-10477' })
+
+    // Assert
+    const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10477' })
+    expect((await timeline(sheet)).at(-1)).toBe('Failed · returned by beneficiary bank14/12/26 at 09:41')
+    expect(within(sheet).getByText('Beneficiary account closed')).toBeTruthy()
+    expect(
+      within(sheet).getByText(/returned this payment on 14\/12\/26 at 09:41\. 1,200\.00 GBP is back in Contractors\./),
+    ).toBeTruthy()
+  })
+
+  it('never says money came back that hadn’t left', async () => {
+    // Act
+    setup({ payment: 'PAY-10463' })
+
+    // Assert
+    const sheet = within(await screen.findByRole('dialog', { name: 'Payment PAY-10463' }))
+    expect(await sheet.findByText(/No money left /)).toBeTruthy()
+    expect(sheet.queryByText(/returned/)).toBeNull()
+  })
+
+  it('opens at once on what the row says, and keeps a failure to load the rest to itself, with a way to try again', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.entityPayment.path), () => unavailable('Down')))
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: 'Northwind Traders Ltd' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Payment PAY-10482' }))
+    const alert = await sheet.findByRole('alert')
+    expect(sheet.getByText('12,500.00')).toBeTruthy()
+    server.resetHandlers()
+
+    // Act
+    await user.click(within(alert).getByRole('button', { name: 'Retry' }))
+
+    // Assert
+    expect(await sheet.findByText('Northbank plc · Manchester, United Kingdom')).toBeTruthy()
+  })
+
+  it('gives focus back to its row when it closes', async () => {
+    // Arrange
+    const { user } = setup()
+    const row = await screen.findByRole('button', { name: 'Northwind Traders Ltd' })
+    await user.click(row)
+    const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10482' })
+
+    // Act
+    await user.click(within(sheet).getByRole('button', { name: 'Close' }))
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(row))
+  })
+
+  it.each(['PAY-1', 'BATCH-2207'])('opens nothing for %s: not there, or a batch', async (payment) => {
+    // Act
+    const { rowsOf } = setup({ payment })
+
+    // Assert
+    expect(await rowsOf('All payments')).toHaveLength(25)
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

@@ -52,6 +52,10 @@ const CLIENT_PAGES: AxePage[] = [
     loaded: (page) => page.getByRole('columnheader', { name: 'Running balance' }),
   },
   {
+    path: `/entities/${ACME}/payments?payment=PAY-10482`,
+    loaded: (page) => page.getByRole('list', { name: 'Timeline' }),
+  },
+  {
     path: `/entities/${ACME}/transactions?line=INB-77120`,
     loaded: (page) => page.getByRole('dialog', { name: 'Inbound payment' }),
   },
