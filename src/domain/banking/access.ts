@@ -4,6 +4,7 @@ import { isApplication, isInPreview } from '@/domain/onboarding/applications'
 // Each permission, as `thing:action` (spec: roles and permissions), named for what it lets someone do.
 export const VIEW_BANKING = 'banking:read'
 export const MAKE_PAYMENTS = 'payments:create'
+export const MANAGE_PAYEES = 'payees:manage'
 export const APPROVE_PAYMENTS = 'payments:approve'
 export const BOOK_TRADES = 'trades:book'
 export const EXPORT = 'exports:create'
@@ -15,6 +16,7 @@ export const REQUEST_IBANS = 'ibans:request'
 export type Permission =
   | typeof VIEW_BANKING
   | typeof MAKE_PAYMENTS
+  | typeof MANAGE_PAYEES
   | typeof APPROVE_PAYMENTS
   | typeof BOOK_TRADES
   | typeof EXPORT
@@ -46,8 +48,10 @@ export const ROLE_LABEL: Record<Role, string> = {
 /** The spec's permissions table, one row each; `doing` finishes its disabled reason. */
 const RULES: Record<Permission, Rule> = {
   [VIEW_BANKING]: { roles: ROLES, doing: 'see balances', changes: false },
-  // The spec's row also covers bulk uploads, payees, bills and invoices.
+  // The spec's row also covers bulk uploads, bills and invoices.
   [MAKE_PAYMENTS]: { roles: [ROLE.administrator, ROLE.approver, ROLE.reviewer], doing: 'make payments', changes: true },
+  // The same spec row as payments, named apart so each button says what it asks for.
+  [MANAGE_PAYEES]: { roles: [ROLE.administrator, ROLE.approver, ROLE.reviewer], doing: 'manage payees', changes: true },
   [APPROVE_PAYMENTS]: { roles: [ROLE.administrator, ROLE.approver], doing: 'approve payments', changes: true },
   [BOOK_TRADES]: { roles: [ROLE.administrator, ROLE.approver], doing: 'book trades', changes: true },
   [EXPORT]: { roles: ROLES, doing: 'export', changes: false },

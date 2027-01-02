@@ -63,6 +63,7 @@ const CLIENT_PAGES: AxePage[] = [
     path: `/entities/${ACME}/payments?payment=BATCH-2207`,
     loaded: (page) => page.getByRole('list', { name: 'Timeline' }),
   },
+  { path: `/entities/${ACME}/payees`, loaded: (page) => page.getByRole('table', { name: 'Payees' }) },
   {
     path: `/entities/${ACME}/transactions?line=INB-77120`,
     loaded: (page) => page.getByRole('dialog', { name: 'Inbound payment' }),

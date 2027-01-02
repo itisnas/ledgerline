@@ -1,4 +1,4 @@
-import type { AuditAsked, PaymentsAsked, TransactionsAsked } from '@/contract'
+import type { AuditAsked, PayeesAsked, PaymentsAsked, TransactionsAsked } from '@/contract'
 
 // What several keys start with.
 const demo = ['__demo']
@@ -17,6 +17,7 @@ function entity(id: string) {
     accounts: [...all, 'accounts'],
     payments: (asked: PaymentsAsked) => [...all, 'payments', asked],
     payment: (paymentId: string) => [...all, 'payments', paymentId],
+    payees: (asked: PayeesAsked) => [...all, 'payees', asked],
     trades: [...all, 'trades'],
     subAccounts: [...all, 'sub-accounts'],
     ibanRequests: [...all, 'iban-requests'],

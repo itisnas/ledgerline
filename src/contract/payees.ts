@@ -44,6 +44,9 @@ export const PayeesQuery = PageQuery.extend({
 })
 export type PayeesQuery = z.infer<typeof PayeesQuery>
 
+/** What a caller asks for; the rest takes its default. */
+export type PayeesAsked = Partial<PayeesQuery>
+
 export const PageOfPayees = pageSchema(Payee)
 
 export const PayeeSummary = z

@@ -1362,9 +1362,21 @@ Decided 26/12/26:
   the other two.
 - **The summary has how many payees there are, their countries and their currencies,** so the page's caption and filters
   are drawn with it.
-- **The seed's figures aren't the board's.** The board gives every payee payments and a date; here both are what Acme's
-  seeded payments say, so Mei Lin has none. Al Noor Trading's account ends 3456, as on its payment, not 5501. Only the
-  board's 12 are saved: BATCH-2207's payees and the other entities' aren't.
+- **The seed's figures come from Acme's seeded payments,** so Mei Lin has none. The board had made up its own, and ended
+  Al Noor Trading's account 5501, not 3456 as on its payment; it was corrected with the page. Only the board's 12 are
+  saved: BATCH-2207's payees and the other entities' aren't.
+
+## Payees page (slice 5.4)
+
+- **Managing payees has its own permission,** `payees:manage`, held by the roles the spec names: administrator, approver
+  and reviewer. A viewer sees the actions disabled, with the reason.
+- **Each country has its own flag,** and its name. The board draws the EU's for Germany, the Netherlands and France. The
+  Netherlands' was added for this: Ledgerline pays people there, but doesn't onboard companies from there.
+- **A narrow page leaves out Last paid and Payments,** so a name keeps to one line at 1024px.
+- **With no payees, or in preview, the caption is "The people and businesses you pay",** so nothing below it moves. Preview
+  shows sample payees with no bank details.
+- **The page's loading view is checked by position,** in `e2e/layout/payees.spec.ts`. The browser doesn't count it as a
+  shift when a page replaces its loading view whole, so a caption 8px too short passed every no-shift test.
 
 ## People are ids, with the name beside them
 

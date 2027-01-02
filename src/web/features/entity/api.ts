@@ -4,6 +4,7 @@ import { notFound } from '@tanstack/react-router'
 import {
   endpoints,
   type AccountListing,
+  type PayeesAsked,
   type Payment,
   type PaymentsAsked,
   type RequestSubAccount,
@@ -50,6 +51,14 @@ export function tradesQuery(id: string) {
   return queryOptions({
     queryKey: queryKeys.entity(id).trades,
     queryFn: () => apiClient.get(endpoints.entityTrades, undefined, { id }),
+  })
+}
+
+/** A page of the entity's saved payees, by name. */
+export function payeesQuery(id: string, asked: PayeesAsked) {
+  return queryOptions({
+    queryKey: queryKeys.entity(id).payees(asked),
+    queryFn: () => apiClient.get(endpoints.entityPayees, undefined, { id, ...asked }),
   })
 }
 

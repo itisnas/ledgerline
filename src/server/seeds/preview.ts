@@ -47,6 +47,11 @@ export const SAMPLE_PREVIEW: EntityPreview = {
       status: PAYMENT_STATUS.processing,
     },
   ],
+  payees: [
+    { id: 'sample-1', name: 'Freight forwarder', country: 'GB', currency: 'GBP' },
+    { id: 'sample-2', name: 'Retailer in Hamburg', country: 'DE', currency: 'EUR' },
+    { id: 'sample-3', name: 'Supplier in Guangzhou', country: 'CN', currency: 'CNY' },
+  ],
   trades: [
     { id: 'sample-1', sell: 'GBP', buy: 'CNY', rate: 9.184, bought: 91_840_00, status: TRADE_STATUS.settled },
     { id: 'sample-2', sell: 'EUR', buy: 'GBP', rate: 0.845, bought: 4_225_00, status: TRADE_STATUS.pending },

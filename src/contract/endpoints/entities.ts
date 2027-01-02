@@ -52,7 +52,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/preview',
     access: 'signed_in',
-    summary: 'Sample accounts, payments and trades for an entity still in onboarding. Critical data: fast.',
+    summary: 'Sample accounts, payments, payees and trades for an entity still in onboarding. Critical data: fast.',
     errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.preview_not_found],
     response: EntityPreview,
   } satisfies AnyEndpoint,
