@@ -16,9 +16,9 @@ const approvedBy = ({ id, name }: Approver): PaymentEvent => ({
   by: { id, name },
 })
 
-const withHistory = (payment: Payment, history: PaymentEvent[] = []) => ({ ...payment, history })
+const withHistory = <Kind extends Payment>(payment: Kind, history: PaymentEvent[] = []) => ({ ...payment, history })
 
-const idsLeft = (payment: Payment, history?: PaymentEvent[]) =>
+const idsLeft = (payment: ReturnType<typeof singlePayment>, history?: PaymentEvent[]) =>
   approversLeft(withHistory(payment, history), TEAM).map(({ id }) => id)
 
 const PAYMENTS = [

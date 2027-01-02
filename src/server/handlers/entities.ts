@@ -12,15 +12,10 @@ import {
 import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { inReview, newRequest } from '@/domain/banking/requests'
 import { isSubAccount } from '@/domain/banking/sub-accounts'
-import { awaitingApproval, paymentDetails, type Approver } from '@/domain/banking/approvals'
+import { awaitingApproval, type Approver } from '@/domain/banking/approvals'
 import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
-import {
-  currenciesPaidIn,
-  matchingPayments,
-  paymentCounts,
-  sortedPayments,
-  withoutHistory,
-} from '@/domain/banking/payments'
+import { paymentDetails } from '@/domain/banking/payment-details'
+import { asListed, currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
 import { transferRelatives } from '@/domain/banking/transfers'
 import { personOf } from '@/domain/names'
@@ -179,7 +174,7 @@ export const entityHandlers = [
     await latency('payments')
 
     return withEntity(id, () => {
-      const found = matchingPayments(paymentsOf(id).map(withoutHistory), filter)
+      const found = matchingPayments(paymentsOf(id).map(asListed), filter)
 
       return pageOf(sortedPayments(found, sort), { page, pageSize })
     })

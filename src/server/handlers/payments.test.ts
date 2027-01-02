@@ -159,12 +159,59 @@ describe('one payment', () => {
     expect((await response.json()).approvers).toEqual([{ id: 'u-tom', name: 'Tom Ellis' }])
   })
 
-  it('keeps its history out of the list', async () => {
+  it('says when it moves and how, and where a single payment goes', async () => {
+    // Act
+    const abroad = await payment('PAY-10466')
+
+    // Assert
+    const sent = abroad.history.find(({ type }) => type === 'sent')
+
+    expect(abroad).toMatchObject({
+      valueDate: sent?.at.slice(0, 10),
+      payeeBank: 'Al Waha Bank',
+      payeeBic: 'WAHAAEAD',
+      rail: 'swift',
+      purposeCode: 'GDDS',
+    })
+  })
+
+  it('says what converting it cost once it is sent, as Acme’s ledger has it', async () => {
+    // Arrange
+    const converted = (await paymentsOf(ACME)).filter(
+      (one) => one.kind === 'single' && one.fromCurrency !== one.currency,
+    )
+    const ledger = await apiClient.get(endpoints.entityTransactions, undefined, { id: ACME, pageSize: 100 })
+    const taken = (reference: string) =>
+      Math.abs(ledger.items.find((line) => line.reference === reference)?.amount ?? 0)
+
+    // Act
+    const details = await Promise.all(converted.map(({ id }) => payment(id)))
+
+    // Assert
+    const costs = details.map((one) => ({ id: one.id, ...(one.kind === 'single' && one.conversion) }))
+
+    expect(costs).toEqual([
+      { id: 'PAY-10473' },
+      { id: 'PAY-10471', sold: taken('SM-0912'), rate: 1.693157, fee: taken('PAY-10471') },
+      { id: 'PAY-10469', sold: taken('SC-1209'), rate: 1.93, fee: taken('PAY-10469') },
+    ])
+
+    const arrived = details.flatMap((one) =>
+      one.kind === 'single' && one.conversion ? [Math.round(one.conversion.sold * one.conversion.rate)] : [],
+    )
+
+    expect(arrived).toEqual([5_420_00, 7_010_69])
+  })
+
+  it('keeps what only a payment opened on its own says out of the list', async () => {
     // Act
     const response = await sendRaw('GET', `/entities/${ACME}/payments`)
 
     // Assert
-    expect((await response.json()).items[0]).not.toHaveProperty('history')
+    const [listed] = (await response.json()).items
+
+    expect(listed).not.toHaveProperty('history')
+    expect(listed).not.toHaveProperty('payeeBic')
   })
 
   it.each([

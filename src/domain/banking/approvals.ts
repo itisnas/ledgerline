@@ -7,7 +7,6 @@ import {
   Role,
   type AwaitingApproval,
   type Payment,
-  type PaymentDetails,
 } from '@/contract'
 import { personOf } from '@/domain/names'
 import { APPROVE_PAYMENTS, roleMay } from './access'
@@ -27,7 +26,7 @@ export type Approver = z.infer<typeof Approver>
 /** What a payment is worth in pounds, in pence: a batch, all its currencies together. */
 const worthInPounds = (payment: Payment) => balanceEstimate(totalsOf(payment), 'GBP')
 
-export const approvalsNeeded = (payment: Payment) => (worthInPounds(payment) > ONE_APPROVAL_LIMIT ? 2 : 1)
+export const approvalsNeeded = (payment: Payment): 1 | 2 => (worthInPounds(payment) > ONE_APPROVAL_LIMIT ? 2 : 1)
 
 const approvedAlready = ({ history }: TrackedPayment, { id }: Person) =>
   history.some(({ type, by }) => type === PAYMENT_EVENT.approved && by?.id === id)
@@ -44,13 +43,6 @@ function canApprove(payment: TrackedPayment, approver: Approver) {
 /** Who in the team can still approve it. */
 export const approversLeft = (payment: TrackedPayment, team: Approver[]) =>
   team.filter((approver) => canApprove(payment, approver)).map(personOf)
-
-/** A payment opened on its own, for the entity's team. */
-export const paymentDetails = (payment: TrackedPayment, team: Approver[]): PaymentDetails => ({
-  ...payment,
-  approvalsNeeded: approvalsNeeded(payment),
-  approvers: approversLeft(payment, team),
-})
 
 /** What waits for this person's approval: single payments and bulk batches, each batch counted once. */
 export function awaitingApproval(payments: TrackedPayment[], approver: Approver): AwaitingApproval {

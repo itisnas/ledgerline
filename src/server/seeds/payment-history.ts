@@ -1,10 +1,13 @@
 import {
   FAILURE_REASON,
   PAYMENT_EVENT,
+  type BankDetails,
+  type BulkPayment,
   type Payment,
   type PaymentEvent,
   type PaymentStatus,
   type Person,
+  type SinglePayment,
 } from '@/contract'
 import { approvalsNeeded } from '@/domain/banking/approvals'
 import type { TrackedPayment } from '@/domain/banking/payments'
@@ -97,8 +100,11 @@ function timed(steps: Step[], { createdAt, updatedAt }: Payment): PaymentEvent[]
   }))
 }
 
+/** A payment as its seed writes it, with no history yet. */
+export type SeededPayment = (SinglePayment & BankDetails) | BulkPayment
+
 /** A seeded payment with what has happened to it. */
-export function withHistory(payment: Payment): TrackedPayment {
+export function withHistory(payment: SeededPayment): TrackedPayment {
   const created: PaymentEvent = { type: PAYMENT_EVENT.created, at: payment.createdAt, by: payment.createdBy }
 
   return { ...payment, history: [created, ...(WRITTEN[payment.id] ?? timed(stepsOf(payment), payment))] }
