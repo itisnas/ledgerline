@@ -7,6 +7,7 @@ import {
   PATH_PARAM,
   Problem,
   ProblemCode,
+  successStatus,
   type Access,
   type AnyEndpoint,
 } from './index.ts'
@@ -106,7 +107,7 @@ function errorResponses(codes: ProblemCode[]) {
 
 function responsesOf(endpoint: AnyEndpoint) {
   return {
-    '200': {
+    [successStatus(endpoint)]: {
       description: 'Success.',
       ...(needsIdempotencyKey(endpoint.method) && { headers: REPLAYED_HEADER }),
       content: { 'application/json': json(endpoint.response, 'output') },

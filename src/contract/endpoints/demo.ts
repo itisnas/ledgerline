@@ -56,6 +56,7 @@ export const demoEndpoints = {
     method: 'POST',
     path: '/__demo/inbound-payment',
     access: 'signed_in',
+    creates: true,
     summary: 'Demo controls: pay money into one of the signed-in user’s live accounts.',
     body: SimulateInbound,
     errors: [PROBLEM_CODE.live_account_not_found],

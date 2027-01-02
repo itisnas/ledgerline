@@ -126,6 +126,7 @@ export const entityEndpoints = {
     method: 'POST',
     path: '/entities/:id/virtual-iban-requests',
     access: 'signed_in',
+    creates: true,
     summary:
       'Ask for a new account with its own IBAN; it waits as `pending` for compliance. Only an Administrator of an active entity may ask.',
     body: RequestVirtualIban,
@@ -136,6 +137,7 @@ export const entityEndpoints = {
     method: 'POST',
     path: '/internal-transfers',
     access: 'signed_in',
+    creates: true,
     summary:
       'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. The user must be allowed to make payments on both sides.',
     body: InternalTransfer,
@@ -169,6 +171,7 @@ export const entityEndpoints = {
     method: 'POST',
     path: '/sub-account-requests',
     access: 'signed_in',
+    creates: true,
     summary:
       'Ask for a sub-account under one of the user’s entities; it waits as `pending` for compliance. Only an Administrator of an active entity may ask.',
     body: RequestSubAccount,

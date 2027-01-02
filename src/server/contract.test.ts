@@ -33,14 +33,14 @@ function codesOf(response: unknown) {
   return properties.code.enum
 }
 
-const OperationResponses = z.object({ responses: z.record(z.string(), z.unknown()) })
+const DocumentedOperation = z.object({ operationId: z.string(), responses: z.record(z.string(), z.unknown()) })
 
 const SERVER_ERROR = { $ref: '#/components/responses/ServerError' }
 
 /** What the document says each error status of an endpoint holds: its codes, or where a server error is described. */
 function documentedErrors({ path, method }: AnyEndpoint) {
-  const { responses } = OperationResponses.parse(openApiDocument().paths[openApiPath(path)][method.toLowerCase()])
-  const { 200: _success, '5XX': serverError, ...refusals } = responses
+  const { responses } = DocumentedOperation.parse(openApiDocument().paths[openApiPath(path)][method.toLowerCase()])
+  const { 200: _success, 201: _created, '5XX': serverError, ...refusals } = responses
   const codes = Object.entries(refusals).map(([status, response]) => [status, codesOf(response)])
 
   return { ...Object.fromEntries(codes), ...(serverError !== undefined && { '5XX': serverError }) }
@@ -209,6 +209,30 @@ describe('the API contract', () => {
       'updateDemoHealth',
       'updateDemoSettings',
     ])
+  })
+
+  it('the OpenAPI document says an endpoint that creates something answers 201, and every other one 200', () => {
+    // Act
+    const { paths } = openApiDocument()
+    const operations = Object.values(paths)
+      .flatMap((methods) => Object.values(methods))
+      .map((operation) => DocumentedOperation.parse(operation))
+    const answering = (status: string) =>
+      operations.filter(({ responses }) => status in responses).map(({ operationId }) => operationId)
+    const creating = answering('201').toSorted()
+
+    // Assert
+    expect(creating).toEqual([
+      'addNote',
+      'addPerson',
+      'internalTransfer',
+      'requestSubAccount',
+      'requestVirtualIban',
+      'simulateInbound',
+      'startApplication',
+      'verifyEmail',
+    ])
+    expect([...answering('200'), ...creating].toSorted()).toEqual(Object.keys(endpoints).toSorted())
   })
 
   it('the OpenAPI document says a repeated POST is marked as a replay, and no other answer is', () => {

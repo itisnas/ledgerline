@@ -39,6 +39,7 @@ export const applicationEndpoints = {
     method: 'POST',
     path: '/applications',
     access: 'signed_in',
+    creates: true,
     summary:
       'Start an application, as a `draft`, for a new entity, called “New entity” until its details are filled in.',
     errors: [PROBLEM_CODE.clients_only],
@@ -88,6 +89,7 @@ export const applicationEndpoints = {
     method: 'POST',
     path: '/applications/:id/people',
     access: 'signed_in',
+    creates: true,
     summary: 'Add a director, owner or signatory to Section 4, People. Their ID check starts `not_sent`.',
     body: PersonDetails,
     errors: [...NOT_EDITABLE, PROBLEM_CODE.person_invalid],

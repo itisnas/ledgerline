@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiClient } from '@/web/api/client'
 import { DEMO_EMAIL, endpoints, type Endpoint } from '@/contract'
 import { api, idempotent } from './http'
+import { ACME } from './seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
 import { signInAs } from '@/test/session'
 import { signal } from '@/test/signal'
@@ -97,6 +98,24 @@ describe('mock API', () => {
     // Assert
     expect(repeated).toEqual(first)
     expect(writes).toBe(1)
+  })
+
+  it('a POST that creates something answers 201, and so does its repeat', async () => {
+    // Arrange
+    const requestSubAccount = () =>
+      fetch(new URL(api(endpoints.requestSubAccount.path), location.origin), {
+        method: 'POST',
+        headers: { 'Idempotency-Key': 'labs' },
+        body: JSON.stringify({ entityId: ACME, name: 'Acme Labs', purpose: 'subsidiary', currency: 'GBP' }),
+      })
+    const first = await requestSubAccount()
+
+    // Act
+    const repeat = await requestSubAccount()
+
+    // Assert
+    expect([first.status, repeat.status]).toEqual([201, 201])
+    expect(repeat.headers.get('Idempotent-Replayed')).toBe('true')
   })
 
   it('a repeat is refused while the first is still running, then gets the first answer', async () => {

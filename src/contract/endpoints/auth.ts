@@ -69,6 +69,7 @@ export const authEndpoints = {
     method: 'POST',
     path: '/auth/verify-email',
     access: 'public',
+    creates: true,
     summary: 'Check the email code, create the account and start the session.',
     body: CodeRequest,
     errors: [PROBLEM_CODE.no_pending_sign_up, PROBLEM_CODE.code_malformed],

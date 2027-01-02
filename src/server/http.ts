@@ -4,6 +4,7 @@ import {
   PROBLEM_CODE,
   API_PREFIX,
   needsIdempotencyKey,
+  successStatus,
   versionIn,
   type AnyEndpoint,
   type Endpoint,
@@ -117,8 +118,8 @@ type Outcome<Result, Declared extends OwnCode> = Result | Refusal<Declared>
 type Answer<Result, Declared extends OwnCode> =
   NoInfer<Outcome<Result, Declared>> | Promise<NoInfer<Outcome<Result, Declared>>>
 
-function reply<Result>(result: Result | Response) {
-  return result instanceof Response ? result : Response.json(result)
+function reply<Result>(endpoint: AnyEndpoint, result: Result | Response) {
+  return result instanceof Response ? result : Response.json(result, { status: successStatus(endpoint) })
 }
 
 function oneString(name: string, value: string | readonly string[] | undefined) {
@@ -155,7 +156,9 @@ export function route<Result, Declared extends OwnCode = never>(
   endpoint: Endpoint<Result, undefined, Declared>,
   resolve: (params: PathParams, seen: number) => Answer<Result, Declared>,
 ) {
-  return handle(endpoint, async ({ request, params }) => reply(await resolve(asStrings(params), versionSeen(request))))
+  return handle(endpoint, async ({ request, params }) =>
+    reply(endpoint, await resolve(asStrings(params), versionSeen(request))),
+  )
 }
 
 /** The query's values by name. One given twice is a list, which no parameter takes, so it is refused, not half read. */
@@ -183,7 +186,7 @@ export function routeWithQuery<Result, Query, Declared extends OwnCode = never>(
     const query = endpoint.query.safeParse(queryOf(request))
     if (!query.success) return badRequest(query.error, 'query')
 
-    return reply(await resolve(query.data, asStrings(params)))
+    return reply(endpoint, await resolve(query.data, asStrings(params)))
   })
 }
 
@@ -201,6 +204,6 @@ export function routeWithBody<Result, Body, Declared extends OwnCode = never>(
     const body = endpoint.body.safeParse(json)
     if (!body.success) return badRequest(body.error, 'body')
 
-    return reply(await resolve(body.data, asStrings(params), versionSeen(request)))
+    return reply(endpoint, await resolve(body.data, asStrings(params), versionSeen(request)))
   })
 }
