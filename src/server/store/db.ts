@@ -15,6 +15,7 @@ import {
   VirtualIbanRequest,
 } from '@/contract'
 import { Approver } from '@/domain/banking/approvals'
+import { SavedPayee } from '@/domain/banking/payees'
 import { TrackedPayment } from '@/domain/banking/payments'
 import { ReviewRecord } from '@/domain/compliance/review-record'
 import { SignUpDetails } from '@/domain/account/accounts'
@@ -30,6 +31,7 @@ import {
   SEED_TRANSACTIONS,
   SEED_VIRTUAL_IBAN_REQUESTS,
 } from '../seeds/banking'
+import { SEED_PAYEES } from '../seeds/payees'
 import { SEED_PAYMENTS } from '../seeds/payments'
 import { SEED_REVIEWS } from '../seeds/reviews'
 import { anchoredToToday } from '../seeds/today'
@@ -40,7 +42,7 @@ export const DB_KEY = 'ledgerline-db-v1'
  * The shape's version, stored inside it; the key keeps its name so old databases are found and replaced.
  * What each older version lacked: docs/decisions.md, "Database versions". Add a line there when this goes up.
  */
-export const DB_VERSION = 46
+export const DB_VERSION = 47
 
 /** The first answer to a POST, and a hash of the body it answered, to tell a repeat from a different request. */
 const StoredResponse = z.object({ bodyHash: z.string(), status: z.number(), body: z.unknown() })
@@ -95,6 +97,7 @@ const Db = z.object({
   subAccountRequests: z.array(SubAccountRequest),
   transactions: z.array(Transaction),
   payments: z.array(TrackedPayment),
+  payees: z.array(SavedPayee),
   trades: z.array(Trade),
   health: DemoHealth,
   demo: DemoSettings,
@@ -134,6 +137,7 @@ function seed(): Db {
       subAccountRequests: SEED_SUB_ACCOUNT_REQUESTS,
       transactions: SEED_TRANSACTIONS,
       payments: SEED_PAYMENTS,
+      payees: SEED_PAYEES,
       trades: SEED_TRADES,
       health: { mode: 'healthy', partialService: 'fx', schedule: null },
       demo: { roles: {}, timeSpeed: 'normal', idChecks: 'pass' },

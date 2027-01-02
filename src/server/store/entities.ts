@@ -15,6 +15,9 @@ export function entitiesOf(userId: string): StoredEntity[] {
 /** A live entity's payments. */
 export const paymentsOf = (entityId: string) => read().payments.filter((payment) => payment.entityId === entityId)
 
+/** A live entity's saved payees. */
+export const payeesOf = (entityId: string) => read().payees.filter((payee) => payee.entityId === entityId)
+
 /** A live entity's trades, the last booked first. */
 export const tradesOf = (entityId: string) =>
   read()

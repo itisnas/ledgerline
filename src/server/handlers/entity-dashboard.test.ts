@@ -81,7 +81,7 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
     ).toEqual([['Gamma Services', 'client_funds', 2, 612_480_35]])
   })
 
-  it('sums up Acme: its 3 accounts, and its virtual IBAN and sub-account requests', async () => {
+  it('sums up Acme: its accounts, requests, payments and payees', async () => {
     // Act
     const summary = await apiClient.get(endpoints.entitySummary, undefined, { id: ACME })
 
@@ -94,6 +94,11 @@ describe('an entity dashboard’s data (canvas EntityDash)', () => {
       relatedAccounts: 0,
       payments: { all: 26, awaitingApproval: 5, scheduled: 2, drafts: 2, failed: 3 },
       paymentCurrencies: expect.arrayContaining(['GBP', 'EUR', 'USD', 'AUD']),
+      payees: {
+        total: 12,
+        countries: expect.arrayContaining(['GB', 'DE', 'NL', 'US', 'FR', 'SG', 'AU', 'AE', 'CN']),
+        currencies: expect.arrayContaining(['GBP', 'EUR', 'USD', 'SGD', 'AUD', 'AED', 'CNY']),
+      },
     })
   })
 

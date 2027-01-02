@@ -14,6 +14,7 @@ import { inReview, newRequest } from '@/domain/banking/requests'
 import { isSubAccount } from '@/domain/banking/sub-accounts'
 import { awaitingApproval, type Approver } from '@/domain/banking/approvals'
 import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
+import { matchingPayees, payeeListing, payeeSummary } from '@/domain/banking/payees'
 import { paymentDetails } from '@/domain/banking/payment-details'
 import { asListed, currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
@@ -31,6 +32,7 @@ import {
   childrenOf,
   entitiesOf,
   ibanRequestsOf,
+  payeesOf,
   paymentsOf,
   storeIbanRequest,
   storeSubAccountRequest,
@@ -155,6 +157,7 @@ export const entityHandlers = [
         .length,
       payments: paymentCounts(paymentsOf(id)),
       paymentCurrencies: currenciesPaidIn(paymentsOf(id)),
+      payees: payeeSummary(payeesOf(id)),
     }))
   }),
 
@@ -188,6 +191,17 @@ export const entityHandlers = [
       if (!payment) return problem(PROBLEM_CODE.payment_not_found)
 
       return paymentDetails(payment, teamOf(entity, user))
+    })
+  }),
+
+  routeWithQuery(endpoints.entityPayees, async ({ page, pageSize, ...filter }, { id }) => {
+    await latency()
+
+    return withEntity(id, () => {
+      const found = pageOf(matchingPayees(payeesOf(id), filter), { page, pageSize })
+      const payments = paymentsOf(id)
+
+      return { ...found, items: found.items.map((payee) => payeeListing(payee, payments)) }
     })
   }),
 

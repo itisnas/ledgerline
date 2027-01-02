@@ -1349,6 +1349,23 @@ Decided 26/12/26:
 - **It has more columns than the table:** the IBAN or account number in full, city, country and currencies apart, and
   `Scheduled for` and `Created by`. Times are in ISO and amounts plain numbers, as in Transactions.
 
+## Payees data (slice 5.4)
+
+- **A payment names the saved payee it pays by id,** `payeeId`, in a batch too, and has none when the payee isn't saved.
+  It keeps its own copy of the name and bank details, so changing or deleting a payee never changes what was paid.
+- **The list masks the account on the server:** the sort code or the IBAN's first four characters, then the last four.
+  Nothing that lists payees needs the rest; it comes with Edit.
+- **Payments and Last paid are worked out from the payments,** never stored. Payments counts every one, whatever its
+  status, each in a batch too. Last paid is when money last left and didn't come back: Sent or Completed.
+- **A payee carries its open payments:** Awaiting approval, Approved, Scheduled and Processing, each with its id, or its
+  batch's. They are what stops it being deleted. The spec named only the first and last, but money is still to go out for
+  the other two.
+- **The summary has how many payees there are, their countries and their currencies,** so the page's caption and filters
+  are drawn with it.
+- **The seed's figures aren't the board's.** The board gives every payee payments and a date; here both are what Acme's
+  seeded payments say, so Mei Lin has none. Al Noor Trading's account ends 3456, as on its payment, not 5501. Only the
+  board's 12 are saved: BATCH-2207's payees and the other entities' aren't.
+
 ## People are ids, with the name beside them
 
 A client could sign up as "Nadia Karim", and the audit log took what they did for the reviewer's. Compliance's rules (whose
@@ -1414,6 +1431,7 @@ where the stored data breaks the new schema.
 | 43 | Banking and access values as the words on screen, not codes, and a payee's `UK` |
 | 44 | Payments with no history, and entities with no approval limit or colleagues |
 | 45 | Single payments with no bank, BIC, purpose code or conversion |
+| 46 | No saved payees, and payments that don't say which one they pay |
 
 ## Performance and test audit
 
