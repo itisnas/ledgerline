@@ -11,7 +11,7 @@ import {
 import type { AnyEndpoint } from '../endpoint.ts'
 import { PROBLEM_CODE } from '../problems.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
-import { PageOfPayees, PayeesQuery } from '../payees.ts'
+import { PageOfPayees, Payee, PayeesQuery } from '../payees.ts'
 import { PaymentDetails, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
@@ -81,6 +81,28 @@ export const entityEndpoints = {
     query: PayeesQuery,
     errors: [PROBLEM_CODE.entity_not_found],
     response: PageOfPayees,
+  } satisfies AnyEndpoint,
+  deletePayee: {
+    method: 'DELETE',
+    path: '/entities/:id/payees/:payeeId',
+    access: 'signed_in',
+    summary:
+      'Take a payee off the saved ones, unless a payment to it is open; answers with the payee, and the same again when repeated. Payments to it keep their own copy of its details.',
+    errors: [
+      PROBLEM_CODE.entity_not_found,
+      ...NOT_PERMITTED,
+      PROBLEM_CODE.payee_not_found,
+      PROBLEM_CODE.payee_has_open_payments,
+    ],
+    response: Payee,
+  } satisfies AnyEndpoint,
+  restorePayee: {
+    method: 'POST',
+    path: '/entities/:id/payees/:payeeId/restore',
+    access: 'signed_in',
+    summary: 'Undo deleting a payee; answers with the payee, whether or not it was deleted.',
+    errors: [PROBLEM_CODE.entity_not_found, ...NOT_PERMITTED, PROBLEM_CODE.payee_not_found],
+    response: Payee,
   } satisfies AnyEndpoint,
   entityTrades: {
     method: 'GET',

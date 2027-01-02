@@ -9,12 +9,12 @@ import {
   type RequestVirtualIban,
   type SubAccount,
 } from '@/contract'
-import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
+import { MANAGE_PAYEES, REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { inReview, newRequest } from '@/domain/banking/requests'
 import { isSubAccount } from '@/domain/banking/sub-accounts'
 import { awaitingApproval, type Approver } from '@/domain/banking/approvals'
 import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
-import { matchingPayees, payeeListing, payeeSummary } from '@/domain/banking/payees'
+import { deleteIsBlocked, matchingPayees, payeeListing, payeeSummary, type SavedPayee } from '@/domain/banking/payees'
 import { paymentDetails } from '@/domain/banking/payment-details'
 import { asListed, currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
@@ -32,9 +32,11 @@ import {
   childrenOf,
   entitiesOf,
   ibanRequestsOf,
+  payeeOf,
   payeesOf,
   paymentsOf,
   storeIbanRequest,
+  storePayee,
   storeSubAccountRequest,
   subAccountRequestsOf,
   tradesOf,
@@ -134,6 +136,19 @@ function withAccount<Result>(id: string, accountId: string, then: (account: Acco
   })
 }
 
+/** As `withEntity`, on one of its payees, deleted or not: 403 for a user who may not change it, 404 for one it hasn't. */
+function withManagedPayee<Result>(id: string, payeeId: string, then: (payee: SavedPayee) => Result) {
+  return withEntity(id, (entity) => {
+    const refusal = refused(entity, MANAGE_PAYEES)
+    if (refusal) return refusal
+
+    const payee = payeeOf(id, payeeId)
+    if (!payee) return problem(PROBLEM_CODE.payee_not_found)
+
+    return then(payee)
+  })
+}
+
 export const entityHandlers = [
   route(endpoints.entities, async () => {
     await latency()
@@ -202,6 +217,29 @@ export const entityHandlers = [
       const payments = paymentsOf(id)
 
       return { ...found, items: found.items.map((payee) => payeeListing(payee, payments)) }
+    })
+  }),
+
+  route(endpoints.deletePayee, async ({ id, payeeId }) => {
+    await latency()
+
+    return withManagedPayee(id, payeeId, (payee) => {
+      const payments = paymentsOf(id)
+      if (deleteIsBlocked(payee, payments)) return problem(PROBLEM_CODE.payee_has_open_payments)
+
+      storePayee({ ...payee, deleted: true })
+
+      return payeeListing(payee, payments)
+    })
+  }),
+
+  route(endpoints.restorePayee, async ({ id, payeeId }) => {
+    await latency()
+
+    return withManagedPayee(id, payeeId, (payee) => {
+      storePayee({ ...payee, deleted: false })
+
+      return payeeListing(payee, paymentsOf(id))
     })
   }),
 

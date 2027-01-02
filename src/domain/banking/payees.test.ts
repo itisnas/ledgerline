@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { PaymentEventType, PaymentStatus } from '@/contract'
 import { bulkPayment, singlePayment } from '@/test/payments'
-import { matchingPayees, payeeListing, payeeSummary, type PayeeFilter, type SavedPayee } from './payees'
+import {
+  deleteIsBlocked,
+  matchingPayees,
+  payeeListing,
+  payeeSummary,
+  type PayeeFilter,
+  type SavedPayee,
+} from './payees'
 
 const savedPayee = (about: Partial<SavedPayee> = {}): SavedPayee => ({
   id: 'northwind',
@@ -115,6 +122,37 @@ describe('payeeListing (canvas Payees)', () => {
     expect(listing.openPayments).toEqual([
       { id: 'BATCH-1', status: 'awaiting_approval', amount: 90_00, currency: 'GBP' },
     ])
+  })
+})
+
+describe('deleteIsBlocked (spec: Payees)', () => {
+  const batch = { ...bulkPayment({ payments: [LINE] }), history: [] }
+
+  it.each([
+    ['a payment awaiting approval', [paid('PAY-1', 'awaiting_approval')]],
+    ['an approved payment', [paid('PAY-1', 'approved')]],
+    ['a scheduled payment', [paid('PAY-1', 'scheduled')]],
+    ['a payment being processed', [paid('PAY-1', 'processing')]],
+    ['a payment in an open batch', [batch]],
+    ['an open payment among finished ones', [paid('PAY-1', 'completed'), paid('PAY-2', 'scheduled')]],
+  ])('is, by %s', (_, payments) => {
+    // Act
+    const blocked = deleteIsBlocked(savedPayee(), payments)
+
+    // Assert
+    expect(blocked).toBe(true)
+  })
+
+  it.each([
+    ['every payment to it is a draft or finished', savedPayee(), [paid('PAY-1', 'draft'), paid('PAY-2', 'sent')]],
+    ['the open payments are to someone else', savedPayee({ id: 'halden' }), [paid('PAY-1', 'scheduled'), batch]],
+    ['it is deleted already', savedPayee({ deleted: true }), [paid('PAY-1', 'scheduled')]],
+  ])('isn’t when %s', (_, payee, payments) => {
+    // Act
+    const blocked = deleteIsBlocked(payee, payments)
+
+    // Assert
+    expect(blocked).toBe(false)
   })
 })
 
