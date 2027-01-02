@@ -1,9 +1,9 @@
 import { hashKey, keepPreviousData, useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
 import { useState } from 'react'
 import type { AuditAsked, PageOfAudit } from '@/contract'
 import { Button } from '@/web/components/button'
 import type { DataTableSort } from '@/web/components/data-table'
+import { ExportButton } from '@/web/components/export-button'
 import { PageHeader } from '@/web/components/page-header'
 import { Panel } from '@/web/components/panel'
 import { downloadCsv } from '@/web/lib/csv'
@@ -42,31 +42,19 @@ function Pager({ page, pages, onPage }: PagerProps) {
   )
 }
 
-interface ExportButtonProps {
+interface ExportAuditProps {
   asked: AuditAsked
   /** Nothing to export: no entries, or none here yet. */
   empty: boolean
 }
 
 /** Saves every entry the filters leave, as a CSV. */
-function ExportButton({ asked, empty }: ExportButtonProps) {
+function ExportAudit({ asked, empty }: ExportAuditProps) {
   const { mutate: exportEntries, isPending } = useExportAudit((entries) =>
     downloadCsv('ledgerline-audit-log.csv', auditCsv(entries)),
   )
 
-  return (
-    <Button
-      variant="secondary"
-      disabled={empty}
-      loading={isPending}
-      // It keeps focus while it works, for whoever pressed it by keyboard.
-      focusableWhenDisabled={isPending}
-      onClick={() => exportEntries(asked)}
-    >
-      {!isPending && <Download aria-hidden="true" className="size-3.5" />}
-      {isPending ? 'Exporting…' : 'Export CSV'}
-    </Button>
-  )
+  return <ExportButton disabled={empty} exporting={isPending} onExport={() => exportEntries(asked)} />
 }
 
 interface AuditPageProps {
@@ -93,7 +81,7 @@ export function AuditPage({ search: linked, onSearch }: AuditPageProps) {
 
   return (
     <>
-      <PageHeader title="Audit log" subtitle={AUDIT_SUBTITLE} actions={<ExportButton asked={asked} empty={!total} />} />
+      <PageHeader title="Audit log" subtitle={AUDIT_SUBTITLE} actions={<ExportAudit asked={asked} empty={!total} />} />
       <AuditFilters
         search={search}
         people={people}

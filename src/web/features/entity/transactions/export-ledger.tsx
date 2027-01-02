@@ -1,10 +1,9 @@
-import { Download } from 'lucide-react'
 import type { AccountListing, TransactionLine, TransactionsAsked } from '@/contract'
 import { EXPORT } from '@/domain/banking/access'
 import { ukDay } from '@/domain/uk-day'
 import { Can } from '@/web/components/access'
-import { Button } from '@/web/components/button'
 import type { Size } from '@/web/components/button-variants'
+import { ExportButton } from '@/web/components/export-button'
 import { downloadCsv } from '@/web/lib/csv'
 import { useExportTransactions } from '../api'
 import { hasRunningBalance, ledgerCsv, rowsOf } from './ledger-rows'
@@ -28,24 +27,7 @@ export function ExportLedger({ entityId, accounts, asked, empty, size }: ExportL
 
   return (
     <Can do={EXPORT}>
-      <Button
-        variant="secondary"
-        size={size}
-        disabled={empty}
-        loading={isPending}
-        // It keeps focus while it works, for whoever pressed it by keyboard.
-        focusableWhenDisabled={isPending}
-        onClick={() => exportLines({ asked, save })}
-      >
-        {isPending ? (
-          'Exporting…'
-        ) : (
-          <>
-            <Download aria-hidden="true" className="size-3.5" />
-            Export CSV
-          </>
-        )}
-      </Button>
+      <ExportButton disabled={empty} exporting={isPending} onExport={() => exportLines({ asked, save })} size={size} />
     </Can>
   )
 }

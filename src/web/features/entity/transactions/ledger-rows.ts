@@ -1,7 +1,8 @@
 import type { AccountListing, SampleTransaction, TransactionLine, TransactionsAsked } from '@/contract'
-import { decimalsOf } from '@/domain/banking/balances'
 import { csvOf } from '@/web/lib/csv'
 import { TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
+import { plainAmount } from '@/web/lib/money'
+import { accountNames } from '../account-names'
 
 /** A line as the table draws it: a preview's sample has no time and left no balance. */
 export type LedgerRow = SampleTransaction & { at?: string; balanceAfter?: number }
@@ -11,20 +12,13 @@ export const hasRunningBalance = ({ accountId, currency }: TransactionsAsked) =>
 
 /** Each line with its account's name. */
 export function rowsOf(lines: TransactionLine[], accounts: Pick<AccountListing, 'id' | 'name'>[]): LedgerRow[] {
-  const names = new Map(accounts.map(({ id, name }) => [id, name]))
+  const nameOf = accountNames(accounts)
 
-  return lines.map((line) => ({ ...line, account: names.get(line.accountId) ?? '' }))
+  return lines.map((line) => ({ ...line, account: nameOf(line.accountId) }))
 }
 
 const HEADER = ['Date and time', 'Description', 'Type', 'Account', 'Reference', 'Amount', 'Currency']
 export const BALANCE_HEADER = [...HEADER, 'Running balance']
-
-/** An amount a spreadsheet reads as a number, e.g. "-50000.00". */
-function plainAmount(minor: number, currency: LedgerRow['currency']) {
-  const decimals = decimalsOf(currency)
-
-  return (minor / 10 ** decimals).toFixed(decimals)
-}
 
 /** A line's cells, its time in full so it sorts and converts cleanly. */
 export function lineCells(row: LedgerRow, withBalance: boolean) {

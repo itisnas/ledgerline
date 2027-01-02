@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { delay, http } from 'msw'
 import { useState } from 'react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { unavailable } from '@/server/responses'
@@ -12,6 +12,7 @@ import { startMockServer } from '@/test/mock-server'
 import { renderApp } from '@/test/render-app'
 import { signInAs } from '@/test/session'
 import { tableRows } from '@/test/table-rows'
+import { watchDownload } from '@/test/watch-download'
 import { EntityAccess } from '@/web/components/access'
 import { PaymentsPage } from './payments-page'
 import { PaymentsSearch } from './payments-search'
@@ -65,6 +66,12 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
     await user.click(await screen.findByRole('button', { name: filter }))
     await user.click(await screen.findByRole('menuitemradio', { name: choice }))
   }
+  const findExport = () => screen.findByRole<HTMLButtonElement>('button', { name: 'Export CSV' })
+  const exportCsv = async () => {
+    const button = await findExport()
+    await waitFor(() => expect(button.disabled).toBe(false))
+    await user.click(button)
+  }
   const ids = async (table = 'All payments') => (await rowsOf(table)).map((row) => row.ID)
 
   return {
@@ -78,6 +85,8 @@ function setup(initial: PaymentsSearch = {}, entityId = ACME) {
     batchRows,
     openFilters,
     choose,
+    findExport,
+    exportCsv,
     ids,
   }
 }
@@ -323,13 +332,12 @@ describe('Payments (canvas Payments)', () => {
     expect(screen.queryByText(/^Showing/)).toBeNull()
   })
 
-  it('says that export is on its way, and links to making a payment', async () => {
+  it('links to making a payment', async () => {
     // Act
     setup()
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Export CSV', description: /are coming soon\.$/ })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'New payment' })).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'New payment' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Bulk upload' })).toBeTruthy()
   })
 
@@ -563,6 +571,63 @@ describe('the payments filters (canvas PaymentsFilters)', () => {
     // Assert
     expect(await ids()).toHaveLength(25)
     expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy()
+  })
+})
+
+describe('Export CSV', () => {
+  it('saves every payment, not only the page shown, a batch’s one by one', async () => {
+    // Arrange
+    const saved = watchDownload()
+    const { exportCsv } = setup()
+
+    // Act
+    await exportCsv()
+
+    // Assert: the header, 25 single payments and the batch's 22.
+    const { name, rows } = await saved()
+    expect(name).toBe('payments-2026-12-15.csv')
+    expect(rows).toHaveLength(48)
+    expect(rows.filter((row) => row.includes(',BATCH-2207,'))).toHaveLength(22)
+  })
+
+  it('saves only what the tab and the filters leave', async () => {
+    // Arrange
+    const saved = watchDownload()
+    const { exportCsv, rowsOf } = setup({ tab: 'awaitingApproval', q: 'northwind' })
+    const shown = (await rowsOf('Awaiting approval')).map((row) => row.ID)
+
+    // Act
+    await exportCsv()
+
+    // Assert
+    const { rows } = await saved()
+    expect(shown).toContain('PAY-10482')
+    expect(rows.slice(1).map((row) => row.split(',')[0])).toEqual(shown)
+  })
+
+  it('has nothing to save when the filters leave nothing', async () => {
+    // Act
+    const { findExport } = setup({ q: 'nobody' })
+
+    // Assert
+    expect(await screen.findByText('No payments match')).toBeTruthy()
+    expect((await findExport()).disabled).toBe(true)
+  })
+
+  it('says so when the payments can’t be fetched, and saves nothing', async () => {
+    // Arrange
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click')
+    onTestFinished(() => click.mockRestore())
+    const { exportCsv, rowsOf } = setup()
+    await rowsOf('All payments')
+    server.use(http.get(api(endpoints.entityPayments.path), () => unavailable('Down')))
+
+    // Act
+    await exportCsv()
+
+    // Assert
+    expect(await screen.findByText('We couldn’t export the payments. Try again.')).toBeTruthy()
+    expect(click).not.toHaveBeenCalled()
   })
 })
 

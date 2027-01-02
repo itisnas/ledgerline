@@ -1,18 +1,18 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { notFound } from '@tanstack/react-router'
-import { Download, Plus, Upload } from 'lucide-react'
+import { Plus, Upload } from 'lucide-react'
 import type { Entity } from '@/contract'
-import { EXPORT, MAKE_PAYMENTS } from '@/domain/banking/access'
+import { MAKE_PAYMENTS } from '@/domain/banking/access'
 import type { PaymentTab } from '@/domain/banking/payments'
 import { isInPreview } from '@/domain/onboarding/applications'
 import { entitiesQuery, entityAccountsQuery, summaryQuery } from '@/web/api/entities'
-import { Can, Refused } from '@/web/components/access'
-import { Button } from '@/web/components/button'
+import { Can } from '@/web/components/access'
 import { ButtonLink } from '@/web/components/button-link'
 import { PageHeader } from '@/web/components/page-header'
 import { TabCount, Tabs, TabsContent, TabsList, TabsTrigger } from '@/web/components/tabs'
 import { useToggle } from '@/web/lib/use-toggle'
 import { withKnownAccount } from '../filter-choices'
+import { ExportPayments } from './export-payments'
 import { FiltersButton } from './filters-button'
 import { NoPayments } from './no-payments'
 import { PaymentFilters } from './payment-filters'
@@ -23,17 +23,10 @@ import { SamplePayments } from './sample-payments'
 /** The tab's table and region: "All" says nothing away from its tab. */
 const tableLabel = (tab: PaymentTab) => (tab === 'all' ? 'All payments' : TAB_LABEL[tab])
 
-function PaymentsActions({ entityId }: { entityId: string }) {
+function PaymentsActions({ entityId, search }: { entityId: string; search: PaymentsSearch }) {
   return (
     <div className="flex items-center gap-2">
-      <Can do={EXPORT}>
-        <Refused reason="Payment exports are coming soon.">
-          <Button variant="secondary">
-            <Download aria-hidden="true" className="size-4" />
-            Export CSV
-          </Button>
-        </Refused>
-      </Can>
+      <ExportPayments entityId={entityId} search={search} />
       <Can do={MAKE_PAYMENTS}>
         <ButtonLink to="/entities/$entityId/payments/bulk" params={{ entityId }} variant="secondary">
           <Upload aria-hidden="true" className="size-4" />
@@ -114,14 +107,14 @@ function PaymentsBody({ entity, ...page }: PaymentsBodyProps) {
 
 /** Every payment an entity sends (canvas Payments). */
 export function PaymentsPage(props: PaymentsPageProps) {
-  const { entityId } = props
+  const { entityId, search } = props
   const { data: entities } = useSuspenseQuery(entitiesQuery())
   const entity = entities.find(({ id }) => id === entityId)
   if (!entity) throw notFound()
 
   return (
     <>
-      <PageHeader title="Payments" actions={<PaymentsActions entityId={entityId} />} />
+      <PageHeader title="Payments" actions={<PaymentsActions entityId={entityId} search={search} />} />
       {isInPreview(entity) ? <SamplePayments entityId={entityId} /> : <PaymentsBody {...props} entity={entity} />}
     </>
   )

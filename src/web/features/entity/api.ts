@@ -4,6 +4,7 @@ import { notFound } from '@tanstack/react-router'
 import {
   endpoints,
   type AccountListing,
+  type Payment,
   type PaymentsAsked,
   type RequestSubAccount,
   type RequestVirtualIban,
@@ -83,6 +84,22 @@ export function useExportTransactions(id: string) {
       everyItem((page) => apiClient.get(endpoints.entityTransactions, undefined, { id, ...asked, ...page })),
     meta: toastOnFailure('We couldn’t export the transactions. Try again.'),
     onSuccess: (lines, { save }) => save(lines),
+  })
+}
+
+/** The payments to export, by their filters, and what saves them. */
+interface PaymentsExport {
+  asked: PaymentsAsked
+  save: (payments: Payment[]) => void
+}
+
+/** Fetches every payment asked for, not only a page, then saves them. */
+export function useExportPayments(id: string) {
+  return useMutation({
+    mutationFn: ({ asked }: PaymentsExport) =>
+      everyItem((page) => apiClient.get(endpoints.entityPayments, undefined, { id, ...asked, ...page })),
+    meta: toastOnFailure('We couldn’t export the payments. Try again.'),
+    onSuccess: (payments, { save }) => save(payments),
   })
 }
 
