@@ -12,3 +12,6 @@ export const endpoints = {
   ...demoEndpoints,
   ...complianceEndpoints,
 }
+
+/** The health check and Demo controls answer whatever the backend's health; the mock and the OpenAPI document read this. */
+export const isAlwaysUp = (path: string) => path === endpoints.health.path || path.startsWith('/__demo/')

@@ -1,7 +1,7 @@
 import { delay } from 'msw'
 import {
+  isAlwaysUp,
   PROBLEM_CODE,
-  endpoints,
   SERVICE_LABEL,
   type DemoHealth,
   type Health,
@@ -75,8 +75,7 @@ async function flakyFailure() {
  * or undefined to let the request reach its real handler.
  */
 export async function chaos(path: string): Promise<Response | undefined> {
-  // The health check and Demo controls must keep working whatever the mode.
-  if (path === endpoints.health.path || path.startsWith('/__demo')) return undefined
+  if (isAlwaysUp(path)) return undefined
 
   const { mode, partialService } = currentHealth()
   if (mode === 'down') return downFailure()
