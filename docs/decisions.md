@@ -1238,8 +1238,7 @@ Decided 26/12/26:
   its place in the uploaded file.
 - **After "Show all" the focus goes to the batch's own button,** as the one pressed is gone. It closes what was opened.
 - **A preview has no tabs or Filters:** they sort real payments, and its samples are three. Its other actions show disabled, with the reason.
-- **Not drawn yet:** the board's checkboxes and selection bar come with 6.4. Export CSV is in place but disabled, saying it
-  is coming soon, until the next part of 5.2.
+- **Not drawn yet:** the board's checkboxes and selection bar come with 6.4.
 - **A failed load is as tall as its message,** not its rows: 25 rows' height would put Retry off the screen. The payments
   and the account names load together, so if either fails the table says so, rather than leave From blank.
 - **Only an IBAN is shortened:** a sort code and account number, or a short foreign account number, fits whole.
@@ -1264,6 +1263,18 @@ Decided 26/12/26:
 - **The currencies offered are those the entity pays in,** not those it holds: Vendors pays AUD from GBP. The summary
   names them.
 - **A filtered link waited for the payments,** as in Transactions. Superseded by "Paged tables keep their size".
+
+## Payments export (slice 5.2)
+
+- **A batch is exported one payment to a row,** each with its `Batch ID` and the `Batch reference`, as the batch's own row sums up several currencies
+  and payees, which no cell can hold. Its payments are `#01`, `#02`… as in the table, and take the batch's account, status,
+  creator and time. A single payment leaves both blank.
+- **Export CSV saves every payment the tab and filters leave,** not only the page shown, and always the newest first: the
+  table's sort isn't in the address, and a spreadsheet sorts for itself.
+- **A batch that matches is exported whole,** as the table shows it: a search for one of its payees, or a filter on one of
+  its currencies, saves the others too.
+- **It has more columns than the table:** the IBAN or account number in full, city, country and currencies apart, and
+  `Scheduled for` and `Created by`. Times are in ISO and amounts plain numbers, as in Transactions.
 
 ## People are ids, with the name beside them
 

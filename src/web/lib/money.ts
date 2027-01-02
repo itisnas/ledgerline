@@ -20,6 +20,13 @@ export function formatAmount(minor: number, currency: Currency, { signed = false
   return signed && minor > 0 ? '+' + abs : abs
 }
 
+/** An amount a spreadsheet reads as a number, e.g. "-50000.00". */
+export function plainAmount(minor: number, currency: Currency) {
+  const decimals = decimalsOf(currency)
+
+  return (minor / 10 ** decimals).toFixed(decimals)
+}
+
 /** An amount as a sentence says it, with its symbol, e.g. "£12,500.00". */
 export const formatWithSymbol = (minor: number, currency: Currency) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 10 ** decimalsOf(currency))

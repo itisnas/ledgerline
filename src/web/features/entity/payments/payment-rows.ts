@@ -8,6 +8,7 @@ import {
   type SamplePayment,
   type SinglePayment,
 } from '@/contract'
+import { accountNames } from '../account-names'
 
 /** A payment as the table draws it: a preview's sample has no time and no bank details. */
 export interface SingleRow extends SamplePayment {
@@ -49,7 +50,7 @@ export function rowsInBatch(row: PaymentRow): InBatchRow[] {
 
 /** The payments, each with the name of the account it is paid from. */
 export function rowsOf(payments: Payment[], accounts: AccountListing[]): PaymentRow[] {
-  const names = new Map(accounts.map(({ id, name }) => [id, name]))
+  const nameOf = accountNames(accounts)
 
-  return payments.map((payment) => ({ ...payment, account: names.get(payment.accountId) ?? '' }))
+  return payments.map((payment) => ({ ...payment, account: nameOf(payment.accountId) }))
 }
