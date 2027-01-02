@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Account } from './accounts.ts'
+import { Payee } from './payees.ts'
 import { SinglePayment } from './payments.ts'
 import { Trade } from './trades.ts'
 import { Transaction } from './transactions.ts'
@@ -25,6 +26,11 @@ export const SamplePayment = SinglePayment.pick({
   .describe('A payment as the preview shows it: no date, and no payee’s bank details.')
 export type SamplePayment = z.infer<typeof SamplePayment>
 
+export const SamplePayee = Payee.pick({ id: true, name: true, country: true, currency: true }).describe(
+  'A payee as the preview shows it: no bank details, and nothing paid.',
+)
+export type SamplePayee = z.infer<typeof SamplePayee>
+
 export const SampleTrade = Trade.pick({ id: true, sell: true, buy: true, rate: true, bought: true, status: true })
 export type SampleTrade = z.infer<typeof SampleTrade>
 
@@ -44,6 +50,7 @@ export const EntityPreview = z
   .object({
     accounts: z.array(SampleAccount),
     payments: z.array(SamplePayment),
+    payees: z.array(SamplePayee),
     trades: z.array(SampleTrade),
     transactions: z.array(SampleTransaction),
   })

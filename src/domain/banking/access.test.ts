@@ -5,6 +5,7 @@ import {
   BOOK_TRADES,
   EXPORT,
   MAKE_PAYMENTS,
+  MANAGE_PAYEES,
   MANAGE_USERS,
   REQUEST_IBANS,
   REQUEST_SUB_ACCOUNTS,
@@ -28,6 +29,7 @@ const ROLES: Role[] = ['administrator', 'approver', 'reviewer', 'viewer']
 const TABLE: [Permission, boolean[]][] = [
   [VIEW_BANKING, [true, true, true, true]],
   [MAKE_PAYMENTS, [true, true, true, false]],
+  [MANAGE_PAYEES, [true, true, true, false]],
   [APPROVE_PAYMENTS, [true, true, false, false]],
   [BOOK_TRADES, [true, true, false, false]],
   [EXPORT, [true, true, true, true]],

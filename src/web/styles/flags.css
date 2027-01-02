@@ -76,7 +76,10 @@
   .flag-cny {
     background: radial-gradient(circle at 30% 32%, #ffde00 14%, transparent 15%), #de2910;
   }
-  /* Country flags for dialling codes, where no currency flag fits (euro countries). */
+  /* Country flags, where no currency flag fits (euro countries). */
+  .flag-nl {
+    background: linear-gradient(#ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%);
+  }
   .flag-ie {
     background: linear-gradient(90deg, #169b62 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%);
   }

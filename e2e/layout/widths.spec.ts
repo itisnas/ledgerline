@@ -129,6 +129,23 @@ for (const width of WIDTHS) {
       ])
     })
 
+    test('the payees show their columns whole, and the longest name', async ({ page }) => {
+      // Act
+      await page.goto(`/entities/${ACME}/payees`)
+
+      // Assert
+      const table = page.getByRole('table', { name: 'Payees' })
+      await expectFits(table.getByRole('cell', { name: /^Southern Cross Supplies Pty Ltd/ }))
+      await expectFits(table.getByRole('cell', { name: 'United Arab Emirates' }))
+      await expectColumns(table, [
+        'Name',
+        'Country',
+        'Currency',
+        'Bank details',
+        ...shownFrom(width, 1280, ['Last paid', 'Payments']),
+      ])
+    })
+
     test('an open batch shows each of its payments whole', async ({ page }) => {
       // Arrange
       await page.goto(`/entities/${ACME}/payments`)

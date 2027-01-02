@@ -96,6 +96,12 @@ const CLIENT_PAGES: PageLoad[] = [
   },
   { path: `/entities/${THETA}/payments`, lastToArrive: (page) => page.getByText('No payments yet') },
   { path: `/entities/${MU}/payments`, lastToArrive: (page) => page.getByRole('table', { name: 'Payments' }) },
+  {
+    path: `/entities/${ACME}/payees`,
+    lastToArrive: (page) => page.getByRole('table', { name: 'Payees' }),
+  },
+  { path: `/entities/${THETA}/payees`, lastToArrive: (page) => page.getByText('No payees yet') },
+  { path: `/entities/${MU}/payees`, lastToArrive: (page) => page.getByRole('table', { name: 'Payees' }) },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },
   { path: '/applications', lastToArrive: (page) => page.getByRole('table', { name: 'Closed' }) },
   { path: `/onboarding/${MU}`, lastToArrive: whatHappensNext },
