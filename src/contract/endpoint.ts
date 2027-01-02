@@ -1,4 +1,6 @@
 import type { z } from 'zod'
+import type { ServerErrorCode, SharedCode } from './endpoint-errors.ts'
+import type { ProblemCode } from './problems.ts'
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
@@ -29,8 +31,11 @@ export type PathParams = Record<string, string>
  */
 export type Access = 'public' | 'signed_in' | 'compliance'
 
+/** An error only some endpoints answer, so each of them lists it. */
+export type OwnCode = Exclude<ProblemCode, SharedCode | ServerErrorCode>
+
 /** One API endpoint: what it is called with and what it answers. Paths are under API_PREFIX. */
-export type Endpoint<Result, Body = undefined> = {
+export type Endpoint<Result, Body = undefined, Declared extends OwnCode = OwnCode> = {
   method: Method
   path: string
   access: Access
@@ -44,14 +49,22 @@ export type Endpoint<Result, Body = undefined> = {
   versioned?: true
   /** What the request body must be. Absent when it takes none. */
   body?: z.ZodType<Body>
+  /** The errors of its own it can answer, which its handler is held to. Those it shares are worked out from the rest. */
+  errors?: Declared[]
   response: z.ZodType<Result>
 }
 
 /** An endpoint that takes a request body. */
-export type EndpointWithBody<Result, Body> = Endpoint<Result, Body> & { body: z.ZodType<Body> }
+export type EndpointWithBody<Result, Body, Declared extends OwnCode = OwnCode> = Endpoint<Result, Body, Declared> & {
+  body: z.ZodType<Body>
+}
 
 /** An endpoint that takes a query. */
-export type EndpointWithQuery<Result, Query> = Endpoint<Result> & { query: z.ZodType<Query> }
+export type EndpointWithQuery<Result, Query, Declared extends OwnCode = OwnCode> = Endpoint<
+  Result,
+  undefined,
+  Declared
+> & { query: z.ZodType<Query> }
 
 /** Any endpoint. Each one in ./endpoints is checked against this, and keeps its own types from its schemas. */
 export type AnyEndpoint = Endpoint<unknown, unknown>

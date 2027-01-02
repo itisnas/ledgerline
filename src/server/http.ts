@@ -9,9 +9,11 @@ import {
   type Endpoint,
   type EndpointWithBody,
   type EndpointWithQuery,
+  type OwnCode,
   type PathParams,
 } from '@/contract'
-import { problem } from './responses'
+import type { SharedCode } from '@/contract/endpoint-errors'
+import { problem, type ProblemResponse } from './responses'
 import type { StoredResponse } from './store/db'
 import { rememberAnswer, rememberedAnswer } from './store/idempotency'
 import { currentUser } from './store/users'
@@ -101,8 +103,19 @@ function handle(endpoint: AnyEndpoint, resolver: HttpResponseResolver) {
   return HANDLER_FOR[endpoint.method](api(endpoint.path), resolve)
 }
 
-/** A mock handler's answer: the body its contract promises, or an error response. */
-type Answer<Result> = Result | Response | Promise<Result | Response>
+/** An error a handler may answer: one its endpoint declares, or one that endpoints share. */
+type Refusal<Declared extends OwnCode> = ProblemResponse<Declared | SharedCode>
+
+/** The body the endpoint's contract promises, or an error it may answer. */
+type Outcome<Result, Declared extends OwnCode> = Result | Refusal<Declared>
+
+/**
+ * A mock handler's answer, now or later. NoInfer: the endpoint says what it can be, so a handler that answers anything
+ * else fails the typecheck. An endpoint that declares no errors gives nothing to infer, so each route below defaults
+ * `Declared` to `never`: the handler may answer only the shared ones.
+ */
+type Answer<Result, Declared extends OwnCode> =
+  NoInfer<Outcome<Result, Declared>> | Promise<NoInfer<Outcome<Result, Declared>>>
 
 function reply<Result>(result: Result | Response) {
   return result instanceof Response ? result : Response.json(result)
@@ -138,9 +151,9 @@ const versionSeen = (request: Request) => versionIn(request.headers.get('If-Matc
  * A mock route for a contract endpoint that takes no request body. `resolve` gets the path's `:name` values, and the
  * version a versioned endpoint was sent.
  */
-export function route<Result>(
-  endpoint: Endpoint<Result>,
-  resolve: (params: PathParams, seen: number) => Answer<Result>,
+export function route<Result, Declared extends OwnCode = never>(
+  endpoint: Endpoint<Result, undefined, Declared>,
+  resolve: (params: PathParams, seen: number) => Answer<Result, Declared>,
 ) {
   return handle(endpoint, async ({ request, params }) => reply(await resolve(asStrings(params), versionSeen(request))))
 }
@@ -162,9 +175,9 @@ function queryOf(request: Request) {
  * A mock route for a contract endpoint that takes a query. The query is checked against the contract first: one that
  * breaks it gets a 400 naming each bad parameter. `resolve` also gets the path's `:name` values.
  */
-export function routeWithQuery<Result, Query>(
-  endpoint: EndpointWithQuery<Result, Query>,
-  resolve: (query: Query, params: PathParams) => Answer<Result>,
+export function routeWithQuery<Result, Query, Declared extends OwnCode = never>(
+  endpoint: EndpointWithQuery<Result, Query, Declared>,
+  resolve: (query: Query, params: PathParams) => Answer<Result, Declared>,
 ) {
   return handle(endpoint, async ({ request, params }) => {
     const query = endpoint.query.safeParse(queryOf(request))
@@ -179,9 +192,9 @@ export function routeWithQuery<Result, Query>(
  * contract first: one that isn't JSON, or breaks the contract, gets a 400 naming each bad field.
  * `resolve` also gets the path's `:name` values, and the version a versioned endpoint was sent.
  */
-export function routeWithBody<Result, Body>(
-  endpoint: EndpointWithBody<Result, Body>,
-  resolve: (body: Body, params: PathParams, seen: number) => Answer<Result>,
+export function routeWithBody<Result, Body, Declared extends OwnCode = never>(
+  endpoint: EndpointWithBody<Result, Body, Declared>,
+  resolve: (body: Body, params: PathParams, seen: number) => Answer<Result, Declared>,
 ) {
   return handle(endpoint, async ({ request, params }) => {
     const json: unknown = await request.json().catch(() => undefined)

@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, endpoints, type Application, type BusinessKind, type PersonDetails } from '@/contract'
+import { PROBLEM_CODE, endpoints, type BusinessKind, type PersonDetails } from '@/contract'
 import {
   canRemove,
   newPerson,
@@ -34,7 +34,7 @@ function savePeople(id: string, change: (people: TrackedPerson[]) => TrackedPers
 const replacing = (updated: TrackedPerson) => (people: TrackedPerson[]) =>
   people.map((person) => (person.id === updated.id ? updated : person))
 
-function personOn(application: StoredApplication, personId: string): TrackedPerson | Response {
+function personOn(application: StoredApplication, personId: string) {
   return application.people.find((person) => person.id === personId) ?? problem(PROBLEM_CODE.person_not_found)
 }
 
@@ -56,11 +56,11 @@ function removePerson(id: string, person: TrackedPerson, seen: number) {
 }
 
 /** Why a link wasn't sent, as the API's code. */
-const REFUSED: Record<SendRefusal, WordedCode> = {
+const REFUSED = {
   yourself: PROBLEM_CODE.cannot_send_yourself_id_check,
   'under way': PROBLEM_CODE.id_check_under_way,
   verified: PROBLEM_CODE.id_check_verified,
-}
+} satisfies Record<SendRefusal, WordedCode>
 
 function sendLink(id: string, person: TrackedPerson) {
   const demo = demoSettings()
@@ -69,10 +69,12 @@ function sendLink(id: string, person: TrackedPerson) {
   return typeof sent === 'string' ? problem(REFUSED[sent]) : savePeople(id, replacing(sent))
 }
 
-type PersonAction = (person: TrackedPerson, application: StoredApplication) => Response | Application
-
 /** Runs `then` with the person and their application, or answers with why it can't. */
-function withPerson(id: string, personId: string, then: PersonAction) {
+function withPerson<Result>(
+  id: string,
+  personId: string,
+  then: (person: TrackedPerson, application: StoredApplication) => Result,
+) {
   return withEditable(id, (application) => {
     const person = personOn(application, personId)
 

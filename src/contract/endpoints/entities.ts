@@ -9,6 +9,7 @@ import {
   VirtualIbanRequest,
 } from '../accounts.ts'
 import type { AnyEndpoint } from '../endpoint.ts'
+import { PROBLEM_CODE } from '../problems.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
 import { Payment, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
@@ -16,6 +17,9 @@ import { RECENT_ACTIVITY } from '../shared.ts'
 import { Statement, StatementListing } from '../statements.ts'
 import { Trade } from '../trades.ts'
 import { PageOfTransactions, TransactionDetails, TransactionLine, TransactionsQuery } from '../transactions.ts'
+
+/** Why money or accounts can’t be touched: the user’s role, or the state of the entity. */
+const NOT_PERMITTED = [PROBLEM_CODE.role_not_allowed, PROBLEM_CODE.entity_inactive, PROBLEM_CODE.entity_not_live]
 
 /** The user’s entities, and each one’s accounts and money. */
 export const entityEndpoints = {
@@ -30,7 +34,8 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/accounts',
     access: 'signed_in',
-    summary: 'A live entity’s bank accounts; none until it goes live. 404 for an entity the user can’t see.',
+    summary: 'A live entity’s bank accounts; none until it goes live.',
+    errors: [PROBLEM_CODE.entity_not_found],
     response: z.array(AccountListing),
   } satisfies AnyEndpoint,
   entitySummary: {
@@ -38,38 +43,41 @@ export const entityEndpoints = {
     path: '/entities/:id/summary',
     access: 'signed_in',
     summary:
-      'How many accounts a live entity has, so its account frames are drawn from the first frame, how many payments each Payments tab shows, and the currencies they pay in. Critical data: fast. 404 for an entity the user can’t see.',
+      'How many accounts a live entity has, so its account frames are drawn from the first frame, how many payments each Payments tab shows, and the currencies they pay in. Critical data: fast.',
+    errors: [PROBLEM_CODE.entity_not_found],
     response: EntitySummary,
   } satisfies AnyEndpoint,
   entityPreview: {
     method: 'GET',
     path: '/entities/:id/preview',
     access: 'signed_in',
-    summary:
-      'Sample accounts, payments and trades for an entity still in onboarding. Critical data: fast. 404 for a live, inactive or rejected one, or an entity the user can’t see.',
+    summary: 'Sample accounts, payments and trades for an entity still in onboarding. Critical data: fast.',
+    errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.preview_not_found],
     response: EntityPreview,
   } satisfies AnyEndpoint,
   entityPayments: {
     method: 'GET',
     path: '/entities/:id/payments',
     access: 'signed_in',
-    summary:
-      'A page of a live entity’s payments; a bulk batch is one of them, holding its own. 400 for a query that isn’t one, 404 for an entity the user can’t see.',
+    summary: 'A page of a live entity’s payments; a bulk batch is one of them, holding its own.',
     query: PaymentsQuery,
+    errors: [PROBLEM_CODE.entity_not_found],
     response: PageOfPayments,
   } satisfies AnyEndpoint,
   entityPayment: {
     method: 'GET',
     path: '/entities/:id/payments/:paymentId',
     access: 'signed_in',
-    summary: 'One payment or bulk batch. 404 for one the entity didn’t make, or an entity the user can’t see.',
+    summary: 'One payment or bulk batch.',
+    errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.payment_not_found],
     response: Payment,
   } satisfies AnyEndpoint,
   entityTrades: {
     method: 'GET',
     path: '/entities/:id/trades',
     access: 'signed_in',
-    summary: 'A live entity’s trades, the last booked first. 404 for an entity the user can’t see.',
+    summary: 'A live entity’s trades, the last booked first.',
+    errors: [PROBLEM_CODE.entity_not_found],
     response: z.array(Trade),
   } satisfies AnyEndpoint,
   entityTransactions: {
@@ -77,32 +85,33 @@ export const entityEndpoints = {
     path: '/entities/:id/transactions',
     access: 'signed_in',
     summary:
-      'A page of the ledger lines across the entity’s accounts, the latest first, each with the balance it left. 400 for a query that isn’t one, 404 for an entity the user can’t see.',
+      'A page of the ledger lines across the entity’s accounts, the latest first, each with the balance it left.',
     query: TransactionsQuery,
+    errors: [PROBLEM_CODE.entity_not_found],
     response: PageOfTransactions,
   } satisfies AnyEndpoint,
   entityTransaction: {
     method: 'GET',
     path: '/entities/:id/transactions/:transactionId',
     access: 'signed_in',
-    summary:
-      'One ledger line, with who paid in, from where and how. 404 for one not in the entity’s ledger, or an entity the user can’t see.',
+    summary: 'One ledger line, with who paid in, from where and how.',
+    errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.transaction_not_found],
     response: TransactionDetails,
   } satisfies AnyEndpoint,
   accountStatements: {
     method: 'GET',
     path: '/entities/:id/accounts/:accountId/statements',
     access: 'signed_in',
-    summary:
-      'The months an account has statements for, the latest first: this one, back to its first transaction’s. 404 for an account the entity doesn’t hold, or an entity the user can’t see.',
+    summary: 'The months an account has statements for, the latest first: this one, back to its first transaction’s.',
+    errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.account_not_found],
     response: z.array(StatementListing),
   } satisfies AnyEndpoint,
   accountStatement: {
     method: 'GET',
     path: '/entities/:id/accounts/:accountId/statements/:month',
     access: 'signed_in',
-    summary:
-      'An account’s month, e.g. "2026-12", in every currency it holds. 404 for a month it has no statement for, an account the entity doesn’t hold, or an entity the user can’t see.',
+    summary: 'An account’s month, e.g. "2026-12", in every currency it holds.',
+    errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.account_not_found, PROBLEM_CODE.statement_not_found],
     response: Statement,
   } satisfies AnyEndpoint,
   virtualIbanRequests: {
@@ -110,6 +119,7 @@ export const entityEndpoints = {
     path: '/entities/:id/virtual-iban-requests',
     access: 'signed_in',
     summary: 'The entity’s virtual IBAN requests in review or rejected, oldest first; an approved one is an account.',
+    errors: [PROBLEM_CODE.entity_not_found],
     response: z.array(VirtualIbanRequest),
   } satisfies AnyEndpoint,
   requestVirtualIban: {
@@ -117,8 +127,9 @@ export const entityEndpoints = {
     path: '/entities/:id/virtual-iban-requests',
     access: 'signed_in',
     summary:
-      'Ask for a new account with its own IBAN; it waits as `pending` for compliance. 403 unless an Administrator of an active entity.',
+      'Ask for a new account with its own IBAN; it waits as `pending` for compliance. Only an Administrator of an active entity may ask.',
     body: RequestVirtualIban,
+    errors: [PROBLEM_CODE.entity_not_found, ...NOT_PERMITTED],
     response: VirtualIbanRequest,
   } satisfies AnyEndpoint,
   internalTransfer: {
@@ -126,16 +137,24 @@ export const entityEndpoints = {
     path: '/internal-transfers',
     access: 'signed_in',
     summary:
-      'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. 403 unless the user may make payments on both sides; 404 for an account the user can’t see; 422 for the same account twice, unrelated entities, a currency the sender doesn’t hold or more than it has available.',
+      'Move money between two accounts at once, with a ledger line in each; answers with the sending account’s line. The user must be allowed to make payments on both sides.',
     body: InternalTransfer,
+    errors: [
+      PROBLEM_CODE.account_not_found,
+      ...NOT_PERMITTED,
+      PROBLEM_CODE.transfer_to_same_account,
+      PROBLEM_CODE.transfer_outside_family,
+      PROBLEM_CODE.currency_not_held,
+      PROBLEM_CODE.insufficient_funds,
+    ],
     response: TransactionLine,
   } satisfies AnyEndpoint,
   entitySubAccounts: {
     method: 'GET',
     path: '/entities/:id/sub-accounts',
     access: 'signed_in',
-    summary:
-      'A parent entity’s sub-accounts, in the order they opened; none for any other. 404 for an entity the user can’t see.',
+    summary: 'A parent entity’s sub-accounts, in the order they opened; none for any other.',
+    errors: [PROBLEM_CODE.entity_not_found],
     response: z.array(SubAccount),
   } satisfies AnyEndpoint,
   subAccountRequests: {
@@ -151,8 +170,9 @@ export const entityEndpoints = {
     path: '/sub-account-requests',
     access: 'signed_in',
     summary:
-      'Ask for a sub-account under one of the user’s entities; it waits as `pending` for compliance. 403 unless an Administrator of an active entity; 422 under a sub-account; 404 for an entity the user can’t see.',
+      'Ask for a sub-account under one of the user’s entities; it waits as `pending` for compliance. Only an Administrator of an active entity may ask.',
     body: RequestSubAccount,
+    errors: [PROBLEM_CODE.entity_not_found, ...NOT_PERMITTED, PROBLEM_CODE.sub_account_cannot_be_parent],
     response: SubAccountRequest,
   } satisfies AnyEndpoint,
   activity: {

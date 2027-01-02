@@ -13,17 +13,37 @@ import { ACME } from '@/server/seeds/entity-ids'
 
 const server = startMockServer()
 
-const codesNamedIn = (description = '') => ProblemCode.options.filter((code) => description.includes(`\`${code}\``))
+const ErrorResponse = z.object({
+  content: z.object({
+    'application/problem+json': z.object({
+      schema: z.object({
+        allOf: z.tuple([
+          z.object({ $ref: z.literal('#/components/schemas/Problem') }),
+          z.object({ properties: z.object({ code: z.object({ enum: z.array(ProblemCode) }) }) }),
+        ]),
+      }),
+    }),
+  }),
+})
 
-const Responses = z.record(z.string(), z.object({ description: z.string().optional() }))
-const OperationResponses = z.object({ responses: Responses })
+/** The codes an error response's schema allows. */
+function codesOf(response: unknown) {
+  const [, { properties }] = ErrorResponse.parse(response).content['application/problem+json'].schema.allOf
 
-/** The codes the document names for each error status of an endpoint. One that only points elsewhere names none. */
-function documentedCodes({ path, method }: AnyEndpoint) {
+  return properties.code.enum
+}
+
+const OperationResponses = z.object({ responses: z.record(z.string(), z.unknown()) })
+
+const SERVER_ERROR = { $ref: '#/components/responses/ServerError' }
+
+/** What the document says each error status of an endpoint holds: its codes, or where a server error is described. */
+function documentedErrors({ path, method }: AnyEndpoint) {
   const { responses } = OperationResponses.parse(openApiDocument().paths[openApiPath(path)][method.toLowerCase()])
-  const errors = Object.entries(responses).filter(([status]) => status !== '200' && status !== 'default')
+  const { 200: _success, '5XX': serverError, ...refusals } = responses
+  const codes = Object.entries(refusals).map(([status, response]) => [status, codesOf(response)])
 
-  return Object.fromEntries(errors.map(([status, { description }]) => [status, codesNamedIn(description)]))
+  return { ...Object.fromEntries(codes), ...(serverError !== undefined && { '5XX': serverError }) }
 }
 
 beforeEach(async () => {
@@ -117,34 +137,49 @@ describe('the API contract', () => {
     expect(paths['/compliance/queue'].get).toMatchObject({ security: [{ session: ['compliance'] }] })
   })
 
-  it('the OpenAPI document lists the errors an endpoint shares with others like it, by status', () => {
+  it('the OpenAPI document lists every error an endpoint can answer, its own beside those it shares, by status', () => {
     // Act
     const errors = {
-      publicRead: documentedCodes(endpoints.mfaChallenge),
-      search: documentedCodes(endpoints.searchCompaniesHouse),
-      versionedSave: documentedCodes(endpoints.saveCompanyDetails),
-      compliancePost: documentedCodes(endpoints.approveApplication),
+      publicRead: documentedErrors(endpoints.mfaChallenge),
+      search: documentedErrors(endpoints.searchCompaniesHouse),
+      clientsOnly: documentedErrors(endpoints.startApplication),
+      versionedSave: documentedErrors(endpoints.saveCompanyDetails),
+      compliancePost: documentedErrors(endpoints.approveApplication),
+      noneOfItsOwn: documentedErrors(endpoints.complianceQueue),
     }
 
     // Assert
     expect(errors).toEqual({
-      publicRead: { '5XX': [] },
-      search: { 400: ['invalid_request'], 401: ['signed_out'], '5XX': [] },
+      publicRead: { 401: ['no_pending_sign_in'], '5XX': SERVER_ERROR },
+      search: { 400: ['invalid_request', 'search_too_short'], 401: ['signed_out'], '5XX': SERVER_ERROR },
+      clientsOnly: {
+        400: ['idempotency_key_missing'],
+        401: ['signed_out'],
+        403: ['clients_only'],
+        409: ['idempotency_key_in_use'],
+        422: ['idempotency_key_reused'],
+        '5XX': SERVER_ERROR,
+      },
       versionedSave: {
         400: ['invalid_request'],
         401: ['signed_out'],
+        404: ['application_not_found'],
+        409: ['application_not_editable'],
         412: ['version_out_of_date'],
+        422: ['company_not_registered'],
         428: ['version_missing'],
-        '5XX': [],
+        '5XX': SERVER_ERROR,
       },
       compliancePost: {
         400: ['invalid_request', 'idempotency_key_missing'],
         401: ['signed_out'],
-        403: ['compliance_only'],
-        409: ['idempotency_key_in_use'],
-        422: ['idempotency_key_reused'],
-        '5XX': [],
+        403: ['compliance_only', 'case_not_yours', 'approval_needs_lead', 'approval_needs_someone_else'],
+        404: ['application_not_found'],
+        409: ['idempotency_key_in_use', 'case_decided', 'case_sent_back'],
+        422: ['idempotency_key_reused', 'case_not_ready'],
+        '5XX': SERVER_ERROR,
       },
+      noneOfItsOwn: { 401: ['signed_out'], 403: ['compliance_only'], '5XX': SERVER_ERROR },
     })
   })
 
@@ -152,13 +187,13 @@ describe('the API contract', () => {
     // Act
     const { paths, components } = openApiDocument()
     const neverFail = Object.entries(endpoints)
-      .filter(([, endpoint]) => !('5XX' in documentedCodes(endpoint)))
+      .filter(([, endpoint]) => !('5XX' in documentedErrors(endpoint)))
       .map(([name]) => name)
 
     // Assert
-    expect(paths['/me'].get).toMatchObject({ responses: { '5XX': { $ref: '#/components/responses/ServerError' } } })
+    expect(paths['/me'].get).toMatchObject({ responses: { '5XX': SERVER_ERROR } })
     expect(components.responses.ServerError.headers).toHaveProperty('Retry-After')
-    expect(codesNamedIn(components.responses.ServerError.description)).toEqual([
+    expect(codesOf(components.responses.ServerError)).toEqual([
       'internal_error',
       'bad_gateway',
       'unavailable',

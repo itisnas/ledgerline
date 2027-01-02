@@ -19,10 +19,10 @@ import { demoSettings } from '../store/demo'
 import { staleSection } from '../versions'
 
 /** Why the check can't be changed or submitted, as the API's code. */
-const REFUSED: Record<IdentityRefusal, WordedCode> = {
+const REFUSED = {
   'under way': PROBLEM_CODE.id_check_under_way,
   verified: PROBLEM_CODE.id_check_verified,
-}
+} satisfies Record<IdentityRefusal, WordedCode>
 
 function saveIdentity(application: StoredApplication, answers: IdentityAnswers, seen: number) {
   const identity = withIdentityAnswers(application.identity, answers, Date.now())

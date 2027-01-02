@@ -1,4 +1,4 @@
-import { PROBLEM_CODE, type CaseFile, type Me, type QueueItem } from '@/contract'
+import { PROBLEM_CODE, type CaseFile, type Me } from '@/contract'
 import { isSubmitted, queueItem } from '@/domain/compliance/queue'
 import type { Refusal } from '@/domain/compliance/review'
 import { changesSinceReview } from '@/domain/compliance/review-record'
@@ -14,10 +14,7 @@ import type { StoredApplication } from '../store/db'
 import { reviewOf, storeScreening } from '../store/reviews'
 
 /** Runs `then` for compliance staff with a submitted application; otherwise answers why not. */
-export function withCase(
-  id: string,
-  then: (reviewer: Me, application: StoredApplication) => Response | QueueItem | CaseFile,
-) {
+export function withCase<Result>(id: string, then: (reviewer: Me, application: StoredApplication) => Result) {
   return withStaff((reviewer) => {
     const application = allApplications().find((candidate) => candidate.id === id)
     if (!application || !isSubmitted(application)) return problem(PROBLEM_CODE.application_not_found)
@@ -66,7 +63,7 @@ export function caseFile(application: StoredApplication): CaseFile {
   }
 }
 
-export const CHECKS_REFUSED: Record<Refusal, WordedCode> = {
+export const CHECKS_REFUSED = {
   'not yours': PROBLEM_CODE.case_not_yours,
   decided: PROBLEM_CODE.case_decided,
-}
+} satisfies Record<Refusal, WordedCode>

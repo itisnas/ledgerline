@@ -1609,7 +1609,7 @@ Transactions, Payments and the audit log (user decision).
 
 ## The OpenAPI document says who may call what
 
-User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. The first two are built.
+User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. The first three are built.
 
 - **Every endpoint has an `access`:** `public`, `signed_in` or `compliance`. It is required, so a new endpoint doesn't
   compile without one. The OpenAPI document and `endpoint-access.test.ts` both read it; the test had a table of its own,
@@ -1622,9 +1622,17 @@ User agreed the contract on 01/01/27, in four parts: access, shared errors, each
 - **The errors endpoints share are worked out, never listed.** A body or a query means `invalid_request`; `access` gives
   the 401 and 403; a POST has the three Idempotency-Key refusals, and a versioned endpoint the 412 and 428. Any endpoint
   can fail (`5XX`) except the health check and Demo controls: `isAlwaysUp` tells both the mock and the document.
-- **One response per status, naming its codes in its description.** OpenAPI allows one. The codes aren't an `enum` yet,
-  as an endpoint's own errors can share the status (`search_too_short` is a 400 too) and a closed list would be wrong. For the
-  same reason the catch-all `default` stays until each endpoint lists its own.
+- **Each endpoint lists its own `errors`,** and the document adds the shared ones: one response per status, as OpenAPI
+  allows, whose `code` is an `enum` of every code it can hold. The lists are complete, so there is no catch-all `default`.
+  Summaries no longer give statuses in prose. What an endpoint shares is in `endpoint-errors.ts`, as the mock's types read
+  it as well as the document.
+- **The typecheck holds a handler to its endpoint's list.** An error carries its code in its type (`ProblemResponse`), and
+  `route` takes only the shared codes and the declared ones. It works one way: a declared code no handler answers still
+  compiles. Checking both ways refused valid handlers, so that direction is checked by hand when a list changes. Nor
+  does it know which shared codes fit an endpoint: a public one answering `compliance_only` would compile.
+- **Two codes are listed that today's data can't bring about:** `application_not_found` on `resolveHit`, as a hit is only
+  ever on a submitted case, and `entity_not_live` on `internalTransfer`, as accounts open when their entity goes live.
+  Both handlers have the check, so the contract says so.
 - **The document has the `Retry-After` and `Idempotent-Replayed` headers,** which the server already sent. It lists the
   replay, and its 409 and 422, on sign-in and the other public POSTs too, though only a signed-in caller can get them:
   the server keeps answers by user.

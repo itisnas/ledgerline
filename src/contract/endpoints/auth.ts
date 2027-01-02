@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { AnyEndpoint } from '../endpoint.ts'
+import { PROBLEM_CODE } from '../problems.ts'
 import {
   CodeRequest,
   EmailChallenge,
@@ -20,13 +21,15 @@ export const authEndpoints = {
     access: 'public',
     summary: 'Check an email and password, then send a two-step verification code.',
     body: SignInRequest,
+    errors: [PROBLEM_CODE.wrong_credentials],
     response: MfaChallenge,
   } satisfies AnyEndpoint,
   mfaChallenge: {
     method: 'GET',
     path: '/auth/mfa',
     access: 'public',
-    summary: 'The code waiting to be entered after a password sign-in. 401 if there is none.',
+    summary: 'The code waiting to be entered after a password sign-in.',
+    errors: [PROBLEM_CODE.no_pending_sign_in],
     response: MfaChallenge,
   } satisfies AnyEndpoint,
   verifyCode: {
@@ -35,6 +38,7 @@ export const authEndpoints = {
     access: 'public',
     summary: 'Check the two-step verification code and start the session.',
     body: CodeRequest,
+    errors: [PROBLEM_CODE.no_pending_sign_in, PROBLEM_CODE.code_malformed],
     response: Me,
   } satisfies AnyEndpoint,
   signOut: {
@@ -48,15 +52,17 @@ export const authEndpoints = {
     method: 'POST',
     path: '/auth/sign-up',
     access: 'public',
-    summary: 'Start an account, then email a code to confirm the address. 409 if the email already has one.',
+    summary: 'Start an account, then email a code to confirm the address.',
     body: SignUpRequest,
+    errors: [PROBLEM_CODE.email_taken],
     response: EmailChallenge,
   } satisfies AnyEndpoint,
   emailChallenge: {
     method: 'GET',
     path: '/auth/verify-email',
     access: 'public',
-    summary: 'The email code waiting to be entered after sign-up. 401 if there is none.',
+    summary: 'The email code waiting to be entered after sign-up.',
+    errors: [PROBLEM_CODE.no_pending_sign_up],
     response: EmailChallenge,
   } satisfies AnyEndpoint,
   verifyEmail: {
@@ -65,6 +71,7 @@ export const authEndpoints = {
     access: 'public',
     summary: 'Check the email code, create the account and start the session.',
     body: CodeRequest,
+    errors: [PROBLEM_CODE.no_pending_sign_up, PROBLEM_CODE.code_malformed],
     response: Me,
   } satisfies AnyEndpoint,
   resendEmailCode: {
@@ -72,6 +79,7 @@ export const authEndpoints = {
     path: '/auth/verify-email/resend',
     access: 'public',
     summary: 'Email a new sign-up code. The old one stops working.',
+    errors: [PROBLEM_CODE.no_pending_sign_up],
     response: EmailChallenge,
   } satisfies AnyEndpoint,
   sendResetLink: {
