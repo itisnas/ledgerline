@@ -1,4 +1,4 @@
-import type { BulkPayment, SinglePayment } from '@/contract'
+import type { BankDetails, BulkPayment, SinglePayment } from '@/contract'
 
 /** What every test payment has, single or bulk. */
 const RECORD = {
@@ -14,7 +14,7 @@ const RECORD = {
 } as const
 
 /** A payment to Northwind that Sara made, with what the test is about in its place. */
-export const singlePayment = (about: Partial<SinglePayment> = {}): SinglePayment => ({
+export const singlePayment = (about: Partial<SinglePayment & BankDetails> = {}): SinglePayment & BankDetails => ({
   ...RECORD,
   id: 'PAY-1',
   kind: 'single',
@@ -23,6 +23,8 @@ export const singlePayment = (about: Partial<SinglePayment> = {}): SinglePayment
   city: 'Manchester',
   country: 'GB',
   fromCurrency: 'GBP',
+  payeeBank: 'Northbank plc',
+  payeeBic: 'NRTHGB2M',
   ...about,
 })
 

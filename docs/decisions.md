@@ -1264,6 +1264,25 @@ Decided 26/12/26:
 - **Two payments failed before the money left,** PAY-10463 (the IBAN is wrong) and PAY-10459 (the payee's bank refused it), as
   neither has a line in the ledger.
 
+## Payment bank details (slice 5.3)
+
+- **They are only on a payment opened on its own.** Every payment gains its `valueDate`; a single one, `payeeBank`, `payeeBic`,
+  `rail` and, where they apply, `purposeCode` and `conversion`. A batch has none of these: it pays many banks.
+- **The bank, BIC, purpose code and conversion are stored,** as facts about what was sent. The rail and value date are worked
+  out from the payment, so they can't disagree with it.
+- **The rail follows the currency that arrives and the payee's country:** pounds to the UK go by Faster Payments, euros to a
+  SEPA country by SEPA, and anything else by SWIFT. SEPA is its full list of 41 countries, so euros to the UK or Switzerland
+  count.
+- **The value date is the day it is scheduled for, else the day it was sent, else the day it was created,** in UK time. So
+  PAY-10479, created on 13/12/26 and not sent, says 13/12/26 where the board said 14/12/26.
+- **A purpose code is for the UAE and China only** (spec: rails), by country, not currency. The board gave PAY-10469 one, to
+  Australia; it now has none, and PAY-10466, to Dubai, has "GDDS". It is the only code until payments can be created.
+- **A conversion appears once the payment is sent,** since until then no rate is fixed. It holds what was sold, the rate and the
+  fee; the inverse rate is left to the app.
+- **Conversions agree with the ledger.** PAY-10469 cost 3,632.48 GBP and a 15.00 GBP fee (the board said 0.00, but the ledger
+  has the fee as its own line). PAY-10471 cost 3,201.12 GBP at 1.693157, with no fee, as the ledger has none.
+- **Every payee bank is made up.** Names the boards already use keep their codes.
+
 ## Payment filters (slice 5.2)
 
 - **The Filters button opens one row,** as on the board: search, status, currency, account, created and amount, then Clear
@@ -1360,6 +1379,7 @@ where the stored data breaks the new schema.
 | 42 | Verdicts, ratings, screening, rejection reasons, audit actions and staff titles as words, not codes |
 | 43 | Banking and access values as the words on screen, not codes, and a payee's `UK` |
 | 44 | Payments with no history, and entities with no approval limit or colleagues |
+| 45 | Single payments with no bank, BIC, purpose code or conversion |
 
 ## Performance and test audit
 

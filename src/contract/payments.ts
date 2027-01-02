@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { Currency } from './onboarding.ts'
 import { Person } from './session.ts'
 import { IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
+import { Rail } from './transactions.ts'
 
 export const PaymentStatus = z.enum([
   'draft',
@@ -104,8 +105,33 @@ export type PaymentEvent = z.infer<typeof PaymentEvent>
 
 export const PaymentHistory = z.array(PaymentEvent).describe('What has happened to it, oldest first.')
 
+export const PurposeCode = z
+  .enum(['GDDS'])
+  .describe('Why the money is sent, as the destination’s authorities ask. GDDS: goods purchased.')
+export const PURPOSE_CODE = PurposeCode.enum
+
+export const Conversion = z
+  .object({
+    sold: z.number().int().describe('What left the account for it, in minor units of `fromCurrency`, before the fee.'),
+    rate: z.number().positive().describe('How much of `currency` one unit of `fromCurrency` bought, to six decimals.'),
+    fee: z.number().int().describe('Taken on top of `sold`, in minor units of `fromCurrency`.'),
+  })
+  .describe('What a payment cost in the currency it was paid from.')
+
+/** Where a single payment goes, and what converting it cost. */
+export const BankDetails = z.object({
+  payeeBank: z.string().describe('The bank’s name, e.g. "Northbank plc".'),
+  payeeBic: z.string().describe('The bank’s SWIFT/BIC, e.g. "NRTHGB2M".'),
+  purposeCode: PurposeCode.optional().describe('Payments to the UAE and China only, which need one.'),
+  conversion: Conversion.optional().describe('Once sent, when `fromCurrency` isn’t `currency`.'),
+})
+export type BankDetails = z.infer<typeof BankDetails>
+
 /** What only a payment opened on its own says. */
 const DETAILS = {
+  valueDate: IsoDate.describe(
+    'The UK day the money moves: the day it is scheduled for, else the day it was sent, else the day it was created.',
+  ),
   history: PaymentHistory,
   approvalsNeeded: z
     .union([z.literal(1), z.literal(2)])
@@ -116,8 +142,15 @@ const DETAILS = {
 }
 
 export const PaymentDetails = z
-  .discriminatedUnion('kind', [SinglePayment.extend(DETAILS), BulkPayment.extend(DETAILS)])
-  .describe('A payment or bulk batch with its history and approvals.')
+  .discriminatedUnion('kind', [
+    SinglePayment.extend({
+      ...DETAILS,
+      ...BankDetails.shape,
+      rail: Rail.describe('How the money travels, by its currency and the payee’s country.'),
+    }),
+    BulkPayment.extend(DETAILS),
+  ])
+  .describe('A payment or bulk batch with its history and approvals; a single payment, its bank details too.')
 export type PaymentDetails = z.infer<typeof PaymentDetails>
 
 export const PaymentCounts = z

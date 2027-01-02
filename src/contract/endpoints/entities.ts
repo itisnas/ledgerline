@@ -68,7 +68,7 @@ export const entityEndpoints = {
     method: 'GET',
     path: '/entities/:id/payments/:paymentId',
     access: 'signed_in',
-    summary: 'One payment or bulk batch, with its history and approvals.',
+    summary: 'One payment or bulk batch, with its history and approvals; a single payment, its bank details too.',
     errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.payment_not_found],
     response: PaymentDetails,
   } satisfies AnyEndpoint,
