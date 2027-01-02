@@ -36,7 +36,7 @@ type Options<T extends Row> = {
  * A write that failed. The row is kept nested, exactly as it was sent: rows that TanStack DB hands back
  * gain read-only `$` fields, which must not go back to the server on a retry.
  */
-type FailedWrite<T> = { id: string; row: T; status: Exclude<WriteStatus, 'saving'> }
+type FailedWrite<T> = { id: string; row: T; status: 'failed' | 'refused' }
 
 /**
  * HTTP and network failures mean “not saved”; `fetch` reports a network failure as a TypeError.
@@ -63,6 +63,14 @@ function createFailedWrites<T extends Row>(name: string) {
 
 type FailedWrites<T extends Row> = ReturnType<typeof createFailedWrites<T>>
 
+/** Keeps a row that wasn't saved, and says so. Any other error is a bug, which its caller throws on. */
+function recordFailure<T extends Row>(row: T, error: unknown, failed: FailedWrites<T>, options: Options<T>) {
+  if (!isWriteError(error)) return
+
+  failed.insert({ id: row.id, row, status: isRefusal(error) ? 'refused' : 'failed' })
+  options.onNotSaved(error)
+}
+
 /** Rows being sent, each leaving as its write ends. */
 function createSending<T extends Row>(options: Options<T>, failed: FailedWrites<T>) {
   return createCollection(
@@ -75,10 +83,7 @@ function createSending<T extends Row>(options: Options<T>, failed: FailedWrites<
             await sendRow(options, modified)
           } catch (error) {
             // Recorded before TanStack DB rolls the optimistic row back, so the row is never missing.
-            if (isWriteError(error)) {
-              failed.insert({ id: modified.id, row: modified, status: isRefusal(error) ? 'refused' : 'failed' })
-              options.onNotSaved(error)
-            }
+            recordFailure(modified, error, failed, options)
             throw error
           }
         }

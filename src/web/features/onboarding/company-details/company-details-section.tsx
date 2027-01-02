@@ -15,21 +15,16 @@ import {
   registeredDetails,
   type CompanyField,
 } from '@/domain/onboarding/company-details'
-import { COUNTRIES } from '@/domain/onboarding/countries'
 import { sendCompanyDetails } from '../api'
 import { fieldErrorOf } from '@/web/components/form-context'
-import { PhoneField } from '@/web/components/phone-field'
 import { ErrorSummary } from '../sections/error-summary'
-import { fieldId } from '../sections/field-id'
-import { CountryField, TextAnswerField } from '../sections/section-fields'
+import { CountryField } from '../sections/section-fields'
 import { SectionFrame } from '../sections/section-frame'
 import { summaryItems, type Question } from '../sections/summary-items'
 import { useSectionForm, type SectionRules } from '../sections/use-section-form'
-import { TradingAddressSame } from './trading-address-same'
 import { CompanySearch } from './company-search'
 import { NO_REGISTERED_DETAILS, RegisteredDetails } from './registered-details'
-
-const UK_DIALLING_CODE = COUNTRIES.GB.diallingCode
+import { TradingDetails } from './trading-details'
 
 /** How Company details' answers are kept, checked and saved. */
 const COMPANY_DETAILS_RULES: SectionRules<CompanyDetailsAnswers, CompanyField> = {
@@ -74,12 +69,6 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
     form.setFieldValue('registeredAddress', details.registeredAddress)
   }
 
-  /** The dialling code shown is the UK's until another is picked; it is kept once there is a number to go with it. */
-  function typePhoneNumber(phoneNumber: string) {
-    form.setFieldValue('phoneNumber', phoneNumber)
-    form.setFieldValue('phoneCode', answers.phoneCode ?? UK_DIALLING_CODE)
-  }
-
   /** Outside the United Kingdom there is no register to search, so the details are entered by hand. */
   function followCountry(country: Country | undefined) {
     const source = country && answersForCountry(country).source
@@ -110,40 +99,7 @@ export function CompanyDetailsSection({ application }: { application: Applicatio
         canSearchInstead={answers.country === COUNTRY.GB}
         onSearchInstead={() => fillRegistered(NO_REGISTERED_DETAILS)}
       />
-      <div className="form-grid">
-        <form.AppField name="tradingName">
-          {() => (
-            <TextAnswerField
-              label="Trading name"
-              help="The name your customers know you by."
-              autoComplete="organization"
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="tradingAddressSame">{() => <TradingAddressSame />}</form.AppField>
-        {answers.tradingAddressSame === false && (
-          <form.AppField name="tradingAddress">
-            {() => <TextAnswerField label="Trading address" autoComplete="street-address" className="col-span-2" />}
-          </form.AppField>
-        )}
-        <form.AppField name="website">
-          {() => <TextAnswerField label="Website" type="url" autoComplete="url" />}
-        </form.AppField>
-        <form.AppField name="phoneNumber">
-          {(field) => (
-            <PhoneField
-              id={fieldId('phoneNumber')}
-              label="Business phone"
-              code={answers.phoneCode ?? UK_DIALLING_CODE}
-              onCode={(phoneCode) => form.setFieldValue('phoneCode', phoneCode)}
-              number={field.state.value ?? ''}
-              onNumber={typePhoneNumber}
-              error={fieldErrorOf(field.state.meta.errors)}
-              autoComplete="tel"
-            />
-          )}
-        </form.AppField>
-      </div>
+      <TradingDetails form={form} />
     </SectionFrame>
   )
 }

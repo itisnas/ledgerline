@@ -58,6 +58,36 @@ type Answers = {
 const currenciesIn = (statement: Statement, { allCurrencies, currency: only }: Answers) =>
   statement.currencies.filter(({ currency }) => allCurrencies || currency === only)
 
+/** What the statement's file is called, by what it covers. */
+const fileName = (statement: Statement, { allCurrencies, currency }: Answers, account: AccountListing) =>
+  statementName({
+    account: account.name,
+    month: statement.month,
+    currency: allCurrencies ? undefined : currency,
+    soFar: !statement.complete,
+  })
+
+/**
+ * The statement to show for the answers, with its account's months. It stays as it is while another account's months,
+ * or another month, are on their way: `loading` until they are here.
+ */
+function useShownStatement(entityId: string, answers: Answers) {
+  // The answers the API has answered.
+  const answered = useDeferredValue(answers)
+  const months = useSuspenseQuery(statementsQuery(entityId, answered.accountId))
+  const month = monthIn(months.data, answered.month)
+  const statement = useSuspenseQuery(statementQuery(entityId, answered.accountId, month))
+
+  // One kept from before a transfer lacks it, so it is never offered: not while the new one comes, nor if that fails.
+  const refreshing = months.isFetching || statement.isFetching
+  const failure = months.error ?? statement.error
+  if (failure && !refreshing) throw failure
+
+  const loading = refreshing || answered.accountId !== answers.accountId || answered.month !== answers.month
+
+  return { statements: months.data, statement: statement.data, loading }
+}
+
 interface StatementFormProps {
   entityId: string
   /** The account the dialog was opened on. */
@@ -67,8 +97,8 @@ interface StatementFormProps {
   onSaved: () => void
 }
 
-export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved }: StatementFormProps) {
-  const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
+/** Prints or saves the statement the answers ask for, once. */
+function useDownload({ entityId, onPrint, onSaved }: StatementFormProps) {
   const queryClient = useQueryClient()
   const submittedRef = useRef(false)
 
@@ -79,6 +109,31 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
     return queryClient.ensureQueryData(statementQuery(entityId, accountId, monthIn(statements, month)))
   }
 
+  return async (answers: Answers, account: AccountListing) => {
+    const statement = await statementFor(answers)
+    // The dialog takes a moment to fade out, when a second click would save or print it again.
+    if (submittedRef.current) return
+
+    submittedRef.current = true
+    const currencies = currenciesIn(statement, answers)
+    const name = fileName(statement, answers, account)
+
+    if (answers.format === 'pdf') {
+      const issuedAt = new Date().toISOString()
+
+      return onPrint({ account, month: monthLabel(statement), issuedAt, currencies }, name)
+    }
+
+    downloadCsv(`${name}.csv`, statementCsv(currencies, account.name))
+    onSaved()
+  }
+}
+
+export function StatementForm(props: StatementFormProps) {
+  const { entityId, accountId: openedOn } = props
+  const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
+  const download = useDownload(props)
+
   const defaultValues: Answers = {
     accountId: openedOn,
     format: 'pdf',
@@ -88,49 +143,13 @@ export function StatementForm({ entityId, accountId: openedOn, onPrint, onSaved 
 
   const form = useAppForm({
     defaultValues,
-    onSubmit: async ({ value }) => {
-      const statement = await statementFor(value)
-      // The dialog takes a moment to fade out, when a second click would save or print it again.
-      if (submittedRef.current) return
-
-      const currencies = currenciesIn(statement, value)
-      const account = accountOf(accounts, value.accountId)
-      const name = statementName({
-        account: account.name,
-        month: statement.month,
-        currency: value.allCurrencies ? undefined : value.currency,
-        soFar: !statement.complete,
-      })
-      submittedRef.current = true
-      if (value.format === 'pdf') {
-        const issuedAt = new Date().toISOString()
-
-        return onPrint({ account, month: monthLabel(statement), issuedAt, currencies }, name)
-      }
-
-      downloadCsv(`${name}.csv`, statementCsv(currencies, account.name))
-      onSaved()
-    },
+    onSubmit: ({ value }) => download(value, accountOf(accounts, value.accountId)),
   })
 
   const answers = useStore(form.store, (state) => state.values)
   const account = accountOf(accounts, answers.accountId)
   const held = account.balances.map((balance) => balance.currency)
-
-  // The answers the API has answered: the form stays as it is while it gets another account's months, or another month.
-  const answered = useDeferredValue(answers)
-  const listing = useSuspenseQuery(statementsQuery(entityId, answered.accountId))
-  const statements = listing.data
-  const month = monthIn(statements, answered.month)
-  const answer = useSuspenseQuery(statementQuery(entityId, answered.accountId, month))
-  const statement = answer.data
-
-  // One kept from before a transfer lacks it, so it is never offered: not while the new one comes, nor if that fails.
-  const refreshing = listing.isFetching || answer.isFetching
-  const failure = listing.error ?? answer.error
-  if (failure && !refreshing) throw failure
-
-  const loading = refreshing || answered.accountId !== answers.accountId || answered.month !== answers.month
+  const { statements, statement, loading } = useShownStatement(entityId, answers)
 
   /**
    * The month shown stays. What the new account doesn't have is dropped: here a currency it doesn't hold, and by

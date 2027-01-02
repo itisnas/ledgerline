@@ -1,6 +1,7 @@
 import { http } from 'msw'
+import { apiPath } from '../api-path'
 import { chaos } from '../health'
-import { api, apiPath } from '../http'
+import { api } from '../http'
 import { activityHandlers } from './activity'
 import { applicationHandlers } from './applications'
 import { complianceHandlers } from './compliance'

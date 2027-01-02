@@ -20,6 +20,26 @@ function startingDetails(person: ApplicationPerson | undefined, roles: PersonRol
   return { ...person, roles: person.roles.filter((role) => roles.includes(role)) }
 }
 
+interface LoadLatestButtonProps {
+  appId: string
+  onLoaded: (latest: Application) => void
+}
+
+/** In place of Save, once saving would overwrite newer details. */
+function LoadLatestButton({ appId, onLoaded }: LoadLatestButtonProps) {
+  const loadLatest = useLoadLatest(appId)
+
+  return (
+    <Button
+      autoFocus
+      onClick={() => loadLatest.mutate(undefined, { onSuccess: onLoaded })}
+      loading={loadLatest.isPending}
+    >
+      Load latest
+    </Button>
+  )
+}
+
 interface PersonFormProps {
   application: Application
   person: ApplicationPerson | undefined
@@ -46,7 +66,6 @@ export function PersonForm({ application, person: current, onClose }: PersonForm
       save.mutateAsync(value, { onSuccess: onClose }).catch(() => undefined),
   })
 
-  const loadLatest = useLoadLatest(application.id)
   const startAgain = ({ people }: Application) => {
     const loaded = people.find(({ id }) => id === person?.id)
     // Taken off the application somewhere else, so there is nobody left to change.
@@ -83,13 +102,7 @@ export function PersonForm({ application, person: current, onClose }: PersonForm
             Cancel
           </Button>
           {changedElsewhere ? (
-            <Button
-              autoFocus
-              onClick={() => loadLatest.mutate(undefined, { onSuccess: startAgain })}
-              loading={loadLatest.isPending}
-            >
-              Load latest
-            </Button>
+            <LoadLatestButton appId={application.id} onLoaded={startAgain} />
           ) : (
             <form.SubmitButton busy={person ? 'Save changes' : 'Save person'} size="default">
               {person ? 'Save changes' : 'Save person'}

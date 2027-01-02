@@ -29,23 +29,28 @@ function changesToVerify({ changes, checks }: CaseFile) {
   return `Verify ${fields} in ${sections}`
 }
 
+/** "Waiting on Mu Trading: 2 requests sent 03/03/26." */
+function waitingOnClient(application: CaseFile['application']) {
+  if (!application.infoRequestedAt) throw new Error(`${application.id} was sent back without a date`)
+
+  const requests = plural(application.requests.length, 'request')
+
+  return `Waiting on ${clientName(application)}: ${requests} sent ${formatDate(application.infoRequestedAt)}.`
+}
+
 /** What still stands between the case and approval (canvas CmpWorkspace, the decision bar). */
 function decisionHint(file: CaseFile) {
-  const { application } = file
-  if (isSentBack(application)) {
-    if (!application.infoRequestedAt) throw new Error(`${application.id} was sent back without a date`)
+  const { application, approvals } = file
+  if (isSentBack(application)) return waitingOnClient(application)
 
-    const requests = plural(application.requests.length, 'request')
+  const [first] = approvals
+  if (first) {
+    const second = secondNeedsALead(approvals) ? 'a lead’s second approval' : 'a second approval'
 
-    return `Waiting on ${clientName(application)}: ${requests} sent ${formatDate(application.infoRequestedAt)}.`
+    return `${first.by.name} approved. Waiting for ${second}.`
   }
 
-  const [first] = file.approvals
-  if (first && secondNeedsALead(file.approvals))
-    return `${first.by.name} approved. Waiting for a lead’s second approval.`
-  if (first) return `${first.by.name} approved. Waiting for a second approval.`
-
-  const gaps = approvalGaps(file.application, file.checks, file.screening)
+  const gaps = approvalGaps(application, file.checks, file.screening)
   if (gaps.sanctionsMatch) return 'A true sanctions match blocks approval.'
 
   const changes = changesToVerify(file)

@@ -7,9 +7,36 @@ import { Button } from '@/web/components/button'
 import { DialogClose } from '@/web/components/dialog'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { errorsByField, useStore } from '@/web/components/form-context'
-import { balanceIn, byId, moneyText, readDraft, useFamily } from './transfer-draft'
+import { balanceIn, byId, moneyText, readDraft, useFamily, type ReadyTransfer } from './transfer-draft'
 import { AmountField, CurrencyField, FromField, ToField } from './transfer-fields'
 import { useTransfers } from './transfers'
+
+/** Sends a transfer, once, then shows it on the sending account's page. */
+function useSend(openedOn: string | undefined, onSent: () => void) {
+  const transfers = useTransfers()
+  const navigate = useNavigate()
+  const sentRef = useRef(false)
+
+  return ({ transfer, from, to }: ReadyTransfer) => {
+    // The dialog takes a moment to fade out, when a second click would move the money again.
+    if (sentRef.current) return
+
+    const id = crypto.randomUUID()
+    const line = sentLine(transfer, from, to, { id, at: new Date().toISOString() })
+
+    sentRef.current = true
+    void transfers.insert({ id, asked: transfer, line })
+    onSent()
+
+    // The sending account's page is where the transfer shows while it saves, and stays if it fails (user decision).
+    if (from.account.id === openedOn) return
+
+    void navigate({
+      to: '/entities/$entityId/accounts/$accountId',
+      params: { entityId: from.entity.id, accountId: from.account.id },
+    })
+  }
+}
 
 interface TransferFormProps {
   entityId: string
@@ -20,10 +47,8 @@ interface TransferFormProps {
 
 export function TransferForm({ entityId, accountId, onSent }: TransferFormProps) {
   const family = useFamily(entityId)
-  const transfers = useTransfers()
-  const navigate = useNavigate()
+  const send = useSend(accountId, onSent)
   const choices = [...family.own, ...family.related]
-  const sentRef = useRef(false)
   const first = byId(family.own, accountId) ?? family.own[0]
 
   const form = useAppForm({
@@ -37,26 +62,10 @@ export function TransferForm({ entityId, accountId, onSent }: TransferFormProps)
     validationLogic: VALIDATE_AFTER_SUBMIT,
     validators: { onDynamic: ({ value }) => errorsByField(readDraft(value, choices).problems) },
     onSubmit: ({ value }) => {
-      // The dialog takes a moment to fade out, when a second click would move the money again.
-      if (sentRef.current) return
-
       const { ready } = readDraft(value, choices)
       if (!ready) throw new Error('A transfer that failed its checks was submitted')
 
-      const { transfer, from, to } = ready
-      const id = crypto.randomUUID()
-      const line = sentLine(transfer, from, to, { id, at: new Date().toISOString() })
-
-      sentRef.current = true
-      void transfers.insert({ id, asked: transfer, line })
-      onSent()
-      // The sending account's page is where the transfer shows while it saves, and stays if it fails (user decision).
-      if (from.account.id !== accountId) {
-        void navigate({
-          to: '/entities/$entityId/accounts/$accountId',
-          params: { entityId, accountId: from.account.id },
-        })
-      }
+      send(ready)
     },
   })
 

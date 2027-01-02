@@ -9,11 +9,44 @@ import { cn } from '@/web/lib/utils'
 import type { Crumb } from './route-meta'
 import type { Card } from './sidebar/entity-card'
 import type { Trail } from './nav-items'
-import { Sidebar } from './sidebar/sidebar'
-import { useSidebar } from './sidebar/use-sidebar'
+import { Sidebar, type SidebarProps } from './sidebar/sidebar'
+import { useSidebar, type SidebarState } from './sidebar/use-sidebar'
 import type { ShellEntity } from './static-shell'
 import { tabTitlePartsOf } from './top-bar/crumbs'
 import { TopBar } from './top-bar/top-bar'
+
+/** The first Tab stop: past the sidebar and top bar's dozen or more, to the page itself. */
+function SkipLink({ onSkip }: { onSkip: () => void }) {
+  // Focus moves by hand: following the hash would add a history entry, so Back would take two presses.
+  const skip = (event: MouseEvent) => {
+    event.preventDefault()
+    onSkip()
+  }
+
+  return (
+    <a href="#content" onClick={skip} className={buttonVariants({ variant: 'secondary', className: 'skip-link' })}>
+      Skip to content
+    </a>
+  )
+}
+
+interface ShellSidebarProps extends Omit<SidebarProps, 'rail' | 'onNavigate'> {
+  sidebar: SidebarState
+}
+
+/** The sidebar where the window has room for it: beside the page, or in a sheet on a narrow one. */
+function ShellSidebar({ sidebar, ...props }: ShellSidebarProps) {
+  if (sidebar.mode !== 'sheet') return <Sidebar {...props} rail={sidebar.mode === 'rail'} />
+
+  return (
+    <Sheet open={sidebar.expanded} onOpenChange={sidebar.setSheet}>
+      <SheetContent side="left" showCloseButton={false} className="bg-frame data-[side=left]:w-60">
+        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <Sidebar {...props} rail={false} onNavigate={() => sidebar.setSheet(false)} />
+      </SheetContent>
+    </Sheet>
+  )
+}
 
 interface ShellProps {
   /** The Compliance console's shell: its own sidebar and an internal top bar. */
@@ -36,46 +69,21 @@ interface ShellProps {
 export function Shell({ inConsole, entity, entityId, card, crumbs, trail, fillsPanel, loading, children }: ShellProps) {
   const sidebar = useSidebar()
   const main = useRef<HTMLElement>(null)
-  // Focus moves by hand: following the hash would add a history entry, so Back would take two presses.
-  const skipToContent = (event: MouseEvent) => {
-    event.preventDefault()
-    main.current?.focus()
-  }
   // The loading shell's crumbs are empty, so the tab keeps the last page's title until the next one is known.
   useTabTitle(loading ? undefined : tabTitlePartsOf(crumbs))
-  const renderSidebar = (onNavigate?: () => void) => (
-    <Sidebar
-      inConsole={inConsole}
-      entityId={entityId}
-      card={card}
-      still={loading !== undefined}
-      rail={sidebar.mode === 'rail'}
-      trail={trail}
-      onNavigate={onNavigate}
-    />
-  )
 
   return (
     <TooltipProvider delay={300}>
-      {/* The first Tab stop: past the sidebar and top bar's dozen or more, to the page itself. */}
-      <a
-        href="#content"
-        onClick={skipToContent}
-        className={buttonVariants({ variant: 'secondary', className: 'skip-link' })}
-      >
-        Skip to content
-      </a>
+      <SkipLink onSkip={() => main.current?.focus()} />
       <div className="app-frame">
-        {sidebar.mode === 'sheet' ? (
-          <Sheet open={sidebar.expanded} onOpenChange={sidebar.setSheet}>
-            <SheetContent side="left" showCloseButton={false} className="bg-frame data-[side=left]:w-60">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              {renderSidebar(() => sidebar.setSheet(false))}
-            </SheetContent>
-          </Sheet>
-        ) : (
-          renderSidebar()
-        )}
+        <ShellSidebar
+          sidebar={sidebar}
+          inConsole={inConsole}
+          entityId={entityId}
+          card={card}
+          still={loading !== undefined}
+          trail={trail}
+        />
         {/* With the sidebar collapsed, the page keeps its full width and its content and footer clear the floating rail
             (it sits below the top bar). A page that fills the panel clears it itself, by the sidebar mode named here. */}
         <div

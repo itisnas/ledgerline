@@ -5,13 +5,18 @@ import {
   type BusinessProfileAnswers,
   type CaseFile,
   type Country,
-  type EntityTypeAnswers,
   type IdentityDocument,
   type IdentityCheck,
   type SectionName,
   type UploadedDocument,
 } from '@/contract'
-import { fieldLabel, personField, type CompanyField, type PersonField } from '@/domain/compliance/field-names'
+import {
+  fieldLabel,
+  personField,
+  type CompanyField,
+  type EntityTypeField,
+  type PersonField,
+} from '@/domain/compliance/field-names'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { reviewFields } from '@/domain/compliance/review'
 import { formatDate, formatFileSize, formatFullDate, formatList } from '@/web/lib/format'
@@ -37,7 +42,15 @@ type RowValue = { value: string; note?: string; mono?: boolean }
 
 type RowOf = (file: CaseFile, field: string) => RowValue
 
+/** The row for `field`, which comes as any string: the case file names its fields that way. */
+const rowFor = (rows: Record<string, RowValue>, field: string) => rows[field]
+
 const NOT_GIVEN = 'Not given'
+
+/** A value in the reviewer's words, or that it wasn't given. */
+function given<Value>(value: Value | undefined, inWords: (value: Value) => string) {
+  return value ? inWords(value) : NOT_GIVEN
+}
 
 const countryName = (country: Country) => COUNTRIES[country].name
 
@@ -53,10 +66,13 @@ function answerText(answer: Answer) {
   return answer
 }
 
+/** The row for `field`, where a section's rows are only its answers. */
+const answerRow = (answers: Record<string, Answer>, field: string): RowValue => ({ value: answerText(answers[field]) })
+
 const entityTypeRow: RowOf = ({ application }, field) => {
   const { kind, entityType } = application
   const { licenceType, regulator, investorTypes } = entityType
-  const answers: Record<'kind' | keyof Omit<EntityTypeAnswers, 'business'>, Answer> = {
+  const answers: Record<EntityTypeField, Answer> = {
     kind: kind && ENTITY_KIND_LABEL[kind],
     licenceType: licenceType && LICENCE_TYPE_LABEL[licenceType],
     regulator: regulator && REGULATOR_LABEL[regulator],
@@ -65,9 +81,8 @@ const entityTypeRow: RowOf = ({ application }, field) => {
     fundAdministrator: entityType.fundAdministrator,
     investorTypes: investorTypes?.map((type) => INVESTOR_TYPE_LABEL[type]),
   }
-  const rows: Record<string, Answer> = answers
 
-  return { value: answerText(rows[field]) }
+  return answerRow(answers, field)
 }
 
 /** The first line of an address, e.g. "Unit 3", which is where two addresses usually differ. */
@@ -75,32 +90,31 @@ const firstLine = (address: string) => address.split(',')[0]
 
 const withoutScheme = (website: string) => website.replace(/^https?:\/\//, '')
 
+/** Warns of a registered address that isn't the one on the register. */
+function addressNote(address: string | undefined, register: CaseFile['register']) {
+  if (!register || address === register.registeredAddress) return undefined
+
+  return `Doesn’t match Companies House: ${firstLine(register.registeredAddress)}`
+}
+
 const companyRow: RowOf = ({ application, register }, field) => {
   const details = application.companyDetails
+  const { phoneCode = '', registeredAddress } = details
   const fromRegister = details.source === DETAILS_SOURCE.companies_house ? 'From Companies House' : undefined
-  const answers: Record<CompanyField, RowValue> = {
-    country: { value: details.country ? countryName(details.country) : NOT_GIVEN },
-    legalName: { value: details.legalName ?? NOT_GIVEN, note: fromRegister },
-    companyNumber: { value: details.companyNumber ?? NOT_GIVEN, note: fromRegister, mono: true },
-    incorporatedOn: { value: details.incorporatedOn ? formatFullDate(details.incorporatedOn) : NOT_GIVEN },
-    sicCode: { value: details.sicCode ?? NOT_GIVEN },
-    registeredAddress: {
-      value: details.registeredAddress ?? NOT_GIVEN,
-      note:
-        register && details.registeredAddress !== register.registeredAddress
-          ? `Doesn’t match Companies House: ${firstLine(register.registeredAddress)}`
-          : undefined,
-    },
-    tradingName: { value: details.tradingName ?? NOT_GIVEN },
+  const rows: Record<CompanyField, RowValue> = {
+    country: { value: given(details.country, countryName) },
+    legalName: { value: answerText(details.legalName), note: fromRegister },
+    companyNumber: { value: answerText(details.companyNumber), note: fromRegister, mono: true },
+    incorporatedOn: { value: given(details.incorporatedOn, formatFullDate) },
+    sicCode: { value: answerText(details.sicCode) },
+    registeredAddress: { value: answerText(registeredAddress), note: addressNote(registeredAddress, register) },
+    tradingName: { value: answerText(details.tradingName) },
     tradingAddress: { value: details.tradingAddress ?? 'Same as registered address' },
-    website: { value: details.website ? withoutScheme(details.website) : NOT_GIVEN },
-    phone: {
-      value: details.phoneNumber ? `${details.phoneCode ?? ''} ${details.phoneNumber}`.trim() : NOT_GIVEN,
-    },
+    website: { value: given(details.website, withoutScheme) },
+    phone: { value: given(details.phoneNumber, (number) => `${phoneCode} ${number}`.trim()) },
   }
-  const rows: Record<string, RowValue> = answers
 
-  return rows[field]
+  return rowFor(rows, field)
 }
 
 const profileRow: RowOf = ({ application }, field) => {
@@ -116,9 +130,8 @@ const profileRow: RowOf = ({ application }, field) => {
     currencies: profile.currencies,
     purposes: profile.purposes?.map((purpose) => PAYMENT_PURPOSE_LABEL[purpose]),
   }
-  const rows: Record<string, Answer> = answers
 
-  return { value: answerText(rows[field]) }
+  return answerRow(answers, field)
 }
 
 /** "Director · 100% owner" */
@@ -141,19 +154,18 @@ function idCheckText(person: ApplicationPerson, document: IdentityDocument | und
 }
 
 function personRow(person: ApplicationPerson, detail: string, document?: IdentityDocument): RowValue {
-  const details: Record<PersonField, RowValue> = {
+  const rows: Record<PersonField, RowValue> = {
     details: {
       value: rolesOf(person),
       note: `${person.email} · ${person.mobileCode} ${person.mobileNumber}`,
     },
-    dateOfBirth: { value: person.dateOfBirth ? formatFullDate(person.dateOfBirth) : NOT_GIVEN },
-    nationality: { value: person.nationality ? countryName(person.nationality) : NOT_GIVEN },
+    dateOfBirth: { value: given(person.dateOfBirth, formatFullDate) },
+    nationality: { value: given(person.nationality, countryName) },
     homeAddress: { value: person.homeAddress },
     idCheck: { value: idCheckText(person, document), note: person.idCheckProblem },
   }
-  const rows: Record<string, RowValue> = details
 
-  return rows[detail]
+  return rowFor(rows, detail)
 }
 
 const peopleRow: RowOf = ({ application }, field) => {
@@ -173,13 +185,13 @@ const identityRow: RowOf = ({ application }, field) => {
   const { identity } = application
   const rows: Record<string, RowValue> = {
     document: {
-      value: identity.document ? IDENTITY_DOCUMENT_LABEL[identity.document] : NOT_GIVEN,
+      value: given(identity.document, (document) => IDENTITY_DOCUMENT_LABEL[document]),
       note: identity.selfieAt ? `Selfie taken ${formatDate(identity.selfieAt)}` : undefined,
     },
     check: { value: IDENTITY_CHECK_RESULT[identity.check], note: identity.checkProblem },
   }
 
-  return rows[field]
+  return rowFor(rows, field)
 }
 
 /** "1.1 MB · uploaded 18/11/26 · dated 02/09/26" */

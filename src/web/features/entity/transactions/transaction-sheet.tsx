@@ -130,6 +130,29 @@ function LineDetails({ transaction, account }: LineProps) {
   )
 }
 
+interface OpenLineProps extends LineProps, PayerProps {
+  /** The line's own answer is on its way. */
+  waiting: boolean
+}
+
+/** The sheet's title, then the line: a payment in says who paid, any other says what it was. */
+function OpenLine({ waiting, ...line }: OpenLineProps) {
+  const { transaction, account } = line
+  const isPaymentIn = transaction.type === TRANSACTION_TYPE.payment_in
+
+  return (
+    <>
+      <div className="border-b border-line py-4 ps-5 pe-14">
+        <SheetTitle>{isPaymentIn ? 'Inbound payment' : TRANSACTION_TYPE_LABEL[transaction.type]}</SheetTitle>
+      </div>
+      <div aria-busy={waiting} className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
+        <Summary transaction={transaction} account={account} />
+        {isPaymentIn ? <PaymentInDetails {...line} /> : <LineDetails transaction={transaction} account={account} />}
+      </div>
+    </>
+  )
+}
+
 interface TransactionSheetProps {
   entityId: string
   /** The line the address names, by its id. */
@@ -156,29 +179,14 @@ export function TransactionSheet({ entityId, lineId = '', listed, accounts, onCl
     <Sheet open={Boolean(transaction && account)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="gap-0 data-[side=right]:w-110">
         {transaction && account && (
-          <>
-            <div className="border-b border-line py-4 ps-5 pe-14">
-              <SheetTitle>
-                {transaction.type === TRANSACTION_TYPE.payment_in
-                  ? 'Inbound payment'
-                  : TRANSACTION_TYPE_LABEL[transaction.type]}
-              </SheetTitle>
-            </div>
-            <div aria-busy={!data && !failed} className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
-              <Summary transaction={transaction} account={account} />
-              {transaction.type === TRANSACTION_TYPE.payment_in ? (
-                <PaymentInDetails
-                  transaction={transaction}
-                  account={account}
-                  inbound={data?.inbound}
-                  failed={failed}
-                  onRetry={() => void refetch()}
-                />
-              ) : (
-                <LineDetails transaction={transaction} account={account} />
-              )}
-            </div>
-          </>
+          <OpenLine
+            transaction={transaction}
+            account={account}
+            inbound={data?.inbound}
+            failed={failed}
+            waiting={!data && !failed}
+            onRetry={() => void refetch()}
+          />
         )}
       </SheetContent>
     </Sheet>

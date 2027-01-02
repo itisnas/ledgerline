@@ -19,7 +19,7 @@ function useIsNarrow() {
 /** Full beside the page, collapsed to the floating rail, or (below 1024px) a sheet the top bar opens. */
 type SidebarMode = 'full' | 'rail' | 'sheet'
 
-type SidebarState = {
+export type SidebarState = {
   mode: SidebarMode
   /** What the top bar's toggle reports: the full sidebar, or the open sheet. */
   expanded: boolean

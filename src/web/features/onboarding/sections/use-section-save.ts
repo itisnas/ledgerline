@@ -9,7 +9,7 @@ import { isStale } from '@/web/api/client'
 const AUTOSAVE_DELAY_MS = 800
 
 /** What a section tells the save hook: how its answers are kept, compared and sent. */
-type SectionAnswers<Answers> = {
+export interface SectionAnswers<Answers> {
   section: SectionName
   /** The answers as the application holds them. */
   savedOf: (application: Application) => Answers
@@ -32,9 +32,20 @@ export type SectionSave = {
 }
 
 /** A form section's saving: it can find its answers were changed somewhere else, and start again from the latest. */
-type FormSectionSave = SectionSave & {
+export type FormSectionSave = SectionSave & {
   changedElsewhere: boolean
   startFrom: (latest: Application) => void
+}
+
+/** Saves the answers once they have sat still for a moment, while a save is `due`. */
+function useAutosave<Answers>(answers: Answers, due: boolean, save: (answers: Answers) => Promise<unknown>) {
+  useEffect(() => {
+    if (!due) return
+
+    const timer = setTimeout(() => save(answers).catch(() => undefined), AUTOSAVE_DELAY_MS)
+
+    return () => clearTimeout(timer)
+  }, [answers, due, save])
 }
 
 /** Saves a section's answers a moment after they change, and on demand, until they turn out changed somewhere else. */
@@ -43,23 +54,19 @@ export function useSectionSave<Answers>(
   onScreen: Answers,
   section: SectionAnswers<Answers>,
 ): FormSectionSave {
+  const { section: name, applicable, changed, savedOf } = section
+  const answers = useMemo(() => applicable(onScreen), [applicable, onScreen])
+
   const [saved, setSaved] = useState(application)
   // The same, for a save that follows another before the page has drawn again: it needs the version just saved.
   const lastSaved = useRef(application)
-  const { section: name, applicable, changed, savedOf } = section
-  const answers = useMemo(() => applicable(onScreen), [applicable, onScreen])
   const keep = (next: Application) => {
     lastSaved.current = next
     setSaved(next)
   }
-  const mutation = useSendSection(application.id, section.send, keep)
-  // Once it is with compliance nothing more can be saved, whatever is on screen.
-  const unsaved = isEditable(application) ? changed(answers, savedOf(saved)).length : 0
-  const { mutateAsync, isPending } = mutation
-  // A save that failed stays failed until the answers change, rather than retrying in a loop.
-  const failedOnTheseAnswers = mutation.isError && mutation.variables.answers === answers
-  const changedElsewhere = isStale(mutation.error)
 
+  const mutation = useSendSection(application.id, section.send, keep)
+  const { mutateAsync, isPending } = mutation
   const inFlight = useRef<Promise<unknown>>(undefined)
   const save = useCallback(
     (next: Answers) => {
@@ -71,14 +78,15 @@ export function useSectionSave<Answers>(
     [mutateAsync, name],
   )
 
-  useEffect(() => {
-    // One save at a time: when it lands, this runs again and saves whatever changed meanwhile.
-    if (unsaved === 0 || isPending || failedOnTheseAnswers || changedElsewhere) return
+  // Once it is with compliance nothing more can be saved, whatever is on screen.
+  const unsaved = isEditable(application) ? changed(answers, savedOf(saved)).length : 0
+  // A save that failed stays failed until the answers change, rather than retrying in a loop.
+  const failedOnTheseAnswers = mutation.isError && mutation.variables.answers === answers
+  const changedElsewhere = isStale(mutation.error)
 
-    const timer = setTimeout(() => save(answers).catch(() => undefined), AUTOSAVE_DELAY_MS)
-
-    return () => clearTimeout(timer)
-  }, [answers, unsaved, isPending, failedOnTheseAnswers, changedElsewhere, save])
+  // One save at a time: when it lands, the next is due if anything changed meanwhile.
+  const due = unsaved > 0 && !isPending && !failedOnTheseAnswers && !changedElsewhere
+  useAutosave(answers, due, save)
 
   return {
     saved,

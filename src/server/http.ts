@@ -14,10 +14,8 @@ import {
   type PathParams,
 } from '@/contract'
 import type { SharedCode } from '@/contract/endpoint-errors'
+import { idempotent } from './idempotency'
 import { problem, type ProblemResponse } from './responses'
-import type { StoredResponse } from './store/db'
-import { rememberAnswer, rememberedAnswer } from './store/idempotency'
-import { currentUser } from './store/users'
 
 /** A mock route on the app's own origin. */
 export function api(path: string) {
@@ -25,68 +23,6 @@ export function api(path: string) {
 }
 
 const HANDLER_FOR = { GET: http.get, POST: http.post, PUT: http.put, PATCH: http.patch, DELETE: http.delete }
-
-/** The path after the API prefix, e.g. "/me". */
-export function apiPath(request: Request) {
-  return new URL(request.url).pathname.slice(API_PREFIX.length)
-}
-
-/** Tells one request body from another. A hash, so a long form isn’t stored again beside its answer. */
-async function hashOfBody(request: Request) {
-  const hash = await crypto.subtle.digest('SHA-256', await request.clone().arrayBuffer())
-
-  return btoa(String.fromCharCode(...new Uint8Array(hash)))
-}
-
-function replay({ status, body }: StoredResponse) {
-  return Response.json(body, { status, headers: { 'Idempotent-Replayed': 'true' } })
-}
-
-/**
- * The requests being answered now: each one's key, and the hash of its body.
- * ponytail: one page's memory, so a key sent from two tabs at once is missed; a real backend keeps these in its database.
- */
-const running = new Map<string, string>()
-
-/**
- * Wraps a POST handler. The request must carry an Idempotency-Key; when the same user sends the same request with a key
- * seen before, it gets the first response back, and the write does not run again. While the first is still running there
- * is no response to give, so it gets a 409.
- */
-export function idempotent(handler: HttpResponseResolver): HttpResponseResolver {
-  return async (info) => {
-    const { request } = info
-    const key = request.headers.get('Idempotency-Key')
-    if (!key) return problem(PROBLEM_CODE.idempotency_key_missing)
-
-    // An answer belongs to a user, so with nobody signed in there is none to find or keep.
-    const user = currentUser()
-    if (!user) return handler(info)
-
-    const scopedKey = `${user.id} ${request.method} ${apiPath(request)} ${key}`
-    const bodyHash = await hashOfBody(request)
-
-    const seen = rememberedAnswer(scopedKey)
-    const firstHash = seen?.bodyHash ?? running.get(scopedKey)
-    if (firstHash && firstHash !== bodyHash) return problem(PROBLEM_CODE.idempotency_key_reused)
-    if (seen) return replay(seen)
-    if (firstHash) return problem(PROBLEM_CODE.idempotency_key_in_use)
-
-    running.set(scopedKey, bodyHash)
-    try {
-      const res = await handler(info)
-      // A refusal or a server error wrote nothing, so the same request can be sent again and decided afresh.
-      if (res instanceof Response && res.ok) {
-        const body: unknown = await res.clone().json()
-        rememberAnswer(scopedKey, { bodyHash, status: res.status, body })
-      }
-
-      return res
-    } finally {
-      running.delete(scopedKey)
-    }
-  }
-}
 
 /** Wraps the handler of an endpoint whose answers have a version: the request must say which one it has seen. */
 function versioned(handler: HttpResponseResolver): HttpResponseResolver {
@@ -104,19 +40,15 @@ function handle(endpoint: AnyEndpoint, resolver: HttpResponseResolver) {
   return HANDLER_FOR[endpoint.method](api(endpoint.path), resolve)
 }
 
-/** An error a handler may answer: one its endpoint declares, or one that endpoints share. */
-type Refusal<Declared extends OwnCode> = ProblemResponse<Declared | SharedCode>
-
-/** The body the endpoint's contract promises, or an error it may answer. */
-type Outcome<Result, Declared extends OwnCode> = Result | Refusal<Declared>
+/** The body the endpoint's contract promises, or an error it may answer: one it declares, or one that endpoints share. */
+type Outcome<Result, Declared extends OwnCode> = Result | ProblemResponse<Declared | SharedCode>
 
 /**
  * A mock handler's answer, now or later. NoInfer: the endpoint says what it can be, so a handler that answers anything
  * else fails the typecheck. An endpoint that declares no errors gives nothing to infer, so each route below defaults
  * `Declared` to `never`: the handler may answer only the shared ones.
  */
-type Answer<Result, Declared extends OwnCode> =
-  NoInfer<Outcome<Result, Declared>> | Promise<NoInfer<Outcome<Result, Declared>>>
+type Answer<Result, Declared extends OwnCode> = NoInfer<Outcome<Result, Declared> | Promise<Outcome<Result, Declared>>>
 
 function reply<Result>(endpoint: AnyEndpoint, result: Result | Response) {
   return result instanceof Response ? result : Response.json(result, { status: successStatus(endpoint) })

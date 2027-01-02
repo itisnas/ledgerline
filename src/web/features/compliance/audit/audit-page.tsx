@@ -1,7 +1,7 @@
 import { hashKey, keepPreviousData, useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
-import type { PageOfAudit } from '@/contract'
+import type { AuditAsked, PageOfAudit } from '@/contract'
 import { Button } from '@/web/components/button'
 import type { DataTableSort } from '@/web/components/data-table'
 import { PageHeader } from '@/web/components/page-header'
@@ -42,6 +42,33 @@ function Pager({ page, pages, onPage }: PagerProps) {
   )
 }
 
+interface ExportButtonProps {
+  asked: AuditAsked
+  /** Nothing to export: no entries, or none here yet. */
+  empty: boolean
+}
+
+/** Saves every entry the filters leave, as a CSV. */
+function ExportButton({ asked, empty }: ExportButtonProps) {
+  const { mutate: exportEntries, isPending } = useExportAudit((entries) =>
+    downloadCsv('ledgerline-audit-log.csv', auditCsv(entries)),
+  )
+
+  return (
+    <Button
+      variant="secondary"
+      disabled={empty}
+      loading={isPending}
+      // It keeps focus while it works, for whoever pressed it by keyboard.
+      focusableWhenDisabled={isPending}
+      onClick={() => exportEntries(asked)}
+    >
+      {!isPending && <Download aria-hidden="true" className="size-3.5" />}
+      {isPending ? 'Exporting…' : 'Export CSV'}
+    </Button>
+  )
+}
+
 interface AuditPageProps {
   search: AuditSearch
   onSearch: (search: AuditSearch) => void
@@ -56,9 +83,6 @@ export function AuditPage({ search: linked, onSearch }: AuditPageProps) {
   const asked = askedFor(search, sort)
   // Watched, not suspended on: the filters and page buttons stand while the log loads.
   const { data: log, isPlaceholderData } = useQuery({ ...auditQuery(asked), placeholderData: keepPreviousData })
-  const { mutate: exportEntries, isPending } = useExportAudit((entries) =>
-    downloadCsv('ledgerline-audit-log.csv', auditCsv(entries)),
-  )
 
   const total = log?.total ?? 0
   // Not known when a page can't be loaded: the way back stays open.
@@ -69,29 +93,7 @@ export function AuditPage({ search: linked, onSearch }: AuditPageProps) {
 
   return (
     <>
-      <PageHeader
-        title="Audit log"
-        subtitle={AUDIT_SUBTITLE}
-        actions={
-          <Button
-            variant="secondary"
-            disabled={!total}
-            loading={isPending}
-            // It keeps focus while it works, for whoever pressed it by keyboard.
-            focusableWhenDisabled={isPending}
-            onClick={() => exportEntries(asked)}
-          >
-            {isPending ? (
-              'Exporting…'
-            ) : (
-              <>
-                <Download aria-hidden="true" className="size-3.5" />
-                Export CSV
-              </>
-            )}
-          </Button>
-        }
-      />
+      <PageHeader title="Audit log" subtitle={AUDIT_SUBTITLE} actions={<ExportButton asked={asked} empty={!total} />} />
       <AuditFilters
         search={search}
         people={people}

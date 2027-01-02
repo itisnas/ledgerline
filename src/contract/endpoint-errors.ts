@@ -9,11 +9,13 @@ const IDEMPOTENCY_CODES = [
   PROBLEM_CODE.idempotency_key_reused,
 ]
 
+const COMPLIANCE_CODES = [PROBLEM_CODE.signed_out, PROBLEM_CODE.compliance_only]
+
 /** Who an endpoint turns away, by who may call it. */
 const ACCESS_CODES = {
   public: [],
   signed_in: [PROBLEM_CODE.signed_out],
-  compliance: [PROBLEM_CODE.signed_out, PROBLEM_CODE.compliance_only],
+  compliance: COMPLIANCE_CODES,
 } satisfies Record<Access, ProblemCode[]>
 
 const VERSION_CODES = [PROBLEM_CODE.version_out_of_date, PROBLEM_CODE.version_missing]
@@ -22,7 +24,7 @@ const VERSION_CODES = [PROBLEM_CODE.version_out_of_date, PROBLEM_CODE.version_mi
 export type SharedCode =
   | typeof PROBLEM_CODE.invalid_request
   | (typeof IDEMPOTENCY_CODES)[number]
-  | (typeof ACCESS_CODES)['compliance'][number]
+  | (typeof COMPLIANCE_CODES)[number]
   | (typeof VERSION_CODES)[number]
 
 /** The backend failing, which the document describes once for every endpoint. */
