@@ -296,7 +296,7 @@ describe('in the Compliance console', () => {
     const { user } = startApp('/compliance/audit')
     await user.click(await screen.findByRole('button', { name: 'Demo' }))
     const sheet = within(await screen.findByRole('dialog', { name: 'Demo controls' }))
-    await user.click(sheet.getByRole('button', { name: 'Reset demo data' }))
+    await user.click(await sheet.findByRole('button', { name: 'Reset demo data' }))
 
     // Act
     const confirm = within(sheet.getByRole('group', { name: 'Reset all demo data?' }))
