@@ -2,16 +2,8 @@ import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/web/lib/utils'
 import type { RiskRating, Role } from '@/contract'
 import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
-import { RISK_TONE, STATUS_TONE, TONE_TEXT, type Status, type Tone } from '@/web/lib/status'
+import { RISK_TONE, STATUS_TONE, TONE_CLASS, type Status, type Tone } from '@/web/lib/status'
 import { ROLE_LABEL } from '@/domain/banking/access'
-
-const TONE_CLASS: Record<Tone, string> = {
-  success: 'bg-success-bg text-success',
-  info: 'bg-info-bg text-info',
-  warning: 'bg-warning-bg text-warning',
-  danger: 'bg-danger-bg text-danger',
-  neutral: 'bg-neutral-bg text-neutral',
-}
 
 interface ToneBadgeProps {
   tone: Tone
@@ -108,6 +100,14 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
 }
 
 const RISK_LEVEL: Record<RiskRating, number> = { low: 1, medium: 2, high: 3 }
+
+const TONE_TEXT: Record<Tone, string> = {
+  success: 'text-success',
+  info: 'text-info',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  neutral: 'text-neutral',
+}
 
 const BAR_HEIGHT = ['h-1.5', 'h-2.25', 'h-3']
 

@@ -676,12 +676,12 @@ describe('a payment’s side sheet (canvas Payments)', () => {
     // Assert
     const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10482' })
     expect(await timeline(sheet)).toEqual([
-      'CreatedSara Okafor · 14/12/26 at 08:22',
-      'Approved 1 of 2Priya Shah · 14/12/26 at 09:05',
+      'Created14/12/26 at 08:22Sara Okafor',
+      'Approved 1 of 214/12/26 at 09:05Priya Shah',
       'Waiting for 1 more approvalApprovers: Andrew Mensah, Tom Ellis',
       'ProcessingNext',
-      'Sent—',
-      'Completed—',
+      'Sent',
+      'Completed',
     ])
     const { getByText, getByRole } = within(sheet)
     expect(getByText('12,500.00')).toBeTruthy()
@@ -760,7 +760,7 @@ describe('a payment’s side sheet (canvas Payments)', () => {
 
     // Assert
     const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10477' })
-    expect((await timeline(sheet)).at(-1)).toBe('Failed · returned by beneficiary bank14/12/26 at 09:41')
+    expect((await timeline(sheet)).at(-1)).toBe('Failed14/12/26 at 09:41Returned by beneficiary bank')
     expect(within(sheet).getByText('Beneficiary account closed')).toBeTruthy()
     expect(
       within(sheet).getByText(/returned this payment on 14\/12\/26 at 09:41\. 1,200\.00 GBP is back in Contractors\./),

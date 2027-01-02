@@ -56,9 +56,9 @@ function RestSkeleton({ status }: { status: SinglePayment['status'] }) {
       <div>
         <Skeleton className="mb-3 h-4 w-20" />
         {Array.from({ length: ROWS.timeline }, (_, index) => (
-          <div key={index} className="timeline-item pb-3">
-            <span className="timeline-dot" />
-            <span className="flex h-9 flex-1 flex-col justify-around">
+          <div key={index} className="progress-step">
+            <Skeleton className="progress-marker rounded-full" />
+            <span className="flex h-10 flex-1 flex-col justify-around">
               <Skeleton className="h-3.5 w-2/5" />
               <Skeleton className="h-3 w-3/5" />
             </span>

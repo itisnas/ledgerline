@@ -1293,9 +1293,10 @@ Decided 26/12/26:
   open and offers Retry.
 - **The timeline lists the steps to come,** the next one marked "Next", until the payment is over. A scheduled payment gains a
   "Scheduled" step with its day.
-- **The timeline is coloured by progress** (asked for by the user): the steps behind it and the line between them are green,
-  where it is now has its status badge's colour and a halo, filled in once the payment is over, and the steps to come stay
-  grey. The words say the same, so nothing rests on colour. The dashboard's Recent activity keeps its own colours.
+- **The timeline is drawn by progress** (asked for by the user). Each step has a small marker on one line, its time at the end
+  of the row and who did it below. Steps done have a green tick and a green line. The current one has its status badge's tint,
+  with a dot, then a tick or a cross once the payment is over. Steps to come are one line each with a grey dot. The words say
+  the same, so nothing rests on colour. The dashboard's Recent activity keeps its own look.
 - **Buttons that do nothing yet are shown disabled, with the reason** (user decision): Approve and Reject until 6.1; Cancel, Repeat
   and Download until 5.8. Someone whose role or limit rules the action out is told that instead. The board's "More
   actions" menu had nothing to hold, so it is gone.
