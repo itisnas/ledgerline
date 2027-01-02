@@ -4,6 +4,7 @@ import { notFound } from '@tanstack/react-router'
 import {
   endpoints,
   type AccountListing,
+  type Payee,
   type PayeesAsked,
   type Payment,
   type PaymentsAsked,
@@ -117,6 +118,22 @@ export function useExportPayments(id: string) {
       everyItem((page) => apiClient.get(endpoints.entityPayments, undefined, { id, ...asked, ...page })),
     meta: toastOnFailure('We couldn’t export the payments. Try again.'),
     onSuccess: (payments, { save }) => save(payments),
+  })
+}
+
+/** The payees to export, by their filters, and what saves them. */
+interface PayeesExport {
+  asked: PayeesAsked
+  save: (payees: Payee[]) => void
+}
+
+/** Fetches every payee asked for, not only a page, then saves them. */
+export function useExportPayees(id: string) {
+  return useMutation({
+    mutationFn: ({ asked }: PayeesExport) =>
+      everyItem((page) => apiClient.get(endpoints.entityPayees, undefined, { id, ...asked, ...page })),
+    meta: toastOnFailure('We couldn’t export the payees. Try again.'),
+    onSuccess: (payees, { save }) => save(payees),
   })
 }
 

@@ -3,10 +3,11 @@ import type { PayeesAsked } from '@/contract'
 import { pageShown, pagesOf } from '@/domain/paging'
 import { useAnswered } from '@/web/api/use-answered'
 import { Panel } from '@/web/components/panel'
+import { PanelEmpty } from '@/web/components/panel-empty'
 import { rangeOf } from '@/web/lib/paging'
 import { payeesQuery } from '../api'
 import { TableFooter } from '../table-footer'
-import { askedFor, type PayeesSearch } from './payees-search'
+import { askedFor, FRAME, type PayeesSearch } from './payees-search'
 import { PayeesSkeleton } from './payees-skeleton'
 import { PayeesTable } from './payees-table'
 
@@ -21,6 +22,20 @@ function Payees({ entityId, asked, onSearch }: PayeesProps) {
   const { answered, loading } = useAnswered(asked, payeesQuery(entityId, asked).queryKey)
   const { data } = useSuspenseQuery(payeesQuery(entityId, answered))
   const { items, page, pageSize, total } = data
+
+  // Said in the footer too, whose changes are read out.
+  if (!total && !loading) {
+    return (
+      <>
+        <PanelEmpty title="No payees match" frame={FRAME}>
+          Try another search, or clear the filters.
+        </PanelEmpty>
+        <TableFooter page={1} pages={1}>
+          No payees to show
+        </TableFooter>
+      </>
+    )
+  }
 
   return (
     <>

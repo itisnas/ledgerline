@@ -1,8 +1,9 @@
-import { Country, PAYEE_TYPE, type Payee, type PayeeType, type SamplePayee } from '@/contract'
+import { Country, type Payee, type SamplePayee } from '@/contract'
 import { COUNTRIES } from '@/domain/onboarding/countries'
 import { Tag } from '@/web/components/badges'
 import { DataTable, type DataColumn } from '@/web/components/data-table'
 import { Flag } from '@/web/components/flag'
+import { PAYEE_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { countryName, formatDate } from '@/web/lib/format'
 import { FRAME } from './payees-search'
 
@@ -16,11 +17,6 @@ type PayeeRow = SamplePayee & Partial<Payee>
 const PAID_HIDDEN = '@max-[880px]:hidden'
 
 const NONE = <span className="text-ink-muted">—</span>
-
-const TYPE_LABEL: Record<PayeeType, string> = {
-  [PAYEE_TYPE.business]: 'Business',
-  [PAYEE_TYPE.individual]: 'Individual',
-}
 
 /** The flags of countries the app pays but doesn't onboard from. */
 const OTHER_FLAGS: Partial<Record<string, string>> = { NL: 'flag-nl' }
@@ -38,7 +34,7 @@ const COLUMNS: DataColumn<PayeeRow>[] = [
     cell: ({ name, type }) => (
       <span className="flex items-center gap-2 font-medium whitespace-normal">
         {name}
-        <Tag>{type ? TYPE_LABEL[type] : 'Sample'}</Tag>
+        <Tag>{type ? PAYEE_TYPE_LABEL[type] : 'Sample'}</Tag>
       </span>
     ),
   },
