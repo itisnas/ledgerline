@@ -59,7 +59,8 @@ function ExpandButton({ label, expanded, onToggle, ref }: ExpandButtonProps) {
       aria-label={label}
       aria-expanded={expanded}
       onClick={onToggle}
-      className="-ms-2.5 grid h-6 w-5 shrink-0 place-items-center rounded-sm text-ink-muted -outline-offset-2 hover:text-ink"
+      // Above its row's own link, which covers the row.
+      className="relative z-1 -ms-2.5 grid h-6 w-5 shrink-0 place-items-center rounded-sm text-ink-muted -outline-offset-2 hover:text-ink"
     >
       <ChevronDown aria-hidden="true" className={cn('size-3.5', !expanded && '-rotate-90 rtl:rotate-90')} />
     </button>

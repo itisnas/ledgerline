@@ -1,5 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { Entity, Payment } from '@/contract'
 import { MAKE_PAYMENTS } from '@/domain/banking/access'
 import { Can } from '@/web/components/access'
@@ -15,18 +17,24 @@ import { recentPaymentsQuery } from '../api'
 /** What a row shows of a payment, or of a preview's sample of one. */
 type RecentPayment = Pick<Payment, 'payee' | 'status' | 'amount' | 'currency'> & { updatedAt?: string }
 
+interface PaymentRowProps {
+  payment: RecentPayment
+  /** Its payee, as what opens it; a sample opens nothing. */
+  children?: ReactNode
+}
+
 /** A payment, or a preview's sample of one: tagged so, and never updated. */
-export function PaymentRow({ payment }: { payment: RecentPayment }) {
+export function PaymentRow({ payment, children = payment.payee }: PaymentRowProps) {
   const { updatedAt } = payment
 
   return (
-    <li className={cn('recent-row', !updatedAt && 'text-ink-muted')}>
+    <li className={cn('recent-row relative', !updatedAt && 'text-ink-muted')}>
       <span className="recent-icon">
         <ArrowUpRight aria-hidden="true" className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-table font-medium">{payment.payee}</span>
+          <span className="truncate text-table font-medium">{children}</span>
           {!updatedAt && <Tag>Sample</Tag>}
         </span>
         <span className="text-caption text-ink-muted">Last updated {updatedAt ? formatDateTime(updatedAt) : '—'}</span>
@@ -92,7 +100,16 @@ export function RecentPaymentsList({ entity }: { entity: Entity }) {
   return (
     <ul aria-label="Recent payments">
       {payments.map((payment) => (
-        <PaymentRow key={payment.id} payment={payment} />
+        <PaymentRow key={payment.id} payment={payment}>
+          <Link
+            to="/entities/$entityId/payments"
+            params={{ entityId: entity.id }}
+            search={{ payment: payment.id }}
+            className="row-button"
+          >
+            {payment.payee}
+          </Link>
+        </PaymentRow>
       ))}
     </ul>
   )

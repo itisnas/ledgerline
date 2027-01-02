@@ -90,6 +90,10 @@ const CLIENT_PAGES: PageLoad[] = [
     path: `/entities/${ACME}/payments?payment=PAY-10482`,
     lastToArrive: (page) => page.getByRole('list', { name: 'Timeline' }),
   },
+  {
+    path: `/entities/${ACME}/payments?payment=BATCH-2207`,
+    lastToArrive: (page) => page.getByRole('list', { name: 'Timeline' }),
+  },
   { path: `/entities/${THETA}/payments`, lastToArrive: (page) => page.getByText('No payments yet') },
   { path: `/entities/${MU}/payments`, lastToArrive: (page) => page.getByRole('table', { name: 'Payments' }) },
   { path: '/nope', lastToArrive: (page) => page.getByText('We can’t find that page') },

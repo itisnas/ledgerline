@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { delay, http } from 'msw'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { api } from '@/server/http'
 import { ACME } from '@/server/seeds/entity-ids'
@@ -41,6 +41,39 @@ describe('the Payments page’s address', () => {
     // Assert
     expect(await screen.findByText('Showing 1–2 of 2')).toBeTruthy()
     expect(address()).toBe(`${PAYMENTS}?tab=drafts`)
+  })
+
+  it.each([
+    { row: 'Northwind Traders Ltd', sheet: 'Payment PAY-10482' },
+    { row: '22 payments in BATCH-2207', sheet: 'Batch BATCH-2207' },
+  ])('opens $sheet from its row, and gives focus back to it on closing', async ({ row, sheet }) => {
+    // Arrange
+    const { user, address } = setup('?tab=awaitingApproval')
+    const link = await screen.findByRole('link', { name: row })
+    await user.click(link)
+    const dialog = await screen.findByRole('dialog', { name: sheet })
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(link))
+    expect(address()).toBe(`${PAYMENTS}?tab=awaitingApproval`)
+  })
+
+  it('asks for a payment while the pointer rests on its row, before it is pressed', async () => {
+    // Arrange
+    const asked = vi.fn()
+    server.use(http.get(api(endpoints.entityPayment.path), ({ params }) => asked(params.paymentId)))
+    const { user } = setup()
+
+    // Act
+    await user.hover(await screen.findByRole('link', { name: 'Northwind Traders Ltd' }))
+
+    // Assert
+    await waitFor(() => expect(asked).toHaveBeenCalledExactlyOnceWith('PAY-10482'))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('opens every payment when a link names no tab or page there is', async () => {

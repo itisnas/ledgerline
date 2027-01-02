@@ -143,6 +143,9 @@ describe('Entity dashboard (canvas EntityDash)', () => {
     const rows = await rowsOf('Recent payments')
     expect(rows).toHaveLength(5)
     expect(rows[0]).toBe('Marlow & Finch LLPLast updated 14/12/26 at 09:41Failed1,200.00GBP')
+    expect(screen.getByRole('link', { name: 'Marlow & Finch LLP' }).getAttribute('href')).toBe(
+      `/entities/${ACME}/payments?payment=PAY-10477`,
+    )
   })
 
   it('lists the five latest trades, with the pair, rate, status and what was bought', async () => {

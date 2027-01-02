@@ -1,11 +1,12 @@
 import { Check, X } from 'lucide-react'
 import {
   PAYMENT_EVENT,
+  PAYMENT_KIND,
   PAYMENT_STATUS,
+  type PaymentDetails,
   type PaymentEvent,
   type PaymentEventType,
   type PaymentStatus,
-  type SinglePaymentDetails,
 } from '@/contract'
 import { approvalsGiven } from '@/domain/banking/approvals'
 import { stepsToCome, wasSent } from '@/domain/banking/payment-progress'
@@ -34,7 +35,7 @@ const TITLE: Record<PaymentEventType, string> = {
   failed: 'Failed',
 }
 
-function titleOf(event: PaymentEvent, payment: SinglePaymentDetails) {
+function titleOf(event: PaymentEvent, payment: PaymentDetails) {
   if (event.type === PAYMENT_EVENT.approved && payment.approvalsNeeded > 1) {
     return `Approved ${approvalsGiven(payment).indexOf(event) + 1} of ${payment.approvalsNeeded}`
   }
@@ -43,16 +44,18 @@ function titleOf(event: PaymentEvent, payment: SinglePaymentDetails) {
 }
 
 /** Who did it, or how the bank did. */
-function doneBy({ type, by }: PaymentEvent, payment: SinglePaymentDetails, userId: string) {
+function doneBy({ type, by }: PaymentEvent, payment: PaymentDetails, userId: string) {
   if (by) return nameFor(by, userId)
+  // A batch's payments each go their own way, to their own bank.
+  if (payment.kind === PAYMENT_KIND.bulk) return undefined
   if (type === PAYMENT_EVENT.sent) return RAIL_LABEL[payment.rail]
   if (type === PAYMENT_EVENT.completed) return 'Received by beneficiary bank'
   if (type === PAYMENT_EVENT.failed && wasSent(payment)) return 'Returned by beneficiary bank'
 }
 
 /** What it waits for now, when that is someone's approval or a day. */
-function waitingFor(payment: SinglePaymentDetails): Step[] {
-  const { status, scheduledFor, approvalsNeeded, approvers } = payment
+function waitingFor(payment: PaymentDetails): Step[] {
+  const { status, approvalsNeeded, approvers } = payment
 
   if (status === PAYMENT_STATUS.awaiting_approval) {
     const given = approvalsGiven(payment).length
@@ -65,7 +68,9 @@ function waitingFor(payment: SinglePaymentDetails): Step[] {
       },
     ]
   }
-  if (scheduledFor) return [{ title: 'Scheduled', below: `for ${formatDate(scheduledFor)}` }]
+  if (payment.kind === PAYMENT_KIND.single && payment.scheduledFor) {
+    return [{ title: 'Scheduled', below: `for ${formatDate(payment.scheduledFor)}` }]
+  }
 
   return []
 }
@@ -79,7 +84,7 @@ function MarkerIcon({ step, status }: { step: 'done' | 'now' | 'to-come'; status
 }
 
 interface PaymentTimelineProps {
-  payment: SinglePaymentDetails
+  payment: PaymentDetails
   userId: string
 }
 

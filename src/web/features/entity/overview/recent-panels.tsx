@@ -11,7 +11,6 @@ interface RecentPanelsProps {
   loading?: boolean
 }
 
-// ponytail: rows are read-only; a payment row opens its side sheet from slice 5.3.
 /** Recent payments and recent trades, side by side, each streaming in on its own (canvas EntityDash). */
 export function RecentPanels({ entityId, entity, loading = false }: RecentPanelsProps) {
   return (
