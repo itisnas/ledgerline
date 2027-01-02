@@ -8,7 +8,20 @@ import {
   type SamplePayment,
   type SinglePayment,
 } from '@/contract'
+import { otherTotals } from '@/domain/banking/payments'
+import { formatAmount } from '@/web/lib/money'
 import { accountNames } from '../account-names'
+
+/** What the page calls a payment: "Cancel payment", "Cancel batch". */
+export const NOUN = { [PAYMENT_KIND.single]: 'payment', [PAYMENT_KIND.bulk]: 'batch' }
+
+/** "+ 6,300.00 EUR · 2,840.00 USD": what a batch pays besides its main currency, if anything. */
+export function otherAmounts(batch: BulkPayment) {
+  const others = otherTotals(batch).map(({ amount, currency }) => `${formatAmount(amount, currency)} ${currency}`)
+  if (!others.length) return undefined
+
+  return `+ ${others.join(' · ')}`
+}
 
 /** A payment as the table draws it: a preview's sample has no time and no bank details. */
 export interface SingleRow extends SamplePayment {

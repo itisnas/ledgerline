@@ -14,6 +14,9 @@ const createAppRouter = (path: string) => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
+    // As main.tsx has them.
+    defaultPreload: 'intent',
+    defaultPreloadStaleTime: 0,
     ...PENDING_VIEWS,
     history: createMemoryHistory({ initialEntries: [path] }),
   })

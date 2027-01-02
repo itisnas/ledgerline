@@ -666,12 +666,9 @@ describe('a payment’s side sheet (canvas Payments)', () => {
       .getAllByRole('listitem')
       .map(({ textContent }) => textContent)
 
-  it('opens from its row, and says where the payment is, where it goes and who can still approve it', async () => {
-    // Arrange
-    const { user } = setup()
-
+  it('says where the payment is, where it goes and who can still approve it', async () => {
     // Act
-    await user.click(await screen.findByRole('button', { name: 'Northwind Traders Ltd' }))
+    setup({ payment: 'PAY-10482' })
 
     // Assert
     const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10482' })
@@ -780,8 +777,7 @@ describe('a payment’s side sheet (canvas Payments)', () => {
   it('opens at once on what the row says, and keeps a failure to load the rest to itself, with a way to try again', async () => {
     // Arrange
     server.use(http.get(api(endpoints.entityPayment.path), () => unavailable('Down')))
-    const { user } = setup()
-    await user.click(await screen.findByRole('button', { name: 'Northwind Traders Ltd' }))
+    const { user } = setup({ payment: 'PAY-10482' })
     const sheet = within(await screen.findByRole('dialog', { name: 'Payment PAY-10482' }))
     const alert = await sheet.findByRole('alert')
     expect(sheet.getByText('12,500.00')).toBeTruthy()
@@ -794,24 +790,55 @@ describe('a payment’s side sheet (canvas Payments)', () => {
     expect(await sheet.findByText('Northbank plc · Manchester, United Kingdom')).toBeTruthy()
   })
 
-  it('gives focus back to its row when it closes', async () => {
-    // Arrange
-    const { user } = setup()
-    const row = await screen.findByRole('button', { name: 'Northwind Traders Ltd' })
-    await user.click(row)
-    const sheet = await screen.findByRole('dialog', { name: 'Payment PAY-10482' })
-
+  it('opens a bulk batch: its totals, who can approve it, and every payment in it', async () => {
     // Act
-    await user.click(within(sheet).getByRole('button', { name: 'Close' }))
+    setup({ payment: 'BATCH-2207' })
 
     // Assert
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await waitFor(() => expect(document.activeElement).toBe(row))
+    const sheet = await screen.findByRole('dialog', { name: 'Batch BATCH-2207' })
+    expect(await timeline(sheet)).toEqual([
+      'Created13/12/26 at 12:30Sara Okafor',
+      'Waiting for 2 approvalsApprovers: Andrew Mensah, Priya Shah',
+      'ProcessingNext',
+      'Sent',
+      'Completed',
+    ])
+    const { getByText, getByRole } = within(sheet)
+    expect(getByText('48,920.00')).toBeTruthy()
+    expect(getByText('+ 6,300.00 EUR · 2,840.00 USD')).toBeTruthy()
+    expect(getByText('December suppliers')).toBeTruthy()
+    expect(getByText(/You didn’t create this batch, so you can approve it\.$/)).toBeTruthy()
+    expect(getByRole('button', { name: 'Approve', description: 'Not available yet.' })).toBeTruthy()
+
+    const { getByText: detail } = details(sheet, 'Details')
+    expect(detail('Vendors · GB26 LDGR…7890 12')).toBeTruthy()
+    expect(detail('DEC-SUPPLIERS')).toBeTruthy()
+    expect(detail('13/12/26')).toBeTruthy()
+    expect(detail('Sara Okafor')).toBeTruthy()
+
+    expect(getByText('12 payees')).toBeTruthy()
+    const payments = within(getByRole('list', { name: '22 payments' })).getAllByRole('listitem')
+    expect(payments).toHaveLength(22)
+    expect(payments[0].textContent).toBe('Oakfield CateringOC-11881,240.00GBP')
+    await expectNoAxeViolations(sheet)
   })
 
-  it.each(['PAY-1', 'BATCH-2207'])('opens nothing for %s: not there, or a batch', async (payment) => {
+  it('still lists a batch’s payments, which its row has, when the rest can’t load', async () => {
+    // Arrange
+    server.use(http.get(api(endpoints.entityPayment.path), () => unavailable('Down')))
+
     // Act
-    const { rowsOf } = setup({ payment })
+    setup({ payment: 'BATCH-2207' })
+
+    // Assert
+    const sheet = within(await screen.findByRole('dialog', { name: 'Batch BATCH-2207' }))
+    expect(await sheet.findByText('We couldn’t load the rest of this batch.')).toBeTruthy()
+    expect(sheet.getByRole('list', { name: '22 payments' })).toBeTruthy()
+  })
+
+  it('opens nothing for an ID that isn’t there', async () => {
+    // Act
+    const { rowsOf } = setup({ payment: 'PAY-1' })
 
     // Assert
     expect(await rowsOf('All payments')).toHaveLength(25)

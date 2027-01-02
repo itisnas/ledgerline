@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { COUNTRY, PAYMENT_KIND } from '@/contract'
 import { Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -6,11 +7,10 @@ import { StatusBadge, Tag } from '@/web/components/badges'
 import { DataTable, type DataColumn, type DataTableSort, type SubRows } from '@/web/components/data-table'
 import { Money } from '@/web/components/money'
 import { currencyCount, formatDate, formatUkTime, isIban, maskedIban, plural } from '@/web/lib/format'
-import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '@/web/lib/status'
 import { COUNTRIES } from '@/domain/onboarding/countries'
-import { rowsInBatch, type BatchRow, type PaymentRow } from './payment-rows'
+import { otherAmounts, rowsInBatch, type PaymentRow } from './payment-rows'
 import { FRAME } from './payments-search'
 
 /*
@@ -47,18 +47,43 @@ function Id({ row }: { row: PaymentRow }) {
   )
 }
 
-type OpenPayment = (paymentId: string) => void
+interface SheetLinkProps {
+  entityId: string
+  paymentId: string
+  /** What it is called, when its text alone doesn't say. */
+  label?: string
+  children: ReactNode
+}
 
-function Payee({ row, onOpen }: { row: PaymentRow; onOpen?: OpenPayment }) {
+/** Opens a payment's side sheet over the table. Resting on it, or moving focus to it, asks for the payment first. */
+function SheetLink({ entityId, paymentId, label, children }: SheetLinkProps) {
+  return (
+    <Link
+      from="/entities/$entityId/payments/"
+      to="/entities/$entityId/payments"
+      params={{ entityId }}
+      search={(latest) => ({ ...latest, payment: paymentId })}
+      replace
+      resetScroll={false}
+      aria-label={label}
+      className="row-button"
+    >
+      {children}
+    </Link>
+  )
+}
+
+/** A sample has no `entityId`, so nothing to open. */
+function Payee({ row, entityId }: { row: PaymentRow; entityId?: string }) {
   if (row.kind === 'in_batch') return <span className="block leading-4 whitespace-normal">{row.payee}</span>
 
   if (row.kind === PAYMENT_KIND.single) {
     return (
       <span className="block leading-4 font-medium whitespace-normal">
-        {onOpen ? (
-          <button type="button" className="row-button" onClick={() => onOpen(row.id)}>
+        {entityId ? (
+          <SheetLink entityId={entityId} paymentId={row.id}>
             {row.payee}
-          </button>
+          </SheetLink>
         ) : (
           row.payee
         )}
@@ -66,11 +91,19 @@ function Payee({ row, onOpen }: { row: PaymentRow; onOpen?: OpenPayment }) {
     )
   }
 
+  const payments = plural(row.payments.length, 'payment')
+
   return (
     <TwoLines below={`Bulk batch · ${row.createdBy.name}`}>
       <span className="flex items-center gap-1.5 font-medium">
         <Layers aria-hidden="true" className="size-3.5 text-ink-muted" />
-        {plural(row.payments.length, 'payment')}
+        {entityId ? (
+          <SheetLink entityId={entityId} paymentId={row.id} label={`${payments} in ${row.id}`}>
+            {payments}
+          </SheetLink>
+        ) : (
+          payments
+        )}
       </span>
     </TwoLines>
   )
@@ -85,21 +118,16 @@ function BankAccount({ row }: { row: PaymentRow }) {
   return <span className="font-mono text-caption text-ink-muted">{account}</span>
 }
 
-/** "+ 6,300.00 EUR · 2,840.00 USD": what a batch pays besides its main currency. */
-const otherAmounts = (row: BatchRow) =>
-  `+ ${otherTotals(row)
-    .map(({ amount, currency }) => `${formatAmount(amount, currency)} ${currency}`)
-    .join(' · ')}`
-
 function Amount({ row }: { row: PaymentRow }) {
   if (row.kind !== PAYMENT_KIND.bulk)
     return <Money amount={row.amount} currency={row.currency} className="flex justify-end" />
 
   const total = <Money amount={row.amount} currency={row.currency} flag={false} />
-  if (!otherTotals(row).length) return total
+  const others = otherAmounts(row)
+  if (!others) return total
 
   return (
-    <TwoLines below={<span className="tabular-nums">{otherAmounts(row)}</span>} className="items-end">
+    <TwoLines below={<span className="tabular-nums">{others}</span>} className="items-end">
       {total}
     </TwoLines>
   )
@@ -152,7 +180,7 @@ function Created({ row }: { row: PaymentRow }) {
  * Everything but the payee is as wide as its longest content; the payee takes what they leave, on up to two lines. One
  * that sorts has the API's name for it as its id.
  */
-const columnsFor = (onOpen?: OpenPayment): DataColumn<PaymentRow>[] => [
+const columnsFor = (entityId?: string): DataColumn<PaymentRow>[] => [
   {
     id: 'id',
     header: 'ID',
@@ -160,7 +188,7 @@ const columnsFor = (onOpen?: OpenPayment): DataColumn<PaymentRow>[] => [
     sortable: true,
     cell: (row) => <Id row={row} />,
   },
-  { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} onOpen={onOpen} /> },
+  { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} entityId={entityId} /> },
   {
     id: 'bank',
     header: 'IBAN or account',
@@ -232,18 +260,18 @@ interface PaymentsTableProps {
   sort?: DataTableSort
   /** Left out, the rows are a sample. */
   onSort?: (sort?: DataTableSort) => void
-  /** Opens a single payment's side sheet, by its id. */
-  onOpen?: OpenPayment
+  /** Whose payments they are, so that each row opens its side sheet. */
+  entityId?: string
 }
 
 /** A page of an entity's payments, in the order the API sorted them (canvas Payments). */
-export function PaymentsTable({ label, rows, loading, asked, sort, onSort, onOpen }: PaymentsTableProps) {
+export function PaymentsTable({ label, rows, loading, asked, sort, onSort, entityId }: PaymentsTableProps) {
   return (
     <div className={cn(!onSort && 'text-ink-muted')}>
       <DataTable
         label={label}
         rows={rows}
-        columns={onSort ? columnsFor(onOpen) : SAMPLE_COLUMNS}
+        columns={onSort ? columnsFor(entityId) : SAMPLE_COLUMNS}
         subRows={IN_BATCH}
         frame={FRAME}
         loading={loading}

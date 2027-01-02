@@ -29,9 +29,13 @@ async function axeViolations(page: Page) {
   )
 }
 
-/** Waits out an element's own fade, which a side sheet keeps under reduced motion. */
-const settled = (element: Locator) =>
-  element.evaluate((node) => Promise.all(node.getAnimations().map(({ finished }) => finished)))
+/** Waits out a side sheet's fade, if one is open: it keeps that under reduced motion. */
+const settled = (page: Page) =>
+  page
+    .getByRole('dialog')
+    .evaluateAll((sheets) =>
+      Promise.all(sheets.flatMap((sheet) => sheet.getAnimations()).map(({ finished }) => finished)),
+    )
 
 /** A page, and the last part of it to arrive as it loads. */
 type AxePage = { path: string; loaded: (page: Page) => Locator }
@@ -53,6 +57,10 @@ const CLIENT_PAGES: AxePage[] = [
   },
   {
     path: `/entities/${ACME}/payments?payment=PAY-10482`,
+    loaded: (page) => page.getByRole('list', { name: 'Timeline' }),
+  },
+  {
+    path: `/entities/${ACME}/payments?payment=BATCH-2207`,
     loaded: (page) => page.getByRole('list', { name: 'Timeline' }),
   },
   {
@@ -128,7 +136,7 @@ for (const { name, size, theme } of SCREENS) {
         // Arrange
         await page.goto(path)
         await loaded(page).waitFor()
-        await settled(loaded(page))
+        await settled(page)
 
         // Act
         const violations = await axeViolations(page)

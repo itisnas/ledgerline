@@ -313,7 +313,7 @@ Decided 21/12/26:
 - **A newly live entity's accounts are numbered after the seeded ones,** as if the seed weren't there, so the first entity to go live still gets the canvas's numbers.
 - **Each panel has its own endpoint and latency** (accounts 200–400ms, payments 300–700ms, trades 500–900ms), as the spec sets, so they stream in a different order on each visit.
 - **Rates are quoted to 4 decimal places, or 2 when buying yen,** as the canvas writes them (1.2716, 152.38).
-- **Recent rows are read-only.** A payment row opens its side sheet from slice 5.3.
+- **Recent trades are read-only.** A payment row opens its side sheet (slice 5.3).
 - **Copyable values stay on one line.** At 1280px the masked IBAN is wider than its column and wrapped, which made the cards taller than their skeletons.
 - **Stored data changed shape** (accounts hold several balances; payments and trades are new), so the database version is now 19 and an older one is seeded again.
 - **The dashboard's loader starts every panel's request** without waiting for it, so the panels load alongside the summary rather than after it.
@@ -1287,8 +1287,7 @@ Decided 26/12/26:
 
 - **The sheet lives in the address,** as `?payment=PAY-10482`, and opening it replaces the address, as every side sheet does.
   A link opens a payment whichever page of the table it is on, and even if the table can't load.
-- **An ID that isn't the entity's opens nothing,** as in Transactions. A batch's ID does the same until its own sheet is built
-  (5.3, part 4); until then its row only expands.
+- **An ID that isn't the entity's opens nothing,** as in Transactions.
 - **It opens at once on what its row says** (amount, status, payee), and the rest loads into it. If that fails, the sheet stays
   open and offers Retry.
 - **The timeline lists the steps to come,** the next one marked "Next", until the payment is over. A scheduled payment gains a
@@ -1306,6 +1305,17 @@ Decided 26/12/26:
   the block out.
 - **The failure callout says where the money is:** back in its account if it had been sent, or never gone if it hadn't.
 - **PAY-10469 shows its account number without the BSB,** which waits for payee details (5.5).
+- **A batch opens in the same sheet** (board PaymentsSheetBatch, agreed with the user): its total in each currency, the same
+  approvals, timeline and footer, what its payments share, then the payments. They don't open sheets of their own. Its timeline
+  names no rail or bank, as each payment has its own.
+- **Clicking a batch's row opens its sheet; only the chevron expands it** (user decision), so every row does the same thing.
+- **A batch's sheet lists all its payments, last** (user decision). The sheet scrolls as a whole above its footer, with no
+  "Show all" button. The keyboard can scroll it too, as the scrolling area takes the focus.
+- **A payment on the dashboard is a link to Payments with its sheet open** (user decision): it opens in a new tab like any link,
+  and Back returns to the dashboard. Closing the sheet leaves you on Payments.
+- **Pointing at a row, or focusing it, loads its sheet ahead,** through the router's own preload and its short delay, so a
+  pointer crossing the table asks for nothing. The route sets `shouldReload`, as the router otherwise skips the loader for a
+  link to the page already open.
 
 ## Payment filters (slice 5.2)
 

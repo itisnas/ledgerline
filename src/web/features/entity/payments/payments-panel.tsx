@@ -78,7 +78,7 @@ function Payments({ entityId, label, asked, sort, onSort, onSearch }: PaymentsPr
             asked={hashKey([asked])}
             sort={sort}
             onSort={onSort}
-            onOpen={(payment) => onSearch({ payment })}
+            entityId={entityId}
           />
           {/* The buttons turn at once, so a second press goes on from the first. */}
           <TableFooter

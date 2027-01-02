@@ -1,17 +1,18 @@
-import type { SinglePaymentDetails } from '@/contract'
+import type { PaymentDetails } from '@/contract'
 import { APPROVE_PAYMENTS, MAKE_PAYMENTS } from '@/domain/banking/access'
 import { approvalsGiven, approvedAlready, ONE_APPROVAL_LIMIT } from '@/domain/banking/approvals'
 import { Can } from '@/web/components/access'
 import { formatChoice, formatList, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
+import { NOUN } from './payment-rows'
 
 const pounds = (amount: number) => `${formatAmount(amount, 'GBP')} GBP`
 
 const namesOf = (people: { name: string }[]) => people.map(({ name }) => name)
 
 /** Who has approved it, and who it waits for. */
-function progressOf(payment: SinglePaymentDetails) {
+function progressOf(payment: PaymentDetails) {
   const { approvalsNeeded, approvers } = payment
   const given = approvalsGiven(payment).flatMap(({ by }) => by ?? [])
 
@@ -23,7 +24,7 @@ function progressOf(payment: SinglePaymentDetails) {
 }
 
 interface PaymentApprovalsProps {
-  payment: SinglePaymentDetails
+  payment: PaymentDetails
   userId: string
   /** In pence; absent is no limit. */
   approvalLimit: number | undefined
@@ -31,13 +32,14 @@ interface PaymentApprovalsProps {
 
 /** Why the user can approve it, or can't. */
 function permissionOf({ payment, userId, approvalLimit }: PaymentApprovalsProps) {
-  if (approvedAlready(payment, userId)) return 'You approved this payment.'
+  const noun = NOUN[payment.kind]
+  if (approvedAlready(payment, userId)) return `You approved this ${noun}.`
 
   const limit = approvalLimit !== undefined && `Your approval limit is ${pounds(approvalLimit)}`
   const mayApprove = payment.approvers.some(({ id }) => id === userId)
-  if (!mayApprove) return limit && `${limit}, and this payment is worth more.`
+  if (!mayApprove) return limit && `${limit}, and this ${noun} is worth more.`
 
-  const notTheirs = 'You didn’t create this payment, so you can approve it.'
+  const notTheirs = `You didn’t create this ${noun}, so you can approve it.`
 
   return limit ? `${limit}. ${notTheirs}` : notTheirs
 }
@@ -70,7 +72,8 @@ export function PaymentApprovals(props: PaymentApprovalsProps) {
       {createdBy.id === userId ? (
         <Can do={MAKE_PAYMENTS} otherwise="hide">
           <p className="text-caption text-ink-muted">
-            You created this payment, so someone else must approve it. You can cancel it until it starts processing.
+            You created this {NOUN[payment.kind]}, so someone else must approve it. You can cancel it until it starts
+            processing.
           </p>
         </Can>
       ) : (

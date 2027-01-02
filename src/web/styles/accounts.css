@@ -99,4 +99,9 @@
   .progress-marker {
     @apply relative mt-0.75 flex size-4 shrink-0 items-center justify-center rounded-full;
   }
+
+  /* One payment in a batch's side sheet, or its skeleton (canvas PaymentsSheetBatch). */
+  .batch-payment {
+    @apply flex min-h-13.25 items-center justify-between gap-3 border-b border-line py-2;
+  }
 }

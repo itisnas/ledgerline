@@ -1,6 +1,6 @@
 import { createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { entityAccountsQuery } from '@/web/api/entities'
-import { paymentsQuery } from '@/web/features/entity/api'
+import { paymentQuery, paymentsQuery } from '@/web/features/entity/api'
 import { withKnownAccount } from '@/web/features/entity/filter-choices'
 import { PaymentsLoading } from '@/web/features/entity/payments/payments-loading'
 import { PaymentsPage } from '@/web/features/entity/payments/payments-page'
@@ -26,12 +26,10 @@ export const Route = createFileRoute('/entities/$entityId/payments/')({
   validateSearch: (search) => PaymentsSearch.parse(search),
   // Both start now, not when the table mounts, and the page draws its frame at once. The search is read from the
   // address, not from `loaderDeps`: with those, every new page or filter is a new match, whose loading view takes the
-  // place of the table. A change on the page itself is the table's to ask for: it keeps its headings and size meanwhile, and only it
-  // knows how they are sorted.
-  loader: async ({ context: { queryClient }, params: { entityId }, location, cause }) => {
-    if (cause === 'stay') return
-
+  // place of the table.
+  loader: async ({ context: { queryClient }, params: { entityId }, location }) => {
     const search = PaymentsSearch.parse(location.search)
+    if (search.payment) void queryClient.prefetchQuery(paymentQuery(entityId, search.payment))
     const accounts = queryClient.prefetchQuery(entityAccountsQuery(entityId))
     // Whether a link's account is the entity's decides what to ask for.
     if (search.account) await accounts
@@ -39,6 +37,9 @@ export const Route = createFileRoute('/entities/$entityId/payments/')({
     const asked = askedFor(withKnownAccount(search, known), NEWEST_FIRST)
     void queryClient.prefetchQuery(paymentsQuery(entityId, asked))
   },
+  // A change on the page itself is the table's to ask for: it keeps its headings and size meanwhile, and only it knows
+  // how they are sorted. But a row's link, rested on, has its side sheet to ask for, and the router would skip that.
+  shouldReload: ({ cause }) => cause !== 'stay',
   pendingComponent: PaymentsLoading,
   component: PaymentsRoute,
 })
