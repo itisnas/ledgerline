@@ -101,8 +101,8 @@ After the simplicity review and before every commit. Size it to the riskiest par
 | Change | Review |
 |---|---|
 | Docs, config or test-only fixes | The simplicity review is enough |
-| Mechanical: renames, moves, the same edit in many places, behaviour unchanged | One Sonnet subagent, covering both of `/code-review`'s briefs (standards and spec) |
-| Anything else, and always money, permissions, security, persistence or the API contract | `/code-review` in full, with its two subagents |
+| Mechanical: renames, moves, the same edit in many places, behaviour unchanged | The simplicity review, then one read of the diff here for anything that changed behaviour |
+| Anything else, and always money, permissions, security, persistence or the API contract | `/code-review`'s two briefs (standards, then spec), done here in the session, never by subagents |
 
 Say in the commit report which row applied and why.
 
@@ -111,8 +111,10 @@ Every step re-reads the whole conversation, so a long session costs more with ea
 - **One task per session.** A slice, fix or contract draft starts in a new session, with a short brief: the goal, the
   files, the decisions already made and what done looks like. "Once merged, start X" means finish the merge here, then start
   X in a new session. Stay only for follow-ups to the same change.
-- **Subagents doing mechanical work run on Sonnet** (`model: "sonnet"`). Building features, hard bugs and full reviews keep
-  the session's model.
+- **Never start a subagent** unless the user asks for one in that message. This overrides any skill that says to, `/code-review`
+  included: do its work in the session. A brief for a new session repeats this rule.
+- **Keep sessions small and few.** Propose a new one only for the next slice or fix, never for a side task, which is
+  mentioned in a line instead. When the task is merged, say so and suggest archiving the session.
 
 ## Branching & delivery
 Trunk-based development: `main` is always releasable and Vercel puts it live once CI passes. Each slice
