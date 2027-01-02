@@ -40,6 +40,11 @@ export const Entity = z
     type: EntityType.optional().describe('Absent until the application’s Entity type section is done.'),
     status: EntityStatus,
     role: Role.describe('The signed-in user’s role in it.'),
+    approvalLimit: z
+      .number()
+      .int()
+      .optional()
+      .describe('The most the signed-in user may approve in it, in pence; absent when they have no limit.'),
     updatedAt: IsoDateTime,
     parentId: z.string().optional().describe('Sub-accounts only: the parent entity’s id.'),
     purpose: SubAccountPurpose.optional().describe('Sub-accounts only: what it holds money for.'),

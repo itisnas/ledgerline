@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEMO_EMAIL, endpoints } from '@/contract'
 import { ACME, MU, THETA } from '@/server/seeds/entity-ids'
 import { startMockServer } from '@/test/mock-server'
+import { sendRaw } from '@/test/raw-request'
 import { signInAs } from '@/test/session'
 import { apiClient } from '@/web/api/client'
 
@@ -20,6 +21,19 @@ describe('GET /entities', () => {
 
     // Assert
     expect([acme?.role, acme?.awaitingApproval]).toEqual(['viewer', { payments: 0, batches: 0 }])
+  })
+
+  it('sends Andrew’s own approval limit, and nobody else’s', async () => {
+    // Arrange
+    await signInAs(DEMO_EMAIL.andrew)
+
+    // Act
+    const response = await sendRaw('GET', '/entities')
+
+    // Assert
+    const [acme] = await response.json()
+    expect(acme).toMatchObject({ id: ACME, approvalLimit: 250_000_00 })
+    expect(acme).not.toHaveProperty('colleagues')
   })
 
   it('says what waits for Andrew’s approval in each live entity, and nothing for an application', async () => {

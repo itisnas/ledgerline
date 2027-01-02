@@ -12,9 +12,15 @@ import {
 import { REQUEST_IBANS, REQUEST_SUB_ACCOUNTS } from '@/domain/banking/access'
 import { inReview, newRequest } from '@/domain/banking/requests'
 import { isSubAccount } from '@/domain/banking/sub-accounts'
-import { awaitingApproval } from '@/domain/banking/approvals'
+import { awaitingApproval, paymentDetails, type Approver } from '@/domain/banking/approvals'
 import { ledgerOf, matchingLines, withBalances, withoutPayer } from '@/domain/banking/ledger'
-import { currenciesPaidIn, matchingPayments, paymentCounts, sortedPayments } from '@/domain/banking/payments'
+import {
+  currenciesPaidIn,
+  matchingPayments,
+  paymentCounts,
+  sortedPayments,
+  withoutHistory,
+} from '@/domain/banking/payments'
 import { statementOf, statementsOf } from '@/domain/banking/statements'
 import { transferRelatives } from '@/domain/banking/transfers'
 import { personOf } from '@/domain/names'
@@ -40,16 +46,24 @@ import {
 import { refused, withUser } from '../guards'
 import { problem } from '../responses'
 
+/** Everyone who might approve an entity's payments, the signed-in user first. */
+const teamOf = ({ role, approvalLimit, colleagues = [] }: StoredEntity, user: Me): Approver[] => [
+  { ...personOf(user), role, approvalLimit },
+  ...colleagues,
+]
+
 /**
  * An entity's onboarding progress comes from its application, and what waits for approval from its payments, so
  * neither can disagree with what it counts.
  */
-function toEntity({ userId: _owner, ...entity }: StoredEntity, applications: StoredApplication[], user: Me): Entity {
+function toEntity(stored: StoredEntity, applications: StoredApplication[], user: Me): Entity {
+  const { userId: _owner, colleagues: _colleagues, ...entity } = stored
   if (isApplication(entity)) {
     return { ...entity, ...progressOf(applications.find((application) => application.id === entity.id)) }
   }
 
-  const waiting = awaitingApproval(paymentsOf(entity.id), { id: user.id, role: entity.role })
+  const [approver] = teamOf(stored, user)
+  const waiting = awaitingApproval(paymentsOf(entity.id), approver)
 
   return { ...entity, awaitingApproval: waiting }
 }
@@ -165,7 +179,7 @@ export const entityHandlers = [
     await latency('payments')
 
     return withEntity(id, () => {
-      const found = matchingPayments(paymentsOf(id), filter)
+      const found = matchingPayments(paymentsOf(id).map(withoutHistory), filter)
 
       return pageOf(sortedPayments(found, sort), { page, pageSize })
     })
@@ -174,10 +188,12 @@ export const entityHandlers = [
   route(endpoints.entityPayment, async ({ id, paymentId }) => {
     await latency('payments')
 
-    return withEntity(
-      id,
-      () => paymentsOf(id).find((payment) => payment.id === paymentId) ?? problem(PROBLEM_CODE.payment_not_found),
-    )
+    return withEntity(id, (entity, user) => {
+      const payment = paymentsOf(id).find((candidate) => candidate.id === paymentId)
+      if (!payment) return problem(PROBLEM_CODE.payment_not_found)
+
+      return paymentDetails(payment, teamOf(entity, user))
+    })
   }),
 
   route(endpoints.entitySubAccounts, async ({ id }) => {

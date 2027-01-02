@@ -1,8 +1,11 @@
+import { z } from 'zod'
 import {
   PAYMENT_KIND,
   PAYMENT_STATUS,
+  BulkPayment,
+  PaymentHistory,
   PaymentSortField,
-  type BulkPayment,
+  SinglePayment,
   type Currency,
   type Payment,
   type PaymentCounts,
@@ -14,6 +17,16 @@ import { includesText } from '@/domain/includes-text'
 import { compareNaturally } from '@/domain/natural-order'
 import { ukDay } from '@/domain/uk-day'
 import { unitsOf } from './balances'
+
+/** A payment as stored: with what has happened to it, which a list leaves out. */
+export const TrackedPayment = z.discriminatedUnion('kind', [
+  SinglePayment.extend({ history: PaymentHistory }),
+  BulkPayment.extend({ history: PaymentHistory }),
+])
+export type TrackedPayment = z.infer<typeof TrackedPayment>
+
+/** A payment as a list shows it. */
+export const withoutHistory = ({ history: _history, ...payment }: TrackedPayment): Payment => payment
 
 /** The Payments page's tabs, one for each count. */
 export type PaymentTab = keyof PaymentCounts

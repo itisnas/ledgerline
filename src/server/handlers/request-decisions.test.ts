@@ -68,7 +68,7 @@ describe('compliance’s requests queue (canvas CmpRequests)', () => {
 describe('approving a request', () => {
   beforeEach(() => signInAs(DEMO_EMAIL.nadia))
 
-  it('opens a sub-account under its parent, run by whoever asked, and takes the request off their list', async () => {
+  it('opens a sub-account under its parent, run by whoever asked within the same approval limit, and takes the request off their list', async () => {
     // Act
     const answer = await approve(BETA_PAYROLL)
 
@@ -79,6 +79,7 @@ describe('approving a request', () => {
       type: 'sub_account',
       status: 'active',
       role: 'administrator',
+      approvalLimit: 250_000_00,
       parentId: BETA,
       purpose: 'payroll',
     })
