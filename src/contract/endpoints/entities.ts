@@ -11,6 +11,7 @@ import {
 import type { AnyEndpoint } from '../endpoint.ts'
 import { PROBLEM_CODE } from '../problems.ts'
 import { ActivityEvent, Entity, EntitySummary } from '../entities.ts'
+import { PageOfPayees, PayeesQuery } from '../payees.ts'
 import { PaymentDetails, PageOfPayments, PaymentsQuery } from '../payments.ts'
 import { EntityPreview } from '../preview.ts'
 import { RECENT_ACTIVITY } from '../shared.ts'
@@ -43,7 +44,7 @@ export const entityEndpoints = {
     path: '/entities/:id/summary',
     access: 'signed_in',
     summary:
-      'How many accounts a live entity has, so its account frames are drawn from the first frame, how many payments each Payments tab shows, and the currencies they pay in. Critical data: fast.',
+      'How many accounts a live entity has, so its account frames are drawn from the first frame, how many payments each Payments tab shows, the currencies they pay in, and how many payees it has saved and where. Critical data: fast.',
     errors: [PROBLEM_CODE.entity_not_found],
     response: EntitySummary,
   } satisfies AnyEndpoint,
@@ -71,6 +72,15 @@ export const entityEndpoints = {
     summary: 'One payment or bulk batch, with its history and approvals; a single payment, its bank details too.',
     errors: [PROBLEM_CODE.entity_not_found, PROBLEM_CODE.payment_not_found],
     response: PaymentDetails,
+  } satisfies AnyEndpoint,
+  entityPayees: {
+    method: 'GET',
+    path: '/entities/:id/payees',
+    access: 'signed_in',
+    summary: 'A page of a live entity’s saved payees, by name, their bank details masked.',
+    query: PayeesQuery,
+    errors: [PROBLEM_CODE.entity_not_found],
+    response: PageOfPayees,
   } satisfies AnyEndpoint,
   entityTrades: {
     method: 'GET',

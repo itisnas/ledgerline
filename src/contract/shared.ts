@@ -48,6 +48,11 @@ export const IsoDateTime = z.iso.datetime()
 
 export const IsoDate = z.iso.date()
 
+export const CountryCode = z
+  .string()
+  .regex(/^[A-Z]{2}$/)
+  .describe('An ISO 3166-1 code, e.g. "GB": any country, not only those the app onboards from.')
+
 /** What an ID check finds besides its result (spec: Compliance, the evidence panel). */
 export const Liveness = z
   .number()

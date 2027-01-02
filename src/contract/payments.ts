@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Currency } from './onboarding.ts'
 import { Person } from './session.ts'
-import { IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
+import { CountryCode, IsoDate, IsoDateTime, PageQuery, pageSchema, queryNumber } from './shared.ts'
 import { Rail } from './transactions.ts'
 
 export const PaymentStatus = z.enum([
@@ -24,15 +24,16 @@ export const PAYMENT_KIND = PaymentKind.enum
 
 /** Who one payment goes to, how much, and from which currency. */
 export const PaidTo = z.object({
+  payeeId: z
+    .string()
+    .optional()
+    .describe('The saved payee it goes to, if any. Its name and bank details here are as they were when it was made.'),
   payee: z.string(),
   payeeAccount: z
     .string()
     .describe('As the payee’s bank writes it: an IBAN, a UK sort code and account number, or an account number.'),
   city: z.string().describe('The payee’s.'),
-  country: z
-    .string()
-    .regex(/^[A-Z]{2}$/)
-    .describe('The payee’s, as its ISO 3166-1 code, e.g. "GB". It can be one the app doesn’t onboard from.'),
+  country: CountryCode,
   fromCurrency: Currency.describe('The balance it is paid from; it converts when this isn’t `currency`.'),
   amount: z.number().int().describe('What the payee receives, in minor units of `currency`.'),
   currency: Currency,
