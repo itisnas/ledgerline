@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { TRANSACTION_TYPE, type AccountListing, type InboundDetails, type TransactionLine } from '@/contract'
 import { StatusBadge } from '@/web/components/badges'
 import { Button } from '@/web/components/button'
@@ -12,32 +11,7 @@ import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import { RAIL_LABEL, TRANSACTION_TYPE_LABEL } from '@/web/lib/banking-labels'
 import { transactionQuery } from '../api'
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-2.5">
-      <h3 className="text-card-title font-semibold">{title}</h3>
-      <dl className="grid grid-cols-[132px_1fr] gap-x-3 gap-y-2.5">{children}</dl>
-    </section>
-  )
-}
-
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-ink-muted">{label}</dt>
-      <dd className="min-w-0 wrap-break-word">{children}</dd>
-    </>
-  )
-}
-
-function CopyDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <Detail label={label}>
-      <CopyField label={label} value={value} />
-    </Detail>
-  )
-}
+import { CopyDetail, Detail, Section } from '../sheet-details'
 
 interface LineProps {
   transaction: TransactionLine

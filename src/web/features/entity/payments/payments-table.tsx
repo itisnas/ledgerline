@@ -5,7 +5,7 @@ import { otherTotals, payeeCount } from '@/domain/banking/payments'
 import { StatusBadge, Tag } from '@/web/components/badges'
 import { DataTable, type DataColumn, type DataTableSort, type SubRows } from '@/web/components/data-table'
 import { Money } from '@/web/components/money'
-import { currencyCount, formatDate, formatUkTime, maskedIban, plural } from '@/web/lib/format'
+import { currencyCount, formatDate, formatUkTime, isIban, maskedIban, plural } from '@/web/lib/format'
 import { formatAmount } from '@/web/lib/money'
 import { cn } from '@/web/lib/utils'
 import { STATUS_LABEL } from '@/web/lib/status'
@@ -47,11 +47,21 @@ function Id({ row }: { row: PaymentRow }) {
   )
 }
 
-function Payee({ row }: { row: PaymentRow }) {
-  if (row.kind !== PAYMENT_KIND.bulk) {
+type OpenPayment = (paymentId: string) => void
+
+function Payee({ row, onOpen }: { row: PaymentRow; onOpen?: OpenPayment }) {
+  if (row.kind === 'in_batch') return <span className="block leading-4 whitespace-normal">{row.payee}</span>
+
+  if (row.kind === PAYMENT_KIND.single) {
     return (
-      <span className={cn('block leading-4 whitespace-normal', row.kind === PAYMENT_KIND.single && 'font-medium')}>
-        {row.payee}
+      <span className="block leading-4 font-medium whitespace-normal">
+        {onOpen ? (
+          <button type="button" className="row-button" onClick={() => onOpen(row.id)}>
+            {row.payee}
+          </button>
+        ) : (
+          row.payee
+        )}
       </span>
     )
   }
@@ -66,13 +76,11 @@ function Payee({ row }: { row: PaymentRow }) {
   )
 }
 
-const IBAN = /^[A-Z]{2}\d{2} /
-
 /** A payee's bank details: an IBAN by its ends, a shorter account number whole. */
 function BankAccount({ row }: { row: PaymentRow }) {
   if (row.kind === PAYMENT_KIND.bulk || !row.payeeAccount) return NONE
 
-  const account = IBAN.test(row.payeeAccount) ? maskedIban(row.payeeAccount) : row.payeeAccount
+  const account = isIban(row.payeeAccount) ? maskedIban(row.payeeAccount) : row.payeeAccount
 
   return <span className="font-mono text-caption text-ink-muted">{account}</span>
 }
@@ -144,7 +152,7 @@ function Created({ row }: { row: PaymentRow }) {
  * Everything but the payee is as wide as its longest content; the payee takes what they leave, on up to two lines. One
  * that sorts has the API's name for it as its id.
  */
-const COLUMNS: DataColumn<PaymentRow>[] = [
+const columnsFor = (onOpen?: OpenPayment): DataColumn<PaymentRow>[] => [
   {
     id: 'id',
     header: 'ID',
@@ -152,7 +160,7 @@ const COLUMNS: DataColumn<PaymentRow>[] = [
     sortable: true,
     cell: (row) => <Id row={row} />,
   },
-  { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} /> },
+  { id: 'payee', header: 'Payee', cell: (row) => <Payee row={row} onOpen={onOpen} /> },
   {
     id: 'bank',
     header: 'IBAN or account',
@@ -212,7 +220,7 @@ const IN_BATCH: SubRows<PaymentRow> = {
 }
 
 /** A preview's few samples have no order to change. */
-const SAMPLE_COLUMNS = COLUMNS.map((column) => ({ ...column, sortable: false }))
+const SAMPLE_COLUMNS = columnsFor().map((column) => ({ ...column, sortable: false }))
 
 interface PaymentsTableProps {
   label: string
@@ -224,16 +232,18 @@ interface PaymentsTableProps {
   sort?: DataTableSort
   /** Left out, the rows are a sample. */
   onSort?: (sort?: DataTableSort) => void
+  /** Opens a single payment's side sheet, by its id. */
+  onOpen?: OpenPayment
 }
 
 /** A page of an entity's payments, in the order the API sorted them (canvas Payments). */
-export function PaymentsTable({ label, rows, loading, asked, sort, onSort }: PaymentsTableProps) {
+export function PaymentsTable({ label, rows, loading, asked, sort, onSort, onOpen }: PaymentsTableProps) {
   return (
     <div className={cn(!onSort && 'text-ink-muted')}>
       <DataTable
         label={label}
         rows={rows}
-        columns={onSort ? COLUMNS : SAMPLE_COLUMNS}
+        columns={onSort ? columnsFor(onOpen) : SAMPLE_COLUMNS}
         subRows={IN_BATCH}
         frame={FRAME}
         loading={loading}

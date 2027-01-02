@@ -108,6 +108,7 @@ export const PaymentHistory = z.array(PaymentEvent).describe('What has happened 
 export const PurposeCode = z
   .enum(['GDDS'])
   .describe('Why the money is sent, as the destination’s authorities ask. GDDS: goods purchased.')
+export type PurposeCode = z.infer<typeof PurposeCode>
 export const PURPOSE_CODE = PurposeCode.enum
 
 export const Conversion = z
@@ -117,6 +118,7 @@ export const Conversion = z
     fee: z.number().int().describe('Taken on top of `sold`, in minor units of `fromCurrency`.'),
   })
   .describe('What a payment cost in the currency it was paid from.')
+export type Conversion = z.infer<typeof Conversion>
 
 /** Where a single payment goes, and what converting it cost. */
 export const BankDetails = z.object({
@@ -141,15 +143,15 @@ const DETAILS = {
     .describe('Who can still approve it; nobody unless it awaits approval. Their limits are never sent.'),
 }
 
+const SinglePaymentDetails = SinglePayment.extend({
+  ...DETAILS,
+  ...BankDetails.shape,
+  rail: Rail.describe('How the money travels, by its currency and the payee’s country.'),
+})
+export type SinglePaymentDetails = z.infer<typeof SinglePaymentDetails>
+
 export const PaymentDetails = z
-  .discriminatedUnion('kind', [
-    SinglePayment.extend({
-      ...DETAILS,
-      ...BankDetails.shape,
-      rail: Rail.describe('How the money travels, by its currency and the payee’s country.'),
-    }),
-    BulkPayment.extend(DETAILS),
-  ])
+  .discriminatedUnion('kind', [SinglePaymentDetails, BulkPayment.extend(DETAILS)])
   .describe('A payment or bulk batch with its history and approvals; a single payment, its bank details too.')
 export type PaymentDetails = z.infer<typeof PaymentDetails>
 

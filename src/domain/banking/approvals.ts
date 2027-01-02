@@ -17,7 +17,7 @@ import { totalsOf, type TrackedPayment } from './payments'
 export const itemsAwaiting = ({ payments, batches }: AwaitingApproval) => payments + batches
 
 /** The most one approval is enough for, in pence (spec: approval rules). */
-const ONE_APPROVAL_LIMIT = 10_000_00
+export const ONE_APPROVAL_LIMIT = 10_000_00
 
 /** Someone in an entity, with their role there and the most they may approve, in pence; absent is no limit. */
 export const Approver = Person.extend({ role: Role, approvalLimit: z.number().int().optional() })
@@ -28,14 +28,18 @@ const worthInPounds = (payment: Payment) => balanceEstimate(totalsOf(payment), '
 
 export const approvalsNeeded = (payment: Payment): 1 | 2 => (worthInPounds(payment) > ONE_APPROVAL_LIMIT ? 2 : 1)
 
-const approvedAlready = ({ history }: TrackedPayment, { id }: Person) =>
-  history.some(({ type, by }) => type === PAYMENT_EVENT.approved && by?.id === id)
+/** The approvals a payment has so far. */
+export const approvalsGiven = ({ history }: Pick<TrackedPayment, 'history'>) =>
+  history.filter(({ type }) => type === PAYMENT_EVENT.approved)
+
+export const approvedAlready = (payment: Pick<TrackedPayment, 'history'>, userId: string) =>
+  approvalsGiven(payment).some(({ by }) => by?.id === userId)
 
 /** Whether it waits for this person: never one they created or approved already, nor one above their limit. */
 function canApprove(payment: TrackedPayment, approver: Approver) {
   if (payment.status !== PAYMENT_STATUS.awaiting_approval) return false
   if (!roleMay(approver.role, APPROVE_PAYMENTS)) return false
-  if (payment.createdBy.id === approver.id || approvedAlready(payment, approver)) return false
+  if (payment.createdBy.id === approver.id || approvedAlready(payment, approver.id)) return false
 
   return worthInPounds(payment) <= (approver.approvalLimit ?? Infinity)
 }

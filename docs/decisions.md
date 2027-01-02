@@ -1283,6 +1283,30 @@ Decided 26/12/26:
   has the fee as its own line). PAY-10471 cost 3,201.12 GBP at 1.693157, with no fee, as the ledger has none.
 - **Every payee bank is made up.** Names the boards already use keep their codes.
 
+## Payment side sheet (slice 5.3)
+
+- **The sheet lives in the address,** as `?payment=PAY-10482`, and opening it replaces the address, as every side sheet does.
+  A link opens a payment whichever page of the table it is on, and even if the table can't load.
+- **An ID that isn't the entity's opens nothing,** as in Transactions. A batch's ID does the same until its own sheet is built
+  (5.3, part 4); until then its row only expands.
+- **It opens at once on what its row says** (amount, status, payee), and the rest loads into it. If that fails, the sheet stays
+  open and offers Retry.
+- **The timeline lists the steps to come,** the next one marked "Next", until the payment is over. A scheduled payment gains a
+  "Scheduled" step with its day.
+- **The timeline is drawn by progress** (asked for by the user). Each step has a small marker on one line, its time at the end
+  of the row and who did it below. Steps done have a green tick and a green line. The current one has its status badge's tint,
+  with a dot, then a tick or a cross once the payment is over. Steps to come are one line each with a grey dot. The words say
+  the same, so nothing rests on colour. The dashboard's Recent activity keeps its own look.
+- **Buttons that do nothing yet are shown disabled, with the reason** (user decision): Approve and Reject until 6.1; Cancel, Repeat
+  and Download until 5.8. Someone whose role or limit rules the action out is told that instead. The board's "More
+  actions" menu had nothing to hold, so it is gone.
+- **Whoever made a payment sees only Cancel,** until processing starts, drafts included. Someone who has approved it
+  already sees no buttons.
+- **The currency conversion shows once the payment is sent.** Until then no rate is fixed and the API sends none, so the sheet leaves
+  the block out.
+- **The failure callout says where the money is:** back in its account if it had been sent, or never gone if it hadn't.
+- **PAY-10469 shows its account number without the BSB,** which waits for payee details (5.5).
+
 ## Payment filters (slice 5.2)
 
 - **The Filters button opens one row,** as on the board: search, status, currency, account, created and amount, then Clear

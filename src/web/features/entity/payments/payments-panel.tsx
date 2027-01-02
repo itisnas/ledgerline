@@ -14,6 +14,7 @@ import { paymentsQuery } from '../api'
 import { TableFooter } from '../table-footer'
 import { rowsOf, type PaymentRow } from './payment-rows'
 import { askedFor, FRAME, NEWEST_FIRST, type PaymentsSearch } from './payments-search'
+import { PaymentSheet } from './payment-sheet'
 import { PaymentsSkeleton } from './payments-skeleton'
 import { PaymentsTable } from './payments-table'
 
@@ -54,11 +55,11 @@ interface PaymentsProps {
   asked: PaymentsAsked
   sort?: DataTableSort
   onSort: (sort?: DataTableSort) => void
-  onPage: (page: number) => void
+  onSearch: (change: PaymentsSearch) => void
 }
 
 /** What the API answers. While it works on a new question the rows are placeholders; the headings and footer stay. */
-function Payments({ entityId, label, asked, sort, onSort, onPage }: PaymentsProps) {
+function Payments({ entityId, label, asked, sort, onSort, onSearch }: PaymentsProps) {
   const { answered, loading } = useAnswered(asked, paymentsQuery(entityId, asked).queryKey)
   const { data } = useSuspenseQuery(paymentsQuery(entityId, answered))
   const { data: accounts } = useSuspenseQuery(entityAccountsQuery(entityId))
@@ -77,12 +78,13 @@ function Payments({ entityId, label, asked, sort, onSort, onPage }: PaymentsProp
             asked={hashKey([asked])}
             sort={sort}
             onSort={onSort}
+            onOpen={(payment) => onSearch({ payment })}
           />
           {/* The buttons turn at once, so a second press goes on from the first. */}
           <TableFooter
             page={pageShown(asked.page, total, pageSize)}
             pages={pagesOf(total, pageSize)}
-            onPage={onPage}
+            onPage={(next) => onSearch({ page: next })}
             numbered
           >
             {loading ? 'Loading payments…' : `Showing ${rangeOf(page, total, pageSize)}${batchNote(rows)}`}
@@ -101,30 +103,39 @@ interface PaymentsPanelProps {
   label: string
   /** The summary's, known before the payments are here. */
   count: number
-  /** The filters and the page. */
+  /** The filters, the page and the open payment. */
   search: PaymentsSearch
-  onPage: (page: number) => void
+  onSearch: (change: PaymentsSearch) => void
 }
 
 /** One tab's payments, a page at a time. */
-export function PaymentsPanel({ entityId, tab, label, count, search, onPage }: PaymentsPanelProps) {
+export function PaymentsPanel({ entityId, tab, label, count, search, onSearch }: PaymentsPanelProps) {
   const { reset } = useQueryErrorResetBoundary()
   const [sort, setSort] = useState<DataTableSort | undefined>(NEWEST_FIRST)
   const asked = askedFor({ ...search, tab }, sort)
 
   return (
-    <Panel
-      label={label}
-      skeleton={<PaymentsSkeleton sort={sort} />}
-      what="the payments"
-      asked={hashKey([asked])}
-      onRetry={reset}
-    >
-      {count ? (
-        <Payments entityId={entityId} label={label} asked={asked} sort={sort} onSort={setSort} onPage={onPage} />
-      ) : (
-        <NothingToShow title={EMPTY[tab]} />
-      )}
-    </Panel>
+    <>
+      <Panel
+        label={label}
+        skeleton={<PaymentsSkeleton sort={sort} />}
+        what="the payments"
+        asked={hashKey([asked])}
+        onRetry={reset}
+      >
+        {count ? (
+          <Payments entityId={entityId} label={label} asked={asked} sort={sort} onSort={setSort} onSearch={onSearch} />
+        ) : (
+          <NothingToShow title={EMPTY[tab]} />
+        )}
+      </Panel>
+      {/* Beside the table, so a link's payment opens whatever becomes of the rows behind it. */}
+      <PaymentSheet
+        entityId={entityId}
+        paymentId={search.payment}
+        asked={asked}
+        onClose={() => onSearch({ payment: undefined })}
+      />
+    </>
   )
 }

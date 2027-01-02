@@ -12,7 +12,8 @@ function PaymentsRoute() {
   const { entityId } = routeApi.useParams()
   const navigate = routeApi.useNavigate()
 
-  // Each tab, keystroke and filter replaces the address, so Back leaves the payments rather than undoing a letter.
+  // Each tab, keystroke, filter and side sheet replaces the address, so Back leaves the payments rather than undoing a
+  // letter.
   // It changes the newest address, not the one drawn: two quick changes both count.
   const onSearch = (change: PaymentsSearch) =>
     void navigate({ search: (latest) => ({ ...latest, ...change }), replace: true, resetScroll: false })

@@ -2,16 +2,8 @@ import { CheckCheck, Eye, FilePen, Shield, type LucideIcon } from 'lucide-react'
 import { cn } from '@/web/lib/utils'
 import type { RiskRating, Role } from '@/contract'
 import { RISK_RATING_LABEL } from '@/domain/compliance/labels'
-import { RISK_TONE, STATUS_TONE, type Status, type Tone } from '@/web/lib/status'
+import { RISK_TONE, STATUS_TONE, TONE_CLASS, type Status, type Tone } from '@/web/lib/status'
 import { ROLE_LABEL } from '@/domain/banking/access'
-
-const TONE_CLASS: Record<Tone, string> = {
-  success: 'bg-success-bg text-success',
-  info: 'bg-info-bg text-info',
-  warning: 'bg-warning-bg text-warning',
-  danger: 'bg-danger-bg text-danger',
-  neutral: 'bg-neutral-bg text-neutral',
-}
 
 interface ToneBadgeProps {
   tone: Tone

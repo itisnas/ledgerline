@@ -98,6 +98,15 @@ export const STATUS_LABEL: Record<StatusCode, Status> = {
 
 export const REGISTER_STATUS_LABEL: Record<RegisterStatus, string> = { active: 'Active', dissolved: 'Dissolved' }
 
+/** A tone as a tint and its text colour, for a badge or a marker. */
+export const TONE_CLASS: Record<Tone, string> = {
+  success: 'bg-success-bg text-success',
+  info: 'bg-info-bg text-info',
+  warning: 'bg-warning-bg text-warning',
+  danger: 'bg-danger-bg text-danger',
+  neutral: 'bg-neutral-bg text-neutral',
+}
+
 export const TONES: Tone[] = ['success', 'info', 'warning', 'danger', 'neutral']
 
 const isStatus = (name: string): name is Status => name in STATUS_TONE

@@ -44,6 +44,8 @@ const Search = z.object({
   max: Amount.optional().catch(undefined),
   /** From 1. */
   page: z.number().int().min(1).optional().catch(undefined),
+  /** The payment whose side sheet is open, by its id. */
+  payment: z.string().optional().catch(undefined),
 })
 export type PaymentsSearch = z.infer<typeof Search>
 
@@ -73,15 +75,19 @@ export const filtersInUse = ({ q, status, currency, account, from, to, min, max 
 /** The order the table opens in (canvas Payments). */
 export const NEWEST_FIRST: DataTableSort = { column: 'createdAt', descending: true }
 
-/** What the page asks the API for: its tab is a status. */
+/** What the page asks the API for: its tab is a status. The open payment is asked for on its own. */
 export function askedFor(
-  { tab = 'all', q, account, page = 1, ...search }: PaymentsSearch,
+  { tab = 'all', q, status, currency, account, from, to, min, max, page = 1 }: PaymentsSearch,
   sort?: DataTableSort,
 ): PaymentsAsked {
   return {
-    ...search,
+    currency,
+    from,
+    to,
+    min,
+    max,
     q: q?.trim() || undefined,
-    status: TAB_STATUS[tab] ?? search.status,
+    status: TAB_STATUS[tab] ?? status,
     accountId: account,
     page,
     pageSize: PAGE_SIZE,

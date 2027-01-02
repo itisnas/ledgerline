@@ -86,4 +86,17 @@
   .timeline-dot {
     @apply relative z-1 mt-0.5 size-3.75 shrink-0 rounded-full border-2 border-control bg-raised;
   }
+
+  /* A payment's progress: a marker per step on one line, green behind the steps done (canvas `.st-i`, `.st-m`). */
+  .progress-step {
+    @apply relative flex gap-3 pb-3.5 last:pb-0 before:absolute before:inset-s-1.75 before:top-2.75 before:-bottom-2.75 before:w-0.5 before:bg-line last:before:hidden;
+  }
+
+  .progress-step.is-done {
+    @apply before:bg-[color-mix(in_srgb,var(--color-success)_40%,var(--color-raised))];
+  }
+
+  .progress-marker {
+    @apply relative mt-0.75 flex size-4 shrink-0 items-center justify-center rounded-full;
+  }
 }
