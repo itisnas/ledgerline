@@ -1391,6 +1391,17 @@ Decided 26/12/26:
 - **Every CSV file now starts with UTF-8's byte order mark.** Without it Excel garbled the masked accounts' dots, and the
   accents in any export.
 
+## Deleting a payee (slice 5.4)
+
+- **A deleted payee is marked, not removed:** `deleted` on the stored record, which never leaves the server. The list, its
+  filters and the summary leave it out, and `restore` takes the mark off. No time or name is kept: nothing shows them.
+- **Both endpoints answer with the payee as the list shows it,** masked, and the same again when repeated. Restoring one
+  that was never deleted changes nothing. One already deleted isn't checked for open payments again.
+- **An open payment answers 409 `payee_has_open_payments`,** checked as the payee is deleted, by the same rule that gives the
+  list its `openPayments`. The answer doesn't name the payments: the page reads the payee again, which does.
+- **An unknown payee and another entity's both answer 404 `payee_not_found`,** so ids can't be probed. Whether the user may
+  manage payees is checked first, so a viewer gets the same 403 for any id.
+
 ## People are ids, with the name beside them
 
 A client could sign up as "Nadia Karim", and the audit log took what they did for the reviewer's. Compliance's rules (whose
@@ -1457,6 +1468,7 @@ where the stored data breaks the new schema.
 | 44 | Payments with no history, and entities with no approval limit or colleagues |
 | 45 | Single payments with no bank, BIC, purpose code or conversion |
 | 46 | No saved payees, and payments that don't say which one they pay |
+| 47 | No mark on a deleted payee, which was still listed |
 
 ## Performance and test audit
 

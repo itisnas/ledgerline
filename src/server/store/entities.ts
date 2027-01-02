@@ -1,5 +1,6 @@
 import { roleIn } from '@/domain/demo/demo-controls'
 import type { Account, SubAccountRequest, Transaction, VirtualIbanRequest } from '@/contract'
+import type { SavedPayee } from '@/domain/banking/payees'
 import { isUnopened } from '@/domain/banking/requests'
 import { read, write, type StoredEntity } from './db'
 
@@ -15,8 +16,20 @@ export function entitiesOf(userId: string): StoredEntity[] {
 /** A live entity's payments. */
 export const paymentsOf = (entityId: string) => read().payments.filter((payment) => payment.entityId === entityId)
 
-/** A live entity's saved payees. */
-export const payeesOf = (entityId: string) => read().payees.filter((payee) => payee.entityId === entityId)
+/** A live entity's saved payees, without those deleted. */
+export const payeesOf = (entityId: string) =>
+  read().payees.filter((payee) => payee.entityId === entityId && !payee.deleted)
+
+/** One of an entity's payees, deleted or not; undefined for one that isn't its own. */
+export const payeeOf = (entityId: string, payeeId: string) =>
+  read().payees.find((payee) => payee.entityId === entityId && payee.id === payeeId)
+
+/** Saves a payee over the one stored under its id. */
+export function storePayee(changed: SavedPayee) {
+  write((db) => {
+    db.payees = db.payees.map((payee) => (payee.id === changed.id ? changed : payee))
+  })
+}
 
 /** A live entity's trades, the last booked first. */
 export const tradesOf = (entityId: string) =>

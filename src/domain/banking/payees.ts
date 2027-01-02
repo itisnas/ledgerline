@@ -13,10 +13,11 @@ import { includesText } from '@/domain/includes-text'
 import { compareNaturally } from '@/domain/natural-order'
 import type { TrackedPayment } from './payments'
 
-/** A payee as stored: with its whole account, and without what is worked out from its payments. */
+/** A payee as stored: with its whole account, and without what is worked out from its payments. One deleted is kept. */
 export const SavedPayee = Payee.omit({ lastPaidAt: true, payments: true, openPayments: true }).extend({
   entityId: z.string(),
   account: z.string(),
+  deleted: z.boolean().optional(),
 })
 export type SavedPayee = z.infer<typeof SavedPayee>
 
@@ -63,7 +64,8 @@ function lastPaidAt(ids: Set<string>, payments: TrackedPayment[]) {
 }
 
 /** A payee as a list shows it: its account masked, and what its entity's payments say about it. */
-export function payeeListing({ entityId: _entityId, ...payee }: SavedPayee, payments: TrackedPayment[]): Payee {
+export function payeeListing(saved: SavedPayee, payments: TrackedPayment[]): Payee {
+  const { entityId: _entityId, deleted: _deleted, ...payee } = saved
   const toPayee = paymentsTo(payee.id, payments)
 
   return {
@@ -74,6 +76,10 @@ export function payeeListing({ entityId: _entityId, ...payee }: SavedPayee, paym
     openPayments: toPayee.filter(({ status }) => OPEN_STATUSES.has(status)),
   }
 }
+
+/** Whether a payment to it that is still open stops it being deleted. One deleted already has nothing left to stop. */
+export const deleteIsBlocked = (payee: SavedPayee, payments: TrackedPayment[]) =>
+  !payee.deleted && payeeListing(payee, payments).openPayments.length > 0
 
 /** What the payees are narrowed to; whatever is left out keeps every one. */
 export type PayeeFilter = Omit<PayeesQuery, 'page' | 'pageSize'>
