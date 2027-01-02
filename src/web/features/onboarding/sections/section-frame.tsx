@@ -75,15 +75,77 @@ function IntroSkeleton() {
   )
 }
 
-interface SectionFrameProps {
-  /** What the frame needs from the section's form (useSectionForm). */
-  form: {
-    application: Application
-    section: SectionName
-    save: SectionSave
-    leave: SectionLeave
-    loadLatest?: LoadLatest | undefined
+/** What the frame needs from the section's form (useSectionForm). */
+interface FrameForm {
+  application: Application
+  section: SectionName
+  save: SectionSave
+  leave: SectionLeave
+  loadLatest?: LoadLatest | undefined
+}
+
+interface SaveBarProps {
+  form: FrameForm
+  /** The main button, in place of "Save and continue". */
+  primary: ReactNode
+  /** Called once the latest answers have replaced those on screen. */
+  onLoaded: () => void
+}
+
+/** What comes next: loading the latest when the answers changed somewhere else, or moving on. */
+function MainButton({ form: { leave, loadLatest }, primary, onLoaded }: SaveBarProps) {
+  if (loadLatest) {
+    return (
+      <Button onClick={() => loadLatest.load(onLoaded)} loading={loadLatest.loading}>
+        Load latest
+      </Button>
+    )
   }
+
+  return (
+    primary ?? (
+      <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
+        Save and continue
+      </Button>
+    )
+  )
+}
+
+/** The bar under every section: where saving has got to, then the ways on, or why nothing can change. */
+function SaveBar(props: SaveBarProps) {
+  const { application, section, save, leave, loadLatest } = props.form
+  const position = positionOf(section)
+
+  if (!isEditable(application)) {
+    return (
+      <ActionBar>
+        <span className="text-table text-ink-muted">
+          {position} · {readOnlyReason(application)}
+        </span>
+      </ActionBar>
+    )
+  }
+
+  return (
+    <ActionBar>
+      <span className="text-table text-ink-muted">
+        {position} · <span role="status">{saveStateOf(save, loadLatest)}</span>
+      </span>
+      <span className="flex-1" />
+      <Button
+        variant="secondary"
+        onClick={() => void leave.toOverview()}
+        disabled={leave.busy || loadLatest !== undefined}
+      >
+        Save and exit
+      </Button>
+      <MainButton {...props} />
+    </ActionBar>
+  )
+}
+
+interface SectionFrameProps {
+  form: FrameForm
   /** The line under the title, and the end column: the section's own copy (SECTION_COPY) unless given. */
   intro?: string
   aside?: ReactNode
@@ -97,9 +159,8 @@ interface SectionFrameProps {
  * then the save bar. Leaving with unsaved answers asks first.
  */
 export function SectionFrame({ form, intro, aside, primary, children }: SectionFrameProps) {
-  const { application, section, save, leave, loadLatest } = form
+  const { application, section, save } = form
   const copy = SECTION_COPY[section]
-  const position = positionOf(section)
   const editable = isEditable(application)
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -122,36 +183,8 @@ export function SectionFrame({ form, intro, aside, primary, children }: SectionF
         </ReadOnly>
         {aside ?? copy?.aside}
       </div>
-      <ActionBar>
-        <span className="text-table text-ink-muted">
-          {position} ·{' '}
-          {editable ? <span role="status">{saveStateOf(save, loadLatest)}</span> : readOnlyReason(application)}
-        </span>
-        {editable && (
-          <>
-            <span className="flex-1" />
-            <Button
-              variant="secondary"
-              onClick={() => void leave.toOverview()}
-              disabled={leave.busy || loadLatest !== undefined}
-            >
-              Save and exit
-            </Button>
-            {loadLatest ? (
-              // The answers are all new then, so the client reads on from the title.
-              <Button onClick={() => loadLatest.load(() => titleRef.current?.focus())} loading={loadLatest.loading}>
-                Load latest
-              </Button>
-            ) : (
-              (primary ?? (
-                <Button onClick={() => void leave.toNextSection()} loading={leave.busy}>
-                  Save and continue
-                </Button>
-              ))
-            )}
-          </>
-        )}
-      </ActionBar>
+      {/* Loaded answers are all new, so the client reads on from the title. */}
+      <SaveBar form={form} primary={primary} onLoaded={() => titleRef.current?.focus()} />
       <LeaveDialog section={section} unsaved={save.unsaved} save={save.flush} />
     </>
   )

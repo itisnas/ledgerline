@@ -2,19 +2,33 @@ import {
   PAYMENT_KIND,
   type AccountListing,
   type BulkPayment,
+  type PaidTo,
   type Payment,
+  type PaymentStatus,
   type SamplePayment,
   type SinglePayment,
 } from '@/contract'
 
 /** A payment as the table draws it: a preview's sample has no time and no bank details. */
-export type SingleRow = SamplePayment & Partial<Pick<SinglePayment, 'payeeAccount' | 'scheduledFor' | 'createdAt'>>
+export interface SingleRow extends SamplePayment {
+  payeeAccount?: SinglePayment['payeeAccount']
+  scheduledFor?: SinglePayment['scheduledFor']
+  createdAt?: SinglePayment['createdAt']
+}
 
-export type BatchRow = BulkPayment & { account: string }
+export interface BatchRow extends BulkPayment {
+  account: string
+}
 
 /** A payment inside a batch: numbered in it, paid from its account, and as far along as it is. */
-type InBatchRow = BulkPayment['payments'][number] &
-  Pick<BatchRow, 'account' | 'status'> & { kind: 'in_batch'; id: string; createdAt?: undefined }
+interface InBatchRow extends PaidTo {
+  kind: 'in_batch'
+  id: string
+  account: string
+  status: PaymentStatus
+  /** The batch has one; its payments don't. */
+  createdAt?: undefined
+}
 
 export type PaymentRow = SingleRow | BatchRow | InBatchRow
 

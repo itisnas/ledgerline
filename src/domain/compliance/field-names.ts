@@ -17,7 +17,9 @@ import { personName } from '../onboarding/people'
 // and their order, is the checklist's; a person's first field, `details`, has their name for its label.
 
 /** The kind says which business was chosen. */
-const ENTITY_TYPE: Record<'kind' | keyof Omit<EntityTypeAnswers, 'business'>, string> = {
+export type EntityTypeField = 'kind' | keyof Omit<EntityTypeAnswers, 'business'>
+
+const ENTITY_TYPE: Record<EntityTypeField, string> = {
   kind: 'Entity type',
   licenceType: 'Licence type',
   regulator: 'Regulator',

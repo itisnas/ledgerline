@@ -1,6 +1,6 @@
 import { Skeleton } from '@/web/components/skeleton'
 import { times } from '@/web/lib/utils'
-import { ROLE_HIDDEN, TableHead } from './entities-table'
+import { ROLE_HIDDEN, TableHead } from './entity-rows'
 
 /** Rows in the skeleton: as many as a fresh demo shows, so the usual first load doesn't shift. */
 const SKELETON_ROWS = 15

@@ -4,21 +4,16 @@ import { toast } from '@/web/lib/toast'
 import type { Application, SectionName } from '@/contract'
 import type { FieldProblem } from '@/domain/field-problem'
 import { versionOf } from '@/domain/onboarding/versions'
-import { useLoadLatest, type SendSection } from '../api'
+import { useLoadLatest } from '../api'
 import { nextIncompleteStep } from '../section-list'
-import { useSectionSave, type SectionSave } from './use-section-save'
+import { useSectionSave, type FormSectionSave, type SectionAnswers, type SectionSave } from './use-section-save'
 import { useAppForm, VALIDATE_AFTER_SUBMIT } from '@/web/components/form'
 import { errorsByField, useStore } from '@/web/components/form-context'
 import { isStale } from '@/web/api/client'
 import { useToggle } from '@/web/lib/use-toggle'
 
 /** A section's answers and rules. A module-level constant, so the hooks see the same functions every render. */
-export type SectionRules<Answers, Field extends string> = {
-  section: SectionName
-  savedOf: (application: Application) => Answers
-  applicable: (answers: Answers) => Answers
-  changed: (on: Answers, saved: Answers) => string[]
-  send: SendSection<Answers>
+export interface SectionRules<Answers, Field extends string> extends SectionAnswers<Answers> {
   /** What the answers still need before the section is complete. */
   problems: (answers: Answers) => FieldProblem<Field>[]
 }
@@ -94,6 +89,48 @@ export function useLeaveAfterSaving(
 }
 
 /**
+ * What to do about newer answers, saved somewhere else: take them at once when nothing here would be lost, or offer
+ * them when saving would overwrite them.
+ */
+function useNewerAnswers(
+  application: Application,
+  section: SectionName,
+  save: FormSectionSave,
+  startFrom: (newest: Application) => void,
+): LoadLatest | undefined {
+  const { mutate: fetchLatest, isPending: loading } = useLoadLatest(application.id)
+  const newer = versionOf(application, section) > versionOf(save.saved, section)
+  const followsNewer = newer && save.unsaved === 0 && !save.saving
+
+  useEffect(() => {
+    if (followsNewer) startFrom(application)
+  })
+
+  if (!save.changedElsewhere) return undefined
+
+  const load = (onLoaded: () => void) =>
+    fetchLatest(undefined, {
+      onSuccess: (loaded) => {
+        startFrom(loaded)
+        onLoaded()
+      },
+    })
+
+  return { load, loading }
+}
+
+/** The error summary's ref: each "Save and continue" that finds something takes the client to what to fix. */
+function useSummaryFocus(attempts: number, stuck: boolean) {
+  const summaryRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (stuck) summaryRef.current?.focus()
+  }, [attempts, stuck])
+
+  return summaryRef
+}
+
+/**
  * A section page as a TanStack Form: the form holds the answers, and its validator is the section's domain rule,
  * the one the API runs. "Save and continue" submits it, so the page moves on only once the rule passes;
  * until then the form says what each field needs, and the summary lists it all.
@@ -103,7 +140,6 @@ export function useSectionForm<Answers, Field extends string>(
   rules: SectionRules<Answers, Field>,
 ) {
   const openNext = useOpenNext(application, rules.section)
-  const summaryRef = useRef<HTMLElement>(null)
   const [opened] = useState(application)
   const form = useAppForm({
     // Newer answers come in through startFrom, which brings their version too.
@@ -116,33 +152,13 @@ export function useSectionForm<Answers, Field extends string>(
   const answers = useStore(form.store, (state) => state.values)
   const attempts = useStore(form.store, (state) => state.submissionAttempts)
   const save = useSectionSave(application, answers, rules)
-  const { mutate: fetchLatest, isPending: loading } = useLoadLatest(application.id)
   const startFrom = (newest: Application) => {
     save.startFrom(newest)
     form.reset(rules.savedOf(newest), { keepDefaultValues: true })
   }
-  const startAgain = (onLoaded: () => void) =>
-    fetchLatest(undefined, {
-      onSuccess: (loaded) => {
-        startFrom(loaded)
-        onLoaded()
-      },
-    })
-  const newer = versionOf(application, rules.section) > versionOf(save.saved, rules.section)
-  const followsNewer = newer && save.unsaved === 0 && !save.saving
-
-  useEffect(() => {
-    // Changed somewhere else and fetched since, with nothing here to lose.
-    if (followsNewer) startFrom(application)
-  })
-
+  const loadLatest = useNewerAnswers(application, rules.section, save, startFrom)
   const problems = attempts > 0 ? rules.problems(rules.applicable(answers)) : []
-  const stuck = problems.length > 0
-
-  useEffect(() => {
-    // Each "Save and continue" that finds something takes the client to the summary of what to fix.
-    if (stuck) summaryRef.current?.focus()
-  }, [attempts, stuck])
+  const summaryRef = useSummaryFocus(attempts, problems.length > 0)
 
   const section: SectionState<Answers, Field> = {
     application,
@@ -150,7 +166,7 @@ export function useSectionForm<Answers, Field extends string>(
     answers,
     save,
     leave: useLeaveAfterSaving(application, save, (saved) => form.handleSubmit({ saved })),
-    loadLatest: save.changedElsewhere ? { load: startAgain, loading } : undefined,
+    loadLatest,
     problems,
     summaryRef,
   }

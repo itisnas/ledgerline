@@ -22,7 +22,7 @@ export const PaymentKind = z.enum(['single', 'bulk'])
 export const PAYMENT_KIND = PaymentKind.enum
 
 /** Who one payment goes to, how much, and from which currency. */
-const PaidTo = z.object({
+export const PaidTo = z.object({
   payee: z.string(),
   payeeAccount: z
     .string()
@@ -37,6 +37,7 @@ const PaidTo = z.object({
   currency: Currency,
   reference: z.string(),
 })
+export type PaidTo = z.infer<typeof PaidTo>
 
 /** What a payment and a batch both have. */
 const PaymentRecord = z.object({

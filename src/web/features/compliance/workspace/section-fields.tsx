@@ -28,12 +28,33 @@ function sectionDetail(section: SectionName, file: CaseFile, rows: FieldRow[]) {
   return changed ? `${size} · ${changed} changed` : size
 }
 
-interface RowProps {
-  section: SectionName
+interface AnswerProps {
   row: FieldRow
   /** Changed when the client resubmitted; `old` is what it held before, if it was there then. */
   changed: boolean
   old: string | undefined
+  flagged: boolean
+}
+
+/** What the client answered: what it replaces, the answer and its note. */
+function Answer({ row, changed, old, flagged }: AnswerProps) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 pt-1">
+      {old && (
+        <span className="text-table text-ink-muted line-through">
+          <span className="sr-only">Previously: </span>
+          {old}
+        </span>
+      )}
+      <span className={cn('text-table', row.mono && 'font-mono', changed && 'font-semibold')}>{row.value}</span>
+      {row.note && <span className={cn('text-caption text-ink-muted', flagged && 'font-medium')}>{row.note}</span>}
+      {changed && <span className="text-caption text-ink-muted">Changed in the resubmission</span>}
+    </div>
+  )
+}
+
+interface RowProps extends Omit<AnswerProps, 'flagged'> {
+  section: SectionName
   check: FieldCheck | undefined
   locked: boolean
   onCheck: (check: FieldCheck) => void
@@ -53,17 +74,7 @@ function Row({ section, row, changed, old, check, locked, onCheck, flagging, onF
       <span id={labelId} className="pt-1 text-table text-ink-muted">
         {row.label}
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5 pt-1">
-        {old && (
-          <span className="text-table text-ink-muted line-through">
-            <span className="sr-only">Previously: </span>
-            {old}
-          </span>
-        )}
-        <span className={cn('text-table', row.mono && 'font-mono', changed && 'font-semibold')}>{row.value}</span>
-        {row.note && <span className={cn('text-caption text-ink-muted', flagged && 'font-medium')}>{row.note}</span>}
-        {changed && <span className="text-caption text-ink-muted">Changed in the resubmission</span>}
-      </div>
+      <Answer row={row} changed={changed} old={old} flagged={flagged} />
       <VerifyOrFlag
         section={section}
         row={row}

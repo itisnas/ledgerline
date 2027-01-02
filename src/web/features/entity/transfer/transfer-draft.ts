@@ -2,6 +2,7 @@ import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { Currency, InternalTransfer, type AccountListing, type Entity } from '@/contract'
 import { access, MAKE_PAYMENTS } from '@/domain/banking/access'
 import { amountIn, transferProblem, transferRelatives } from '@/domain/banking/transfers'
+import type { FieldProblem } from '@/domain/field-problem'
 import { entitiesQuery, entityAccountsQuery } from '@/web/api/entities'
 import { formatAmount } from '@/web/lib/money'
 import { bandOf } from '../account-bands'
@@ -38,8 +39,14 @@ type TransferDraft = Omit<InternalTransfer, 'amount'> & { amount: string }
 export const byId = (choices: Choice[], accountId: string | undefined) =>
   choices.find(({ account }) => account.id === accountId)
 
+/** A transfer that passed its checks, with its two ends. */
+export type ReadyTransfer = { transfer: InternalTransfer; from: Choice; to: Choice }
+
+/** What the answers come to: a transfer ready to send, or what is wrong with them. */
+type DraftResult = { problems: FieldProblem<string>[]; ready?: ReadyTransfer }
+
 /** The transfer the answers describe and its two ends, or what is wrong with them: the server's own rules. */
-export function readDraft(draft: TransferDraft, choices: Choice[]) {
+export function readDraft(draft: TransferDraft, choices: Choice[]): DraftResult {
   const transfer = InternalTransfer.safeParse({ ...draft, amount: amountIn(draft.amount, draft.currency) })
   if (!transfer.success) {
     const problems = transfer.error.issues.map((issue) => ({ field: String(issue.path[0]), message: issue.message }))
