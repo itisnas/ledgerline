@@ -1,4 +1,12 @@
-import type { AccountPurpose, FailureReason, PurposeCode, Rail, SubAccountPurpose, TransactionType } from '@/contract'
+import type {
+  AccountPurpose,
+  FailureReason,
+  PayeeType,
+  PurposeCode,
+  Rail,
+  SubAccountPurpose,
+  TransactionType,
+} from '@/contract'
 
 // The words for banking's codes, one list per set: a code without a label fails the typecheck. Roles and the kinds of
 // request have theirs in src/domain/banking, whose own sentences say them too.
@@ -23,6 +31,11 @@ export const RAIL_ARRIVAL: Record<Rail, string> = {
   faster_payments: 'usually within minutes',
   sepa_credit_transfer: 'same or next business day',
   swift: '1–3 business days',
+}
+
+export const PAYEE_TYPE_LABEL: Record<PayeeType, string> = {
+  business: 'Business',
+  individual: 'Individual',
 }
 
 export const PURPOSE_CODE_LABEL: Record<PurposeCode, string> = {

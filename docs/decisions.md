@@ -1378,6 +1378,19 @@ Decided 26/12/26:
 - **The page's loading view is checked by position,** in `e2e/layout/payees.spec.ts`. The browser doesn't count it as a
   shift when a page replaces its loading view whole, so a caption 8px too short passed every no-shift test.
 
+## Payees filters and export (slice 5.4)
+
+- **The export holds the account masked, as the table does** (user decision). Full numbers, as in the Payments export, would
+  need the API to send every payee's bank details to a page that only lists them.
+- **Its other columns are the table's,** with the type in one of its own, the country as its code and the time in ISO, as in
+  the Payments export.
+- **Filters stay out of a page with no payees,** which has nothing to filter; Export CSV stays there, disabled. Preview
+  shows both, disabled with the reason, as on Transactions.
+- **The countries and currencies offered are those of the entity's payees,** countries by name. One that only a link names is
+  offered too, so its filter can be read.
+- **Every CSV file now starts with UTF-8's byte order mark.** Without it Excel garbled the masked accounts' dots, and the
+  accents in any export.
+
 ## People are ids, with the name beside them
 
 A client could sign up as "Nadia Karim", and the audit log took what they did for the reviewer's. Compliance's rules (whose

@@ -11,9 +11,12 @@ const quoted = (value: string) => (/[",\r\n]/.test(value) ? `"${value.replaceAll
 export const csvOf = (rows: string[][]) =>
   rows.map((row) => row.map((value) => quoted(asText(value))).join(',')).join('\r\n')
 
+/** Tells Excel the file is UTF-8; without it, accents and a masked account's dots are garbled. */
+const UTF8_MARK = '\ufeff'
+
 /** Saves the text as a CSV file, the browser's own download. */
 export function downloadCsv(name: string, csv: string) {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  const url = URL.createObjectURL(new Blob([UTF8_MARK, csv], { type: 'text/csv;charset=utf-8' }))
   const link = Object.assign(document.createElement('a'), { href: url, download: name })
   link.click()
   URL.revokeObjectURL(url)
