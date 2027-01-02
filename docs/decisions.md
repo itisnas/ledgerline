@@ -1650,3 +1650,13 @@ User agreed the contract on 01/01/27, in four parts: access, shared errors, each
 - **The document has the `Retry-After` and `Idempotent-Replayed` headers,** which the server already sent. It lists the
   replay, and its 409 and 422, on sign-in and the other public POSTs too, though only a signed-in caller can get them:
   the server keeps answers by user.
+
+## Fix: CSV exports save formulas as text
+
+- **Every export saves a formula as text.** A payee name, reference or audit detail starting with `=`, `+`, `-`, `@`, a tab
+  or a line break could run when the file is opened in a spreadsheet. `csvOf` puts an apostrophe before it, so no export
+  has to remember to. The apostrophe shows in the cell: the price of a value nobody can run.
+- **A `+` or `-` followed only by digits, spaces and dots is left alone,** so amounts such as `-50000.00` stay numbers that
+  sum, and `+44 20 7946 0958` is saved as typed. Any other value starting with one gets the apostrophe, harmless or not.
+- **Only how a value starts is checked.** Full-width signs (`＝`), which some East Asian versions may run, and a `;` inside a
+  value, which splits cells where that is the list separator, are left as they are.
