@@ -112,6 +112,7 @@ export const complianceEndpoints = {
     method: 'POST',
     path: '/compliance/applications/:id/notes',
     access: 'compliance',
+    creates: true,
     summary: 'Add an internal note to a case. The client never sees it. Any of the compliance team may add one.',
     body: AddNoteRequest,
     errors: [PROBLEM_CODE.application_not_found],

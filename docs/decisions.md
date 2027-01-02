@@ -1609,7 +1609,7 @@ Transactions, Payments and the audit log (user decision).
 
 ## The OpenAPI document says who may call what
 
-User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. The first three are built.
+User agreed the contract on 01/01/27, in four parts: access, shared errors, each endpoint's own errors, and 201s. All four are built.
 
 - **Every endpoint has an `access`:** `public`, `signed_in` or `compliance`. It is required, so a new endpoint doesn't
   compile without one. The OpenAPI document and `endpoint-access.test.ts` both read it; the test had a table of its own,
@@ -1633,6 +1633,9 @@ User agreed the contract on 01/01/27, in four parts: access, shared errors, each
 - **Two codes are listed that today's data can't bring about:** `application_not_found` on `resolveHit`, as a hit is only
   ever on a submitted case, and `entity_not_live` on `internalTransfer`, as accounts open when their entity goes live.
   Both handlers have the check, so the contract says so.
+- **An endpoint that creates something answers 201:** the eight marked `creates` in the contract, which the mock and the
+  document both read. Every other success is a 200, and there are no 204s, as every answer has a body. A repeat with the
+  same Idempotency-Key keeps the 201, as it is the first answer again.
 - **The document has the `Retry-After` and `Idempotent-Replayed` headers,** which the server already sent. It lists the
   replay, and its 409 and 422, on sign-in and the other public POSTs too, though only a signed-in caller can get them:
   the server keeps answers by user.

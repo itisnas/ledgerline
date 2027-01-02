@@ -47,6 +47,8 @@ export type Endpoint<Result, Body = undefined, Declared extends OwnCode = OwnCod
    * when the answers have changed since.
    */
   versioned?: true
+  /** It creates something, so it answers 201 rather than 200. */
+  creates?: true
   /** What the request body must be. Absent when it takes none. */
   body?: z.ZodType<Body>
   /** The errors of its own it can answer, which its handler is held to. Those it shares are worked out from the rest. */
@@ -68,3 +70,6 @@ export type EndpointWithQuery<Result, Query, Declared extends OwnCode = OwnCode>
 
 /** Any endpoint. Each one in ./endpoints is checked against this, and keeps its own types from its schemas. */
 export type AnyEndpoint = Endpoint<unknown, unknown>
+
+/** The status an endpoint answers with when it succeeds; the mock and the OpenAPI document read this. */
+export const successStatus = ({ creates }: AnyEndpoint) => (creates ? 201 : 200)
